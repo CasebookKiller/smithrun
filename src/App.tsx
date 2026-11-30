@@ -44,16 +44,26 @@ export default function App() {
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
 
-      if (!getToken() && initData) {
+      if (initData) {
         try {
           tg?.ready?.();
           tg?.expand?.();
-          const res = await api.telegramLogin(initData);
-          setToken(res.token);
-          if (alive) setUser(res.user);
-          return;
         } catch {
-          /* fallback на обычный вход */
+          /* не критично */
+        }
+
+        if (!getToken()) {
+          try {
+            const res = await api.telegramLogin(initData);
+            setToken(res.token);
+            if (alive) setUser(res.user);
+            return;
+          } catch {
+            /* fallback на обычный вход */
+          }
+        } else {
+          // Уже есть сессия — привязываем Telegram к этому аккаунту.
+          await api.linkTelegram(initData).catch(() => undefined);
         }
       }
 

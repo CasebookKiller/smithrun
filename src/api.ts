@@ -145,6 +145,12 @@ export const api = {
       body: JSON.stringify({ initData }),
     });
   },
+  async linkTelegram(initData: string) {
+    return request<{ ok: true }>('/account/identities/telegram/link', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    });
+  },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');
   },
