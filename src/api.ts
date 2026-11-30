@@ -84,6 +84,37 @@ export interface RaceAnalysis {
   ai?: boolean;
 }
 
+export interface PlanWeek {
+  week: number;
+  startDate: string;
+  endDate: string;
+  phase: 'base' | 'build' | 'peak' | 'taper' | 'race';
+  km: number;
+  longKm: number;
+  quality: string;
+  note: string;
+}
+
+export interface TrainingPlan {
+  generatedFor: string;
+  raceDate: string;
+  distanceKm: number;
+  weeksAvailable: number;
+  currentWeeklyKm: number;
+  currentLongKm: number;
+  currentDaysPerWeek: number;
+  peakKm: number;
+  peakLongKm: number;
+  projectedSec: number;
+  projectedLabel: string;
+  improvementSec: number;
+  improvementPct: number;
+  assumptions: string[];
+  warnings: string[];
+  weeks: PlanWeek[];
+  curve: Array<{ week: number; date: string; projectedSec: number }>;
+}
+
 export interface PlannedRace {
   id: string;
   user_id: string;
@@ -97,6 +128,9 @@ export interface PlannedRace {
   /** Последний сохранённый анализ готовности. */
   readiness: Readiness | null;
   readiness_at: string | null;
+  /** Последний сгенерированный план подготовки. */
+  training_plan: TrainingPlan | null;
+  training_plan_at: string | null;
   created_at: string;
 }
 
@@ -186,6 +220,15 @@ export interface Readiness {
   predictedSec: number;
   predictedLabel: string;
   heuristicLabel: string;
+  projection: {
+    weeks: number;
+    projectedSec: number;
+    projectedLabel: string;
+    improvementSec: number;
+    improvementPct: number;
+    assumption: string;
+  } | null;
+  plan: TrainingPlan | null;
   ai: boolean;
   basis: string[];
   runsUsed: number;

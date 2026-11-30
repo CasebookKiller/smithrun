@@ -19,6 +19,7 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import PastRaces from '../components/PastRaces';
+import TrainingPlanBlock from '../components/TrainingPlanBlock';
 
 interface Props {
   brand: string;
@@ -169,6 +170,21 @@ function readinessText(data: Readiness, brand: string): string {
       data.summary.longest ? km(data.summary.longest.distanceKm) : '—'
     }, ${data.summary.daysPerWeek} дн/нед`,
   ];
+  if (data.projection) {
+    lines.push(
+      `К старту через ${data.projection.weeks} нед.: ${data.projection.projectedLabel} (−${data.projection.improvementPct}%), ${data.projection.assumption}`
+    );
+  }
+  if (data.plan) {
+    lines.push(
+      '',
+      `План подготовки (${data.plan.weeksAvailable} нед., пик ${data.plan.peakKm} км/нед):`,
+      ...data.plan.weeks.map(
+        (week) =>
+          `${fmtShort(week.startDate)} · ${week.km} км · длинная ${week.longKm} км · ${week.quality}`
+      )
+    );
+  }
   if (data.advice.length > 0) {
     lines.push('', 'Рекомендации:', ...data.advice.map((item) => `• ${item}`));
   }
@@ -444,7 +460,11 @@ function renderReadinessCard(
   ctx.lineTo(innerRight, 1640);
   ctx.stroke();
 
-  const footnote = `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
+  const footnote = data.projection
+    ? `К старту ${data.projection.projectedLabel} (−${
+        data.projection.improvementPct
+      }%) · ${data.ai ? 'ИИ' : 'расчёт'} · ${data.runsUsed} пробежек`
+    : `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
   const saved = data.savedAt
     ? `сохранено ${new Date(data.savedAt).toLocaleString('ru-RU', {
         day: 'numeric',
@@ -614,7 +634,22 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         <strong>{data.summary.daysPerWeek} дн/нед</strong>
         <span>Пробежек за {data.summary.days} дней</span>
         <strong>{data.summary.runs}</strong>
+        {data.projection && (
+          <>
+            <span>К старту через {data.projection.weeks} нед.</span>
+            <strong>
+              {data.projection.projectedLabel} · −
+              {data.projection.improvementPct}%
+            </strong>
+          </>
+        )}
       </div>
+
+      {data.projection && (
+        <div className="prep-projection-note">
+          {data.projection.assumption}
+        </div>
+      )}
 
       {data.advice.length > 0 && (
         <ul className="prep-advice">
@@ -661,6 +696,8 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
           </>
         )}
       </div>
+
+      {data.plan && <TrainingPlanBlock plan={data.plan} />}
     </div>
   );
 }

@@ -1462,3 +1462,148 @@ body {
   color: #e7e9ee;
   text-align: right;
 }
+
+/* План подготовки к старту */
+.prep-projection-note {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #8ed08e;
+}
+
+.prep-plan {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.prep-plan-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e8a838;
+}
+
+.prep-plan-head::-webkit-details-marker {
+  display: none;
+}
+
+.prep-plan-projected {
+  color: #8ed08e;
+}
+
+.prep-plan-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.prep-plan-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.prep-plan-summary span {
+  color: #8b93a7;
+}
+
+.prep-plan-summary b {
+  text-align: right;
+}
+
+.prep-plan-summary em {
+  color: #8ed08e;
+  font-style: normal;
+}
+
+.prep-plan-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: #ffb38b;
+}
+
+.prep-plan-curve {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+
+.prep-plan-curve-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.prep-plan-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 260px;
+  overflow: auto;
+  padding-right: 0.2rem;
+}
+
+.prep-plan-week {
+  display: grid;
+  grid-template-columns: 3.4rem 3.2rem 3.2rem 1fr;
+  gap: 0.35rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.76rem;
+}
+
+.prep-plan-date {
+  color: #8b93a7;
+}
+
+.prep-plan-phase {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.prep-plan-week b {
+  color: #e7e9ee;
+  white-space: nowrap;
+}
+
+.prep-plan-quality {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.phase-race .prep-plan-phase {
+  color: #8ed08e;
+}
+
+.phase-taper .prep-plan-phase {
+  color: #e8a838;
+}
+
+.phase-peak .prep-plan-phase {
+  color: #ff8b8b;
+}
+
+.prep-plan-assumptions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
