@@ -151,16 +151,16 @@ export const api = {
       body: JSON.stringify({ initData }),
     });
   },
-  async vkLogin(params: Record<string, string>) {
+  async vkLogin(rawQuery: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/vk', {
       method: 'POST',
-      body: JSON.stringify({ params }),
+      body: JSON.stringify({ rawQuery }),
     });
   },
-  async linkVk(params: Record<string, string>) {
+  async linkVk(rawQuery: string) {
     return request<{ ok: true }>('/account/identities/vk/link', {
       method: 'POST',
-      body: JSON.stringify({ params }),
+      body: JSON.stringify({ rawQuery }),
     });
   },
   async me() {

@@ -44,18 +44,13 @@ export default function App() {
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
 
-      const vkParams: Record<string, string> = {};
-      for (const [key, value] of new URLSearchParams(
-        window.location.search
-      ).entries()) {
-        vkParams[key] = value;
-      }
-      const hasVk = Boolean(vkParams.vk_user_id && vkParams.sign);
+      const vkRawQuery = window.location.search.replace(/^\?/, '');
+      const hasVk = /(?:^|&)vk_user_id=/.test(vkRawQuery) && /(?:^|&)sign=/.test(vkRawQuery);
 
       if (hasVk) {
         if (!getToken()) {
           try {
-            const res = await api.vkLogin(vkParams);
+            const res = await api.vkLogin(vkRawQuery);
             setToken(res.token);
             if (alive) setUser(res.user);
             return;
@@ -63,7 +58,7 @@ export default function App() {
             /* fallback */
           }
         } else {
-          await api.linkVk(vkParams).catch(() => undefined);
+          await api.linkVk(vkRawQuery).catch(() => undefined);
         }
       }
 
