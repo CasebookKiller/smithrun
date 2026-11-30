@@ -108,6 +108,35 @@ export interface PlannedRaceInput {
   notes?: string | null;
 }
 
+export interface RaceResult {
+  id: string;
+  user_id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  distance_km: string | number;
+  time_sec: number;
+  name: string | null;
+  notes: string | null;
+  source: string;
+  created_at: string;
+}
+
+export interface RaceResultInput {
+  date?: string;
+  distanceKm?: number;
+  timeSec?: number;
+  name?: string | null;
+  notes?: string | null;
+}
+
+export interface CompletedRace {
+  date: string;
+  distanceKm: number;
+  timeSec: number;
+  timeLabel: string;
+  name: string | null;
+}
+
 export interface TrainingRun {
   date: string;
   startTime: string;
@@ -162,6 +191,12 @@ export interface Readiness {
   level: 'ready' | 'almost' | 'low';
   verdict: string;
   advice: string[];
+  completedRaces: {
+    count: number;
+    recent: CompletedRace[];
+    bestEquivalentSec: number | null;
+    bestEquivalentLabel: string;
+  };
   /** Когда анализ сохранён в planned_races (если сохранялся). */
   savedAt?: string | null;
   saved?: boolean;
@@ -376,6 +411,27 @@ export const api = {
   async plannedRaceDelete(id: string) {
     return request<{ ok: true }>(
       `/planned-races/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async raceResults() {
+    return request<{ ok: true; items: RaceResult[] }>('/race-results');
+  },
+  async raceResultCreate(input: RaceResultInput) {
+    return request<{ ok: true; item: RaceResult }>('/race-results', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async raceResultUpdate(id: string, input: RaceResultInput) {
+    return request<{ ok: true; item: RaceResult }>(
+      `/race-results/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify(input) }
+    );
+  },
+  async raceResultDelete(id: string) {
+    return request<{ ok: true }>(
+      `/race-results/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
     );
   },

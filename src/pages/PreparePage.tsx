@@ -18,6 +18,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import CompletedRaces from '../components/CompletedRaces';
 
 interface Props {
   brand: string;
@@ -287,7 +288,6 @@ function renderReadinessCard(
   const font = (weight: number, size: number) =>
     `${weight} ${size}px Inter, system-ui, sans-serif`;
 
-  // Фон и карточка в стиле блока на странице.
   const background = ctx.createLinearGradient(0, 0, 1080, 1440);
   background.addColorStop(0, '#131926');
   background.addColorStop(1, '#0b0e14');
@@ -303,81 +303,91 @@ function renderReadinessCard(
 
   const left = 96;
   const right = 984;
-  const width = right - left;
 
-  // Шапка
-  ctx.textAlign = 'left';
-  ctx.font = font(700, 34);
-  ctx.fillStyle = '#e8a838';
-  ctx.fillText(brand.slice(0, 30), left, 132);
+  // Строка старта — как над блоком на странице.
+  const header = data.plannedRace
+    ? `${data.plannedRace.name ?? 'Старт'} · ${fmtDay(data.plannedRace.date)}`
+    : 'Оценка готовности';
   ctx.font = font(500, 22);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText('Подготовка · анализ готовности', left, 168);
-  ctx.textAlign = 'right';
-  ctx.fillText(new Date().toLocaleDateString('ru-RU'), right, 132);
-  ctx.textAlign = 'left';
+  ctx.fillText(header, left, 112);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+  const meta = `${km(data.distanceKm)}${
+    data.targetTimeSec != null
+      ? ` · цель ${data.targetLabel}`
+      : ' · цель не задана'
+  }`;
+  ctx.font = font(600, 32);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(meta, left, 158);
+
+  // Сам блок анализа.
+  roundedRect(ctx, 72, 200, 936, 1140, 24);
+  ctx.fillStyle = 'rgba(15, 19, 27, 0.6)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(left, 210);
-  ctx.lineTo(right, 210);
   ctx.stroke();
 
-  // Заголовок и метаданные старта
-  const title = data.plannedRace
-    ? data.plannedRace.name ?? 'Старт'
-    : 'Оценка готовности';
-  ctx.font = font(700, 40);
-  ctx.fillStyle = '#ffffff';
-  const titleEnd = wrapCanvasText(ctx, title, left, 278, width, 50, 2);
-
-  const metaParts: string[] = [];
-  if (data.plannedRace) metaParts.push(fmtDay(data.plannedRace.date));
-  metaParts.push(km(data.distanceKm));
-  if (data.targetTimeSec != null) metaParts.push(`цель ${data.targetLabel}`);
-  ctx.font = font(500, 24);
-  ctx.fillStyle = '#8b93a7';
-  ctx.fillText(metaParts.join(' · '), left, titleEnd + 8);
-
-  // Оценка и вердикт — как в блоке на странице
+  const innerLeft = 120;
+  const innerRight = 960;
+  const innerWidth = innerRight - innerLeft;
   const accent = LEVEL_COLORS[data.level];
+
   ctx.beginPath();
-  ctx.arc(184, 500, 74, 0, Math.PI * 2);
+  ctx.arc(200, 350, 74, 0, Math.PI * 2);
   ctx.strokeStyle = accent;
   ctx.lineWidth = 7;
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.font = font(700, 56);
+  ctx.font = font(700, 58);
   ctx.fillStyle = accent;
-  ctx.fillText(String(data.score), 184, 520);
+  ctx.fillText(String(data.score), 200, 370);
   ctx.textAlign = 'left';
 
-  ctx.font = font(600, 34);
+  ctx.font = font(600, 32);
   ctx.fillStyle = '#e7e9ee';
-  const verdictEnd = wrapCanvasText(ctx, data.verdict, 300, 482, 660, 40, 2);
+  const verdictEnd = wrapCanvasText(
+    ctx,
+    data.verdict,
+    310,
+    310,
+    650,
+    40,
+    2
+  );
+
   const forecastLine = `${LEVEL_LABELS[data.level]} · прогноз ${
     data.predictedLabel
   }${data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}`;
-  ctx.font = font(500, 23);
-  ctx.fillStyle = '#8b93a7';
-  ctx.fillText(forecastLine, 300, Math.max(verdictEnd + 34, 566));
+  const forecastEnd = wrapCanvasText(
+    ctx,
+    forecastLine,
+    310,
+    Math.max(verdictEnd + 30, 420),
+    650,
+    28,
+    2
+  );
 
-  // Полоса оценки
-  const barY = 626;
+  const barY = Math.max(forecastEnd + 34, 510);
   const barH = 8;
-  roundedRect(ctx, left, barY, width, barH, 4);
+  roundedRect(ctx, innerLeft, barY, innerWidth, barH, 4);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.fill();
-  const fillWidth = Math.max(8, (width * data.score) / 100);
-  roundedRect(ctx, left, barY, fillWidth, barH, 4);
-  const barGradient = ctx.createLinearGradient(left, 0, left + width, 0);
+  const fillWidth = Math.max(8, (innerWidth * data.score) / 100);
+  roundedRect(ctx, innerLeft, barY, fillWidth, barH, 4);
+  const barGradient = ctx.createLinearGradient(
+    innerLeft,
+    0,
+    innerLeft + innerWidth,
+    0
+  );
   barGradient.addColorStop(0, '#e8a838');
   barGradient.addColorStop(1, '#8ed08e');
   ctx.fillStyle = barGradient;
   ctx.fill();
 
-  // Показатели
   const stats: Array<[string, string]> = [
     ['Недельный объём', km(data.summary.weeklyKm)],
     [
@@ -387,29 +397,28 @@ function renderReadinessCard(
     ['Регулярность', `${data.summary.daysPerWeek} дн/нед`],
     ['Пробежек за 120 дней', String(data.summary.runs)],
   ];
-  let sy = 700;
+  let sy = barY + 55;
   for (const [label, value] of stats) {
     ctx.font = font(500, 25);
     ctx.fillStyle = '#8b93a7';
-    ctx.fillText(label, left, sy);
+    ctx.fillText(label, innerLeft, sy);
     ctx.font = font(600, 26);
     ctx.fillStyle = '#e7e9ee';
     ctx.textAlign = 'right';
-    ctx.fillText(value, right, sy);
+    ctx.fillText(value, innerRight, sy);
     ctx.textAlign = 'left';
     sy += 48;
   }
 
-  // Рекомендации
-  let ay = sy + 38;
+  let ay = sy + 40;
   if (data.advice.length > 0) {
     ctx.font = font(600, 26);
     ctx.fillStyle = '#e8a838';
-    ctx.fillText('Рекомендации', left, ay);
+    ctx.fillText('Рекомендации', innerLeft, ay);
     ay += 44;
     for (const item of data.advice.slice(0, 5)) {
       ctx.beginPath();
-      ctx.arc(left + 12, ay - 8, 5, 0, Math.PI * 2);
+      ctx.arc(innerLeft + 12, ay - 8, 5, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
       ctx.font = font(500, 24);
@@ -417,9 +426,9 @@ function renderReadinessCard(
       const next = wrapCanvasText(
         ctx,
         item,
-        left + 28,
+        innerLeft + 28,
         ay,
-        width - 28,
+        innerWidth - 28,
         30,
         2
       );
@@ -427,17 +436,14 @@ function renderReadinessCard(
     }
   }
 
-  // Подвал
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(left, 1346);
-  ctx.lineTo(right, 1346);
+  ctx.moveTo(innerLeft, 1260);
+  ctx.lineTo(innerRight, 1260);
   ctx.stroke();
 
-  const footnote = `${
-    data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'
-  } · пробежек в истории: ${data.runsUsed}`;
+  const footnote = `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
   const saved = data.savedAt
     ? `сохранено ${new Date(data.savedAt).toLocaleString('ru-RU', {
         day: 'numeric',
@@ -446,12 +452,17 @@ function renderReadinessCard(
         minute: '2-digit',
       })}`
     : `рассчитано ${new Date().toLocaleDateString('ru-RU')}`;
-  ctx.font = font(500, 20);
+  ctx.font = font(500, 19);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText(footnote, left, 1382);
+  ctx.fillText(footnote, innerLeft, 1295);
   ctx.textAlign = 'right';
-  ctx.fillText(saved, right, 1382);
+  ctx.fillText(saved, innerRight, 1295);
   ctx.textAlign = 'left';
+
+  // Бренд — мелко внизу, чтобы не перегружать блок.
+  ctx.font = font(500, 19);
+  ctx.fillStyle = '#8b93a7';
+  ctx.fillText(`${brand} · smith.run`, left, 1370);
 
   return canvas;
 }
@@ -1159,6 +1170,8 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
           </div>
         </details>
 
+        <CompletedRaces />
+
         <details className="prep-panel">
           <summary className="prep-panel-head">
             <AppIcon name="directions_run" size={18} />
@@ -1187,7 +1200,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
         <details className="prep-panel">
           <summary className="prep-panel-head">
             <AppIcon name="military_tech" size={18} />
-            <span>История забегов</span>
+            <span>Ручные забеги</span>
             <span className="prep-panel-count">{finishedRaces.length}</span>
             <AppIcon name="expand_more" size={18} className="prep-chevron" />
           </summary>

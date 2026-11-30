@@ -1,0 +1,386 @@
+// src/components/CompletedRaces.tsx
+//
+// Состоявшиеся забеги: результаты прошлых стартов (не тренировки).
+// Используются в оценке готовности как спортивный опыт.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from 'primereact/button';
+import { InputNumber } from 'primereact/inputnumber';
+import { InputText } from 'primereact/inputtext';
+
+import { api, type RaceResult } from '../api';
+import AppIcon from './AppIcon';
+import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
+
+const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
+
+interface FormState {
+  date: string;
+  distance: number | null;
+  customDistance: boolean;
+  hours: number | null;
+  minutes: number | null;
+  seconds: number | null;
+  name: string;
+  notes: string;
+}
+
+function isPresetDistance(value: number | null): boolean {
+  return value != null && DISTANCE_PRESETS.some((preset) => preset === value);
+}
+
+function newForm(): FormState {
+  return {
+    date: '',
+    distance: 21.1,
+    customDistance: false,
+    hours: 1,
+    minutes: 45,
+    seconds: 0,
+    name: '',
+    notes: '',
+  };
+}
+
+export default function CompletedRaces() {
+  const [items, setItems] = useState<RaceResult[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<FormState>(newForm);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saveBusy, setSaveBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.raceResults();
+      setItems(res.items);
+      setError(null);
+    } catch {
+      setError('Не удалось загрузить состоявшиеся забеги.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const bests = useMemo(() => {
+    const map = new Map<number, RaceResult>();
+    for (const item of items) {
+      const key = Math.round(Number(item.distance_km) * 10) / 10;
+      const prev = map.get(key);
+      if (!prev || item.time_sec < prev.time_sec) map.set(key, item);
+    }
+    return [...map.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 4);
+  }, [items]);
+
+  const bestIds = useMemo(
+    () => new Set(bests.map(([, item]) => item.id)),
+    [bests]
+  );
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(newForm());
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (item: RaceResult) => {
+    const distance = Number(item.distance_km);
+    setEditingId(item.id);
+    setForm({
+      date: item.date.slice(0, 10),
+      distance,
+      customDistance: !isPresetDistance(distance),
+      hours: Math.floor(item.time_sec / 3600),
+      minutes: Math.floor((item.time_sec % 3600) / 60),
+      seconds: item.time_sec % 60,
+      name: item.name ?? '',
+      notes: item.notes ?? '',
+    });
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const save = async () => {
+    if (!form.date || !/^\d{4}-\d{2}-\d{2}$/.test(form.date)) {
+      setFormError('Укажи дату забега.');
+      return;
+    }
+    if (!form.distance || form.distance <= 0) {
+      setFormError('Укажи дистанцию.');
+      return;
+    }
+    const timeSec =
+      (form.hours ?? 0) * 3600 +
+      (form.minutes ?? 0) * 60 +
+      (form.seconds ?? 0);
+    if (timeSec <= 0) {
+      setFormError('Укажи время финиша.');
+      return;
+    }
+
+    setSaveBusy(true);
+    setFormError(null);
+    try {
+      const payload = {
+        date: form.date,
+        distanceKm: form.distance,
+        timeSec,
+        name: form.name.trim() || null,
+        notes: form.notes.trim() || null,
+      };
+      if (editingId) {
+        await api.raceResultUpdate(editingId, payload);
+      } else {
+        await api.raceResultCreate(payload);
+      }
+      setFormOpen(false);
+      setEditingId(null);
+      await load();
+    } catch {
+      setFormError('Не удалось сохранить забег.');
+    } finally {
+      setSaveBusy(false);
+    }
+  };
+
+  const remove = async (item: RaceResult) => {
+    if (!window.confirm('Удалить состоявшийся забег?')) return;
+    try {
+      await api.raceResultDelete(item.id);
+      setItems((prev) => prev.filter((row) => row.id !== item.id));
+    } catch {
+      setError('Не удалось удалить забег.');
+    }
+  };
+
+  return (
+    <details className="prep-panel" open>
+      <summary className="prep-panel-head">
+        <AppIcon name="emoji_events" size={18} />
+        <span>Состоявшиеся забеги</span>
+        <span className="prep-panel-count">{items.length}</span>
+        <AppIcon name="expand_more" size={18} className="prep-chevron" />
+      </summary>
+
+      <div className="prep-panel-body">
+        <div className="prep-toolbar">
+          <span className="prep-hint">
+            Только старты, не тренировки — ИИ учитывает их в анализе.
+          </span>
+          <Button size="small" onClick={openCreate}>
+            <AppIcon name="add" size={17} />
+            Добавить забег
+          </Button>
+        </div>
+
+        {bests.length > 0 && (
+          <div className="prep-bests">
+            {bests.map(([distance, item]) => (
+              <span className="prep-best" key={distance}>
+                <b>{shortKm(distance)} км</b> {fmtTarget(item.time_sec)}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {formOpen && (
+          <div className="prep-form">
+            <div className="prep-form-row">
+              <InputText
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Название забега"
+                maxLength={120}
+              />
+              <input
+                type="date"
+                className="editor-datetime"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+
+            <div className="prep-form-row prep-form-distance-row">
+              <div className="prep-distance">
+                <span className="prep-form-label">Дистанция</span>
+                <div className="prep-chips">
+                  {DISTANCE_PRESETS.map((preset) => {
+                    const active =
+                      !form.customDistance && form.distance === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`prep-chip${active ? ' is-active' : ''}`}
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            distance: preset,
+                            customDistance: false,
+                          })
+                        }
+                      >
+                        {shortKm(preset)} км
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
+                    onClick={() => setForm({ ...form, customDistance: true })}
+                  >
+                    Другое
+                  </button>
+                </div>
+                {form.customDistance && (
+                  <InputNumber
+                    value={form.distance}
+                    onChange={(e) =>
+                      setForm({ ...form, distance: e.value ?? null })
+                    }
+                    min={1}
+                    max={500}
+                    step={0.1}
+                    minFractionDigits={0}
+                    maxFractionDigits={2}
+                    suffix=" км"
+                    locale="ru-RU"
+                    useGrouping={false}
+                    placeholder="Например, 15,5"
+                    inputClassName="prep-number"
+                    autoFocus
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="prep-form-row prep-form-target">
+              <span className="prep-form-label">Время:</span>
+              <InputNumber
+                value={form.hours}
+                onChange={(e) => setForm({ ...form, hours: e.value ?? 0 })}
+                min={0}
+                max={23}
+                suffix=" ч"
+                locale="ru-RU"
+                useGrouping={false}
+                inputClassName="prep-number prep-number-sm"
+              />
+              <InputNumber
+                value={form.minutes}
+                onChange={(e) => setForm({ ...form, minutes: e.value ?? 0 })}
+                min={0}
+                max={59}
+                suffix=" мин"
+                locale="ru-RU"
+                useGrouping={false}
+                inputClassName="prep-number prep-number-sm"
+              />
+              <InputNumber
+                value={form.seconds}
+                onChange={(e) => setForm({ ...form, seconds: e.value ?? 0 })}
+                min={0}
+                max={59}
+                suffix=" сек"
+                locale="ru-RU"
+                useGrouping={false}
+                inputClassName="prep-number prep-number-sm"
+              />
+            </div>
+
+            <textarea
+              className="prep-textarea"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Заметки: трасса, погода, что запомнилось"
+              rows={2}
+              maxLength={2000}
+            />
+
+            {formError && <div className="prep-error">{formError}</div>}
+
+            <div className="prep-form-actions">
+              <Button
+                size="small"
+                text
+                onClick={() => {
+                  setFormOpen(false);
+                  setFormError(null);
+                }}
+              >
+                Отмена
+              </Button>
+              <Button
+                size="small"
+                disabled={saveBusy}
+                onClick={() => void save()}
+              >
+                {saveBusy ? 'Сохраняем…' : 'Сохранить'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {error && <div className="prep-error">{error}</div>}
+
+        {loading ? (
+          <div className="prep-hint">Загружаем…</div>
+        ) : items.length === 0 ? (
+          <div className="prep-hint">
+            Пока пусто. Добавь марафоны, полумарафоны и другие старты —
+            они помогут оценке готовности.
+          </div>
+        ) : (
+          items.map((item) => (
+            <article className="prep-result" key={item.id}>
+              <div className="prep-result-head">
+                <strong>{item.name ?? 'Забег'}</strong>
+                {bestIds.has(item.id) && (
+                  <span className="prep-pb">PB</span>
+                )}
+                <span className="prep-result-date">
+                  {fmtDay(item.date)}
+                </span>
+                <div className="prep-result-icons">
+                  <Button
+                    rounded
+                    text
+                    aria-label="Править"
+                    onClick={() => openEdit(item)}
+                  >
+                    <AppIcon name="edit" size={18} />
+                  </Button>
+                  <Button
+                    rounded
+                    text
+                    severity="danger"
+                    aria-label="Удалить"
+                    onClick={() => void remove(item)}
+                  >
+                    <AppIcon name="delete" size={18} />
+                  </Button>
+                </div>
+              </div>
+              <div className="prep-result-meta">
+                <span>{km(Number(item.distance_km))}</span>
+                <strong>{fmtTarget(item.time_sec)}</strong>
+              </div>
+              {item.notes && <p className="prep-notes">{item.notes}</p>}
+            </article>
+          ))
+        )}
+      </div>
+    </details>
+  );
+}

@@ -1264,3 +1264,83 @@ body {
   font-size: 0.75rem;
   color: #8ed08e;
 }
+
+/* Состоявшиеся забеги */
+.prep-bests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.07);
+  border: 1px solid rgba(232, 168, 56, 0.18);
+}
+
+.prep-best {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.prep-best b {
+  color: #e8a838;
+  font-weight: 600;
+}
+
+.prep-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(15, 19, 27, 0.45);
+}
+
+.prep-result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.prep-result-head strong {
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prep-result-date {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+
+.prep-pb {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #8ed08e;
+  border: 1px solid rgba(142, 208, 142, 0.4);
+  background: rgba(142, 208, 142, 0.1);
+}
+
+.prep-result-icons {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.prep-result-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-size: 0.82rem;
+  color: #8b93a7;
+}
+
+.prep-result-meta strong {
+  font-size: 0.95rem;
+  color: #e7e9ee;
+}
