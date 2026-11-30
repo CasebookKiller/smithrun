@@ -21,7 +21,7 @@ export default function AccountPage({ user, onBack }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [token, setToken] = useState('');
-  const [label, setLabel] = useState('ZeppDirect');
+  const [label, setLabel] = useState('Zepp');
   const [busy, setBusy] = useState(false);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
@@ -45,7 +45,7 @@ export default function AccountPage({ user, onBack }: Props) {
 
   const openForm = () => {
     setToken('');
-    setLabel(zepp?.label ?? 'ZeppDirect');
+    setLabel(zepp?.label ?? 'Zepp');
     setFormOpen(true);
   };
 
@@ -69,7 +69,7 @@ export default function AccountPage({ user, onBack }: Props) {
   };
 
   const unlink = async () => {
-    if (!window.confirm('Отвязать ZeppDirect?')) return;
+    if (!window.confirm('Отвязать Zepp?')) return;
     setBusy(true);
     try {
       await api.unlinkDevice(ZEPP);
@@ -120,7 +120,7 @@ export default function AccountPage({ user, onBack }: Props) {
           ) : zepp ? (
             <>
               <div className="account-row">
-                <span className="account-label">ZeppDirect</span>
+                <span className="account-label">Zepp</span>
                 <b>{zepp.label ?? 'без названия'}</b>
               </div>
               <div className="account-row">
@@ -151,7 +151,7 @@ export default function AccountPage({ user, onBack }: Props) {
           ) : (
             <div className="account-empty">
               <AppIcon name="watch_off" size={32} />
-              <div>ZeppDirect не привязан</div>
+              <div>Zepp не привязан</div>
               <Button onClick={openForm}>
                 <AppIcon name="add_link" size={18} />
                 <span>Привязать токен</span>
@@ -164,7 +164,7 @@ export default function AccountPage({ user, onBack }: Props) {
               <Password
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder="Токен ZeppDirect"
+                placeholder="Токен Zepp"
                 feedback={false}
                 toggleMask
                 className="w-full"
