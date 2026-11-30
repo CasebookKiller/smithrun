@@ -49,10 +49,9 @@ export default function LoginPage({ brand, onLogin }: Props) {
         }}
       >
         <div className="login-brand">
-          <AppIcon name="menu_book" size={26} />
+          <AppIcon name="directions_run" size={26} />
           <span>{brand}</span>
         </div>
-        <div className="login-sub">живой журнал</div>
 
         <InputText
           value={login}

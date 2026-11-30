@@ -20,6 +20,7 @@ export default function App() {
     try {
       const cfg = await api.appConfig();
       setBrand(cfg.brandName);
+      document.title = cfg.brandName;
     } catch {
       /* оставляем дефолт */
     }

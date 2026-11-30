@@ -115,7 +115,7 @@ export default function TimelinePage({ user, brand, onOpenAccount, onLogout }: P
     <div className="timeline">
       <header className="timeline-header">
         <div className="brand">
-          <AppIcon name="menu_book" size={22} />
+          <AppIcon name="directions_run" size={22} />
           <span>{brand}</span>
         </div>
         <div className="header-spacer" />
