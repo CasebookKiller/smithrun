@@ -281,20 +281,21 @@ function renderReadinessCard(
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1440;
+  canvas.height = 1920;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
   const font = (weight: number, size: number) =>
     `${weight} ${size}px Inter, system-ui, sans-serif`;
 
-  const background = ctx.createLinearGradient(0, 0, 1080, 1440);
+  const background = ctx.createLinearGradient(0, 0, 1080, 1920);
   background.addColorStop(0, '#131926');
   background.addColorStop(1, '#0b0e14');
   ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 1080, 1440);
+  ctx.fillRect(0, 0, 1080, 1920);
 
-  roundedRect(ctx, 48, 48, 984, 1344, 36);
+  // Карточка с полями сверху/снизу под интерфейс сторис.
+  roundedRect(ctx, 48, 150, 984, 1620, 40);
   ctx.fillStyle = 'rgba(23, 28, 38, 0.94)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
@@ -304,25 +305,24 @@ function renderReadinessCard(
   const left = 96;
   const right = 984;
 
-  // Строка старта — как над блоком на странице.
   const header = data.plannedRace
     ? `${data.plannedRace.name ?? 'Старт'} · ${fmtDay(data.plannedRace.date)}`
     : 'Оценка готовности';
-  ctx.font = font(500, 22);
+  ctx.font = font(500, 23);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText(header, left, 112);
+  ctx.fillText(header, left, 240);
 
   const meta = `${km(data.distanceKm)}${
     data.targetTimeSec != null
       ? ` · цель ${data.targetLabel}`
       : ' · цель не задана'
   }`;
-  ctx.font = font(600, 32);
+  ctx.font = font(600, 36);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(meta, left, 158);
+  ctx.fillText(meta, left, 298);
 
-  // Сам блок анализа.
-  roundedRect(ctx, 72, 200, 936, 1140, 24);
+  // Блок анализа.
+  roundedRect(ctx, 72, 360, 936, 1350, 24);
   ctx.fillStyle = 'rgba(15, 19, 27, 0.6)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
@@ -335,25 +335,25 @@ function renderReadinessCard(
   const accent = LEVEL_COLORS[data.level];
 
   ctx.beginPath();
-  ctx.arc(200, 350, 74, 0, Math.PI * 2);
+  ctx.arc(200, 520, 86, 0, Math.PI * 2);
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 8;
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.font = font(700, 58);
+  ctx.font = font(700, 64);
   ctx.fillStyle = accent;
-  ctx.fillText(String(data.score), 200, 370);
+  ctx.fillText(String(data.score), 200, 542);
   ctx.textAlign = 'left';
 
-  ctx.font = font(600, 32);
+  ctx.font = font(600, 36);
   ctx.fillStyle = '#e7e9ee';
   const verdictEnd = wrapCanvasText(
     ctx,
     data.verdict,
-    310,
-    310,
-    650,
-    40,
+    320,
+    478,
+    620,
+    44,
     2
   );
 
@@ -363,20 +363,20 @@ function renderReadinessCard(
   const forecastEnd = wrapCanvasText(
     ctx,
     forecastLine,
-    310,
-    Math.max(verdictEnd + 30, 420),
-    650,
-    28,
+    320,
+    Math.max(verdictEnd + 30, 590),
+    620,
+    30,
     2
   );
 
-  const barY = Math.max(forecastEnd + 34, 510);
-  const barH = 8;
-  roundedRect(ctx, innerLeft, barY, innerWidth, barH, 4);
+  const barY = Math.max(forecastEnd + 40, 720);
+  const barH = 10;
+  roundedRect(ctx, innerLeft, barY, innerWidth, barH, 5);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.fill();
   const fillWidth = Math.max(8, (innerWidth * data.score) / 100);
-  roundedRect(ctx, innerLeft, barY, fillWidth, barH, 4);
+  roundedRect(ctx, innerLeft, barY, fillWidth, barH, 5);
   const barGradient = ctx.createLinearGradient(
     innerLeft,
     0,
@@ -397,50 +397,50 @@ function renderReadinessCard(
     ['Регулярность', `${data.summary.daysPerWeek} дн/нед`],
     ['Пробежек за 120 дней', String(data.summary.runs)],
   ];
-  let sy = barY + 55;
+  let sy = barY + 75;
   for (const [label, value] of stats) {
-    ctx.font = font(500, 25);
+    ctx.font = font(500, 27);
     ctx.fillStyle = '#8b93a7';
     ctx.fillText(label, innerLeft, sy);
-    ctx.font = font(600, 26);
+    ctx.font = font(600, 28);
     ctx.fillStyle = '#e7e9ee';
     ctx.textAlign = 'right';
     ctx.fillText(value, innerRight, sy);
     ctx.textAlign = 'left';
-    sy += 48;
+    sy += 62;
   }
 
-  let ay = sy + 40;
+  let ay = sy + 50;
   if (data.advice.length > 0) {
-    ctx.font = font(600, 26);
+    ctx.font = font(600, 28);
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
-    ay += 44;
-    for (const item of data.advice.slice(0, 5)) {
+    ay += 48;
+    for (const item of data.advice.slice(0, 6)) {
       ctx.beginPath();
-      ctx.arc(innerLeft + 12, ay - 8, 5, 0, Math.PI * 2);
+      ctx.arc(innerLeft + 12, ay - 8, 6, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
-      ctx.font = font(500, 24);
+      ctx.font = font(500, 26);
       ctx.fillStyle = '#d7dbe4';
       const next = wrapCanvasText(
         ctx,
         item,
-        innerLeft + 28,
+        innerLeft + 30,
         ay,
-        innerWidth - 28,
-        30,
+        innerWidth - 30,
+        34,
         2
       );
-      ay = Math.max(ay + 38, next + 10);
+      ay = Math.max(ay + 44, next + 14);
     }
   }
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(innerLeft, 1260);
-  ctx.lineTo(innerRight, 1260);
+  ctx.moveTo(innerLeft, 1640);
+  ctx.lineTo(innerRight, 1640);
   ctx.stroke();
 
   const footnote = `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
@@ -452,17 +452,16 @@ function renderReadinessCard(
         minute: '2-digit',
       })}`
     : `рассчитано ${new Date().toLocaleDateString('ru-RU')}`;
-  ctx.font = font(500, 19);
+  ctx.font = font(500, 20);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText(footnote, innerLeft, 1295);
+  ctx.fillText(footnote, innerLeft, 1676);
   ctx.textAlign = 'right';
-  ctx.fillText(saved, innerRight, 1295);
+  ctx.fillText(saved, innerRight, 1676);
   ctx.textAlign = 'left';
 
-  // Бренд — мелко внизу, чтобы не перегружать блок.
-  ctx.font = font(500, 19);
+  ctx.font = font(500, 20);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText(`${brand} · smith.run`, left, 1370);
+  ctx.fillText(`${brand} · smith.run`, left, 1745);
 
   return canvas;
 }
