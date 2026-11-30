@@ -271,14 +271,8 @@ export default function RacePage({ onBack }: Props) {
               />
             </div>
             <div className="account-subtitle">Цель (ч : мин)</div>
-            <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
-              </div>
-            </div>
+            <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
+            <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
 
             <Button severity="secondary" outlined onClick={() => void getForecast()} disabled={!distance || forecastBusy}>
               <AppIcon name="auto_awesome" size={18} />
@@ -336,14 +330,8 @@ export default function RacePage({ onBack }: Props) {
                 label="км"
               />
               <div className="account-subtitle" style={{ marginTop: 0 }}>Время от старта</div>
-              <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Wheel values={HOURS} value={hours ?? 0} onChange={(v) => setHours(v)} label="часы" />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Wheel values={MINUTES} value={minutes ?? 0} onChange={(v) => setMinutes(v)} label="минуты" />
-                </div>
-              </div>
+              <Wheel values={HOURS} value={hours ?? 0} onChange={(v) => setHours(v)} label="часы" />
+              <Wheel values={MINUTES} value={minutes ?? 0} onChange={(v) => setMinutes(v)} label="минуты" />
               <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
               <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
 
@@ -358,7 +346,7 @@ export default function RacePage({ onBack }: Props) {
                 </div>
               )}
 
-              <div className="account-actions">
+              <div className="account-actions race-actions">
                 <Button onClick={() => void fix()}>
                   <AppIcon name="flag" size={18} />
                   <span>Зафиксировать</span>
