@@ -610,3 +610,24 @@ body {
   width: auto;
   margin: 0;
 }
+
+/* Ползунок финиша */
+.finish-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.finish-slider input[type='range'] {
+  width: 100%;
+  accent-color: #e05a5a;
+  height: 28px;
+}
+
+.finish-slider span {
+  font-size: 0.7rem;
+  color: #e05a5a;
+  text-align: center;
+}

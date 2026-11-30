@@ -65,6 +65,7 @@ export default function RacePage({ onBack }: Props) {
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
   const [lastAiKm, setLastAiKm] = useState(0);
+  const [finishProgress, setFinishProgress] = useState(0);
 
   const flushQueue = useCallback(async (id: string) => {
     try {
@@ -183,6 +184,26 @@ export default function RacePage({ onBack }: Props) {
   const fix = async () => {
     if (!session || km <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
+    const last = splits[splits.length - 1];
+    if (last) {
+      if (km <= Number(last.km)) {
+        setError(`Км ${km} уже был или меньше (последний ${Number(last.km)}). Введи больше.`);
+        return;
+      }
+      if (cumulative <= last.cumulative_sec) {
+        setError(`Время ${fmt(cumulative)} меньше предыдущего (${fmt(last.cumulative_sec)}). Проверь.`);
+        return;
+      }
+      const dk = km - Number(last.km);
+      const dt = cumulative - last.cumulative_sec;
+      const pace = dt / dk;
+      if (pace < 150 || pace > 900) {
+        if (!window.confirm(`Темп ${fmt(pace)}/км выглядит странно. Всё равно зафиксировать?`)) {
+          return;
+        }
+      }
+    }
+    setError(null);
     setSplits((prev) => [
       ...prev,
       { id: `local-${km}`, km, cumulative_sec: cumulative, split_sec: null, hr, note: null },
@@ -221,7 +242,6 @@ export default function RacePage({ onBack }: Props) {
 
   const finish = async () => {
     if (!session) return;
-    if (!window.confirm('Финиш? Забег будет сохранён в журнал.')) return;
     try {
       await api.raceFinish(session.id);
       localStorage.removeItem(ACTIVE_KEY);
@@ -359,10 +379,23 @@ export default function RacePage({ onBack }: Props) {
                   <AppIcon name="auto_awesome" size={18} />
                   <span>{aiBusy ? 'ИИ…' : 'Спросить ИИ'}</span>
                 </Button>
-                <Button severity="danger" outlined onClick={() => void finish()}>
-                  <AppIcon name="stop_circle" size={18} />
-                  <span>Финиш</span>
-                </Button>
+                <div className="finish-slider">
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={finishProgress}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setFinishProgress(v);
+                      if (v >= 100) {
+                        setFinishProgress(0);
+                        void finish();
+                      }
+                    }}
+                  />
+                  <span>Потяни вправо для финиша</span>
+                </div>
               </div>
             </section>
 
