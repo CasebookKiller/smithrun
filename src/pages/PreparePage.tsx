@@ -20,6 +20,7 @@ import {
 import AppIcon from '../components/AppIcon';
 
 interface Props {
+  brand: string;
   onBack: () => void;
   onOpenAccount: () => void;
 }
@@ -114,6 +115,293 @@ function fmtShort(value: string): string {
   });
 }
 
+const LEVEL_COLORS: Record<Readiness['level'], string> = {
+  ready: '#8ed08e',
+  almost: '#e8a838',
+  low: '#ff8b8b',
+};
+
+function readinessFileName(data: Readiness): string {
+  return `gotovnost-${data.plannedRace?.date ?? todayIso()}`;
+}
+
+function readinessText(data: Readiness, brand: string): string {
+  const header = data.plannedRace
+    ? `${data.plannedRace.name ?? 'Старт'} — ${fmtDay(data.plannedRace.date)}`
+    : 'Оценка без привязки к старту';
+  const target = data.targetTimeSec != null ? `, цель ${data.targetLabel}` : '';
+  const lines = [
+    `${brand} · готовность к старту`,
+    header,
+    `${km(data.distanceKm)}${target}`,
+    `Оценка: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
+    data.verdict,
+    `Прогноз: ${data.predictedLabel}`,
+    `Объём: ${km(data.summary.weeklyKm)}/нед, длинная ${
+      data.summary.longest ? km(data.summary.longest.distanceKm) : '—'
+    }, ${data.summary.daysPerWeek} дн/нед`,
+  ];
+  if (data.advice.length > 0) {
+    lines.push('', 'Рекомендации:', ...data.advice.map((item) => `• ${item}`));
+  }
+  lines.push('', `Рассчитано ${new Date().toLocaleDateString('ru-RU')}`);
+  return lines.join('\n');
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function copyReadinessText(
+  data: Readiness,
+  brand: string
+): Promise<'copied' | 'downloaded'> {
+  const text = readinessText(data, brand);
+  try {
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch {
+    /* пробуем старый способ */
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (ok) return 'copied';
+  } catch {
+    /* сохраняем файлом */
+  }
+  downloadBlob(
+    new Blob([text], { type: 'text/plain;charset=utf-8' }),
+    `${readinessFileName(data)}.txt`
+  );
+  return 'downloaded';
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines: number
+): number {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (current && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines && shown.length > 0) {
+    let last = shown[shown.length - 1];
+    while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+      last = last.slice(0, -1);
+    }
+    shown[shown.length - 1] = `${last.trimEnd()}…`;
+  }
+
+  shown.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
+  return y + shown.length * lineHeight;
+}
+
+function renderReadinessCard(
+  data: Readiness,
+  brand: string
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  const font = (weight: number, size: number) =>
+    `${weight} ${size}px Inter, system-ui, sans-serif`;
+
+  const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+  background.addColorStop(0, '#182030');
+  background.addColorStop(0.55, '#0f131b');
+  background.addColorStop(1, '#0b0e14');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  // Шапка
+  ctx.fillStyle = '#e8a838';
+  ctx.fillRect(72, 72, 8, 56);
+  ctx.font = font(700, 40);
+  ctx.fillStyle = '#e8a838';
+  ctx.fillText(brand.slice(0, 26), 100, 112);
+  ctx.font = font(500, 23);
+  ctx.fillStyle = '#8b93a7';
+  ctx.fillText('Анализ готовности', 100, 146);
+  ctx.textAlign = 'right';
+  ctx.fillText(new Date().toLocaleDateString('ru-RU'), 1008, 112);
+  ctx.textAlign = 'left';
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(72, 196);
+  ctx.lineTo(1008, 196);
+  ctx.stroke();
+
+  // Заголовок старта
+  const title = data.plannedRace
+    ? data.plannedRace.name ?? 'Старт'
+    : 'Оценка готовности';
+  ctx.font = font(700, 44);
+  ctx.fillStyle = '#ffffff';
+  let y = wrapCanvasText(ctx, title, 72, 280, 690, 54, 2);
+
+  const meta = data.plannedRace
+    ? `${fmtDay(data.plannedRace.date)} · ${km(data.distanceKm)}${
+        data.targetTimeSec != null ? ` · цель ${data.targetLabel}` : ''
+      }`
+    : `${km(data.distanceKm)}${
+        data.targetTimeSec != null ? ` · цель ${data.targetLabel}` : ''
+      }`;
+  ctx.font = font(500, 25);
+  ctx.fillStyle = '#8b93a7';
+  ctx.fillText(meta, 72, y + 8);
+
+  // Оценка в круге
+  const accent = LEVEL_COLORS[data.level];
+  ctx.beginPath();
+  ctx.arc(940, 300, 78, 0, Math.PI * 2);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.font = font(700, 56);
+  ctx.fillStyle = accent;
+  ctx.fillText(String(data.score), 940, 320);
+  ctx.font = font(500, 21);
+  ctx.fillStyle = '#8b93a7';
+  ctx.fillText(LEVEL_LABELS[data.level], 940, 356);
+  ctx.textAlign = 'left';
+
+  // Вердикт
+  ctx.font = font(600, 31);
+  ctx.fillStyle = '#e7e9ee';
+  y = wrapCanvasText(ctx, data.verdict, 72, 470, 930, 40, 2);
+
+  // Показатели
+  const stats: Array<[string, string]> = [
+    ['Прогноз', data.predictedLabel],
+    ['Цель', data.targetTimeSec != null ? data.targetLabel : 'не задана'],
+    ['Недельный объём', km(data.summary.weeklyKm)],
+    ['Длинная', data.summary.longest ? km(data.summary.longest.distanceKm) : '—'],
+    ['Регулярность', `${data.summary.daysPerWeek} дн/нед`],
+    ['Пробежек за 120 дней', String(data.summary.runs)],
+  ];
+  let sy = Math.max(y + 54, 560);
+  for (const [label, value] of stats) {
+    ctx.font = font(500, 25);
+    ctx.fillStyle = '#8b93a7';
+    ctx.fillText(label, 72, sy);
+    ctx.font = font(600, 26);
+    ctx.fillStyle = '#e7e9ee';
+    ctx.textAlign = 'right';
+    ctx.fillText(value, 1008, sy);
+    ctx.textAlign = 'left';
+    sy += 46;
+  }
+
+  // Рекомендации
+  let ay = sy + 26;
+  if (data.advice.length > 0) {
+    ctx.font = font(600, 27);
+    ctx.fillStyle = '#e8a838';
+    ctx.fillText('Рекомендации', 72, ay);
+    ay += 42;
+    for (const item of data.advice.slice(0, 4)) {
+      ctx.beginPath();
+      ctx.arc(84, ay - 8, 5, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.font = font(500, 25);
+      ctx.fillStyle = '#d7dbe4';
+      const next = wrapCanvasText(ctx, item, 104, ay, 880, 33, 2);
+      ay = Math.max(ay + 38, next + 12);
+    }
+  }
+
+  // Подвал
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.beginPath();
+  ctx.moveTo(72, 1280);
+  ctx.lineTo(1008, 1280);
+  ctx.stroke();
+  ctx.font = font(500, 21);
+  ctx.fillStyle = '#8b93a7';
+  ctx.fillText(`${brand} · smith.run`, 72, 1322);
+  ctx.textAlign = 'right';
+  ctx.fillText(
+    `${data.ai ? 'ИИ' : 'расчёт'} · ${new Date().toLocaleDateString('ru-RU')}`,
+    1008,
+    1322
+  );
+  ctx.textAlign = 'left';
+
+  return canvas;
+}
+
+async function shareReadinessImage(
+  data: Readiness,
+  brand: string
+): Promise<'shared' | 'saved' | 'cancelled'> {
+  const canvas = renderReadinessCard(data, brand);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.92)
+  );
+  if (!blob) throw new Error('jpeg_failed');
+
+  const filename = `${readinessFileName(data)}.jpg`;
+  const file = new File([blob], filename, { type: 'image/jpeg' });
+  const nav = navigator as Navigator & {
+    canShare?: (data: ShareData) => boolean;
+    share?: (data: ShareData) => Promise<void>;
+  };
+
+  if (nav.share && nav.canShare?.({ files: [file] })) {
+    try {
+      await nav.share({
+        files: [file],
+        title: 'Анализ готовности',
+        text: data.verdict,
+      });
+      return 'shared';
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return 'cancelled';
+      /* иначе сохраняем файлом */
+    }
+  }
+
+  downloadBlob(blob, filename);
+  return 'saved';
+}
+
 function daysUntil(day: string): number {
   const [y, m, d] = day.slice(0, 10).split('-').map(Number);
   const target = Date.UTC(y, m - 1, d);
@@ -159,7 +447,45 @@ function newForm(): FormState {
   };
 }
 
-function ReadinessBlock({ data }: { data: Readiness }) {
+function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
+  const [busy, setBusy] = useState<'text' | 'image' | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const copyText = async () => {
+    setBusy('text');
+    try {
+      const result = await copyReadinessText(data, brand);
+      setNotice(
+        result === 'copied' ? 'Текст скопирован' : 'Текст сохранён в файл'
+      );
+    } catch {
+      setNotice('Не удалось скопировать');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const shareImage = async () => {
+    setBusy('image');
+    try {
+      const result = await shareReadinessImage(data, brand);
+      if (result === 'cancelled') return;
+      setNotice(
+        result === 'shared' ? 'Картинка отправлена' : 'JPEG сохранён'
+      );
+    } catch {
+      setNotice('Не удалось сделать картинку');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <div className="prep-readiness">
       <div className="prep-readiness-head">
@@ -198,6 +524,28 @@ function ReadinessBlock({ data }: { data: Readiness }) {
         </ul>
       )}
 
+      <div className="prep-share-actions">
+        <Button
+          size="small"
+          text
+          disabled={busy !== null}
+          onClick={() => void copyText()}
+        >
+          <AppIcon name="content_copy" size={17} />
+          {busy === 'text' ? 'Копируем…' : 'Текст'}
+        </Button>
+        <Button
+          size="small"
+          text
+          disabled={busy !== null}
+          onClick={() => void shareImage()}
+        >
+          <AppIcon name="image" size={17} />
+          {busy === 'image' ? 'Готовим…' : 'JPEG'}
+        </Button>
+        {notice && <span className="prep-share-note">{notice}</span>}
+      </div>
+
       <div className="prep-footnote">
         {data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в
         истории: {data.runsUsed}
@@ -206,7 +554,7 @@ function ReadinessBlock({ data }: { data: Readiness }) {
   );
 }
 
-export default function PreparePage({ onBack, onOpenAccount }: Props) {
+export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -441,7 +789,9 @@ export default function PreparePage({ onBack, onOpenAccount }: Props) {
         </div>
 
         {state?.error && <div className="prep-error">{state.error}</div>}
-        {state?.data && <ReadinessBlock data={state.data} />}
+        {state?.data && (
+          <ReadinessBlock data={state.data} brand={brand} />
+        )}
       </article>
     );
   };

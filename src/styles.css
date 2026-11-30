@@ -1250,3 +1250,17 @@ body {
 .prep-distance .p-inputnumber {
   width: 100%;
 }
+
+/* Экспорт анализа готовности */
+.prep-share-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.1rem;
+}
+
+.prep-share-note {
+  font-size: 0.75rem;
+  color: #8ed08e;
+}

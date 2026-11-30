@@ -199,6 +199,14 @@ export class ApiError extends Error {
 
 const TOKEN_KEY = 'smithrun_token';
 
+function clientTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -292,7 +300,7 @@ export const api = {
       };
     }>('/training/forecast', {
       method: 'POST',
-      body: JSON.stringify({ distanceKm, targetTimeSec }),
+      body: JSON.stringify({ distanceKm, targetTimeSec, timezone: clientTimeZone() }),
     });
   },
   async raceCreate(input: {
@@ -381,7 +389,7 @@ export const api = {
   }) {
     return request<{ ok: true; readiness: Readiness }>('/training/readiness', {
       method: 'POST',
-      body: JSON.stringify(input),
+      body: JSON.stringify({ ...input, timezone: clientTimeZone() }),
     });
   },
   async me() {

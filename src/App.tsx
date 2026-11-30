@@ -143,6 +143,7 @@ export default function App() {
   if (view === 'prepare') {
     return (
       <PreparePage
+        brand={brand}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
       />
