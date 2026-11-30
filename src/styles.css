@@ -1352,3 +1352,50 @@ body {
   align-items: center;
   gap: 0.35rem;
 }
+
+/* Подсказка к периоду оценки */
+.prep-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.prep-help-btn:hover,
+.prep-help-btn[aria-expanded='true'] {
+  color: #e8a838;
+  border-color: #e8a838;
+}
+
+.prep-help-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  background: rgba(232, 168, 56, 0.06);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #d7dbe4;
+}
+
+.prep-help-pop b {
+  color: #e8a838;
+}
+
+.prep-help-pop ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}

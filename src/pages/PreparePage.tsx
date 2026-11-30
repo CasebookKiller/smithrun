@@ -685,6 +685,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
     {}
   );
   const [periods, setPeriods] = useState<Record<string, number>>({});
+  const [helpId, setHelpId] = useState<string | null>(null);
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -941,7 +942,40 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
               {days} дн.
             </button>
           ))}
+          <button
+            type="button"
+            className="prep-help-btn"
+            aria-label="Что значит период"
+            aria-expanded={helpId === race.id}
+            title="Что значит период"
+            onClick={() =>
+              setHelpId((prev) => (prev === race.id ? null : race.id))
+            }
+          >
+            <AppIcon name="help" size={16} />
+          </button>
         </div>
+
+        {helpId === race.id && (
+          <div className="prep-help-pop" role="note">
+            <b>Период</b> — за какой срок берём тренировки Zepp для расчёта.
+            <ul>
+              <li>
+                <b>90 дней</b> — текущая форма: быстрее видно паузы и свежий
+                объём.
+              </li>
+              <li>
+                <b>182 дня</b> — полгода: баланс текущей формы и базы.
+              </li>
+              <li>
+                <b>365 дней</b> — год: общая база и регулярность, сглаживает
+                сезонные провалы.
+              </li>
+            </ul>
+            Влияет на объём, длинную, темп и регулярность, а также на прогноз и
+            советы ИИ.
+          </div>
+        )}
 
         <div className="prep-race-actions-row">
           <Button
