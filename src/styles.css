@@ -658,7 +658,7 @@ body {
 .finish-knob {
   position: absolute;
   left: 4px;
-  top: 4px;
+  top: calc(50% - 26px);
   width: 52px;
   height: 52px;
   border-radius: 50%;

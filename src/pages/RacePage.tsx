@@ -197,6 +197,10 @@ export default function RacePage({ onBack }: Props) {
   const fix = async () => {
     if (!session || km <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
+    if (cumulative > elapsed + 120) {
+      setError(`Время ${fmt(cumulative)} больше таймера (${fmt(elapsed)}). Проверь часы.`);
+      return;
+    }
     const last = splits[splits.length - 1];
     if (last) {
       if (km <= Number(last.km)) {
