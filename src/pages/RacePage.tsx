@@ -68,6 +68,8 @@ export default function RacePage({ onBack }: Props) {
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
+  const [undoSec, setUndoSec] = useState(0);
+  const [pending, setPending] = useState<{ message: string; run: () => void } | null>(null);
   const undoTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -124,6 +126,25 @@ export default function RacePage({ onBack }: Props) {
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
   }, [flushQueue]);
+
+  useEffect(() => {
+    if (!undoId) {
+      setUndoSec(0);
+      return;
+    }
+    setUndoSec(10);
+    const t = setInterval(() => {
+      setUndoSec((v) => {
+        if (v <= 1) {
+          clearInterval(t);
+          setUndoId(null);
+          return 0;
+        }
+        return v - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [undoId]);
 
   const lastSplit = splits[splits.length - 1];
   const lastKm = lastSplit ? Number(lastSplit.km) : 0;
@@ -194,15 +215,16 @@ export default function RacePage({ onBack }: Props) {
     }
   };
 
-  const fix = async () => {
+  const fix = async (force = false) => {
     if (!session || km <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
     const diff = cumulative - elapsed;
-    if (diff < -180 || diff > 300) {
-      const ok = window.confirm(
-        `Таймер: ${fmt(elapsed)}, ты вводишь ${fmt(cumulative)}. Всё верно?`
-      );
-      if (!ok) return;
+    if (!force && (diff < -180 || diff > 300)) {
+      setPending({
+        message: `Таймер ${fmt(elapsed)}, вводишь ${fmt(cumulative)}. Всё верно?`,
+        run: () => void fix(true),
+      });
+      return;
     }
     const last = splits[splits.length - 1];
     if (last) {
@@ -222,14 +244,12 @@ export default function RacePage({ onBack }: Props) {
           ? session.target_time_sec / Number(session.distance_km)
           : Number(last.cumulative_sec) / Number(last.km);
       const deviates = targetPace > 0 && Math.abs(pace - targetPace) / targetPace > 0.3;
-      if (pace < 150 || pace > 900 || deviates) {
-        if (
-          !window.confirm(
-            `Темп ${fmt(pace)}/км отличается от ожидаемого ${fmt(targetPace)}/км. Зафиксировать?`
-          )
-        ) {
-          return;
-        }
+      if (!force && (pace < 150 || pace > 900 || deviates)) {
+        setPending({
+          message: `Темп ${fmt(pace)}/км отличается от ожидаемого ${fmt(targetPace)}/км. Зафиксировать?`,
+          run: () => void fix(true),
+        });
+        return;
       }
     }
     setError(null);
@@ -464,24 +484,45 @@ export default function RacePage({ onBack }: Props) {
               )}
 
               <div className="account-actions race-actions">
-                <div className="hold-wrap">
-                  <Button
-                    onPointerDown={startHold}
-                    onPointerUp={cancelHold}
-                    onPointerLeave={cancelHold}
-                    onPointerCancel={cancelHold}
-                    onContextMenu={(e) => e.preventDefault()}
-                  >
-                    <AppIcon name="flag" size={18} />
-                    <span>{holdProgress > 0 ? 'Держи…' : 'Держи 2 сек'}</span>
-                  </Button>
-                  <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
-                </div>
-                {undoId && (
+                {pending ? (
+                  <>
+                    <div className="account-hint" style={{ width: '100%', textAlign: 'center' }}>
+                      {pending.message}
+                    </div>
+                    <Button
+                      onClick={() => {
+                        const run = pending.run;
+                        setPending(null);
+                        run();
+                      }}
+                    >
+                      <AppIcon name="check" size={18} />
+                      <span>Да, верно</span>
+                    </Button>
+                    <Button severity="secondary" outlined onClick={() => setPending(null)}>
+                      <AppIcon name="edit" size={18} />
+                      <span>Исправить</span>
+                    </Button>
+                  </>
+                ) : undoId ? (
                   <Button severity="secondary" outlined onClick={() => void undoLast()}>
                     <AppIcon name="undo" size={18} />
-                    <span>Отменить</span>
+                    <span>Отменить · {undoSec}с</span>
                   </Button>
+                ) : (
+                  <div className="hold-wrap">
+                    <Button
+                      onPointerDown={startHold}
+                      onPointerUp={cancelHold}
+                      onPointerLeave={cancelHold}
+                      onPointerCancel={cancelHold}
+                      onContextMenu={(e) => e.preventDefault()}
+                    >
+                      <AppIcon name="flag" size={18} />
+                      <span>{holdProgress > 0 ? 'Держи…' : 'Держи 2 сек'}</span>
+                    </Button>
+                    <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
+                  </div>
                 )}
                 <Button severity="secondary" outlined onClick={() => void askAi()} disabled={aiBusy}>
                   <AppIcon name="auto_awesome" size={18} />
