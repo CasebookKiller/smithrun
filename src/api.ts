@@ -93,6 +93,9 @@ export interface PlannedRace {
   name: string | null;
   priority: 'A' | 'B' | 'C';
   notes: string | null;
+  /** Последний сохранённый анализ готовности. */
+  readiness: Readiness | null;
+  readiness_at: string | null;
   created_at: string;
 }
 
@@ -159,6 +162,9 @@ export interface Readiness {
   level: 'ready' | 'almost' | 'low';
   verdict: string;
   advice: string[];
+  /** Когда анализ сохранён в planned_races (если сохранялся). */
+  savedAt?: string | null;
+  saved?: boolean;
 }
 
 export interface Device {
