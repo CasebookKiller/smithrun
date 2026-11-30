@@ -1265,7 +1265,7 @@ body {
   color: #8ed08e;
 }
 
-/* Состоявшиеся забеги */
+/* Прошедшие забеги */
 .prep-bests {
   display: flex;
   flex-wrap: wrap;

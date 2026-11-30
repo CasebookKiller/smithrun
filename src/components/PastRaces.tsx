@@ -1,6 +1,6 @@
-// src/components/CompletedRaces.tsx
+// src/components/PastRaces.tsx
 //
-// Состоявшиеся забеги: результаты прошлых стартов (не тренировки).
+// Прошедшие забеги: результаты прошлых стартов (не тренировки).
 // Используются в оценке готовности как спортивный опыт.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -42,7 +42,7 @@ function newForm(): FormState {
   };
 }
 
-export default function CompletedRaces() {
+export default function PastRaces() {
   const [items, setItems] = useState<RaceResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export default function CompletedRaces() {
       setItems(res.items);
       setError(null);
     } catch {
-      setError('Не удалось загрузить состоявшиеся забеги.');
+      setError('Не удалось загрузить прошедшие забеги.');
     } finally {
       setLoading(false);
     }
@@ -155,7 +155,7 @@ export default function CompletedRaces() {
   };
 
   const remove = async (item: RaceResult) => {
-    if (!window.confirm('Удалить состоявшийся забег?')) return;
+    if (!window.confirm('Удалить прошедший забег?')) return;
     try {
       await api.raceResultDelete(item.id);
       setItems((prev) => prev.filter((row) => row.id !== item.id));
@@ -168,7 +168,7 @@ export default function CompletedRaces() {
     <details className="prep-panel" open>
       <summary className="prep-panel-head">
         <AppIcon name="emoji_events" size={18} />
-        <span>Состоявшиеся забеги</span>
+        <span>Прошедшие забеги</span>
         <span className="prep-panel-count">{items.length}</span>
         <AppIcon name="expand_more" size={18} className="prep-chevron" />
       </summary>

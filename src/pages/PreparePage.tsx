@@ -18,7 +18,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
-import CompletedRaces from '../components/CompletedRaces';
+import PastRaces from '../components/PastRaces';
 
 interface Props {
   brand: string;
@@ -1169,7 +1169,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
           </div>
         </details>
 
-        <CompletedRaces />
+        <PastRaces />
 
         <details className="prep-panel">
           <summary className="prep-panel-head">
