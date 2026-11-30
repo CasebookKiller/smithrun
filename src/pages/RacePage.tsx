@@ -60,7 +60,7 @@ export default function RacePage({ onBack }: Props) {
   const [km, setKm] = useState<number>(1);
   const [hours, setHours] = useState<number | null>(0);
   const [minutes, setMinutes] = useState<number | null>(0);
-  const [hr, setHr] = useState<number | null>(null);
+  const [hr, setHr] = useState<number | null>(120);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
@@ -309,7 +309,6 @@ export default function RacePage({ onBack }: Props) {
       setError('Нет связи — отметка сохранена локально');
     }
     setKm(effectiveKm + 1);
-    setHr(null);
   };
 
   const startAiHold = () => {
