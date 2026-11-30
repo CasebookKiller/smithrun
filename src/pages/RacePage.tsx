@@ -48,6 +48,8 @@ export default function RacePage({ onBack }: Props) {
   const [targetH, setTargetH] = useState<number | null>(4);
   const [targetM, setTargetM] = useState<number | null>(0);
   const [name, setName] = useState('');
+  const [forecast, setForecast] = useState<any>(null);
+  const [forecastBusy, setForecastBusy] = useState(false);
 
   // checkpoint wheels
   const [km, setKm] = useState<number>(1);
@@ -125,6 +127,27 @@ export default function RacePage({ onBack }: Props) {
       setMinutes(Math.floor((elapsed % 3600) / 60));
     }
   }, [elapsed, session]);
+
+  const getForecast = async () => {
+    if (!distance) return;
+    setForecastBusy(true);
+    setError(null);
+    try {
+      const target =
+        targetH == null && targetM == null
+          ? null
+          : (targetH ?? 0) * 3600 + (targetM ?? 0) * 60;
+      const res = await api.trainingForecast(distance, target);
+      setForecast(res.forecast);
+      const sec = res.forecast.predictedSec;
+      setTargetH(Math.floor(sec / 3600));
+      setTargetM(Math.floor((sec % 3600) / 60));
+    } catch {
+      setError('Не удалось получить прогноз (нужна история Zepp)');
+    } finally {
+      setForecastBusy(false);
+    }
+  };
 
   const start = async () => {
     if (!distance) return;
@@ -242,6 +265,30 @@ export default function RacePage({ onBack }: Props) {
                 <InputNumber value={targetM} onValueChange={(e) => setTargetM(e.value ?? null)} placeholder="мин" min={0} max={59} />
               </div>
             </div>
+            <Button severity="secondary" outlined onClick={() => void getForecast()} disabled={!distance || forecastBusy}>
+              <AppIcon name="auto_awesome" size={18} />
+              <span>{forecastBusy ? 'Считаем…' : 'Прогноз по истории'}</span>
+            </Button>
+            {forecast && (
+              <div className="account-hint" style={{ fontSize: '0.8rem' }}>
+                Прогноз: <b>{forecast.predictedLabel}</b>
+                {forecast.ai ? ' · ИИ' : ' · расчёт'} · {forecast.runsUsed} пробежек
+                {forecast.basis?.length > 0 && (
+                  <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1rem' }}>
+                    {forecast.basis.map((b: string, i: number) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+                {forecast.advice?.length > 0 && (
+                  <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1rem' }}>
+                    {forecast.advice.map((a: string, i: number) => (
+                      <li key={i}>{a}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             <Button onClick={() => void start()} disabled={!distance}>
               <AppIcon name="play_arrow" size={18} />
               <span>Старт</span>

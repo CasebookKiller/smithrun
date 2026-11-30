@@ -199,6 +199,24 @@ export const api = {
       body: JSON.stringify({ rawQuery }),
     });
   },
+  async trainingForecast(distanceKm: number, targetTimeSec?: number | null) {
+    return request<{
+      ok: true;
+      forecast: {
+        distanceKm: number;
+        predictedSec: number;
+        predictedLabel: string;
+        heuristicLabel: string;
+        ai: boolean;
+        basis: string[];
+        advice: string[];
+        runsUsed: number;
+      };
+    }>('/training/forecast', {
+      method: 'POST',
+      body: JSON.stringify({ distanceKm, targetTimeSec }),
+    });
+  },
   async raceCreate(input: {
     name?: string;
     distanceKm: number;
