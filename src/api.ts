@@ -200,10 +200,15 @@ export const api = {
   async account() {
     return request<{ ok: true; user: User; devices: Device[] }>('/account');
   },
-  async linkDevice(provider: string, secret: string, label?: string) {
+  async linkDevice(
+    provider: string,
+    secret: string,
+    label?: string,
+    meta?: Record<string, unknown>
+  ) {
     return request<{ ok: true; device: Device }>(
       `/account/devices/${encodeURIComponent(provider)}`,
-      { method: 'PUT', body: JSON.stringify({ secret, label }) }
+      { method: 'PUT', body: JSON.stringify({ secret, label, meta }) }
     );
   },
   async zeppLogin(email: string, password: string) {

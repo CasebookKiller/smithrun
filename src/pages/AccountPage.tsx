@@ -65,6 +65,7 @@ export default function AccountPage({
   const [zeppError, setZeppError] = useState<string | null>(null);
   const [token, setToken] = useState('');
   const [label, setLabel] = useState('Zepp');
+  const [zeppUserId, setZeppUserId] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Пароль
@@ -142,7 +143,9 @@ export default function AccountPage({
     setBusy(true);
     setError(null);
     try {
-      await api.linkDevice(ZEPP, token.trim(), label.trim() || undefined);
+      await api.linkDevice(ZEPP, token.trim(), label.trim() || undefined, {
+        userId: zeppUserId.trim() || null,
+      });
       setFormOpen(false);
       setToken('');
       await load();
@@ -423,6 +426,12 @@ export default function AccountPage({
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="Название устройства"
+                className="w-full"
+              />
+              <InputText
+                value={zeppUserId}
+                onChange={(e) => setZeppUserId(e.target.value)}
+                placeholder="User ID Zepp (обязательно)"
                 className="w-full"
               />
               <div className="account-form-actions">
