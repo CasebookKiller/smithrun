@@ -8,13 +8,21 @@ import AccountPage from './pages/AccountPage';
 import RacePage from './pages/RacePage';
 import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
+import PreparePage from './pages/PreparePage';
+
+type View = 'timeline' | 'account' | 'race' | 'prepare';
+
+function viewFromHash(): View {
+  if (window.location.hash === '#/account') return 'account';
+  if (window.location.hash === '#/race') return 'race';
+  if (window.location.hash === '#/prepare') return 'prepare';
+  return 'timeline';
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<'timeline' | 'account' | 'race'>(
-    window.location.hash === '#/account' ? 'account' : window.location.hash === '#/race' ? 'race' : 'timeline'
-  );
+  const [view, setView] = useState<View>(viewFromHash);
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Живой журнал'
   );
@@ -116,13 +124,29 @@ export default function App() {
     return <LoginPage brand={brand} onLogin={setUser} />;
   }
 
-  const navigate = (next: 'timeline' | 'account' | 'race') => {
-    window.location.hash = next === 'account' ? '#/account' : next === 'race' ? '#/race' : '';
+  const navigate = (next: View) => {
+    window.location.hash =
+      next === 'account'
+        ? '#/account'
+        : next === 'race'
+          ? '#/race'
+          : next === 'prepare'
+            ? '#/prepare'
+            : '';
     setView(next);
   };
 
   if (view === 'race') {
     return <RacePage onBack={() => navigate('timeline')} />;
+  }
+
+  if (view === 'prepare') {
+    return (
+      <PreparePage
+        onBack={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
+      />
+    );
   }
 
   if (view === 'account') {
@@ -141,6 +165,7 @@ export default function App() {
       brand={brand}
       onOpenAccount={() => navigate('account')}
       onOpenRace={() => navigate('race')}
+      onOpenPrepare={() => navigate('prepare')}
       onLogout={async () => {
         await api.logout().catch(() => undefined);
         setToken(null);

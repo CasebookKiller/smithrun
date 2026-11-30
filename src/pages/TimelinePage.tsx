@@ -14,6 +14,7 @@ interface Props {
   brand: string;
   onOpenAccount: () => void;
   onOpenRace: () => void;
+  onOpenPrepare: () => void;
   onLogout: () => void | Promise<void>;
 }
 
@@ -36,7 +37,7 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, onLogout }: Props) {
+export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, onOpenPrepare, onLogout }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,6 +124,9 @@ export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, o
         <span className="header-user">
           {user.displayName ?? user.username ?? user.email}
         </span>
+        <Button rounded text aria-label="Подготовка" onClick={onOpenPrepare}>
+          <AppIcon name="event_note" size={20} />
+        </Button>
         <Button rounded text aria-label="Забег" onClick={onOpenRace}>
           <AppIcon name="timer" size={20} />
         </Button>

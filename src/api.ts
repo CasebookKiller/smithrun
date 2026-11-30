@@ -83,6 +83,84 @@ export interface RaceAnalysis {
   ai?: boolean;
 }
 
+export interface PlannedRace {
+  id: string;
+  user_id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  distance_km: string | number;
+  target_time_sec: number | null;
+  name: string | null;
+  priority: 'A' | 'B' | 'C';
+  notes: string | null;
+  created_at: string;
+}
+
+export interface PlannedRaceInput {
+  date?: string;
+  distanceKm?: number;
+  targetTimeSec?: number | null;
+  name?: string | null;
+  priority?: 'A' | 'B' | 'C';
+  notes?: string | null;
+}
+
+export interface TrainingRun {
+  date: string;
+  startTime: string;
+  name: string | null;
+  distanceKm: number;
+  durationSec: number;
+  paceSecPerKm: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
+}
+
+export interface TrainingSummary {
+  days: number;
+  runs: number;
+  totalKm: number;
+  totalHours: number;
+  longest: {
+    date: string;
+    distanceKm: number;
+    durationSec: number;
+    paceSecPerKm: number | null;
+  } | null;
+  avgPaceSec: number | null;
+  avgPaceLabel: string;
+  avgHr: number | null;
+  daysWithTraining: number;
+  weeks: number;
+  weeklyKm: number;
+  weeklyRuns: number;
+  daysPerWeek: number;
+}
+
+export interface Readiness {
+  distanceKm: number;
+  targetTimeSec: number | null;
+  targetLabel: string;
+  plannedRace: {
+    id: string;
+    name: string | null;
+    date: string;
+    priority: string;
+    daysLeft: number | null;
+  } | null;
+  predictedSec: number;
+  predictedLabel: string;
+  heuristicLabel: string;
+  ai: boolean;
+  basis: string[];
+  runsUsed: number;
+  summary: TrainingSummary;
+  score: number;
+  level: 'ready' | 'almost' | 'low';
+  verdict: string;
+  advice: string[];
+}
+
 export interface Device {
   provider: string;
   label: string | null;
@@ -229,6 +307,9 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
+  async raceList() {
+    return request<{ ok: true; items: RaceSession[] }>('/races');
+  },
   async raceGet(id: string) {
     return request<{
       ok: true;
@@ -262,6 +343,46 @@ export const api = {
       `/races/${id}/analyze`,
       { method: 'POST' }
     );
+  },
+  async plannedRaces() {
+    return request<{ ok: true; items: PlannedRace[] }>('/planned-races');
+  },
+  async plannedRaceCreate(input: PlannedRaceInput) {
+    return request<{ ok: true; item: PlannedRace }>('/planned-races', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async plannedRaceUpdate(id: string, input: PlannedRaceInput) {
+    return request<{ ok: true; item: PlannedRace }>(
+      `/planned-races/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify(input) }
+    );
+  },
+  async plannedRaceDelete(id: string) {
+    return request<{ ok: true }>(
+      `/planned-races/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async trainingSummary(days = 90) {
+    return request<{
+      ok: true;
+      from: string;
+      to: string;
+      summary: TrainingSummary;
+      recent: TrainingRun[];
+    }>(`/training/summary?days=${days}`);
+  },
+  async trainingReadiness(input: {
+    distanceKm?: number;
+    plannedRaceId?: string;
+    targetTimeSec?: number | null;
+  }) {
+    return request<{ ok: true; readiness: Readiness }>('/training/readiness', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
   },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');
