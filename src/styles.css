@@ -1344,3 +1344,11 @@ body {
   font-size: 0.95rem;
   color: #e7e9ee;
 }
+
+/* Период истории перед оценкой готовности */
+.prep-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}

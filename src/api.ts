@@ -171,6 +171,8 @@ export interface TrainingSummary {
 
 export interface Readiness {
   distanceKm: number;
+  /** Выбранный период истории: 90 / 182 / 365 дней. */
+  days?: number;
   targetTimeSec: number | null;
   targetLabel: string;
   plannedRace: {
@@ -448,6 +450,7 @@ export const api = {
     distanceKm?: number;
     plannedRaceId?: string;
     targetTimeSec?: number | null;
+    days?: number;
   }) {
     return request<{ ok: true; readiness: Readiness }>('/training/readiness', {
       method: 'POST',

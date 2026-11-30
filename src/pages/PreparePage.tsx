@@ -52,6 +52,7 @@ const PRIORITY_OPTIONS: Array<{ label: string; value: Priority }> = [
 ];
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
+const PERIODS = [90, 182, 365];
 
 function isPresetDistance(value: number | null): boolean {
   return value != null && DISTANCE_PRESETS.some((preset) => preset === value);
@@ -164,7 +165,7 @@ function readinessText(data: Readiness, brand: string): string {
     `Оценка: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
     data.verdict,
     `Прогноз: ${data.predictedLabel}`,
-    `Объём: ${km(data.summary.weeklyKm)}/нед, длинная ${
+    `Объём за ${data.summary.days} дней: ${km(data.summary.weeklyKm)}/нед, длинная ${
       data.summary.longest ? km(data.summary.longest.distanceKm) : '—'
     }, ${data.summary.daysPerWeek} дн/нед`,
   ];
@@ -395,7 +396,7 @@ function renderReadinessCard(
       data.summary.longest ? km(data.summary.longest.distanceKm) : '—',
     ],
     ['Регулярность', `${data.summary.daysPerWeek} дн/нед`],
-    ['Пробежек за 120 дней', String(data.summary.runs)],
+    [`Пробежек за ${data.summary.days} дней`, String(data.summary.runs)],
   ];
   let sy = barY + 70;
   for (const [label, value] of stats) {
@@ -611,7 +612,7 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         </strong>
         <span>Регулярность</span>
         <strong>{data.summary.daysPerWeek} дн/нед</strong>
-        <span>Пробежек за 120 дней</span>
+        <span>Пробежек за {data.summary.days} дней</span>
         <strong>{data.summary.runs}</strong>
       </div>
 
@@ -683,6 +684,17 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   const [readiness, setReadiness] = useState<Record<string, ReadinessState>>(
     {}
   );
+  const [periods, setPeriods] = useState<Record<string, number>>({});
+
+  const periodFor = (race: PlannedRace): number => {
+    const saved =
+      readiness[race.id]?.data?.days ??
+      readiness[race.id]?.data?.summary.days;
+    return (
+      periods[race.id] ??
+      (saved != null && PERIODS.includes(saved) ? saved : 90)
+    );
+  };
 
   const loadSummary = useCallback(async () => {
     setSummaryLoading(true);
@@ -830,15 +842,23 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   };
 
   const assess = async (race: PlannedRace) => {
+    const days = periodFor(race);
     setReadiness((prev) => ({
       ...prev,
       [race.id]: { loading: true },
     }));
     try {
-      const res = await api.trainingReadiness({ plannedRaceId: race.id });
+      const res = await api.trainingReadiness({
+        plannedRaceId: race.id,
+        days,
+      });
       setReadiness((prev) => ({
         ...prev,
         [race.id]: { loading: false, data: res.readiness },
+      }));
+      setPeriods((prev) => ({
+        ...prev,
+        [race.id]: res.readiness.days ?? days,
       }));
       setPlanned((prev) =>
         prev.map((item) =>
@@ -861,6 +881,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
 
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
+    const period = periodFor(race);
     return (
       <article
         key={race.id}
@@ -905,6 +926,22 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
         </div>
 
         {race.notes && <p className="prep-notes">{race.notes}</p>}
+
+        <div className="prep-period">
+          <span className="prep-form-label">Период:</span>
+          {PERIODS.map((days) => (
+            <button
+              key={days}
+              type="button"
+              className={`prep-chip${period === days ? ' is-active' : ''}`}
+              onClick={() =>
+                setPeriods((prev) => ({ ...prev, [race.id]: days }))
+              }
+            >
+              {days} дн.
+            </button>
+          ))}
+        </div>
 
         <div className="prep-race-actions-row">
           <Button
