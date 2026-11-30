@@ -1437,3 +1437,28 @@ body {
   color: #e8a838;
   background: rgba(232, 168, 56, 0.12);
 }
+
+/* Разбор прогноза по истории */
+.forecast-source {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.forecast-breakdown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.7rem;
+  margin: 0.45rem 0;
+  font-size: 0.78rem;
+}
+
+.forecast-breakdown span {
+  color: #8b93a7;
+}
+
+.forecast-breakdown b {
+  font-weight: 600;
+  color: #e7e9ee;
+  text-align: right;
+}

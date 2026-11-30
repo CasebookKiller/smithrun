@@ -341,6 +341,16 @@ export const api = {
         basis: string[];
         advice: string[];
         runsUsed: number;
+        riegelSec: number | null;
+        riegelLabel: string;
+        paceBasedSec: number | null;
+        paceBasedLabel: string;
+        avgPaceSec: number | null;
+        avgPaceLabel: string;
+        longestKm: number | null;
+        longestSec: number | null;
+        longestLabel: string;
+        raceResultsUsed: number;
       };
     }>('/training/forecast', {
       method: 'POST',

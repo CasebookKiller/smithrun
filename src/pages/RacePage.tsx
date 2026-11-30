@@ -206,14 +206,18 @@ export default function RacePage({ onBack }: Props) {
           : (targetH ?? 0) * 3600 + (targetM ?? 0) * 60;
       const res = await api.trainingForecast(distance, target);
       setForecast(res.forecast);
-      const sec = res.forecast.predictedSec;
-      setTargetH(Math.floor(sec / 3600));
-      setTargetM(Math.floor((sec % 3600) / 60));
     } catch {
       setError('Не удалось получить прогноз (нужна история Zepp)');
     } finally {
       setForecastBusy(false);
     }
+  };
+
+  const applyForecastTarget = () => {
+    const sec = Number(forecast?.predictedSec);
+    if (!Number.isFinite(sec) || sec <= 0) return;
+    setTargetH(Math.floor(sec / 3600));
+    setTargetM(Math.floor((sec % 3600) / 60));
   };
 
   const start = async () => {
@@ -552,15 +556,41 @@ export default function RacePage({ onBack }: Props) {
             </Button>
             {forecast && (
               <div className="account-hint" style={{ fontSize: '0.8rem' }}>
-                Прогноз: <b>{forecast.predictedLabel}</b>
-                {forecast.ai ? ' · ИИ' : ' · расчёт'} · {forecast.runsUsed} пробежек
-                {forecast.basis?.length > 0 && (
-                  <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1rem' }}>
-                    {forecast.basis.map((b: string, i: number) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                )}
+                <div>
+                  Прогноз: <b>{forecast.predictedLabel}</b>
+                  {forecast.ai ? ' · ИИ' : ' · расчёт'}
+                </div>
+                <div className="forecast-source">
+                  Zepp за 120 дней · {forecast.runsUsed} пробежек
+                  {forecast.raceResultsUsed > 0
+                    ? ` · ${forecast.raceResultsUsed} прошедших стартов`
+                    : ''}
+                </div>
+
+                <div className="forecast-breakdown">
+                  <span>Ригель по длинной</span>
+                  <b>{forecast.riegelLabel}</b>
+                  <span>По среднему темпу</span>
+                  <b>{forecast.paceBasedLabel}</b>
+                  <span>Средний темп</span>
+                  <b>
+                    {forecast.avgPaceLabel !== '—'
+                      ? `${forecast.avgPaceLabel}/км`
+                      : '—'}
+                  </b>
+                  <span>Длинная</span>
+                  <b>
+                    {forecast.longestKm != null
+                      ? `${forecast.longestKm} км за ${forecast.longestLabel}`
+                      : '—'}
+                  </b>
+                </div>
+
+                <Button size="small" text onClick={applyForecastTarget}>
+                  <AppIcon name="flag" size={16} />
+                  Подставить в цель
+                </Button>
+
                 {forecast.advice?.length > 0 && (
                   <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1rem' }}>
                     {forecast.advice.map((a: string, i: number) => (
