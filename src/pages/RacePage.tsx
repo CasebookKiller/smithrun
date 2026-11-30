@@ -8,10 +8,15 @@ import { InputSwitch } from 'primereact/inputswitch';
 
 import { api, type RaceAnalysis, type RaceSession, type RaceSplit } from '../api';
 import AppIcon from '../components/AppIcon';
+import Wheel from '../components/Wheel';
 
 interface Props {
   onBack: () => void;
 }
+
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const MINUTES = Array.from({ length: 60 }, (_, i) => i);
+const HR_VALUES = Array.from({ length: 181 }, (_, i) => 40 + i);
 
 const ACTIVE_KEY = 'smithrun_race_active';
 const QUEUE_KEY = 'smithrun_race_queue';
@@ -254,17 +259,27 @@ export default function RacePage({ onBack }: Props) {
               placeholder="Название (необязательно)"
               className="w-full"
             />
-            <div className="account-row">
-              <span className="account-label">Дистанция, км</span>
-              <InputNumber value={distance} onValueChange={(e) => setDistance(e.value ?? null)} minFractionDigits={1} maxFractionDigits={3} className="w-full" />
+            <div className="account-subtitle">Дистанция, км</div>
+            <div style={{ width: '100%' }}>
+              <InputNumber
+                value={distance}
+                onValueChange={(e) => setDistance(e.value ?? null)}
+                minFractionDigits={1}
+                maxFractionDigits={3}
+                style={{ width: '100%' }}
+                inputStyle={{ width: '100%' }}
+              />
             </div>
-            <div className="account-row">
-              <span className="account-label">Цель</span>
-              <div className="flex gap-1">
-                <InputNumber value={targetH} onValueChange={(e) => setTargetH(e.value ?? null)} placeholder="ч" min={0} max={23} />
-                <InputNumber value={targetM} onValueChange={(e) => setTargetM(e.value ?? null)} placeholder="мин" min={0} max={59} />
+            <div className="account-subtitle">Цель (ч : мин)</div>
+            <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
               </div>
             </div>
+
             <Button severity="secondary" outlined onClick={() => void getForecast()} disabled={!distance || forecastBusy}>
               <AppIcon name="auto_awesome" size={18} />
               <span>{forecastBusy ? 'Считаем…' : 'Прогноз по истории'}</span>
@@ -310,26 +325,27 @@ export default function RacePage({ onBack }: Props) {
               </div>
 
               <div className="account-subtitle">Отметка</div>
-              <div className="account-row">
-                <span className="account-label">Км</span>
-                <div className="flex gap-1">
-                  <Button text rounded onClick={() => setKm((v) => Math.max(1, v - 1))}><AppIcon name="remove" size={18} /></Button>
-                  <InputNumber value={km} onValueChange={(e) => setKm(e.value ?? 1)} min={1} max={Number(session.distance_km)} showButtons />
-                  <Button text rounded onClick={() => setKm((v) => v + 1)}><AppIcon name="add" size={18} /></Button>
+              <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
+              <Wheel
+                values={Array.from(
+                  { length: Math.max(1, Math.ceil(Number(session.distance_km))) },
+                  (_, i) => i + 1
+                )}
+                value={km}
+                onChange={setKm}
+                label="км"
+              />
+              <div className="account-subtitle" style={{ marginTop: 0 }}>Время от старта</div>
+              <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Wheel values={HOURS} value={hours ?? 0} onChange={(v) => setHours(v)} label="часы" />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Wheel values={MINUTES} value={minutes ?? 0} onChange={(v) => setMinutes(v)} label="минуты" />
                 </div>
               </div>
-              <div className="account-row">
-                <span className="account-label">Время</span>
-                <div className="flex gap-1 align-items-center">
-                  <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? null)} min={0} max={23} />
-                  <span>:</span>
-                  <InputNumber value={minutes} onValueChange={(e) => setMinutes(e.value ?? null)} min={0} max={59} />
-                </div>
-              </div>
-              <div className="account-row">
-                <span className="account-label">Пульс</span>
-                <InputNumber value={hr} onValueChange={(e) => setHr(e.value ?? null)} min={40} max={230} showButtons />
-              </div>
+              <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
+              <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
 
               <div className="account-row">
                 <span className="account-label">ИИ при отметке</span>

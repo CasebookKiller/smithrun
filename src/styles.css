@@ -521,3 +521,66 @@ body {
   font-size: 0.82rem;
   color: #8ed08e;
 }
+
+/* ---------- Колесо выбора ---------- */
+
+.wheel-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(15, 19, 27, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wheel {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-family: ui-monospace, monospace;
+  font-size: 1rem;
+  color: #8b93a7;
+  opacity: 0.6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.wheel-item.is-active {
+  color: #e8a838;
+  font-size: 1.35rem;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.wheel-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, #171c26 0%, transparent 28%, transparent 72%, #171c26 100%);
+}
+
+.wheel-label {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.65rem;
+  color: #8b93a7;
+  pointer-events: none;
+}
