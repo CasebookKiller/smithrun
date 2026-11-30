@@ -526,7 +526,9 @@ body {
 
 .wheel-wrap {
   position: relative;
-  width: 100%;
+  width: calc(100% - 4rem);
+  margin-left: auto;
+  margin-right: auto;
   min-width: 0;
   overflow: hidden;
   border-radius: 10px;
