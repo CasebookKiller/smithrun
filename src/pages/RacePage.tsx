@@ -1,0 +1,374 @@
+// src/pages/RacePage.tsx
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from 'primereact/button';
+import { InputNumber } from 'primereact/inputnumber';
+import { InputText } from 'primereact/inputtext';
+import { InputSwitch } from 'primereact/inputswitch';
+
+import { api, type RaceAnalysis, type RaceSession, type RaceSplit } from '../api';
+import AppIcon from '../components/AppIcon';
+
+interface Props {
+  onBack: () => void;
+}
+
+const ACTIVE_KEY = 'smithrun_race_active';
+const QUEUE_KEY = 'smithrun_race_queue';
+
+function loadActive(): { id: string; startedAt: string } | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function fmt(sec: number | null): string {
+  if (sec == null) return '—';
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+    : `${m}:${String(ss).padStart(2, '0')}`;
+}
+
+export default function RacePage({ onBack }: Props) {
+  const [session, setSession] = useState<RaceSession | null>(null);
+  const [splits, setSplits] = useState<RaceSplit[]>([]);
+  const [analysis, setAnalysis] = useState<RaceAnalysis | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [error, setError] = useState<string | null>(null);
+
+  // start form
+  const [distance, setDistance] = useState<number | null>(42.195);
+  const [targetH, setTargetH] = useState<number | null>(4);
+  const [targetM, setTargetM] = useState<number | null>(0);
+  const [name, setName] = useState('');
+
+  // checkpoint wheels
+  const [km, setKm] = useState<number>(1);
+  const [hours, setHours] = useState<number | null>(0);
+  const [minutes, setMinutes] = useState<number | null>(0);
+  const [hr, setHr] = useState<number | null>(null);
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiEvery, setAiEvery] = useState<number>(5);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [lastAiKm, setLastAiKm] = useState(0);
+
+  const flushQueue = useCallback(async (id: string) => {
+    try {
+      const raw = localStorage.getItem(QUEUE_KEY);
+      if (!raw) return;
+      const queue: Array<{ km: number; cumulativeSec: number; hr: number | null }> =
+        JSON.parse(raw);
+      localStorage.removeItem(QUEUE_KEY);
+      for (const item of queue) {
+        await api.raceSplit(id, item);
+      }
+    } catch {
+      /* останется на следующий раз */
+    }
+  }, []);
+
+  const load = useCallback(
+    async (id: string) => {
+      try {
+        const res = await api.raceGet(id);
+        setSession(res.session);
+        setSplits(res.splits);
+        setAnalysis(res.analysis);
+        const started = new Date(res.session.started_at).getTime();
+        localStorage.setItem(
+          ACTIVE_KEY,
+          JSON.stringify({ id, startedAt: new Date(started).toISOString() })
+        );
+        await flushQueue(id);
+      } catch {
+        setError('Нет связи — таймер продолжает идти локально');
+      }
+    },
+    [flushQueue]
+  );
+
+  useEffect(() => {
+    const active = loadActive();
+    if (active) void load(active.id);
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      const active = loadActive();
+      if (active) void flushQueue(active.id);
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [flushQueue]);
+
+  const elapsed = session
+    ? Math.max(0, Math.round((now - new Date(session.started_at).getTime()) / 1000))
+    : 0;
+
+  // при старте и каждую минуту подставляем время в колёсики
+  const prevMinute = useRef(-1);
+  useEffect(() => {
+    if (!session) return;
+    const m = Math.floor(elapsed / 60);
+    if (m !== prevMinute.current) {
+      prevMinute.current = m;
+      setHours(Math.floor(elapsed / 3600));
+      setMinutes(Math.floor((elapsed % 3600) / 60));
+    }
+  }, [elapsed, session]);
+
+  const start = async () => {
+    if (!distance) return;
+    setError(null);
+    try {
+      const target =
+        targetH == null && targetM == null
+          ? null
+          : (targetH ?? 0) * 3600 + (targetM ?? 0) * 60;
+      const res = await api.raceCreate({
+        name: name.trim() || undefined,
+        distanceKm: distance,
+        targetTimeSec: target,
+      });
+      localStorage.setItem(
+        ACTIVE_KEY,
+        JSON.stringify({ id: res.session.id, startedAt: res.session.started_at })
+      );
+      setSession(res.session);
+      setSplits([]);
+      setAnalysis(null);
+      setLastAiKm(0);
+    } catch {
+      setError('Не удалось начать забег');
+    }
+  };
+
+  const fix = async () => {
+    if (!session || km <= 0) return;
+    const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
+    setSplits((prev) => [
+      ...prev,
+      { id: `local-${km}`, km, cumulative_sec: cumulative, split_sec: null, hr, note: null },
+    ]);
+    try {
+      const res = await api.raceSplit(session.id, { km, cumulativeSec: cumulative, hr });
+      setSplits(res.splits);
+      setAnalysis(res.analysis);
+      if (aiEnabled && km >= lastAiKm + Math.max(1, aiEvery)) {
+        setLastAiKm(km);
+        void askAi();
+      }
+    } catch {
+      const raw = localStorage.getItem(QUEUE_KEY);
+      const queue = raw ? JSON.parse(raw) : [];
+      queue.push({ km, cumulativeSec: cumulative, hr });
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+      setError('Нет связи — отметка сохранена локально');
+    }
+    setKm((v) => Math.min((session.distance_km as number) || v + 1, v + 1));
+    setHr(null);
+  };
+
+  const askAi = async () => {
+    if (!session) return;
+    setAiBusy(true);
+    try {
+      const res = await api.raceAnalyze(session.id);
+      setAnalysis(res.analysis);
+    } catch {
+      setError('ИИ недоступен — показан расчётный прогноз');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const finish = async () => {
+    if (!session) return;
+    if (!window.confirm('Финиш? Забег будет сохранён в журнал.')) return;
+    try {
+      await api.raceFinish(session.id);
+      localStorage.removeItem(ACTIVE_KEY);
+      localStorage.removeItem(QUEUE_KEY);
+      setSession(null);
+      setSplits([]);
+      setAnalysis(null);
+    } catch {
+      setError('Не удалось завершить забег');
+    }
+  };
+
+  return (
+    <div className="timeline">
+      <header className="timeline-header">
+        <Button rounded text aria-label="Назад" onClick={onBack}>
+          <AppIcon name="arrow_back" size={20} />
+        </Button>
+        <div className="brand">
+          <AppIcon name="directions_run" size={22} />
+          <span>Забег</span>
+        </div>
+        <div className="header-spacer" />
+      </header>
+
+      <main className="timeline-main">
+        {error && <div className="timeline-error">{error}</div>}
+
+        {!session ? (
+          <section className="account-card">
+            <div className="account-subtitle">Новый забег</div>
+            <InputText
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Название (необязательно)"
+              className="w-full"
+            />
+            <div className="account-row">
+              <span className="account-label">Дистанция, км</span>
+              <InputNumber value={distance} onValueChange={(e) => setDistance(e.value ?? null)} minFractionDigits={1} maxFractionDigits={3} className="w-full" />
+            </div>
+            <div className="account-row">
+              <span className="account-label">Цель</span>
+              <div className="flex gap-1">
+                <InputNumber value={targetH} onValueChange={(e) => setTargetH(e.value ?? null)} placeholder="ч" min={0} max={23} />
+                <InputNumber value={targetM} onValueChange={(e) => setTargetM(e.value ?? null)} placeholder="мин" min={0} max={59} />
+              </div>
+            </div>
+            <Button onClick={() => void start()} disabled={!distance}>
+              <AppIcon name="play_arrow" size={18} />
+              <span>Старт</span>
+            </Button>
+          </section>
+        ) : (
+          <>
+            <section className="account-card">
+              <div className="account-row">
+                <span className="account-label">Время</span>
+                <b style={{ fontSize: '2rem', fontFamily: 'monospace' }}>{fmt(elapsed)}</b>
+              </div>
+              <div className="account-row">
+                <span className="account-label">Пройдено</span>
+                <b>
+                  {splits.length > 0 ? Number(splits[splits.length - 1].km) : 0} /{' '}
+                  {Number(session.distance_km)} км
+                </b>
+              </div>
+
+              <div className="account-subtitle">Отметка</div>
+              <div className="account-row">
+                <span className="account-label">Км</span>
+                <div className="flex gap-1">
+                  <Button text rounded onClick={() => setKm((v) => Math.max(1, v - 1))}><AppIcon name="remove" size={18} /></Button>
+                  <InputNumber value={km} onValueChange={(e) => setKm(e.value ?? 1)} min={1} max={Number(session.distance_km)} showButtons />
+                  <Button text rounded onClick={() => setKm((v) => v + 1)}><AppIcon name="add" size={18} /></Button>
+                </div>
+              </div>
+              <div className="account-row">
+                <span className="account-label">Время</span>
+                <div className="flex gap-1 align-items-center">
+                  <InputNumber value={hours} onValueChange={(e) => setHours(e.value ?? null)} min={0} max={23} />
+                  <span>:</span>
+                  <InputNumber value={minutes} onValueChange={(e) => setMinutes(e.value ?? null)} min={0} max={59} />
+                </div>
+              </div>
+              <div className="account-row">
+                <span className="account-label">Пульс</span>
+                <InputNumber value={hr} onValueChange={(e) => setHr(e.value ?? null)} min={40} max={230} showButtons />
+              </div>
+
+              <div className="account-row">
+                <span className="account-label">ИИ при отметке</span>
+                <InputSwitch checked={aiEnabled} onChange={(e) => setAiEnabled(e.value)} />
+              </div>
+              {aiEnabled && (
+                <div className="account-row">
+                  <span className="account-label">Каждые, км</span>
+                  <InputNumber value={aiEvery} onValueChange={(e) => setAiEvery(e.value ?? 5)} min={1} max={42} showButtons />
+                </div>
+              )}
+
+              <div className="account-actions">
+                <Button onClick={() => void fix()}>
+                  <AppIcon name="flag" size={18} />
+                  <span>Зафиксировать</span>
+                </Button>
+                <Button severity="secondary" outlined onClick={() => void askAi()} disabled={aiBusy}>
+                  <AppIcon name="auto_awesome" size={18} />
+                  <span>{aiBusy ? 'ИИ…' : 'Спросить ИИ'}</span>
+                </Button>
+                <Button severity="danger" outlined onClick={() => void finish()}>
+                  <AppIcon name="stop_circle" size={18} />
+                  <span>Финиш</span>
+                </Button>
+              </div>
+            </section>
+
+            {analysis && (
+              <section className="account-card">
+                <div className="account-card-head">
+                  <span className="account-title">
+                    <AppIcon name="insights" size={20} /> Прогноз
+                  </span>
+                  {analysis.ai && <span className="account-hint">ИИ</span>}
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Средний темп</span>
+                  <b>{analysis.paceLabel ?? '—'}/км</b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Прогноз финиша</span>
+                  <b>{analysis.projectedLabel ?? '—'}</b>
+                </div>
+                {analysis.deltaSec != null && (
+                  <div className="account-row">
+                    <span className="account-label">К цели</span>
+                    <b style={{ color: analysis.deltaSec > 0 ? '#e8a838' : '#6fbf73' }}>
+                      {analysis.deltaSec > 0 ? '+' : ''}
+                      {Math.round(analysis.deltaSec / 60)} мин
+                    </b>
+                  </div>
+                )}
+                <div className="account-row">
+                  <span className="account-label">Тренд</span>
+                  <b>
+                    {analysis.trend === 'faster' ? 'ускоряешься' : analysis.trend === 'slower' ? 'замедляешься' : 'стабильно'}
+                  </b>
+                </div>
+                {analysis.advice?.length > 0 && (
+                  <ul className="account-hint" style={{ margin: 0, paddingLeft: '1rem' }}>
+                    {analysis.advice.map((a, i) => (
+                      <li key={i}>{a}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+
+            {splits.length > 0 && (
+              <section className="account-card">
+                <div className="account-subtitle">Отметки</div>
+                {splits.map((s) => (
+                  <div key={s.id} className="account-row">
+                    <span className="account-label">{Number(s.km)} км</span>
+                    <span style={{ fontFamily: 'monospace' }}>
+                      {fmt(s.cumulative_sec)}
+                      {s.hr ? ` · HR ${s.hr}` : ''}
+                    </span>
+                  </div>
+                ))}
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

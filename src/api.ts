@@ -47,6 +47,42 @@ export interface AdminSettings {
   brands: { production: string; development: string };
 }
 
+export interface RaceSession {
+  id: string;
+  name: string | null;
+  distance_km: string | number;
+  target_time_sec: number | null;
+  checkpoint_every_km: number;
+  cutoffs: unknown;
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface RaceSplit {
+  id: string;
+  km: string | number;
+  cumulative_sec: number;
+  split_sec: number | null;
+  hr: number | null;
+  note: string | null;
+}
+
+export interface RaceAnalysis {
+  elapsedSec: number;
+  distanceKm: number;
+  avgPaceSec: number | null;
+  projectedFinishSec: number | null;
+  targetTimeSec: number | null;
+  deltaSec: number | null;
+  trend: 'faster' | 'stable' | 'slower';
+  avgHr: number | null;
+  advice: string[];
+  paceLabel: string | null;
+  projectedLabel: string | null;
+  ai?: boolean;
+}
+
 export interface Device {
   provider: string;
   label: string | null;
@@ -162,6 +198,46 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ rawQuery }),
     });
+  },
+  async raceCreate(input: {
+    name?: string;
+    distanceKm: number;
+    targetTimeSec?: number | null;
+    checkpointEveryKm?: number;
+    cutoffs?: unknown;
+  }) {
+    return request<{ ok: true; session: RaceSession }>('/races', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async raceGet(id: string) {
+    return request<{
+      ok: true;
+      session: RaceSession;
+      splits: RaceSplit[];
+      analysis: RaceAnalysis;
+    }>(`/races/${id}`);
+  },
+  async raceSplit(id: string, input: { km: number; cumulativeSec: number; hr?: number | null }) {
+    return request<{ ok: true; splits: RaceSplit[]; analysis: RaceAnalysis }>(
+      `/races/${id}/splits`,
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async raceFinish(id: string) {
+    return request<{
+      ok: true;
+      session: RaceSession;
+      analysis: RaceAnalysis;
+      entryId: string | null;
+    }>(`/races/${id}/finish`, { method: 'POST' });
+  },
+  async raceAnalyze(id: string) {
+    return request<{ ok: true; analysis: RaceAnalysis }>(
+      `/races/${id}/analyze`,
+      { method: 'POST' }
+    );
   },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');

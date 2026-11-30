@@ -5,14 +5,15 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 
 import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
+import RacePage from './pages/RacePage';
 import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<'timeline' | 'account'>(
-    window.location.hash === '#/account' ? 'account' : 'timeline'
+  const [view, setView] = useState<'timeline' | 'account' | 'race'>(
+    window.location.hash === '#/account' ? 'account' : window.location.hash === '#/race' ? 'race' : 'timeline'
   );
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Живой журнал'
@@ -115,10 +116,14 @@ export default function App() {
     return <LoginPage brand={brand} onLogin={setUser} />;
   }
 
-  const navigate = (next: 'timeline' | 'account') => {
-    window.location.hash = next === 'account' ? '#/account' : '';
+  const navigate = (next: 'timeline' | 'account' | 'race') => {
+    window.location.hash = next === 'account' ? '#/account' : next === 'race' ? '#/race' : '';
     setView(next);
   };
+
+  if (view === 'race') {
+    return <RacePage onBack={() => navigate('timeline')} />;
+  }
 
   if (view === 'account') {
     return (
@@ -135,6 +140,7 @@ export default function App() {
       user={user}
       brand={brand}
       onOpenAccount={() => navigate('account')}
+      onOpenRace={() => navigate('race')}
       onLogout={async () => {
         await api.logout().catch(() => undefined);
         setToken(null);
