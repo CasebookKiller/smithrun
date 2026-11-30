@@ -677,3 +677,25 @@ body {
   transition: none;
   cursor: grabbing;
 }
+
+/* Удержание кнопки фиксации */
+.hold-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.hold-wrap .p-button {
+  width: 100%;
+}
+
+.hold-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: #e8a838;
+  transition: width 0.1s linear;
+  pointer-events: none;
+}

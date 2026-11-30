@@ -65,6 +65,10 @@ export default function RacePage({ onBack }: Props) {
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
   const [lastAiKm, setLastAiKm] = useState(0);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const holdTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [undoId, setUndoId] = useState<string | null>(null);
+  const undoTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -120,6 +124,12 @@ export default function RacePage({ onBack }: Props) {
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
   }, [flushQueue]);
+
+  const lastSplit = splits[splits.length - 1];
+  const lastKm = lastSplit ? Number(lastSplit.km) : 0;
+  const lastSec = lastSplit ? Number(lastSplit.cumulative_sec) : 0;
+  const lastHour = Math.floor(lastSec / 3600);
+  const lastMinute = Math.ceil((lastSec % 3600) / 60);
 
   const elapsed = session
     ? Math.max(0, Math.round((now - new Date(session.started_at).getTime()) / 1000))
@@ -215,6 +225,12 @@ export default function RacePage({ onBack }: Props) {
       const res = await api.raceSplit(session.id, { km, cumulativeSec: cumulative, hr });
       setSplits(res.splits);
       setAnalysis(res.analysis);
+      const newLast = res.splits[res.splits.length - 1];
+      if (newLast) {
+        setUndoId(newLast.id);
+        if (undoTimeout.current) clearTimeout(undoTimeout.current);
+        undoTimeout.current = setTimeout(() => setUndoId(null), 10000);
+      }
       if (aiEnabled && km >= lastAiKm + Math.max(1, aiEvery)) {
         setLastAiKm(km);
         void askAi();
@@ -228,6 +244,41 @@ export default function RacePage({ onBack }: Props) {
     }
     setKm((v) => Math.min((session.distance_km as number) || v + 1, v + 1));
     setHr(null);
+  };
+
+  const undoLast = async () => {
+    if (!session || !undoId) return;
+    try {
+      const res = await api.raceDeleteSplit(session.id, undoId);
+      setSplits(res.splits);
+      setAnalysis(res.analysis);
+    } finally {
+      setUndoId(null);
+      if (undoTimeout.current) clearTimeout(undoTimeout.current);
+    }
+  };
+
+  const startHold = () => {
+    if (holdTimer.current) return;
+    let p = 0;
+    setHoldProgress(1);
+    holdTimer.current = setInterval(() => {
+      p += 100 / 20; // 2 секунды
+      if (p >= 100) {
+        if (holdTimer.current) clearInterval(holdTimer.current);
+        holdTimer.current = null;
+        setHoldProgress(0);
+        void fix();
+      } else {
+        setHoldProgress(p);
+      }
+    }, 100);
+  };
+
+  const cancelHold = () => {
+    if (holdTimer.current) clearInterval(holdTimer.current);
+    holdTimer.current = null;
+    setHoldProgress(0);
   };
 
   const askAi = async () => {
@@ -353,17 +404,34 @@ export default function RacePage({ onBack }: Props) {
               <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
               <Wheel
                 values={Array.from(
-                  { length: Math.max(1, Math.ceil(Number(session.distance_km))) },
-                  (_, i) => i + 1
+                  {
+                    length: Math.max(
+                      1,
+                      Math.ceil(Number(session.distance_km)) - lastKm
+                    ),
+                  },
+                  (_, i) => lastKm + 1 + i
                 )}
-                value={km}
+                value={Math.max(km, lastKm + 1)}
                 onChange={setKm}
                 label="км"
               />
               <div className="account-subtitle" style={{ marginTop: 0 }}>Время от старта</div>
               <div className="wheel-row">
-                <Wheel values={HOURS} value={hours ?? 0} onChange={(v) => setHours(v)} label="часы" />
-                <Wheel values={MINUTES} value={minutes ?? 0} onChange={(v) => setMinutes(v)} label="минуты" />
+                <Wheel
+                  values={HOURS.filter((h) => h >= lastHour)}
+                  value={Math.max(hours ?? 0, lastHour)}
+                  onChange={(v) => setHours(v)}
+                  label="часы"
+                />
+                <Wheel
+                  values={MINUTES.filter(
+                    (m) => (Math.max(hours ?? 0, lastHour) > lastHour ? true : m >= lastMinute)
+                  )}
+                  value={Math.max(minutes ?? 0, (hours ?? 0) > lastHour ? 0 : lastMinute)}
+                  onChange={(v) => setMinutes(v)}
+                  label="минуты"
+                />
               </div>
               <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
               <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
@@ -380,10 +448,25 @@ export default function RacePage({ onBack }: Props) {
               )}
 
               <div className="account-actions race-actions">
-                <Button onClick={() => void fix()}>
-                  <AppIcon name="flag" size={18} />
-                  <span>Зафиксировать</span>
-                </Button>
+                <div className="hold-wrap">
+                  <Button
+                    onPointerDown={startHold}
+                    onPointerUp={cancelHold}
+                    onPointerLeave={cancelHold}
+                    onPointerCancel={cancelHold}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <AppIcon name="flag" size={18} />
+                    <span>{holdProgress > 0 ? 'Держи…' : 'Держи 2 сек'}</span>
+                  </Button>
+                  <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
+                </div>
+                {undoId && (
+                  <Button severity="secondary" outlined onClick={() => void undoLast()}>
+                    <AppIcon name="undo" size={18} />
+                    <span>Отменить</span>
+                  </Button>
+                )}
                 <Button severity="secondary" outlined onClick={() => void askAi()} disabled={aiBusy}>
                   <AppIcon name="auto_awesome" size={18} />
                   <span>{aiBusy ? 'ИИ…' : 'Спросить ИИ'}</span>

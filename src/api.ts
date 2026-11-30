@@ -243,6 +243,12 @@ export const api = {
       { method: 'POST', body: JSON.stringify(input) }
     );
   },
+  async raceDeleteSplit(id: string, splitId: string) {
+    return request<{ ok: true; splits: RaceSplit[]; analysis: RaceAnalysis }>(
+      `/races/${id}/splits/${encodeURIComponent(splitId)}`,
+      { method: 'DELETE' }
+    );
+  },
   async raceFinish(id: string) {
     return request<{
       ok: true;
