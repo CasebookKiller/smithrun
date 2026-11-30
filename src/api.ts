@@ -139,6 +139,12 @@ export const api = {
       body: JSON.stringify({ login, password }),
     });
   },
+  async telegramLogin(initData: string) {
+    return request<{ ok: true; token: string; user: User }>('/auth/telegram', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    });
+  },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');
   },

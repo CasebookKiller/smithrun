@@ -41,6 +41,22 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     (async () => {
+      const tg = (window as any).Telegram?.WebApp;
+      const initData = typeof tg?.initData === 'string' ? tg.initData : '';
+
+      if (!getToken() && initData) {
+        try {
+          tg?.ready?.();
+          tg?.expand?.();
+          const res = await api.telegramLogin(initData);
+          setToken(res.token);
+          if (alive) setUser(res.user);
+          return;
+        } catch {
+          /* fallback на обычный вход */
+        }
+      }
+
       if (!getToken()) {
         setLoading(false);
         return;
