@@ -431,53 +431,6 @@ function renderReadinessCard(
   }
 
   const plan = data.plan;
-  if (plan) {
-    const planTop = sy + 20;
-    ctx.font = font(600, 34);
-    ctx.fillStyle = '#e8a838';
-    ctx.fillText(
-      `План подготовки · ${plan.weeksAvailable} нед.`,
-      innerLeft,
-      planTop
-    );
-
-    ctx.font = font(500, 23);
-    ctx.fillStyle = '#8b93a7';
-    ctx.fillText(
-      `Пик ${plan.peakKm} км/нед · ${km(plan.peakLongKm)}`,
-      innerLeft,
-      planTop + 30
-    );
-    ctx.fillText(
-      `К старту ${plan.projectedLabel} (−${plan.improvementPct}%)`,
-      innerLeft,
-      planTop + 58
-    );
-
-    const curveTop = planTop + 74;
-    const curveHeight = 50;
-    const values = plan.curve.map((point) => point.projectedSec);
-    const minSec = Math.min(...values);
-    const maxSec = Math.max(...values);
-    const range = Math.max(1, maxSec - minSec);
-    if (plan.curve.length > 1) {
-      ctx.strokeStyle = '#8ed08e';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      plan.curve.forEach((point, index) => {
-        const x =
-          innerLeft + (index / (plan.curve.length - 1)) * innerWidth;
-        const y =
-          curveTop +
-          curveHeight -
-          ((maxSec - point.projectedSec) / range) * curveHeight;
-        if (index === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-    sy = curveTop + curveHeight;
-  }
 
   let ay = sy + 40;
   if (data.advice.length > 0) {
@@ -485,7 +438,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
     ay += 52;
-    for (const item of data.advice.slice(0, plan ? 3 : 6)) {
+    for (const item of data.advice.slice(0, 4)) {
       ctx.beginPath();
       ctx.arc(innerLeft + 12, ay - 8, 7, 0, Math.PI * 2);
       ctx.fillStyle = accent;
@@ -505,6 +458,29 @@ function renderReadinessCard(
     }
   }
 
+  if (plan) {
+    const planTop = ay + 30;
+    ctx.font = font(600, 32);
+    ctx.fillStyle = '#e8a838';
+    ctx.fillText(
+      `План подготовки · ${plan.weeksAvailable} нед.`,
+      innerLeft,
+      planTop
+    );
+    ctx.font = font(500, 23);
+    ctx.fillStyle = '#8b93a7';
+    ctx.fillText(
+      `Пик ${plan.peakKm} км/нед · ${km(plan.peakLongKm)}`,
+      innerLeft,
+      planTop + 30
+    );
+    ctx.fillText(
+      `К старту ${plan.projectedLabel} (−${plan.improvementPct}%)`,
+      innerLeft,
+      planTop + 58
+    );
+  }
+
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -512,11 +488,7 @@ function renderReadinessCard(
   ctx.lineTo(innerRight, 1640);
   ctx.stroke();
 
-  const footnote = data.projection
-    ? `К старту ${data.projection.projectedLabel} (−${
-        data.projection.improvementPct
-      }%) · ${data.ai ? 'ИИ' : 'расчёт'} · ${data.runsUsed} пробежек`
-    : `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
+  const footnote = `${data.ai ? 'Советы тренера с ИИ' : 'Расчёт без ИИ'} · пробежек в истории: ${data.runsUsed}`;
   const saved = data.savedAt
     ? `сохранено ${new Date(data.savedAt).toLocaleString('ru-RU', {
         day: 'numeric',
@@ -711,6 +683,8 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         </ul>
       )}
 
+      {data.plan && <TrainingPlanBlock plan={data.plan} />}
+
       <div className="prep-share-actions">
         <Button
           size="small"
@@ -748,8 +722,6 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
           </>
         )}
       </div>
-
-      {data.plan && <TrainingPlanBlock plan={data.plan} />}
     </div>
   );
 }

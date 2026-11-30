@@ -1,9 +1,9 @@
 // src/components/TrainingPlanBlock.tsx
 //
-// Недельный план подготовки к старту и кривая прогноза.
+// Недельный план подготовки к старту.
 
 import type { TrainingPlan } from '../api';
-import { fmtShort, fmtTarget } from '../lib/format';
+import { fmtShort } from '../lib/format';
 
 const PHASE_LABELS: Record<TrainingPlan['weeks'][number]['phase'], string> = {
   base: 'база',
@@ -14,24 +14,6 @@ const PHASE_LABELS: Record<TrainingPlan['weeks'][number]['phase'], string> = {
 };
 
 export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
-  const width = 880;
-  const height = 120;
-  const values = plan.curve.map((point) => point.projectedSec);
-  const minSec = Math.min(...values);
-  const maxSec = Math.max(...values);
-  const range = Math.max(1, maxSec - minSec);
-
-  const points = plan.curve
-    .map((point, index) => {
-      const x =
-        plan.curve.length > 1
-          ? (index / (plan.curve.length - 1)) * width
-          : width / 2;
-      const y = ((point.projectedSec - minSec) / range) * height;
-      return `${Math.round(x)},${Math.round(y)}`;
-    })
-    .join(' ');
-
   return (
     <details className="prep-plan">
       <summary className="prep-plan-head">
@@ -61,33 +43,6 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
             ))}
           </ul>
         )}
-
-        <svg
-          className="prep-plan-curve"
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label="Кривая прогноза времени к старту"
-        >
-          <line
-            x1="0"
-            y1={height}
-            x2={width}
-            y2={height}
-            stroke="rgba(255,255,255,0.12)"
-          />
-          <polyline
-            points={points}
-            fill="none"
-            stroke="#e8a838"
-            strokeWidth="4"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div className="prep-plan-curve-labels">
-          <span>{fmtTarget(plan.curve[0]?.projectedSec ?? null)}</span>
-          <span>старт: {fmtTarget(plan.projectedSec)}</span>
-        </div>
 
         <div className="prep-plan-weeks">
           {plan.weeks.map((week) => (
