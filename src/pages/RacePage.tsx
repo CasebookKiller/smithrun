@@ -197,9 +197,12 @@ export default function RacePage({ onBack }: Props) {
   const fix = async () => {
     if (!session || km <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
-    if (cumulative > elapsed + 120) {
-      setError(`Время ${fmt(cumulative)} больше таймера (${fmt(elapsed)}). Проверь часы.`);
-      return;
+    const diff = cumulative - elapsed;
+    if (diff < -180 || diff > 300) {
+      const ok = window.confirm(
+        `Таймер: ${fmt(elapsed)}, ты вводишь ${fmt(cumulative)}. Всё верно?`
+      );
+      if (!ok) return;
     }
     const last = splits[splits.length - 1];
     if (last) {
@@ -214,8 +217,17 @@ export default function RacePage({ onBack }: Props) {
       const dk = km - Number(last.km);
       const dt = cumulative - last.cumulative_sec;
       const pace = dt / dk;
-      if (pace < 150 || pace > 900) {
-        if (!window.confirm(`Темп ${fmt(pace)}/км выглядит странно. Всё равно зафиксировать?`)) {
+      const targetPace =
+        session.target_time_sec && Number(session.distance_km) > 0
+          ? session.target_time_sec / Number(session.distance_km)
+          : Number(last.cumulative_sec) / Number(last.km);
+      const deviates = targetPace > 0 && Math.abs(pace - targetPace) / targetPace > 0.3;
+      if (pace < 150 || pace > 900 || deviates) {
+        if (
+          !window.confirm(
+            `Темп ${fmt(pace)}/км отличается от ожидаемого ${fmt(targetPace)}/км. Зафиксировать?`
+          )
+        ) {
           return;
         }
       }
