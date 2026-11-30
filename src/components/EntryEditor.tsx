@@ -8,6 +8,7 @@ import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
 import { ApiError, api, type Entry, type EntryInput } from '../api';
+import AppIcon from './AppIcon';
 
 interface Props {
   visible: boolean;
@@ -126,7 +127,13 @@ export default function EntryEditor({
     <Dialog
       visible={visible}
       onHide={onHide}
-      header={editing ? 'Правка записи' : 'Новая запись'}
+      className="entry-dialog"
+      header={
+        <span className="dialog-title">
+          <AppIcon name="edit_note" size={20} />
+          {editing ? 'Правка записи' : 'Новая запись'}
+        </span>
+      }
       style={{ width: '640px', maxWidth: '96vw' }}
       modal
     >
@@ -145,7 +152,7 @@ export default function EntryEditor({
           autoResize
           className="w-full"
         />
-        <div className="editor-row">
+        <div className="editor-row flex flex-wrap gap-2">
           <Dropdown
             value={kind}
             options={KINDS}
@@ -178,25 +185,24 @@ export default function EntryEditor({
           type="datetime-local"
           value={occurredAt}
           onChange={(e) => setOccurredAt(e.target.value)}
-          className="editor-datetime"
+          className="editor-datetime w-full"
         />
 
         {error && <div className="editor-error">{error}</div>}
 
         <div className="editor-actions">
+          <Button onClick={() => void save()} disabled={busy}>
+            <AppIcon name="check" size={18} />
+            <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
+          </Button>
           <Button
-            label={busy ? 'Сохраняем…' : 'Сохранить'}
-            icon="pi pi-check"
-            onClick={() => void save()}
-            disabled={busy}
-          />
-          <Button
-            label="Отмена"
             severity="secondary"
             text
             onClick={onHide}
             disabled={busy}
-          />
+          >
+            Отмена
+          </Button>
         </div>
       </div>
     </Dialog>

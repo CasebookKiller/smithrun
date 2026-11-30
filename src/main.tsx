@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import 'primereact/resources/themes/lara-dark-amber/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
+import 'primeflex/primeflex.css';
 import './styles.css';
 
 import App from './App';

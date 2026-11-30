@@ -6,6 +6,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Tag as PrimeTag } from 'primereact/tag';
 
 import { api, type Entry, type Tag, type User } from '../api';
+import AppIcon from '../components/AppIcon';
 import EntryEditor from '../components/EntryEditor';
 
 interface Props {
@@ -112,7 +113,7 @@ export default function TimelinePage({ user, onLogout }: Props) {
     <div className="timeline">
       <header className="timeline-header">
         <div className="brand">
-          <i className="pi pi-book" />
+          <AppIcon name="menu_book" size={22} />
           <span>smth.run</span>
         </div>
         <div className="header-spacer" />
@@ -120,16 +121,18 @@ export default function TimelinePage({ user, onLogout }: Props) {
           {user.displayName ?? user.username ?? user.email}
         </span>
         <Button
-          icon="pi pi-sign-out"
           rounded
           text
           aria-label="Выйти"
+          className="header-logout"
           onClick={() => void onLogout()}
-        />
+        >
+          <AppIcon name="logout" size={20} />
+        </Button>
       </header>
 
       <main className="timeline-main">
-        <div className="timeline-toolbar">
+        <div className="timeline-toolbar flex flex-wrap gap-2 align-items-center">
           <Dropdown
             value={tag}
             options={tags.map((t) => ({
@@ -142,14 +145,17 @@ export default function TimelinePage({ user, onLogout }: Props) {
             className="tag-filter"
           />
           <div className="toolbar-spacer" />
-          <Button label="Новая запись" icon="pi pi-plus" onClick={openNew} />
+          <Button className="new-entry-btn" onClick={openNew}>
+            <AppIcon name="add" size={18} />
+            <span className="new-entry-text">Новая запись</span>
+          </Button>
         </div>
 
         {error && <div className="timeline-error">{error}</div>}
 
         {items.length === 0 && !loading && (
           <div className="empty-state">
-            <i className="pi pi-pencil" />
+            <AppIcon name="edit_note" size={40} />
             <div>Пока пусто. Начни с первой записи.</div>
           </div>
         )}
@@ -164,20 +170,22 @@ export default function TimelinePage({ user, onLogout }: Props) {
               />
               <div className="entry-actions">
                 <Button
-                  icon="pi pi-pencil"
                   rounded
                   text
                   aria-label="Править"
                   onClick={() => openEdit(entry)}
-                />
+                >
+                  <AppIcon name="edit" size={18} />
+                </Button>
                 <Button
-                  icon="pi pi-trash"
                   rounded
                   text
                   severity="danger"
                   aria-label="Удалить"
                   onClick={() => void remove(entry)}
-                />
+                >
+                  <AppIcon name="delete" size={18} />
+                </Button>
               </div>
             </div>
 
@@ -195,10 +203,16 @@ export default function TimelinePage({ user, onLogout }: Props) {
                 </span>
               ))}
               {entry.mood != null && (
-                <span className="entry-metric">настроение {entry.mood}/5</span>
+                <span className="entry-metric">
+                  <AppIcon name="sentiment_satisfied" size={15} />
+                  {entry.mood}/5
+                </span>
               )}
               {entry.energy != null && (
-                <span className="entry-metric">энергия {entry.energy}/5</span>
+                <span className="entry-metric">
+                  <AppIcon name="bolt" size={15} />
+                  {entry.energy}/5
+                </span>
               )}
             </div>
           </article>

@@ -6,6 +6,7 @@ import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 
 import { api, setToken, type User } from '../api';
+import AppIcon from '../components/AppIcon';
 
 interface Props {
   onLogin: (user: User) => void;
@@ -47,7 +48,7 @@ export default function LoginPage({ onLogin }: Props) {
         }}
       >
         <div className="login-brand">
-          <i className="pi pi-book" />
+          <AppIcon name="menu_book" size={26} />
           <span>smth.run</span>
         </div>
         <div className="login-sub">живой журнал</div>
@@ -57,7 +58,7 @@ export default function LoginPage({ onLogin }: Props) {
           onChange={(e) => setLogin(e.target.value)}
           placeholder="email или логин"
           autoComplete="username"
-          className="w-full login-field"
+          className="w-full"
         />
 
         <Password
@@ -66,8 +67,8 @@ export default function LoginPage({ onLogin }: Props) {
           placeholder="пароль"
           feedback={false}
           toggleMask
+          className="w-full login-password"
           inputClassName="w-full"
-          className="login-field w-full"
           autoComplete="current-password"
         />
 
@@ -75,11 +76,12 @@ export default function LoginPage({ onLogin }: Props) {
 
         <Button
           type="submit"
-          label={busy ? 'Вход…' : 'Войти'}
-          icon="pi pi-sign-in"
-          className="w-full"
+          className="w-full login-submit"
           disabled={busy || !login.trim() || !password}
-        />
+        >
+          <AppIcon name="login" size={18} />
+          <span>{busy ? 'Вход…' : 'Войти'}</span>
+        </Button>
       </form>
     </div>
   );
