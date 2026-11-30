@@ -397,42 +397,42 @@ function renderReadinessCard(
     ['Регулярность', `${data.summary.daysPerWeek} дн/нед`],
     ['Пробежек за 120 дней', String(data.summary.runs)],
   ];
-  let sy = barY + 75;
+  let sy = barY + 70;
   for (const [label, value] of stats) {
-    ctx.font = font(500, 27);
+    ctx.font = font(500, 31);
     ctx.fillStyle = '#8b93a7';
     ctx.fillText(label, innerLeft, sy);
-    ctx.font = font(600, 28);
+    ctx.font = font(600, 33);
     ctx.fillStyle = '#e7e9ee';
     ctx.textAlign = 'right';
     ctx.fillText(value, innerRight, sy);
     ctx.textAlign = 'left';
-    sy += 62;
+    sy += 70;
   }
 
-  let ay = sy + 50;
+  let ay = sy + 44;
   if (data.advice.length > 0) {
-    ctx.font = font(600, 28);
+    ctx.font = font(600, 34);
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
-    ay += 48;
+    ay += 52;
     for (const item of data.advice.slice(0, 6)) {
       ctx.beginPath();
-      ctx.arc(innerLeft + 12, ay - 8, 6, 0, Math.PI * 2);
+      ctx.arc(innerLeft + 12, ay - 8, 7, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
-      ctx.font = font(500, 26);
+      ctx.font = font(500, 30);
       ctx.fillStyle = '#d7dbe4';
       const next = wrapCanvasText(
         ctx,
         item,
-        innerLeft + 30,
+        innerLeft + 32,
         ay,
-        innerWidth - 30,
-        34,
+        innerWidth - 32,
+        38,
         2
       );
-      ay = Math.max(ay + 44, next + 14);
+      ay = Math.max(ay + 46, next + 14);
     }
   }
 
