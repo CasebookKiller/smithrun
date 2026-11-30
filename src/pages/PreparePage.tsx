@@ -1200,15 +1200,14 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
         <details className="prep-panel">
           <summary className="prep-panel-head">
             <AppIcon name="military_tech" size={18} />
-            <span>Забеги с таймером</span>
+            <span>Забеги с ИИ</span>
             <span className="prep-panel-count">{finishedRaces.length}</span>
             <AppIcon name="expand_more" size={18} className="prep-chevron" />
           </summary>
           <div className="prep-panel-body">
             {finishedRaces.length === 0 ? (
               <div className="prep-hint">
-                Забегов с таймером пока нет — запусти таймер на экране
-                забега.
+                Забегов с ИИ пока нет — запусти таймер на экране забега.
               </div>
             ) : (
               finishedRaces.map((race) => {
