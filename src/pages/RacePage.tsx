@@ -169,6 +169,10 @@ export default function RacePage({ onBack }: Props) {
   const lastHour = Math.floor(lastSec / 3600);
   const lastMinute = Math.ceil((lastSec % 3600) / 60);
 
+  useEffect(() => {
+    if (lastKm > 0 && km <= lastKm) setKm(lastKm + 1);
+  }, [lastKm, km]);
+
   const elapsed = session
     ? Math.max(0, Math.round((now - new Date(session.started_at).getTime()) / 1000))
     : 0;
@@ -233,7 +237,10 @@ export default function RacePage({ onBack }: Props) {
   };
 
   const fix = async (force = false) => {
-    if (!session || km <= 0) return;
+    if (!session) return;
+    const effectiveKm = Math.max(km, lastKm + 1);
+    if (effectiveKm !== km) setKm(effectiveKm);
+    if (effectiveKm <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
     const diff = cumulative - elapsed;
     if (!force && (diff < -180 || diff > 300)) {
@@ -245,15 +252,15 @@ export default function RacePage({ onBack }: Props) {
     }
     const last = splits[splits.length - 1];
     if (last) {
-      if (km <= Number(last.km)) {
-        setError(`Км ${km} уже был или меньше (последний ${Number(last.km)}). Введи больше.`);
+      if (effectiveKm <= Number(last.km)) {
+        setError(`Км ${effectiveKm} уже был или меньше (последний ${Number(last.km)}). Введи больше.`);
         return;
       }
       if (cumulative <= last.cumulative_sec) {
         setError(`Время ${fmt(cumulative)} меньше предыдущего (${fmt(last.cumulative_sec)}). Проверь.`);
         return;
       }
-      const dk = km - Number(last.km);
+      const dk = effectiveKm - Number(last.km);
       const dt = cumulative - last.cumulative_sec;
       const pace = dt / dk;
       const targetPace =
@@ -275,7 +282,7 @@ export default function RacePage({ onBack }: Props) {
       { id: `local-${km}`, km, cumulative_sec: cumulative, split_sec: null, hr, note: null },
     ]);
     try {
-      const res = await api.raceSplit(session.id, { km, cumulativeSec: cumulative, hr });
+      const res = await api.raceSplit(session.id, { km: effectiveKm, cumulativeSec: cumulative, hr });
       setSplits(res.splits);
       setAnalysis(res.analysis);
       (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
@@ -296,7 +303,7 @@ export default function RacePage({ onBack }: Props) {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
       setError('Нет связи — отметка сохранена локально');
     }
-    setKm((v) => Math.min((session.distance_km as number) || v + 1, v + 1));
+    setKm(effectiveKm + 1);
     setHr(null);
   };
 
@@ -501,6 +508,11 @@ export default function RacePage({ onBack }: Props) {
                 </div>
               )}
 
+              {error && (
+                <div className="timeline-error" style={{ marginTop: '0.35rem' }}>
+                  {error}
+                </div>
+              )}
               <div className="account-actions race-actions">
                 {pending ? (
                   <>
