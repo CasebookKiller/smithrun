@@ -184,6 +184,9 @@ function readinessText(data: Readiness, brand: string): string {
           `${fmtShort(week.startDate)} · ${week.km} км · длинная ${week.longKm} км · ${week.quality}`
       )
     );
+    if (data.plan.warnings.length > 0) {
+      lines.push('', 'Ограничения:', ...data.plan.warnings.map((w) => `• ${w}`));
+    }
   }
   if (data.advice.length > 0) {
     lines.push('', 'Рекомендации:', ...data.advice.map((item) => `• ${item}`));
@@ -427,13 +430,62 @@ function renderReadinessCard(
     sy += 72;
   }
 
-  let ay = sy + 44;
+  const plan = data.plan;
+  if (plan) {
+    const planTop = sy + 20;
+    ctx.font = font(600, 34);
+    ctx.fillStyle = '#e8a838';
+    ctx.fillText(
+      `План подготовки · ${plan.weeksAvailable} нед.`,
+      innerLeft,
+      planTop
+    );
+
+    ctx.font = font(500, 23);
+    ctx.fillStyle = '#8b93a7';
+    ctx.fillText(
+      `Пик ${plan.peakKm} км/нед · ${km(plan.peakLongKm)}`,
+      innerLeft,
+      planTop + 30
+    );
+    ctx.fillText(
+      `К старту ${plan.projectedLabel} (−${plan.improvementPct}%)`,
+      innerLeft,
+      planTop + 58
+    );
+
+    const curveTop = planTop + 74;
+    const curveHeight = 50;
+    const values = plan.curve.map((point) => point.projectedSec);
+    const minSec = Math.min(...values);
+    const maxSec = Math.max(...values);
+    const range = Math.max(1, maxSec - minSec);
+    if (plan.curve.length > 1) {
+      ctx.strokeStyle = '#8ed08e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      plan.curve.forEach((point, index) => {
+        const x =
+          innerLeft + (index / (plan.curve.length - 1)) * innerWidth;
+        const y =
+          curveTop +
+          curveHeight -
+          ((maxSec - point.projectedSec) / range) * curveHeight;
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    sy = curveTop + curveHeight;
+  }
+
+  let ay = sy + 40;
   if (data.advice.length > 0) {
     ctx.font = font(600, 36);
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
     ay += 52;
-    for (const item of data.advice.slice(0, 6)) {
+    for (const item of data.advice.slice(0, plan ? 3 : 6)) {
       ctx.beginPath();
       ctx.arc(innerLeft + 12, ay - 8, 7, 0, Math.PI * 2);
       ctx.fillStyle = accent;
@@ -759,7 +811,13 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
         const next = { ...prev };
         for (const race of res.items) {
           if (race.readiness && !next[race.id]) {
-            next[race.id] = { loading: false, data: race.readiness };
+            next[race.id] = {
+              loading: false,
+              data: {
+                ...race.readiness,
+                plan: race.readiness.plan ?? race.training_plan,
+              },
+            };
           }
         }
         return next;
