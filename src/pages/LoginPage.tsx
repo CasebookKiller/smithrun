@@ -9,10 +9,11 @@ import { api, setToken, type User } from '../api';
 import AppIcon from '../components/AppIcon';
 
 interface Props {
+  brand: string;
   onLogin: (user: User) => void;
 }
 
-export default function LoginPage({ onLogin }: Props) {
+export default function LoginPage({ brand, onLogin }: Props) {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -49,7 +50,7 @@ export default function LoginPage({ onLogin }: Props) {
       >
         <div className="login-brand">
           <AppIcon name="menu_book" size={26} />
-          <span>smth.run</span>
+          <span>{brand}</span>
         </div>
         <div className="login-sub">живой журнал</div>
 

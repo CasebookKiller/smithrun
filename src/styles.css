@@ -492,3 +492,32 @@ body {
     justify-content: center;
   }
 }
+
+/* ---------- Кабинет: безопасность и owner ---------- */
+
+.account-subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.account-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.account-role {
+  min-width: 140px;
+}
+
+.account-user-row {
+  align-items: center;
+}
+
+.account-notice {
+  font-size: 0.82rem;
+  color: #8ed08e;
+}

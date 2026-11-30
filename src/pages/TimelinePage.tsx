@@ -11,6 +11,7 @@ import EntryEditor from '../components/EntryEditor';
 
 interface Props {
   user: User;
+  brand: string;
   onOpenAccount: () => void;
   onLogout: () => void | Promise<void>;
 }
@@ -34,7 +35,7 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function TimelinePage({ user, onOpenAccount, onLogout }: Props) {
+export default function TimelinePage({ user, brand, onOpenAccount, onLogout }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,7 +116,7 @@ export default function TimelinePage({ user, onOpenAccount, onLogout }: Props) {
       <header className="timeline-header">
         <div className="brand">
           <AppIcon name="menu_book" size={22} />
-          <span>smth.run</span>
+          <span>{brand}</span>
         </div>
         <div className="header-spacer" />
         <span className="header-user">

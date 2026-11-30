@@ -1,6 +1,6 @@
 // src/App.tsx
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ProgressSpinner } from 'primereact/progressspinner';
 
 import { api, getToken, setToken, type User } from './api';
@@ -14,6 +14,20 @@ export default function App() {
   const [view, setView] = useState<'timeline' | 'account'>(
     window.location.hash === '#/account' ? 'account' : 'timeline'
   );
+  const [brand, setBrand] = useState('Живой журнал');
+
+  const loadConfig = useCallback(async () => {
+    try {
+      const cfg = await api.appConfig();
+      setBrand(cfg.brandName);
+    } catch {
+      /* оставляем дефолт */
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadConfig();
+  }, [loadConfig]);
 
   useEffect(() => {
     let alive = true;
@@ -45,7 +59,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginPage onLogin={setUser} />;
+    return <LoginPage brand={brand} onLogin={setUser} />;
   }
 
   const navigate = (next: 'timeline' | 'account') => {
@@ -55,13 +69,18 @@ export default function App() {
 
   if (view === 'account') {
     return (
-      <AccountPage user={user} onBack={() => navigate('timeline')} />
+      <AccountPage
+        user={user}
+        onBack={() => navigate('timeline')}
+        onConfigChanged={() => void loadConfig()}
+      />
     );
   }
 
   return (
     <TimelinePage
       user={user}
+      brand={brand}
       onOpenAccount={() => navigate('account')}
       onLogout={async () => {
         await api.logout().catch(() => undefined);

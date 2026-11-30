@@ -7,6 +7,7 @@ export interface User {
   email: string | null;
   username: string | null;
   displayName: string | null;
+  role: Role;
 }
 
 export interface Tag {
@@ -14,6 +15,36 @@ export interface Tag {
   name: string;
   color: string | null;
   count?: number;
+}
+
+export type Role = 'owner' | 'admin' | 'user';
+
+export interface AppConfig {
+  ok: true;
+  env: 'production' | 'development';
+  brandName: string;
+}
+
+export interface Identity {
+  provider: string;
+  created_at: string;
+  meta: Record<string, unknown>;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string | null;
+  username: string | null;
+  display_name: string | null;
+  role: Role;
+  created_at: string;
+  last_login_at: string | null;
+}
+
+export interface AdminSettings {
+  ok: true;
+  activeEnv: 'production' | 'development';
+  brands: { production: string; development: string };
 }
 
 export interface Device {
@@ -156,5 +187,44 @@ export const api = {
       `/account/devices/${encodeURIComponent(provider)}`,
       { method: 'DELETE' }
     );
+  },
+  async appConfig() {
+    return request<AppConfig>('/app-config');
+  },
+  async changePassword(currentPassword: string, newPassword: string) {
+    return request<{ ok: true }>('/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+  async identities() {
+    return request<{ ok: true; items: Identity[] }>('/account/identities');
+  },
+  async unlinkIdentity(provider: string) {
+    return request<{ ok: true }>(
+      `/account/identities/${encodeURIComponent(provider)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async adminUsers() {
+    return request<{ ok: true; items: AdminUser[] }>('/admin/users');
+  },
+  async adminSetRole(id: string, role: Role) {
+    return request<{ ok: true }>(`/admin/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role }),
+    });
+  },
+  async adminSettings() {
+    return request<AdminSettings>('/admin/settings');
+  },
+  async adminSaveSettings(payload: {
+    activeEnv?: 'production' | 'development';
+    brands?: { production?: string; development?: string };
+  }) {
+    return request<{ ok: true }>('/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
   },
 };

@@ -2,46 +2,105 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 
-import { api, type Device, type User } from '../api';
+import {
+  api,
+  type AdminUser,
+  type Device,
+  type Identity,
+  type Role,
+  type User,
+} from '../api';
 import AppIcon from '../components/AppIcon';
 
 interface Props {
   user: User;
   onBack: () => void;
+  onConfigChanged: () => void;
 }
 
 const ZEPP = 'zepp-direct';
 
-export default function AccountPage({ user, onBack }: Props) {
+const ROLE_LABELS: Record<Role, string> = {
+  owner: 'Владелец',
+  admin: 'Администратор',
+  user: 'Пользователь',
+};
+
+const ROLE_OPTIONS = (Object.keys(ROLE_LABELS) as Role[]).map((r) => ({
+  label: ROLE_LABELS[r],
+  value: r,
+}));
+
+const SOCIALS = [
+  { provider: 'telegram', label: 'Telegram', icon: 'send' },
+  { provider: 'vk', label: 'VK', icon: 'groups' },
+  { provider: 'max', label: 'MAX', icon: 'chat' },
+];
+
+export default function AccountPage({
+  user,
+  onBack,
+  onConfigChanged,
+}: Props) {
+  const isOwner = user.role === 'owner';
+
   const [devices, setDevices] = useState<Device[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [identities, setIdentities] = useState<Identity[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Zepp
   const [formOpen, setFormOpen] = useState(false);
   const [token, setToken] = useState('');
   const [label, setLabel] = useState('Zepp');
   const [busy, setBusy] = useState(false);
 
+  // Пароль
+  const [curPass, setCurPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [newPass2, setNewPass2] = useState('');
+  const [passBusy, setPassBusy] = useState(false);
+
+  // Owner: настройки и пользователи
+  const [prodBrand, setProdBrand] = useState('');
+  const [devBrand, setDevBrand] = useState('');
+  const [env, setEnv] = useState<'production' | 'development'>('development');
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
 
   const load = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
-      const res = await api.account();
-      setDevices(res.devices);
+      const [acc, ids] = await Promise.all([api.account(), api.identities()]);
+      setDevices(acc.devices);
+      setIdentities(ids.items);
     } catch {
       setError('Не удалось загрузить аккаунт');
-    } finally {
-      setLoading(false);
     }
   }, []);
 
+  const loadAdmin = useCallback(async () => {
+    if (!isOwner) return;
+    try {
+      const [s, u] = await Promise.all([api.adminSettings(), api.adminUsers()]);
+      setProdBrand(s.brands.production);
+      setDevBrand(s.brands.development);
+      setEnv(s.activeEnv);
+      setAdminUsers(u.items);
+    } catch {
+      setError('Не удалось загрузить настройки владельца');
+    }
+  }, [isOwner]);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadAdmin();
+  }, [load, loadAdmin]);
 
   const openForm = () => {
     setToken('');
@@ -49,7 +108,7 @@ export default function AccountPage({ user, onBack }: Props) {
     setFormOpen(true);
   };
 
-  const save = async () => {
+  const saveDevice = async () => {
     if (token.trim().length < 8) {
       setError('Токен слишком короткий');
       return;
@@ -61,6 +120,7 @@ export default function AccountPage({ user, onBack }: Props) {
       setFormOpen(false);
       setToken('');
       await load();
+      setNotice('Токен Zepp сохранён');
     } catch {
       setError('Не удалось сохранить токен');
     } finally {
@@ -68,7 +128,7 @@ export default function AccountPage({ user, onBack }: Props) {
     }
   };
 
-  const unlink = async () => {
+  const unlinkDevice = async () => {
     if (!window.confirm('Отвязать Zepp?')) return;
     setBusy(true);
     try {
@@ -78,6 +138,65 @@ export default function AccountPage({ user, onBack }: Props) {
       setError('Не удалось отвязать устройство');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const changePassword = async () => {
+    setError(null);
+    setNotice(null);
+    if (newPass.length < 10) {
+      setError('Новый пароль короче 10 символов');
+      return;
+    }
+    if (newPass !== newPass2) {
+      setError('Пароли не совпадают');
+      return;
+    }
+    setPassBusy(true);
+    try {
+      await api.changePassword(curPass, newPass);
+      setCurPass('');
+      setNewPass('');
+      setNewPass2('');
+      setNotice('Пароль обновлён, остальные сессии отозваны');
+    } catch (err) {
+      setError(
+        (err as Error).message === 'invalid_credentials'
+          ? 'Текущий пароль неверен'
+          : 'Не удалось сменить пароль'
+      );
+    } finally {
+      setPassBusy(false);
+    }
+  };
+
+  const saveSettings = async () => {
+    setError(null);
+    setNotice(null);
+    try {
+      await api.adminSaveSettings({
+        activeEnv: env,
+        brands: { production: prodBrand, development: devBrand },
+      });
+      setNotice('Названия сохранены');
+      onConfigChanged();
+      await loadAdmin();
+    } catch {
+      setError('Не удалось сохранить настройки');
+    }
+  };
+
+  const changeRole = async (target: AdminUser, role: Role) => {
+    setError(null);
+    try {
+      await api.adminSetRole(target.id, role);
+      await loadAdmin();
+    } catch (err) {
+      setError(
+        (err as Error).message === 'last_owner'
+          ? 'Нельзя оставить систему без владельца'
+          : 'Не удалось изменить роль'
+      );
     }
   };
 
@@ -95,6 +214,12 @@ export default function AccountPage({ user, onBack }: Props) {
       </header>
 
       <main className="timeline-main">
+        {(error || notice) && (
+          <div className={error ? 'timeline-error' : 'account-notice'}>
+            {error ?? notice}
+          </div>
+        )}
+
         <section className="account-card">
           <div className="account-row">
             <span className="account-label">Пользователь</span>
@@ -106,8 +231,87 @@ export default function AccountPage({ user, onBack }: Props) {
               <span>{user.email}</span>
             </div>
           )}
+          <div className="account-row">
+            <span className="account-label">Роль</span>
+            <b>{ROLE_LABELS[user.role]}</b>
+          </div>
         </section>
 
+        {/* Вход и безопасность */}
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="shield" size={20} /> Вход и безопасность
+            </span>
+          </div>
+
+          <div className="account-subtitle">Пароль</div>
+          <Password
+            value={curPass}
+            onChange={(e) => setCurPass(e.target.value)}
+            placeholder="Текущий пароль"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <Password
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+            placeholder="Новый пароль"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <Password
+            value={newPass2}
+            onChange={(e) => setNewPass2(e.target.value)}
+            placeholder="Новый пароль ещё раз"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <Button
+            onClick={() => void changePassword()}
+            disabled={passBusy || !curPass || !newPass}
+          >
+            <AppIcon name="lock_reset" size={18} />
+            <span>{passBusy ? 'Меняем…' : 'Сменить пароль'}</span>
+          </Button>
+
+          <div className="account-subtitle">Соцсети</div>
+          {SOCIALS.map((s) => {
+            const linked = identities.find((i) => i.provider === s.provider);
+            return (
+              <div key={s.provider} className="account-row">
+                <span className="account-label account-social">
+                  <AppIcon name={s.icon} size={18} />
+                  {s.label}
+                </span>
+                {linked ? (
+                  <Button
+                    text
+                    severity="danger"
+                    onClick={async () => {
+                      await api.unlinkIdentity(s.provider).catch(() => undefined);
+                      await load();
+                    }}
+                  >
+                    Отвязать
+                  </Button>
+                ) : (
+                  <Button text disabled>
+                    Скоро
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </section>
+
+        {/* Устройства */}
         <section className="account-card">
           <div className="account-card-head">
             <span className="account-title">
@@ -115,9 +319,7 @@ export default function AccountPage({ user, onBack }: Props) {
             </span>
           </div>
 
-          {loading ? (
-            <div className="account-hint">Загрузка…</div>
-          ) : zepp ? (
+          {zepp ? (
             <>
               <div className="account-row">
                 <span className="account-label">Zepp</span>
@@ -140,7 +342,7 @@ export default function AccountPage({ user, onBack }: Props) {
                   severity="danger"
                   outlined
                   className="w-full"
-                  onClick={() => void unlink()}
+                  onClick={() => void unlinkDevice()}
                   disabled={busy}
                 >
                   <AppIcon name="link_off" size={18} />
@@ -177,7 +379,7 @@ export default function AccountPage({ user, onBack }: Props) {
                 className="w-full"
               />
               <div className="account-form-actions">
-                <Button onClick={() => void save()} disabled={busy}>
+                <Button onClick={() => void saveDevice()} disabled={busy}>
                   <AppIcon name="check" size={18} />
                   <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
                 </Button>
@@ -192,9 +394,64 @@ export default function AccountPage({ user, onBack }: Props) {
               </div>
             </div>
           )}
-
-          {error && <div className="timeline-error">{error}</div>}
         </section>
+
+        {/* Owner: название и пользователи */}
+        {isOwner && (
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="admin_panel_settings" size={20} /> Владельцу
+              </span>
+            </div>
+
+            <div className="account-subtitle">Название приложения</div>
+            <div className="account-row">
+              <span className="account-label">Показывать сейчас</span>
+              <b>{env === 'production' ? prodBrand : devBrand}</b>
+            </div>
+            <Dropdown
+              value={env}
+              options={[
+                { label: 'Продакшен', value: 'production' },
+                { label: 'Разработка', value: 'development' },
+              ]}
+              onChange={(e) => setEnv(e.value)}
+              className="w-full"
+            />
+            <InputText
+              value={prodBrand}
+              onChange={(e) => setProdBrand(e.target.value)}
+              placeholder="Название для продакшена"
+              className="w-full"
+            />
+            <InputText
+              value={devBrand}
+              onChange={(e) => setDevBrand(e.target.value)}
+              placeholder="Название для разработки"
+              className="w-full"
+            />
+            <Button onClick={() => void saveSettings()}>
+              <AppIcon name="save" size={18} />
+              <span>Сохранить</span>
+            </Button>
+
+            <div className="account-subtitle">Пользователи</div>
+            {adminUsers.map((u) => (
+              <div key={u.id} className="account-row account-user-row">
+                <span className="account-label">
+                  {u.display_name ?? u.username ?? u.email ?? u.id}
+                </span>
+                <Dropdown
+                  value={u.role}
+                  options={ROLE_OPTIONS}
+                  onChange={(e) => void changeRole(u, e.value as Role)}
+                  className="account-role"
+                />
+              </div>
+            ))}
+          </section>
+        )}
       </main>
     </div>
   );
