@@ -64,6 +64,11 @@ export default function RacePage({ onBack }: Props) {
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [aiHold, setAiHold] = useState(0);
+  const aiHoldTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const aiHoldRef = useRef(0);
   const [lastAiKm, setLastAiKm] = useState(0);
   const [holdProgress, setHoldProgress] = useState(0);
   const holdTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -307,6 +312,109 @@ export default function RacePage({ onBack }: Props) {
     setHr(null);
   };
 
+  const startAiHold = () => {
+    if (aiHoldTimer.current) return;
+    let p = 0;
+    aiHoldRef.current = 1;
+    setAiHold(1);
+    aiHoldTimer.current = setInterval(() => {
+      p += 100 / 20;
+      if (p >= 100) {
+        if (aiHoldTimer.current) clearInterval(aiHoldTimer.current);
+        aiHoldTimer.current = null;
+        aiHoldRef.current = 0;
+        setAiHold(0);
+        setAskOpen(false);
+        void askAi();
+      } else {
+        aiHoldRef.current = p;
+        setAiHold(p);
+      }
+    }, 100);
+  };
+
+  const endAiHold = () => {
+    if (aiHoldTimer.current) clearInterval(aiHoldTimer.current);
+    aiHoldTimer.current = null;
+    if (aiHoldRef.current > 0 && aiHoldRef.current < 100) {
+      setAskOpen((v) => !v);
+    }
+    aiHoldRef.current = 0;
+    setAiHold(0);
+  };
+
+  const stdAnswer = (key: string) => {
+    if (!session) return;
+    const distance = Number(session.distance_km);
+    const target = session.target_time_sec;
+    const covered = splits.length ? Number(splits[splits.length - 1].km) : 0;
+    const projected = analysis?.projectedFinishSec ?? null;
+    const targetPace = target ? target / distance : null;
+
+    if (key === 'finish') {
+      setAnswer(
+        projected != null
+          ? `Прогноз финиша: ${fmt(projected)}. Пройдено ${covered} км за ${fmt(elapsed)}.`
+          : 'Пока мало данных — отметьте хотя бы 1 км.'
+      );
+      return;
+    }
+    if (key === 'target') {
+      if (!target) {
+        setAnswer('Цель не задана — укажите её при старте.');
+        return;
+      }
+      setAnswer(
+        `Чтобы уложиться в ${fmt(target)}, нужен темп ${fmt(targetPace)}/км.`
+      );
+      return;
+    }
+    if (key === 'ontrack') {
+      if (!targetPace) {
+        setAnswer('Цель не задана.');
+        return;
+      }
+      const planSec = targetPace * covered;
+      const diff = elapsed - planSec;
+      setAnswer(
+        `По графику на ${covered} км: ${fmt(planSec)}, у вас ${fmt(elapsed)} — ${
+          diff <= 0 ? 'впереди на ' + fmt(-diff) : 'отставание ' + fmt(diff)
+        }.`
+      );
+      return;
+    }
+    if (key === 'last3') {
+      const last = splits.slice(-3);
+      if (last.length === 0) {
+        setAnswer('Отметок ещё нет.');
+        return;
+      }
+      const sec = Number(last[last.length - 1].cumulative_sec) - Number(last[0].cumulative_sec);
+      const km = Number(last[last.length - 1].km) - Number(last[0].km);
+      setAnswer(
+        km > 0
+          ? `Последние ${km} км: темп ${fmt(sec / km)}/км.`
+          : 'Недостаточно отметок для тренда.'
+      );
+      return;
+    }
+    if (key === 'hr') {
+      const hrs = splits.map((x) => x.hr).filter((x): x is number => x != null);
+      if (hrs.length < 2) {
+        setAnswer('Пульс отмечен мало раз.');
+        return;
+      }
+      const first = hrs[0];
+      const lastHr = hrs[hrs.length - 1];
+      setAnswer(
+        `Пульс: первый ${first}, последний ${lastHr} (${
+          lastHr - first >= 0 ? '+' : ''
+        }${lastHr - first}).`
+      );
+      return;
+    }
+  };
+
   const undoLast = async () => {
     if (!session || !undoId) return;
     try {
@@ -508,6 +616,27 @@ export default function RacePage({ onBack }: Props) {
                 </div>
               )}
 
+              {askOpen && (
+                <div className="ask-panel">
+                  <div className="account-hint" style={{ fontSize: '0.72rem' }}>
+                    Готовые ответы (без ИИ). Удерживай кнопку 2 сек — спросить ИИ.
+                  </div>
+                  <div className="ask-chips">
+                    {[
+                      ['finish', 'Прогноз финиша'],
+                      ['target', 'Какой темп нужен'],
+                      ['ontrack', 'Где я по графику'],
+                      ['last3', 'Последние 3 км'],
+                      ['hr', 'Пульс'],
+                    ].map(([key, label]) => (
+                      <button key={key} className="ask-chip" onClick={() => stdAnswer(key)}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {answer && <div className="ask-answer">{answer}</div>}
+                </div>
+              )}
               {error && (
                 <div className="timeline-error" style={{ marginTop: '0.35rem' }}>
                   {error}
@@ -554,10 +683,22 @@ export default function RacePage({ onBack }: Props) {
                     <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
                   </div>
                 )}
-                <Button severity="secondary" outlined onClick={() => void askAi()} disabled={aiBusy}>
-                  <AppIcon name="auto_awesome" size={18} />
-                  <span>{aiBusy ? 'ИИ…' : 'Спросить ИИ'}</span>
-                </Button>
+                <div className="hold-wrap">
+                  <Button
+                    severity="secondary"
+                    outlined
+                    disabled={aiBusy}
+                    onPointerDown={startAiHold}
+                    onPointerUp={endAiHold}
+                    onPointerLeave={endAiHold}
+                    onPointerCancel={endAiHold}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <AppIcon name="auto_awesome" size={18} />
+                    <span>{aiBusy ? 'ИИ…' : aiHold > 0 ? 'Держи для ИИ…' : 'Спросить ИИ'}</span>
+                  </Button>
+                  <div className="hold-bar" style={{ width: `${aiHold}%` }} />
+                </div>
                 <div className="finish-track" ref={trackRef}>
                   <span className="finish-track__label">Потяни вправо для финиша</span>
                   <div

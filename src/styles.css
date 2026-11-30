@@ -699,3 +699,35 @@ body {
   transition: width 0.1s linear;
   pointer-events: none;
 }
+
+/* Панель быстрых вопросов */
+.ask-panel {
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ask-chip {
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--pb-accent);
+  background: transparent;
+  color: var(--pb-accent);
+  font-size: 0.78rem;
+}
+
+.ask-answer {
+  font-size: 0.8rem;
+  color: #d7dbe4;
+  line-height: 1.4;
+}
