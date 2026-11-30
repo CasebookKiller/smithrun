@@ -29,6 +29,7 @@ type Priority = 'A' | 'B' | 'C';
 interface FormState {
   date: string;
   distance: number | null;
+  customDistance: boolean;
   hours: number | null;
   minutes: number | null;
   name: string;
@@ -47,6 +48,19 @@ const PRIORITY_OPTIONS: Array<{ label: string; value: Priority }> = [
   { label: 'B — контрольный', value: 'B' },
   { label: 'C — проходной', value: 'C' },
 ];
+
+const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
+
+function isPresetDistance(value: number | null): boolean {
+  return value != null && DISTANCE_PRESETS.some((preset) => preset === value);
+}
+
+function shortKm(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(1).replace('.', ',');
+}
 
 const LEVEL_LABELS: Record<Readiness['level'], string> = {
   ready: 'готов',
@@ -136,6 +150,7 @@ function newForm(): FormState {
   return {
     date: '',
     distance: 21.1,
+    customDistance: false,
     hours: 0,
     minutes: 0,
     name: '',
@@ -278,6 +293,7 @@ export default function PreparePage({ onBack, onOpenAccount }: Props) {
     setForm({
       date: race.date.slice(0, 10),
       distance: Number(race.distance_km),
+      customDistance: !isPresetDistance(Number(race.distance_km)),
       hours: Math.floor(target / 3600),
       minutes: Math.floor((target % 3600) / 60),
       name: race.name ?? '',
@@ -534,21 +550,60 @@ export default function PreparePage({ onBack, onOpenAccount }: Props) {
                   />
                 </div>
 
-                <div className="prep-form-row">
-                  <InputNumber
-                    value={form.distance}
-                    onChange={(e) =>
-                      setForm({ ...form, distance: e.value ?? null })
-                    }
-                    min={1}
-                    max={500}
-                    step={0.5}
-                    minFractionDigits={0}
-                    maxFractionDigits={1}
-                    suffix=" км"
-                    placeholder="Дистанция"
-                    inputClassName="prep-number"
-                  />
+                <div className="prep-form-row prep-form-distance-row">
+                  <div className="prep-distance">
+                    <span className="prep-form-label">Дистанция</span>
+                    <div className="prep-chips">
+                      {DISTANCE_PRESETS.map((preset) => {
+                        const active =
+                          !form.customDistance && form.distance === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            className={`prep-chip${active ? ' is-active' : ''}`}
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                distance: preset,
+                                customDistance: false,
+                              })
+                            }
+                          >
+                            {shortKm(preset)} км
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
+                        onClick={() =>
+                          setForm({ ...form, customDistance: true })
+                        }
+                      >
+                        Другое
+                      </button>
+                    </div>
+                    {form.customDistance && (
+                      <InputNumber
+                        value={form.distance}
+                        onChange={(e) =>
+                          setForm({ ...form, distance: e.value ?? null })
+                        }
+                        min={1}
+                        max={500}
+                        step={0.1}
+                        minFractionDigits={0}
+                        maxFractionDigits={2}
+                        suffix=" км"
+                        locale="ru-RU"
+                        useGrouping={false}
+                        placeholder="Например, 15,5"
+                        inputClassName="prep-number"
+                        autoFocus
+                      />
+                    )}
+                  </div>
                   <Dropdown
                     value={form.priority}
                     options={PRIORITY_OPTIONS}
@@ -569,6 +624,8 @@ export default function PreparePage({ onBack, onOpenAccount }: Props) {
                     min={0}
                     max={23}
                     suffix=" ч"
+                    locale="ru-RU"
+                    useGrouping={false}
                     inputClassName="prep-number prep-number-sm"
                   />
                   <InputNumber
@@ -579,6 +636,8 @@ export default function PreparePage({ onBack, onOpenAccount }: Props) {
                     min={0}
                     max={59}
                     suffix=" мин"
+                    locale="ru-RU"
+                    useGrouping={false}
                     inputClassName="prep-number prep-number-sm"
                   />
                 </div>

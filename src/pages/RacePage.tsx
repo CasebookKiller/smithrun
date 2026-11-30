@@ -514,6 +514,8 @@ export default function RacePage({ onBack }: Props) {
                 onValueChange={(e) => setDistance(e.value ?? null)}
                 minFractionDigits={1}
                 maxFractionDigits={3}
+                locale="ru-RU"
+                useGrouping={false}
                 style={{ width: '100%' }}
                 inputStyle={{ width: '100%' }}
               />

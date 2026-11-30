@@ -1210,3 +1210,43 @@ body {
     font-size: 16px; /* без зума в iOS */
   }
 }
+
+/* Быстрые дистанции в форме старта */
+.prep-form-distance-row {
+  align-items: flex-start;
+}
+
+.prep-distance {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.prep-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.prep-chip {
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #d7dbe4;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.prep-chip.is-active {
+  border-color: #e8a838;
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.12);
+}
+
+.prep-distance .p-inputnumber {
+  width: 100%;
+}
