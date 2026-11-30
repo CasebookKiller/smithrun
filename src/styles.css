@@ -1,0 +1,257 @@
+/* src/styles.css */
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(232, 168, 56, 0.08), transparent),
+    #0f131b;
+  color: #e7e9ee;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.app-center {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+/* ---------- Вход ---------- */
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2rem 1.75rem;
+  border-radius: 16px;
+  background: rgba(23, 28, 38, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color, #e8a838);
+}
+
+.login-sub {
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.login-field {
+  width: 100%;
+}
+
+.login-error,
+.timeline-error,
+.editor-error {
+  font-size: 0.82rem;
+  color: #ff8b8b;
+}
+
+/* ---------- Лента ---------- */
+
+.timeline {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba(15, 19, 27, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--primary-color, #e8a838);
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.header-user {
+  font-size: 0.85rem;
+  color: #8b93a7;
+}
+
+.timeline-main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.timeline-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.tag-filter {
+  min-width: 180px;
+}
+
+.empty-state {
+  margin-top: 3rem;
+  text-align: center;
+  color: #8b93a7;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.empty-state .pi {
+  font-size: 2rem;
+  opacity: 0.5;
+}
+
+.entry-card {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(23, 28, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.entry-date {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.entry-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.1rem;
+}
+
+.entry-title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.entry-body {
+  margin-top: 0.4rem;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  color: #d7dbe4;
+  font-size: 0.92rem;
+}
+
+.entry-foot {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.entry-tag {
+  font-size: 0.78rem;
+  color: #e8a838;
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.entry-tag:hover {
+  text-decoration: underline;
+}
+
+.entry-metric {
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Редактор ---------- */
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.editor-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.editor-kind {
+  flex: 1 1 160px;
+}
+
+.editor-scale {
+  width: 160px;
+}
+
+.editor-datetime {
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}

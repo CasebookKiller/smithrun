@@ -1,0 +1,135 @@
+// src/api.ts
+
+import { API_BASE } from './config';
+
+export interface User {
+  id: string;
+  email: string | null;
+  username: string | null;
+  displayName: string | null;
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+  color: string | null;
+  count?: number;
+}
+
+export interface Entry {
+  id: string;
+  occurredAt: string;
+  kind: string;
+  title: string | null;
+  body: string;
+  mood: number | null;
+  energy: number | null;
+  metrics: Record<string, unknown>;
+  refs: unknown[];
+  rev: number;
+  createdAt: string;
+  updatedAt: string;
+  tags: Tag[];
+}
+
+export class ApiError extends Error {
+  status: number;
+  payload: unknown;
+  constructor(status: number, message: string, payload: unknown) {
+    super(message);
+    this.status = status;
+    this.payload = payload;
+  }
+}
+
+const TOKEN_KEY = 'smithrun_token';
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null): void {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...((init.headers as Record<string, string>) ?? {}),
+  };
+
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  const text = await res.text();
+  let payload: unknown = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = text;
+    }
+  }
+
+  if (!res.ok) {
+    if (res.status === 401) setToken(null);
+    const message =
+      (payload as { error?: string })?.error ?? `HTTP ${res.status}`;
+    throw new ApiError(res.status, message, payload);
+  }
+  return payload as T;
+}
+
+export interface EntryInput {
+  title?: string | null;
+  body?: string;
+  kind?: string;
+  mood?: number | null;
+  energy?: number | null;
+  occurredAt?: string;
+  tags?: string[];
+}
+
+export const api = {
+  async login(login: string, password: string) {
+    return request<{ ok: true; token: string; user: User }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ login, password }),
+    });
+  },
+  async me() {
+    return request<{ ok: true; user: User }>('/auth/me');
+  },
+  async logout() {
+    return request<{ ok: true }>('/auth/logout', { method: 'POST' });
+  },
+  async listEntries(params: { before?: string | null; tag?: string | null; kind?: string | null }) {
+    const q = new URLSearchParams();
+    q.set('limit', '20');
+    if (params.before) q.set('before', params.before);
+    if (params.tag) q.set('tag', params.tag);
+    if (params.kind) q.set('kind', params.kind);
+    return request<{ ok: true; items: Entry[]; nextBefore: string | null }>(
+      `/entries?${q.toString()}`
+    );
+  },
+  async createEntry(input: EntryInput) {
+    return request<{ ok: true; item: Entry }>('/entries', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async updateEntry(id: string, rev: number, input: EntryInput) {
+    return request<{ ok: true; item: Entry }>(`/entries/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ rev, ...input }),
+    });
+  },
+  async deleteEntry(id: string) {
+    return request<{ ok: true }>(`/entries/${id}`, { method: 'DELETE' });
+  },
+  async listTags() {
+    return request<{ ok: true; items: Tag[] }>('/tags');
+  },
+};

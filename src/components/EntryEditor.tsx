@@ -1,0 +1,204 @@
+// src/components/EntryEditor.tsx
+
+import { useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
+import { Dropdown } from 'primereact/dropdown';
+import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
+
+import { ApiError, api, type Entry, type EntryInput } from '../api';
+
+interface Props {
+  visible: boolean;
+  editing: Entry | null;
+  onHide: () => void;
+  onSaved: (entry: Entry) => void;
+}
+
+const KINDS = [
+  { label: 'Заметка', value: 'note' },
+  { label: 'Тренировка', value: 'training' },
+  { label: 'Идея', value: 'idea' },
+  { label: 'Настроение', value: 'mood' },
+  { label: 'Задача', value: 'task' },
+  { label: 'Еда', value: 'food' },
+];
+
+const SCALE = [
+  { label: '—', value: null as number | null },
+  { label: '1', value: 1 },
+  { label: '2', value: 2 },
+  { label: '3', value: 3 },
+  { label: '4', value: 4 },
+  { label: '5', value: 5 },
+];
+
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours()
+  )}:${pad(d.getMinutes())}`;
+}
+
+export default function EntryEditor({
+  visible,
+  editing,
+  onHide,
+  onSaved,
+}: Props) {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [kind, setKind] = useState('note');
+  const [mood, setMood] = useState<number | null>(null);
+  const [energy, setEnergy] = useState<number | null>(null);
+  const [tags, setTags] = useState('');
+  const [occurredAt, setOccurredAt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    setError(null);
+    if (editing) {
+      setTitle(editing.title ?? '');
+      setBody(editing.body ?? '');
+      setKind(editing.kind);
+      setMood(editing.mood);
+      setEnergy(editing.energy);
+      setTags(editing.tags.map((t) => t.name).join(', '));
+      setOccurredAt(toLocalInput(editing.occurredAt));
+    } else {
+      setTitle('');
+      setBody('');
+      setKind('note');
+      setMood(null);
+      setEnergy(null);
+      setTags('');
+      setOccurredAt(toLocalInput(new Date().toISOString()));
+    }
+  }, [visible, editing]);
+
+  const save = async () => {
+    if (!title.trim() && !body.trim()) {
+      setError('Нужен заголовок или текст');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+
+    const tagList = tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const payload: EntryInput = {
+      title: title.trim() || null,
+      body,
+      kind,
+      mood,
+      energy,
+      tags: tagList,
+      occurredAt: occurredAt
+        ? new Date(occurredAt).toISOString()
+        : new Date().toISOString(),
+    };
+
+    try {
+      const res = editing
+        ? await api.updateEntry(editing.id, editing.rev, payload)
+        : await api.createEntry(payload);
+      if (res.item) onSaved(res.item);
+      onHide();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setError('Запись изменилась в другом месте. Закрой и открой заново.');
+      } else {
+        setError('Не удалось сохранить. Попробуй ещё раз.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      visible={visible}
+      onHide={onHide}
+      header={editing ? 'Правка записи' : 'Новая запись'}
+      style={{ width: '640px', maxWidth: '96vw' }}
+      modal
+    >
+      <div className="editor-form">
+        <InputText
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Заголовок (необязательно)"
+          className="w-full"
+        />
+        <InputTextarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Что происходит?"
+          rows={6}
+          autoResize
+          className="w-full"
+        />
+        <div className="editor-row">
+          <Dropdown
+            value={kind}
+            options={KINDS}
+            onChange={(e) => setKind(e.value)}
+            placeholder="Вид"
+            className="editor-kind"
+          />
+          <Dropdown
+            value={mood}
+            options={SCALE}
+            onChange={(e) => setMood(e.value)}
+            placeholder="Настроение"
+            className="editor-scale"
+          />
+          <Dropdown
+            value={energy}
+            options={SCALE}
+            onChange={(e) => setEnergy(e.value)}
+            placeholder="Энергия"
+            className="editor-scale"
+          />
+        </div>
+        <InputText
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+          placeholder="Теги через запятую: бег, утро"
+          className="w-full"
+        />
+        <input
+          type="datetime-local"
+          value={occurredAt}
+          onChange={(e) => setOccurredAt(e.target.value)}
+          className="editor-datetime"
+        />
+
+        {error && <div className="editor-error">{error}</div>}
+
+        <div className="editor-actions">
+          <Button
+            label={busy ? 'Сохраняем…' : 'Сохранить'}
+            icon="pi pi-check"
+            onClick={() => void save()}
+            disabled={busy}
+          />
+          <Button
+            label="Отмена"
+            severity="secondary"
+            text
+            onClick={onHide}
+            disabled={busy}
+          />
+        </div>
+      </div>
+    </Dialog>
+  );
+}
