@@ -1414,3 +1414,26 @@ body {
   font-weight: 600;
   color: #e7e9ee;
 }
+
+/* Вид сессии на старте: тренировка или забег */
+.race-type-chips {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.race-type-chip {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #d7dbe4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.race-type-chip.is-active {
+  border-color: #e8a838;
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.12);
+}

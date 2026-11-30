@@ -55,6 +55,7 @@ export interface RaceSession {
   checkpoint_every_km: number;
   cutoffs: unknown;
   status: string;
+  session_type: 'training' | 'race';
   started_at: string;
   finished_at: string | null;
 }
@@ -352,6 +353,7 @@ export const api = {
     targetTimeSec?: number | null;
     checkpointEveryKm?: number;
     cutoffs?: unknown;
+    sessionType?: 'training' | 'race';
   }) {
     return request<{ ok: true; session: RaceSession }>('/races', {
       method: 'POST',

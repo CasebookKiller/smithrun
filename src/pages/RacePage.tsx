@@ -50,6 +50,7 @@ export default function RacePage({ onBack }: Props) {
 
   // start form
   const [distance, setDistance] = useState<number | null>(42.195);
+  const [sessionType, setSessionType] = useState<'training' | 'race'>('race');
   const [targetH, setTargetH] = useState<number | null>(4);
   const [targetM, setTargetM] = useState<number | null>(0);
   const [name, setName] = useState('');
@@ -227,6 +228,7 @@ export default function RacePage({ onBack }: Props) {
         name: name.trim() || undefined,
         distanceKm: distance,
         targetTimeSec: target,
+        sessionType,
       });
       localStorage.setItem(
         ACTIVE_KEY,
@@ -500,7 +502,25 @@ export default function RacePage({ onBack }: Props) {
 
         {!session ? (
           <section className="account-card">
-            <div className="account-subtitle">Новый забег</div>
+            <div className="account-subtitle">
+              {sessionType === 'race' ? 'Новый забег' : 'Новая тренировка'}
+            </div>
+            <div className="race-type-chips">
+              <button
+                type="button"
+                className={`race-type-chip${sessionType === 'training' ? ' is-active' : ''}`}
+                onClick={() => setSessionType('training')}
+              >
+                Тренировка
+              </button>
+              <button
+                type="button"
+                className={`race-type-chip${sessionType === 'race' ? ' is-active' : ''}`}
+                onClick={() => setSessionType('race')}
+              >
+                Забег
+              </button>
+            </div>
             <InputText
               value={name}
               onChange={(e) => setName(e.target.value)}

@@ -761,7 +761,11 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   }, [planned]);
 
   const finishedRaces = useMemo(
-    () => races.filter((race) => race.status === 'finished'),
+    () =>
+      races.filter(
+        (race) =>
+          race.status === 'finished' && race.session_type !== 'training'
+      ),
     [races]
   );
 

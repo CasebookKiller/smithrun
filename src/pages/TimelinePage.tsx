@@ -21,6 +21,7 @@ interface Props {
 const KIND_LABELS: Record<string, string> = {
   note: 'заметка',
   training: 'тренировка',
+  race: 'забег',
   idea: 'идея',
   mood: 'настроение',
   task: 'задача',
