@@ -44,6 +44,29 @@ export default function App() {
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
 
+      const vkParams: Record<string, string> = {};
+      for (const [key, value] of new URLSearchParams(
+        window.location.search
+      ).entries()) {
+        vkParams[key] = value;
+      }
+      const hasVk = Boolean(vkParams.vk_user_id && vkParams.sign);
+
+      if (hasVk) {
+        if (!getToken()) {
+          try {
+            const res = await api.vkLogin(vkParams);
+            setToken(res.token);
+            if (alive) setUser(res.user);
+            return;
+          } catch {
+            /* fallback */
+          }
+        } else {
+          await api.linkVk(vkParams).catch(() => undefined);
+        }
+      }
+
       if (initData) {
         try {
           tg?.ready?.();

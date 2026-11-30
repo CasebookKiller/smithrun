@@ -151,6 +151,18 @@ export const api = {
       body: JSON.stringify({ initData }),
     });
   },
+  async vkLogin(params: Record<string, string>) {
+    return request<{ ok: true; token: string; user: User }>('/auth/vk', {
+      method: 'POST',
+      body: JSON.stringify({ params }),
+    });
+  },
+  async linkVk(params: Record<string, string>) {
+    return request<{ ok: true }>('/account/identities/vk/link', {
+      method: 'POST',
+      body: JSON.stringify({ params }),
+    });
+  },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');
   },
