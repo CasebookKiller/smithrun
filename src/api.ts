@@ -182,6 +182,12 @@ export const api = {
       { method: 'PUT', body: JSON.stringify({ secret, label }) }
     );
   },
+  async zeppLogin(email: string, password: string) {
+    return request<{ ok: true; device: Device }>(
+      '/account/devices/zepp-direct/login',
+      { method: 'POST', body: JSON.stringify({ email, password }) }
+    );
+  },
   async unlinkDevice(provider: string) {
     return request<{ ok: true }>(
       `/account/devices/${encodeURIComponent(provider)}`,

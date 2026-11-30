@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
+import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 
@@ -55,6 +56,13 @@ export default function AccountPage({
 
   // Zepp
   const [formOpen, setFormOpen] = useState(false);
+
+  // Вход в Zepp по email/паролю (основной способ для всех).
+  const [zeppLoginOpen, setZeppLoginOpen] = useState(false);
+  const [zeppEmail, setZeppEmail] = useState('');
+  const [zeppPassword, setZeppPassword] = useState('');
+  const [zeppBusy, setZeppBusy] = useState(false);
+  const [zeppError, setZeppError] = useState<string | null>(null);
   const [token, setToken] = useState('');
   const [label, setLabel] = useState('Zepp');
   const [busy, setBusy] = useState(false);
@@ -106,6 +114,24 @@ export default function AccountPage({
     setToken('');
     setLabel(zepp?.label ?? 'Zepp');
     setFormOpen(true);
+  };
+
+  const loginZepp = async () => {
+    if (!zeppEmail.trim() || !zeppPassword) return;
+    setZeppBusy(true);
+    setZeppError(null);
+    try {
+      await api.zeppLogin(zeppEmail.trim(), zeppPassword);
+      setZeppPassword('');
+      setZeppLoginOpen(false);
+      await load();
+      setNotice('Zepp подключён');
+    } catch (err) {
+      const payload = (err as { payload?: { message?: string } }).payload;
+      setZeppError(payload?.message ?? 'Не удалось войти в Zepp');
+    } finally {
+      setZeppBusy(false);
+    }
   };
 
   const saveDevice = async () => {
@@ -334,14 +360,24 @@ export default function AccountPage({
                 <span>{new Date(zepp.createdAt).toLocaleString('ru-RU')}</span>
               </div>
               <div className="account-actions">
-                <Button className="w-full" onClick={openForm}>
-                  <AppIcon name="sync" size={18} />
-                  <span>Обновить токен</span>
+                <Button
+                  onClick={() => {
+                    setZeppError(null);
+                    setZeppLoginOpen(true);
+                  }}
+                >
+                  <AppIcon name="login" size={18} />
+                  <span>Переподключить Zepp</span>
                 </Button>
+                {isOwner && (
+                  <Button severity="secondary" outlined onClick={openForm}>
+                    <AppIcon name="key" size={18} />
+                    <span>Вставить токен</span>
+                  </Button>
+                )}
                 <Button
                   severity="danger"
                   outlined
-                  className="w-full"
                   onClick={() => void unlinkDevice()}
                   disabled={busy}
                 >
@@ -354,14 +390,25 @@ export default function AccountPage({
             <div className="account-empty">
               <AppIcon name="watch_off" size={32} />
               <div>Zepp не привязан</div>
-              <Button onClick={openForm}>
-                <AppIcon name="add_link" size={18} />
-                <span>Привязать токен</span>
+              <Button
+                onClick={() => {
+                  setZeppError(null);
+                  setZeppLoginOpen(true);
+                }}
+              >
+                <AppIcon name="login" size={18} />
+                <span>Войти в Zepp</span>
               </Button>
+              {isOwner && (
+                <Button severity="secondary" text onClick={openForm}>
+                  <AppIcon name="key" size={18} />
+                  <span>Вставить токен вручную</span>
+                </Button>
+              )}
             </div>
           )}
 
-          {formOpen && (
+          {formOpen && isOwner && (
             <div className="account-form">
               <Password
                 value={token}
@@ -453,6 +500,57 @@ export default function AccountPage({
           </section>
         )}
       </main>
+
+      <Dialog
+        visible={zeppLoginOpen}
+        onHide={() => setZeppLoginOpen(false)}
+        header="Вход в Zepp"
+        style={{ width: '420px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="account-form">
+          <div className="account-hint">
+            Войди в облако Zepp — токен сохранится в аккаунте автоматически.
+          </div>
+          <InputText
+            value={zeppEmail}
+            onChange={(e) => setZeppEmail(e.target.value)}
+            placeholder="Email Zepp"
+            className="w-full"
+          />
+          <Password
+            value={zeppPassword}
+            onChange={(e) => setZeppPassword(e.target.value)}
+            placeholder="Пароль Zepp"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          {zeppError && (
+            <div className="timeline-error" style={{ fontSize: '0.78rem' }}>
+              {zeppError}
+            </div>
+          )}
+          <div className="account-form-actions">
+            <Button
+              onClick={() => void loginZepp()}
+              disabled={zeppBusy || !zeppEmail.trim() || !zeppPassword}
+            >
+              <AppIcon name="login" size={18} />
+              <span>{zeppBusy ? 'Входим…' : 'Войти и привязать'}</span>
+            </Button>
+            <Button
+              severity="secondary"
+              text
+              onClick={() => setZeppLoginOpen(false)}
+              disabled={zeppBusy}
+            >
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }
