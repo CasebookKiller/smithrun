@@ -65,7 +65,10 @@ export default function RacePage({ onBack }: Props) {
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
   const [lastAiKm, setLastAiKm] = useState(0);
-  const [finishProgress, setFinishProgress] = useState(0);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const finishingRef = useRef(false);
 
   const flushQueue = useCallback(async (id: string) => {
     try {
@@ -240,8 +243,12 @@ export default function RacePage({ onBack }: Props) {
     }
   };
 
+  const maxDrag = () =>
+    Math.max(0, (trackRef.current?.clientWidth ?? 300) - 64);
+
   const finish = async () => {
-    if (!session) return;
+    if (!session || finishingRef.current) return;
+    finishingRef.current = true;
     try {
       await api.raceFinish(session.id);
       localStorage.removeItem(ACTIVE_KEY);
@@ -251,6 +258,8 @@ export default function RacePage({ onBack }: Props) {
       setAnalysis(null);
     } catch {
       setError('Не удалось завершить забег');
+    } finally {
+      finishingRef.current = false;
     }
   };
 
@@ -379,22 +388,38 @@ export default function RacePage({ onBack }: Props) {
                   <AppIcon name="auto_awesome" size={18} />
                   <span>{aiBusy ? 'ИИ…' : 'Спросить ИИ'}</span>
                 </Button>
-                <div className="finish-slider">
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={finishProgress}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      setFinishProgress(v);
-                      if (v >= 100) {
-                        setFinishProgress(0);
-                        void finish();
-                      }
+                <div className="finish-track" ref={trackRef}>
+                  <span className="finish-track__label">Потяни вправо для финиша</span>
+                  <div
+                    className={`finish-knob${dragging ? ' is-dragging' : ''}`}
+                    style={{ transform: `translateX(${dragX}px)` }}
+                    onPointerDown={(e) => {
+                      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+                      setDragging(true);
                     }}
-                  />
-                  <span>Потяни вправо для финиша</span>
+                    onPointerMove={(e) => {
+                      if (!dragging) return;
+                      const rect = trackRef.current?.getBoundingClientRect();
+                      if (!rect) return;
+                      const x = Math.min(
+                        maxDrag(),
+                        Math.max(0, e.clientX - rect.left - 32)
+                      );
+                      setDragX(x);
+                    }}
+                    onPointerUp={() => {
+                      if (!dragging) return;
+                      setDragging(false);
+                      if (dragX >= maxDrag() * 0.85) void finish();
+                      setDragX(0);
+                    }}
+                    onPointerCancel={() => {
+                      setDragging(false);
+                      setDragX(0);
+                    }}
+                  >
+                    <AppIcon name="double_arrow" size={24} />
+                  </div>
                 </div>
               </div>
             </section>
