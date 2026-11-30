@@ -14,15 +14,23 @@ export default function App() {
   const [view, setView] = useState<'timeline' | 'account'>(
     window.location.hash === '#/account' ? 'account' : 'timeline'
   );
-  const [brand, setBrand] = useState('Живой журнал');
+  const [brand, setBrand] = useState(
+    () => localStorage.getItem('smithrun_brand') ?? 'Живой журнал'
+  );
 
   const loadConfig = useCallback(async () => {
-    try {
-      const cfg = await api.appConfig();
-      setBrand(cfg.brandName);
-      document.title = cfg.brandName;
-    } catch {
-      /* оставляем дефолт */
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const cfg = await api.appConfig();
+        setBrand(cfg.brandName);
+        document.title = cfg.brandName;
+        localStorage.setItem('smithrun_brand', cfg.brandName);
+        return;
+      } catch {
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+      }
     }
   }, []);
 
