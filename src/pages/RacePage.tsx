@@ -74,6 +74,7 @@ export default function RacePage({ onBack }: Props) {
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const wakeLockRef = useRef<any>(null);
   const finishingRef = useRef(false);
 
   const flushQueue = useCallback(async (id: string) => {
@@ -145,6 +146,22 @@ export default function RacePage({ onBack }: Props) {
     }, 1000);
     return () => clearInterval(t);
   }, [undoId]);
+
+  useEffect(() => {
+    const nav = navigator as any;
+    if (session?.status === 'active' && nav.wakeLock?.request) {
+      nav.wakeLock
+        .request('screen')
+        .then((lock: any) => {
+          wakeLockRef.current = lock;
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      wakeLockRef.current?.release?.().catch?.(() => undefined);
+      wakeLockRef.current = null;
+    };
+  }, [session?.id, session?.status]);
 
   const lastSplit = splits[splits.length - 1];
   const lastKm = lastSplit ? Number(lastSplit.km) : 0;
@@ -261,6 +278,7 @@ export default function RacePage({ onBack }: Props) {
       const res = await api.raceSplit(session.id, { km, cumulativeSec: cumulative, hr });
       setSplits(res.splits);
       setAnalysis(res.analysis);
+      (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
       const newLast = res.splits[res.splits.length - 1];
       if (newLast) {
         setUndoId(newLast.id);
