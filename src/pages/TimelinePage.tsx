@@ -11,6 +11,7 @@ import EntryEditor from '../components/EntryEditor';
 
 interface Props {
   user: User;
+  onOpenAccount: () => void;
   onLogout: () => void | Promise<void>;
 }
 
@@ -33,7 +34,7 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function TimelinePage({ user, onLogout }: Props) {
+export default function TimelinePage({ user, onOpenAccount, onLogout }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,6 +121,14 @@ export default function TimelinePage({ user, onLogout }: Props) {
         <span className="header-user">
           {user.displayName ?? user.username ?? user.email}
         </span>
+        <Button
+          rounded
+          text
+          aria-label="Аккаунт"
+          onClick={onOpenAccount}
+        >
+          <AppIcon name="manage_accounts" size={20} />
+        </Button>
         <Button
           rounded
           text

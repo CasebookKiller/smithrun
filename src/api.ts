@@ -16,6 +16,16 @@ export interface Tag {
   count?: number;
 }
 
+export interface Device {
+  provider: string;
+  label: string | null;
+  hint: string;
+  meta: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+  lastUsedAt: string | null;
+}
+
 export interface Entry {
   id: string;
   occurredAt: string;
@@ -131,5 +141,20 @@ export const api = {
   },
   async listTags() {
     return request<{ ok: true; items: Tag[] }>('/tags');
+  },
+  async account() {
+    return request<{ ok: true; user: User; devices: Device[] }>('/account');
+  },
+  async linkDevice(provider: string, secret: string, label?: string) {
+    return request<{ ok: true; device: Device }>(
+      `/account/devices/${encodeURIComponent(provider)}`,
+      { method: 'PUT', body: JSON.stringify({ secret, label }) }
+    );
+  },
+  async unlinkDevice(provider: string) {
+    return request<{ ok: true }>(
+      `/account/devices/${encodeURIComponent(provider)}`,
+      { method: 'DELETE' }
+    );
   },
 };
