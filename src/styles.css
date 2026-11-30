@@ -1399,3 +1399,18 @@ body {
   margin: 0;
   padding-left: 1.1rem;
 }
+
+/* Сводка: заголовок и период */
+.prep-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.prep-summary-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e7e9ee;
+}

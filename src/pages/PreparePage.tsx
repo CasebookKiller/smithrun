@@ -668,6 +668,8 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
 export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [recent, setRecent] = useState<TrainingRun[]>([]);
+  const [summaryDays, setSummaryDays] = useState(90);
+  const [summaryHelp, setSummaryHelp] = useState(false);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState<string | null>(null);
 
@@ -697,11 +699,11 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
     );
   };
 
-  const loadSummary = useCallback(async () => {
+  const loadSummary = useCallback(async (days: number) => {
     setSummaryLoading(true);
     setSummaryError(null);
     try {
-      const res = await api.trainingSummary(90);
+      const res = await api.trainingSummary(days);
       setSummary(res.summary);
       setRecent(res.recent);
     } catch (err) {
@@ -742,10 +744,13 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   }, []);
 
   useEffect(() => {
-    void loadSummary();
+    void loadSummary(summaryDays);
+  }, [loadSummary, summaryDays]);
+
+  useEffect(() => {
     void loadPlanned();
     void loadRaces();
-  }, [loadSummary, loadPlanned, loadRaces]);
+  }, [loadPlanned, loadRaces]);
 
   const { upcoming, past } = useMemo(() => {
     const today = todayIso();
@@ -1019,6 +1024,41 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
 
       <main className="timeline-main prep-main">
         <section className="prep-summary">
+          <div className="prep-summary-head">
+            <span className="prep-summary-title">Сводка</span>
+            <div className="prep-period">
+              <span className="prep-form-label">Период:</span>
+              {PERIODS.map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  className={`prep-chip${summaryDays === days ? ' is-active' : ''}`}
+                  onClick={() => setSummaryDays(days)}
+                >
+                  {days} дн.
+                </button>
+              ))}
+              <button
+                type="button"
+                className="prep-help-btn"
+                aria-label="Что значит период сводки"
+                aria-expanded={summaryHelp}
+                title="Что значит период сводки"
+                onClick={() => setSummaryHelp((prev) => !prev)}
+              >
+                <AppIcon name="help" size={16} />
+              </button>
+            </div>
+          </div>
+
+          {summaryHelp && (
+            <div className="prep-help-pop" role="note">
+              Период сводки — за какой срок считаем пробежки, километры,
+              длинную, темп и регулярность. На оценку готовности не влияет: у
+              каждого старта свой период.
+            </div>
+          )}
+
           {summaryLoading && (
             <div className="prep-loading">Загружаем сводку из Zepp…</div>
           )}
