@@ -270,9 +270,9 @@ export default function Dashboard({
           {periodHelp && (
             <div className="prep-help-pop" role="note">
               Период оценки — за какой срок считаем пробежки, километры,
-              длинную и темп. Динамика и рекомендация всегда считаются по
-              последним 90 дням к предыдущим 90 — так цифры не меняются от
-              выбранного периода. На оценку конкретного забега это не влияет.
+              длинную и темп. Динамика сравнивает выбранный период с
+              предыдущим таким же: 90 к 90, 182 к 182, год к году.
+              Рекомендация для ИИ всегда считается по последним 90 дням.
             </div>
           )}
 
@@ -316,7 +316,7 @@ export default function Dashboard({
                 </span>
                 <span className="dash-trend-note">
                   {trend.weeklyKmRecent} против{' '}
-                  {trend.weeklyKmPrev} км/нед · 90 к 90
+                  {trend.weeklyKmPrev} км/нед · {days} к {days}
                 </span>
               </div>
 
@@ -340,7 +340,9 @@ export default function Dashboard({
 
               {recommendation && (
                 <div className="dash-recommend">
-                  <span>{recommendation.reason}</span>
+                  <span>
+                    <b>Для ИИ:</b> {recommendation.reason}
+                  </span>
                   {recommendation.days !== days && (
                     <Button
                       size="small"
