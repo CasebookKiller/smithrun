@@ -2342,3 +2342,13 @@ body {
   margin-top: 0.6rem;
   align-self: flex-start;
 }
+
+.dash-latest {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.dash-latest b {
+  color: #d7dbe4;
+  font-weight: 600;
+}

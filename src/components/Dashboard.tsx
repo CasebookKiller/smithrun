@@ -25,15 +25,26 @@ interface Props {
 }
 
 const PERIODS = [90, 182, 365];
-const KIND_LABELS: Record<string, string> = {
-  note: 'заметки',
-  training: 'тренировки',
-  race: 'забеги',
-  idea: 'идеи',
-  mood: 'настроение',
-  task: 'задачи',
-  food: 'еда',
+const KIND_FORMS: Record<string, [string, string, string]> = {
+  note: ['заметка', 'заметки', 'заметок'],
+  training: ['тренировка', 'тренировки', 'тренировок'],
+  race: ['забег', 'забега', 'забегов'],
+  idea: ['идея', 'идеи', 'идей'],
+  mood: ['настроение', 'настроения', 'настроений'],
+  task: ['задача', 'задачи', 'задач'],
+  food: ['еда', 'еды', 'еды'],
 };
+
+function kindLabel(kind: string, count = 1): string {
+  const forms = KIND_FORMS[kind] ?? [kind, kind, kind];
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+    return forms[1];
+  }
+  return forms[2];
+}
 
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
@@ -76,6 +87,11 @@ export default function Dashboard({
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
   const [entryTotal, setEntryTotal] = useState(0);
+  const [latestEntry, setLatestEntry] = useState<{
+    kind: string;
+    title: string | null;
+    occurred_at: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,6 +111,7 @@ export default function Dashboard({
       setGlobalPlan(plan?.plan ?? null);
       setEntryStats(stats?.items ?? []);
       setEntryTotal(stats?.total ?? 0);
+      setLatestEntry(stats?.latest ?? null);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -400,10 +417,16 @@ export default function Dashboard({
             {entryStats.map((stat) => (
               <span className="dash-note-stat" key={stat.kind}>
                 <b>{stat.count}</b>
-                <span>{KIND_LABELS[stat.kind] ?? stat.kind}</span>
+                <span>{kindLabel(stat.kind, stat.count)}</span>
               </span>
             ))}
           </div>
+          {latestEntry && (
+            <div className="dash-latest">
+              Последнее: <b>{latestEntry.title || kindLabel(latestEntry.kind)}</b>{' '}
+              · {fmtShort(latestEntry.occurred_at)}
+            </div>
+          )}
           <Button size="small" text onClick={onOpenNotes}>
             Открыть
           </Button>

@@ -605,9 +605,17 @@ export const api = {
     return request<{ ok: true }>('/auth/logout', { method: 'POST' });
   },
   async entryStats() {
-    return request<{ ok: true; items: EntryStat[]; total: number }>(
-      '/entries/stats'
-    );
+    return request<{
+      ok: true;
+      items: EntryStat[];
+      total: number;
+      latest: {
+        id: string;
+        kind: string;
+        title: string | null;
+        occurred_at: string;
+      } | null;
+    }>('/entries/stats');
   },
   async listEntries(params: { before?: string | null; tag?: string | null; kind?: string | null }) {
     const q = new URLSearchParams();
