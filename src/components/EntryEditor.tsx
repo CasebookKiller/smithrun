@@ -236,11 +236,11 @@ export default function EntryEditor({
           <InputText
             value={tags}
             onChange={(e) => setTags(e.target.value)}
-            placeholder="Свои теги через запятую"
+            placeholder="Свои теги на русском через запятую"
             className="w-full"
           />
           <div className="editor-hint">
-            Можно вписать любые свои теги через запятую.
+            Свои теги — по-русски, сохраняются строчными.
           </div>
         </div>
         <input
