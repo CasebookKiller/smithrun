@@ -2352,3 +2352,20 @@ body {
   color: #d7dbe4;
   font-weight: 600;
 }
+
+/* Кнопка «+» в записях */
+.notes-add-btn.p-button {
+  width: 2.6rem;
+  height: 2.6rem;
+  background: rgba(232, 168, 56, 0.14);
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  color: #e8a838;
+}
+
+.notes-add-btn.p-button:hover {
+  background: rgba(232, 168, 56, 0.22);
+}
+
+.notes-tag-filter {
+  min-width: 200px;
+}

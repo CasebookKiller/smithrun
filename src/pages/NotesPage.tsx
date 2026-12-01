@@ -123,8 +123,13 @@ export default function NotesPage({ onBack, onLogout }: Props) {
           <span>Записи</span>
         </div>
         <div className="header-spacer" />
-        <Button rounded text aria-label="Новая запись" onClick={openNew}>
-          <AppIcon name="add" size={20} />
+        <Button
+          rounded
+          className="notes-add-btn"
+          aria-label="Новая запись"
+          onClick={openNew}
+        >
+          <AppIcon name="add" size={22} />
         </Button>
       </header>
 
@@ -139,13 +144,8 @@ export default function NotesPage({ onBack, onLogout }: Props) {
             onChange={(e) => setTag(e.value ?? null)}
             placeholder="Все теги"
             showClear
-            className="tag-filter"
+            className="tag-filter notes-tag-filter"
           />
-          <div className="toolbar-spacer" />
-          <Button className="new-entry-btn" onClick={openNew}>
-            <AppIcon name="add" size={18} />
-            <span className="new-entry-text">Новая запись</span>
-          </Button>
         </div>
 
         {error && <div className="timeline-error">{error}</div>}
