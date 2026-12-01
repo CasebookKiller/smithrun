@@ -7,11 +7,13 @@ import { Button } from 'primereact/button';
 
 import { api, type GlobalPlan } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandHome from '../components/BrandHome';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 
 interface Props {
   onBack: () => void;
   onOpenPrepare: () => void;
+  onHome: () => void;
 }
 
 interface ViewProps {
@@ -403,17 +405,18 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
   );
 }
 
-export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
+export default function GlobalPlanPage({
+  onBack,
+  onOpenPrepare,
+  onHome,
+}: Props) {
   return (
     <div className="timeline">
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <div className="brand">
-          <AppIcon name="event_note" size={22} />
-          <span>План подготовки</span>
-        </div>
+        <BrandHome icon="event_note" label="План подготовки" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
           <AppIcon name="flag" size={20} />

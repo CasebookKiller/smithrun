@@ -8,6 +8,7 @@ import { Button } from 'primereact/button';
 
 import { api, type TrainingRun } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import { getSummaryDays } from '../lib/prefs';
@@ -17,6 +18,7 @@ interface Props {
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenPrepare: () => void;
+  onHome: () => void;
 }
 
 function fmt(sec: number | null): string {
@@ -34,6 +36,7 @@ export default function TrainingPage({
   onBack,
   onOpenAccount,
   onOpenPrepare,
+  onHome,
 }: Props) {
   const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [recentError, setRecentError] = useState<string | null>(null);
@@ -58,10 +61,7 @@ export default function TrainingPage({
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <div className="brand">
-          <AppIcon name="fitness_center" size={22} />
-          <span>Тренировки</span>
-        </div>
+        <BrandHome icon="fitness_center" label="Тренировки" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
           <AppIcon name="flag" size={20} />

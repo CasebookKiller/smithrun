@@ -2453,3 +2453,25 @@ body {
   color: #8b93a7;
   text-align: right;
 }
+
+/* Заголовок экрана как ссылка на главную */
+.brand-home {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.brand-home:hover {
+  opacity: 0.82;
+}
+
+.brand-home:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 3px;
+  border-radius: 4px;
+}

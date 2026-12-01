@@ -9,11 +9,13 @@ import { Tag as PrimeTag } from 'primereact/tag';
 
 import { api, type Entry, type Tag } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandHome from '../components/BrandHome';
 import EntryEditor from '../components/EntryEditor';
 
 interface Props {
   onBack: () => void;
   onLogout: () => void | Promise<void>;
+  onHome: () => void;
 }
 
 const KIND_LABELS: Record<string, string> = {
@@ -39,7 +41,7 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function NotesPage({ onBack, onLogout }: Props) {
+export default function NotesPage({ onBack, onLogout, onHome }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,10 +123,7 @@ export default function NotesPage({ onBack, onLogout }: Props) {
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <div className="brand">
-          <AppIcon name="edit_note" size={22} />
-          <span>Записи</span>
-        </div>
+        <BrandHome icon="edit_note" label="Записи" onClick={onHome} />
         <div className="header-spacer" />
         <Button
           rounded

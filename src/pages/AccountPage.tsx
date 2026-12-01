@@ -17,6 +17,7 @@ import {
   type User,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandHome from '../components/BrandHome';
 import SlideToConfirm from '../components/SlideToConfirm';
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
   onBack: () => void;
   onOpenOwner: () => void;
   onLogout: () => void | Promise<void>;
+  onHome: () => void;
 }
 
 const ZEPP = 'zepp-direct';
@@ -46,6 +48,7 @@ export default function AccountPage({
   onBack,
   onOpenOwner,
   onLogout,
+  onHome,
 }: Props) {
   const isOwner = user.role === 'owner';
 
@@ -209,10 +212,7 @@ export default function AccountPage({
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <div className="brand">
-          <AppIcon name="manage_accounts" size={22} />
-          <span>Аккаунт</span>
-        </div>
+        <BrandHome icon="manage_accounts" label="Аккаунт" onClick={onHome} />
         <div className="header-spacer" />
       </header>
 

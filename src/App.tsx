@@ -188,6 +188,7 @@ export default function App() {
       <GlobalPlanPage
         onBack={() => navigate('timeline')}
         onOpenPrepare={() => navigate('prepare')}
+        onHome={() => navigate('timeline')}
       />
     );
   }
@@ -198,6 +199,7 @@ export default function App() {
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenPrepare={() => navigate('prepare')}
+        onHome={() => navigate('timeline')}
       />
     );
   }
@@ -207,6 +209,7 @@ export default function App() {
       <NotesPage
         onBack={() => navigate('timeline')}
         onLogout={logout}
+        onHome={() => navigate('timeline')}
       />
     );
   }
@@ -219,6 +222,7 @@ export default function App() {
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenTraining={() => navigate('training')}
+        onHome={() => navigate('timeline')}
       />
     );
   }
@@ -229,6 +233,7 @@ export default function App() {
         user={user}
         onBack={() => navigate('account')}
         onConfigChanged={() => void loadConfig()}
+        onHome={() => navigate('timeline')}
       />
     );
   }
@@ -240,6 +245,7 @@ export default function App() {
         onBack={() => navigate('timeline')}
         onOpenOwner={() => navigate('owner')}
         onLogout={logout}
+        onHome={() => navigate('timeline')}
       />
     );
   }

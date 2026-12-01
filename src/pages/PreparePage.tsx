@@ -17,6 +17,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandHome from '../components/BrandHome';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
@@ -27,6 +28,7 @@ interface Props {
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
+  onHome: () => void;
 }
 
 type Priority = 'A' | 'B' | 'C';
@@ -748,6 +750,7 @@ export default function PreparePage({
   onBack,
   onOpenAccount,
   onOpenTraining,
+  onHome,
 }: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [summaryDays, setSummaryDays] = useState(getSummaryDays);
@@ -1109,10 +1112,7 @@ export default function PreparePage({
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <div className="brand">
-          <AppIcon name="emoji_events" size={22} />
-          <span>Забеги</span>
-        </div>
+        <BrandHome icon="emoji_events" label="Забеги" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Тренировки" onClick={onOpenTraining}>
           <AppIcon name="fitness_center" size={20} />
