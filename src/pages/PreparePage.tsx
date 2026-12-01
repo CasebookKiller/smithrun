@@ -182,7 +182,7 @@ function readinessText(data: Readiness, brand: string): string {
   if (data.plan) {
     lines.push(
       '',
-      `До забега — ${data.plan.weeksAvailable} нед. · −${data.plan.improvementPct}% (пик ${data.plan.peakKm} км/нед):`,
+      `До забега — ${data.plan.weeksAvailable} нед. (пик ${data.plan.peakKm} км/нед):`,
       ...data.plan.weeks.map(
         (week) =>
           `${fmtShort(week.startDate)} · ${week.km} км · длинная ${week.longKm} км · ${week.quality}`
@@ -467,7 +467,7 @@ function renderReadinessCard(
     ctx.font = font(600, 32);
     ctx.fillStyle = '#e8a838';
     ctx.fillText(
-      `До забега — ${plan.weeksAvailable} нед. · −${plan.improvementPct}%`,
+      `До забега — ${plan.weeksAvailable} нед.`,
       innerLeft,
       planTop
     );
