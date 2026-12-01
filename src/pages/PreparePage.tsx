@@ -165,7 +165,7 @@ function readinessText(data: Readiness, brand: string): string {
     `${km(data.distanceKm)}${target}`,
     `Оценка: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
     data.verdict,
-    `Прогноз: ${data.predictedLabel}`,
+    `Текущая оценка: ${data.predictedLabel}`,
     `Объём за ${data.summary.days} дней: ${km(data.summary.weeklyKm)}/нед, длинная ${
       data.summary.longest ? km(data.summary.longest.distanceKm) : '—'
     }, ${data.summary.daysPerWeek} дн/нед`,
@@ -381,7 +381,7 @@ function renderReadinessCard(
     2
   );
 
-  const forecastLine = `${LEVEL_LABELS[data.level]} · прогноз ${
+  const forecastLine = `${LEVEL_LABELS[data.level]} · текущая оценка ${
     data.predictedLabel
   }${data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}`;
   const forecastEnd = wrapCanvasText(
@@ -647,7 +647,7 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         <div className="prep-readiness-text">
           <strong>{data.verdict}</strong>
           <span>
-            {LEVEL_LABELS[data.level]} · прогноз {data.predictedLabel}
+            {LEVEL_LABELS[data.level]} · текущая оценка {data.predictedLabel}
             {data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}
           </span>
         </div>
@@ -1052,8 +1052,8 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
                 сезонные провалы.
               </li>
             </ul>
-            Влияет на объём, длинную, темп и регулярность, а также на прогноз и
-            советы ИИ.
+            Влияет на объём, длинную, темп и регулярность, а также на текущую
+            оценку и советы ИИ.
           </div>
         )}
 
