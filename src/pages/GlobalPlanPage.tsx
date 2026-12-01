@@ -32,9 +32,43 @@ const DAY_LABELS: Record<string, string> = {
   sun: 'Вс',
 };
 
+function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
+  if (!prev) return ['План построен заново.'];
+  const changes: string[] = [];
+  const before = new Map(prev.races.map((race) => [race.id, race]));
+  const after = new Map(next.races.map((race) => [race.id, race]));
+
+  for (const [id, race] of after) {
+    if (!before.has(id)) {
+      changes.push(`добавлен «${race.name ?? 'старт'}» на ${race.date}`);
+    }
+  }
+  for (const [id, race] of before) {
+    if (!after.has(id)) {
+      changes.push(`убран «${race.name ?? 'старт'}» из будущих`);
+    }
+  }
+  for (const [id, race] of after) {
+    const old = before.get(id);
+    if (!old) continue;
+    if (old.date !== race.date) changes.push(`дата «${race.name ?? 'старт'}» изменена`);
+    if (old.priority !== race.priority) {
+      changes.push(`приоритет «${race.name ?? 'старт'}»: ${old.priority} → ${race.priority}`);
+    }
+  }
+  if (prev.mainRace.id !== next.mainRace.id) {
+    changes.push(
+      `главный старт: ${prev.mainRace.name ?? 'старт'} → ${next.mainRace.name ?? 'старт'}`
+    );
+  }
+  return changes;
+}
+
 export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -60,6 +94,25 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setNotice(null);
+    try {
+      const res = await api.globalPlan();
+      const changes = diffPlans(plan, res.plan);
+      setPlan(res.plan);
+      setNotice(
+        changes.length > 0
+          ? `План пересчитан: ${changes.join('; ')}.`
+          : 'Изменений нет — план актуален.'
+      );
+    } catch {
+      setNotice('Не удалось проверить старты.');
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const today = todayIso();
   const currentWeek =
@@ -108,6 +161,24 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
                 {fmtDay(plan.mainRace.date)} ·{' '}
                 {km(plan.mainRace.distanceKm)} · приоритет{' '}
                 {plan.mainRace.priority}
+              </div>
+
+              <div className="global-plan-note">
+                Это расчётный план по всем указанным стартам: главный — последний
+                приоритет A, остальные идут как контрольные. Если добавил старт
+                или изменил приоритет — нажми «Обновить план».
+              </div>
+              <div className="global-plan-actions">
+                <Button
+                  size="small"
+                  outlined
+                  disabled={refreshing}
+                  onClick={() => void refresh()}
+                >
+                  <AppIcon name="refresh" size={17} />
+                  {refreshing ? 'Проверяем…' : 'Обновить план'}
+                </Button>
+                {notice && <span className="prep-params-ok">{notice}</span>}
               </div>
 
               <div className="prep-stats">
