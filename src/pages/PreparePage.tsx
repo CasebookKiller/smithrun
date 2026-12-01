@@ -25,6 +25,7 @@ import TrainingParams from '../components/TrainingParams';
 
 interface Props {
   brand: string;
+  focusRaceId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
 }
@@ -603,7 +604,15 @@ function newForm(): FormState {
   };
 }
 
-function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
+function ReadinessBlock({
+  data,
+  brand,
+  autoOpenPlan = false,
+}: {
+  data: Readiness;
+  brand: string;
+  autoOpenPlan?: boolean;
+}) {
   const [busy, setBusy] = useState<'text' | 'image' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -689,7 +698,9 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         </>
       )}
 
-      {data.plan && <TrainingPlanBlock plan={data.plan} />}
+      {data.plan && (
+        <TrainingPlanBlock plan={data.plan} autoOpen={autoOpenPlan} />
+      )}
 
       <div className="prep-share-actions">
         <Button
@@ -732,7 +743,7 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
   );
 }
 
-export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
+export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount }: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [summaryDays, setSummaryDays] = useState(getSummaryDays);
@@ -968,6 +979,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
     const period = periodFor(race);
     return (
       <article
+        id={`race-${race.id}`}
         key={race.id}
         className={`prep-race prep-race--${race.priority}${
           isPast ? ' is-past' : ''
@@ -1078,7 +1090,11 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
 
         {state?.error && <div className="prep-error">{state.error}</div>}
         {state?.data && (
-          <ReadinessBlock data={state.data} brand={brand} />
+          <ReadinessBlock
+            data={state.data}
+            brand={brand}
+            autoOpenPlan={focusRaceId === race.id}
+          />
         )}
       </article>
     );

@@ -2000,3 +2000,104 @@ body {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Общий план подготовки */
+.global-main-name {
+  margin-top: 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.global-main-meta {
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+  color: #8b93a7;
+}
+
+.global-week-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.global-week-grid span {
+  color: #8b93a7;
+}
+
+.global-week-grid b {
+  text-align: right;
+  font-weight: 600;
+}
+
+.global-races {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  grid-column: 1 / -1;
+}
+
+.global-race-badge {
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 147, 167, 0.35);
+  font-size: 0.7rem;
+  color: #d7dbe4;
+}
+
+.global-race-badge.priority-A {
+  border-color: rgba(224, 90, 90, 0.55);
+  color: #ff9a9a;
+}
+
+.global-race-badge.priority-B {
+  border-color: rgba(232, 168, 56, 0.5);
+  color: #e8a838;
+}
+
+.global-race-badge.is-main {
+  background: rgba(224, 90, 90, 0.12);
+}
+
+.prep-plan-week.is-current {
+  margin: 0 -0.35rem;
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
+  border-radius: 8px;
+  background: rgba(232, 168, 56, 0.08);
+}
+
+.global-weeks {
+  max-height: 440px;
+}
+
+.prep-params .p-inputnumber {
+  width: 96px;
+}
+
+.prep-params .p-inputnumber-input {
+  width: 100%;
+}
+
+/* Выход из аккаунта */
+.account-logout {
+  border-color: rgba(108, 124, 255, 0.25);
+}
+
+.logout-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.logout-slider input[type='range'] {
+  width: 100%;
+  accent-color: #6c7cff;
+  height: 28px;
+}
+
+.logout-slider span {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}

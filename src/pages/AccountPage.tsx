@@ -22,6 +22,7 @@ interface Props {
   user: User;
   onBack: () => void;
   onConfigChanged: () => void;
+  onLogout: () => void | Promise<void>;
 }
 
 const ZEPP = 'zepp-direct';
@@ -47,6 +48,7 @@ export default function AccountPage({
   user,
   onBack,
   onConfigChanged,
+  onLogout,
 }: Props) {
   const isOwner = user.role === 'owner';
 
@@ -80,6 +82,8 @@ export default function AccountPage({
   const [devBrand, setDevBrand] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [logoutValue, setLogoutValue] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
@@ -576,6 +580,35 @@ export default function AccountPage({
             </div>
           </section>
         )}
+        <section className="account-card account-logout">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="logout" size={20} /> Выход
+            </span>
+          </div>
+          <div className="account-hint">
+            Сдвинь ползунок до конца, чтобы выйти из аккаунта.
+          </div>
+          <div className="logout-slider">
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={logoutValue}
+              disabled={loggingOut}
+              aria-label="Сдвинь, чтобы выйти"
+              onChange={async (e) => {
+                const value = Number(e.target.value);
+                setLogoutValue(value);
+                if (value >= 95 && !loggingOut) {
+                  setLoggingOut(true);
+                  await onLogout();
+                }
+              }}
+            />
+            <span>{loggingOut ? 'Выходим…' : 'Сдвинь, чтобы выйти'}</span>
+          </div>
+        </section>
       </main>
 
       <Dialog

@@ -554,6 +554,11 @@ export const api = {
       '/training/settings'
     );
   },
+  async globalPlan() {
+    return request<{ ok: true; plan: GlobalPlan }>(
+      '/training/global-plan'
+    );
+  },
   async saveTrainingSettings(settings: AthleteSettings) {
     return request<{ ok: true; settings: AthleteSettings }>(
       '/training/settings',
@@ -678,3 +683,28 @@ export const api = {
     });
   },
 };
+
+export interface GlobalPlanRace {
+  id: string;
+  name: string | null;
+  date: string;
+  distanceKm: number;
+  priority: string;
+  targetTimeSec: number | null;
+}
+
+export interface GlobalPlanWeek extends PlanWeek {
+  races: GlobalPlanRace[];
+  isMainRace: boolean;
+}
+
+export interface GlobalPlan {
+  generatedFor: string;
+  mainRace: GlobalPlanRace;
+  races: GlobalPlanRace[];
+  weeks: GlobalPlanWeek[];
+  peakKm: number;
+  peakLongKm: number;
+  assumptions: string[];
+  warnings: string[];
+}

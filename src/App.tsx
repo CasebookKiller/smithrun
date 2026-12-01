@@ -9,20 +9,32 @@ import RacePage from './pages/RacePage';
 import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
+import GlobalPlanPage from './pages/GlobalPlanPage';
 
-type View = 'timeline' | 'account' | 'race' | 'prepare';
+type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
   if (window.location.hash === '#/race') return 'race';
-  if (window.location.hash === '#/prepare') return 'prepare';
+  if (window.location.hash.startsWith('#/prepare')) return 'prepare';
+  if (window.location.hash === '#/plan') return 'plan';
   return 'timeline';
+}
+
+function focusRaceFromHash(): string | null {
+  const match = window.location.hash.match(
+    /^#\/prepare\/([0-9a-f-]{36})$/i
+  );
+  return match?.[1] ?? null;
 }
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<View>(viewFromHash);
+  const [focusRaceId, setFocusRaceId] = useState<string | null>(
+    focusRaceFromHash
+  );
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Живой журнал'
   );
@@ -124,15 +136,26 @@ export default function App() {
     return <LoginPage brand={brand} onLogin={setUser} />;
   }
 
-  const navigate = (next: View) => {
+  const logout = async () => {
+    await api.logout().catch(() => undefined);
+    setToken(null);
+    setUser(null);
+  };
+
+  const navigate = (next: View, raceId?: string) => {
     window.location.hash =
       next === 'account'
         ? '#/account'
         : next === 'race'
           ? '#/race'
           : next === 'prepare'
-            ? '#/prepare'
-            : '';
+            ? raceId
+              ? `#/prepare/${raceId}`
+              : '#/prepare'
+            : next === 'plan'
+              ? '#/plan'
+              : '';
+    setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
 
@@ -140,10 +163,20 @@ export default function App() {
     return <RacePage onBack={() => navigate('timeline')} />;
   }
 
+  if (view === 'plan') {
+    return (
+      <GlobalPlanPage
+        onBack={() => navigate('timeline')}
+        onOpenPrepare={() => navigate('prepare')}
+      />
+    );
+  }
+
   if (view === 'prepare') {
     return (
       <PreparePage
         brand={brand}
+        focusRaceId={focusRaceId}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
       />
@@ -156,6 +189,7 @@ export default function App() {
         user={user}
         onBack={() => navigate('timeline')}
         onConfigChanged={() => void loadConfig()}
+        onLogout={logout}
       />
     );
   }
@@ -166,12 +200,9 @@ export default function App() {
       brand={brand}
       onOpenAccount={() => navigate('account')}
       onOpenRace={() => navigate('race')}
-      onOpenPrepare={() => navigate('prepare')}
-      onLogout={async () => {
-        await api.logout().catch(() => undefined);
-        setToken(null);
-        setUser(null);
-      }}
+      onOpenPrepare={(raceId) => navigate('prepare', raceId)}
+      onOpenPlan={() => navigate('plan')}
+      onLogout={logout}
     />
   );
 }

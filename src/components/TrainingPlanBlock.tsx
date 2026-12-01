@@ -2,6 +2,8 @@
 //
 // Недельный план подготовки к старту.
 
+import { useEffect, useRef } from 'react';
+
 import type { TrainingPlan } from '../api';
 import { fmtShort } from '../lib/format';
 
@@ -23,9 +25,21 @@ const DAY_LABELS: Record<string, string> = {
   sun: 'Вс',
 };
 
-export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
+export default function TrainingPlanBlock({
+  plan,
+  autoOpen = false,
+}: {
+  plan: TrainingPlan;
+  autoOpen?: boolean;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (autoOpen && ref.current) ref.current.open = true;
+  }, [autoOpen]);
+
   return (
-    <details className="prep-plan">
+    <details className="prep-plan" ref={ref}>
       <summary className="prep-plan-head">
         <span>До забега — {plan.weeksAvailable} нед.</span>
         <span className="prep-plan-projected">

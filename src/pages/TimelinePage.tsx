@@ -15,7 +15,8 @@ interface Props {
   brand: string;
   onOpenAccount: () => void;
   onOpenRace: () => void;
-  onOpenPrepare: () => void;
+  onOpenPrepare: (raceId?: string) => void;
+  onOpenPlan: () => void;
   onLogout: () => void | Promise<void>;
 }
 
@@ -39,7 +40,7 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, onOpenPrepare, onLogout }: Props) {
+export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, onOpenPrepare, onOpenPlan, onLogout }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -126,7 +127,7 @@ export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, o
         <span className="header-user">
           {user.displayName ?? user.username ?? user.email}
         </span>
-        <Button rounded text aria-label="Подготовка" onClick={onOpenPrepare}>
+        <Button rounded text aria-label="Подготовка" onClick={() => onOpenPrepare()}>
           <AppIcon name="event_note" size={20} />
         </Button>
         <Button rounded text aria-label="Забег" onClick={onOpenRace}>
@@ -140,21 +141,13 @@ export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, o
         >
           <AppIcon name="manage_accounts" size={20} />
         </Button>
-        <Button
-          rounded
-          text
-          aria-label="Выйти"
-          className="header-logout"
-          onClick={() => void onLogout()}
-        >
-          <AppIcon name="logout" size={20} />
-        </Button>
       </header>
 
       <main className="timeline-main">
         <Dashboard
           onOpenPrepare={onOpenPrepare}
           onOpenRace={onOpenRace}
+          onOpenPlan={onOpenPlan}
         />
 
         <div className="timeline-toolbar flex flex-wrap gap-2 align-items-center">

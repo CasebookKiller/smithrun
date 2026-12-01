@@ -7,6 +7,7 @@ import { Button } from 'primereact/button';
 
 import {
   api,
+  type GlobalPlan,
   type PeriodRecommendation,
   type PlannedRace,
   type TrainingSummary,
@@ -16,7 +17,8 @@ import { fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 
 interface Props {
-  onOpenPrepare: () => void;
+  onOpenPrepare: (raceId?: string) => void;
+  onOpenPlan: () => void;
   onOpenRace: () => void;
 }
 
@@ -47,12 +49,14 @@ function trendClass(value: number | null): string {
   return value > 0 ? 'is-up' : 'is-down';
 }
 
-export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
+export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Props) {
   const [days, setDays] = useState(getSummaryDays);
+  const [periodHelp, setPeriodHelp] = useState(false);
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [recommendation, setRecommendation] =
     useState<PeriodRecommendation | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
+  const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,13 +64,15 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [sum, races] = await Promise.all([
+      const [sum, races, plan] = await Promise.all([
         api.trainingSummary(period),
         api.plannedRaces(),
+        api.globalPlan().catch(() => null),
       ]);
       setSummary(sum.summary);
       setRecommendation(sum.recommendation);
       setPlanned(races.items);
+      setGlobalPlan(plan?.plan ?? null);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -96,24 +102,17 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
   }, [planned]);
 
   const nextRace = upcoming[0] ?? null;
-  const planRace =
-    upcoming.find(
-      (race) => race.priority === 'A' && race.training_plan != null
-    ) ??
-    upcoming.find((race) => race.training_plan != null) ??
-    null;
-
   const currentWeek = useMemo(() => {
-    if (!planRace?.training_plan) return null;
+    if (!globalPlan) return null;
     const today = todayIso();
     return (
-      planRace.training_plan.weeks.find(
+      globalPlan.weeks.find(
         (week) => today >= week.startDate && today <= week.endDate
       ) ??
-      planRace.training_plan.weeks[0] ??
+      globalPlan.weeks[0] ??
       null
     );
-  }, [planRace]);
+  }, [globalPlan]);
 
   const weekly = useMemo(
     () => (summary?.weekly ?? []).slice(-26),
@@ -155,7 +154,7 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
         <article className="dash-card dash-form">
           <div className="dash-head">
             <span className="dash-title">
-              <AppIcon name="trending_up" size={18} /> Форма
+              <AppIcon name="trending_up" size={18} /> Период оценки
             </span>
             <div className="prep-period">
               {PERIODS.map((period) => (
@@ -168,8 +167,26 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
                   {period} дн.
                 </button>
               ))}
+              <button
+                type="button"
+                className="prep-help-btn"
+                aria-label="Что значит период оценки"
+                aria-expanded={periodHelp}
+                title="Что значит период оценки"
+                onClick={() => setPeriodHelp((prev) => !prev)}
+              >
+                <AppIcon name="help" size={16} />
+              </button>
             </div>
           </div>
+
+          {periodHelp && (
+            <div className="prep-help-pop" role="note">
+              Период оценки — за какой срок считаем форму и рекомендацию:
+              90 дней — свежая форма, 182 — полгода, 365 — год. На оценку
+              конкретного забега не влияет — она настраивается в «Подготовке».
+            </div>
+          )}
 
           {summary && (
             <>
@@ -286,14 +303,18 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
                   {nextRace.readiness.projection.improvementPct}%
                 </div>
               )}
-              <Button size="small" text onClick={onOpenPrepare}>
+              <Button
+                size="small"
+                text
+                onClick={onOpenPlan}
+              >
                 Открыть
               </Button>
             </>
           ) : (
             <div className="dash-empty-inline">
               <span>Планируемых стартов нет.</span>
-              <Button size="small" text onClick={onOpenPrepare}>
+              <Button size="small" text onClick={() => onOpenPrepare()}>
                 Добавить старт
               </Button>
             </div>
@@ -306,10 +327,10 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
               <AppIcon name="calendar_month" size={18} /> Текущая неделя плана
             </span>
           </div>
-          {planRace && currentWeek ? (
+          {globalPlan && currentWeek ? (
             <>
               <div className="dash-week-name">
-                {planRace.name ?? 'Старт'} · {currentWeek.week}-я неделя
+                {globalPlan.mainRace.name ?? 'Старт'} · {currentWeek.week}-я неделя
               </div>
               <div className="dash-week-note">
                 План ближайшего старта; у других забегов — свои планы.
@@ -324,14 +345,18 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
                 <span>Качество</span>
                 <b>{currentWeek.quality}</b>
               </div>
-              <Button size="small" text onClick={onOpenPrepare}>
+              <Button
+                size="small"
+                text
+                onClick={onOpenPlan}
+              >
                 Открыть
               </Button>
             </>
           ) : (
             <div className="dash-empty-inline">
               <span>Плана на текущую неделю пока нет.</span>
-              <Button size="small" text onClick={onOpenPrepare}>
+              <Button size="small" text onClick={() => onOpenPrepare()}>
                 Построить план
               </Button>
             </div>
