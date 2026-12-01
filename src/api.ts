@@ -97,6 +97,18 @@ export interface RaceAnalysis {
   ai?: boolean;
 }
 
+export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type SessionTime = 'morning' | 'evening';
+
+export interface AthleteSettings {
+  trainingDays: DayKey[];
+  longDay: DayKey;
+  sessionsPerDay: 1 | 2;
+  sessionTimes: SessionTime[];
+  strengthDays: DayKey[];
+  minLongKm: number;
+}
+
 export interface PlanWeek {
   week: number;
   startDate: string;
@@ -106,6 +118,11 @@ export interface PlanWeek {
   longKm: number;
   quality: string;
   note: string;
+  longDay: DayKey;
+  qualityDay: DayKey | null;
+  strengthDays: DayKey[];
+  sessionsPerDay: 1 | 2;
+  sessionTimes: SessionTime[];
 }
 
 export interface TrainingPlan {
@@ -531,6 +548,17 @@ export const api = {
       recommendation: PeriodRecommendation;
       recent: TrainingRun[];
     }>(`/training/summary?days=${days}`);
+  },
+  async trainingSettings() {
+    return request<{ ok: true; settings: AthleteSettings }>(
+      '/training/settings'
+    );
+  },
+  async saveTrainingSettings(settings: AthleteSettings) {
+    return request<{ ok: true; settings: AthleteSettings }>(
+      '/training/settings',
+      { method: 'PUT', body: JSON.stringify(settings) }
+    );
   },
   async trainingReadiness(input: {
     distanceKm?: number;

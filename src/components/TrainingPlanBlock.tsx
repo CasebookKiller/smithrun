@@ -13,6 +13,16 @@ const PHASE_LABELS: Record<TrainingPlan['weeks'][number]['phase'], string> = {
   race: 'старт',
 };
 
+const DAY_LABELS: Record<string, string> = {
+  mon: 'Пн',
+  tue: 'Вт',
+  wed: 'Ср',
+  thu: 'Чт',
+  fri: 'Пт',
+  sat: 'Сб',
+  sun: 'Вс',
+};
+
 export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
   return (
     <details className="prep-plan">
@@ -55,7 +65,19 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
               <span className="prep-plan-phase">{PHASE_LABELS[week.phase]}</span>
               <b>{week.km} км</b>
               <span>длинная {week.longKm} км</span>
-              <span className="prep-plan-quality">{week.quality}</span>
+              <span className="prep-plan-quality">
+                {week.quality}
+                {week.qualityDay
+                  ? ` · качество ${DAY_LABELS[week.qualityDay] ?? week.qualityDay}`
+                  : ''}
+                {` · длинная ${DAY_LABELS[week.longDay] ?? week.longDay}`}
+                {week.strengthDays.length > 0
+                  ? ` · силовые ${week.strengthDays
+                      .map((day) => DAY_LABELS[day] ?? day)
+                      .join(', ')}`
+                  : ''}
+                {week.sessionsPerDay === 2 ? ' · 2 трен./день' : ''}
+              </span>
             </div>
           ))}
         </div>

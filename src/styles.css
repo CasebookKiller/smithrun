@@ -1884,3 +1884,46 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Параметры тренировок */
+.dash-params {
+  gap: 0.5rem;
+}
+
+.dash-params-note {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.param-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.param-label {
+  min-width: 3.5rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.param-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.param-select {
+  min-width: 80px;
+}
+
+.dash-params .p-inputnumber {
+  width: 110px;
+}
+
+.dash-params-ok {
+  font-size: 0.75rem;
+  color: #8ed08e;
+}

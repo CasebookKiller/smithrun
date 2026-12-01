@@ -18,6 +18,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
 
@@ -733,7 +734,7 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
 export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [recent, setRecent] = useState<TrainingRun[]>([]);
-  const [summaryDays, setSummaryDays] = useState(90);
+  const [summaryDays, setSummaryDays] = useState(getSummaryDays);
   const [summaryHelp, setSummaryHelp] = useState(false);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -815,6 +816,7 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
   }, []);
 
   useEffect(() => {
+    saveSummaryDays(summaryDays);
     void loadSummary(summaryDays);
   }, [loadSummary, summaryDays]);
 
