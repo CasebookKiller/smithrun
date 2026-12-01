@@ -2536,3 +2536,9 @@ body {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* Обновление сводки на дашборде */
+.dash-updating {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}

@@ -2,7 +2,7 @@
 //
 // Дашборд главной: форма за период, ближайший старт и текущая неделя плана.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import {
@@ -97,8 +97,11 @@ export default function Dashboard({
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Номер последнего запроса: ответы на старые периоды игнорируются.
+  const requestSeq = useRef(0);
 
   const load = useCallback(async (period: number) => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
@@ -108,6 +111,7 @@ export default function Dashboard({
         api.globalPlan().catch(() => null),
         api.entryStats().catch(() => null),
       ]);
+      if (seq !== requestSeq.current) return;
       setSummary(sum.summary);
       setRecommendation(sum.recommendation);
       setPlanned(races.items);
@@ -116,6 +120,7 @@ export default function Dashboard({
       setEntryTotal(stats?.total ?? 0);
       setLatestEntry(stats?.latest ?? null);
     } catch (err) {
+      if (seq !== requestSeq.current) return;
       const code = (err as Error).message;
       setError(
         code === 'zepp_not_linked' ||
@@ -127,7 +132,7 @@ export default function Dashboard({
             : 'Не удалось загрузить сводку.'
       );
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, []);
 
@@ -156,10 +161,24 @@ export default function Dashboard({
     );
   }, [globalPlan]);
 
-  const weekly = useMemo(
-    () => (summary?.weekly ?? []).slice(-26),
-    [summary]
-  );
+  // Столбики объёма: для 90/182 дней — недели, для года — пары недель,
+  // чтобы гистограмма менялась вместе с периодом и оставалась читаемой.
+  const weekly = useMemo(() => {
+    const weeks = summary?.weekly ?? [];
+    if (weeks.length <= 26) return weeks;
+    const merged: typeof weeks = [];
+    for (let i = weeks.length; i > 0; i -= 2) {
+      const first = weeks[i - 2] ?? weeks[i - 1];
+      const second = weeks[i - 1];
+      merged.push({
+        weekStart: first.weekStart,
+        km: Math.round((first.km + (second?.km ?? 0)) * 10) / 10,
+        runs: first.runs + (second?.runs ?? 0),
+        avgPaceSec: null,
+      });
+    }
+    return merged.reverse();
+  }, [summary]);
 
   const trend = summary?.trend ?? {
     volumePct: null,
@@ -209,6 +228,9 @@ export default function Dashboard({
                   {period} дн.
                 </button>
               ))}
+              {loading && summary && (
+                <span className="dash-updating">обновляем…</span>
+              )}
               <button
                 type="button"
                 className="prep-help-btn"
