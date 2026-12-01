@@ -17,7 +17,9 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
   return (
     <details className="prep-plan">
       <summary className="prep-plan-head">
-        <span>До забега — {plan.weeksAvailable} нед.</span>
+        <span>
+          До забега — {plan.weeksAvailable} нед. · −{plan.improvementPct}%
+        </span>
         <span className="prep-plan-projected">{plan.projectedLabel}</span>
       </summary>
 
@@ -30,10 +32,7 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
           <span>Сейчас</span>
           <b>{plan.currentWeeklyKm} км/нед</b>
           <span>Прогноз к старту</span>
-          <b>
-            {plan.projectedLabel}{' '}
-            <em>−{plan.improvementPct}%</em>
-          </b>
+          <b>{plan.projectedLabel}</b>
         </div>
 
         {plan.warnings.length > 0 && (

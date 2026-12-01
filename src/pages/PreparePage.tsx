@@ -174,11 +174,15 @@ function readinessText(data: Readiness, brand: string): string {
     lines.push(
       `К старту через ${data.projection.weeks} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
     );
+  } else if (data.plan) {
+    lines.push(
+      `К старту через ${data.plan.weeksAvailable} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
+    );
   }
   if (data.plan) {
     lines.push(
       '',
-      `До забега — ${data.plan.weeksAvailable} нед. (пик ${data.plan.peakKm} км/нед):`,
+      `До забега — ${data.plan.weeksAvailable} нед. · −${data.plan.improvementPct}% (пик ${data.plan.peakKm} км/нед):`,
       ...data.plan.weeks.map(
         (week) =>
           `${fmtShort(week.startDate)} · ${week.km} км · длинная ${week.longKm} км · ${week.quality}`
@@ -438,7 +442,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
     ay += 52;
-    for (const item of data.advice.slice(0, 4)) {
+    for (const item of data.advice.slice(0, plan ? 3 : 4)) {
       ctx.beginPath();
       ctx.arc(innerLeft + 12, ay - 8, 7, 0, Math.PI * 2);
       ctx.fillStyle = accent;
@@ -463,7 +467,7 @@ function renderReadinessCard(
     ctx.font = font(600, 32);
     ctx.fillStyle = '#e8a838';
     ctx.fillText(
-      `До забега — ${plan.weeksAvailable} нед.`,
+      `До забега — ${plan.weeksAvailable} нед. · −${plan.improvementPct}%`,
       innerLeft,
       planTop
     );
@@ -474,10 +478,16 @@ function renderReadinessCard(
       innerLeft,
       planTop + 30
     );
-    ctx.fillText(
-      `К старту ${plan.projectedLabel} (−${plan.improvementPct}%)`,
+    ctx.font = font(500, 19);
+    ctx.fillStyle = '#8ed08e';
+    wrapCanvasText(
+      ctx,
+      `К старту через ${plan.weeksAvailable} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
       innerLeft,
-      planTop + 58
+      planTop + 64,
+      innerWidth,
+      24,
+      3
     );
   }
 
@@ -658,15 +668,6 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
         <strong>{data.summary.daysPerWeek} дн/нед</strong>
         <span>Пробежек за {data.summary.days} дней</span>
         <strong>{data.summary.runs}</strong>
-        {data.projection && (
-          <>
-            <span>К старту через {data.projection.weeks} нед.</span>
-            <strong>
-              {data.projection.projectedLabel} · −
-              {data.projection.improvementPct}%
-            </strong>
-          </>
-        )}
       </div>
 
       {data.projection && (
