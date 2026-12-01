@@ -14,6 +14,10 @@ interface Props {
   onOpenPrepare: () => void;
 }
 
+interface ViewProps {
+  onOpenPrepare: () => void;
+}
+
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
   build: 'объём',
@@ -91,7 +95,7 @@ function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
   return changes;
 }
 
-export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
+export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -185,22 +189,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
     null;
 
   return (
-    <div className="timeline">
-      <header className="timeline-header">
-        <Button rounded text aria-label="Назад" onClick={onBack}>
-          <AppIcon name="arrow_back" size={20} />
-        </Button>
-        <div className="brand">
-          <AppIcon name="event_note" size={22} />
-          <span>План подготовки</span>
-        </div>
-        <div className="header-spacer" />
-        <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
-          <AppIcon name="flag" size={20} />
-        </Button>
-      </header>
-
-      <main className="timeline-main">
+    <>
         {loading && <div className="prep-loading">Строим общий план…</div>}
         {!loading && error && (
           <div className="prep-empty">
@@ -408,8 +397,30 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
                 </ul>
               </div>
             </section>
-          </>
-        )}
+      </>
+    )}
+    </>
+  );
+}
+
+export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
+  return (
+    <div className="timeline">
+      <header className="timeline-header">
+        <Button rounded text aria-label="Назад" onClick={onBack}>
+          <AppIcon name="arrow_back" size={20} />
+        </Button>
+        <div className="brand">
+          <AppIcon name="event_note" size={22} />
+          <span>План подготовки</span>
+        </div>
+        <div className="header-spacer" />
+        <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
+          <AppIcon name="flag" size={20} />
+        </Button>
+      </header>
+      <main className="timeline-main">
+        <GlobalPlanView onOpenPrepare={onOpenPrepare} />
       </main>
     </div>
   );

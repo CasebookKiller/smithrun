@@ -14,6 +14,7 @@ interface Props {
   onOpenAccount: () => void;
   onOpenRace: () => void;
   onOpenPrepare: (raceId?: string) => void;
+  onOpenTraining: () => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
 }
@@ -24,6 +25,7 @@ export default function TimelinePage({
   onOpenAccount,
   onOpenRace,
   onOpenPrepare,
+  onOpenTraining,
   onOpenPlan,
   onOpenNotes,
 }: Props) {
@@ -40,6 +42,14 @@ export default function TimelinePage({
         </span>
         <Button rounded text aria-label="Записи" onClick={onOpenNotes}>
           <AppIcon name="edit_note" size={20} />
+        </Button>
+        <Button
+          rounded
+          text
+          aria-label="Тренировки"
+          onClick={onOpenTraining}
+        >
+          <AppIcon name="fitness_center" size={20} />
         </Button>
         <Button
           rounded

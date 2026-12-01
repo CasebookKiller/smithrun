@@ -14,20 +14,19 @@ import {
   type PlannedRace,
   type RaceSession,
   type Readiness,
-  type TrainingRun,
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
-import TrainingParams from '../components/TrainingParams';
 
 interface Props {
   brand: string;
   focusRaceId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
+  onOpenTraining: () => void;
 }
 
 type Priority = 'A' | 'B' | 'C';
@@ -743,9 +742,14 @@ function ReadinessBlock({
   );
 }
 
-export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount }: Props) {
+export default function PreparePage({
+  brand,
+  focusRaceId,
+  onBack,
+  onOpenAccount,
+  onOpenTraining,
+}: Props) {
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
-  const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [summaryDays, setSummaryDays] = useState(getSummaryDays);
   const [summaryHelp, setSummaryHelp] = useState(false);
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -783,7 +787,6 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
     try {
       const res = await api.trainingSummary(days);
       setSummary(res.summary);
-      setRecent(res.recent);
     } catch (err) {
       setSummaryError(errorText(err));
     } finally {
@@ -1111,14 +1114,15 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
           <span>Забеги</span>
         </div>
         <div className="header-spacer" />
+        <Button rounded text aria-label="Тренировки" onClick={onOpenTraining}>
+          <AppIcon name="fitness_center" size={20} />
+        </Button>
         <Button rounded text aria-label="Аккаунт" onClick={onOpenAccount}>
           <AppIcon name="manage_accounts" size={20} />
         </Button>
       </header>
 
       <main className="timeline-main prep-main">
-        <TrainingParams />
-
         <details className="prep-summary prep-summary-fold">
           <summary className="prep-summary-head">
             <span className="prep-summary-title">
@@ -1385,31 +1389,6 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
         </details>
 
         <PastRaces />
-
-        <details className="prep-panel">
-          <summary className="prep-panel-head">
-            <AppIcon name="directions_run" size={18} />
-            <span>Последние тренировки</span>
-            <span className="prep-panel-count">{recent.length}</span>
-            <AppIcon name="expand_more" size={18} className="prep-chevron" />
-          </summary>
-          <div className="prep-panel-body">
-            {recent.length === 0 ? (
-              <div className="prep-hint">Нет данных из Zepp.</div>
-            ) : (
-              recent.map((run) => (
-                <div className="prep-run" key={run.startTime}>
-                  <span className="prep-run-date">{fmtShort(run.date)}</span>
-                  <span className="prep-run-km">{km(run.distanceKm)}</span>
-                  <span>{run.paceSecPerKm != null ? `${fmt(run.paceSecPerKm)}/км` : '—'}</span>
-                  <span className="prep-run-hr">
-                    {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </details>
 
         <details className="prep-panel">
           <summary className="prep-panel-head">

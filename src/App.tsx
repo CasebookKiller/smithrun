@@ -10,15 +10,25 @@ import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
+import TrainingPage from './pages/TrainingPage';
 import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
 
-type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan' | 'notes' | 'owner';
+type View =
+  | 'timeline'
+  | 'account'
+  | 'race'
+  | 'prepare'
+  | 'training'
+  | 'plan'
+  | 'notes'
+  | 'owner';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
+  if (window.location.hash === '#/training') return 'training';
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
   if (window.location.hash === '#/owner') return 'owner';
@@ -156,13 +166,15 @@ export default function App() {
             ? raceId
               ? `#/prepare/${raceId}`
               : '#/prepare'
-            : next === 'plan'
-              ? '#/plan'
-              : next === 'notes'
-                ? '#/notes'
-                : next === 'owner'
-                  ? '#/owner'
-                  : '';
+            : next === 'training'
+              ? '#/training'
+              : next === 'plan'
+                ? '#/plan'
+                : next === 'notes'
+                  ? '#/notes'
+                  : next === 'owner'
+                    ? '#/owner'
+                    : '';
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
@@ -175,6 +187,16 @@ export default function App() {
     return (
       <GlobalPlanPage
         onBack={() => navigate('timeline')}
+        onOpenPrepare={() => navigate('prepare')}
+      />
+    );
+  }
+
+  if (view === 'training') {
+    return (
+      <TrainingPage
+        onBack={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
         onOpenPrepare={() => navigate('prepare')}
       />
     );
@@ -196,6 +218,7 @@ export default function App() {
         focusRaceId={focusRaceId}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
+        onOpenTraining={() => navigate('training')}
       />
     );
   }
@@ -228,7 +251,8 @@ export default function App() {
       onOpenAccount={() => navigate('account')}
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
-      onOpenPlan={() => navigate('plan')}
+      onOpenTraining={() => navigate('training')}
+      onOpenPlan={() => navigate('training')}
       onOpenNotes={() => navigate('notes')}
     />
   );
