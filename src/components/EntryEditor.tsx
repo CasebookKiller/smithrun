@@ -19,7 +19,6 @@ interface Props {
 
 const KINDS = [
   { label: 'Заметка', value: 'note' },
-  { label: 'Тренировка', value: 'training' },
   { label: 'Идея', value: 'idea' },
   { label: 'Настроение', value: 'mood' },
   { label: 'Задача', value: 'task' },
