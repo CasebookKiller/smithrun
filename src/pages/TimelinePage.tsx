@@ -57,7 +57,7 @@ export default function TimelinePage({
           aria-label="Забеги"
           onClick={() => onOpenPrepare()}
         >
-          <AppIcon name="event_note" size={20} />
+          <AppIcon name="emoji_events" size={20} />
         </Button>
         <Button rounded text aria-label="Забег" onClick={onOpenRace}>
           <AppIcon name="timer" size={20} />
