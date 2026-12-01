@@ -10,14 +10,16 @@ import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
+import NotesPage from './pages/NotesPage';
 
-type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan';
+type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan' | 'notes';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (window.location.hash === '#/plan') return 'plan';
+  if (window.location.hash === '#/notes') return 'notes';
   return 'timeline';
 }
 
@@ -154,7 +156,9 @@ export default function App() {
               : '#/prepare'
             : next === 'plan'
               ? '#/plan'
-              : '';
+              : next === 'notes'
+                ? '#/notes'
+                : '';
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
@@ -168,6 +172,15 @@ export default function App() {
       <GlobalPlanPage
         onBack={() => navigate('timeline')}
         onOpenPrepare={() => navigate('prepare')}
+      />
+    );
+  }
+
+  if (view === 'notes') {
+    return (
+      <NotesPage
+        onBack={() => navigate('timeline')}
+        onLogout={logout}
       />
     );
   }
@@ -202,7 +215,7 @@ export default function App() {
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
       onOpenPlan={() => navigate('plan')}
-      onLogout={logout}
+      onOpenNotes={() => navigate('notes')}
     />
   );
 }

@@ -17,6 +17,7 @@ import {
   type User,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import SlideToConfirm from '../components/SlideToConfirm';
 
 interface Props {
   user: User;
@@ -82,7 +83,6 @@ export default function AccountPage({
   const [devBrand, setDevBrand] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
-  const [logoutValue, setLogoutValue] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
 
@@ -589,25 +589,16 @@ export default function AccountPage({
           <div className="account-hint">
             Сдвинь ползунок до конца, чтобы выйти из аккаунта.
           </div>
-          <div className="logout-slider">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={logoutValue}
-              disabled={loggingOut}
-              aria-label="Сдвинь, чтобы выйти"
-              onChange={async (e) => {
-                const value = Number(e.target.value);
-                setLogoutValue(value);
-                if (value >= 95 && !loggingOut) {
-                  setLoggingOut(true);
-                  await onLogout();
-                }
-              }}
-            />
-            <span>{loggingOut ? 'Выходим…' : 'Сдвинь, чтобы выйти'}</span>
-          </div>
+          <SlideToConfirm
+            label="Сдвинь, чтобы выйти"
+            busyLabel="Выходим…"
+            busy={loggingOut}
+            color="#6c7cff"
+            onConfirm={async () => {
+              setLoggingOut(true);
+              await onLogout();
+            }}
+          />
         </section>
       </main>
 

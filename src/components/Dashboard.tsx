@@ -7,6 +7,7 @@ import { Button } from 'primereact/button';
 
 import {
   api,
+  type EntryStat,
   type GlobalPlan,
   type PeriodRecommendation,
   type PlannedRace,
@@ -19,10 +20,21 @@ import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 interface Props {
   onOpenPrepare: (raceId?: string) => void;
   onOpenPlan: () => void;
+  onOpenNotes: () => void;
   onOpenRace: () => void;
 }
 
 const PERIODS = [90, 182, 365];
+const KIND_LABELS: Record<string, string> = {
+  note: 'заметки',
+  training: 'тренировки',
+  race: 'забеги',
+  idea: 'идеи',
+  mood: 'настроение',
+  task: 'задачи',
+  food: 'еда',
+};
+
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
   build: 'объём',
@@ -49,7 +61,12 @@ function trendClass(value: number | null): string {
   return value > 0 ? 'is-up' : 'is-down';
 }
 
-export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Props) {
+export default function Dashboard({
+  onOpenPrepare,
+  onOpenRace,
+  onOpenPlan,
+  onOpenNotes,
+}: Props) {
   const [days, setDays] = useState(getSummaryDays);
   const [periodHelp, setPeriodHelp] = useState(false);
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
@@ -57,6 +74,8 @@ export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Pro
     useState<PeriodRecommendation | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
+  const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
+  const [entryTotal, setEntryTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,15 +83,18 @@ export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Pro
     setLoading(true);
     setError(null);
     try {
-      const [sum, races, plan] = await Promise.all([
+      const [sum, races, plan, stats] = await Promise.all([
         api.trainingSummary(period),
         api.plannedRaces(),
         api.globalPlan().catch(() => null),
+        api.entryStats().catch(() => null),
       ]);
       setSummary(sum.summary);
       setRecommendation(sum.recommendation);
       setPlanned(races.items);
       setGlobalPlan(plan?.plan ?? null);
+      setEntryStats(stats?.items ?? []);
+      setEntryTotal(stats?.total ?? 0);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -362,6 +384,28 @@ export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Pro
               </Button>
             </div>
           )}
+        </article>
+        <article className="dash-card dash-notes">
+          <div className="dash-head">
+            <span className="dash-title">
+              <AppIcon name="edit_note" size={18} /> Записи и заметки
+            </span>
+          </div>
+          <div className="dash-note-stats">
+            <span className="dash-note-total">
+              <b>{entryTotal}</b>
+              <span>всего</span>
+            </span>
+            {entryStats.map((stat) => (
+              <span className="dash-note-stat" key={stat.kind}>
+                <b>{stat.count}</b>
+                <span>{KIND_LABELS[stat.kind] ?? stat.kind}</span>
+              </span>
+            ))}
+          </div>
+          <Button size="small" text onClick={onOpenNotes}>
+            Открыть
+          </Button>
         </article>
       </div>
 

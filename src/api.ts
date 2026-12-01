@@ -305,6 +305,11 @@ export interface Device {
   lastUsedAt: string | null;
 }
 
+export interface EntryStat {
+  kind: string;
+  count: number;
+}
+
 export interface Entry {
   id: string;
   occurredAt: string;
@@ -581,6 +586,11 @@ export const api = {
   },
   async logout() {
     return request<{ ok: true }>('/auth/logout', { method: 'POST' });
+  },
+  async entryStats() {
+    return request<{ ok: true; items: EntryStat[]; total: number }>(
+      '/entries/stats'
+    );
   },
   async listEntries(params: { before?: string | null; tag?: string | null; kind?: string | null }) {
     const q = new URLSearchParams();
