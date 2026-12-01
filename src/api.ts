@@ -52,12 +52,50 @@ export interface AiUsageRow {
   name: string | null;
   callsDay: number;
   tokensDay: number;
+  costDay: number;
   callsWeek: number;
   tokensWeek: number;
+  costWeek: number;
   callsMonth: number;
   tokensMonth: number;
+  costMonth: number;
   callsTotal: number;
   tokensTotal: number;
+  costTotal: number;
+}
+
+export interface AdminSystem {
+  host: string;
+  uptimeSec: number;
+  load1: number;
+  load5: number;
+  load15: number;
+  cpuCount: number;
+  memTotalBytes: number;
+  memFreeBytes: number;
+  diskTotalBytes: number;
+  diskFreeBytes: number;
+  api: { uptimeSec: number; rssBytes: number; heapUsedBytes: number };
+  db: { sizeBytes: number; connections: number; startedAt: string | null };
+  counts: { users: number; entries: number; aiCalls: number };
+}
+
+export interface AdminCloudService {
+  service: string;
+  cost: number;
+  costWithVat: number;
+}
+
+export interface AdminCloud {
+  configured: boolean;
+  periodStart?: string;
+  periodEnd?: string;
+  total?: number;
+  totalWithVat?: number;
+  byService?: AdminCloudService[];
+  balance?: number | null;
+  agreementActive?: boolean | null;
+  error?: string;
 }
 
 export interface RaceSession {
@@ -716,6 +754,28 @@ export const api = {
       items: AiUsageRow[];
       generatedAt: string;
     }>('/admin/ai-usage');
+  },
+  async adminSystem() {
+    return request<{
+      ok: true;
+      system: AdminSystem;
+      generatedAt: string;
+    }>('/admin/system');
+  },
+  async adminCloud() {
+    return request<{
+      ok: true;
+      configured: boolean;
+      periodStart?: string;
+      periodEnd?: string;
+      total?: number;
+      totalWithVat?: number;
+      byService?: AdminCloudService[];
+      balance?: number | null;
+      agreementActive?: boolean | null;
+      error?: string;
+      generatedAt?: string;
+    }>('/admin/cloud');
   },
   async adminSaveSettings(payload: {
     activeEnv?: 'production' | 'development';
