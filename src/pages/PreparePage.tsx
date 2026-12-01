@@ -1107,8 +1107,8 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
           <AppIcon name="arrow_back" size={20} />
         </Button>
         <div className="brand">
-          <AppIcon name="event_note" size={22} />
-          <span>Подготовка</span>
+          <AppIcon name="emoji_events" size={22} />
+          <span>Забеги</span>
         </div>
         <div className="header-spacer" />
         <Button rounded text aria-label="Аккаунт" onClick={onOpenAccount}>
@@ -1119,9 +1119,12 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
       <main className="timeline-main prep-main">
         <TrainingParams />
 
-        <section className="prep-summary">
-          <div className="prep-summary-head">
-            <span className="prep-summary-title">Сводка</span>
+        <details className="prep-summary prep-summary-fold">
+          <summary className="prep-summary-head">
+            <span className="prep-summary-title">Период оценки</span>
+            <AppIcon name="expand_more" size={18} className="prep-chevron" />
+          </summary>
+          <div className="prep-summary-body">
             <div className="prep-period">
               <span className="prep-form-label">Период:</span>
               {PERIODS.map((days) => (
@@ -1137,15 +1140,14 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
               <button
                 type="button"
                 className="prep-help-btn"
-                aria-label="Что значит период сводки"
+                aria-label="Что значит период оценки"
                 aria-expanded={summaryHelp}
-                title="Что значит период сводки"
+                title="Что значит период оценки"
                 onClick={() => setSummaryHelp((prev) => !prev)}
               >
                 <AppIcon name="help" size={16} />
               </button>
             </div>
-          </div>
 
           {summaryHelp && (
             <div className="prep-help-pop" role="note">
@@ -1199,7 +1201,8 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
               </div>
             </>
           )}
-        </section>
+          </div>
+        </details>
 
         <details className="prep-panel" open>
           <summary className="prep-panel-head">

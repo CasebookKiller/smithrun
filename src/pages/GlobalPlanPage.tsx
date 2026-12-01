@@ -109,7 +109,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
       const code = (err as Error).message;
       setError(
         code === 'no_planned_races'
-          ? 'Нет планируемых стартов — добавь их в «Подготовке».'
+          ? 'Нет планируемых стартов — добавь их в «Забегах».'
           : code === 'no_history' || code === 'zepp_not_linked'
             ? 'Нужна история Zepp и подключённое устройство.'
             : 'Не удалось построить общий план.'
@@ -195,7 +195,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
           <span>План подготовки</span>
         </div>
         <div className="header-spacer" />
-        <Button rounded text aria-label="Подготовка" onClick={onOpenPrepare}>
+        <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
           <AppIcon name="flag" size={20} />
         </Button>
       </header>
@@ -207,7 +207,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
             <AppIcon name="event_busy" size={28} />
             <span>{error}</span>
             <Button size="small" text onClick={onOpenPrepare}>
-              Открыть подготовку
+              Открыть забеги
             </Button>
           </div>
         )}

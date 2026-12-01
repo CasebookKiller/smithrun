@@ -2414,3 +2414,32 @@ body {
   flex-wrap: wrap;
   gap: 0.3rem;
 }
+
+/* Сворачиваемый период оценки */
+.prep-summary-fold {
+  display: block;
+}
+
+.prep-summary-fold > .prep-summary-head {
+  margin-bottom: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.prep-summary-fold > .prep-summary-head::-webkit-details-marker {
+  display: none;
+}
+
+.prep-summary-fold[open] > .prep-summary-head {
+  margin-bottom: 0.7rem;
+}
+
+.prep-summary-fold[open] > .prep-summary-head .prep-chevron {
+  transform: rotate(180deg);
+}
+
+.prep-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}

@@ -44,7 +44,7 @@ export default function TimelinePage({
         <Button
           rounded
           text
-          aria-label="Подготовка"
+          aria-label="Забеги"
           onClick={() => onOpenPrepare()}
         >
           <AppIcon name="event_note" size={20} />
