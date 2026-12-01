@@ -25,6 +25,15 @@ const KINDS = [
   { label: 'Еда', value: 'food' },
 ];
 
+const SUGGESTED_TAGS = [
+  'питание',
+  'сон',
+  'здоровье',
+  'идея',
+  'задача',
+  'восстановление',
+];
+
 const SCALE = [
   { label: '—', value: null as number | null },
   { label: '1', value: 1 },
@@ -54,6 +63,21 @@ export default function EntryEditor({
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState<number | null>(null);
   const [tags, setTags] = useState('');
+
+  const tagList = tags
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const toggleTag = (tag: string) => {
+    const exists = tagList.some(
+      (item) => item.toLowerCase() === tag.toLowerCase()
+    );
+    const next = exists
+      ? tagList.filter((item) => item.toLowerCase() !== tag.toLowerCase())
+      : [...tagList, tag];
+    setTags(next.join(', '));
+  };
   const [occurredAt, setOccurredAt] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -174,12 +198,35 @@ export default function EntryEditor({
             className="editor-scale"
           />
         </div>
-        <InputText
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-          placeholder="Теги через запятую: бег, утро"
-          className="w-full"
-        />
+        <div className="editor-tags">
+          <span className="editor-tags-label">Быстрые теги</span>
+          <div className="editor-tags-chips">
+            {SUGGESTED_TAGS.map((tag) => {
+              const active = tagList.some(
+                (item) => item.toLowerCase() === tag.toLowerCase()
+              );
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  className={`prep-chip${active ? ' is-active' : ''}`}
+                  onClick={() => toggleTag(tag)}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+          <InputText
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="Свои теги через запятую"
+            className="w-full"
+          />
+          <div className="editor-hint">
+            Можно вписать любые свои теги через запятую.
+          </div>
+        </div>
         <input
           type="datetime-local"
           value={occurredAt}

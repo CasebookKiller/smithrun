@@ -2369,3 +2369,28 @@ body {
 .notes-tag-filter {
   min-width: 200px;
 }
+
+/* Быстрые теги в редакторе */
+.editor-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.editor-tags-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.editor-tags-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.editor-hint {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
