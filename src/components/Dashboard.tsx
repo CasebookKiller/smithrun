@@ -65,6 +65,10 @@ function daysUntil(day: string): number {
   return Math.round((target - today) / 86400_000);
 }
 
+function fmtNum(value: number): string {
+  return value.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+}
+
 function trendText(value: number | null, unit = '%'): string {
   if (value == null) return '—';
   return `${value > 0 ? '+' : ''}${Math.round(value)}${unit}`;
@@ -325,14 +329,14 @@ export default function Dashboard({
                   </b>
                 </span>
                 <span className="dash-trend-note">
-                  {trend.weeklyKmRecent} против{' '}
-                  {trend.weeklyKmPrev} км/нед (
+                  {fmtNum(trend.weeklyKmRecent)} против{' '}
+                  {fmtNum(trend.weeklyKmPrev)} км/нед (
                   {weeklyDelta > 0 ? '+' : ''}
-                  {weeklyDelta.toFixed(1).replace('.', ',')}) · {days} к {days}
+                  {fmtNum(weeklyDelta)}) · {days} к {days}
                 </span>
                 {smallBase && (
                   <span className="dash-trend-base">
-                    Было мало бега: {trend.weeklyKmPrev} км/нед и{' '}
+                    Было мало бега: {fmtNum(trend.weeklyKmPrev)} км/нед и{' '}
                     {trend.runsPrev} пробежек — процент считается от низкой
                     базы.
                   </span>
