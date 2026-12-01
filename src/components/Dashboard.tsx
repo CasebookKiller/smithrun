@@ -182,9 +182,10 @@ export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Pro
 
           {periodHelp && (
             <div className="prep-help-pop" role="note">
-              Период оценки — за какой срок считаем форму и рекомендацию:
-              90 дней — свежая форма, 182 — полгода, 365 — год. На оценку
-              конкретного забега не влияет — она настраивается в «Подготовке».
+              Период оценки — за какой срок считаем пробежки, километры,
+              длинную и темп. Динамика и рекомендация всегда считаются по
+              последним 90 дням к предыдущим 90 — так цифры не меняются от
+              выбранного периода. На оценку конкретного забега это не влияет.
             </div>
           )}
 
@@ -228,7 +229,7 @@ export default function Dashboard({ onOpenPrepare, onOpenRace, onOpenPlan }: Pro
                 </span>
                 <span className="dash-trend-note">
                   {trend.weeklyKmRecent} против{' '}
-                  {trend.weeklyKmPrev} км/нед
+                  {trend.weeklyKmPrev} км/нед · 90 к 90
                 </span>
               </div>
 
