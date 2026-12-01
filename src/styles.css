@@ -1969,3 +1969,34 @@ body {
   font-size: 0.7rem;
   color: #8b93a7;
 }
+
+.prep-params-head {
+  cursor: pointer;
+  list-style: none;
+}
+
+.prep-params-head::-webkit-details-marker {
+  display: none;
+}
+
+.prep-params-chevron {
+  margin-left: 0.25rem;
+  color: #8b93a7;
+  transition: transform 0.15s ease;
+}
+
+.prep-params[open] .prep-params-chevron {
+  transform: rotate(180deg);
+}
+
+.prep-params-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.prep-params-actions {
+  display: flex;
+  justify-content: flex-end;
+}

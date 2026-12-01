@@ -121,23 +121,22 @@ export default function TrainingParams() {
   }
 
   return (
-    <section className="prep-params">
-      <div className="prep-params-head">
+    <details className="prep-params">
+      <summary className="prep-params-head">
         <span className="prep-params-title">
           <AppIcon name="tune" size={18} /> Параметры тренировок
         </span>
         <span className="prep-params-note">
           расписание атлета — для всех планов
         </span>
-        <Button
-          size="small"
-          text
-          disabled={saving}
-          onClick={() => void save()}
-        >
-          {saving ? 'Сохраняем…' : 'Сохранить'}
-        </Button>
-      </div>
+        <AppIcon
+          name="expand_more"
+          size={18}
+          className="prep-params-chevron"
+        />
+      </summary>
+
+      <div className="prep-params-body">
 
       <div className="param-row">
         <span className="param-label">Дни</span>
@@ -230,11 +229,18 @@ export default function TrainingParams() {
         </div>
       </div>
 
+      <div className="prep-params-actions">
+        <Button size="small" disabled={saving} onClick={() => void save()}>
+          {saving ? 'Сохраняем…' : 'Сохранить'}
+        </Button>
+      </div>
+
       {notice && (
         <div className={notice === 'Сохранено' ? 'prep-params-ok' : 'prep-error'}>
           {notice}
         </div>
       )}
-    </section>
+      </div>
+    </details>
   );
 }
