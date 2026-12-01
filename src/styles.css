@@ -1231,13 +1231,13 @@ body {
 }
 
 .prep-chip {
-  padding: 0.4rem 0.7rem;
+  padding: 0.32rem 0.58rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
   color: #d7dbe4;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   cursor: pointer;
 }
 
