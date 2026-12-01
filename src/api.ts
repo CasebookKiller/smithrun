@@ -215,6 +215,23 @@ export interface TrainingSummary {
   weeklyKm: number;
   weeklyRuns: number;
   daysPerWeek: number;
+  weekly: Array<{
+    weekStart: string;
+    km: number;
+    runs: number;
+    avgPaceSec: number | null;
+  }>;
+  trend: {
+    volumePct: number | null;
+    pacePct: number | null;
+    weeklyKmRecent: number;
+    weeklyKmPrev: number;
+  };
+}
+
+export interface PeriodRecommendation {
+  days: 90 | 182 | 365;
+  reason: string;
 }
 
 export interface Readiness {
@@ -511,6 +528,7 @@ export const api = {
       from: string;
       to: string;
       summary: TrainingSummary;
+      recommendation: PeriodRecommendation;
       recent: TrainingRun[];
     }>(`/training/summary?days=${days}`);
   },

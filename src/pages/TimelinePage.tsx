@@ -7,6 +7,7 @@ import { Tag as PrimeTag } from 'primereact/tag';
 
 import { api, type Entry, type Tag, type User } from '../api';
 import AppIcon from '../components/AppIcon';
+import Dashboard from '../components/Dashboard';
 import EntryEditor from '../components/EntryEditor';
 
 interface Props {
@@ -151,6 +152,11 @@ export default function TimelinePage({ user, brand, onOpenAccount, onOpenRace, o
       </header>
 
       <main className="timeline-main">
+        <Dashboard
+          onOpenPrepare={onOpenPrepare}
+          onOpenRace={onOpenRace}
+        />
+
         <div className="timeline-toolbar flex flex-wrap gap-2 align-items-center">
           <Dropdown
             value={tag}
