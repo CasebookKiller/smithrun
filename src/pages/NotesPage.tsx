@@ -148,6 +148,12 @@ export default function NotesPage({ onBack, onLogout }: Props) {
           />
         </div>
 
+        {tags.length === 0 && (
+          <div className="account-hint">
+            Тегов пока нет — добавь их в поле «Теги» при создании записи.
+          </div>
+        )}
+
         {error && <div className="timeline-error">{error}</div>}
 
         {items.length === 0 && !loading && (
