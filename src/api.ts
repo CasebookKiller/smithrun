@@ -306,6 +306,12 @@ export interface Readiness {
   saved?: boolean;
 }
 
+export interface AthleteProfile {
+  sex: 'male' | 'female' | 'other' | null;
+  age: number | null;
+  weightKg: number | null;
+}
+
 export interface Device {
   provider: string;
   label: string | null;
@@ -633,6 +639,15 @@ export const api = {
   },
   async account() {
     return request<{ ok: true; user: User; devices: Device[] }>('/account');
+  },
+  async profile() {
+    return request<{ ok: true; profile: AthleteProfile }>('/account/profile');
+  },
+  async saveProfile(profile: AthleteProfile) {
+    return request<{ ok: true; profile: AthleteProfile }>('/account/profile', {
+      method: 'PUT',
+      body: JSON.stringify(profile),
+    });
   },
   async linkDevice(
     provider: string,

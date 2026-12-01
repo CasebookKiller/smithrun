@@ -74,7 +74,7 @@ export default function TrainingPlanBlock({
               key={week.week}
             >
               <span className="prep-plan-date">
-                {fmtShort(week.startDate)}
+                с {fmtShort(week.startDate)}
               </span>
               <span className="prep-plan-phase">{PHASE_LABELS[week.phase]}</span>
               <b>{week.km} км</b>

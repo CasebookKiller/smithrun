@@ -2220,7 +2220,7 @@ body {
 
 .prep-plan-week {
   min-width: 0;
-  grid-template-columns: 3.4rem 3.2rem minmax(3.2rem, auto) minmax(0, 1fr);
+  grid-template-columns: 4.4rem 3.2rem minmax(3.2rem, auto) minmax(0, 1fr);
 }
 
 .prep-plan-quality {
@@ -2278,4 +2278,31 @@ body {
   justify-content: flex-end;
   gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+/* Профиль атлета в кабинете */
+.account-profile {
+  display: block;
+}
+
+.account-profile-head {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-profile-head::-webkit-details-marker {
+  display: none;
+}
+
+.account-profile-chevron {
+  color: #8b93a7;
+  transition: transform 0.15s ease;
+}
+
+.account-profile[open] .account-profile-chevron {
+  transform: rotate(180deg);
+}
+
+.account-profile .account-row {
+  margin-top: 0.4rem;
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Dialog } from 'primereact/dialog';
+import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 
@@ -11,6 +12,7 @@ import {
   api,
   type AdminUser,
   type AiUsageRow,
+  type AthleteProfile,
   type Device,
   type Identity,
   type Role,
@@ -84,6 +86,12 @@ export default function AccountPage({
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [profile, setProfile] = useState<AthleteProfile>({
+    sex: null,
+    age: null,
+    weightKg: null,
+  });
+  const [profileBusy, setProfileBusy] = useState(false);
   const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
@@ -91,9 +99,14 @@ export default function AccountPage({
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [acc, ids] = await Promise.all([api.account(), api.identities()]);
+      const [acc, ids, prof] = await Promise.all([
+        api.account(),
+        api.identities(),
+        api.profile(),
+      ]);
       setDevices(acc.devices);
       setIdentities(ids.items);
+      setProfile(prof.profile);
     } catch {
       setError('Не удалось загрузить аккаунт');
     }
@@ -237,6 +250,21 @@ export default function AccountPage({
           ? 'Нельзя оставить систему без владельца'
           : 'Не удалось изменить роль'
       );
+    }
+  };
+
+  const saveProfile = async () => {
+    setProfileBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.saveProfile(profile);
+      setProfile(res.profile);
+      setNotice('Профиль сохранён');
+    } catch {
+      setError('Не удалось сохранить профиль');
+    } finally {
+      setProfileBusy(false);
     }
   };
 
@@ -462,6 +490,69 @@ export default function AccountPage({
             </div>
           )}
         </section>
+
+        <details className="account-card account-profile">
+          <summary className="account-card-head account-profile-head">
+            <span className="account-title">
+              <AppIcon name="person" size={20} /> Профиль
+            </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-profile-chevron"
+            />
+          </summary>
+          <div className="account-hint">
+            Пол, возраст и вес передаются в ИИ, если Zepp их не отдаёт.
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Пол</span>
+            <Dropdown
+              value={profile.sex}
+              options={[
+                { label: 'Мужской', value: 'male' },
+                { label: 'Женский', value: 'female' },
+                { label: 'Другой', value: 'other' },
+              ]}
+              onChange={(e) => setProfile({ ...profile, sex: e.value ?? null })}
+              showClear
+              placeholder="Не указан"
+              className="account-role"
+            />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Возраст</span>
+            <InputNumber
+              value={profile.age}
+              onChange={(e) => setProfile({ ...profile, age: e.value ?? null })}
+              min={0}
+              max={120}
+              suffix=" лет"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Вес</span>
+            <InputNumber
+              value={profile.weightKg}
+              onChange={(e) =>
+                setProfile({ ...profile, weightKg: e.value ?? null })
+              }
+              min={0}
+              max={300}
+              maxFractionDigits={1}
+              suffix=" кг"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+          <Button size="small" disabled={profileBusy} onClick={() => void saveProfile()}>
+            {profileBusy ? 'Сохраняем…' : 'Сохранить профиль'}
+          </Button>
+        </details>
 
         {/* Owner: название и пользователи */}
         {isOwner && (

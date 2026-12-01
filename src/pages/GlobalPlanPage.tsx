@@ -345,7 +345,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
                       }`}
                     >
                       <span className="prep-plan-date">
-                        {fmtShort(week.startDate)}
+                        с {fmtShort(week.startDate)}
                       </span>
                       <span className="prep-plan-phase">
                         {PHASE_LABELS[week.phase] ?? week.phase}

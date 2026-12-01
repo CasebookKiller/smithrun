@@ -267,7 +267,7 @@ export default function Dashboard({
                           Math.round((week.km / maxKm) * 100)
                         )}%`,
                       }}
-                      title={`${fmtShort(week.weekStart)}: ${week.km} км`}
+                      title={`нед. с ${fmtShort(week.weekStart)}: ${week.km} км`}
                     />
                   ))}
                 </div>
@@ -347,7 +347,7 @@ export default function Dashboard({
         <article className="dash-card dash-week">
           <div className="dash-head">
             <span className="dash-title">
-              <AppIcon name="calendar_month" size={18} /> Текущая неделя плана
+              <AppIcon name="calendar_month" size={18} /> Текущая неделя
             </span>
           </div>
           {globalPlan && currentWeek ? (
@@ -356,7 +356,8 @@ export default function Dashboard({
                 {globalPlan.mainRace.name ?? 'Старт'} · {currentWeek.week}-я неделя
               </div>
               <div className="dash-week-note">
-                План ближайшего старта; у других забегов — свои планы.
+                Общий план по всем стартам; главный —{' '}
+                {globalPlan.mainRace.name ?? 'старт'}.
               </div>
               <div className="dash-week-grid">
                 <span>Фаза</span>
