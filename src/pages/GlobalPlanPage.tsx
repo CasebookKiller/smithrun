@@ -419,7 +419,7 @@ export default function GlobalPlanPage({
         <BrandHome icon="event_note" label="План подготовки" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
-          <AppIcon name="flag" size={20} />
+          <AppIcon name="emoji_events" size={20} />
         </Button>
       </header>
       <main className="timeline-main">

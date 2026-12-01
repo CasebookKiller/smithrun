@@ -64,7 +64,7 @@ export default function TrainingPage({
         <BrandHome icon="sprint" label="Тренировки" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
-          <AppIcon name="flag" size={20} />
+          <AppIcon name="emoji_events" size={20} />
         </Button>
         <Button rounded text aria-label="Аккаунт" onClick={onOpenAccount}>
           <AppIcon name="manage_accounts" size={20} />
