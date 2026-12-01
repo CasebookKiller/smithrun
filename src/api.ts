@@ -95,6 +95,7 @@ export interface AdminCloud {
   byService?: AdminCloudService[];
   balance?: number | null;
   agreementActive?: boolean | null;
+  balanceError?: string | null;
   error?: string;
 }
 
@@ -773,6 +774,7 @@ export const api = {
       byService?: AdminCloudService[];
       balance?: number | null;
       agreementActive?: boolean | null;
+      balanceError?: string | null;
       error?: string;
       generatedAt?: string;
     }>('/admin/cloud');

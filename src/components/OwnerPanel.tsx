@@ -371,6 +371,9 @@ export default function OwnerPanel({ onConfigChanged }: Props) {
                 </b>
               </div>
             )}
+            {cloud.balance == null && cloud.balanceError && (
+              <div className="account-hint">{cloud.balanceError}</div>
+            )}
             {cloud.byService && cloud.byService.length > 0 ? (
               <div className="cloud-services">
                 {cloud.byService.map((item) => (
