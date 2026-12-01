@@ -1594,3 +1594,81 @@ body {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+/* Расход токенов ИИ (owner) */
+.ai-usage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 0.3rem;
+}
+
+.ai-usage-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.6fr) repeat(4, minmax(72px, 1fr));
+  gap: 0.5rem;
+  align-items: baseline;
+  min-width: 560px;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+}
+
+.ai-usage-head {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.ai-usage-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-usage-value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  text-align: right;
+  color: #e7e9ee;
+}
+
+.ai-usage-value small {
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+
+.ai-usage-total {
+  color: #e8a838;
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+/* Скроллбар списка недель плана */
+.prep-plan-weeks {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 168, 56, 0.5) rgba(255, 255, 255, 0.05);
+  overscroll-behavior: contain;
+}
+
+.prep-plan-weeks::-webkit-scrollbar {
+  width: 6px;
+}
+
+.prep-plan-weeks::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.prep-plan-weeks::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.5);
+}
+
+.prep-plan-weeks::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 168, 56, 0.75);
+}
