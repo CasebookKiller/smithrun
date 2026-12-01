@@ -1115,7 +1115,7 @@ export default function PreparePage({
         <BrandHome icon="emoji_events" label="Забеги" onClick={onHome} />
         <div className="header-spacer" />
         <Button rounded text aria-label="Тренировки" onClick={onOpenTraining}>
-          <AppIcon name="fitness_center" size={20} />
+          <AppIcon name="sprint" size={20} />
         </Button>
         <Button rounded text aria-label="Аккаунт" onClick={onOpenAccount}>
           <AppIcon name="manage_accounts" size={20} />

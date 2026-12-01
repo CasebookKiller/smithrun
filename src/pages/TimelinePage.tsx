@@ -49,7 +49,7 @@ export default function TimelinePage({
           aria-label="Тренировки"
           onClick={onOpenTraining}
         >
-          <AppIcon name="fitness_center" size={20} />
+          <AppIcon name="sprint" size={20} />
         </Button>
         <Button
           rounded
