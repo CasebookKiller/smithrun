@@ -70,9 +70,11 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
                 {week.qualityDay
                   ? ` · качество ${DAY_LABELS[week.qualityDay] ?? week.qualityDay}`
                   : ''}
-                {` · длинная ${DAY_LABELS[week.longDay] ?? week.longDay}`}
-                {week.strengthDays.length > 0
-                  ? ` · силовые ${week.strengthDays
+                {week.longDay
+                  ? ` · длинная ${DAY_LABELS[week.longDay] ?? week.longDay}`
+                  : ''}
+                {(week.strengthDays ?? []).length > 0
+                  ? ` · силовые ${(week.strengthDays ?? [])
                       .map((day) => DAY_LABELS[day] ?? day)
                       .join(', ')}`
                   : ''}

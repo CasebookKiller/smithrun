@@ -4,13 +4,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
-import { Dropdown } from 'primereact/dropdown';
-import { InputNumber } from 'primereact/inputnumber';
 
 import {
   api,
-  type AthleteSettings,
-  type DayKey,
   type PeriodRecommendation,
   type PlannedRace,
   type TrainingSummary,
@@ -25,17 +21,6 @@ interface Props {
 }
 
 const PERIODS = [90, 182, 365];
-const ALL_DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const DAY_LABELS: Record<DayKey, string> = {
-  mon: 'Пн',
-  tue: 'Вт',
-  wed: 'Ср',
-  thu: 'Чт',
-  fri: 'Пт',
-  sat: 'Сб',
-  sun: 'Вс',
-};
-
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
   build: 'объём',
@@ -68,9 +53,6 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
   const [recommendation, setRecommendation] =
     useState<PeriodRecommendation | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
-  const [settings, setSettings] = useState<AthleteSettings | null>(null);
-  const [settingsSaving, setSettingsSaving] = useState(false);
-  const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,15 +60,13 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [sum, races, cfg] = await Promise.all([
+      const [sum, races] = await Promise.all([
         api.trainingSummary(period),
         api.plannedRaces(),
-        api.trainingSettings().catch(() => null),
       ]);
       setSummary(sum.summary);
       setRecommendation(sum.recommendation);
       setPlanned(races.items);
-      if (cfg) setSettings(cfg.settings);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -144,83 +124,6 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
   };
   const maxKm = Math.max(1, ...weekly.map((week) => week.km));
 
-  const updateSettings = (patch: Partial<AthleteSettings>) => {
-    setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
-  };
-
-  const toggleTrainingDay = (day: DayKey) => {
-    setSettings((prev) => {
-      if (!prev) return prev;
-      const has = prev.trainingDays.includes(day);
-      if (has && prev.trainingDays.length === 1) return prev;
-      const trainingDays = has
-        ? prev.trainingDays.filter((item) => item !== day)
-        : [...prev.trainingDays, day];
-      return {
-        ...prev,
-        trainingDays,
-        longDay: trainingDays.includes(prev.longDay)
-          ? prev.longDay
-          : trainingDays[0],
-      };
-    });
-  };
-
-  const setLongDay = (day: DayKey) => {
-    setSettings((prev) =>
-      prev
-        ? {
-            ...prev,
-            longDay: day,
-            trainingDays: prev.trainingDays.includes(day)
-              ? prev.trainingDays
-              : [...prev.trainingDays, day],
-          }
-        : prev
-    );
-  };
-
-  const toggleStrengthDay = (day: DayKey) => {
-    setSettings((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        strengthDays: prev.strengthDays.includes(day)
-          ? prev.strengthDays.filter((item) => item !== day)
-          : [...prev.strengthDays, day],
-      };
-    });
-  };
-
-  const toggleSessionTime = (time: 'morning' | 'evening') => {
-    setSettings((prev) => {
-      if (!prev) return prev;
-      const has = prev.sessionTimes.includes(time);
-      if (has && prev.sessionTimes.length === 1) return prev;
-      return {
-        ...prev,
-        sessionTimes: has
-          ? prev.sessionTimes.filter((item) => item !== time)
-          : [...prev.sessionTimes, time],
-      };
-    });
-  };
-
-  const saveSettings = async () => {
-    if (!settings) return;
-    setSettingsSaving(true);
-    setSettingsNotice(null);
-    try {
-      const res = await api.saveTrainingSettings(settings);
-      setSettings(res.settings);
-      setSettingsNotice('Сохранено');
-    } catch {
-      setSettingsNotice('Не удалось сохранить');
-    } finally {
-      setSettingsSaving(false);
-    }
-  };
-
   if (loading && !summary) {
     return (
       <section className="dash">
@@ -244,130 +147,6 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
 
   return (
     <section className="dash">
-      {settings && (
-        <article className="dash-card dash-params">
-          <div className="dash-head">
-            <span className="dash-title">
-              <AppIcon name="tune" size={18} /> Параметры тренировок
-            </span>
-            <span className="dash-params-note">расписание атлета — для всех планов</span>
-            <Button
-              size="small"
-              text
-              disabled={settingsSaving}
-              onClick={() => void saveSettings()}
-            >
-              {settingsSaving ? 'Сохраняем…' : 'Сохранить'}
-            </Button>
-          </div>
-
-          <div className="param-row">
-            <span className="param-label">Дни</span>
-            <div className="param-chips">
-              {ALL_DAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  className={`prep-chip${settings.trainingDays.includes(day) ? ' is-active' : ''}`}
-                  onClick={() => toggleTrainingDay(day)}
-                >
-                  {DAY_LABELS[day]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="param-row">
-            <span className="param-label">Длинная</span>
-            <Dropdown
-              value={settings.longDay}
-              options={settings.trainingDays.map((day) => ({
-                label: DAY_LABELS[day],
-                value: day,
-              }))}
-              onChange={(e) => setLongDay(e.value as DayKey)}
-              className="param-select"
-            />
-            <span className="param-label">Мин. длинная</span>
-            <InputNumber
-              value={settings.minLongKm}
-              onChange={(e) =>
-                updateSettings({ minLongKm: e.value ?? 0 })
-              }
-              min={0}
-              max={100}
-              maxFractionDigits={1}
-              suffix=" км"
-              locale="ru-RU"
-              useGrouping={false}
-              inputClassName="prep-number-sm"
-            />
-          </div>
-
-          <div className="param-row">
-            <span className="param-label">В день</span>
-            <div className="param-chips">
-              {[1, 2].map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  className={`prep-chip${settings.sessionsPerDay === count ? ' is-active' : ''}`}
-                  onClick={() => updateSettings({ sessionsPerDay: count as 1 | 2 })}
-                >
-                  {count}
-                </button>
-              ))}
-            </div>
-            <span className="param-label">Время</span>
-            <div className="param-chips">
-              {[
-                ['morning', 'Утро'],
-                ['evening', 'Вечер'],
-              ].map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`prep-chip${settings.sessionTimes.includes(value as 'morning' | 'evening') ? ' is-active' : ''}`}
-                  onClick={() =>
-                    toggleSessionTime(value as 'morning' | 'evening')
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="param-row">
-            <span className="param-label">Силовые</span>
-            <div className="param-chips">
-              {ALL_DAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  className={`prep-chip${settings.strengthDays.includes(day) ? ' is-active' : ''}`}
-                  onClick={() => toggleStrengthDay(day)}
-                >
-                  {DAY_LABELS[day]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {settingsNotice && (
-            <div
-              className={
-                settingsNotice === 'Сохранено'
-                  ? 'dash-params-ok'
-                  : 'dash-error'
-              }
-            >
-              {settingsNotice}
-            </div>
-          )}
-        </article>
-      )}
-
       <div className="dash-grid">
         <article className="dash-card dash-form">
           <div className="dash-head">

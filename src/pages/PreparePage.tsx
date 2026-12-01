@@ -21,6 +21,7 @@ import AppIcon from '../components/AppIcon';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
+import TrainingParams from '../components/TrainingParams';
 
 interface Props {
   brand: string;
@@ -1100,6 +1101,8 @@ export default function PreparePage({ brand, onBack, onOpenAccount }: Props) {
       </header>
 
       <main className="timeline-main prep-main">
+        <TrainingParams />
+
         <section className="prep-summary">
           <div className="prep-summary-head">
             <span className="prep-summary-title">Сводка</span>

@@ -118,11 +118,11 @@ export interface PlanWeek {
   longKm: number;
   quality: string;
   note: string;
-  longDay: DayKey;
-  qualityDay: DayKey | null;
-  strengthDays: DayKey[];
-  sessionsPerDay: 1 | 2;
-  sessionTimes: SessionTime[];
+  longDay?: DayKey;
+  qualityDay?: DayKey | null;
+  strengthDays?: DayKey[];
+  sessionsPerDay?: 1 | 2;
+  sessionTimes?: SessionTime[];
 }
 
 export interface TrainingPlan {
