@@ -146,6 +146,10 @@ export default function EntryEditor({
     }
   };
 
+  const showWellbeing =
+    editing != null &&
+    (editing.kind === 'training' || editing.kind === 'race');
+
   return (
     <Dialog
       visible={visible}
@@ -183,24 +187,31 @@ export default function EntryEditor({
             placeholder="Вид"
             className="editor-kind"
           />
-          <Dropdown
-            value={mood}
-            options={SCALE}
-            onChange={(e) => setMood(e.value)}
-            placeholder="Настроение"
-            className="editor-scale"
-          />
-          <Dropdown
-            value={energy}
-            options={SCALE}
-            onChange={(e) => setEnergy(e.value)}
-            placeholder="Энергия"
-            className="editor-scale"
-          />
+          {showWellbeing && (
+            <>
+              <Dropdown
+                value={mood}
+                options={SCALE}
+                onChange={(e) => setMood(e.value)}
+                placeholder="Настроение"
+                className="editor-scale"
+              />
+              <Dropdown
+                value={energy}
+                options={SCALE}
+                onChange={(e) => setEnergy(e.value)}
+                placeholder="Энергия"
+                className="editor-scale"
+              />
+            </>
+          )}
         </div>
-        <div className="editor-hint">
-          Настроение — эмоции, энергия — запас сил (1–5). Идут в анализ ИИ.
-        </div>
+        {showWellbeing && (
+          <div className="editor-hint">
+            Самочувствие после этой тренировки/забега: настроение — эмоции,
+            энергия — запас сил (1–5). Идёт в анализ ИИ.
+          </div>
+        )}
         <div className="editor-tags">
           <span className="editor-tags-label">Быстрые теги</span>
           <div className="editor-tags-chips">

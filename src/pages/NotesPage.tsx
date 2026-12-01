@@ -217,6 +217,18 @@ export default function NotesPage({ onBack, onLogout }: Props) {
                   {entry.energy}/5
                 </span>
               )}
+              {(entry.kind === 'training' || entry.kind === 'race') &&
+                entry.mood == null &&
+                entry.energy == null && (
+                  <button
+                    type="button"
+                    className="entry-rate"
+                    onClick={() => openEdit(entry)}
+                  >
+                    <AppIcon name="favorite" size={15} />
+                    Оценить самочувствие
+                  </button>
+                )}
             </div>
           </article>
         ))}

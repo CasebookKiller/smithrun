@@ -2394,3 +2394,17 @@ body {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+.entry-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
