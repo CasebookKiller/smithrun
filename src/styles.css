@@ -1651,24 +1651,24 @@ body {
 /* Скроллбар списка недель плана */
 .prep-plan-weeks {
   scrollbar-width: thin;
-  scrollbar-color: rgba(232, 168, 56, 0.5) rgba(255, 255, 255, 0.05);
+  scrollbar-color: rgba(139, 147, 167, 0.45) rgba(255, 255, 255, 0.04);
   overscroll-behavior: contain;
 }
 
 .prep-plan-weeks::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 
 .prep-plan-weeks::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .prep-plan-weeks::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(232, 168, 56, 0.5);
+  background: rgba(139, 147, 167, 0.45);
 }
 
 .prep-plan-weeks::-webkit-scrollbar-thumb:hover {
-  background: rgba(232, 168, 56, 0.75);
+  background: rgba(139, 147, 167, 0.7);
 }
