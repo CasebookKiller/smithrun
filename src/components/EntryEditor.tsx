@@ -198,6 +198,9 @@ export default function EntryEditor({
             className="editor-scale"
           />
         </div>
+        <div className="editor-hint">
+          Настроение — эмоции, энергия — запас сил (1–5). Идут в анализ ИИ.
+        </div>
         <div className="editor-tags">
           <span className="editor-tags-label">Быстрые теги</span>
           <div className="editor-tags-chips">
