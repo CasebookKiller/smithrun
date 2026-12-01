@@ -32,6 +32,33 @@ const DAY_LABELS: Record<string, string> = {
   sun: 'Вс',
 };
 
+function diffRaceList(
+  planned: Array<{ id: string; name: string | null; date: string; priority: string }>,
+  actual: Array<{ id: string; name: string | null; date: string; priority: string }>
+): string[] {
+  const changes: string[] = [];
+  const before = new Map(planned.map((race) => [race.id, race]));
+  const after = new Map(actual.map((race) => [race.id, race]));
+  for (const [id, race] of after) {
+    if (!before.has(id)) changes.push(`добавлен «${race.name ?? 'старт'}»`);
+  }
+  for (const [id, race] of before) {
+    if (!after.has(id)) changes.push(`убран «${race.name ?? 'старт'}»`);
+  }
+  for (const [id, race] of after) {
+    const old = before.get(id);
+    if (!old) continue;
+    if (old.date !== race.date) changes.push(`изменена дата «${race.name ?? 'старт'}»`);
+    if (old.priority !== race.priority) {
+      changes.push(`приоритет «${race.name ?? 'старт'}»: ${old.priority} → ${race.priority}`);
+    }
+  }
+  if (changes.length === 0 && planned.length !== actual.length) {
+    changes.push('изменилось количество стартов');
+  }
+  return changes;
+}
+
 function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
   if (!prev) return ['План построен заново.'];
   const changes: string[] = [];
@@ -69,6 +96,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -102,6 +130,7 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
       const res = await api.globalPlan();
       const changes = diffPlans(plan, res.plan);
       setPlan(res.plan);
+      setPending([]);
       setNotice(
         changes.length > 0
           ? `План пересчитан: ${changes.join('; ')}.`
@@ -113,6 +142,39 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
       setRefreshing(false);
     }
   };
+
+  const checkChanges = useCallback(async () => {
+    if (!plan) return;
+    try {
+      const res = await api.plannedRaces();
+      const today = todayIso();
+      const actual = res.items
+        .filter((race) => race.date >= today)
+        .map((race) => ({
+          id: race.id,
+          name: race.name,
+          date: race.date,
+          priority: race.priority,
+        }));
+      setPending(diffRaceList(plan.races, actual));
+    } catch {
+      /* не критично */
+    }
+  }, [plan]);
+
+  useEffect(() => {
+    if (!plan) return;
+    void checkChanges();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void checkChanges();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = setInterval(() => void checkChanges(), 60000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      clearInterval(timer);
+    };
+  }, [plan, checkChanges]);
 
   const today = todayIso();
   const currentWeek =
@@ -168,18 +230,23 @@ export default function GlobalPlanPage({ onBack, onOpenPrepare }: Props) {
                 приоритет A, остальные идут как контрольные. Если добавил старт
                 или изменил приоритет — нажми «Обновить план».
               </div>
-              <div className="global-plan-actions">
-                <Button
-                  size="small"
-                  outlined
-                  disabled={refreshing}
-                  onClick={() => void refresh()}
-                >
-                  <AppIcon name="refresh" size={17} />
-                  {refreshing ? 'Проверяем…' : 'Обновить план'}
-                </Button>
-                {notice && <span className="prep-params-ok">{notice}</span>}
-              </div>
+              {pending.length > 0 && (
+                <div className="global-stale">
+                  <div>
+                    <b>Старты изменились:</b> {pending.join('; ')}
+                  </div>
+                  <Button
+                    size="small"
+                    outlined
+                    disabled={refreshing}
+                    onClick={() => void refresh()}
+                  >
+                    <AppIcon name="refresh" size={17} />
+                    {refreshing ? 'Пересчитываем…' : 'Обновить план'}
+                  </Button>
+                </div>
+              )}
+              {notice && <div className="prep-params-ok">{notice}</div>}
 
               <div className="prep-stats">
                 <div className="prep-stat">

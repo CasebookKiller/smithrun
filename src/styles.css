@@ -2194,3 +2194,42 @@ body {
   gap: 0.5rem;
   margin-bottom: 0.4rem;
 }
+
+.global-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.3rem 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  font-size: 0.78rem;
+  color: #d7dbe4;
+}
+
+.global-stale b {
+  color: #e8a838;
+}
+
+/* Календарь плана не должен скроллиться по горизонтали */
+.prep-plan-weeks {
+  overflow-x: hidden;
+}
+
+.prep-plan-week {
+  min-width: 0;
+  grid-template-columns: 3.4rem 3.2rem minmax(3.2rem, auto) minmax(0, 1fr);
+}
+
+.prep-plan-quality {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.global-race-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
