@@ -208,7 +208,17 @@ export default function Dashboard({
     pacePct: null,
     weeklyKmRecent: 0,
     weeklyKmPrev: 0,
+    runsRecent: 0,
+    runsPrev: 0,
   };
+  // База меньше половины текущего объёма: процент будет большим, но
+  // говорить о «росте формы» по такой базе нечестно — подписываем.
+  const smallBase =
+    trend.weeklyKmPrev > 0 &&
+    trend.weeklyKmPrev < trend.weeklyKmRecent * 0.5;
+  const weeklyDelta = Math.round(
+    (trend.weeklyKmRecent - trend.weeklyKmPrev) * 10
+  ) / 10;
   const maxKm = Math.max(1, ...weekly.map((week) => week.km));
 
   if (loading && !summary) {
@@ -316,8 +326,17 @@ export default function Dashboard({
                 </span>
                 <span className="dash-trend-note">
                   {trend.weeklyKmRecent} против{' '}
-                  {trend.weeklyKmPrev} км/нед · {days} к {days}
+                  {trend.weeklyKmPrev} км/нед (
+                  {weeklyDelta > 0 ? '+' : ''}
+                  {weeklyDelta.toFixed(1).replace('.', ',')}) · {days} к {days}
                 </span>
+                {smallBase && (
+                  <span className="dash-trend-base">
+                    Было мало бега: {trend.weeklyKmPrev} км/нед и{' '}
+                    {trend.runsPrev} пробежек — процент считается от низкой
+                    базы.
+                  </span>
+                )}
               </div>
 
               {weekly.length > 0 && (

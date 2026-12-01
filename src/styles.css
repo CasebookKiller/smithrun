@@ -2542,3 +2542,12 @@ body {
   font-size: 0.7rem;
   color: #8b93a7;
 }
+
+/* Оговорка о низкой базе в динамике */
+.dash-trend-base {
+  flex-basis: 100%;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: #e8a838;
+  opacity: 0.85;
+}

@@ -293,6 +293,8 @@ export interface TrainingSummary {
     pacePct: number | null;
     weeklyKmRecent: number;
     weeklyKmPrev: number;
+    runsRecent: number;
+    runsPrev: number;
   };
 }
 
