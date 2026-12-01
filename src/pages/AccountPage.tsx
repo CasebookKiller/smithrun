@@ -10,6 +10,7 @@ import { Password } from 'primereact/password';
 import {
   api,
   type AdminUser,
+  type AiUsageRow,
   type Device,
   type Identity,
   type Role,
@@ -79,6 +80,7 @@ export default function AccountPage({
   const [devBrand, setDevBrand] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
 
@@ -96,11 +98,16 @@ export default function AccountPage({
   const loadAdmin = useCallback(async () => {
     if (!isOwner) return;
     try {
-      const [s, u] = await Promise.all([api.adminSettings(), api.adminUsers()]);
+      const [s, u, usage] = await Promise.all([
+        api.adminSettings(),
+        api.adminUsers(),
+        api.adminAiUsage(),
+      ]);
       setProdBrand(s.brands.production);
       setDevBrand(s.brands.development);
       setEnv(s.activeEnv);
       setAdminUsers(u.items);
+      setAiUsage(usage.items);
     } catch {
       setError('Не удалось загрузить настройки владельца');
     }
@@ -506,6 +513,67 @@ export default function AccountPage({
                 />
               </div>
             ))}
+
+            <div className="account-subtitle">Расход токенов ИИ</div>
+            <div className="account-hint">
+              DeepSeek по пользователям: день / 7 дней / 30 дней / всего.
+            </div>
+            <div className="ai-usage-wrap">
+              <div className="ai-usage-row ai-usage-head">
+                <span>Пользователь</span>
+                <span>День</span>
+                <span>7 дней</span>
+                <span>30 дней</span>
+                <span>Всего</span>
+              </div>
+              {aiUsage.length === 0 ? (
+                <div className="account-hint">Пока нет запросов к ИИ.</div>
+              ) : (
+                aiUsage.map((row) => (
+                  <div className="ai-usage-row" key={row.id}>
+                    <span className="ai-usage-name">
+                      {row.name ?? row.id}
+                    </span>
+                    {[
+                      [row.tokensDay, row.callsDay],
+                      [row.tokensWeek, row.callsWeek],
+                      [row.tokensMonth, row.callsMonth],
+                      [row.tokensTotal, row.callsTotal],
+                    ].map(([tokens, calls], index) => (
+                      <span key={index} className="ai-usage-value">
+                        {tokens.toLocaleString('ru-RU')}
+                        <small>{calls} запр.</small>
+                      </span>
+                    ))}
+                  </div>
+                ))
+              )}
+              {aiUsage.length > 0 && (
+                <div className="ai-usage-row ai-usage-total">
+                  <span>Итого</span>
+                  <span>
+                    {aiUsage
+                      .reduce((sum, row) => sum + row.tokensDay, 0)
+                      .toLocaleString('ru-RU')}
+                  </span>
+                  <span>
+                    {aiUsage
+                      .reduce((sum, row) => sum + row.tokensWeek, 0)
+                      .toLocaleString('ru-RU')}
+                  </span>
+                  <span>
+                    {aiUsage
+                      .reduce((sum, row) => sum + row.tokensMonth, 0)
+                      .toLocaleString('ru-RU')}
+                  </span>
+                  <span>
+                    {aiUsage
+                      .reduce((sum, row) => sum + row.tokensTotal, 0)
+                      .toLocaleString('ru-RU')}
+                  </span>
+                </div>
+              )}
+            </div>
           </section>
         )}
       </main>

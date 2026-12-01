@@ -47,6 +47,19 @@ export interface AdminSettings {
   brands: { production: string; development: string };
 }
 
+export interface AiUsageRow {
+  id: string;
+  name: string | null;
+  callsDay: number;
+  tokensDay: number;
+  callsWeek: number;
+  tokensWeek: number;
+  callsMonth: number;
+  tokensMonth: number;
+  callsTotal: number;
+  tokensTotal: number;
+}
+
 export interface RaceSession {
   id: string;
   name: string | null;
@@ -601,6 +614,13 @@ export const api = {
   },
   async adminSettings() {
     return request<AdminSettings>('/admin/settings');
+  },
+  async adminAiUsage() {
+    return request<{
+      ok: true;
+      items: AiUsageRow[];
+      generatedAt: string;
+    }>('/admin/ai-usage');
   },
   async adminSaveSettings(payload: {
     activeEnv?: 'production' | 'development';
