@@ -10,8 +10,6 @@ import { Password } from 'primereact/password';
 
 import {
   api,
-  type AdminUser,
-  type AiUsageRow,
   type AthleteProfile,
   type Device,
   type Identity,
@@ -24,7 +22,7 @@ import SlideToConfirm from '../components/SlideToConfirm';
 interface Props {
   user: User;
   onBack: () => void;
-  onConfigChanged: () => void;
+  onOpenOwner: () => void;
   onLogout: () => void | Promise<void>;
 }
 
@@ -36,10 +34,6 @@ const ROLE_LABELS: Record<Role, string> = {
   user: 'Пользователь',
 };
 
-const ROLE_OPTIONS = (Object.keys(ROLE_LABELS) as Role[]).map((r) => ({
-  label: ROLE_LABELS[r],
-  value: r,
-}));
 
 const SOCIALS = [
   { provider: 'telegram', label: 'Telegram', icon: 'send' },
@@ -50,7 +44,7 @@ const SOCIALS = [
 export default function AccountPage({
   user,
   onBack,
-  onConfigChanged,
+  onOpenOwner,
   onLogout,
 }: Props) {
   const isOwner = user.role === 'owner';
@@ -80,11 +74,6 @@ export default function AccountPage({
   const [newPass2, setNewPass2] = useState('');
   const [passBusy, setPassBusy] = useState(false);
 
-  // Owner: настройки и пользователи
-  const [prodBrand, setProdBrand] = useState('');
-  const [devBrand, setDevBrand] = useState('');
-  const [env, setEnv] = useState<'production' | 'development'>('development');
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [loggingOut, setLoggingOut] = useState(false);
   const [profile, setProfile] = useState<AthleteProfile>({
     sex: null,
@@ -92,7 +81,6 @@ export default function AccountPage({
     weightKg: null,
   });
   const [profileBusy, setProfileBusy] = useState(false);
-  const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
 
@@ -111,29 +99,6 @@ export default function AccountPage({
       setError('Не удалось загрузить аккаунт');
     }
   }, []);
-
-  const loadAdmin = useCallback(async () => {
-    if (!isOwner) return;
-    try {
-      const [s, u, usage] = await Promise.all([
-        api.adminSettings(),
-        api.adminUsers(),
-        api.adminAiUsage(),
-      ]);
-      setProdBrand(s.brands.production);
-      setDevBrand(s.brands.development);
-      setEnv(s.activeEnv);
-      setAdminUsers(u.items);
-      setAiUsage(usage.items);
-    } catch {
-      setError('Не удалось загрузить настройки владельца');
-    }
-  }, [isOwner]);
-
-  useEffect(() => {
-    void load();
-    void loadAdmin();
-  }, [load, loadAdmin]);
 
   const openForm = () => {
     setToken('');
@@ -223,36 +188,6 @@ export default function AccountPage({
     }
   };
 
-  const saveSettings = async () => {
-    setError(null);
-    setNotice(null);
-    try {
-      await api.adminSaveSettings({
-        activeEnv: env,
-        brands: { production: prodBrand, development: devBrand },
-      });
-      setNotice('Названия сохранены');
-      onConfigChanged();
-      await loadAdmin();
-    } catch {
-      setError('Не удалось сохранить настройки');
-    }
-  };
-
-  const changeRole = async (target: AdminUser, role: Role) => {
-    setError(null);
-    try {
-      await api.adminSetRole(target.id, role);
-      await loadAdmin();
-    } catch (err) {
-      setError(
-        (err as Error).message === 'last_owner'
-          ? 'Нельзя оставить систему без владельца'
-          : 'Не удалось изменить роль'
-      );
-    }
-  };
-
   const saveProfile = async () => {
     setProfileBusy(true);
     setError(null);
@@ -306,12 +241,18 @@ export default function AccountPage({
         </section>
 
         {/* Вход и безопасность */}
-        <section className="account-card">
-          <div className="account-card-head">
+        <details className="account-card account-fold">
+          <summary className="account-card-head">
             <span className="account-title">
               <AppIcon name="shield" size={20} /> Вход и безопасность
             </span>
-          </div>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
 
           <div className="account-subtitle">Пароль</div>
           <Password
@@ -377,15 +318,21 @@ export default function AccountPage({
               </div>
             );
           })}
-        </section>
+        </div></details>
 
         {/* Устройства */}
-        <section className="account-card">
-          <div className="account-card-head">
+        <details className="account-card account-fold">
+          <summary className="account-card-head">
             <span className="account-title">
               <AppIcon name="watch" size={20} /> Устройства
             </span>
-          </div>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
 
           {zepp ? (
             <>
@@ -489,7 +436,7 @@ export default function AccountPage({
               </div>
             </div>
           )}
-        </section>
+        </div></details>
 
         <details className="account-card account-profile">
           <summary className="account-card-head account-profile-head">
@@ -554,7 +501,6 @@ export default function AccountPage({
           </Button>
         </details>
 
-        {/* Owner: название и пользователи */}
         {isOwner && (
           <section className="account-card">
             <div className="account-card-head">
@@ -562,115 +508,16 @@ export default function AccountPage({
                 <AppIcon name="admin_panel_settings" size={20} /> Владельцу
               </span>
             </div>
-
-            <div className="account-subtitle">Название приложения</div>
-            <div className="account-row">
-              <span className="account-label">Показывать сейчас</span>
-              <b>{env === 'production' ? prodBrand : devBrand}</b>
-            </div>
-            <Dropdown
-              value={env}
-              options={[
-                { label: 'Продакшен', value: 'production' },
-                { label: 'Разработка', value: 'development' },
-              ]}
-              onChange={(e) => setEnv(e.value)}
-              className="w-full"
-            />
-            <InputText
-              value={prodBrand}
-              onChange={(e) => setProdBrand(e.target.value)}
-              placeholder="Название для продакшена"
-              className="w-full"
-            />
-            <InputText
-              value={devBrand}
-              onChange={(e) => setDevBrand(e.target.value)}
-              placeholder="Название для разработки"
-              className="w-full"
-            />
-            <Button onClick={() => void saveSettings()}>
-              <AppIcon name="save" size={18} />
-              <span>Сохранить</span>
-            </Button>
-
-            <div className="account-subtitle">Пользователи</div>
-            {adminUsers.map((u) => (
-              <div key={u.id} className="account-row account-user-row">
-                <span className="account-label">
-                  {u.display_name ?? u.username ?? u.email ?? u.id}
-                </span>
-                <Dropdown
-                  value={u.role}
-                  options={ROLE_OPTIONS}
-                  onChange={(e) => void changeRole(u, e.value as Role)}
-                  className="account-role"
-                />
-              </div>
-            ))}
-
-            <div className="account-subtitle">Расход токенов ИИ</div>
             <div className="account-hint">
-              DeepSeek по пользователям: день / 7 дней / 30 дней / всего.
+              Название приложения, роли пользователей и расход токенов ИИ.
             </div>
-            <div className="ai-usage-wrap">
-              <div className="ai-usage-row ai-usage-head">
-                <span>Пользователь</span>
-                <span>День</span>
-                <span>7 дней</span>
-                <span>30 дней</span>
-                <span>Всего</span>
-              </div>
-              {aiUsage.length === 0 ? (
-                <div className="account-hint">Пока нет запросов к ИИ.</div>
-              ) : (
-                aiUsage.map((row) => (
-                  <div className="ai-usage-row" key={row.id}>
-                    <span className="ai-usage-name">
-                      {row.name ?? row.id}
-                    </span>
-                    {[
-                      [row.tokensDay, row.callsDay],
-                      [row.tokensWeek, row.callsWeek],
-                      [row.tokensMonth, row.callsMonth],
-                      [row.tokensTotal, row.callsTotal],
-                    ].map(([tokens, calls], index) => (
-                      <span key={index} className="ai-usage-value">
-                        {tokens.toLocaleString('ru-RU')}
-                        <small>{calls} запр.</small>
-                      </span>
-                    ))}
-                  </div>
-                ))
-              )}
-              {aiUsage.length > 0 && (
-                <div className="ai-usage-row ai-usage-total">
-                  <span>Итого</span>
-                  <span>
-                    {aiUsage
-                      .reduce((sum, row) => sum + row.tokensDay, 0)
-                      .toLocaleString('ru-RU')}
-                  </span>
-                  <span>
-                    {aiUsage
-                      .reduce((sum, row) => sum + row.tokensWeek, 0)
-                      .toLocaleString('ru-RU')}
-                  </span>
-                  <span>
-                    {aiUsage
-                      .reduce((sum, row) => sum + row.tokensMonth, 0)
-                      .toLocaleString('ru-RU')}
-                  </span>
-                  <span>
-                    {aiUsage
-                      .reduce((sum, row) => sum + row.tokensTotal, 0)
-                      .toLocaleString('ru-RU')}
-                  </span>
-                </div>
-              )}
-            </div>
+            <Button size="small" onClick={onOpenOwner}>
+              <AppIcon name="open_in_new" size={17} />
+              Открыть
+            </Button>
           </section>
         )}
+
         <section className="account-card account-logout">
           <div className="account-card-head">
             <span className="account-title">

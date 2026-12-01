@@ -2306,3 +2306,39 @@ body {
 .account-profile .account-row {
   margin-top: 0.4rem;
 }
+
+/* Сворачиваемые блоки аккаунта */
+.account-fold {
+  display: block;
+}
+
+.account-fold .account-card-head {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-fold .account-card-head::-webkit-details-marker {
+  display: none;
+}
+
+.account-fold-chevron {
+  color: #8b93a7;
+  transition: transform 0.15s ease;
+}
+
+.account-fold[open] .account-fold-chevron {
+  transform: rotate(180deg);
+}
+
+.account-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.account-profile > .p-button,
+.account-profile > .p-button {
+  margin-top: 0.6rem;
+  align-self: flex-start;
+}

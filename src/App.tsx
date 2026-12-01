@@ -11,8 +11,9 @@ import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
 import NotesPage from './pages/NotesPage';
+import OwnerPage from './pages/OwnerPage';
 
-type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan' | 'notes';
+type View = 'timeline' | 'account' | 'race' | 'prepare' | 'plan' | 'notes' | 'owner';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
@@ -20,6 +21,7 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
+  if (window.location.hash === '#/owner') return 'owner';
   return 'timeline';
 }
 
@@ -158,7 +160,9 @@ export default function App() {
               ? '#/plan'
               : next === 'notes'
                 ? '#/notes'
-                : '';
+                : next === 'owner'
+                  ? '#/owner'
+                  : '';
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
@@ -196,12 +200,22 @@ export default function App() {
     );
   }
 
+  if (view === 'owner') {
+    return (
+      <OwnerPage
+        user={user}
+        onBack={() => navigate('account')}
+        onConfigChanged={() => void loadConfig()}
+      />
+    );
+  }
+
   if (view === 'account') {
     return (
       <AccountPage
         user={user}
         onBack={() => navigate('timeline')}
-        onConfigChanged={() => void loadConfig()}
+        onOpenOwner={() => navigate('owner')}
         onLogout={logout}
       />
     );
