@@ -172,13 +172,13 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед.: ${data.projection.projectedLabel} (−${data.projection.improvementPct}%), ${data.projection.assumption}`
+      `К старту через ${data.projection.weeks} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
     );
   }
   if (data.plan) {
     lines.push(
       '',
-      `План подготовки (${data.plan.weeksAvailable} нед., пик ${data.plan.peakKm} км/нед):`,
+      `До забега — ${data.plan.weeksAvailable} нед. (пик ${data.plan.peakKm} км/нед):`,
       ...data.plan.weeks.map(
         (week) =>
           `${fmtShort(week.startDate)} · ${week.km} км · длинная ${week.longKm} км · ${week.quality}`
@@ -463,7 +463,7 @@ function renderReadinessCard(
     ctx.font = font(600, 32);
     ctx.fillStyle = '#e8a838';
     ctx.fillText(
-      `План подготовки · ${plan.weeksAvailable} нед.`,
+      `До забега — ${plan.weeksAvailable} нед.`,
       innerLeft,
       planTop
     );
@@ -671,16 +671,19 @@ function ReadinessBlock({ data, brand }: { data: Readiness; brand: string }) {
 
       {data.projection && (
         <div className="prep-projection-note">
-          {data.projection.assumption}
+          {`К старту через ${data.projection.weeks} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
         </div>
       )}
 
       {data.advice.length > 0 && (
-        <ul className="prep-advice">
-          {data.advice.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <>
+          <div className="prep-subtitle">Рекомендации</div>
+          <ul className="prep-advice">
+            {data.advice.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </>
       )}
 
       {data.plan && <TrainingPlanBlock plan={data.plan} />}

@@ -17,7 +17,7 @@ export default function TrainingPlanBlock({ plan }: { plan: TrainingPlan }) {
   return (
     <details className="prep-plan">
       <summary className="prep-plan-head">
-        <span>План подготовки · {plan.weeksAvailable} нед.</span>
+        <span>До забега — {plan.weeksAvailable} нед.</span>
         <span className="prep-plan-projected">{plan.projectedLabel}</span>
       </summary>
 
