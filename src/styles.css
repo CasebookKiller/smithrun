@@ -2443,3 +2443,10 @@ body {
   flex-direction: column;
   gap: 0.6rem;
 }
+
+.prep-summary-note {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  text-align: right;
+}
