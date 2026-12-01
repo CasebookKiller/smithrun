@@ -1121,7 +1121,9 @@ export default function PreparePage({ brand, focusRaceId, onBack, onOpenAccount 
 
         <details className="prep-summary prep-summary-fold">
           <summary className="prep-summary-head">
-            <span className="prep-summary-title">Период оценки</span>
+            <span className="prep-summary-title">
+              <AppIcon name="smart_toy" size={18} /> Период оценки
+            </span>
             <span className="prep-summary-note">
               используется ИИ для оценки спортивной формы
             </span>
