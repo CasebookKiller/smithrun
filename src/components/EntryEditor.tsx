@@ -20,18 +20,17 @@ interface Props {
 const KINDS = [
   { label: 'Заметка', value: 'note' },
   { label: 'Идея', value: 'idea' },
-  { label: 'Настроение', value: 'mood' },
+  { label: 'Здоровье', value: 'health' },
   { label: 'Задача', value: 'task' },
-  { label: 'Еда', value: 'food' },
+  { label: 'Питание', value: 'nutrition' },
 ];
 
 const SUGGESTED_TAGS = [
-  'питание',
   'сон',
-  'здоровье',
-  'идея',
-  'задача',
   'восстановление',
+  'мотивация',
+  'погода',
+  'трасса',
 ];
 
 const SCALE = [

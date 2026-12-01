@@ -21,9 +21,12 @@ const KIND_LABELS: Record<string, string> = {
   training: 'тренировка',
   race: 'забег',
   idea: 'идея',
+  health: 'здоровье',
+  nutrition: 'питание',
+  // старые значения — на случай старых записей
   mood: 'настроение',
-  task: 'задача',
   food: 'еда',
+  task: 'задача',
 };
 
 function formatDate(iso: string): string {
