@@ -89,19 +89,27 @@ export default function AccountPage({
 
   const load = useCallback(async () => {
     setError(null);
-    try {
-      const [acc, ids, prof] = await Promise.all([
-        api.account(),
-        api.identities(),
-        api.profile(),
-      ]);
-      setDevices(acc.devices);
-      setIdentities(ids.items);
-      setProfile(prof.profile);
-    } catch {
+    const [acc, ids, prof] = await Promise.allSettled([
+      api.account(),
+      api.identities(),
+      api.profile(),
+    ]);
+    if (acc.status === 'fulfilled') setDevices(acc.value.devices);
+    if (ids.status === 'fulfilled') setIdentities(ids.value.items);
+    if (prof.status === 'fulfilled') setProfile(prof.value.profile);
+    if (
+      acc.status === 'rejected' &&
+      ids.status === 'rejected' &&
+      prof.status === 'rejected'
+    ) {
       setError('Не удалось загрузить аккаунт');
     }
   }, []);
+
+  // Данные аккаунта (устройства, соцсети, профиль) нужны сразу при открытии.
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const openForm = () => {
     setToken('');
