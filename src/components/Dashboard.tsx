@@ -99,26 +99,29 @@ export default function Dashboard({
   const [error, setError] = useState<string | null>(null);
   // Номер последнего запроса: ответы на старые периоды игнорируются.
   const requestSeq = useRef(0);
+  // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
+  const summaryCache = useRef(
+    new Map<number, { summary: TrainingSummary; recommendation: PeriodRecommendation | null }>()
+  );
 
-  const load = useCallback(async (period: number) => {
+  const loadSummary = useCallback(async (period: number) => {
     const seq = ++requestSeq.current;
+    const cached = summaryCache.current.get(period);
+    if (cached) {
+      setSummary(cached.summary);
+      setRecommendation(cached.recommendation);
+    }
     setLoading(true);
     setError(null);
     try {
-      const [sum, races, plan, stats] = await Promise.all([
-        api.trainingSummary(period),
-        api.plannedRaces(),
-        api.globalPlan().catch(() => null),
-        api.entryStats().catch(() => null),
-      ]);
+      const sum = await api.trainingSummary(period);
       if (seq !== requestSeq.current) return;
+      summaryCache.current.set(period, {
+        summary: sum.summary,
+        recommendation: sum.recommendation ?? null,
+      });
       setSummary(sum.summary);
       setRecommendation(sum.recommendation);
-      setPlanned(races.items);
-      setGlobalPlan(plan?.plan ?? null);
-      setEntryStats(stats?.items ?? []);
-      setEntryTotal(stats?.total ?? 0);
-      setLatestEntry(stats?.latest ?? null);
     } catch (err) {
       if (seq !== requestSeq.current) return;
       const code = (err as Error).message;
@@ -136,10 +139,30 @@ export default function Dashboard({
     }
   }, []);
 
+  // Старты, общий план и записи от периода не зависят — грузим один раз.
+  const loadMeta = useCallback(async () => {
+    const [races, plan, stats] = await Promise.all([
+      api.plannedRaces().catch(() => null),
+      api.globalPlan().catch(() => null),
+      api.entryStats().catch(() => null),
+    ]);
+    if (races) setPlanned(races.items);
+    if (plan) setGlobalPlan(plan.plan);
+    if (stats) {
+      setEntryStats(stats.items ?? []);
+      setEntryTotal(stats.total ?? 0);
+      setLatestEntry(stats.latest ?? null);
+    }
+  }, []);
+
   useEffect(() => {
     saveSummaryDays(days);
-    void load(days);
-  }, [load, days]);
+    void loadSummary(days);
+  }, [loadSummary, days]);
+
+  useEffect(() => {
+    void loadMeta();
+  }, [loadMeta]);
 
   const upcoming = useMemo(() => {
     const today = todayIso();
