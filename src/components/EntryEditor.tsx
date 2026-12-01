@@ -171,6 +171,18 @@ export default function EntryEditor({
           placeholder="Заголовок (необязательно)"
           className="w-full"
         />
+        <div className="editor-kinds">
+          {KINDS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`prep-chip${kind === option.value ? ' is-active' : ''}`}
+              onClick={() => setKind(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
         <InputTextarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -179,33 +191,24 @@ export default function EntryEditor({
           autoResize
           className="w-full"
         />
-        <div className="editor-row flex flex-wrap gap-2">
-          <Dropdown
-            value={kind}
-            options={KINDS}
-            onChange={(e) => setKind(e.value)}
-            placeholder="Вид"
-            className="editor-kind"
-          />
-          {showWellbeing && (
-            <>
-              <Dropdown
-                value={mood}
-                options={SCALE}
-                onChange={(e) => setMood(e.value)}
-                placeholder="Настроение"
-                className="editor-scale"
-              />
-              <Dropdown
-                value={energy}
-                options={SCALE}
-                onChange={(e) => setEnergy(e.value)}
-                placeholder="Энергия"
-                className="editor-scale"
-              />
-            </>
-          )}
-        </div>
+        {showWellbeing && (
+          <div className="editor-row flex flex-wrap gap-2">
+            <Dropdown
+              value={mood}
+              options={SCALE}
+              onChange={(e) => setMood(e.value)}
+              placeholder="Настроение"
+              className="editor-scale"
+            />
+            <Dropdown
+              value={energy}
+              options={SCALE}
+              onChange={(e) => setEnergy(e.value)}
+              placeholder="Энергия"
+              className="editor-scale"
+            />
+          </div>
+        )}
         {showWellbeing && (
           <div className="editor-hint">
             Самочувствие после этой тренировки/забега: настроение — эмоции,

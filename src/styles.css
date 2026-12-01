@@ -2408,3 +2408,9 @@ body {
   font-size: 0.72rem;
   cursor: pointer;
 }
+
+.editor-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
