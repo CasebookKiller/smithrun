@@ -3,6 +3,8 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
+import { haptic } from '../lib/haptics';
+
 interface Props {
   values: number[];
   value: number;
@@ -23,6 +25,9 @@ export default function Wheel({
   height = 132,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  // Пока колесо прокручивается программно (таймер, внешнее значение),
+  // не вибрируем: тик должен быть только на действии пальцем.
+  const suppressRef = useRef(false);
   const padding = (height - ITEM) / 2;
   const index = useMemo(() => {
     const i = values.indexOf(value);
@@ -34,16 +39,24 @@ export default function Wheel({
     if (!el) return;
     const target = index * ITEM;
     if (Math.abs(el.scrollTop - target) > 2) {
+      suppressRef.current = true;
       el.scrollTo({ top: target, behavior: 'auto' });
+      window.setTimeout(() => {
+        suppressRef.current = false;
+      }, 180);
     }
   }, [index]);
 
   const onScroll = () => {
     const el = ref.current;
     if (!el) return;
+    if (suppressRef.current) return;
     const i = Math.round(el.scrollTop / ITEM);
     const next = values[Math.max(0, Math.min(values.length - 1, i))];
-    if (next != null && next !== value) onChange(next);
+    if (next != null && next !== value) {
+      haptic(6);
+      onChange(next);
+    }
   };
 
   return (
@@ -59,7 +72,10 @@ export default function Wheel({
             key={v}
             className={`wheel-item${v === value ? ' is-active' : ''}`}
             style={{ height: ITEM }}
-            onClick={() => onChange(v)}
+            onClick={() => {
+              haptic(6);
+              onChange(v);
+            }}
           >
             {format ? format(v) : v}
           </div>

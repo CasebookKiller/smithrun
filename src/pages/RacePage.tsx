@@ -9,6 +9,7 @@ import { InputSwitch } from 'primereact/inputswitch';
 import { api, type RaceAnalysis, type RaceSession, type RaceSplit } from '../api';
 import AppIcon from '../components/AppIcon';
 import Wheel from '../components/Wheel';
+import { haptic, hapticPattern } from '../lib/haptics';
 
 interface Props {
   onBack: () => void;
@@ -78,6 +79,8 @@ export default function RacePage({ onBack }: Props) {
   const [pending, setPending] = useState<{ message: string; run: () => void } | null>(null);
   const undoTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragX, setDragX] = useState(0);
+  // Порог финиша: вибрируем один раз, пока палец не вернётся назад.
+  const finishReadyRef = useRef(false);
   const [dragging, setDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const wakeLockRef = useRef<any>(null);
@@ -329,6 +332,7 @@ export default function RacePage({ onBack }: Props) {
         aiHoldTimer.current = null;
         aiHoldRef.current = 0;
         setAiHold(0);
+        hapticPattern([12, 40, 18]);
         setAskOpen(false);
         void askAi();
       } else {
@@ -758,6 +762,8 @@ export default function RacePage({ onBack }: Props) {
                     onPointerDown={(e) => {
                       (e.target as HTMLElement).setPointerCapture(e.pointerId);
                       setDragging(true);
+                      finishReadyRef.current = false;
+                      haptic(6);
                     }}
                     onPointerMove={(e) => {
                       if (!dragging) return;
@@ -767,12 +773,24 @@ export default function RacePage({ onBack }: Props) {
                         maxDrag(),
                         Math.max(0, e.clientX - rect.left - 32)
                       );
+                      const edge = maxDrag();
+                      if (edge > 0 && x >= edge * 0.85) {
+                        if (!finishReadyRef.current) {
+                          finishReadyRef.current = true;
+                          haptic(16);
+                        }
+                      } else if (x < edge * 0.75) {
+                        finishReadyRef.current = false;
+                      }
                       setDragX(x);
                     }}
                     onPointerUp={() => {
                       if (!dragging) return;
                       setDragging(false);
-                      if (dragX >= maxDrag() * 0.85) void finish();
+                      if (dragX >= maxDrag() * 0.85) {
+                        hapticPattern([16, 50, 24]);
+                        void finish();
+                      }
                       setDragX(0);
                     }}
                     onPointerCancel={() => {
