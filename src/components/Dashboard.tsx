@@ -97,7 +97,11 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
 
   const nextRace = upcoming[0] ?? null;
   const planRace =
-    upcoming.find((race) => race.training_plan != null) ?? null;
+    upcoming.find(
+      (race) => race.priority === 'A' && race.training_plan != null
+    ) ??
+    upcoming.find((race) => race.training_plan != null) ??
+    null;
 
   const currentWeek = useMemo(() => {
     if (!planRace?.training_plan) return null;
@@ -283,7 +287,7 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
                 </div>
               )}
               <Button size="small" text onClick={onOpenPrepare}>
-                Открыть подготовку
+                Открыть
               </Button>
             </>
           ) : (
@@ -307,6 +311,9 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
               <div className="dash-week-name">
                 {planRace.name ?? 'Старт'} · {currentWeek.week}-я неделя
               </div>
+              <div className="dash-week-note">
+                План ближайшего старта; у других забегов — свои планы.
+              </div>
               <div className="dash-week-grid">
                 <span>Фаза</span>
                 <b>{PHASE_LABELS[currentWeek.phase] ?? currentWeek.phase}</b>
@@ -318,7 +325,7 @@ export default function Dashboard({ onOpenPrepare, onOpenRace }: Props) {
                 <b>{currentWeek.quality}</b>
               </div>
               <Button size="small" text onClick={onOpenPrepare}>
-                Открыть план
+                Открыть
               </Button>
             </>
           ) : (
