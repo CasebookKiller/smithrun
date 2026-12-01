@@ -186,12 +186,23 @@ export interface RaceResult {
   created_at: string;
 }
 
+export interface RaceResultMatch {
+  type: 'race_session' | 'zepp' | 'race_result';
+  id: string;
+  date: string;
+  distanceKm: number;
+  timeSec: number;
+  label: string;
+}
+
 export interface RaceResultInput {
   date?: string;
   distanceKm?: number;
   timeSec?: number;
   name?: string | null;
   notes?: string | null;
+  confirmDuplicate?: boolean;
+  linkTo?: { type: RaceResultMatch['type']; id: string };
 }
 
 export interface CompletedRace {

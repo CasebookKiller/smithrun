@@ -2233,3 +2233,49 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Совпадения прошедшего забега */
+.prep-duplicates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.06);
+}
+
+.prep-duplicates-title {
+  font-size: 0.8rem;
+  color: #e8a838;
+}
+
+.prep-duplicate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.prep-duplicate div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.prep-duplicate b {
+  overflow-wrap: anywhere;
+}
+
+.prep-duplicate span {
+  color: #8b93a7;
+}
+
+.prep-duplicates-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}

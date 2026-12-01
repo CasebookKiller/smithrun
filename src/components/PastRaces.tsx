@@ -8,7 +8,13 @@ import { Button } from 'primereact/button';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type RaceResult } from '../api';
+import {
+  api,
+  ApiError,
+  type RaceResult,
+  type RaceResultInput,
+  type RaceResultMatch,
+} from '../api';
 import AppIcon from './AppIcon';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 
@@ -52,6 +58,8 @@ export default function PastRaces() {
   const [form, setForm] = useState<FormState>(newForm);
   const [formError, setFormError] = useState<string | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
+  const [matches, setMatches] = useState<RaceResultMatch[] | null>(null);
+  const [pending, setPending] = useState<RaceResultInput | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,6 +99,8 @@ export default function PastRaces() {
     setEditingId(null);
     setForm(newForm());
     setFormError(null);
+    setMatches(null);
+    setPending(null);
     setFormOpen(true);
   };
 
@@ -108,6 +118,8 @@ export default function PastRaces() {
       notes: item.notes ?? '',
     });
     setFormError(null);
+    setMatches(null);
+    setPending(null);
     setFormOpen(true);
   };
 
@@ -129,23 +141,61 @@ export default function PastRaces() {
       return;
     }
 
+    const payload: RaceResultInput = {
+      date: form.date,
+      distanceKm: form.distance,
+      timeSec,
+      name: form.name.trim() || null,
+      notes: form.notes.trim() || null,
+    };
+
     setSaveBusy(true);
     setFormError(null);
+    setMatches(null);
+    setPending(null);
     try {
-      const payload = {
-        date: form.date,
-        distanceKm: form.distance,
-        timeSec,
-        name: form.name.trim() || null,
-        notes: form.notes.trim() || null,
-      };
       if (editingId) {
         await api.raceResultUpdate(editingId, payload);
       } else {
-        await api.raceResultCreate(payload);
+        try {
+          await api.raceResultCreate(payload);
+        } catch (err) {
+          if (err instanceof ApiError && err.status === 409) {
+            const data = err.payload as { matches?: RaceResultMatch[] };
+            if (data.matches && data.matches.length > 0) {
+              setMatches(data.matches);
+              setPending(payload);
+              return;
+            }
+          }
+          throw err;
+        }
       }
       setFormOpen(false);
       setEditingId(null);
+      setMatches(null);
+      setPending(null);
+      await load();
+    } catch {
+      setFormError('Не удалось сохранить забег.');
+    } finally {
+      setSaveBusy(false);
+    }
+  };
+
+  const createWith = async (options: {
+    confirmDuplicate?: boolean;
+    linkTo?: { type: RaceResultMatch['type']; id: string };
+  }) => {
+    if (!pending) return;
+    setSaveBusy(true);
+    setFormError(null);
+    try {
+      await api.raceResultCreate({ ...pending, ...options });
+      setFormOpen(false);
+      setEditingId(null);
+      setMatches(null);
+      setPending(null);
       await load();
     } catch {
       setFormError('Не удалось сохранить забег.');
@@ -309,6 +359,60 @@ export default function PastRaces() {
             />
 
             {formError && <div className="prep-error">{formError}</div>}
+
+            {matches && matches.length > 0 && (
+              <div className="prep-duplicates">
+                <div className="prep-duplicates-title">
+                  Похожие старты уже есть — привязать или создать отдельно?
+                </div>
+                {matches.map((match) => (
+                  <div
+                    className="prep-duplicate"
+                    key={`${match.type}-${match.id}`}
+                  >
+                    <div>
+                      <b>{match.label}</b>
+                      <span>
+                        {km(match.distanceKm)} · {fmtTarget(match.timeSec)}
+                      </span>
+                    </div>
+                    <Button
+                      size="small"
+                      text
+                      disabled={saveBusy}
+                      onClick={() =>
+                        void createWith({
+                          linkTo: { type: match.type, id: match.id },
+                        })
+                      }
+                    >
+                      Привязать
+                    </Button>
+                  </div>
+                ))}
+                <div className="prep-duplicates-actions">
+                  <Button
+                    size="small"
+                    text
+                    disabled={saveBusy}
+                    onClick={() => {
+                      setMatches(null);
+                      setPending(null);
+                    }}
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    size="small"
+                    outlined
+                    disabled={saveBusy}
+                    onClick={() => void createWith({ confirmDuplicate: true })}
+                  >
+                    Создать отдельно
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="prep-form-actions">
               <Button
