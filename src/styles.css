@@ -2693,3 +2693,49 @@ body {
   gap: 0.5rem;
   font-size: 0.8rem;
 }
+
+/* Карточка прошедшего забега: заголовок и колонка действий */
+.prep-result-head {
+  align-items: flex-start;
+}
+
+.prep-result-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.prep-result-main strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.prep-result-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.prep-result-sub .prep-result-date {
+  margin-left: 0;
+}
+
+.prep-result-actions {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 0.1rem;
+}
+
+.prep-delete {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(224, 90, 90, 0.25);
+}

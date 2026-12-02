@@ -17,6 +17,7 @@ import {
   type RaceResultZeppMatch,
 } from '../api';
 import AppIcon from './AppIcon';
+import SlideToConfirm from './SlideToConfirm';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
@@ -230,6 +231,14 @@ export default function PastRaces() {
     }
   };
 
+  const deleteEditing = async () => {
+    const item = items.find((row) => row.id === editingId);
+    if (!item) return;
+    await remove(item);
+    setFormOpen(false);
+    setEditingId(null);
+  };
+
   const openLink = async (item: RaceResult) => {
     setLinkFor(item.id);
     setLinkItems(null);
@@ -260,7 +269,6 @@ export default function PastRaces() {
   };
 
   const remove = async (item: RaceResult) => {
-    if (!window.confirm('Удалить прошедший забег?')) return;
     try {
       await api.raceResultDelete(item.id);
       setItems((prev) => prev.filter((row) => row.id !== item.id));
@@ -489,6 +497,22 @@ export default function PastRaces() {
                 {saveBusy ? 'Сохраняем…' : 'Сохранить'}
               </Button>
             </div>
+
+            {editingId && (
+              <div className="prep-delete">
+                <div className="prep-form-label">Удаление забега</div>
+                <div className="account-hint">
+                  Сдвинь ползунок до конца — запись удалится вместе с оценкой.
+                </div>
+                <SlideToConfirm
+                  label="Сдвинь, чтобы удалить"
+                  busyLabel="Удаляем…"
+                  busy={saveBusy}
+                  color="#e05a5a"
+                  onConfirm={deleteEditing}
+                />
+              </div>
+            )}
           </div>
         )}
 
@@ -507,25 +531,29 @@ export default function PastRaces() {
             return (
               <article className="prep-result" key={item.id}>
                 <div className="prep-result-head">
-                  <strong>{item.name ?? 'Забег'}</strong>
-                  {bestIds.has(item.id) && (
-                    <span
-                      className="prep-pb"
-                      title="Личный рекорд на этой дистанции"
-                    >
-                      ЛР
-                    </span>
-                  )}
-                  {item.source === 'zepp' && (
-                    <span className="prep-source">Zepp</span>
-                  )}
-                  {item.source === 'race_session' && (
-                    <span className="prep-source">Таймер</span>
-                  )}
-                  <span className="prep-result-date">
-                    {fmtDay(item.date)}
-                  </span>
-                  <div className="prep-result-icons">
+                  <div className="prep-result-main">
+                    <strong>{item.name ?? 'Забег'}</strong>
+                    <div className="prep-result-sub">
+                      <span className="prep-result-date">
+                        {fmtDay(item.date)}
+                      </span>
+                      {bestIds.has(item.id) && (
+                        <span
+                          className="prep-pb"
+                          title="Личный рекорд на этой дистанции"
+                        >
+                          ЛР
+                        </span>
+                      )}
+                      {item.source === 'zepp' && (
+                        <span className="prep-source">Zepp</span>
+                      )}
+                      {item.source === 'race_session' && (
+                        <span className="prep-source">Таймер</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="prep-result-actions">
                     {item.source === 'manual' && (
                       <Button
                         rounded
@@ -545,15 +573,6 @@ export default function PastRaces() {
                       onClick={() => openEdit(item)}
                     >
                       <AppIcon name="edit" size={18} />
-                    </Button>
-                    <Button
-                      rounded
-                      text
-                      severity="danger"
-                      aria-label="Удалить"
-                      onClick={() => void remove(item)}
-                    >
-                      <AppIcon name="delete" size={18} />
                     </Button>
                   </div>
                 </div>
