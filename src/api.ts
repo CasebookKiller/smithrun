@@ -882,6 +882,12 @@ export const api = {
   async adminUsers() {
     return request<{ ok: true; items: AdminUser[] }>('/admin/users');
   },
+  async transferOwner(userId: string, password: string) {
+    return request<{ ok: true; ownerId: string }>('/admin/transfer-owner', {
+      method: 'POST',
+      body: JSON.stringify({ userId, password }),
+    });
+  },
   async adminSetRole(id: string, role: Role) {
     return request<{ ok: true }>(`/admin/users/${id}`, {
       method: 'PATCH',

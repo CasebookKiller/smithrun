@@ -3149,3 +3149,13 @@ body {
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+
+/* Передача владения */
+.owner-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(224, 90, 90, 0.25);
+}

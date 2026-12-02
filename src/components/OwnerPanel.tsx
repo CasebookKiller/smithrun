@@ -8,6 +8,7 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
+import { Password } from 'primereact/password';
 
 import {
   api,
@@ -122,6 +123,11 @@ export default function OwnerPanel({
     role: Role;
   } | null>(null);
   const [roleBusy, setRoleBusy] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferUser, setTransferUser] = useState<string | null>(null);
+  const [transferPassword, setTransferPassword] = useState('');
+  const [transferBusy, setTransferBusy] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -211,6 +217,35 @@ export default function OwnerPanel({
       setError('Не удалось отозвать токен');
     } finally {
       setSyncBusy(false);
+    }
+  };
+
+  const transferOptions = adminUsers
+    .filter((user) => user.role !== 'owner')
+    .map((user) => ({
+      label:
+        user.display_name ?? user.username ?? user.email ?? user.id,
+      value: user.id,
+    }));
+
+  const transferOwner = async () => {
+    if (!transferUser || !transferPassword) return;
+    setTransferBusy(true);
+    setTransferError(null);
+    try {
+      await api.transferOwner(transferUser, transferPassword);
+      window.location.reload();
+    } catch (err) {
+      const code = (err as Error).message;
+      setTransferError(
+        code === 'invalid_password'
+          ? 'Неверный пароль'
+          : code === 'owner_exists'
+            ? 'У пользователя уже есть роль владельца'
+            : 'Не удалось передать владение'
+      );
+    } finally {
+      setTransferBusy(false);
     }
   };
 
@@ -658,6 +693,29 @@ export default function OwnerPanel({
               </div>
             );
           })}
+
+          {adminUsers.length > 1 && (
+            <div className="owner-transfer">
+              <div className="account-subtitle">Передача владения</div>
+              <div className="account-hint">
+                Владелец станет администратором, выбранный пользователь —
+                владельцем. Для подтверждения нужен ваш пароль.
+              </div>
+              <Button
+                severity="danger"
+                outlined
+                onClick={() => {
+                  setTransferUser(null);
+                  setTransferPassword('');
+                  setTransferError(null);
+                  setTransferOpen(true);
+                }}
+              >
+                <AppIcon name="swap_horiz" size={17} />
+                <span>Передать владение</span>
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
@@ -713,6 +771,58 @@ export default function OwnerPanel({
           )}
         </section>
       )}
+
+      <Dialog
+        visible={transferOpen}
+        onHide={() => setTransferOpen(false)}
+        header="Передать владение"
+        style={{ width: '480px', maxWidth: '96vw' }}
+        modal
+        footer={
+          <div className="account-actions">
+            <Button
+              text
+              disabled={transferBusy}
+              onClick={() => setTransferOpen(false)}
+            >
+              Отмена
+            </Button>
+            <Button
+              severity="danger"
+              disabled={transferBusy || !transferUser || !transferPassword}
+              onClick={() => void transferOwner()}
+            >
+              {transferBusy ? 'Передаём…' : 'Передать владение'}
+            </Button>
+          </div>
+        }
+      >
+        <div className="account-hint">
+          Вы перестанете быть владельцем и станете администратором. Новый
+          владелец получит полный доступ к кабинету.
+        </div>
+        <Dropdown
+          value={transferUser}
+          options={transferOptions}
+          onChange={(e) => setTransferUser(e.value)}
+          placeholder="Кому передать"
+          className="w-full"
+        />
+        <Password
+          value={transferPassword}
+          onChange={(e) => setTransferPassword(e.target.value)}
+          placeholder="Ваш пароль для подтверждения"
+          feedback={false}
+          toggleMask
+          className="w-full"
+          inputClassName="w-full"
+        />
+        {transferError && (
+          <div className="timeline-error" style={{ fontSize: '0.78rem' }}>
+            {transferError}
+          </div>
+        )}
+      </Dialog>
 
       <Dialog
         visible={roleTarget != null}
