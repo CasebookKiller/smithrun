@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 
@@ -116,6 +117,11 @@ export default function OwnerPanel({
   const [cloudBusy, setCloudBusy] = useState(false);
   const [syncToken, setSyncToken] = useState<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
+  const [roleTarget, setRoleTarget] = useState<{
+    user: AdminUser;
+    role: Role;
+  } | null>(null);
+  const [roleBusy, setRoleBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -208,17 +214,25 @@ export default function OwnerPanel({
     }
   };
 
-  const changeRole = async (target: AdminUser, role: Role) => {
+  const applyRole = async () => {
+    if (!roleTarget) return;
+    setRoleBusy(true);
     setError(null);
     try {
-      await api.adminSetRole(target.id, role);
+      await api.adminSetRole(roleTarget.user.id, roleTarget.role);
+      setRoleTarget(null);
       await loadAdmin();
     } catch (err) {
+      const code = (err as Error).message;
       setError(
-        (err as Error).message === 'last_owner'
-          ? 'Нельзя оставить систему без владельца'
-          : 'Не удалось изменить роль'
+        code === 'owner_exists'
+          ? 'В системе уже есть владелец — второго назначить нельзя'
+          : code === 'last_owner'
+            ? 'Нельзя оставить систему без владельца'
+            : 'Не удалось изменить роль'
       );
+    } finally {
+      setRoleBusy(false);
     }
   };
 
@@ -617,21 +631,33 @@ export default function OwnerPanel({
             </span>
           </div>
           <div className="account-hint">
-            Роли меняются сразу. Нельзя оставить систему без владельца.
+            Владелец в системе один: его роль заблокирована, второго назначить
+            нельзя. Остальные роли меняются после подтверждения.
           </div>
-          {adminUsers.map((user) => (
-            <div key={user.id} className="account-row account-user-row">
-              <span className="account-label">
-                {user.display_name ?? user.username ?? user.email ?? user.id}
-              </span>
-              <Dropdown
-                value={user.role}
-                options={ROLE_OPTIONS}
-                onChange={(e) => void changeRole(user, e.value as Role)}
-                className="account-role"
-              />
-            </div>
-          ))}
+          {adminUsers.map((user) => {
+            const isOwner = user.role === 'owner';
+            const options = isOwner
+              ? [{ label: 'Владелец', value: 'owner' as Role }]
+              : ROLE_OPTIONS.filter((option) => option.value !== 'owner');
+            return (
+              <div key={user.id} className="account-row account-user-row">
+                <span className="account-label">
+                  {user.display_name ?? user.username ?? user.email ?? user.id}
+                </span>
+                <Dropdown
+                  value={user.role}
+                  options={options}
+                  disabled={isOwner}
+                  onChange={(e) => {
+                    const role = e.value as Role;
+                    if (role === user.role) return;
+                    setRoleTarget({ user, role });
+                  }}
+                  className="account-role"
+                />
+              </div>
+            );
+          })}
         </section>
       )}
 
@@ -687,6 +713,43 @@ export default function OwnerPanel({
           )}
         </section>
       )}
+
+      <Dialog
+        visible={roleTarget != null}
+        onHide={() => setRoleTarget(null)}
+        header="Смена роли"
+        style={{ width: '440px', maxWidth: '96vw' }}
+        modal
+        footer={
+          <div className="account-actions">
+            <Button
+              text
+              disabled={roleBusy}
+              onClick={() => setRoleTarget(null)}
+            >
+              Отмена
+            </Button>
+            <Button disabled={roleBusy} onClick={() => void applyRole()}>
+              {roleBusy ? 'Меняем…' : 'Изменить роль'}
+            </Button>
+          </div>
+        }
+      >
+        {roleTarget && (
+          <div className="account-hint">
+            Пользователь:{' '}
+            <b>
+              {roleTarget.user.display_name ??
+                roleTarget.user.username ??
+                roleTarget.user.email ??
+                roleTarget.user.id}
+            </b>
+            <br />
+            Роль: <b>{ROLE_LABELS[roleTarget.user.role]}</b> →{' '}
+            <b>{ROLE_LABELS[roleTarget.role]}</b>
+          </div>
+        )}
+      </Dialog>
 
       {tab === 'sync' && (
         <section className="account-card">
