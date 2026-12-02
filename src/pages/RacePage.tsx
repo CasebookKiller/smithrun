@@ -540,6 +540,7 @@ export default function RacePage({ onBack }: Props) {
               <InputNumber
                 value={distance}
                 onValueChange={(e) => setDistance(e.value ?? null)}
+                allowEmpty
                 minFractionDigits={1}
                 maxFractionDigits={3}
                 locale="ru-RU"

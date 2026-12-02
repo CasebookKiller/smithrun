@@ -18,6 +18,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
+import TimeField from './TimeField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
@@ -352,9 +353,10 @@ export default function PastRaces() {
                     {form.customDistance && (
                       <InputNumber
                         value={form.distance}
-                        onChange={(e) =>
+                        onValueChange={(e) =>
                           setForm({ ...form, distance: e.value ?? null })
                         }
+                        allowEmpty
                         min={1}
                         max={500}
                         step={0.1}
@@ -373,35 +375,26 @@ export default function PastRaces() {
     
                 <div className="prep-form-row prep-form-target">
                   <span className="prep-form-label">Время:</span>
-                  <InputNumber
+                  <TimeField
                     value={form.hours}
-                    onChange={(e) => setForm({ ...form, hours: e.value ?? 0 })}
-                    min={0}
                     max={23}
-                    suffix=" ч"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    inputClassName="prep-number prep-number-sm"
+                    label="ч"
+                    ariaLabel="Часы"
+                    onValue={(v) => setForm({ ...form, hours: v })}
                   />
-                  <InputNumber
+                  <TimeField
                     value={form.minutes}
-                    onChange={(e) => setForm({ ...form, minutes: e.value ?? 0 })}
-                    min={0}
                     max={59}
-                    suffix=" мин"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    inputClassName="prep-number prep-number-sm"
+                    label="мин"
+                    ariaLabel="Минуты"
+                    onValue={(v) => setForm({ ...form, minutes: v })}
                   />
-                  <InputNumber
+                  <TimeField
                     value={form.seconds}
-                    onChange={(e) => setForm({ ...form, seconds: e.value ?? 0 })}
-                    min={0}
                     max={59}
-                    suffix=" сек"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    inputClassName="prep-number prep-number-sm"
+                    label="сек"
+                    ariaLabel="Секунды"
+                    onValue={(v) => setForm({ ...form, seconds: v })}
                   />
                 </div>
     

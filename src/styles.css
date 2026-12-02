@@ -2833,3 +2833,33 @@ body {
   display: flex;
   gap: 0.3rem;
 }
+
+/* Поля часов/минут/секунд без скачков курсора */
+.time-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.time-field__input {
+  width: 3.1rem;
+  padding: 0.45rem 0.3rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  color-scheme: dark;
+}
+
+.time-field__input:focus {
+  outline: 1px solid #e8a838;
+  outline-offset: 1px;
+}
+
+.time-field__label {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}

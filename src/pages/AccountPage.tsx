@@ -479,7 +479,10 @@ export default function AccountPage({
             <span className="account-label">Возраст</span>
             <InputNumber
               value={profile.age}
-              onChange={(e) => setProfile({ ...profile, age: e.value ?? null })}
+              onValueChange={(e) =>
+                setProfile({ ...profile, age: e.value ?? null })
+              }
+              allowEmpty
               min={0}
               max={120}
               suffix=" лет"
@@ -492,9 +495,10 @@ export default function AccountPage({
             <span className="account-label">Вес</span>
             <InputNumber
               value={profile.weightKg}
-              onChange={(e) =>
+              onValueChange={(e) =>
                 setProfile({ ...profile, weightKg: e.value ?? null })
               }
+              allowEmpty
               min={0}
               max={300}
               maxFractionDigits={1}

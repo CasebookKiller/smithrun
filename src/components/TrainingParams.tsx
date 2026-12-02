@@ -168,7 +168,8 @@ export default function TrainingParams() {
         <span className="param-label">Мин. длинная</span>
         <InputNumber
           value={settings.minLongKm}
-          onChange={(e) => update({ minLongKm: e.value ?? 0 })}
+          onValueChange={(e) => update({ minLongKm: e.value ?? 0 })}
+          allowEmpty
           min={0}
           max={100}
           maxFractionDigits={1}
