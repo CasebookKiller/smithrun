@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 
@@ -22,6 +23,7 @@ import SlideToConfirm from './SlideToConfirm';
 import TimeField from './TimeField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
+import { useIsMobile } from '../lib/useIsMobile';
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
 
@@ -77,6 +79,7 @@ export default function PastRaces() {
     Record<string, RaceResultSuggestion>
   >({});
   const [suggestBusy, setSuggestBusy] = useState(false);
+  const isMobile = useIsMobile();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,6 +114,14 @@ export default function PastRaces() {
     () => new Set(bests.map(([, item]) => item.id)),
     [bests]
   );
+
+  const cancelForm = () => {
+    setFormOpen(false);
+    setEditingId(null);
+    setFormError(null);
+    setMatches(null);
+    setPending(null);
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -494,11 +505,7 @@ export default function PastRaces() {
                   <Button
                     size="small"
                     text
-                    onClick={() => {
-                      setFormOpen(false);
-                      setEditingId(null);
-                      setFormError(null);
-                    }}
+                    onClick={cancelForm}
                   >
                     Отмена
                   </Button>
@@ -542,6 +549,7 @@ export default function PastRaces() {
   }, [items]);
 
   return (
+    <>
     <details className="prep-panel" open>
       <summary className="prep-panel-head">
         <AppIcon name="emoji_events" size={18} />
@@ -588,8 +596,6 @@ export default function PastRaces() {
           </div>
         )}
 
-        {formOpen && !editingId && renderForm()}
-
         {error && <div className="prep-error">{error}</div>}
 
         {loading ? (
@@ -604,7 +610,6 @@ export default function PastRaces() {
             const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
-                {formOpen && editingId === item.id && renderForm()}
                 <div className="prep-result-body">
                   <div className="prep-result-main">
                     <strong>{item.name ?? 'Забег'}</strong>
@@ -763,5 +768,21 @@ export default function PastRaces() {
         )}
       </div>
     </details>
+
+    <Dialog
+      visible={formOpen}
+      onHide={cancelForm}
+      header={editingId ? 'Правка забега' : 'Новый забег'}
+      className={isMobile ? 'race-dialog race-dialog--mobile' : 'race-dialog'}
+      style={
+        isMobile
+          ? { width: '100vw', height: '100dvh', maxWidth: '100vw' }
+          : { width: '640px', maxWidth: '96vw' }
+      }
+      modal
+    >
+      {renderForm()}
+    </Dialog>
+    </>
   );
 }

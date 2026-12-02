@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
@@ -22,6 +23,7 @@ import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
 import TimeField from '../components/TimeField';
+import { useIsMobile } from '../lib/useIsMobile';
 
 interface Props {
   brand: string;
@@ -774,6 +776,7 @@ export default function PreparePage({
   );
   const [periods, setPeriods] = useState<Record<string, number>>({});
   const [helpId, setHelpId] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -981,7 +984,7 @@ export default function PreparePage({
     }
   };
 
-  const raceForm = formOpen ? (
+  const raceForm = (
     <div className="prep-form">
                     <div className="prep-form-row">
                       <InputText
@@ -1098,6 +1101,7 @@ export default function PreparePage({
                         text
                         onClick={() => {
                           setFormOpen(false);
+                          setEditingId(null);
                           setFormError(null);
                         }}
                       >
@@ -1112,7 +1116,7 @@ export default function PreparePage({
                       </Button>
                     </div>
                   </div>
-  ) : null;
+  );
 
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
@@ -1125,7 +1129,6 @@ export default function PreparePage({
           isPast ? ' is-past' : ''
         }`}
       >
-        {editingId === race.id && raceForm}
         <div className="prep-race-head">
           <span className="prep-priority">{race.priority}</span>
           <div className="prep-race-title">
@@ -1371,8 +1374,6 @@ export default function PreparePage({
               </Button>
             </div>
 
-            {formOpen && !editingId && raceForm}
-
             {upcoming.map((race) => renderRace(race, false))}
             {past.length > 0 && (
               <>
@@ -1434,6 +1435,25 @@ export default function PreparePage({
           </div>
         </details>
       </main>
+
+      <Dialog
+        visible={formOpen}
+        onHide={() => {
+          setFormOpen(false);
+          setEditingId(null);
+          setFormError(null);
+        }}
+        header={editingId ? 'Правка старта' : 'Новый старт'}
+        className={isMobile ? 'race-dialog race-dialog--mobile' : 'race-dialog'}
+        style={
+          isMobile
+            ? { width: '100vw', height: '100dvh', maxWidth: '100vw' }
+            : { width: '640px', maxWidth: '96vw' }
+        }
+        modal
+      >
+        {raceForm}
+      </Dialog>
     </div>
   );
 }
