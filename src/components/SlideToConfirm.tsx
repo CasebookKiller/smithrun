@@ -1,11 +1,12 @@
 // src/components/SlideToConfirm.tsx
 //
-// Слайдер подтверждения в стиле финиша забега.
+// Слайдер подтверждения в стиле финиша забега: сопротивление за краями,
+// магнит у конца, пружинный возврат и вибрация на пороге.
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import AppIcon from './AppIcon';
-import { haptic, hapticPattern } from '../lib/haptics';
+import { useSlideConfirm } from '../lib/useSlideConfirm';
 
 interface Props {
   label: string;
@@ -23,67 +24,35 @@ export default function SlideToConfirm({
   onConfirm,
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [dragX, setDragX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  // Порог подтверждения: один тик, пока палец не вернулся назад.
-  const readyRef = useRef(false);
-
-  const maxDrag = () => {
-    const width = trackRef.current?.getBoundingClientRect().width ?? 0;
-    return Math.max(0, width - 60);
-  };
+  const slider = useSlideConfirm({
+    trackRef,
+    disabled: busy,
+    onConfirm: () => void onConfirm(),
+  });
 
   return (
     <div
-      className="slide-confirm"
+      className={`slide-confirm${slider.ready ? ' is-ready' : ''}`}
       ref={trackRef}
       style={{ ['--slide-color' as string]: color }}
     >
+      <span
+        className="slide-confirm__fill"
+        style={{ width: `${Math.max(0, slider.dragX + 52)}px` }}
+      />
       <span className="slide-confirm__label">
         {busy ? busyLabel : label}
       </span>
       <div
-        className={`slide-confirm__knob${dragging ? ' is-dragging' : ''}`}
-        style={{ transform: `translateX(${dragX}px)` }}
-        onPointerDown={(e) => {
-          if (busy) return;
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-          setDragging(true);
-          readyRef.current = false;
-          haptic(6);
+        className={`slide-confirm__knob${slider.dragging ? ' is-dragging' : ''}${
+          slider.ready ? ' is-ready' : ''
+        }`}
+        style={{
+          transform: `translateX(${slider.dragX}px) scale(${
+            slider.ready ? 1.1 : slider.dragging ? 1.05 : 1
+          })`,
         }}
-        onPointerMove={(e) => {
-          if (!dragging || busy) return;
-          const rect = trackRef.current?.getBoundingClientRect();
-          if (!rect) return;
-          const x = Math.min(
-            maxDrag(),
-            Math.max(0, e.clientX - rect.left - 32)
-          );
-          const edge = maxDrag();
-          if (edge > 0 && x >= edge * 0.85) {
-            if (!readyRef.current) {
-              readyRef.current = true;
-              haptic(16);
-            }
-          } else if (x < edge * 0.75) {
-            readyRef.current = false;
-          }
-          setDragX(x);
-        }}
-        onPointerUp={() => {
-          if (!dragging) return;
-          setDragging(false);
-          if (dragX >= maxDrag() * 0.85) {
-            hapticPattern([16, 50, 24]);
-            void onConfirm();
-          }
-          setDragX(0);
-        }}
-        onPointerCancel={() => {
-          setDragging(false);
-          setDragX(0);
-        }}
+        {...slider.handlers}
       >
         <AppIcon name="double_arrow" size={22} />
       </div>

@@ -9,7 +9,8 @@ import { InputSwitch } from 'primereact/inputswitch';
 import { api, type RaceAnalysis, type RaceSession, type RaceSplit } from '../api';
 import AppIcon from '../components/AppIcon';
 import Wheel from '../components/Wheel';
-import { haptic, hapticPattern } from '../lib/haptics';
+import { hapticPattern } from '../lib/haptics';
+import { useSlideConfirm } from '../lib/useSlideConfirm';
 
 interface Props {
   onBack: () => void;
@@ -78,10 +79,6 @@ export default function RacePage({ onBack }: Props) {
   const [undoSec, setUndoSec] = useState(0);
   const [pending, setPending] = useState<{ message: string; run: () => void } | null>(null);
   const undoTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [dragX, setDragX] = useState(0);
-  // Порог финиша: вибрируем один раз, пока палец не вернётся назад.
-  const finishReadyRef = useRef(false);
-  const [dragging, setDragging] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const wakeLockRef = useRef<any>(null);
   const finishingRef = useRef(false);
@@ -472,9 +469,6 @@ export default function RacePage({ onBack }: Props) {
     }
   };
 
-  const maxDrag = () =>
-    Math.max(0, (trackRef.current?.clientWidth ?? 300) - 64);
-
   const finish = async () => {
     if (!session || finishingRef.current) return;
     finishingRef.current = true;
@@ -491,6 +485,12 @@ export default function RacePage({ onBack }: Props) {
       finishingRef.current = false;
     }
   };
+
+  const slider = useSlideConfirm({
+    trackRef,
+    disabled: !session,
+    onConfirm: () => void finish(),
+  });
 
   return (
     <div className="timeline">
@@ -754,49 +754,25 @@ export default function RacePage({ onBack }: Props) {
                   </Button>
                   <div className="hold-bar" style={{ width: `${aiHold}%` }} />
                 </div>
-                <div className="finish-track" ref={trackRef}>
+                <div
+                  className={`finish-track${slider.ready ? ' is-ready' : ''}`}
+                  ref={trackRef}
+                >
+                  <span
+                    className="finish-track__fill"
+                    style={{ width: `${Math.max(0, slider.dragX + 52)}px` }}
+                  />
                   <span className="finish-track__label">Потяни вправо для финиша</span>
                   <div
-                    className={`finish-knob${dragging ? ' is-dragging' : ''}`}
-                    style={{ transform: `translateX(${dragX}px)` }}
-                    onPointerDown={(e) => {
-                      (e.target as HTMLElement).setPointerCapture(e.pointerId);
-                      setDragging(true);
-                      finishReadyRef.current = false;
-                      haptic(6);
+                    className={`finish-knob${slider.dragging ? ' is-dragging' : ''}${
+                      slider.ready ? ' is-ready' : ''
+                    }`}
+                    style={{
+                      transform: `translateX(${slider.dragX}px) scale(${
+                        slider.ready ? 1.1 : slider.dragging ? 1.05 : 1
+                      })`,
                     }}
-                    onPointerMove={(e) => {
-                      if (!dragging) return;
-                      const rect = trackRef.current?.getBoundingClientRect();
-                      if (!rect) return;
-                      const x = Math.min(
-                        maxDrag(),
-                        Math.max(0, e.clientX - rect.left - 32)
-                      );
-                      const edge = maxDrag();
-                      if (edge > 0 && x >= edge * 0.85) {
-                        if (!finishReadyRef.current) {
-                          finishReadyRef.current = true;
-                          haptic(16);
-                        }
-                      } else if (x < edge * 0.75) {
-                        finishReadyRef.current = false;
-                      }
-                      setDragX(x);
-                    }}
-                    onPointerUp={() => {
-                      if (!dragging) return;
-                      setDragging(false);
-                      if (dragX >= maxDrag() * 0.85) {
-                        hapticPattern([16, 50, 24]);
-                        void finish();
-                      }
-                      setDragX(0);
-                    }}
-                    onPointerCancel={() => {
-                      setDragging(false);
-                      setDragX(0);
-                    }}
+                    {...slider.handlers}
                   >
                     <AppIcon name="double_arrow" size={24} />
                   </div>
