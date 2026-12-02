@@ -657,7 +657,8 @@ function ReadinessBlock({
 
   return (
     <div className="prep-readiness">
-      <div className="prep-readiness-head">
+      <details className="prep-readiness-fold" open={autoOpenPlan}>
+        <summary className="prep-readiness-head">
         <div className={`prep-score prep-score--${data.level}`}>{data.score}</div>
         <div className="prep-readiness-text">
           <strong>{data.verdict}</strong>
@@ -666,9 +667,11 @@ function ReadinessBlock({
             {data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}
           </span>
         </div>
-      </div>
+          <AppIcon name="expand_more" size={18} className="prep-chevron" />
+        </summary>
 
-      <div className="prep-score-bar">
+        <div className="prep-readiness-body">
+          <div className="prep-score-bar">
         <span style={{ width: `${data.score}%` }} />
       </div>
 
@@ -743,6 +746,8 @@ function ReadinessBlock({
           </>
         )}
       </div>
+        </div>
+      </details>
     </div>
   );
 }
@@ -776,7 +781,7 @@ export default function PreparePage({
   );
   const [periods, setPeriods] = useState<Record<string, number>>({});
   const [helpId, setHelpId] = useState<string | null>(null);
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(900);
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -1448,7 +1453,7 @@ export default function PreparePage({
         style={
           isMobile
             ? { width: '100vw', height: '100dvh', maxWidth: '100vw' }
-            : { width: '640px', maxWidth: '96vw' }
+            : { width: '720px', maxWidth: '96vw' }
         }
         modal
       >

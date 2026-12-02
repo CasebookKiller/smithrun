@@ -79,7 +79,7 @@ export default function PastRaces() {
     Record<string, RaceResultSuggestion>
   >({});
   const [suggestBusy, setSuggestBusy] = useState(false);
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(900);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -561,9 +561,9 @@ export default function PastRaces() {
       <div className="prep-panel-body">
         <div className="prep-toolbar">
           <span className="prep-hint">
-            Всего {items.length}: Zepp {summary.zepp} · таймер{' '}
-            {summary.timer} · ручных {summary.manual}; без связи с Zepp —{' '}
-            {summary.withoutZepp}. ЛР — личный рекорд на дистанции.
+            {items.length} забегов · Zepp {summary.zepp} · таймер{' '}
+            {summary.timer} · ручных {summary.manual} · без Zepp{' '}
+            {summary.withoutZepp}
           </span>
           <div className="prep-toolbar-actions">
             {summary.manual > 0 && (
@@ -777,7 +777,7 @@ export default function PastRaces() {
       style={
         isMobile
           ? { width: '100vw', height: '100dvh', maxWidth: '100vw' }
-          : { width: '640px', maxWidth: '96vw' }
+          : { width: '720px', maxWidth: '96vw' }
       }
       modal
     >

@@ -3171,3 +3171,76 @@ body {
 .race-dialog--mobile .p-dialog-content {
   padding-bottom: 1.2rem;
 }
+
+/* Тулбар забегов: текст не сжимается кнопками */
+.prep-toolbar {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: 0.4rem;
+}
+
+.prep-toolbar .prep-hint {
+  flex: 1 1 16rem;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .prep-toolbar .prep-hint {
+    flex-basis: 100%;
+  }
+
+  .prep-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Форма внутри диалога без лишней рамки */
+.race-dialog .prep-form {
+  border: 0;
+  padding: 0;
+}
+
+/* Сворачиваемая оценка готовности */
+.prep-readiness-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.prep-readiness-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prep-readiness-fold > summary .prep-chevron {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.prep-readiness-fold[open] > summary .prep-chevron {
+  transform: rotate(180deg);
+}
+
+.prep-readiness-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+/* Диалог забега: на телефоне и планшете — на весь экран */
+@media (max-width: 900px) {
+  .race-dialog.p-dialog {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+}

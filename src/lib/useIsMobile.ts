@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 /** Мобильная ширина: до 640px. */
-export function useIsMobile(breakpoint = 640): boolean {
+export function useIsMobile(breakpoint = 900): boolean {
   const query = `(max-width: ${breakpoint}px)`;
   const [isMobile, setIsMobile] = useState(
     () => window.matchMedia(query).matches
