@@ -2863,3 +2863,93 @@ body {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+/* Кликабельная пробежка и детали */
+.prep-run--clickable {
+  cursor: pointer;
+}
+
+.prep-run--clickable:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.run-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.run-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.5rem;
+}
+
+.run-detail-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.run-detail-stats b {
+  font-size: 0.95rem;
+  color: #e7e9ee;
+}
+
+.run-detail-stats span {
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.run-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.run-chart-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.run-chart svg {
+  display: block;
+  width: 100%;
+  height: 80px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.run-splits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.run-splits-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.run-split-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+}
+
+.run-split-row b {
+  color: #e8a838;
+}

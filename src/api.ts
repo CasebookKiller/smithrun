@@ -99,6 +99,20 @@ export interface AdminCloud {
   error?: string;
 }
 
+export interface TrainingRunDetail {
+  summary: TrainingRun;
+  detail: {
+    secT: (number | null)[];
+    hr: (number | null)[];
+    speedKmh: (number | null)[];
+    elevationM: (number | null)[];
+    cadence: (number | null)[];
+    splits: Array<{ km: number; durationSec: number }>;
+  } | null;
+  cached: boolean;
+  error?: string;
+}
+
 export interface RunFeedback {
   source: string;
   externalId: string;
@@ -646,6 +660,29 @@ export const api = {
     return request<{ ok: true }>(
       `/race-results/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
+    );
+  },
+  async trainingRuns(params: { limit?: number; before?: string | null } = {}) {
+    const query = new URLSearchParams();
+    query.set('limit', String(params.limit ?? 20));
+    if (params.before) query.set('before', params.before);
+    return request<{
+      ok: true;
+      from: string;
+      to: string;
+      items: TrainingRun[];
+      nextBefore: string | null;
+    }>(`/training/runs?${query.toString()}`);
+  },
+  async trainingRunDetail(trackId: string) {
+    return request<TrainingRunDetail & { ok: true }>(
+      `/training/runs/${encodeURIComponent(trackId)}/detail`
+    );
+  },
+  async trainingSync() {
+    return request<{ ok: true; synced: number; skipped: boolean }>(
+      '/training/sync',
+      { method: 'POST' }
     );
   },
   async trainingFeedback(from?: string, to?: string) {

@@ -1,19 +1,23 @@
 // src/pages/TrainingPage.tsx
 //
-// «Тренировки»: параметры атлета, общий план подготовки и последние
-// пробежки из Zepp. Забеги (старты, готовность) живут на экране «Забеги».
+// «Тренировки»: параметры атлета, общий план подготовки и пробежки Zepp.
+// Список листается из базы, детали пробежки (пульс, темп, сплиты) — по запросу.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type TrainingRun } from '../api';
+import {
+  api,
+  type TrainingRun,
+  type TrainingRunDetail,
+} from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
-import { getSummaryDays } from '../lib/prefs';
-import { fmtShort, km } from '../lib/format';
+import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
 interface Props {
@@ -22,6 +26,8 @@ interface Props {
   onOpenPrepare: () => void;
   onHome: () => void;
 }
+
+const PAGE_SIZE = 20;
 
 function fmt(sec: number | null): string {
   if (sec == null) return '—';
@@ -34,14 +40,70 @@ function fmt(sec: number | null): string {
   return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
 }
 
+function RunChart({
+  values,
+  color,
+  label,
+  unit,
+}: {
+  values: (number | null)[];
+  color: string;
+  label: string;
+  unit?: string;
+}) {
+  const nums = values.map((value) =>
+    value == null ? null : Number(value)
+  );
+  const valid = nums.filter((value): value is number => value != null);
+  if (valid.length < 2) return null;
+
+  const min = Math.min(...valid);
+  const max = Math.max(...valid);
+  const range = max - min || 1;
+  const width = 600;
+  const height = 80;
+  const points = nums
+    .map((value, index) => {
+      if (value == null) return null;
+      const x = (index / (nums.length - 1)) * width;
+      const y = height - ((value - min) / range) * (height - 8) - 4;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className="run-chart">
+      <div className="run-chart-head">
+        <span>{label}</span>
+        <span>
+          {Math.round(min)}–{Math.round(max)} {unit ?? ''}
+        </span>
+      </div>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+        <polyline
+          points={points}
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function TrainingPage({
   onBack,
   onOpenAccount,
   onOpenPrepare,
   onHome,
 }: Props) {
-  const [recent, setRecent] = useState<TrainingRun[]>([]);
-  const [recentError, setRecentError] = useState<string | null>(null);
+  const [runs, setRuns] = useState<TrainingRun[]>([]);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [runsError, setRunsError] = useState<string | null>(null);
+  const [loadingRuns, setLoadingRuns] = useState(false);
+
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -49,14 +111,24 @@ export default function TrainingPage({
   const [noteDraft, setNoteDraft] = useState('');
   const [noteBusy, setNoteBusy] = useState(false);
 
-  const loadRecent = useCallback(async () => {
-    setRecentError(null);
+  // Детали пробежки.
+  const [detailFor, setDetailFor] = useState<string | null>(null);
+  const [detail, setDetail] = useState<TrainingRunDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
+  const loadPage = useCallback(async (before: string | null) => {
+    setLoadingRuns(true);
+    setRunsError(null);
     try {
-      const [summary, feedback] = await Promise.all([
-        api.trainingSummary(getSummaryDays()),
-        api.trainingFeedback().catch(() => null),
+      const [page, feedback] = await Promise.all([
+        api.trainingRuns({ limit: PAGE_SIZE, before }),
+        before
+          ? Promise.resolve(null)
+          : api.trainingFeedback().catch(() => null),
       ]);
-      setRecent(summary.recent);
+      setRuns((prev) => (before ? [...prev, ...page.items] : page.items));
+      setNextBefore(page.nextBefore);
       if (feedback) {
         const nextRatings: Record<string, number> = {};
         const nextNotes: Record<string, string> = {};
@@ -68,9 +140,17 @@ export default function TrainingPage({
         setNotes(nextNotes);
       }
     } catch {
-      setRecentError('Нет данных из Zepp.');
+      setRunsError(
+        before ? 'Не удалось загрузить ещё.' : 'Нет данных из Zepp.'
+      );
+    } finally {
+      setLoadingRuns(false);
     }
   }, []);
+
+  useEffect(() => {
+    void loadPage(null);
+  }, [loadPage]);
 
   const rateRun = async (run: TrainingRun, value: number) => {
     const current = ratings[run.trackId] ?? 0;
@@ -91,13 +171,9 @@ export default function TrainingPage({
       });
     } catch {
       setRatings(snapshot);
-      setRecentError('Не удалось сохранить оценку');
+      setRunsError('Не удалось сохранить оценку');
     }
   };
-
-  useEffect(() => {
-    void loadRecent();
-  }, [loadRecent]);
 
   const openNote = (run: TrainingRun) => {
     setNoteFor(run.trackId);
@@ -123,10 +199,34 @@ export default function TrainingPage({
       });
     } catch {
       setNotes(prevNotes);
-      setRecentError('Не удалось сохранить заметку');
+      setRunsError('Не удалось сохранить заметку');
     } finally {
       setNoteBusy(false);
     }
+  };
+
+  const openDetail = async (run: TrainingRun) => {
+    setDetailFor(run.trackId);
+    setDetail(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const res = await api.trainingRunDetail(run.trackId);
+      setDetail(res);
+      if (res.error) {
+        setDetailError('Детали Zepp временно недоступны.');
+      }
+    } catch {
+      setDetailError('Не удалось загрузить детали пробежки.');
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const closeDetail = () => {
+    setDetailFor(null);
+    setDetail(null);
+    setDetailError(null);
   };
 
   return (
@@ -150,25 +250,53 @@ export default function TrainingPage({
 
         <GlobalPlanView onOpenPrepare={onOpenPrepare} />
 
-        <details className="prep-panel">
+        <details className="prep-panel" open>
           <summary className="prep-panel-head">
             <AppIcon name="directions_run" size={18} />
-            <span>Последние тренировки</span>
-            <span className="prep-panel-count">{recent.length}</span>
+            <span>Пробежки</span>
+            <span className="prep-panel-count">{runs.length}</span>
             <AppIcon name="expand_more" size={18} className="prep-chevron" />
           </summary>
           <div className="prep-panel-body">
-            {recentError ? (
-              <div className="prep-hint">{recentError}</div>
-            ) : recent.length === 0 ? (
+            <div className="prep-toolbar">
+              <span className="prep-hint">
+                Нажми на пробежку — откроются пульс, темп и сплиты.
+              </span>
+              <Button
+                size="small"
+                text
+                disabled={loadingRuns}
+                onClick={() => void loadPage(null)}
+              >
+                <AppIcon name="refresh" size={16} />
+                <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
+              </Button>
+            </div>
+
+            {runsError && <div className="prep-hint">{runsError}</div>}
+
+            {runs.length === 0 && !loadingRuns && !runsError ? (
               <div className="prep-hint">Нет данных из Zepp.</div>
             ) : (
-              recent.map((run) => {
+              runs.map((run) => {
                 const rating = ratings[run.trackId] ?? 0;
                 return (
                   <div className="prep-run-block" key={run.trackId}>
-                    <div className="prep-run">
-                      <span className="prep-run-date">{fmtShort(run.date)}</span>
+                    <div
+                      className="prep-run prep-run--clickable"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => void openDetail(run)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          void openDetail(run);
+                        }
+                      }}
+                    >
+                      <span className="prep-run-date">
+                        {fmtShort(run.date)}
+                      </span>
                       <span className="prep-run-km">{km(run.distanceKm)}</span>
                       <span>
                         {run.paceSecPerKm != null
@@ -179,10 +307,12 @@ export default function TrainingPage({
                         {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
                       </span>
                     </div>
+
                     <div
                       className="prep-run-rating"
                       role="group"
                       aria-label="Оценка тренировки"
+                      onClick={(e) => e.stopPropagation()}
                     >
                       {[1, 2, 3, 4, 5].map((value) => (
                         <button
@@ -204,7 +334,10 @@ export default function TrainingPage({
                       ))}
                     </div>
 
-                    <div className="prep-run-note">
+                    <div
+                      className="prep-run-note"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {noteFor === run.trackId ? (
                         <div className="prep-run-note-edit">
                           <InputText
@@ -258,9 +391,118 @@ export default function TrainingPage({
                 );
               })
             )}
+
+            {nextBefore && (
+              <Button
+                size="small"
+                text
+                disabled={loadingRuns}
+                onClick={() => void loadPage(nextBefore)}
+              >
+                <AppIcon name="expand_more" size={16} />
+                <span>{loadingRuns ? 'Загружаем…' : 'Показать ещё'}</span>
+              </Button>
+            )}
           </div>
         </details>
       </main>
+
+      <Dialog
+        visible={detailFor != null}
+        onHide={closeDetail}
+        header={
+          detail
+            ? `${detail.summary.name ?? 'Пробежка'} · ${fmtDay(
+                detail.summary.date
+              )}`
+            : 'Пробежка'
+        }
+        style={{ width: '720px', maxWidth: '96vw' }}
+        modal
+      >
+        {detailLoading && <div className="prep-hint">Загружаем детали…</div>}
+        {detailError && <div className="prep-hint">{detailError}</div>}
+        {detail && (
+          <div className="run-detail">
+            <div className="run-detail-stats">
+              <div>
+                <b>{km(detail.summary.distanceKm)}</b>
+                <span>дистанция</span>
+              </div>
+              <div>
+                <b>{fmt(detail.summary.durationSec)}</b>
+                <span>время</span>
+              </div>
+              <div>
+                <b>
+                  {detail.summary.paceSecPerKm != null
+                    ? `${fmt(detail.summary.paceSecPerKm)}/км`
+                    : '—'}
+                </b>
+                <span>темп</span>
+              </div>
+              <div>
+                <b>
+                  {detail.summary.avgHr != null ? detail.summary.avgHr : '—'}
+                </b>
+                <span>средний пульс</span>
+              </div>
+              <div>
+                <b>
+                  {detail.summary.maxHr != null ? detail.summary.maxHr : '—'}
+                </b>
+                <span>максимальный пульс</span>
+              </div>
+            </div>
+
+            {detail.detail ? (
+              <>
+                {detail.detail.hr.some((v) => v != null) && (
+                  <RunChart
+                    values={detail.detail.hr}
+                    color="#e05a5a"
+                    label="Пульс"
+                    unit="уд/мин"
+                  />
+                )}
+                {detail.detail.speedKmh.some((v) => v != null) && (
+                  <RunChart
+                    values={detail.detail.speedKmh}
+                    color="#e8a838"
+                    label="Скорость"
+                    unit="км/ч"
+                  />
+                )}
+                {detail.detail.elevationM.some((v) => v != null) && (
+                  <RunChart
+                    values={detail.detail.elevationM}
+                    color="#6c7cff"
+                    label="Высота"
+                    unit="м"
+                  />
+                )}
+                {detail.detail.splits.length > 0 && (
+                  <div className="run-splits">
+                    <div className="run-splits-head">Сплиты по километрам</div>
+                    {detail.detail.splits.map((split) => (
+                      <div className="run-split-row" key={split.km}>
+                        <span>{split.km} км</span>
+                        <b>{fmt(split.durationSec)}</b>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              !detailLoading && (
+                <div className="prep-hint">
+                  Секундные данные Zepp сейчас недоступны.
+                </div>
+              )
+            )}
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }
