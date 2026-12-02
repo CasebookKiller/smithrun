@@ -344,13 +344,15 @@ export default function PastRaces() {
 
   const renderForm = () => (
     <div className="prep-form">
-                <div className="prep-form-row">
-                  <InputText
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Название забега"
-                    maxLength={120}
-                  />
+                <InputText
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Название забега"
+                  maxLength={120}
+                  className="w-full"
+                />
+                <div className="prep-form-date">
+                  <span className="prep-form-label">Дата забега</span>
                   <input
                     type="date"
                     className="editor-datetime"

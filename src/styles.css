@@ -3279,3 +3279,20 @@ body {
 .time-of-day__clear:hover {
   color: #e8a838;
 }
+
+/* Дата под названием в форме забега */
+.prep-form-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prep-form-date .prep-form-label {
+  flex: 0 0 auto;
+}
+
+.prep-form-date input {
+  flex: 0 1 190px;
+  min-width: 0;
+}

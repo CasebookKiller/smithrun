@@ -991,13 +991,15 @@ export default function PreparePage({
 
   const raceForm = (
     <div className="prep-form">
-                    <div className="prep-form-row">
-                      <InputText
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="Название старта"
-                        maxLength={120}
-                      />
+                    <InputText
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Название старта"
+                      maxLength={120}
+                      className="w-full"
+                    />
+                    <div className="prep-form-date">
+                      <span className="prep-form-label">Дата старта</span>
                       <input
                         type="date"
                         className="editor-datetime"
