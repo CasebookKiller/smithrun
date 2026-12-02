@@ -1265,6 +1265,7 @@ export default function PreparePage({
           <Button
             rounded
             text
+            className="header-add-btn"
             aria-label="Добавить"
             onClick={() => {
               if (tab === 'starts') {
@@ -1323,10 +1324,6 @@ export default function PreparePage({
                   ? 'Нет предстоящих стартов'
                   : `${upcoming.length} впереди`}
               </span>
-              <Button size="small" onClick={openCreate}>
-                <AppIcon name="add" size={17} />
-                Добавить старт
-              </Button>
             </div>
 
             {upcoming.map((race) => renderRace(race, false))}

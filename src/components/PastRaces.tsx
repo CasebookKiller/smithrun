@@ -633,10 +633,6 @@ export default function PastRaces() {
                 </span>
               </Button>
             )}
-            <Button size="small" onClick={openCreate}>
-              <AppIcon name="add" size={17} />
-              Добавить забег
-            </Button>
           </div>
         </div>
 

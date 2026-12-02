@@ -3356,3 +3356,19 @@ body:has(.p-dialog-mask) {
 .p-dialog-content {
   overscroll-behavior: contain;
 }
+
+/* Кнопка «+» в шапке: заметный золотой фон */
+.p-button.header-add-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e8a838 !important;
+  color: #171c26 !important;
+  box-shadow: 0 2px 10px rgba(232, 168, 56, 0.35);
+}
+
+.p-button.header-add-btn:hover {
+  background: #f0b654 !important;
+}
