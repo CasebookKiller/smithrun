@@ -783,7 +783,6 @@ export default function PreparePage({
   const [periods, setPeriods] = useState<Record<string, number>>({});
   const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
-  const [fabOpen, setFabOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [tab, setTab] = useState<'starts' | 'results' | 'ai'>('starts');
 
@@ -1286,6 +1285,22 @@ export default function PreparePage({
         </Button>
         <BrandHome icon="emoji_events" label="Забеги" onClick={onHome} />
         <div className="header-spacer" />
+        {(tab === 'starts' || tab === 'results') && (
+          <Button
+            rounded
+            text
+            aria-label="Добавить"
+            onClick={() => {
+              if (tab === 'starts') {
+                openCreate();
+              } else {
+                window.dispatchEvent(new Event('smithrun:new-race-result'));
+              }
+            }}
+          >
+            <AppIcon name="add" size={22} />
+          </Button>
+        )}
         <Button rounded text aria-label="Тренировки" onClick={onOpenTraining}>
           <AppIcon name="sprint" size={20} />
         </Button>
@@ -1494,45 +1509,6 @@ export default function PreparePage({
         </details>
         )}
       </main>
-
-      {isMobile && (
-        <div className="prep-fab">
-          {fabOpen && (
-            <div className="prep-fab-menu">
-              <button
-                type="button"
-                onClick={() => {
-                  setFabOpen(false);
-                  openCreate();
-                }}
-              >
-                <AppIcon name="add" size={16} />
-                Новый старт
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFabOpen(false);
-                  window.dispatchEvent(
-                    new Event('smithrun:new-race-result')
-                  );
-                }}
-              >
-                <AppIcon name="flag" size={16} />
-                Прошедший забег
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className="prep-fab-main"
-            aria-label="Добавить"
-            onClick={() => setFabOpen((prev) => !prev)}
-          >
-            <AppIcon name={fabOpen ? 'close' : 'add'} size={24} />
-          </button>
-        </div>
-      )}
 
       <Dialog
         visible={formOpen}
