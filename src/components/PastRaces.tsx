@@ -611,8 +611,8 @@ export default function PastRaces() {
         <div className="prep-toolbar">
           <span className="prep-hint">
             {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
-            Zepp {summary.zepp} · таймер{' '}
-            {summary.timer} · ручных {summary.manual} · без Zepp{' '}
+            с устройством {summary.zepp} · таймер{' '}
+            {summary.timer} · ручных {summary.manual} · без устройства{' '}
             {summary.withoutZepp}
             {filteredItems.length !== items.length
               ? ` · показано ${filteredItems.length}`
@@ -649,7 +649,7 @@ export default function PastRaces() {
           <div className="prep-chips">
             {[
               { key: 'all', label: 'Все' },
-              { key: 'without', label: 'Без Zepp' },
+              { key: 'without', label: 'Без устройства' },
               { key: 'rated', label: 'С оценкой' },
             ].map((chip) => (
               <button

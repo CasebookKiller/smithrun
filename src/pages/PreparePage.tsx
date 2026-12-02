@@ -783,6 +783,7 @@ export default function PreparePage({
   const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
   const [fabOpen, setFabOpen] = useState(false);
+  const [tab, setTab] = useState<'starts' | 'results' | 'ai'>('starts');
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -792,6 +793,13 @@ export default function PreparePage({
       periods[race.id] ??
       (saved != null && PERIODS.includes(saved) ? saved : 90)
     );
+  };
+
+  const cyclePeriod = (race: PlannedRace) => {
+    const current = periodFor(race);
+    const index = PERIODS.indexOf(current);
+    const next = PERIODS[(index + 1) % PERIODS.length];
+    setPeriods((prev) => ({ ...prev, [race.id]: next }));
   };
 
   const loadSummary = useCallback(async (days: number) => {
@@ -1185,25 +1193,21 @@ export default function PreparePage({
         {race.notes && <p className="prep-notes">{race.notes}</p>}
 
         <div className="prep-period">
-          <span className="prep-form-label">Период:</span>
-          {PERIODS.map((days) => (
-            <button
-              key={days}
-              type="button"
-              className={`prep-chip${period === days ? ' is-active' : ''}`}
-              onClick={() =>
-                setPeriods((prev) => ({ ...prev, [race.id]: days }))
-              }
-            >
-              {days} дн.
-            </button>
-          ))}
+          <span className="prep-form-label">Период оценки</span>
+          <button
+            type="button"
+            className="prep-chip is-active prep-period-cycle"
+            title="Переключить 90 / 182 / 365 дней"
+            onClick={() => cyclePeriod(race)}
+          >
+            {period} дн.
+          </button>
           <button
             type="button"
             className="prep-help-btn"
-            aria-label="Что значит период"
+            aria-label="Что значит период оценки"
             aria-expanded={helpId === race.id}
-            title="Что значит период"
+            title="Что значит период оценки"
             onClick={() =>
               setHelpId((prev) => (prev === race.id ? null : race.id))
             }
@@ -1278,10 +1282,31 @@ export default function PreparePage({
       </header>
 
       <main className="timeline-main prep-main">
+        <div className="prep-tabs">
+          {[
+            { key: 'starts', label: 'Старты' },
+            { key: 'results', label: 'Результаты' },
+            { key: 'ai', label: 'ИИ' },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
+              onClick={() =>
+                setTab(item.key as 'starts' | 'results' | 'ai')
+              }
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'starts' && (
+        <>
         <details className="prep-summary prep-summary-fold">
           <summary className="prep-summary-head">
             <span className="prep-summary-title">
-              <AppIcon name="smart_toy" size={18} /> Период оценки
+              <AppIcon name="smart_toy" size={18} /> Сводка за период
             </span>
             <span className="prep-summary-note">
               используется ИИ для оценки спортивной формы
@@ -1400,9 +1425,12 @@ export default function PreparePage({
             )}
           </div>
         </details>
+        </>
+        )}
 
-        <PastRaces />
+        {tab === 'results' && <PastRaces />}
 
+        {tab === 'ai' && (
         <details className="prep-panel">
           <summary className="prep-panel-head">
             <AppIcon name="military_tech" size={18} />
@@ -1451,6 +1479,7 @@ export default function PreparePage({
             )}
           </div>
         </details>
+        )}
       </main>
 
       {isMobile && (
