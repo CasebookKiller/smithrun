@@ -530,7 +530,7 @@ export default function PastRaces() {
             const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
-                <div className="prep-result-head">
+                <div className="prep-result-body">
                   <div className="prep-result-main">
                     <strong>{item.name ?? 'Забег'}</strong>
                     <div className="prep-result-sub">
@@ -553,93 +553,109 @@ export default function PastRaces() {
                       )}
                     </div>
                   </div>
-                  <div className="prep-result-actions">
-                    {item.source === 'manual' && (
-                      <Button
-                        rounded
-                        text
-                        aria-label="Связать с Zepp"
-                        title="Найти эту пробежку в Zepp"
-                        disabled={linkBusy && linkFor === item.id}
-                        onClick={() => void openLink(item)}
+
+                  <div className="prep-result-meta">
+                    <span>{km(Number(item.distance_km))}</span>
+                    <strong>{fmtTarget(item.time_sec)}</strong>
+                  </div>
+
+                  <div
+                    className="prep-result-rating"
+                    role="group"
+                    aria-label="Оценка забега"
+                  >
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={`prep-run-star${
+                          value <= rating ? ' is-on' : ''
+                        }`}
+                        aria-label={`Оценить на ${value}`}
+                        aria-pressed={value <= rating}
+                        onClick={() => void setRating(item, value)}
                       >
-                        <AppIcon name="link" size={18} />
+                        <AppIcon
+                          name="star"
+                          size={16}
+                          filled={value <= rating}
+                        />
+                      </button>
+                    ))}
+                  </div>
+
+                  {item.notes && <p className="prep-notes">{item.notes}</p>}
+
+                  {linkFor === item.id && (
+                    <div className="prep-link-panel">
+                      <div className="prep-link-title">
+                        Похожие пробежки Zepp
+                      </div>
+                      {linkBusy && <div className="prep-hint">Ищем…</div>}
+                      {linkError && (
+                        <div className="prep-error">{linkError}</div>
+                      )}
+                      {!linkBusy && linkItems && linkItems.length === 0 && (
+                        <div className="prep-hint">
+                          Похожих пробежек не нашлось. Можно ввести результат
+                          вручную — оценка всё равно сохранится.
+                        </div>
+                      )}
+                      {!linkBusy &&
+                        linkItems?.map((match) => (
+                          <div className="prep-link-row" key={match.trackId}>
+                            <span>
+                              {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
+                              {fmtTarget(match.timeSec)}
+                              {match.avgHr != null
+                                ? ` · ${match.avgHr} ♥`
+                                : ''}
+                            </span>
+                            <Button
+                              size="small"
+                              text
+                              disabled={linkBusy}
+                              onClick={() =>
+                                void linkZepp(item, match.trackId)
+                              }
+                            >
+                              Привязать
+                            </Button>
+                          </div>
+                        ))}
+                      <Button
+                        size="small"
+                        text
+                        onClick={() => setLinkFor(null)}
+                      >
+                        Закрыть
                       </Button>
-                    )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="prep-result-actions">
+                  {item.source === 'manual' && (
                     <Button
                       rounded
                       text
-                      aria-label="Править"
-                      onClick={() => openEdit(item)}
+                      aria-label="Связать с Zepp"
+                      title="Найти эту пробежку в Zepp"
+                      disabled={linkBusy && linkFor === item.id}
+                      onClick={() => void openLink(item)}
                     >
-                      <AppIcon name="edit" size={18} />
+                      <AppIcon name="link" size={18} />
                     </Button>
-                  </div>
+                  )}
+                  <Button
+                    rounded
+                    text
+                    aria-label="Править"
+                    onClick={() => openEdit(item)}
+                  >
+                    <AppIcon name="edit" size={18} />
+                  </Button>
                 </div>
-                <div className="prep-result-meta">
-                  <span>{km(Number(item.distance_km))}</span>
-                  <strong>{fmtTarget(item.time_sec)}</strong>
-                </div>
-                <div
-                  className="prep-result-rating"
-                  role="group"
-                  aria-label="Оценка забега"
-                >
-                  {[1, 2, 3, 4, 5].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={`prep-run-star${
-                        value <= rating ? ' is-on' : ''
-                      }`}
-                      aria-label={`Оценить на ${value}`}
-                      aria-pressed={value <= rating}
-                      onClick={() => void setRating(item, value)}
-                    >
-                      <AppIcon name="star" size={16} filled={value <= rating} />
-                    </button>
-                  ))}
-                </div>
-                {item.notes && <p className="prep-notes">{item.notes}</p>}
-
-                {linkFor === item.id && (
-                  <div className="prep-link-panel">
-                    <div className="prep-link-title">Похожие пробежки Zepp</div>
-                    {linkBusy && <div className="prep-hint">Ищем…</div>}
-                    {linkError && <div className="prep-error">{linkError}</div>}
-                    {!linkBusy && linkItems && linkItems.length === 0 && (
-                      <div className="prep-hint">
-                        Похожих пробежек не нашлось. Можно ввести результат
-                        вручную — оценка всё равно сохранится.
-                      </div>
-                    )}
-                    {!linkBusy &&
-                      linkItems?.map((match) => (
-                        <div className="prep-link-row" key={match.trackId}>
-                          <span>
-                            {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
-                            {fmtTarget(match.timeSec)}
-                            {match.avgHr != null ? ` · ${match.avgHr} ♥` : ''}
-                          </span>
-                          <Button
-                            size="small"
-                            text
-                            disabled={linkBusy}
-                            onClick={() => void linkZepp(item, match.trackId)}
-                          >
-                            Привязать
-                          </Button>
-                        </div>
-                      ))}
-                    <Button
-                      size="small"
-                      text
-                      onClick={() => setLinkFor(null)}
-                    >
-                      Закрыть
-                    </Button>
-                  </div>
-                )}
               </article>
             );
           })
