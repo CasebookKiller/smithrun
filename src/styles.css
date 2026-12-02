@@ -2754,3 +2754,10 @@ body {
   gap: 0.4rem;
   min-width: 0;
 }
+
+/* Компактные действия в карточке забега — больше места названию на телефоне */
+.prep-result-actions .p-button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
