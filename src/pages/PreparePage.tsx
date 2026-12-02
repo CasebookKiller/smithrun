@@ -15,16 +15,15 @@ import {
   type PlannedRace,
   type RaceSession,
   type Readiness,
-  type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
-import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
 import TimeField from '../components/TimeField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { useIsMobile } from '../lib/useIsMobile';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 interface Props {
   brand: string;
@@ -761,12 +760,6 @@ export default function PreparePage({
   onOpenTraining,
   onHome,
 }: Props) {
-  const [summary, setSummary] = useState<TrainingSummary | null>(null);
-  const [summaryDays, setSummaryDays] = useState(getSummaryDays);
-  const [summaryHelp, setSummaryHelp] = useState(false);
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState<string | null>(null);
-
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);
   const [races, setRaces] = useState<RaceSession[]>([]);
@@ -785,6 +778,7 @@ export default function PreparePage({
   const isMobile = useIsMobile(900);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [tab, setTab] = useState<'starts' | 'results' | 'ai'>('starts');
+  useBodyScrollLock(formOpen);
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -802,19 +796,6 @@ export default function PreparePage({
     const next = PERIODS[(index + 1) % PERIODS.length];
     setPeriods((prev) => ({ ...prev, [race.id]: next }));
   };
-
-  const loadSummary = useCallback(async (days: number) => {
-    setSummaryLoading(true);
-    setSummaryError(null);
-    try {
-      const res = await api.trainingSummary(days);
-      setSummary(res.summary);
-    } catch (err) {
-      setSummaryError(errorText(err));
-    } finally {
-      setSummaryLoading(false);
-    }
-  }, []);
 
   const loadPlanned = useCallback(async () => {
     setPlannedLoading(true);
@@ -851,11 +832,6 @@ export default function PreparePage({
       /* история не критична */
     }
   }, []);
-
-  useEffect(() => {
-    saveSummaryDays(summaryDays);
-    void loadSummary(summaryDays);
-  }, [loadSummary, summaryDays]);
 
   useEffect(() => {
     void loadPlanned();
@@ -1331,95 +1307,6 @@ export default function PreparePage({
 
         {tab === 'starts' && (
         <>
-        <section className="prep-summary">
-          <div className="prep-summary-head">
-            <span className="prep-summary-title">
-              <AppIcon name="smart_toy" size={18} /> Сводка за период
-            </span>
-            <span className="prep-summary-note">
-              используется ИИ для оценки спортивной формы
-            </span>
-          </div>
-          <div className="prep-summary-body">
-            <div className="prep-period">
-              <span className="prep-form-label">Период:</span>
-              {PERIODS.map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  className={`prep-chip${summaryDays === days ? ' is-active' : ''}`}
-                  onClick={() => setSummaryDays(days)}
-                >
-                  {days} дн.
-                </button>
-              ))}
-              <button
-                type="button"
-                className="prep-help-btn"
-                aria-label="Что значит период оценки"
-                aria-expanded={summaryHelp}
-                title="Что значит период оценки"
-                onClick={() => setSummaryHelp((prev) => !prev)}
-              >
-                <AppIcon name="help" size={16} />
-              </button>
-            </div>
-
-          {summaryHelp && (
-            <div className="prep-help-pop" role="note">
-              Период сводки — за какой срок считаем пробежки, километры,
-              длинную, темп и регулярность. На оценку готовности не влияет: у
-              каждого старта свой период.
-            </div>
-          )}
-
-          {summaryLoading && (
-            <div className="prep-loading">Загружаем сводку из Zepp…</div>
-          )}
-          {!summaryLoading && summaryError && (
-            <div className="prep-empty">
-              <AppIcon name="watch" size={28} />
-              <span>{summaryError}</span>
-              <Button size="small" text onClick={onOpenAccount}>
-                Открыть аккаунт
-              </Button>
-            </div>
-          )}
-          {!summaryLoading && !summaryError && summary && (
-            <>
-              <div className="prep-stats">
-                <div className="prep-stat">
-                  <span className="prep-stat-value">{summary.runs}</span>
-                  <span className="prep-stat-label">пробежек</span>
-                </div>
-                <div className="prep-stat">
-                  <span className="prep-stat-value">
-                    {summary.totalKm}
-                  </span>
-                  <span className="prep-stat-label">км всего</span>
-                </div>
-                <div className="prep-stat">
-                  <span className="prep-stat-value">
-                    {summary.longest ? km(summary.longest.distanceKm) : '—'}
-                  </span>
-                  <span className="prep-stat-label">длинная</span>
-                </div>
-                <div className="prep-stat">
-                  <span className="prep-stat-value">
-                    {summary.avgPaceLabel}
-                  </span>
-                  <span className="prep-stat-label">средний темп</span>
-                </div>
-              </div>
-              <div className="prep-summary-line">
-                {summary.days} дней · тренировок в {summary.daysWithTraining}{' '}
-                дн · {km(summary.weeklyKm)}/нед · {summary.daysPerWeek} дн/нед
-              </div>
-            </>
-          )}
-          </div>
-        </section>
-
         <section className="prep-panel">
           <div className="prep-panel-head">
             <AppIcon name="flag" size={18} />

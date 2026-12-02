@@ -20,6 +20,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import FullscreenCard from './FullscreenCard';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 interface Props {
   onConfigChanged: () => void;
@@ -128,6 +129,7 @@ export default function OwnerPanel({
   const [transferPassword, setTransferPassword] = useState('');
   const [transferBusy, setTransferBusy] = useState(false);
   const [transferError, setTransferError] = useState<string | null>(null);
+  useBodyScrollLock(transferOpen || roleTarget != null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 

@@ -3347,3 +3347,12 @@ body {
   min-width: 4.6rem;
   text-align: center;
 }
+
+/* Не даём странице прокручиваться под диалогом */
+body:has(.p-dialog-mask) {
+  overflow: hidden;
+}
+
+.p-dialog-content {
+  overscroll-behavior: contain;
+}

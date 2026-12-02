@@ -25,6 +25,7 @@ import TimeOfDayField from './TimeOfDayField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { useIsMobile } from '../lib/useIsMobile';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
 
@@ -98,6 +99,7 @@ export default function PastRaces() {
   >({});
   const [suggestBusy, setSuggestBusy] = useState(false);
   const isMobile = useIsMobile(900);
+  useBodyScrollLock(formOpen);
   const [query, setQuery] = useState('');
   const [listFilter, setListFilter] = useState<'all' | 'without' | 'rated'>(
     'all'
