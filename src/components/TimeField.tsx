@@ -9,6 +9,9 @@ interface Props {
   label?: string;
   onValue: (value: number | null) => void;
   ariaLabel?: string;
+  /** Не подставлять 0 при уходе с пустого поля. */
+  keepEmpty?: boolean;
+  placeholder?: string;
 }
 
 export default function TimeField({
@@ -17,6 +20,8 @@ export default function TimeField({
   label,
   onValue,
   ariaLabel,
+  keepEmpty = false,
+  placeholder = '0',
 }: Props) {
   return (
     <span className="time-field">
@@ -26,7 +31,7 @@ export default function TimeField({
         pattern="[0-9]*"
         className="time-field__input"
         value={value == null ? '' : String(value)}
-        placeholder="0"
+        placeholder={placeholder}
         maxLength={2}
         aria-label={ariaLabel ?? label}
         onChange={(e) => {
@@ -38,7 +43,7 @@ export default function TimeField({
           onValue(Math.min(max, Number(digits)));
         }}
         onBlur={() => {
-          if (value == null) onValue(0);
+          if (value == null && !keepEmpty) onValue(0);
         }}
       />
       {label && <span className="time-field__label">{label}</span>}

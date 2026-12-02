@@ -21,6 +21,7 @@ import {
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
 import TimeField from './TimeField';
+import TimeOfDayField from './TimeOfDayField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { useIsMobile } from '../lib/useIsMobile';
@@ -358,18 +359,17 @@ export default function PastRaces() {
                   />
                 </div>
     
-                <div className="prep-form-row">
+                <div className="prep-time-field">
                   <span className="prep-form-label">Время старта</span>
-                  <input
-                    type="time"
-                    className="editor-datetime"
-                    value={form.startTime}
-                    onChange={(e) =>
-                      setForm({ ...form, startTime: e.target.value })
+                  <TimeOfDayField
+                    value={form.startTime || null}
+                    onChange={(v) =>
+                      setForm({ ...form, startTime: v ?? '' })
                     }
                   />
                   <span className="prep-hint">
-                    Необязательно — помогает точнее найти пробежку в Zepp
+                    Необязательно — помогает точнее найти пробежку в Zepp.
+                    Можно оставить пустым.
                   </span>
                 </div>
     

@@ -3244,3 +3244,38 @@ body {
     border-radius: 0 !important;
   }
 }
+
+/* Время старта без нативного пикера */
+.prep-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.time-of-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.time-of-day__sep {
+  color: #8b93a7;
+  font-weight: 600;
+}
+
+.time-of-day__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.time-of-day__clear:hover {
+  color: #e8a838;
+}
