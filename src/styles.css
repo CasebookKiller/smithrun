@@ -2790,3 +2790,46 @@ body {
 .prep-result > .prep-form {
   grid-column: 1 / -1;
 }
+
+/* Заметки к пробежкам Zepp */
+.prep-run-note {
+  margin: 0.2rem 0 0 4.8rem;
+  font-size: 0.74rem;
+}
+
+.prep-run-note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.prep-run-note-view {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  color: #c3c8d4;
+  line-height: 1.35;
+}
+
+.prep-run-note-view span {
+  overflow-wrap: anywhere;
+}
+
+.prep-run-note-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 32rem;
+}
+
+.prep-run-note-actions {
+  display: flex;
+  gap: 0.3rem;
+}

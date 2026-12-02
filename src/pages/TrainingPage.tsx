@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { InputText } from 'primereact/inputtext';
 
 import { api, type TrainingRun } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -41,8 +42,12 @@ export default function TrainingPage({
 }: Props) {
   const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [recentError, setRecentError] = useState<string | null>(null);
-  // Оценки по trackId записи Zepp; 0 — оценки нет.
+  // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [noteFor, setNoteFor] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteBusy, setNoteBusy] = useState(false);
 
   const loadRecent = useCallback(async () => {
     setRecentError(null);
@@ -53,11 +58,14 @@ export default function TrainingPage({
       ]);
       setRecent(summary.recent);
       if (feedback) {
-        const next: Record<string, number> = {};
+        const nextRatings: Record<string, number> = {};
+        const nextNotes: Record<string, string> = {};
         for (const item of feedback.items) {
-          next[item.externalId] = item.rating;
+          if (item.rating != null) nextRatings[item.externalId] = item.rating;
+          if (item.note) nextNotes[item.externalId] = item.note;
         }
-        setRatings(next);
+        setRatings(nextRatings);
+        setNotes(nextNotes);
       }
     } catch {
       setRecentError('Нет данных из Zepp.');
@@ -79,6 +87,7 @@ export default function TrainingPage({
       await api.saveRunFeedback(run.trackId, {
         rating: next > 0 ? next : null,
         runDate: run.date,
+        note: notes[run.trackId] ?? null,
       });
     } catch {
       setRatings(snapshot);
@@ -89,6 +98,36 @@ export default function TrainingPage({
   useEffect(() => {
     void loadRecent();
   }, [loadRecent]);
+
+  const openNote = (run: TrainingRun) => {
+    setNoteFor(run.trackId);
+    setNoteDraft(notes[run.trackId] ?? '');
+  };
+
+  const saveNote = async (run: TrainingRun) => {
+    const text = noteDraft.trim();
+    const prevNotes = notes;
+    setNotes((prev) => {
+      const copy = { ...prev };
+      if (text) copy[run.trackId] = text;
+      else delete copy[run.trackId];
+      return copy;
+    });
+    setNoteFor(null);
+    setNoteBusy(true);
+    try {
+      await api.saveRunFeedback(run.trackId, {
+        rating: ratings[run.trackId] ?? null,
+        runDate: run.date,
+        note: text || null,
+      });
+    } catch {
+      setNotes(prevNotes);
+      setRecentError('Не удалось сохранить заметку');
+    } finally {
+      setNoteBusy(false);
+    }
+  };
 
   return (
     <div className="timeline">
@@ -163,6 +202,57 @@ export default function TrainingPage({
                           />
                         </button>
                       ))}
+                    </div>
+
+                    <div className="prep-run-note">
+                      {noteFor === run.trackId ? (
+                        <div className="prep-run-note-edit">
+                          <InputText
+                            value={noteDraft}
+                            onChange={(e) => setNoteDraft(e.target.value)}
+                            placeholder="Как прошла тренировка"
+                            maxLength={500}
+                            className="w-full"
+                          />
+                          <div className="prep-run-note-actions">
+                            <Button
+                              size="small"
+                              disabled={noteBusy}
+                              onClick={() => void saveNote(run)}
+                            >
+                              Сохранить
+                            </Button>
+                            <Button
+                              size="small"
+                              text
+                              onClick={() => setNoteFor(null)}
+                            >
+                              Отмена
+                            </Button>
+                          </div>
+                        </div>
+                      ) : notes[run.trackId] ? (
+                        <div className="prep-run-note-view">
+                          <span>{notes[run.trackId]}</span>
+                          <button
+                            type="button"
+                            className="prep-run-note-btn"
+                            aria-label="Изменить заметку"
+                            onClick={() => openNote(run)}
+                          >
+                            <AppIcon name="edit_note" size={15} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="prep-run-note-btn"
+                          onClick={() => openNote(run)}
+                        >
+                          <AppIcon name="add_comment" size={15} />
+                          Заметка
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

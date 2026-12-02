@@ -102,7 +102,7 @@ export interface AdminCloud {
 export interface RunFeedback {
   source: string;
   externalId: string;
-  rating: number;
+  rating: number | null;
   note: string | null;
   runDate: string;
   updatedAt?: string;
