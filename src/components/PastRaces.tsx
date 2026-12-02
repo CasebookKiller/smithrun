@@ -599,13 +599,12 @@ export default function PastRaces() {
 
   return (
     <>
-    <details className="prep-panel" open>
-      <summary className="prep-panel-head">
+    <section className="prep-panel">
+      <div className="prep-panel-head">
         <AppIcon name="emoji_events" size={18} />
         <span>Прошедшие забеги</span>
         <span className="prep-panel-count">{items.length}</span>
-        <AppIcon name="expand_more" size={18} className="prep-chevron" />
-      </summary>
+      </div>
 
       <div className="prep-panel-body">
         <div className="prep-toolbar">
@@ -853,7 +852,7 @@ export default function PastRaces() {
           })
         )}
       </div>
-    </details>
+    </section>
 
     <Dialog
       visible={formOpen}

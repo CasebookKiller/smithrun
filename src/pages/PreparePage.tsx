@@ -1331,16 +1331,15 @@ export default function PreparePage({
 
         {tab === 'starts' && (
         <>
-        <details className="prep-summary prep-summary-fold">
-          <summary className="prep-summary-head">
+        <section className="prep-summary">
+          <div className="prep-summary-head">
             <span className="prep-summary-title">
               <AppIcon name="smart_toy" size={18} /> Сводка за период
             </span>
             <span className="prep-summary-note">
               используется ИИ для оценки спортивной формы
             </span>
-            <AppIcon name="expand_more" size={18} className="prep-chevron" />
-          </summary>
+          </div>
           <div className="prep-summary-body">
             <div className="prep-period">
               <span className="prep-form-label">Период:</span>
@@ -1419,17 +1418,16 @@ export default function PreparePage({
             </>
           )}
           </div>
-        </details>
+        </section>
 
-        <details className="prep-panel" open>
-          <summary className="prep-panel-head">
+        <section className="prep-panel">
+          <div className="prep-panel-head">
             <AppIcon name="flag" size={18} />
             <span>Планируемые старты</span>
             <span className="prep-panel-count">
               {plannedLoading ? '…' : upcoming.length}
             </span>
-            <AppIcon name="expand_more" size={18} className="prep-chevron" />
-          </summary>
+          </div>
 
           <div className="prep-panel-body">
             <div className="prep-toolbar">
@@ -1452,20 +1450,19 @@ export default function PreparePage({
               </>
             )}
           </div>
-        </details>
+        </section>
         </>
         )}
 
         {tab === 'results' && <PastRaces />}
 
         {tab === 'ai' && (
-        <details className="prep-panel">
-          <summary className="prep-panel-head">
+        <section className="prep-panel">
+          <div className="prep-panel-head">
             <AppIcon name="military_tech" size={18} />
             <span>Забеги с ИИ</span>
             <span className="prep-panel-count">{finishedRaces.length}</span>
-            <AppIcon name="expand_more" size={18} className="prep-chevron" />
-          </summary>
+          </div>
           <div className="prep-panel-body">
             {finishedRaces.length === 0 ? (
               <div className="prep-hint">
@@ -1506,7 +1503,7 @@ export default function PreparePage({
               })
             )}
           </div>
-        </details>
+        </section>
         )}
       </main>
 
