@@ -282,6 +282,7 @@ export default function PastRaces() {
         <div className="prep-toolbar">
           <span className="prep-hint">
             Только старты, не тренировки — ИИ учитывает их в анализе.
+            ЛР — личный рекорд на дистанции.
           </span>
           <Button size="small" onClick={openCreate}>
             <AppIcon name="add" size={17} />
@@ -508,7 +509,12 @@ export default function PastRaces() {
                 <div className="prep-result-head">
                   <strong>{item.name ?? 'Забег'}</strong>
                   {bestIds.has(item.id) && (
-                    <span className="prep-pb">PB</span>
+                    <span
+                      className="prep-pb"
+                      title="Личный рекорд на этой дистанции"
+                    >
+                      ЛР
+                    </span>
                   )}
                   {item.source === 'zepp' && (
                     <span className="prep-source">Zepp</span>
