@@ -14,6 +14,7 @@ import {
   type RaceResult,
   type RaceResultInput,
   type RaceResultMatch,
+  type RaceResultSuggestion,
   type RaceResultZeppMatch,
 } from '../api';
 import AppIcon from './AppIcon';
@@ -72,6 +73,10 @@ export default function PastRaces() {
   const [linkItems, setLinkItems] = useState<RaceResultZeppMatch[] | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<
+    Record<string, RaceResultSuggestion>
+  >({});
+  const [suggestBusy, setSuggestBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -245,6 +250,23 @@ export default function PastRaces() {
     setEditingId(null);
   };
 
+  const findSuggestions = async () => {
+    setSuggestBusy(true);
+    setError(null);
+    try {
+      const res = await api.raceResultSuggestions(
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      );
+      const next: Record<string, RaceResultSuggestion> = {};
+      for (const item of res.items) next[item.raceId] = item;
+      setSuggestions(next);
+    } catch {
+      setError('Не удалось проверить совпадения с Zepp.');
+    } finally {
+      setSuggestBusy(false);
+    }
+  };
+
   const openLink = async (item: RaceResult) => {
     setLinkFor(item.id);
     setLinkItems(null);
@@ -269,6 +291,11 @@ export default function PastRaces() {
     try {
       await api.raceResultLinkZepp(item.id, trackId);
       setLinkFor(null);
+      setSuggestions((prev) => {
+        const copy = { ...prev };
+        delete copy[item.id];
+        return copy;
+      });
       await load();
     } catch {
       setLinkError('Не удалось привязать пробежку.');
@@ -502,6 +529,18 @@ export default function PastRaces() {
               </div>
   );
 
+  const summary = useMemo(() => {
+    let zepp = 0;
+    let timer = 0;
+    let manual = 0;
+    for (const item of items) {
+      if (item.source === 'zepp') zepp += 1;
+      else if (item.source === 'race_session') timer += 1;
+      else manual += 1;
+    }
+    return { zepp, timer, manual, withoutZepp: timer + manual };
+  }, [items]);
+
   return (
     <details className="prep-panel" open>
       <summary className="prep-panel-head">
@@ -514,13 +553,29 @@ export default function PastRaces() {
       <div className="prep-panel-body">
         <div className="prep-toolbar">
           <span className="prep-hint">
-            Только старты, не тренировки — ИИ учитывает их в анализе.
-            ЛР — личный рекорд на дистанции.
+            Всего {items.length}: Zepp {summary.zepp} · таймер{' '}
+            {summary.timer} · ручных {summary.manual}; без связи с Zepp —{' '}
+            {summary.withoutZepp}. ЛР — личный рекорд на дистанции.
           </span>
-          <Button size="small" onClick={openCreate}>
-            <AppIcon name="add" size={17} />
-            Добавить забег
-          </Button>
+          <div className="prep-toolbar-actions">
+            {summary.manual > 0 && (
+              <Button
+                size="small"
+                text
+                disabled={suggestBusy}
+                onClick={() => void findSuggestions()}
+              >
+                <AppIcon name="search" size={16} />
+                <span>
+                  {suggestBusy ? 'Ищем…' : 'Найти похожие в Zepp'}
+                </span>
+              </Button>
+            )}
+            <Button size="small" onClick={openCreate}>
+              <AppIcon name="add" size={17} />
+              Добавить забег
+            </Button>
+          </div>
         </div>
 
         {bests.length > 0 && (
@@ -571,6 +626,17 @@ export default function PastRaces() {
                       )}
                       {item.source === 'race_session' && (
                         <span className="prep-source">Таймер</span>
+                      )}
+                      {suggestions[item.id] && (
+                        <button
+                          type="button"
+                          className="prep-suggest"
+                          title={suggestions[item.id].reasons.join(' · ')}
+                          onClick={() => void openLink(item)}
+                        >
+                          <AppIcon name="search" size={13} />
+                          Похоже {suggestions[item.id].score}%
+                        </button>
                       )}
                     </div>
                   </div>

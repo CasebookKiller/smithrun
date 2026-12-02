@@ -279,6 +279,17 @@ export interface RaceResultInput {
   linkTo?: { type: RaceResultMatch['type']; id: string };
 }
 
+export interface RaceResultSuggestion {
+  raceId: string;
+  trackId: string;
+  date: string;
+  distanceKm: number;
+  timeSec: number;
+  avgHr: number | null;
+  score: number;
+  reasons: string[];
+}
+
 export interface RaceResultZeppMatch {
   trackId: string;
   date: string;
@@ -641,6 +652,12 @@ export const api = {
     return request<{ ok: true; item: RaceResult }>(
       `/race-results/${encodeURIComponent(id)}`,
       { method: 'PATCH', body: JSON.stringify(input) }
+    );
+  },
+  async raceResultSuggestions(timezone?: string) {
+    const query = timezone ? `?timezone=${encodeURIComponent(timezone)}` : '';
+    return request<{ ok: true; items: RaceResultSuggestion[] }>(
+      `/race-results/match-suggestions${query}`
     );
   },
   async raceResultZeppMatches(id: string, timezone?: string) {
