@@ -28,7 +28,7 @@ export default function OwnerPage({
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
-        <BrandHome icon="admin_panel_settings" label="Владельцу" onClick={onHome} />
+        <BrandHome icon="admin_panel_settings" label="Владелец" onClick={onHome} />
         <div className="header-spacer" />
       </header>
 

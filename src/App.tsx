@@ -50,7 +50,7 @@ export default function App() {
     focusRaceFromHash
   );
   const [brand, setBrand] = useState(
-    () => localStorage.getItem('smithrun_brand') ?? 'Живой журнал'
+    () => localStorage.getItem('smithrun_brand') ?? 'Беговой журнал'
   );
 
   const loadConfig = useCallback(async () => {

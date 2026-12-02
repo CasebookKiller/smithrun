@@ -211,7 +211,7 @@ export default function OwnerPanel({ onConfigChanged }: Props) {
       <section className="account-card">
         <div className="account-card-head">
           <span className="account-title">
-            <AppIcon name="admin_panel_settings" size={20} /> Владельцу
+            <AppIcon name="admin_panel_settings" size={20} /> Владелец
           </span>
         </div>
 
