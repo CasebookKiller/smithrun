@@ -57,6 +57,23 @@ function newForm(): FormState {
   };
 }
 
+function plural(
+  value: number,
+  forms: [string, string, string]
+): string {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (
+    mod10 >= 2 &&
+    mod10 <= 4 &&
+    (mod100 < 12 || mod100 > 14)
+  ) {
+    return forms[1];
+  }
+  return forms[2];
+}
+
 export default function PastRaces() {
   const [items, setItems] = useState<RaceResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -561,7 +578,8 @@ export default function PastRaces() {
       <div className="prep-panel-body">
         <div className="prep-toolbar">
           <span className="prep-hint">
-            {items.length} забегов · Zepp {summary.zepp} · таймер{' '}
+            {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
+            Zepp {summary.zepp} · таймер{' '}
             {summary.timer} · ручных {summary.manual} · без Zepp{' '}
             {summary.withoutZepp}
           </span>
