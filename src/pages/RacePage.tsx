@@ -207,7 +207,7 @@ export default function RacePage({ onBack }: Props) {
       const res = await api.trainingForecast(distance, target);
       setForecast(res.forecast);
     } catch {
-      setError('Не удалось получить прогноз (нужна история Zepp)');
+      setError('Не удалось получить прогноз (нужна история пробежек)');
     } finally {
       setForecastBusy(false);
     }
@@ -566,7 +566,7 @@ export default function RacePage({ onBack }: Props) {
                   {forecast.ai ? ' · ИИ' : ' · расчёт'}
                 </div>
                 <div className="forecast-source">
-                  Zepp за 120 дней · {forecast.runsUsed} пробежек
+                  Устройство за 120 дней · {forecast.runsUsed} пробежек
                   {forecast.raceResultsUsed > 0
                     ? ` · ${forecast.raceResultsUsed} прошедших стартов`
                     : ''}

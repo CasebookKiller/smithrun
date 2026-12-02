@@ -141,7 +141,7 @@ export default function TrainingPage({
       }
     } catch {
       setRunsError(
-        before ? 'Не удалось загрузить ещё.' : 'Нет данных из Zepp.'
+        before ? 'Не удалось загрузить ещё.' : 'Нет данных из устройств.'
       );
     } finally {
       setLoadingRuns(false);
@@ -214,7 +214,7 @@ export default function TrainingPage({
       const res = await api.trainingRunDetail(run.trackId);
       setDetail(res);
       if (res.error) {
-        setDetailError('Детали Zepp временно недоступны.');
+        setDetailError('Детали пробежки временно недоступны.');
       }
     } catch {
       setDetailError('Не удалось загрузить детали пробежки.');
@@ -496,7 +496,7 @@ export default function TrainingPage({
             ) : (
               !detailLoading && (
                 <div className="prep-hint">
-                  Секундные данные Zepp сейчас недоступны.
+                  Секундные данные сейчас недоступны.
                 </div>
               )
             )}

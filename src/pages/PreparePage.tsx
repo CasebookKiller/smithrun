@@ -588,10 +588,10 @@ function errorText(err: unknown): string {
     code === 'zepp_meta_incomplete' ||
     code === 'cannot_decrypt'
   ) {
-    return 'Zepp не подключён — подключи его в аккаунте.';
+    return 'Нет подключённого устройства — подключи Zepp в аккаунте.';
   }
-  if (code === 'no_history') return 'В Zepp нет пробежек за последние 120 дней.';
-  if (code === 'zepp_fetch_failed') return 'Zepp не ответил — попробуй позже.';
+  if (code === 'no_history') return 'В устройстве нет пробежек за последние 120 дней.';
+  if (code === 'zepp_fetch_failed') return 'Устройство не ответило — попробуй позже.';
   return 'Не получилось — попробуй ещё раз.';
 }
 
@@ -1206,7 +1206,7 @@ export default function PreparePage({
 
         {helpId === race.id && (
           <div className="prep-help-pop" role="note">
-            <b>Период</b> — за какой срок берём тренировки Zepp для расчёта.
+            <b>Период</b> — за какой срок берём тренировки из устройства для расчёта.
             <ul>
               <li>
                 <b>90 дней</b> — текущая форма: быстрее видно паузы и свежий

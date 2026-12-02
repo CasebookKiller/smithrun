@@ -117,7 +117,7 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
         code === 'no_planned_races'
           ? 'Нет планируемых стартов — добавь их в «Забегах».'
           : code === 'no_history' || code === 'zepp_not_linked'
-            ? 'Нужна история Zepp и подключённое устройство.'
+            ? 'Нужна история пробежек и подключённое устройство.'
             : 'Не удалось построить общий план.'
       );
     } finally {

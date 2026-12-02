@@ -322,7 +322,7 @@ export default function PastRaces() {
       for (const item of res.items) next[item.raceId] = item;
       setSuggestions(next);
     } catch {
-      setError('Не удалось проверить совпадения с Zepp.');
+      setError('Не удалось проверить совпадения.');
     } finally {
       setSuggestBusy(false);
     }
@@ -340,7 +340,7 @@ export default function PastRaces() {
       );
       setLinkItems(res.items);
     } catch {
-      setLinkError('Zepp не ответил — попробуй позже.');
+      setLinkError('Устройство не ответило — попробуй позже.');
     } finally {
       setLinkBusy(false);
     }
@@ -402,7 +402,7 @@ export default function PastRaces() {
                     }
                   />
                   <span className="prep-hint">
-                    Необязательно — помогает точнее найти пробежку в Zepp.
+                    Необязательно — помогает точнее найти пробежку среди записей устройств.
                     Можно оставить пустым.
                   </span>
                 </div>
@@ -629,7 +629,7 @@ export default function PastRaces() {
               >
                 <AppIcon name="search" size={16} />
                 <span>
-                  {suggestBusy ? 'Ищем…' : 'Найти похожие в Zepp'}
+                  {suggestBusy ? 'Ищем…' : 'Найти похожие'}
                 </span>
               </Button>
             )}
@@ -710,7 +710,7 @@ export default function PastRaces() {
                         </span>
                       )}
                       {item.source === 'zepp' && (
-                        <span className="prep-source">Zepp</span>
+                        <span className="prep-source">Устройство</span>
                       )}
                       {item.source === 'race_session' && (
                         <span className="prep-source">Таймер</span>
@@ -764,7 +764,7 @@ export default function PastRaces() {
                   {linkFor === item.id && (
                     <div className="prep-link-panel">
                       <div className="prep-link-title">
-                        Похожие пробежки Zepp
+                        Похожие пробежки из устройств
                       </div>
                       {linkBusy && <div className="prep-hint">Ищем…</div>}
                       {linkError && (
@@ -828,8 +828,8 @@ export default function PastRaces() {
                     <Button
                       rounded
                       text
-                      aria-label="Связать с Zepp"
-                      title="Найти эту пробежку в Zepp"
+                      aria-label="Связать с пробежкой"
+                      title="Найти эту пробежку среди записей устройств"
                       disabled={linkBusy && linkFor === item.id}
                       onClick={() => void openLink(item)}
                     >
