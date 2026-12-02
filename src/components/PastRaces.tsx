@@ -715,6 +715,14 @@ export default function PastRaces() {
                       {item.source === 'race_session' && (
                         <span className="prep-source">Таймер</span>
                       )}
+                      {item.ai_used && (
+                        <span
+                          className="prep-source prep-ai"
+                          title="ИИ использовался в этом забеге: анализ по ходу или прогноз перед стартом"
+                        >
+                          ИИ
+                        </span>
+                      )}
                       {suggestions[item.id] && (
                         <button
                           type="button"

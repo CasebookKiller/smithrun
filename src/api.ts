@@ -252,6 +252,8 @@ export interface RaceResult {
   notes: string | null;
   rating: number | null;
   source: string;
+  /** ИИ использовался в этом забеге (анализ по ходу или прогноз перед стартом). */
+  ai_used?: boolean;
   created_at: string;
 }
 

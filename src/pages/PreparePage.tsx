@@ -13,7 +13,6 @@ import { InputText } from 'primereact/inputtext';
 import {
   api,
   type PlannedRace,
-  type RaceSession,
   type Readiness,
 } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -106,15 +105,7 @@ function fmtTarget(sec: number | null): string {
   return parts.join(' ') || '0 мин.';
 }
 
-function fmtDelta(sec: number): string {
-  const s = Math.abs(Math.round(sec));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = s % 60;
-  if (h > 0) return `${h} ч. ${String(m).padStart(2, '0')} мин.`;
-  if (m > 0) return `${m} мин.${ss > 0 ? ` ${ss} сек.` : ''}`;
-  return `${ss} сек.`;
-}
+
 
 function km(value: number): string {
   const rounded = Math.round(value * 10) / 10;
@@ -762,7 +753,6 @@ export default function PreparePage({
 }: Props) {
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);
-  const [races, setRaces] = useState<RaceSession[]>([]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -777,7 +767,7 @@ export default function PreparePage({
   const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [tab, setTab] = useState<'starts' | 'results' | 'ai'>('starts');
+  const [tab, setTab] = useState<'starts' | 'results'>('starts');
   useBodyScrollLock(formOpen);
 
   const periodFor = (race: PlannedRace): number => {
@@ -824,19 +814,9 @@ export default function PreparePage({
     }
   }, []);
 
-  const loadRaces = useCallback(async () => {
-    try {
-      const res = await api.raceList();
-      setRaces(res.items);
-    } catch {
-      /* история не критична */
-    }
-  }, []);
-
   useEffect(() => {
     void loadPlanned();
-    void loadRaces();
-  }, [loadPlanned, loadRaces]);
+  }, [loadPlanned]);
 
   const { upcoming, past } = useMemo(() => {
     const today = todayIso();
@@ -845,15 +825,6 @@ export default function PreparePage({
       past: planned.filter((race) => race.date < today).reverse(),
     };
   }, [planned]);
-
-  const finishedRaces = useMemo(
-    () =>
-      races.filter(
-        (race) =>
-          race.status === 'finished' && race.session_type !== 'training'
-      ),
-    [races]
-  );
 
   const openCreate = () => {
     setEditingId(null);
@@ -1291,14 +1262,13 @@ export default function PreparePage({
           {[
             { key: 'starts', label: 'Старты' },
             { key: 'results', label: 'Результаты' },
-            { key: 'ai', label: 'ИИ' },
           ].map((item) => (
             <button
               key={item.key}
               type="button"
               className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
               onClick={() =>
-                setTab(item.key as 'starts' | 'results' | 'ai')
+                setTab(item.key as 'starts' | 'results')
               }
             >
               {item.label}
@@ -1339,56 +1309,6 @@ export default function PreparePage({
         )}
 
         {tab === 'results' && <PastRaces />}
-
-        {tab === 'ai' && (
-        <section className="prep-panel">
-          <div className="prep-panel-head">
-            <AppIcon name="military_tech" size={18} />
-            <span>Забеги с ИИ</span>
-            <span className="prep-panel-count">{finishedRaces.length}</span>
-          </div>
-          <div className="prep-panel-body">
-            {finishedRaces.length === 0 ? (
-              <div className="prep-hint">
-                Забегов с ИИ пока нет — запусти таймер на экране забега.
-              </div>
-            ) : (
-              finishedRaces.map((race) => {
-                const elapsed = race.finished_at
-                  ? Math.round(
-                      (new Date(race.finished_at).getTime() -
-                        new Date(race.started_at).getTime()) /
-                        1000
-                    )
-                  : null;
-                const delta =
-                  elapsed != null && race.target_time_sec != null
-                    ? elapsed - race.target_time_sec
-                    : null;
-                return (
-                  <div className="prep-run prep-run--race" key={race.id}>
-                    <span className="prep-run-date">
-                      {fmtShort(race.started_at)}
-                    </span>
-                    <span className="prep-run-name">
-                      {race.name ?? 'Забег'}
-                    </span>
-                    <span className="prep-run-km">
-                      {km(Number(race.distance_km))}
-                    </span>
-                    <span>{fmtTarget(elapsed)}</span>
-                    <span className={delta != null && delta > 0 ? 'is-over' : ''}>
-                      {delta == null
-                        ? ''
-                        : `${delta > 0 ? '+' : '−'}${fmtDelta(delta)}`}
-                    </span>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </section>
-        )}
       </main>
 
       <Dialog
