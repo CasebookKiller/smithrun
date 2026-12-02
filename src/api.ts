@@ -228,6 +228,7 @@ export interface RaceResult {
   date: string;
   distance_km: string | number;
   time_sec: number;
+  start_time: string | null;
   name: string | null;
   notes: string | null;
   rating: number | null;
@@ -241,6 +242,8 @@ export interface RaceResultMatch {
   date: string;
   distanceKm: number;
   timeSec: number;
+  score?: number;
+  reasons?: string[];
   label: string;
 }
 
@@ -251,6 +254,8 @@ export interface RaceResultInput {
   name?: string | null;
   notes?: string | null;
   rating?: number | null;
+  startTime?: string | null;
+  timezone?: string;
   confirmDuplicate?: boolean;
   linkTo?: { type: RaceResultMatch['type']; id: string };
 }
@@ -258,9 +263,12 @@ export interface RaceResultInput {
 export interface RaceResultZeppMatch {
   trackId: string;
   date: string;
+  startTime: string;
   distanceKm: number;
   timeSec: number;
   avgHr: number | null;
+  score: number;
+  reasons: string[];
 }
 
 export interface CompletedRace {
@@ -616,9 +624,10 @@ export const api = {
       { method: 'PATCH', body: JSON.stringify(input) }
     );
   },
-  async raceResultZeppMatches(id: string) {
+  async raceResultZeppMatches(id: string, timezone?: string) {
+    const query = timezone ? `?timezone=${encodeURIComponent(timezone)}` : '';
     return request<{ ok: true; items: RaceResultZeppMatch[] }>(
-      `/race-results/${encodeURIComponent(id)}/zepp-matches`
+      `/race-results/${encodeURIComponent(id)}/zepp-matches${query}`
     );
   },
   async raceResultLinkZepp(id: string, trackId: string) {

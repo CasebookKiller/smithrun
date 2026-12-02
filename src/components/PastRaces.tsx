@@ -25,6 +25,7 @@ const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
 
 interface FormState {
   date: string;
+  startTime: string;
   distance: number | null;
   customDistance: boolean;
   hours: number | null;
@@ -41,6 +42,7 @@ function isPresetDistance(value: number | null): boolean {
 function newForm(): FormState {
   return {
     date: '',
+    startTime: '',
     distance: 21.1,
     customDistance: false,
     hours: 1,
@@ -118,6 +120,7 @@ export default function PastRaces() {
     setEditingId(item.id);
     setForm({
       date: item.date.slice(0, 10),
+      startTime: item.start_time ?? '',
       distance,
       customDistance: !isPresetDistance(distance),
       hours: Math.floor(item.time_sec / 3600),
@@ -156,6 +159,8 @@ export default function PastRaces() {
       timeSec,
       name: form.name.trim() || null,
       notes: form.notes.trim() || null,
+      startTime: form.startTime || null,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
 
     setSaveBusy(true);
@@ -245,7 +250,10 @@ export default function PastRaces() {
     setLinkError(null);
     setLinkBusy(true);
     try {
-      const res = await api.raceResultZeppMatches(item.id);
+      const res = await api.raceResultZeppMatches(
+        item.id,
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      );
       setLinkItems(res.items);
     } catch {
       setLinkError('Zepp не ответил — попробуй позже.');
@@ -323,6 +331,21 @@ export default function PastRaces() {
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
+            </div>
+
+            <div className="prep-form-row">
+              <span className="prep-form-label">Время старта</span>
+              <input
+                type="time"
+                className="editor-datetime"
+                value={form.startTime}
+                onChange={(e) =>
+                  setForm({ ...form, startTime: e.target.value })
+                }
+              />
+              <span className="prep-hint">
+                Необязательно — помогает точнее найти пробежку в Zepp
+              </span>
             </div>
 
             <div className="prep-form-row prep-form-distance-row">
@@ -536,6 +559,7 @@ export default function PastRaces() {
                     <div className="prep-result-sub">
                       <span className="prep-result-date">
                         {fmtDay(item.date)}
+                        {item.start_time ? ` · ${item.start_time}` : ''}
                       </span>
                       {bestIds.has(item.id) && (
                         <span
@@ -595,6 +619,12 @@ export default function PastRaces() {
                       {linkError && (
                         <div className="prep-error">{linkError}</div>
                       )}
+                      {!item.start_time && (
+                        <div className="prep-hint">
+                          Укажи время старта в форме правки — поиск станет
+                          точнее, даже если GPS в городе глушили.
+                        </div>
+                      )}
                       {!linkBusy && linkItems && linkItems.length === 0 && (
                         <div className="prep-hint">
                           Похожих пробежек не нашлось. Можно ввести результат
@@ -604,13 +634,21 @@ export default function PastRaces() {
                       {!linkBusy &&
                         linkItems?.map((match) => (
                           <div className="prep-link-row" key={match.trackId}>
-                            <span>
-                              {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
-                              {fmtTarget(match.timeSec)}
-                              {match.avgHr != null
-                                ? ` · ${match.avgHr} ♥`
-                                : ''}
-                            </span>
+                            <div className="prep-link-info">
+                              <span>
+                                {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
+                                {fmtTarget(match.timeSec)}
+                                {match.avgHr != null
+                                  ? ` · ${match.avgHr} ♥`
+                                  : ''}
+                              </span>
+                              <span className="prep-link-score">
+                                Похожесть {match.score}%
+                              </span>
+                              <span className="prep-link-reasons">
+                                {match.reasons.join(' · ')}
+                              </span>
+                            </div>
                             <Button
                               size="small"
                               text
