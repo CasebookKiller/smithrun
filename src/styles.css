@@ -2785,3 +2785,8 @@ body {
 .prep-link-row {
   align-items: flex-start;
 }
+
+/* Форма правки в карточке забега — на всю ширину, над содержимым */
+.prep-result > .prep-form {
+  grid-column: 1 / -1;
+}
