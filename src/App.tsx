@@ -177,7 +177,9 @@ export default function App() {
                   ? '#/notes'
                   : next === 'owner'
                     ? '#/owner'
-                    : '';
+                    : next === 'methodology'
+                      ? '#/methodology'
+                      : '';
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
