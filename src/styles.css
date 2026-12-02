@@ -2651,3 +2651,45 @@ body {
 .prep-run-star.is-on {
   color: #e8a838;
 }
+
+/* Источник забега и привязка к Zepp */
+.prep-source {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #9fb4ff;
+  background: rgba(108, 124, 255, 0.12);
+  border: 1px solid rgba(108, 124, 255, 0.3);
+}
+
+.prep-result-rating {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.prep-link-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(108, 124, 255, 0.06);
+  border: 1px solid rgba(108, 124, 255, 0.18);
+}
+
+.prep-link-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.prep-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}

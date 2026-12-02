@@ -14,9 +14,11 @@ import {
   type RaceResult,
   type RaceResultInput,
   type RaceResultMatch,
+  type RaceResultZeppMatch,
 } from '../api';
 import AppIcon from './AppIcon';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
+import { haptic } from '../lib/haptics';
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
 
@@ -60,6 +62,12 @@ export default function PastRaces() {
   const [saveBusy, setSaveBusy] = useState(false);
   const [matches, setMatches] = useState<RaceResultMatch[] | null>(null);
   const [pending, setPending] = useState<RaceResultInput | null>(null);
+
+  // Привязка к пробежке Zepp и оценки забегов.
+  const [linkFor, setLinkFor] = useState<string | null>(null);
+  const [linkItems, setLinkItems] = useState<RaceResultZeppMatch[] | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -201,6 +209,53 @@ export default function PastRaces() {
       setFormError('Не удалось сохранить забег.');
     } finally {
       setSaveBusy(false);
+    }
+  };
+
+  const setRating = async (item: RaceResult, value: number) => {
+    const next = item.rating === value ? null : value;
+    setItems((prev) =>
+      prev.map((row) => (row.id === item.id ? { ...row, rating: next } : row))
+    );
+    haptic(6);
+    try {
+      await api.raceResultUpdate(item.id, { rating: next });
+    } catch {
+      setItems((prev) =>
+        prev.map((row) =>
+          row.id === item.id ? { ...row, rating: item.rating } : row
+        )
+      );
+      setError('Не удалось сохранить оценку.');
+    }
+  };
+
+  const openLink = async (item: RaceResult) => {
+    setLinkFor(item.id);
+    setLinkItems(null);
+    setLinkError(null);
+    setLinkBusy(true);
+    try {
+      const res = await api.raceResultZeppMatches(item.id);
+      setLinkItems(res.items);
+    } catch {
+      setLinkError('Zepp не ответил — попробуй позже.');
+    } finally {
+      setLinkBusy(false);
+    }
+  };
+
+  const linkZepp = async (item: RaceResult, trackId: string) => {
+    setLinkBusy(true);
+    setLinkError(null);
+    try {
+      await api.raceResultLinkZepp(item.id, trackId);
+      setLinkFor(null);
+      await load();
+    } catch {
+      setLinkError('Не удалось привязать пробежку.');
+    } finally {
+      setLinkBusy(false);
     }
   };
 
@@ -446,43 +501,123 @@ export default function PastRaces() {
             они помогут оценке готовности.
           </div>
         ) : (
-          items.map((item) => (
-            <article className="prep-result" key={item.id}>
-              <div className="prep-result-head">
-                <strong>{item.name ?? 'Забег'}</strong>
-                {bestIds.has(item.id) && (
-                  <span className="prep-pb">PB</span>
-                )}
-                <span className="prep-result-date">
-                  {fmtDay(item.date)}
-                </span>
-                <div className="prep-result-icons">
-                  <Button
-                    rounded
-                    text
-                    aria-label="Править"
-                    onClick={() => openEdit(item)}
-                  >
-                    <AppIcon name="edit" size={18} />
-                  </Button>
-                  <Button
-                    rounded
-                    text
-                    severity="danger"
-                    aria-label="Удалить"
-                    onClick={() => void remove(item)}
-                  >
-                    <AppIcon name="delete" size={18} />
-                  </Button>
+          items.map((item) => {
+            const rating = item.rating ?? 0;
+            return (
+              <article className="prep-result" key={item.id}>
+                <div className="prep-result-head">
+                  <strong>{item.name ?? 'Забег'}</strong>
+                  {bestIds.has(item.id) && (
+                    <span className="prep-pb">PB</span>
+                  )}
+                  {item.source === 'zepp' && (
+                    <span className="prep-source">Zepp</span>
+                  )}
+                  {item.source === 'race_session' && (
+                    <span className="prep-source">Таймер</span>
+                  )}
+                  <span className="prep-result-date">
+                    {fmtDay(item.date)}
+                  </span>
+                  <div className="prep-result-icons">
+                    {item.source === 'manual' && (
+                      <Button
+                        rounded
+                        text
+                        aria-label="Связать с Zepp"
+                        title="Найти эту пробежку в Zepp"
+                        disabled={linkBusy && linkFor === item.id}
+                        onClick={() => void openLink(item)}
+                      >
+                        <AppIcon name="link" size={18} />
+                      </Button>
+                    )}
+                    <Button
+                      rounded
+                      text
+                      aria-label="Править"
+                      onClick={() => openEdit(item)}
+                    >
+                      <AppIcon name="edit" size={18} />
+                    </Button>
+                    <Button
+                      rounded
+                      text
+                      severity="danger"
+                      aria-label="Удалить"
+                      onClick={() => void remove(item)}
+                    >
+                      <AppIcon name="delete" size={18} />
+                    </Button>
+                  </div>
                 </div>
-              </div>
-              <div className="prep-result-meta">
-                <span>{km(Number(item.distance_km))}</span>
-                <strong>{fmtTarget(item.time_sec)}</strong>
-              </div>
-              {item.notes && <p className="prep-notes">{item.notes}</p>}
-            </article>
-          ))
+                <div className="prep-result-meta">
+                  <span>{km(Number(item.distance_km))}</span>
+                  <strong>{fmtTarget(item.time_sec)}</strong>
+                </div>
+                <div
+                  className="prep-result-rating"
+                  role="group"
+                  aria-label="Оценка забега"
+                >
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`prep-run-star${
+                        value <= rating ? ' is-on' : ''
+                      }`}
+                      aria-label={`Оценить на ${value}`}
+                      aria-pressed={value <= rating}
+                      onClick={() => void setRating(item, value)}
+                    >
+                      <AppIcon name="star" size={16} filled={value <= rating} />
+                    </button>
+                  ))}
+                </div>
+                {item.notes && <p className="prep-notes">{item.notes}</p>}
+
+                {linkFor === item.id && (
+                  <div className="prep-link-panel">
+                    <div className="prep-link-title">Похожие пробежки Zepp</div>
+                    {linkBusy && <div className="prep-hint">Ищем…</div>}
+                    {linkError && <div className="prep-error">{linkError}</div>}
+                    {!linkBusy && linkItems && linkItems.length === 0 && (
+                      <div className="prep-hint">
+                        Похожих пробежек не нашлось. Можно ввести результат
+                        вручную — оценка всё равно сохранится.
+                      </div>
+                    )}
+                    {!linkBusy &&
+                      linkItems?.map((match) => (
+                        <div className="prep-link-row" key={match.trackId}>
+                          <span>
+                            {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
+                            {fmtTarget(match.timeSec)}
+                            {match.avgHr != null ? ` · ${match.avgHr} ♥` : ''}
+                          </span>
+                          <Button
+                            size="small"
+                            text
+                            disabled={linkBusy}
+                            onClick={() => void linkZepp(item, match.trackId)}
+                          >
+                            Привязать
+                          </Button>
+                        </div>
+                      ))}
+                    <Button
+                      size="small"
+                      text
+                      onClick={() => setLinkFor(null)}
+                    >
+                      Закрыть
+                    </Button>
+                  </div>
+                )}
+              </article>
+            );
+          })
         )}
       </div>
     </details>
