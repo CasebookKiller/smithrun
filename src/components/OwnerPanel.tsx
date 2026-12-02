@@ -17,6 +17,7 @@ import {
   type Role,
 } from '../api';
 import AppIcon from './AppIcon';
+import FullscreenCard from './FullscreenCard';
 
 interface Props {
   onConfigChanged: () => void;
@@ -245,6 +246,8 @@ export default function OwnerPanel({ onConfigChanged }: Props) {
           <span>Сохранить</span>
         </Button>
       </section>
+
+      <FullscreenCard />
 
       <section className="account-card">
         <div className="account-card-head">
