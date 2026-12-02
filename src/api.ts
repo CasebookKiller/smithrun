@@ -667,6 +667,15 @@ export const api = {
       { method: 'DELETE' }
     );
   },
+  async createSyncToken(label = 'Prana-Bindu') {
+    return request<{ ok: true; token: string; label: string }>(
+      '/account/sync-token',
+      { method: 'POST', body: JSON.stringify({ label }) }
+    );
+  },
+  async revokeSyncToken() {
+    return request<{ ok: true }>('/account/sync-token', { method: 'DELETE' });
+  },
   async trainingMethodology() {
     return request<{
       ok: true;

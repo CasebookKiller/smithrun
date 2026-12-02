@@ -114,6 +114,8 @@ export default function OwnerPanel({
   const [cloud, setCloud] = useState<AdminCloud | null>(null);
   const [systemBusy, setSystemBusy] = useState(false);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const [syncToken, setSyncToken] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -177,6 +179,32 @@ export default function OwnerPanel({
       await loadAdmin();
     } catch {
       setError('Не удалось сохранить настройки');
+    }
+  };
+
+  const createSyncToken = async () => {
+    setSyncBusy(true);
+    setError(null);
+    try {
+      const res = await api.createSyncToken();
+      setSyncToken(res.token);
+    } catch {
+      setError('Не удалось создать токен синхронизации');
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const revokeSyncToken = async () => {
+    setSyncBusy(true);
+    try {
+      await api.revokeSyncToken();
+      setSyncToken(null);
+      setNotice('Токен синхронизации отозван');
+    } catch {
+      setError('Не удалось отозвать токен');
+    } finally {
+      setSyncBusy(false);
     }
   };
 
@@ -252,6 +280,46 @@ export default function OwnerPanel({
       </section>
 
       <FullscreenCard />
+
+      <section className="account-card">
+        <div className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="sync" size={20} /> Prana-Bindu
+          </span>
+        </div>
+        <div className="account-hint">
+          Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
+          оценки и заметки из «Бегового журнала». Токен показывается один раз.
+        </div>
+        {syncToken && (
+          <div className="sync-token">
+            <code>{syncToken}</code>
+            <Button
+              size="small"
+              text
+              onClick={() => void navigator.clipboard.writeText(syncToken)}
+            >
+              <AppIcon name="content_copy" size={16} />
+              <span>Копировать</span>
+            </Button>
+          </div>
+        )}
+        <div className="account-actions">
+          <Button disabled={syncBusy} onClick={() => void createSyncToken()}>
+            <AppIcon name="key" size={17} />
+            <span>{syncBusy ? 'Создаём…' : 'Создать токен'}</span>
+          </Button>
+          <Button
+            severity="danger"
+            outlined
+            disabled={syncBusy}
+            onClick={() => void revokeSyncToken()}
+          >
+            <AppIcon name="link_off" size={17} />
+            <span>Отозвать все</span>
+          </Button>
+        </div>
+      </section>
 
       <section className="account-card">
         <div className="account-card-head">
