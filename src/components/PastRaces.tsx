@@ -476,6 +476,7 @@ export default function PastRaces() {
                     text
                     onClick={() => {
                       setFormOpen(false);
+                      setEditingId(null);
                       setFormError(null);
                     }}
                   >
@@ -555,7 +556,7 @@ export default function PastRaces() {
             const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
-                {editingId === item.id && renderForm()}
+                {formOpen && editingId === item.id && renderForm()}
                 <div className="prep-result-body">
                   <div className="prep-result-main">
                     <strong>{item.name ?? 'Забег'}</strong>
