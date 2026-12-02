@@ -285,6 +285,229 @@ export default function PastRaces() {
     }
   };
 
+  const renderForm = () => (
+    <div className="prep-form">
+                <div className="prep-form-row">
+                  <InputText
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Название забега"
+                    maxLength={120}
+                  />
+                  <input
+                    type="date"
+                    className="editor-datetime"
+                    value={form.date}
+                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  />
+                </div>
+    
+                <div className="prep-form-row">
+                  <span className="prep-form-label">Время старта</span>
+                  <input
+                    type="time"
+                    className="editor-datetime"
+                    value={form.startTime}
+                    onChange={(e) =>
+                      setForm({ ...form, startTime: e.target.value })
+                    }
+                  />
+                  <span className="prep-hint">
+                    Необязательно — помогает точнее найти пробежку в Zepp
+                  </span>
+                </div>
+    
+                <div className="prep-form-row prep-form-distance-row">
+                  <div className="prep-distance">
+                    <span className="prep-form-label">Дистанция</span>
+                    <div className="prep-chips">
+                      {DISTANCE_PRESETS.map((preset) => {
+                        const active =
+                          !form.customDistance && form.distance === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            className={`prep-chip${active ? ' is-active' : ''}`}
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                distance: preset,
+                                customDistance: false,
+                              })
+                            }
+                          >
+                            {shortKm(preset)} км
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
+                        onClick={() => setForm({ ...form, customDistance: true })}
+                      >
+                        Другое
+                      </button>
+                    </div>
+                    {form.customDistance && (
+                      <InputNumber
+                        value={form.distance}
+                        onChange={(e) =>
+                          setForm({ ...form, distance: e.value ?? null })
+                        }
+                        min={1}
+                        max={500}
+                        step={0.1}
+                        minFractionDigits={0}
+                        maxFractionDigits={2}
+                        suffix=" км"
+                        locale="ru-RU"
+                        useGrouping={false}
+                        placeholder="Например, 15,5"
+                        inputClassName="prep-number"
+                        autoFocus
+                      />
+                    )}
+                  </div>
+                </div>
+    
+                <div className="prep-form-row prep-form-target">
+                  <span className="prep-form-label">Время:</span>
+                  <InputNumber
+                    value={form.hours}
+                    onChange={(e) => setForm({ ...form, hours: e.value ?? 0 })}
+                    min={0}
+                    max={23}
+                    suffix=" ч"
+                    locale="ru-RU"
+                    useGrouping={false}
+                    inputClassName="prep-number prep-number-sm"
+                  />
+                  <InputNumber
+                    value={form.minutes}
+                    onChange={(e) => setForm({ ...form, minutes: e.value ?? 0 })}
+                    min={0}
+                    max={59}
+                    suffix=" мин"
+                    locale="ru-RU"
+                    useGrouping={false}
+                    inputClassName="prep-number prep-number-sm"
+                  />
+                  <InputNumber
+                    value={form.seconds}
+                    onChange={(e) => setForm({ ...form, seconds: e.value ?? 0 })}
+                    min={0}
+                    max={59}
+                    suffix=" сек"
+                    locale="ru-RU"
+                    useGrouping={false}
+                    inputClassName="prep-number prep-number-sm"
+                  />
+                </div>
+    
+                <textarea
+                  className="prep-textarea"
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="Заметки: трасса, погода, что запомнилось"
+                  rows={2}
+                  maxLength={2000}
+                />
+    
+                {formError && <div className="prep-error">{formError}</div>}
+    
+                {matches && matches.length > 0 && (
+                  <div className="prep-duplicates">
+                    <div className="prep-duplicates-title">
+                      Похожие старты уже есть — привязать или создать отдельно?
+                    </div>
+                    {matches.map((match) => (
+                      <div
+                        className="prep-duplicate"
+                        key={`${match.type}-${match.id}`}
+                      >
+                        <div>
+                          <b>{match.label}</b>
+                          <span>
+                            {km(match.distanceKm)} · {fmtTarget(match.timeSec)}
+                          </span>
+                        </div>
+                        <Button
+                          size="small"
+                          text
+                          disabled={saveBusy}
+                          onClick={() =>
+                            void createWith({
+                              linkTo: { type: match.type, id: match.id },
+                            })
+                          }
+                        >
+                          Привязать
+                        </Button>
+                      </div>
+                    ))}
+                    <div className="prep-duplicates-actions">
+                      <Button
+                        size="small"
+                        text
+                        disabled={saveBusy}
+                        onClick={() => {
+                          setMatches(null);
+                          setPending(null);
+                        }}
+                      >
+                        Отмена
+                      </Button>
+                      <Button
+                        size="small"
+                        outlined
+                        disabled={saveBusy}
+                        onClick={() => void createWith({ confirmDuplicate: true })}
+                      >
+                        Создать отдельно
+                      </Button>
+                    </div>
+                  </div>
+                )}
+    
+                <div className="prep-form-actions">
+                  <Button
+                    size="small"
+                    text
+                    onClick={() => {
+                      setFormOpen(false);
+                      setFormError(null);
+                    }}
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    size="small"
+                    disabled={saveBusy}
+                    onClick={() => void save()}
+                  >
+                    {saveBusy ? 'Сохраняем…' : 'Сохранить'}
+                  </Button>
+                </div>
+    
+                {editingId && (
+                  <div className="prep-delete">
+                    <div className="prep-form-label">Удаление забега</div>
+                    <div className="account-hint">
+                      Сдвинь ползунок до конца — запись удалится вместе с оценкой.
+                    </div>
+                    <SlideToConfirm
+                      label="Сдвинь, чтобы удалить"
+                      busyLabel="Удаляем…"
+                      busy={saveBusy}
+                      color="#e05a5a"
+                      onConfirm={deleteEditing}
+                    />
+                  </div>
+                )}
+              </div>
+  );
+
   return (
     <details className="prep-panel" open>
       <summary className="prep-panel-head">
@@ -316,228 +539,7 @@ export default function PastRaces() {
           </div>
         )}
 
-        {formOpen && (
-          <div className="prep-form">
-            <div className="prep-form-row">
-              <InputText
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Название забега"
-                maxLength={120}
-              />
-              <input
-                type="date"
-                className="editor-datetime"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
-
-            <div className="prep-form-row">
-              <span className="prep-form-label">Время старта</span>
-              <input
-                type="time"
-                className="editor-datetime"
-                value={form.startTime}
-                onChange={(e) =>
-                  setForm({ ...form, startTime: e.target.value })
-                }
-              />
-              <span className="prep-hint">
-                Необязательно — помогает точнее найти пробежку в Zepp
-              </span>
-            </div>
-
-            <div className="prep-form-row prep-form-distance-row">
-              <div className="prep-distance">
-                <span className="prep-form-label">Дистанция</span>
-                <div className="prep-chips">
-                  {DISTANCE_PRESETS.map((preset) => {
-                    const active =
-                      !form.customDistance && form.distance === preset;
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        className={`prep-chip${active ? ' is-active' : ''}`}
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            distance: preset,
-                            customDistance: false,
-                          })
-                        }
-                      >
-                        {shortKm(preset)} км
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
-                    onClick={() => setForm({ ...form, customDistance: true })}
-                  >
-                    Другое
-                  </button>
-                </div>
-                {form.customDistance && (
-                  <InputNumber
-                    value={form.distance}
-                    onChange={(e) =>
-                      setForm({ ...form, distance: e.value ?? null })
-                    }
-                    min={1}
-                    max={500}
-                    step={0.1}
-                    minFractionDigits={0}
-                    maxFractionDigits={2}
-                    suffix=" км"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    placeholder="Например, 15,5"
-                    inputClassName="prep-number"
-                    autoFocus
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="prep-form-row prep-form-target">
-              <span className="prep-form-label">Время:</span>
-              <InputNumber
-                value={form.hours}
-                onChange={(e) => setForm({ ...form, hours: e.value ?? 0 })}
-                min={0}
-                max={23}
-                suffix=" ч"
-                locale="ru-RU"
-                useGrouping={false}
-                inputClassName="prep-number prep-number-sm"
-              />
-              <InputNumber
-                value={form.minutes}
-                onChange={(e) => setForm({ ...form, minutes: e.value ?? 0 })}
-                min={0}
-                max={59}
-                suffix=" мин"
-                locale="ru-RU"
-                useGrouping={false}
-                inputClassName="prep-number prep-number-sm"
-              />
-              <InputNumber
-                value={form.seconds}
-                onChange={(e) => setForm({ ...form, seconds: e.value ?? 0 })}
-                min={0}
-                max={59}
-                suffix=" сек"
-                locale="ru-RU"
-                useGrouping={false}
-                inputClassName="prep-number prep-number-sm"
-              />
-            </div>
-
-            <textarea
-              className="prep-textarea"
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="Заметки: трасса, погода, что запомнилось"
-              rows={2}
-              maxLength={2000}
-            />
-
-            {formError && <div className="prep-error">{formError}</div>}
-
-            {matches && matches.length > 0 && (
-              <div className="prep-duplicates">
-                <div className="prep-duplicates-title">
-                  Похожие старты уже есть — привязать или создать отдельно?
-                </div>
-                {matches.map((match) => (
-                  <div
-                    className="prep-duplicate"
-                    key={`${match.type}-${match.id}`}
-                  >
-                    <div>
-                      <b>{match.label}</b>
-                      <span>
-                        {km(match.distanceKm)} · {fmtTarget(match.timeSec)}
-                      </span>
-                    </div>
-                    <Button
-                      size="small"
-                      text
-                      disabled={saveBusy}
-                      onClick={() =>
-                        void createWith({
-                          linkTo: { type: match.type, id: match.id },
-                        })
-                      }
-                    >
-                      Привязать
-                    </Button>
-                  </div>
-                ))}
-                <div className="prep-duplicates-actions">
-                  <Button
-                    size="small"
-                    text
-                    disabled={saveBusy}
-                    onClick={() => {
-                      setMatches(null);
-                      setPending(null);
-                    }}
-                  >
-                    Отмена
-                  </Button>
-                  <Button
-                    size="small"
-                    outlined
-                    disabled={saveBusy}
-                    onClick={() => void createWith({ confirmDuplicate: true })}
-                  >
-                    Создать отдельно
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            <div className="prep-form-actions">
-              <Button
-                size="small"
-                text
-                onClick={() => {
-                  setFormOpen(false);
-                  setFormError(null);
-                }}
-              >
-                Отмена
-              </Button>
-              <Button
-                size="small"
-                disabled={saveBusy}
-                onClick={() => void save()}
-              >
-                {saveBusy ? 'Сохраняем…' : 'Сохранить'}
-              </Button>
-            </div>
-
-            {editingId && (
-              <div className="prep-delete">
-                <div className="prep-form-label">Удаление забега</div>
-                <div className="account-hint">
-                  Сдвинь ползунок до конца — запись удалится вместе с оценкой.
-                </div>
-                <SlideToConfirm
-                  label="Сдвинь, чтобы удалить"
-                  busyLabel="Удаляем…"
-                  busy={saveBusy}
-                  color="#e05a5a"
-                  onConfirm={deleteEditing}
-                />
-              </div>
-            )}
-          </div>
-        )}
+        {formOpen && !editingId && renderForm()}
 
         {error && <div className="prep-error">{error}</div>}
 
@@ -553,6 +555,7 @@ export default function PastRaces() {
             const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
+                {editingId === item.id && renderForm()}
                 <div className="prep-result-body">
                   <div className="prep-result-main">
                     <strong>{item.name ?? 'Забег'}</strong>

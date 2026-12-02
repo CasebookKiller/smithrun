@@ -980,6 +980,148 @@ export default function PreparePage({
     }
   };
 
+  const raceForm = formOpen ? (
+    <div className="prep-form">
+                    <div className="prep-form-row">
+                      <InputText
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Название старта"
+                        maxLength={120}
+                      />
+                      <input
+                        type="date"
+                        className="editor-datetime"
+                        value={form.date}
+                        onChange={(e) => setForm({ ...form, date: e.target.value })}
+                      />
+                    </div>
+    
+                    <div className="prep-form-row prep-form-distance-row">
+                      <div className="prep-distance">
+                        <span className="prep-form-label">Дистанция</span>
+                        <div className="prep-chips">
+                          {DISTANCE_PRESETS.map((preset) => {
+                            const active =
+                              !form.customDistance && form.distance === preset;
+                            return (
+                              <button
+                                key={preset}
+                                type="button"
+                                className={`prep-chip${active ? ' is-active' : ''}`}
+                                onClick={() =>
+                                  setForm({
+                                    ...form,
+                                    distance: preset,
+                                    customDistance: false,
+                                  })
+                                }
+                              >
+                                {shortKm(preset)} км
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
+                            onClick={() =>
+                              setForm({ ...form, customDistance: true })
+                            }
+                          >
+                            Другое
+                          </button>
+                        </div>
+                        {form.customDistance && (
+                          <InputNumber
+                            value={form.distance}
+                            onChange={(e) =>
+                              setForm({ ...form, distance: e.value ?? null })
+                            }
+                            min={1}
+                            max={500}
+                            step={0.1}
+                            minFractionDigits={0}
+                            maxFractionDigits={2}
+                            suffix=" км"
+                            locale="ru-RU"
+                            useGrouping={false}
+                            placeholder="Например, 15,5"
+                            inputClassName="prep-number"
+                            autoFocus
+                          />
+                        )}
+                      </div>
+                      <Dropdown
+                        value={form.priority}
+                        options={PRIORITY_OPTIONS}
+                        onChange={(e) =>
+                          setForm({ ...form, priority: e.value as Priority })
+                        }
+                        className="prep-priority-select"
+                      />
+                    </div>
+    
+                    <div className="prep-form-row prep-form-target">
+                      <span className="prep-form-label">Цель:</span>
+                      <InputNumber
+                        value={form.hours}
+                        onChange={(e) =>
+                          setForm({ ...form, hours: e.value ?? 0 })
+                        }
+                        min={0}
+                        max={23}
+                        suffix=" ч"
+                        locale="ru-RU"
+                        useGrouping={false}
+                        inputClassName="prep-number prep-number-sm"
+                      />
+                      <InputNumber
+                        value={form.minutes}
+                        onChange={(e) =>
+                          setForm({ ...form, minutes: e.value ?? 0 })
+                        }
+                        min={0}
+                        max={59}
+                        suffix=" мин"
+                        locale="ru-RU"
+                        useGrouping={false}
+                        inputClassName="prep-number prep-number-sm"
+                      />
+                    </div>
+    
+                    <textarea
+                      className="prep-textarea"
+                      value={form.notes}
+                      onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                      placeholder="Заметки: трасса, питание, что важно"
+                      rows={2}
+                      maxLength={2000}
+                    />
+    
+                    {formError && <div className="prep-error">{formError}</div>}
+    
+                    <div className="prep-form-actions">
+                      <Button
+                        size="small"
+                        text
+                        onClick={() => {
+                          setFormOpen(false);
+                          setFormError(null);
+                        }}
+                      >
+                        Отмена
+                      </Button>
+                      <Button
+                        size="small"
+                        disabled={saveBusy}
+                        onClick={() => void save()}
+                      >
+                        {saveBusy ? 'Сохраняем…' : 'Сохранить'}
+                      </Button>
+                    </div>
+                  </div>
+  ) : null;
+
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
     const period = periodFor(race);
@@ -991,6 +1133,7 @@ export default function PreparePage({
           isPast ? ' is-past' : ''
         }`}
       >
+        {editingId === race.id && raceForm}
         <div className="prep-race-head">
           <span className="prep-priority">{race.priority}</span>
           <div className="prep-race-title">
@@ -1236,147 +1379,7 @@ export default function PreparePage({
               </Button>
             </div>
 
-            {formOpen && (
-              <div className="prep-form">
-                <div className="prep-form-row">
-                  <InputText
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Название старта"
-                    maxLength={120}
-                  />
-                  <input
-                    type="date"
-                    className="editor-datetime"
-                    value={form.date}
-                    onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  />
-                </div>
-
-                <div className="prep-form-row prep-form-distance-row">
-                  <div className="prep-distance">
-                    <span className="prep-form-label">Дистанция</span>
-                    <div className="prep-chips">
-                      {DISTANCE_PRESETS.map((preset) => {
-                        const active =
-                          !form.customDistance && form.distance === preset;
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            className={`prep-chip${active ? ' is-active' : ''}`}
-                            onClick={() =>
-                              setForm({
-                                ...form,
-                                distance: preset,
-                                customDistance: false,
-                              })
-                            }
-                          >
-                            {shortKm(preset)} км
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        className={`prep-chip${form.customDistance ? ' is-active' : ''}`}
-                        onClick={() =>
-                          setForm({ ...form, customDistance: true })
-                        }
-                      >
-                        Другое
-                      </button>
-                    </div>
-                    {form.customDistance && (
-                      <InputNumber
-                        value={form.distance}
-                        onChange={(e) =>
-                          setForm({ ...form, distance: e.value ?? null })
-                        }
-                        min={1}
-                        max={500}
-                        step={0.1}
-                        minFractionDigits={0}
-                        maxFractionDigits={2}
-                        suffix=" км"
-                        locale="ru-RU"
-                        useGrouping={false}
-                        placeholder="Например, 15,5"
-                        inputClassName="prep-number"
-                        autoFocus
-                      />
-                    )}
-                  </div>
-                  <Dropdown
-                    value={form.priority}
-                    options={PRIORITY_OPTIONS}
-                    onChange={(e) =>
-                      setForm({ ...form, priority: e.value as Priority })
-                    }
-                    className="prep-priority-select"
-                  />
-                </div>
-
-                <div className="prep-form-row prep-form-target">
-                  <span className="prep-form-label">Цель:</span>
-                  <InputNumber
-                    value={form.hours}
-                    onChange={(e) =>
-                      setForm({ ...form, hours: e.value ?? 0 })
-                    }
-                    min={0}
-                    max={23}
-                    suffix=" ч"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    inputClassName="prep-number prep-number-sm"
-                  />
-                  <InputNumber
-                    value={form.minutes}
-                    onChange={(e) =>
-                      setForm({ ...form, minutes: e.value ?? 0 })
-                    }
-                    min={0}
-                    max={59}
-                    suffix=" мин"
-                    locale="ru-RU"
-                    useGrouping={false}
-                    inputClassName="prep-number prep-number-sm"
-                  />
-                </div>
-
-                <textarea
-                  className="prep-textarea"
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Заметки: трасса, питание, что важно"
-                  rows={2}
-                  maxLength={2000}
-                />
-
-                {formError && <div className="prep-error">{formError}</div>}
-
-                <div className="prep-form-actions">
-                  <Button
-                    size="small"
-                    text
-                    onClick={() => {
-                      setFormOpen(false);
-                      setFormError(null);
-                    }}
-                  >
-                    Отмена
-                  </Button>
-                  <Button
-                    size="small"
-                    disabled={saveBusy}
-                    onClick={() => void save()}
-                  >
-                    {saveBusy ? 'Сохраняем…' : 'Сохранить'}
-                  </Button>
-                </div>
-              </div>
-            )}
+            {formOpen && !editingId && raceForm}
 
             {upcoming.map((race) => renderRace(race, false))}
             {past.length > 0 && (
