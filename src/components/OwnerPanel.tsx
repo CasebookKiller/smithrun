@@ -21,6 +21,7 @@ import FullscreenCard from './FullscreenCard';
 
 interface Props {
   onConfigChanged: () => void;
+  onOpenMethodology: () => void;
 }
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -100,7 +101,10 @@ function periods(row: AiUsageRow): PeriodRow[] {
   ];
 }
 
-export default function OwnerPanel({ onConfigChanged }: Props) {
+export default function OwnerPanel({
+  onConfigChanged,
+  onOpenMethodology,
+}: Props) {
   const [prodBrand, setProdBrand] = useState('');
   const [devBrand, setDevBrand] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
@@ -248,6 +252,22 @@ export default function OwnerPanel({ onConfigChanged }: Props) {
       </section>
 
       <FullscreenCard />
+
+      <section className="account-card">
+        <div className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="menu_book" size={20} /> Методика
+          </span>
+        </div>
+        <div className="account-hint">
+          Как считаются сводка, динамика, прогноз, готовность и план
+          подготовки.
+        </div>
+        <Button onClick={onOpenMethodology}>
+          <AppIcon name="open_in_new" size={17} />
+          <span>Открыть методику</span>
+        </Button>
+      </section>
 
       <section className="account-card">
         <div className="account-card-head">

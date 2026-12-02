@@ -12,6 +12,7 @@ interface Props {
   onBack: () => void;
   onConfigChanged: () => void;
   onHome: () => void;
+  onOpenMethodology: () => void;
 }
 
 export default function OwnerPage({
@@ -19,6 +20,7 @@ export default function OwnerPage({
   onBack,
   onConfigChanged,
   onHome,
+  onOpenMethodology,
 }: Props) {
   const isOwner = user.role === 'owner';
 
@@ -34,7 +36,10 @@ export default function OwnerPage({
 
       <main className="timeline-main">
         {isOwner ? (
-          <OwnerPanel onConfigChanged={onConfigChanged} />
+          <OwnerPanel
+            onConfigChanged={onConfigChanged}
+            onOpenMethodology={onOpenMethodology}
+          />
         ) : (
           <section className="account-card account-empty">
             <AppIcon name="lock" size={28} />

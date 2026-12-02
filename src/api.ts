@@ -113,6 +113,11 @@ export interface TrainingRunDetail {
   error?: string;
 }
 
+export interface MethodologySection {
+  title: string;
+  rows: Array<{ label: string; value: string }>;
+}
+
 export interface RunFeedback {
   source: string;
   externalId: string;
@@ -661,6 +666,14 @@ export const api = {
       `/race-results/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
     );
+  },
+  async trainingMethodology() {
+    return request<{
+      ok: true;
+      version: string;
+      sections: MethodologySection[];
+      generatedAt: string;
+    }>('/training/methodology');
   },
   async trainingRuns(params: { limit?: number; before?: string | null } = {}) {
     const query = new URLSearchParams();

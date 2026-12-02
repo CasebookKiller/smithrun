@@ -2953,3 +2953,29 @@ body {
 .run-split-row b {
   color: #e8a838;
 }
+
+/* Методика для владельца */
+.method-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.method-row:last-child {
+  border-bottom: 0;
+}
+
+.method-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.method-value {
+  font-size: 0.84rem;
+  color: #d7dbe4;
+  line-height: 1.4;
+}

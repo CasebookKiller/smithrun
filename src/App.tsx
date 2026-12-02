@@ -13,6 +13,7 @@ import GlobalPlanPage from './pages/GlobalPlanPage';
 import TrainingPage from './pages/TrainingPage';
 import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
+import MethodologyPage from './pages/MethodologyPage';
 
 type View =
   | 'timeline'
@@ -22,7 +23,8 @@ type View =
   | 'training'
   | 'plan'
   | 'notes'
-  | 'owner';
+  | 'owner'
+  | 'methodology';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
@@ -32,6 +34,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
   if (window.location.hash === '#/owner') return 'owner';
+  if (window.location.hash === '#/methodology') return 'methodology';
   return 'timeline';
 }
 
@@ -227,6 +230,16 @@ export default function App() {
     );
   }
 
+  if (view === 'methodology') {
+    return (
+      <MethodologyPage
+        onBack={() => navigate('owner')}
+        onHome={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
+      />
+    );
+  }
+
   if (view === 'owner') {
     return (
       <OwnerPage
@@ -234,6 +247,7 @@ export default function App() {
         onBack={() => navigate('account')}
         onConfigChanged={() => void loadConfig()}
         onHome={() => navigate('timeline')}
+        onOpenMethodology={() => navigate('methodology')}
       />
     );
   }
