@@ -782,6 +782,7 @@ export default function PreparePage({
   const [periods, setPeriods] = useState<Record<string, number>>({});
   const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
+  const [fabOpen, setFabOpen] = useState(false);
 
   const periodFor = (race: PlannedRace): number => {
     const saved =
@@ -1127,6 +1128,7 @@ export default function PreparePage({
 
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
+    const readinessData = state?.data ?? race.readiness ?? null;
     const period = periodFor(race);
     return (
       <article
@@ -1144,6 +1146,14 @@ export default function PreparePage({
               {fmtDay(race.date)} · {leftLabel(race.date)}
             </span>
           </div>
+          {readinessData && (
+            <span
+              className={`prep-race-score prep-score--${readinessData.level}`}
+              title={readinessData.verdict}
+            >
+              {readinessData.score}
+            </span>
+          )}
           <div className="prep-race-icons">
             <Button
               rounded
@@ -1442,6 +1452,45 @@ export default function PreparePage({
           </div>
         </details>
       </main>
+
+      {isMobile && (
+        <div className="prep-fab">
+          {fabOpen && (
+            <div className="prep-fab-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setFabOpen(false);
+                  openCreate();
+                }}
+              >
+                <AppIcon name="add" size={16} />
+                Новый старт
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFabOpen(false);
+                  window.dispatchEvent(
+                    new Event('smithrun:new-race-result')
+                  );
+                }}
+              >
+                <AppIcon name="flag" size={16} />
+                Прошедший забег
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="prep-fab-main"
+            aria-label="Добавить"
+            onClick={() => setFabOpen((prev) => !prev)}
+          >
+            <AppIcon name={fabOpen ? 'close' : 'add'} size={24} />
+          </button>
+        </div>
+      )}
 
       <Dialog
         visible={formOpen}

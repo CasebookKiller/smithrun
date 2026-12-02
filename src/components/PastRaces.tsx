@@ -98,6 +98,10 @@ export default function PastRaces() {
   >({});
   const [suggestBusy, setSuggestBusy] = useState(false);
   const isMobile = useIsMobile(900);
+  const [query, setQuery] = useState('');
+  const [listFilter, setListFilter] = useState<'all' | 'without' | 'rated'>(
+    'all'
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -115,6 +119,32 @@ export default function PastRaces() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const handler = () => {
+      setEditingId(null);
+      setForm(newForm());
+      setFormError(null);
+      setMatches(null);
+      setPending(null);
+      setFormOpen(true);
+    };
+    window.addEventListener('smithrun:new-race-result', handler);
+    return () =>
+      window.removeEventListener('smithrun:new-race-result', handler);
+  }, []);
+
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (listFilter === 'without' && item.source === 'zepp') return false;
+      if (listFilter === 'rated' && item.rating == null) return false;
+      if (!q) return true;
+      return `${item.name ?? ''} ${item.notes ?? ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [items, listFilter, query]);
 
   const bests = useMemo(() => {
     const map = new Map<number, RaceResult>();
@@ -584,6 +614,9 @@ export default function PastRaces() {
             Zepp {summary.zepp} · таймер{' '}
             {summary.timer} · ручных {summary.manual} · без Zepp{' '}
             {summary.withoutZepp}
+            {filteredItems.length !== items.length
+              ? ` · показано ${filteredItems.length}`
+              : ''}
           </span>
           <div className="prep-toolbar-actions">
             {summary.manual > 0 && (
@@ -606,6 +639,35 @@ export default function PastRaces() {
           </div>
         </div>
 
+        <div className="prep-filters">
+          <InputText
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск по названию или заметке"
+            className="prep-filter-search"
+          />
+          <div className="prep-chips">
+            {[
+              { key: 'all', label: 'Все' },
+              { key: 'without', label: 'Без Zepp' },
+              { key: 'rated', label: 'С оценкой' },
+            ].map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                className={`prep-chip${
+                  listFilter === chip.key ? ' is-active' : ''
+                }`}
+                onClick={() =>
+                  setListFilter(chip.key as 'all' | 'without' | 'rated')
+                }
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {bests.length > 0 && (
           <div className="prep-bests">
             {bests.map(([distance, item]) => (
@@ -618,6 +680,10 @@ export default function PastRaces() {
 
         {error && <div className="prep-error">{error}</div>}
 
+        {!loading && items.length > 0 && filteredItems.length === 0 && (
+          <div className="prep-hint">Ничего не найдено по фильтру.</div>
+        )}
+
         {loading ? (
           <div className="prep-hint">Загружаем…</div>
         ) : items.length === 0 ? (
@@ -626,7 +692,7 @@ export default function PastRaces() {
             они помогут оценке готовности.
           </div>
         ) : (
-          items.map((item) => {
+          filteredItems.map((item) => {
             const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
