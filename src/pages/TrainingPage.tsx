@@ -13,6 +13,7 @@ import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import { getSummaryDays } from '../lib/prefs';
 import { fmtShort, km } from '../lib/format';
+import { haptic } from '../lib/haptics';
 
 interface Props {
   onBack: () => void;
@@ -40,16 +41,50 @@ export default function TrainingPage({
 }: Props) {
   const [recent, setRecent] = useState<TrainingRun[]>([]);
   const [recentError, setRecentError] = useState<string | null>(null);
+  // Оценки по trackId записи Zepp; 0 — оценки нет.
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   const loadRecent = useCallback(async () => {
     setRecentError(null);
     try {
-      const res = await api.trainingSummary(getSummaryDays());
-      setRecent(res.recent);
+      const [summary, feedback] = await Promise.all([
+        api.trainingSummary(getSummaryDays()),
+        api.trainingFeedback().catch(() => null),
+      ]);
+      setRecent(summary.recent);
+      if (feedback) {
+        const next: Record<string, number> = {};
+        for (const item of feedback.items) {
+          next[item.externalId] = item.rating;
+        }
+        setRatings(next);
+      }
     } catch {
       setRecentError('Нет данных из Zepp.');
     }
   }, []);
+
+  const rateRun = async (run: TrainingRun, value: number) => {
+    const current = ratings[run.trackId] ?? 0;
+    const next = current === value ? 0 : value;
+    const snapshot = ratings;
+    setRatings((prev) => {
+      const copy = { ...prev };
+      if (next > 0) copy[run.trackId] = next;
+      else delete copy[run.trackId];
+      return copy;
+    });
+    haptic(6);
+    try {
+      await api.saveRunFeedback(run.trackId, {
+        rating: next > 0 ? next : null,
+        runDate: run.date,
+      });
+    } catch {
+      setRatings(snapshot);
+      setRecentError('Не удалось сохранить оценку');
+    }
+  };
 
   useEffect(() => {
     void loadRecent();
@@ -89,20 +124,49 @@ export default function TrainingPage({
             ) : recent.length === 0 ? (
               <div className="prep-hint">Нет данных из Zepp.</div>
             ) : (
-              recent.map((run) => (
-                <div className="prep-run" key={run.startTime}>
-                  <span className="prep-run-date">{fmtShort(run.date)}</span>
-                  <span className="prep-run-km">{km(run.distanceKm)}</span>
-                  <span>
-                    {run.paceSecPerKm != null
-                      ? `${fmt(run.paceSecPerKm)}/км`
-                      : '—'}
-                  </span>
-                  <span className="prep-run-hr">
-                    {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
-                  </span>
-                </div>
-              ))
+              recent.map((run) => {
+                const rating = ratings[run.trackId] ?? 0;
+                return (
+                  <div className="prep-run-block" key={run.trackId}>
+                    <div className="prep-run">
+                      <span className="prep-run-date">{fmtShort(run.date)}</span>
+                      <span className="prep-run-km">{km(run.distanceKm)}</span>
+                      <span>
+                        {run.paceSecPerKm != null
+                          ? `${fmt(run.paceSecPerKm)}/км`
+                          : '—'}
+                      </span>
+                      <span className="prep-run-hr">
+                        {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
+                      </span>
+                    </div>
+                    <div
+                      className="prep-run-rating"
+                      role="group"
+                      aria-label="Оценка тренировки"
+                    >
+                      {[1, 2, 3, 4, 5].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={`prep-run-star${
+                            value <= rating ? ' is-on' : ''
+                          }`}
+                          aria-label={`Оценить на ${value}`}
+                          aria-pressed={value <= rating}
+                          onClick={() => void rateRun(run, value)}
+                        >
+                          <AppIcon
+                            name="star"
+                            size={16}
+                            filled={value <= rating}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })
             )}
           </div>
         </details>

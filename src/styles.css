@@ -2613,3 +2613,41 @@ body {
     0 0 0 3px color-mix(in srgb, var(--slide-color) 25%, transparent),
     0 0 22px color-mix(in srgb, var(--slide-color) 70%, transparent);
 }
+
+/* Оценка прошедшей тренировки */
+.prep-run-block {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.prep-run-block:last-child {
+  border-bottom: 0;
+}
+
+.prep-run-block .prep-run {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.prep-run-rating {
+  display: flex;
+  gap: 0.1rem;
+  margin: 0.15rem 0 0 4.8rem;
+}
+
+.prep-run-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #4b5364;
+  cursor: pointer;
+}
+
+.prep-run-star.is-on {
+  color: #e8a838;
+}

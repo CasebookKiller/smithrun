@@ -99,6 +99,15 @@ export interface AdminCloud {
   error?: string;
 }
 
+export interface RunFeedback {
+  source: string;
+  externalId: string;
+  rating: number;
+  note: string | null;
+  runDate: string;
+  updatedAt?: string;
+}
+
 export interface RaceSession {
   id: string;
   name: string | null;
@@ -254,6 +263,7 @@ export interface CompletedRace {
 
 export interface TrainingRun {
   date: string;
+  trackId: string;
   startTime: string;
   name: string | null;
   distanceKm: number;
@@ -600,6 +610,24 @@ export const api = {
     return request<{ ok: true }>(
       `/race-results/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
+    );
+  },
+  async trainingFeedback(from?: string, to?: string) {
+    const query = new URLSearchParams();
+    if (from) query.set('from', from);
+    if (to) query.set('to', to);
+    const suffix = query.toString() ? `?${query.toString()}` : '';
+    return request<{ ok: true; items: RunFeedback[] }>(
+      `/training/feedback${suffix}`
+    );
+  },
+  async saveRunFeedback(
+    externalId: string,
+    payload: { rating: number | null; runDate: string; note?: string | null }
+  ) {
+    return request<{ ok: true; removed?: boolean; item?: RunFeedback }>(
+      `/training/feedback/${encodeURIComponent(externalId)}`,
+      { method: 'PUT', body: JSON.stringify(payload) }
     );
   },
   async trainingSummary(days = 90) {
