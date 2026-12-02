@@ -346,12 +346,14 @@ export default function AccountPage({
             <>
               <div className="account-row">
                 <span className="account-label">Zepp</span>
-                <b>{zepp.label ?? 'без названия'}</b>
+                <b>Zepp</b>
               </div>
-              <div className="account-row">
-                <span className="account-label">Токен</span>
-                <span className="account-mono">{zepp.hint}</span>
-              </div>
+              {isOwner && (
+                <div className="account-row">
+                  <span className="account-label">Токен</span>
+                  <span className="account-mono">{zepp.hint}</span>
+                </div>
+              )}
               <div className="account-row">
                 <span className="account-label">Привязан</span>
                 <span>{new Date(zepp.createdAt).toLocaleString('ru-RU')}</span>
