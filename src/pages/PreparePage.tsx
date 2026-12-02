@@ -23,6 +23,7 @@ import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
 import TimeField from '../components/TimeField';
+import SlideToConfirm from '../components/SlideToConfirm';
 import { useIsMobile } from '../lib/useIsMobile';
 
 interface Props {
@@ -783,6 +784,7 @@ export default function PreparePage({
   const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
   const [fabOpen, setFabOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [tab, setTab] = useState<'starts' | 'results' | 'ai'>('starts');
 
   const periodFor = (race: PlannedRace): number => {
@@ -946,7 +948,6 @@ export default function PreparePage({
   };
 
   const remove = async (race: PlannedRace) => {
-    if (!window.confirm('Удалить планируемый старт?')) return;
     try {
       await api.plannedRaceDelete(race.id);
       setPlanned((prev) => prev.filter((item) => item.id !== race.id));
@@ -957,6 +958,19 @@ export default function PreparePage({
       });
     } catch {
       setFormError('Не удалось удалить старт.');
+    }
+  };
+
+  const deleteEditing = async () => {
+    const race = planned.find((item) => item.id === editingId);
+    if (!race) return;
+    setDeleteBusy(true);
+    try {
+      await remove(race);
+      setFormOpen(false);
+      setEditingId(null);
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -1131,12 +1145,28 @@ export default function PreparePage({
                         {saveBusy ? 'Сохраняем…' : 'Сохранить'}
                       </Button>
                     </div>
+
+                    {editingId && (
+                      <div className="prep-delete">
+                        <div className="prep-form-label">Удаление старта</div>
+                        <div className="account-hint">
+                          Сдвинь ползунок до конца — старт удалится вместе с
+                          сохранённой оценкой.
+                        </div>
+                        <SlideToConfirm
+                          label="Сдвинь, чтобы удалить"
+                          busyLabel="Удаляем…"
+                          busy={deleteBusy}
+                          color="#e05a5a"
+                          onConfirm={deleteEditing}
+                        />
+                      </div>
+                    )}
                   </div>
   );
 
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
-    const readinessData = state?.data ?? race.readiness ?? null;
     const period = periodFor(race);
     return (
       <article
@@ -1154,14 +1184,6 @@ export default function PreparePage({
               {fmtDay(race.date)} · {leftLabel(race.date)}
             </span>
           </div>
-          {readinessData && (
-            <span
-              className={`prep-race-score prep-score--${readinessData.level}`}
-              title={readinessData.verdict}
-            >
-              {readinessData.score}
-            </span>
-          )}
           <div className="prep-race-icons">
             <Button
               rounded
@@ -1170,15 +1192,6 @@ export default function PreparePage({
               onClick={() => openEdit(race)}
             >
               <AppIcon name="edit" size={18} />
-            </Button>
-            <Button
-              rounded
-              text
-              severity="danger"
-              aria-label="Удалить"
-              onClick={() => void remove(race)}
-            >
-              <AppIcon name="delete" size={18} />
             </Button>
           </div>
         </div>
