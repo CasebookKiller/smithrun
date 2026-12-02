@@ -3019,3 +3019,133 @@ body {
   font-size: 0.68rem;
   cursor: pointer;
 }
+
+/* Кабинет владельца: навигация и обзор */
+.owner-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.95rem 1rem;
+  margin-bottom: 0.7rem;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 168, 56, 0.16), transparent 55%),
+    rgba(108, 124, 255, 0.06);
+}
+
+.owner-hero-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: rgba(232, 168, 56, 0.15);
+  color: #e8a838;
+}
+
+.owner-hero-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f2f4f8;
+}
+
+.owner-hero-hint {
+  font-size: 0.78rem;
+  color: #a9b0c0;
+}
+
+.owner-tabs {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.65rem;
+  scrollbar-width: none;
+}
+
+.owner-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.owner-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #c3c8d4;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.owner-tab.is-active {
+  background: rgba(232, 168, 56, 0.12);
+  border-color: rgba(232, 168, 56, 0.55);
+  color: #e8a838;
+}
+
+.owner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.owner-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.owner-tile:hover {
+  border-color: rgba(232, 168, 56, 0.35);
+}
+
+.owner-tile-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.owner-tile b {
+  font-size: 1.05rem;
+  color: #f2f4f8;
+}
+
+.owner-tile small {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.owner-attention {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: #e8a838;
+}
+
+.owner-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}

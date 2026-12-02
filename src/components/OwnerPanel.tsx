@@ -232,6 +232,33 @@ export default function OwnerPanel({
     ? usedPct(system.diskFreeBytes, system.diskTotalBytes)
     : 0;
 
+  const [tab, setTab] = useState<
+    'overview' | 'app' | 'server' | 'people' | 'ai' | 'sync'
+  >('overview');
+
+  const tabs: Array<{
+    key: typeof tab;
+    label: string;
+    icon: string;
+  }> = [
+    { key: 'overview', label: 'Обзор', icon: 'dashboard' },
+    { key: 'app', label: 'Приложение', icon: 'tune' },
+    { key: 'server', label: 'Сервер', icon: 'monitor_heart' },
+    { key: 'people', label: 'Люди', icon: 'group' },
+    { key: 'ai', label: 'ИИ', icon: 'bolt' },
+    { key: 'sync', label: 'Связь', icon: 'sync' },
+  ];
+
+  const totalCallsToday = busyUsers.reduce(
+    (sum, row) => sum + row.callsDay,
+    0
+  );
+  const attention: string[] = [];
+  if (memPct >= 85) attention.push('память сервера заполнена на ' + memPct + '%');
+  if (diskPct >= 85) attention.push('диск заполнен на ' + diskPct + '%');
+  if (cloud?.configured && cloud.error) attention.push(cloud.error);
+  if (cloud && !cloud.configured) attention.push('Cloud.ru не подключён');
+
   return (
     <>
       {(error || notice) && (
@@ -240,316 +267,469 @@ export default function OwnerPanel({
         </div>
       )}
 
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="admin_panel_settings" size={20} /> Владелец
-          </span>
+      <section className="owner-hero">
+        <div className="owner-hero-icon">
+          <AppIcon name="admin_panel_settings" size={26} />
         </div>
-
-        <div className="account-subtitle">Название приложения</div>
-        <div className="account-row">
-          <span className="account-label">Показывать сейчас</span>
-          <b>{env === 'production' ? prodBrand : devBrand}</b>
+        <div>
+          <div className="owner-hero-title">Кабинет владельца</div>
+          <div className="owner-hero-hint">
+            Приложение, сервер, расходы и доступы — по разделам ниже.
+          </div>
         </div>
-        <Dropdown
-          value={env}
-          options={[
-            { label: 'Продакшен', value: 'production' },
-            { label: 'Разработка', value: 'development' },
-          ]}
-          onChange={(e) => setEnv(e.value)}
-          className="w-full"
-        />
-        <InputText
-          value={prodBrand}
-          onChange={(e) => setProdBrand(e.target.value)}
-          placeholder="Название для продакшена"
-          className="w-full"
-        />
-        <InputText
-          value={devBrand}
-          onChange={(e) => setDevBrand(e.target.value)}
-          placeholder="Название для разработки"
-          className="w-full"
-        />
-        <Button onClick={() => void saveSettings()}>
-          <AppIcon name="save" size={18} />
-          <span>Сохранить</span>
-        </Button>
       </section>
 
-      <FullscreenCard />
-
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="sync" size={20} /> Prana-Bindu
-          </span>
-        </div>
-        <div className="account-hint">
-          Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
-          оценки и заметки из «Бегового журнала». Токен показывается один раз.
-        </div>
-        {syncToken && (
-          <div className="sync-token">
-            <code>{syncToken}</code>
-            <Button
-              size="small"
-              text
-              onClick={() => void navigator.clipboard.writeText(syncToken)}
-            >
-              <AppIcon name="content_copy" size={16} />
-              <span>Копировать</span>
-            </Button>
-          </div>
-        )}
-        <div className="account-actions">
-          <Button disabled={syncBusy} onClick={() => void createSyncToken()}>
-            <AppIcon name="key" size={17} />
-            <span>{syncBusy ? 'Создаём…' : 'Создать токен'}</span>
-          </Button>
-          <Button
-            severity="danger"
-            outlined
-            disabled={syncBusy}
-            onClick={() => void revokeSyncToken()}
+      <nav className="owner-tabs" aria-label="Разделы кабинета">
+        {tabs.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={`owner-tab${tab === item.key ? ' is-active' : ''}`}
+            onClick={() => setTab(item.key)}
           >
-            <AppIcon name="link_off" size={17} />
-            <span>Отозвать все</span>
-          </Button>
-        </div>
-      </section>
+            <AppIcon name={item.icon} size={17} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
 
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="menu_book" size={20} /> Методика
-          </span>
-        </div>
-        <div className="account-hint">
-          Как считаются сводка, динамика, прогноз, готовность и план
-          подготовки.
-        </div>
-        <Button onClick={onOpenMethodology}>
-          <AppIcon name="open_in_new" size={17} />
-          <span>Открыть методику</span>
-        </Button>
-      </section>
-
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="monitor_heart" size={20} /> Сервер
-          </span>
-          <Button
-            size="small"
-            text
-            disabled={systemBusy}
-            onClick={() => void loadSystem()}
-          >
-            <AppIcon name="refresh" size={17} />
-            <span>{systemBusy ? 'Проверяем…' : 'Обновить'}</span>
-          </Button>
-        </div>
-
-        {!system ? (
-          <div className="account-hint">
-            Нет данных о сервере — обнови или проверь API.
-          </div>
-        ) : (
-          <>
-            <div className="account-row">
-              <span className="account-label">Хост</span>
-              <b>{system.host}</b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Аптайм сервера</span>
-              <b>{duration(system.uptimeSec)}</b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Нагрузка (1 мин)</span>
-              <b>
-                {system.load1.toFixed(2).replace('.', ',')} из {system.cpuCount}{' '}
-                ядер
-              </b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Память</span>
-              <b className={memPct >= 85 ? 'account-warn' : undefined}>
-                {memPct}% · {gb(system.memTotalBytes - system.memFreeBytes)} из{' '}
-                {gb(system.memTotalBytes)} ГБ
-              </b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Диск</span>
-              <b className={diskPct >= 85 ? 'account-warn' : undefined}>
-                {diskPct}% · {gb(system.diskTotalBytes - system.diskFreeBytes)} из{' '}
-                {gb(system.diskTotalBytes)} ГБ
-              </b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">API</span>
-              <b>
-                {duration(system.api.uptimeSec)} · {mb(system.api.rssBytes)} МБ
-              </b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">База</span>
-              <b>
-                {mb(system.db.sizeBytes)} МБ · {system.db.connections} соед.
-              </b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Данные</span>
-              <b>
-                {system.counts.users} польз. · {system.counts.entries} записей ·{' '}
-                {system.counts.aiCalls} запросов ИИ
-              </b>
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="cloud" size={20} /> Расходы Cloud.ru
-          </span>
-          {cloud?.configured && (
-            <Button
-              size="small"
-              text
-              disabled={cloudBusy}
-              onClick={() => void loadCloud()}
+      {tab === 'overview' && (
+        <>
+          <div className="owner-grid">
+            <button
+              type="button"
+              className="owner-tile"
+              onClick={() => setTab('server')}
             >
-              <AppIcon name="refresh" size={17} />
-              <span>{cloudBusy ? 'Считаем…' : 'Обновить'}</span>
-            </Button>
-          )}
-        </div>
-
-        {!cloud ? (
-          <div className="account-hint">Загружаем расход…</div>
-        ) : !cloud.configured ? (
-          <div className="account-hint">
-            Не подключено. Нужен ключ сервисного аккаунта Cloud.ru с ролью
-            администратора проекта: добавь в <code>.env</code> на сервере
-            <code> CLOUDRU_KEY_ID</code>, <code>CLOUDRU_SECRET</code>,{' '}
-            <code>CLOUDRU_PROJECT_ID</code> (и <code>CLOUDRU_AGREEMENT_ID</code>{' '}
-            для баланса) и перезапусти API.
-          </div>
-        ) : cloud.error ? (
-          <div className="account-hint">{cloud.error}</div>
-        ) : (
-          <>
-            <div className="account-row">
-              <span className="account-label">
-                {monthLabel(cloud.periodStart)}
+              <span className="owner-tile-title">
+                <AppIcon name="monitor_heart" size={18} /> Сервер
               </span>
-              <b>{rub(cloud.totalWithVat)}</b>
-            </div>
-            <div className="account-row">
-              <span className="account-label">Без НДС</span>
-              <b>{rub(cloud.total)}</b>
-            </div>
-            {cloud.balance != null && (
-              <div className="account-row">
-                <span className="account-label">Баланс договора</span>
-                <b className={cloud.agreementActive === false ? 'account-warn' : undefined}>
-                  {rub(cloud.balance)}
-                  {cloud.agreementActive === false ? ' · неактивен' : ''}
-                </b>
-              </div>
-            )}
-            {cloud.balance == null && cloud.balanceError && (
-              <div className="account-hint">{cloud.balanceError}</div>
-            )}
-            {cloud.byService && cloud.byService.length > 0 ? (
-              <div className="cloud-services">
-                {cloud.byService.map((item) => (
-                  <div className="cloud-service-row" key={item.service}>
-                    <span>{item.service}</span>
-                    <b>{rub(item.costWithVat)}</b>
-                  </div>
-                ))}
+              <b>{system ? `${memPct}% память` : 'нет данных'}</b>
+              <small>
+                {system
+                  ? `диск ${diskPct}% · аптайм ${duration(system.uptimeSec)}`
+                  : 'открой раздел и обнови'}
+              </small>
+            </button>
+            <button
+              type="button"
+              className="owner-tile"
+              onClick={() => setTab('server')}
+            >
+              <span className="owner-tile-title">
+                <AppIcon name="cloud" size={18} /> Облако
+              </span>
+              <b>{cloud?.configured ? rub(cloud.totalWithVat) : '—'}</b>
+              <small>
+                {cloud?.configured
+                  ? monthLabel(cloud.periodStart)
+                  : 'не подключено'}
+              </small>
+            </button>
+            <button
+              type="button"
+              className="owner-tile"
+              onClick={() => setTab('ai')}
+            >
+              <span className="owner-tile-title">
+                <AppIcon name="bolt" size={18} /> ИИ сегодня
+              </span>
+              <b>{usd(totalToday)}</b>
+              <small>{totalCallsToday} запросов</small>
+            </button>
+            <button
+              type="button"
+              className="owner-tile"
+              onClick={() => setTab('people')}
+            >
+              <span className="owner-tile-title">
+                <AppIcon name="group" size={18} /> Люди и данные
+              </span>
+              <b>{adminUsers.length} польз.</b>
+              <small>{system ? `${system.counts.entries} записей` : 'нет данных'}</small>
+            </button>
+          </div>
+
+          <section className="account-card">
+            <div className="account-subtitle">Что требует внимания</div>
+            {attention.length === 0 ? (
+              <div className="account-hint">
+                Всё в порядке: сервер и облако без предупреждений.
               </div>
             ) : (
-              <div className="account-hint">Расхода за месяц пока нет.</div>
+              <ul className="owner-attention">
+                {attention.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             )}
-          </>
-        )}
-      </section>
+          </section>
 
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="group" size={20} /> Пользователи
-          </span>
-        </div>
-        {adminUsers.map((user) => (
-          <div key={user.id} className="account-row account-user-row">
-            <span className="account-label">
-              {user.display_name ?? user.username ?? user.email ?? user.id}
-            </span>
+          <section className="account-card">
+            <div className="account-subtitle">Быстрые действия</div>
+            <div className="owner-actions">
+              <Button text onClick={() => setTab('app')}>
+                <AppIcon name="tune" size={17} />
+                <span>Название и установка</span>
+              </Button>
+              <Button text onClick={onOpenMethodology}>
+                <AppIcon name="menu_book" size={17} />
+                <span>Методика</span>
+              </Button>
+              <Button text onClick={() => setTab('sync')}>
+                <AppIcon name="sync" size={17} />
+                <span>Токен Prana-Bindu</span>
+              </Button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {tab === 'app' && (
+        <>
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="badge" size={20} /> Название приложения
+              </span>
+            </div>
+            <div className="account-subtitle">Показывать сейчас</div>
+            <div className="account-row">
+              <span className="account-label">Активная среда</span>
+              <b>{env === 'production' ? 'Продакшен' : 'Разработка'}</b>
+            </div>
+            <div className="account-row">
+              <span className="account-label">Текущее название</span>
+              <b>{env === 'production' ? prodBrand : devBrand}</b>
+            </div>
             <Dropdown
-              value={user.role}
-              options={ROLE_OPTIONS}
-              onChange={(e) => void changeRole(user, e.value as Role)}
-              className="account-role"
+              value={env}
+              options={[
+                { label: 'Продакшен', value: 'production' },
+                { label: 'Разработка', value: 'development' },
+              ]}
+              onChange={(e) => setEnv(e.value)}
+              className="w-full"
             />
-          </div>
-        ))}
-      </section>
+            <InputText
+              value={prodBrand}
+              onChange={(e) => setProdBrand(e.target.value)}
+              placeholder="Название для продакшена"
+              className="w-full"
+            />
+            <InputText
+              value={devBrand}
+              onChange={(e) => setDevBrand(e.target.value)}
+              placeholder="Название для разработки"
+              className="w-full"
+            />
+            <Button onClick={() => void saveSettings()}>
+              <AppIcon name="save" size={18} />
+              <span>Сохранить</span>
+            </Button>
+          </section>
 
-      <section className="account-card">
-        <div className="account-card-head">
-          <span className="account-title">
-            <AppIcon name="bolt" size={20} /> Токены ИИ
-          </span>
-          <span className="account-hint">
-            сегодня {usd(totalToday)}
-          </span>
-        </div>
+          <FullscreenCard />
 
-        {busyUsers.length === 0 ? (
-          <div className="account-hint">Пока нет запросов к ИИ.</div>
-        ) : (
-          <div className="ai-usage-list">
-            {busyUsers.map((row) => (
-              <details className="ai-user" key={row.id}>
-                <summary className="ai-user-head">
-                  <span className="ai-user-name">{row.name ?? row.id}</span>
-                  <span className="ai-user-sum">
-                    {tokens(row.tokensTotal)} ток. · {usd(row.costTotal)}
-                  </span>
-                  <AppIcon name="expand_more" size={18} className="prep-chevron" />
-                </summary>
-                <div className="ai-user-body">
-                  {periods(row).map((period) => (
-                    <div className="ai-period-row" key={period.label}>
-                      <span>{period.label}</span>
-                      <span>{tokens(period.tokens)} ток.</span>
-                      <span>{period.calls} запр.</span>
-                      <b>{usd(period.cost)}</b>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            ))}
-            <div className="ai-grand-total">
-              <span>Итого за всё время</span>
-              <b>
-                {tokens(totalTokens)} ток. · {usd(totalCost)}
-              </b>
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="menu_book" size={20} /> Методика
+              </span>
             </div>
             <div className="account-hint">
-              Оценка по ценам deepseek-flash: вход — по цене промаха кэша,
-              пиковые часы DeepSeek учтены по времени запроса.
+              Как считаются сводка, динамика, прогноз, готовность и план
+              подготовки.
             </div>
+            <Button text onClick={onOpenMethodology}>
+              <AppIcon name="open_in_new" size={17} />
+              <span>Открыть методику</span>
+            </Button>
+          </section>
+        </>
+      )}
+
+      {tab === 'server' && (
+        <>
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="monitor_heart" size={20} /> Сервер
+              </span>
+              <Button
+                size="small"
+                text
+                disabled={systemBusy}
+                onClick={() => void loadSystem()}
+              >
+                <AppIcon name="refresh" size={17} />
+                <span>{systemBusy ? 'Проверяем…' : 'Обновить'}</span>
+              </Button>
+            </div>
+
+            {!system ? (
+              <div className="account-hint">
+                Нет данных о сервере — обнови или проверь API.
+              </div>
+            ) : (
+              <>
+                <div className="account-row">
+                  <span className="account-label">Хост</span>
+                  <b>{system.host}</b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Аптайм сервера</span>
+                  <b>{duration(system.uptimeSec)}</b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Нагрузка (1 мин)</span>
+                  <b>
+                    {system.load1.toFixed(2).replace('.', ',')} из{' '}
+                    {system.cpuCount} ядер
+                  </b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Память</span>
+                  <b className={memPct >= 85 ? 'account-warn' : undefined}>
+                    {memPct}% · {gb(system.memTotalBytes - system.memFreeBytes)}{' '}
+                    из {gb(system.memTotalBytes)} ГБ
+                  </b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Диск</span>
+                  <b className={diskPct >= 85 ? 'account-warn' : undefined}>
+                    {diskPct}% ·{' '}
+                    {gb(system.diskTotalBytes - system.diskFreeBytes)} из{' '}
+                    {gb(system.diskTotalBytes)} ГБ
+                  </b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">API</span>
+                  <b>
+                    {duration(system.api.uptimeSec)} ·{' '}
+                    {mb(system.api.rssBytes)} МБ
+                  </b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">База</span>
+                  <b>
+                    {mb(system.db.sizeBytes)} МБ · {system.db.connections}{' '}
+                    соед.
+                  </b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Данные</span>
+                  <b>
+                    {system.counts.users} польз. · {system.counts.entries}{' '}
+                    записей · {system.counts.aiCalls} запросов ИИ
+                  </b>
+                </div>
+              </>
+            )}
+          </section>
+
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="cloud" size={20} /> Расходы Cloud.ru
+              </span>
+              {cloud?.configured && (
+                <Button
+                  size="small"
+                  text
+                  disabled={cloudBusy}
+                  onClick={() => void loadCloud()}
+                >
+                  <AppIcon name="refresh" size={17} />
+                  <span>{cloudBusy ? 'Считаем…' : 'Обновить'}</span>
+                </Button>
+              )}
+            </div>
+
+            {!cloud ? (
+              <div className="account-hint">Загружаем расход…</div>
+            ) : !cloud.configured ? (
+              <div className="account-hint">
+                Не подключено. Нужен ключ сервисного аккаунта Cloud.ru с ролью
+                администратора проекта: добавь в <code>.env</code> на сервере{' '}
+                <code>CLOUDRU_KEY_ID</code>, <code>CLOUDRU_SECRET</code>,{' '}
+                <code>CLOUDRU_PROJECT_ID</code> (и{' '}
+                <code>CLOUDRU_AGREEMENT_ID</code> для баланса) и перезапусти
+                API.
+              </div>
+            ) : cloud.error ? (
+              <div className="account-hint">{cloud.error}</div>
+            ) : (
+              <>
+                <div className="account-row">
+                  <span className="account-label">
+                    {monthLabel(cloud.periodStart)}
+                  </span>
+                  <b>{rub(cloud.totalWithVat)}</b>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">Без НДС</span>
+                  <b>{rub(cloud.total)}</b>
+                </div>
+                {cloud.balance != null && (
+                  <div className="account-row">
+                    <span className="account-label">Баланс договора</span>
+                    <b
+                      className={
+                        cloud.agreementActive === false
+                          ? 'account-warn'
+                          : undefined
+                      }
+                    >
+                      {rub(cloud.balance)}
+                      {cloud.agreementActive === false ? ' · неактивен' : ''}
+                    </b>
+                  </div>
+                )}
+                {cloud.balance == null && cloud.balanceError && (
+                  <div className="account-hint">{cloud.balanceError}</div>
+                )}
+                {cloud.byService && cloud.byService.length > 0 ? (
+                  <div className="cloud-services">
+                    {cloud.byService.map((item) => (
+                      <div className="cloud-service-row" key={item.service}>
+                        <span>{item.service}</span>
+                        <b>{rub(item.costWithVat)}</b>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="account-hint">
+                    Расхода за месяц пока нет.
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </>
+      )}
+
+      {tab === 'people' && (
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="group" size={20} /> Пользователи
+            </span>
           </div>
-        )}
-      </section>
+          <div className="account-hint">
+            Роли меняются сразу. Нельзя оставить систему без владельца.
+          </div>
+          {adminUsers.map((user) => (
+            <div key={user.id} className="account-row account-user-row">
+              <span className="account-label">
+                {user.display_name ?? user.username ?? user.email ?? user.id}
+              </span>
+              <Dropdown
+                value={user.role}
+                options={ROLE_OPTIONS}
+                onChange={(e) => void changeRole(user, e.value as Role)}
+                className="account-role"
+              />
+            </div>
+          ))}
+        </section>
+      )}
+
+      {tab === 'ai' && (
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="bolt" size={20} /> Токены ИИ
+            </span>
+            <span className="account-hint">сегодня {usd(totalToday)}</span>
+          </div>
+
+          {busyUsers.length === 0 ? (
+            <div className="account-hint">Пока нет запросов к ИИ.</div>
+          ) : (
+            <div className="ai-usage-list">
+              {busyUsers.map((row) => (
+                <details className="ai-user" key={row.id}>
+                  <summary className="ai-user-head">
+                    <span className="ai-user-name">{row.name ?? row.id}</span>
+                    <span className="ai-user-sum">
+                      {tokens(row.tokensTotal)} ток. · {usd(row.costTotal)}
+                    </span>
+                    <AppIcon
+                      name="expand_more"
+                      size={18}
+                      className="prep-chevron"
+                    />
+                  </summary>
+                  <div className="ai-user-body">
+                    {periods(row).map((period) => (
+                      <div className="ai-period-row" key={period.label}>
+                        <span>{period.label}</span>
+                        <span>{tokens(period.tokens)} ток.</span>
+                        <span>{period.calls} запр.</span>
+                        <b>{usd(period.cost)}</b>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ))}
+              <div className="ai-grand-total">
+                <span>Итого за всё время</span>
+                <b>
+                  {tokens(totalTokens)} ток. · {usd(totalCost)}
+                </b>
+              </div>
+              <div className="account-hint">
+                Оценка по ценам deepseek-flash: вход — по цене промаха кэша,
+                пиковые часы DeepSeek учтены по времени запроса.
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'sync' && (
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="sync" size={20} /> Prana-Bindu
+            </span>
+          </div>
+          <div className="account-hint">
+            Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
+            оценки и заметки из «Бегового журнала». Токен показывается один
+            раз.
+          </div>
+          {syncToken && (
+            <div className="sync-token">
+              <code>{syncToken}</code>
+              <Button
+                size="small"
+                text
+                onClick={() => void navigator.clipboard.writeText(syncToken)}
+              >
+                <AppIcon name="content_copy" size={16} />
+                <span>Копировать</span>
+              </Button>
+            </div>
+          )}
+          <div className="account-actions">
+            <Button disabled={syncBusy} onClick={() => void createSyncToken()}>
+              <AppIcon name="key" size={17} />
+              <span>{syncBusy ? 'Создаём…' : 'Создать токен'}</span>
+            </Button>
+            <Button
+              severity="danger"
+              outlined
+              disabled={syncBusy}
+              onClick={() => void revokeSyncToken()}
+            >
+              <AppIcon name="link_off" size={17} />
+              <span>Отозвать все</span>
+            </Button>
+          </div>
+        </section>
+      )}
     </>
   );
 }
