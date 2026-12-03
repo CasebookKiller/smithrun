@@ -258,9 +258,42 @@ export default function TrainingPage({
             <AppIcon name="expand_more" size={18} className="prep-chevron" />
           </summary>
           <div className="prep-panel-body">
+            <details className="rpe-help">
+              <summary>
+                <AppIcon name="help" size={16} />
+                <span>Как ставить RPE — усилие тренировки</span>
+              </summary>
+              <div className="rpe-help-body">
+                <div className="rpe-row">
+                  <span className="rpe-stars">★ 1–2</span>
+                  <span>очень легко — восстановление, можно петь</span>
+                </div>
+                <div className="rpe-row">
+                  <span className="rpe-stars">★ 3–4</span>
+                  <span>легко — разговорный темп</span>
+                </div>
+                <div className="rpe-row">
+                  <span className="rpe-stars">★ 5–6</span>
+                  <span>умеренно — темповая, говорить короткими фразами</span>
+                </div>
+                <div className="rpe-row">
+                  <span className="rpe-stars">★ 7–8</span>
+                  <span>тяжело — порог и интервалы, только слова</span>
+                </div>
+                <div className="rpe-row">
+                  <span className="rpe-stars">★ 9–10</span>
+                  <span>максимум — забег, говорить нельзя</span>
+                </div>
+                <div className="rpe-help-note">
+                  Оценивай каждую пробежку: без RPE тип усилия угадывается
+                  только по пульсу. Пустые звёзды — ещё не оценено.
+                </div>
+              </div>
+            </details>
+
             <div className="prep-toolbar">
               <span className="prep-hint">
-                Нажми на пробежку — откроются пульс, темп и сплиты.
+                Нажми на пробежку — пульс, темп и сплиты. Звёзды — RPE.
               </span>
               <Button
                 size="small"

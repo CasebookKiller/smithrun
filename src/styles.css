@@ -3751,3 +3751,51 @@ body:has(.p-dialog-mask) {
     box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.9);
   }
 }
+
+/* Подсказка по RPE в списке пробежек */
+.rpe-help {
+  border-radius: 12px;
+  background: rgba(232, 168, 56, 0.06);
+  border: 1px solid rgba(232, 168, 56, 0.18);
+}
+
+.rpe-help > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  color: #e8a838;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rpe-help > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rpe-help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0 0.75rem 0.7rem;
+}
+
+.rpe-row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+}
+
+.rpe-stars {
+  flex: 0 0 3.6rem;
+  color: #e8a838;
+  font-weight: 600;
+}
+
+.rpe-help-note {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
