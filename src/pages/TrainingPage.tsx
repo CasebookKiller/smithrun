@@ -488,6 +488,43 @@ export default function TrainingPage({
               </div>
             </div>
 
+            {(detail.summary.elevationGain != null ||
+              detail.summary.weather) && (
+              <div className="run-conditions">
+                {detail.summary.elevationGain != null && (
+                  <div className="run-condition">
+                    <AppIcon name="terrain" size={16} />
+                    <span>
+                      Набор высоты {detail.summary.elevationGain} м
+                    </span>
+                    <span className="run-source">Zepp</span>
+                  </div>
+                )}
+                {detail.summary.weather && (
+                  <div className="run-condition">
+                    <AppIcon name="partly_cloudy_day" size={16} />
+                    <span>
+                      {detail.summary.weather.tempC != null
+                        ? `${detail.summary.weather.tempC}°`
+                        : '—'}
+                      {detail.summary.weather.windKmh != null
+                        ? ` · ветер ${Math.round(
+                            detail.summary.weather.windKmh
+                          )} км/ч`
+                        : ''}
+                      {detail.summary.weather.humidity != null
+                        ? ` · влажность ${detail.summary.weather.humidity}%`
+                        : ''}
+                      {detail.summary.weather.precipMm
+                        ? ` · осадки ${detail.summary.weather.precipMm} мм`
+                        : ''}
+                    </span>
+                    <span className="run-source">Open-Meteo</span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {detail.detail ? (
               <>
                 {detail.detail.hr.some((v) => v != null) && (

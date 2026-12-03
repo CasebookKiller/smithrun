@@ -323,6 +323,14 @@ export interface TrainingRun {
   paceSecPerKm: number | null;
   avgHr: number | null;
   maxHr: number | null;
+  elevationGain?: number | null;
+  weather?: {
+    tempC?: number | null;
+    humidity?: number | null;
+    windKmh?: number | null;
+    precipMm?: number | null;
+    source?: string;
+  } | null;
 }
 
 export interface TrainingSummary {

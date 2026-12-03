@@ -3799,3 +3799,28 @@ body:has(.p-dialog-mask) {
   font-size: 0.75rem;
   color: #8b93a7;
 }
+
+/* Условия пробежки: высота и погода с источником */
+.run-conditions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.5rem 0 0.2rem;
+}
+
+.run-condition {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #c3c8d4;
+}
+
+.run-source {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.05rem 0.4rem;
+}
