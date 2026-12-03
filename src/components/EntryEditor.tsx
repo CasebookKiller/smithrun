@@ -481,22 +481,6 @@ export default function EntryEditor({
           className="editor-datetime w-full"
         />
 
-        {editing && (
-          <div className="entry-delete">
-            <span className="editor-tags-label">Удаление записи</span>
-            <div className="account-hint">
-              Сдвинь ползунок до конца — запись исчезнет из журнала.
-            </div>
-            <SlideToConfirm
-              label="Сдвинь, чтобы удалить"
-              busyLabel="Удаляем…"
-              busy={deleteBusy}
-              color="#e05a5a"
-              onConfirm={removeEntry}
-            />
-          </div>
-        )}
-
         {error && <div className="editor-error">{error}</div>}
 
         <div className="editor-actions">
@@ -513,6 +497,23 @@ export default function EntryEditor({
             Отмена
           </Button>
         </div>
+
+        {editing && (
+          <div className="entry-delete">
+            <span className="editor-tags-label">Удаление записи</span>
+            <div className="account-hint">
+              Сдвинь ползунок до конца — запись исчезнет из журнала.
+            </div>
+            <SlideToConfirm
+              label="Сдвинь, чтобы удалить"
+              busyLabel="Удаляем…"
+              busy={deleteBusy}
+              color="#e05a5a"
+              onConfirm={removeEntry}
+            />
+          </div>
+        )}
+
       </div>
     </Dialog>
   );
