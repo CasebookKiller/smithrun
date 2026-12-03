@@ -26,7 +26,7 @@ interface Props {
 const KINDS = [
   { label: 'Заметка', value: 'note' },
   { label: 'Идея', value: 'idea' },
-  { label: 'Динамика', value: 'progress' },
+  { label: 'План', value: 'plan' },
   { label: 'Здоровье', value: 'health' },
   { label: 'Задача', value: 'task' },
   { label: 'Питание', value: 'nutrition' },
@@ -104,8 +104,6 @@ export default function EntryEditor({
   const [done, setDone] = useState(false);
   const [steps, setSteps] = useState<EntryStep[]>([]);
   const [stepDraft, setStepDraft] = useState('');
-  const [value, setValue] = useState('');
-  const [unit, setUnit] = useState('');
 
   const tagList = tags
     .split(',')
@@ -139,12 +137,6 @@ export default function EntryEditor({
       setDone(readDone(editing));
       setSteps(readSteps(editing));
       setStepDraft('');
-      setValue(
-        editing.metrics?.value == null ? '' : String(editing.metrics.value)
-      );
-      setUnit(
-        typeof editing.metrics?.unit === 'string' ? editing.metrics.unit : ''
-      );
       setOccurredAt(toLocalInput(editing.occurredAt));
     } else {
       setTitle('');
@@ -157,8 +149,6 @@ export default function EntryEditor({
       setDone(false);
       setSteps([]);
       setStepDraft('');
-      setValue('');
-      setUnit('');
       setOccurredAt(toLocalInput(new Date().toISOString()));
     }
   }, [visible, editing]);
@@ -171,11 +161,24 @@ export default function EntryEditor({
   };
 
   const toggleStep = (index: number) => {
-    setSteps((prev) =>
-      prev.map((step, i) =>
-        i === index ? { ...step, done: !step.done } : step
-      )
-    );
+    setSteps((prev) => {
+      if (kind !== 'plan') {
+        return prev.map((step, i) =>
+          i === index ? { ...step, done: !step.done } : step
+        );
+      }
+      // План: этапы отмечаются по порядку; снятие отметки сбрасывает
+      // все следующие этапы.
+      if (prev[index]?.done) {
+        return prev.map((step, i) =>
+          i >= index ? { ...step, done: false } : step
+        );
+      }
+      if (prev.slice(0, index).some((step) => !step.done)) return prev;
+      return prev.map((step, i) =>
+        i === index ? { ...step, done: true } : step
+      );
+    });
   };
 
   const removeStep = (index: number) => {
@@ -187,15 +190,9 @@ export default function EntryEditor({
       setError('Нужен заголовок или текст');
       return;
     }
-    if (kind === 'progress') {
-      if (!title.trim()) {
-        setError('Название нужно для динамики, например «Вес»');
-        return;
-      }
-      if (!Number.isFinite(Number(value.replace(',', '.')))) {
-        setError('Для динамики нужно числовое значение');
-        return;
-      }
+    if (kind === 'plan' && steps.length === 0) {
+      setError('У плана должен быть хотя бы один этап');
+      return;
     }
     setBusy(true);
     setError(null);
@@ -223,13 +220,10 @@ export default function EntryEditor({
       delete metrics.doneAt;
       delete metrics.steps;
     }
-    if (kind === 'progress') {
-      metrics.value = Number(value.replace(',', '.'));
-      if (unit.trim()) metrics.unit = unit.trim();
-      else delete metrics.unit;
-    } else {
-      delete metrics.value;
-      delete metrics.unit;
+    if (kind === 'plan') {
+      metrics.steps = steps;
+      delete metrics.done;
+      delete metrics.doneAt;
     }
 
     const payload: EntryInput = {
@@ -353,31 +347,6 @@ export default function EntryEditor({
           </div>
         )}
 
-        {kind === 'progress' && (
-          <div className="entry-progress-value-field">
-            <span className="editor-tags-label">Значение</span>
-            <div className="entry-value-row">
-              <InputText
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                placeholder="72.4"
-                inputMode="decimal"
-                className="entry-value-input"
-              />
-              <InputText
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="кг"
-                className="entry-unit-input"
-              />
-            </div>
-            <div className="editor-hint">
-              Что измеряем — в заголовке: «Вес», «Пульс покоя», «Объём за
-              неделю». Значения одного названия складываются в график.
-            </div>
-          </div>
-        )}
-
         {kind === 'task' && (
           <div className="entry-task-field">
             <span className="editor-tags-label">Выполнение</span>
@@ -392,9 +361,11 @@ export default function EntryEditor({
           </div>
         )}
 
-        {kind === 'task' && (
+        {(kind === 'task' || kind === 'plan') && (
           <div className="entry-steps-field">
-            <span className="editor-tags-label">Шаги выполнения</span>
+            <span className="editor-tags-label">
+              {kind === 'plan' ? 'Этапы плана' : 'Шаги выполнения'}
+            </span>
             {steps.length > 0 && (
               <ul className="entry-steps-editor">
                 {steps.map((step, index) => (
@@ -441,7 +412,7 @@ export default function EntryEditor({
                     addStep();
                   }
                 }}
-                placeholder="Новый шаг"
+                placeholder={kind === 'plan' ? 'Новый этап' : 'Новый шаг'}
                 className="w-full"
               />
               <Button size="small" text onClick={addStep}>
@@ -450,7 +421,9 @@ export default function EntryEditor({
               </Button>
             </div>
             <div className="editor-hint">
-              Разбей большую задачу на шаги — отмечай их по мере готовности.
+              {kind === 'plan'
+                ? 'Этапы идут по порядку: отмечай следующий, когда готов предыдущий.'
+                : 'Разбей большую задачу на шаги — отмечай их по мере готовности.'}
             </div>
           </div>
         )}

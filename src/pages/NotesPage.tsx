@@ -23,7 +23,7 @@ const KIND_LABELS: Record<string, string> = {
   training: 'тренировка',
   race: 'забег',
   idea: 'идея',
-  progress: 'динамика',
+  plan: 'план',
   health: 'здоровье',
   nutrition: 'питание',
   // старые значения — на случай старых записей
@@ -57,33 +57,6 @@ function entrySteps(entry: Entry): EntryStep[] {
       title: step.title,
       done: step.done === true,
     }));
-}
-
-function metricValue(entry: Entry): number | null {
-  const value = Number(entry.metrics?.value);
-  return Number.isFinite(value) ? value : null;
-}
-
-function formatMetric(value: number): string {
-  return value.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
-}
-
-function sparkline(values: number[]): string {
-  const width = 88;
-  const height = 24;
-  const pad = 2;
-  if (values.length < 2) return '';
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const step = (width - pad * 2) / (values.length - 1);
-  return values
-    .map((value, index) => {
-      const x = pad + index * step;
-      const y = height - pad - ((value - min) / span) * (height - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
 }
 
 function formatDate(iso: string): string {
@@ -170,6 +143,28 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
       onSaved();
     } catch {
       setError('Не удалось обновить задачу');
+    }
+  };
+
+  const togglePlanStep = async (entry: Entry, step: EntryStep) => {
+    const steps = entrySteps(entry);
+    const index = steps.findIndex((item) => item.id === step.id);
+    if (index < 0) return;
+    const next = steps[index].done
+      ? steps.map((item, i) => (i >= index ? { ...item, done: false } : item))
+      : steps.slice(0, index).some((item) => !item.done)
+        ? null
+        : steps.map((item, i) =>
+            i === index ? { ...item, done: true } : item
+          );
+    if (!next) return;
+    try {
+      await api.updateEntry(entry.id, entry.rev, {
+        metrics: { ...entry.metrics, steps: next },
+      });
+      onSaved();
+    } catch {
+      setError('Не удалось обновить план');
     }
   };
 
@@ -289,67 +284,58 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
               </div>
             )}
 
-            {entry.kind === 'progress' && (() => {
-              const value = metricValue(entry);
-              if (value == null) return null;
-              const sameTitle = items
-                .filter(
-                  (item) =>
-                    item.kind === 'progress' &&
-                    (item.title ?? '') === (entry.title ?? '')
-                )
-                .sort(
-                  (a, b) =>
-                    new Date(a.occurredAt).getTime() -
-                    new Date(b.occurredAt).getTime()
-                );
-              const index = sameTitle.findIndex((item) => item.id === entry.id);
-              const previous = index > 0 ? sameTitle[index - 1] : null;
-              const prevValue = previous ? metricValue(previous) : null;
-              const delta = prevValue == null ? null : value - prevValue;
-              const series = sameTitle
-                .slice(Math.max(0, index - 9), index + 1)
-                .map((item) => metricValue(item))
-                .filter((v): v is number => v != null);
-              const unit =
-                typeof entry.metrics?.unit === 'string'
-                  ? entry.metrics.unit
-                  : '';
+            {entry.kind === 'plan' && entrySteps(entry).length > 0 && (() => {
+              const steps = entrySteps(entry);
+              const doneCount = steps.filter((step) => step.done).length;
               return (
-                <div className="entry-metric-value">
-                  <span className="entry-metric-number">
-                    {formatMetric(value)}
-                  </span>
-                  {unit && <span className="entry-metric-unit">{unit}</span>}
-                  {delta != null && (
-                    <span
-                      className={`entry-metric-delta${
-                        delta > 0 ? ' is-up' : delta < 0 ? ' is-down' : ''
-                      }`}
-                    >
-                      {delta > 0 ? '+' : delta < 0 ? '−' : ''}
-                      {formatMetric(Math.abs(delta))}
-                      {unit ? ` ${unit}` : ''}
+                <div className="plan-block">
+                  <div className="plan-progress">
+                    <span>
+                      Этапы {doneCount} из {steps.length}
                     </span>
-                  )}
-                  {series.length > 1 && (
-                    <svg
-                      className="entry-spark"
-                      width={88}
-                      height={24}
-                      viewBox="0 0 88 24"
-                      aria-hidden="true"
-                    >
-                      <polyline
-                        points={sparkline(series)}
-                        fill="none"
-                        stroke="#e8a838"
-                        strokeWidth={1.5}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                    <span className="entry-steps-track">
+                      <span
+                        style={{
+                          width: `${(doneCount / steps.length) * 100}%`,
+                        }}
                       />
-                    </svg>
-                  )}
+                    </span>
+                  </div>
+                  <ol className="plan-timeline">
+                    {steps.map((step, index) => {
+                      const current =
+                        !step.done &&
+                        steps.slice(0, index).every((item) => item.done);
+                      const locked = !step.done && !current;
+                      return (
+                        <li
+                          key={step.id}
+                          className={`plan-step${step.done ? ' is-done' : ''}${
+                            current ? ' is-current' : ''
+                          }${locked ? ' is-locked' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className="plan-dot"
+                            disabled={locked}
+                            aria-label={
+                              step.done
+                                ? 'Снять отметку этапа'
+                                : current
+                                  ? 'Отметить этап выполненным'
+                                  : 'Сначала предыдущий этап'
+                            }
+                            onClick={() => void togglePlanStep(entry, step)}
+                          >
+                            {step.done && (
+                              <AppIcon name="check" size={14} />
+                            )}
+                          </button>
+                          <span className="plan-text">{step.title}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               );
             })()}
