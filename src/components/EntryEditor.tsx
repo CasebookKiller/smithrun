@@ -26,6 +26,7 @@ interface Props {
 const KINDS = [
   { label: 'Заметка', value: 'note' },
   { label: 'Идея', value: 'idea' },
+  { label: 'Динамика', value: 'progress' },
   { label: 'Здоровье', value: 'health' },
   { label: 'Задача', value: 'task' },
   { label: 'Питание', value: 'nutrition' },
@@ -103,6 +104,8 @@ export default function EntryEditor({
   const [done, setDone] = useState(false);
   const [steps, setSteps] = useState<EntryStep[]>([]);
   const [stepDraft, setStepDraft] = useState('');
+  const [value, setValue] = useState('');
+  const [unit, setUnit] = useState('');
 
   const tagList = tags
     .split(',')
@@ -136,6 +139,12 @@ export default function EntryEditor({
       setDone(readDone(editing));
       setSteps(readSteps(editing));
       setStepDraft('');
+      setValue(
+        editing.metrics?.value == null ? '' : String(editing.metrics.value)
+      );
+      setUnit(
+        typeof editing.metrics?.unit === 'string' ? editing.metrics.unit : ''
+      );
       setOccurredAt(toLocalInput(editing.occurredAt));
     } else {
       setTitle('');
@@ -148,6 +157,8 @@ export default function EntryEditor({
       setDone(false);
       setSteps([]);
       setStepDraft('');
+      setValue('');
+      setUnit('');
       setOccurredAt(toLocalInput(new Date().toISOString()));
     }
   }, [visible, editing]);
@@ -176,6 +187,16 @@ export default function EntryEditor({
       setError('Нужен заголовок или текст');
       return;
     }
+    if (kind === 'progress') {
+      if (!title.trim()) {
+        setError('Название нужно для динамики, например «Вес»');
+        return;
+      }
+      if (!Number.isFinite(Number(value.replace(',', '.')))) {
+        setError('Для динамики нужно числовое значение');
+        return;
+      }
+    }
     setBusy(true);
     setError(null);
 
@@ -201,6 +222,14 @@ export default function EntryEditor({
       delete metrics.done;
       delete metrics.doneAt;
       delete metrics.steps;
+    }
+    if (kind === 'progress') {
+      metrics.value = Number(value.replace(',', '.'));
+      if (unit.trim()) metrics.unit = unit.trim();
+      else delete metrics.unit;
+    } else {
+      delete metrics.value;
+      delete metrics.unit;
     }
 
     const payload: EntryInput = {
@@ -320,6 +349,31 @@ export default function EntryEditor({
             <div className="editor-hint">
               Сколько уже сделано по идее — видно в списке и доступно агенту
               через бэклог.
+            </div>
+          </div>
+        )}
+
+        {kind === 'progress' && (
+          <div className="entry-progress-value-field">
+            <span className="editor-tags-label">Значение</span>
+            <div className="entry-value-row">
+              <InputText
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder="72.4"
+                inputMode="decimal"
+                className="entry-value-input"
+              />
+              <InputText
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                placeholder="кг"
+                className="entry-unit-input"
+              />
+            </div>
+            <div className="editor-hint">
+              Что измеряем — в заголовке: «Вес», «Пульс покоя», «Объём за
+              неделю». Значения одного названия складываются в график.
             </div>
           </div>
         )}

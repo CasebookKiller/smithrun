@@ -3612,3 +3612,58 @@ body:has(.p-dialog-mask) {
   align-items: center;
   gap: 0.4rem;
 }
+
+/* Динамика: значение, изменение и мини-график */
+.entry-metric-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.entry-metric-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #e8a838;
+}
+
+.entry-metric-unit {
+  font-size: 0.85rem;
+  color: #8b93a7;
+}
+
+.entry-metric-delta {
+  font-size: 0.75rem;
+  color: #8b93a7;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.entry-metric-delta.is-up {
+  color: #e8a838;
+}
+
+.entry-metric-delta.is-down {
+  color: #7fc8a9;
+}
+
+.entry-spark {
+  margin-left: auto;
+  align-self: center;
+}
+
+.entry-value-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.entry-value-input {
+  flex: 1 1 100px;
+}
+
+.entry-unit-input {
+  flex: 0 0 90px;
+}
