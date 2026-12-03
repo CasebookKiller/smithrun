@@ -680,8 +680,14 @@ export default function PastRaces() {
         {hiddenUnreal > 0 && (
           <div className="prep-hint">
             {hiddenUnreal}{' '}
-            {hiddenUnreal === 1 ? 'запись скрыта' : 'записей скрыто'} как
-            нереальные: темп вне 2:00–15:00 на км.
+            {
+              plural(hiddenUnreal, [
+                'запись скрыта',
+                'записи скрыты',
+                'записей скрыто',
+              ])
+            }{' '}
+            как нереальные: темп вне 2:00–15:00 на км.
           </div>
         )}
 
