@@ -638,20 +638,25 @@ export default function TrainingPage({
               </button>
             ))}
           </div>
-          {rpeValue > 0 && (
-            <Button
-              size="small"
-              text
-              severity="danger"
-              onClick={() => {
-                if (!rpeRun) return;
-                void rateRun(rpeRun, rpeValue);
-                setRpeFor(null);
-              }}
-            >
-              Сбросить оценку
+          <div className="rpe-dialog-actions">
+            {rpeValue > 0 && (
+              <Button
+                size="small"
+                text
+                severity="danger"
+                onClick={() => {
+                  if (!rpeRun) return;
+                  void rateRun(rpeRun, rpeValue);
+                  setRpeFor(null);
+                }}
+              >
+                Сбросить оценку
+              </Button>
+            )}
+            <Button size="small" text onClick={() => setRpeFor(null)}>
+              Отмена
             </Button>
-          )}
+          </div>
         </div>
       </Dialog>
 
