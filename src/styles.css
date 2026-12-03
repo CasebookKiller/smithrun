@@ -4160,3 +4160,12 @@ body:has(.p-dialog-mask) {
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+
+/* Кнопки в диалогах RPE и заметки — по центру */
+.rpe-dialog-actions {
+  justify-content: center;
+}
+
+.note-dialog-actions {
+  justify-content: center;
+}
