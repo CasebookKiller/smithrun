@@ -126,6 +126,8 @@ export default function TrainingPage({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
+  const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
+
   const loadPage = useCallback(async (before: string | null) => {
     setLoadingRuns(true);
     setRunsError(null);
@@ -315,6 +317,16 @@ export default function TrainingPage({
                 <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
               </Button>
             </div>
+
+            {runs.length > 0 && ratedCount < 5 && (
+              <div className="rpe-nudge">
+                <AppIcon name="bolt" size={16} />
+                <span>
+                  Оценок RPE: {ratedCount} из 5. Поставь несколько — модель
+                  точнее отличит усилие от лёгкого бега.
+                </span>
+              </div>
+            )}
 
             {runsError && <div className="prep-hint">{runsError}</div>}
 
