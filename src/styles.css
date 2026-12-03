@@ -3852,3 +3852,33 @@ body:has(.p-dialog-mask) {
   color: #171c26;
   font-weight: 700;
 }
+
+/* Тип усилия в списке пробежек */
+.run-effort {
+  font-size: 0.68rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #aeb5c4;
+  white-space: nowrap;
+}
+
+.run-effort--race {
+  background: rgba(232, 168, 56, 0.18);
+  color: #e8a838;
+}
+
+.run-effort--intervals {
+  background: rgba(224, 90, 90, 0.14);
+  color: #e08686;
+}
+
+.run-effort--tempo {
+  background: rgba(108, 124, 255, 0.14);
+  color: #9fb4ff;
+}
+
+.run-effort--long {
+  background: rgba(127, 200, 169, 0.14);
+  color: #7fc8a9;
+}

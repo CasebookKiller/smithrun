@@ -93,6 +93,15 @@ function RunChart({
   );
 }
 
+const EFFORT_LABELS: Record<string, string> = {
+  recovery: 'восстановление',
+  easy: 'лёгкая',
+  tempo: 'темповая',
+  intervals: 'интервалы',
+  long: 'длинная',
+  race: 'забег',
+};
+
 export default function TrainingPage({
   onBack,
   onOpenAccount,
@@ -340,6 +349,13 @@ export default function TrainingPage({
                       <span className="prep-run-hr">
                         {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
                       </span>
+                      {run.effort && (
+                        <span
+                          className={`run-effort run-effort--${run.effort}`}
+                        >
+                          {EFFORT_LABELS[run.effort] ?? run.effort}
+                        </span>
+                      )}
                     </div>
 
                     <div
@@ -483,6 +499,13 @@ export default function TrainingPage({
                 </b>
                 <span>максимальный пульс</span>
               </div>
+              {detail.summary.gapPace != null &&
+                detail.summary.gapPace !== detail.summary.paceSecPerKm && (
+                  <div>
+                    <b>{fmt(detail.summary.gapPace)}/км</b>
+                    <span>GAP с рельефом</span>
+                  </div>
+                )}
             </div>
 
             {(detail.summary.elevationGain != null ||

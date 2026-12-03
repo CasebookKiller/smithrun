@@ -323,6 +323,9 @@ export interface TrainingRun {
   paceSecPerKm: number | null;
   avgHr: number | null;
   maxHr: number | null;
+  effort?: string | null;
+  quality?: number | null;
+  gapPace?: number | null;
   elevationGain?: number | null;
   weather?: {
     tempC?: number | null;
