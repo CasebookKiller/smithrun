@@ -664,7 +664,11 @@ export const api = {
     );
   },
   async raceResults() {
-    return request<{ ok: true; items: RaceResult[] }>('/race-results');
+    return request<{
+      ok: true;
+      items: RaceResult[];
+      hiddenAsUnreal?: number;
+    }>('/race-results');
   },
   async raceResultCreate(input: RaceResultInput) {
     return request<{ ok: true; item: RaceResult }>('/race-results', {

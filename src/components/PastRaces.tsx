@@ -78,6 +78,7 @@ function plural(
 
 export default function PastRaces() {
   const [items, setItems] = useState<RaceResult[]>([]);
+  const [hiddenUnreal, setHiddenUnreal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -110,6 +111,7 @@ export default function PastRaces() {
     try {
       const res = await api.raceResults();
       setItems(res.items);
+      setHiddenUnreal(res.hiddenAsUnreal ?? 0);
       setError(null);
     } catch {
       setError('Не удалось загрузить прошедшие забеги.');
@@ -672,6 +674,14 @@ export default function PastRaces() {
                 <b>{shortKm(distance)} км</b> {fmtTarget(item.time_sec)}
               </span>
             ))}
+          </div>
+        )}
+
+        {hiddenUnreal > 0 && (
+          <div className="prep-hint">
+            {hiddenUnreal}{' '}
+            {hiddenUnreal === 1 ? 'запись скрыта' : 'записей скрыто'} как
+            нереальные: темп вне 2:00–15:00 на км.
           </div>
         )}
 
