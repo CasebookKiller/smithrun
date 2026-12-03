@@ -266,6 +266,14 @@ export default function TrainingPage({
             <AppIcon name="directions_run" size={18} />
             <span>Пробежки</span>
             <span className="prep-panel-count">{runs.length}</span>
+            {ratedCount < 5 && (
+              <span
+                className="rpe-counter"
+                title="RPE помогает модели отличать усилие от лёгкого бега"
+              >
+                RPE {ratedCount}/5
+              </span>
+            )}
             <AppIcon name="expand_more" size={18} className="prep-chevron" />
           </summary>
           <div className="prep-panel-body">

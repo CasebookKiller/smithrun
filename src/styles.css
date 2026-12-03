@@ -4030,3 +4030,13 @@ body:has(.p-dialog-mask) {
   font-size: 0.76rem;
   color: #e7d3a8;
 }
+
+/* Счётчик RPE в заголовке панели — виден без прокрутки */
+.rpe-counter {
+  font-size: 0.68rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.4);
+  color: #e8a838;
+  white-space: nowrap;
+}
