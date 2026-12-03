@@ -430,6 +430,12 @@ export interface EntryStat {
   count: number;
 }
 
+export interface EntryStep {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
 export interface Entry {
   id: string;
   occurredAt: string;

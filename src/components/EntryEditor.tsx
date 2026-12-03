@@ -7,7 +7,13 @@ import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
-import { ApiError, api, type Entry, type EntryInput } from '../api';
+import {
+  ApiError,
+  api,
+  type Entry,
+  type EntryInput,
+  type EntryStep,
+} from '../api';
 import AppIcon from './AppIcon';
 
 interface Props {
@@ -52,6 +58,27 @@ function readDone(entry: Entry | null): boolean {
   return entry?.metrics?.done === true;
 }
 
+function readSteps(entry: Entry | null): EntryStep[] {
+  const raw = entry?.metrics?.steps;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (step): step is EntryStep =>
+        Boolean(step) &&
+        typeof step === 'object' &&
+        typeof (step as EntryStep).title === 'string'
+    )
+    .map((step) => ({
+      id: String(step.id ?? ''),
+      title: step.title,
+      done: step.done === true,
+    }));
+}
+
+function newStepId(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
+
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -74,6 +101,8 @@ export default function EntryEditor({
   const [tags, setTags] = useState('');
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
+  const [steps, setSteps] = useState<EntryStep[]>([]);
+  const [stepDraft, setStepDraft] = useState('');
 
   const tagList = tags
     .split(',')
@@ -105,6 +134,8 @@ export default function EntryEditor({
       setTags(editing.tags.map((t) => t.name).join(', '));
       setProgress(readProgress(editing));
       setDone(readDone(editing));
+      setSteps(readSteps(editing));
+      setStepDraft('');
       setOccurredAt(toLocalInput(editing.occurredAt));
     } else {
       setTitle('');
@@ -115,9 +146,30 @@ export default function EntryEditor({
       setTags('');
       setProgress(0);
       setDone(false);
+      setSteps([]);
+      setStepDraft('');
       setOccurredAt(toLocalInput(new Date().toISOString()));
     }
   }, [visible, editing]);
+
+  const addStep = () => {
+    const title = stepDraft.trim();
+    if (!title) return;
+    setSteps((prev) => [...prev, { id: newStepId(), title, done: false }]);
+    setStepDraft('');
+  };
+
+  const toggleStep = (index: number) => {
+    setSteps((prev) =>
+      prev.map((step, i) =>
+        i === index ? { ...step, done: !step.done } : step
+      )
+    );
+  };
+
+  const removeStep = (index: number) => {
+    setSteps((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const save = async () => {
     if (!title.trim() && !body.trim()) {
@@ -144,9 +196,11 @@ export default function EntryEditor({
       metrics.done = done;
       if (done) metrics.doneAt = new Date().toISOString();
       else delete metrics.doneAt;
+      metrics.steps = steps;
     } else {
       delete metrics.done;
       delete metrics.doneAt;
+      delete metrics.steps;
     }
 
     const payload: EntryInput = {
@@ -281,6 +335,69 @@ export default function EntryEditor({
               <AppIcon name="check_circle" size={18} />
               {done ? 'Выполнено' : 'Отметить выполненной'}
             </button>
+          </div>
+        )}
+
+        {kind === 'task' && (
+          <div className="entry-steps-field">
+            <span className="editor-tags-label">Шаги выполнения</span>
+            {steps.length > 0 && (
+              <ul className="entry-steps-editor">
+                {steps.map((step, index) => (
+                  <li key={step.id}>
+                    <button
+                      type="button"
+                      className={`step-check${step.done ? ' is-done' : ''}`}
+                      aria-label={
+                        step.done
+                          ? 'Снять отметку шага'
+                          : 'Отметить шаг выполненным'
+                      }
+                      onClick={() => toggleStep(index)}
+                    >
+                      <AppIcon
+                        name={
+                          step.done ? 'check_circle' : 'radio_button_unchecked'
+                        }
+                        size={18}
+                      />
+                    </button>
+                    <span className={step.done ? 'is-done' : ''}>
+                      {step.title}
+                    </span>
+                    <button
+                      type="button"
+                      className="step-remove"
+                      aria-label="Удалить шаг"
+                      onClick={() => removeStep(index)}
+                    >
+                      <AppIcon name="close" size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="entry-step-add">
+              <InputText
+                value={stepDraft}
+                onChange={(e) => setStepDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addStep();
+                  }
+                }}
+                placeholder="Новый шаг"
+                className="w-full"
+              />
+              <Button size="small" text onClick={addStep}>
+                <AppIcon name="add" size={16} />
+                <span>Шаг</span>
+              </Button>
+            </div>
+            <div className="editor-hint">
+              Разбей большую задачу на шаги — отмечай их по мере готовности.
+            </div>
           </div>
         )}
 

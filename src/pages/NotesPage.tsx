@@ -7,7 +7,7 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Tag as PrimeTag } from 'primereact/tag';
 
-import { api, type Entry, type Tag } from '../api';
+import { api, type Entry, type EntryStep, type Tag } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import EntryEditor from '../components/EntryEditor';
@@ -39,6 +39,23 @@ function entryProgress(entry: Entry): number {
 
 function entryDone(entry: Entry): boolean {
   return entry.metrics?.done === true;
+}
+
+function entrySteps(entry: Entry): EntryStep[] {
+  const raw = entry.metrics?.steps;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (step): step is EntryStep =>
+        Boolean(step) &&
+        typeof step === 'object' &&
+        typeof (step as EntryStep).title === 'string'
+    )
+    .map((step) => ({
+      id: String(step.id ?? ''),
+      title: step.title,
+      done: step.done === true,
+    }));
 }
 
 function formatDate(iso: string): string {
@@ -125,6 +142,20 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
       onSaved();
     } catch {
       setError('Не удалось обновить задачу');
+    }
+  };
+
+  const toggleStep = async (entry: Entry, step: EntryStep) => {
+    const steps = entrySteps(entry).map((item) =>
+      item.id === step.id ? { ...item, done: !item.done } : item
+    );
+    try {
+      await api.updateEntry(entry.id, entry.rev, {
+        metrics: { ...entry.metrics, steps },
+      });
+      onSaved();
+    } catch {
+      setError('Не удалось обновить шаг');
     }
   };
 
@@ -228,6 +259,50 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                   {entryProgress(entry)}%
                 </span>
               </div>
+            )}
+
+            {entry.kind === 'task' && entrySteps(entry).length > 0 && (
+              <details className="entry-steps">
+                <summary>
+                  <AppIcon name="checklist" size={15} />
+                  <span>
+                    Шаги {entrySteps(entry).filter((s) => s.done).length} из{' '}
+                    {entrySteps(entry).length}
+                  </span>
+                  <span className="entry-steps-track">
+                    <span
+                      style={{
+                        width: `${
+                          (entrySteps(entry).filter((s) => s.done).length /
+                            entrySteps(entry).length) *
+                          100
+                        }%`,
+                      }}
+                    />
+                  </span>
+                </summary>
+                <ul>
+                  {entrySteps(entry).map((step) => (
+                    <li key={step.id}>
+                      <button
+                        type="button"
+                        className={`entry-step${step.done ? ' is-done' : ''}`}
+                        onClick={() => void toggleStep(entry, step)}
+                      >
+                        <AppIcon
+                          name={
+                            step.done
+                              ? 'check_circle'
+                              : 'radio_button_unchecked'
+                          }
+                          size={16}
+                        />
+                        <span>{step.title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
 
             <div className="entry-foot">

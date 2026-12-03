@@ -3500,3 +3500,115 @@ body:has(.p-dialog-mask) {
 .prep-source--device .app-icon {
   color: inherit;
 }
+
+/* Шаги выполнения задачи */
+.entry-steps {
+  margin-top: 0.55rem;
+}
+
+.entry-steps > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.entry-steps > summary::-webkit-details-marker {
+  display: none;
+}
+
+.entry-steps-track {
+  flex: 1;
+  min-width: 40px;
+  max-width: 120px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.entry-steps-track > span {
+  display: block;
+  height: 100%;
+  background: #e8a838;
+}
+
+.entry-steps ul {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.entry-step {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: #d7dbe4;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry-step.is-done span {
+  color: #8b93a7;
+  text-decoration: line-through;
+}
+
+.entry-steps-editor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.entry-steps-editor li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.entry-steps-editor li > span.is-done {
+  color: #8b93a7;
+  text-decoration: line-through;
+}
+
+.entry-steps-editor li > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.step-check,
+.step-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.step-check.is-done {
+  color: #e8a838;
+}
+
+.entry-step-add {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
