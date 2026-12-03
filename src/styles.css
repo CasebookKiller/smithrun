@@ -3382,3 +3382,96 @@ body:has(.p-dialog-mask) {
   background: rgba(232, 168, 56, 0.14);
   border-color: rgba(232, 168, 56, 0.45);
 }
+
+/* Пилюля «+» в шапке «Записей» использует общий .header-add-btn */
+
+/* Процент выполнения идеи */
+.entry-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.entry-progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.entry-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #e8a838;
+}
+
+.entry-progress-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e8a838;
+}
+
+.entry-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.entry-progress-range {
+  flex: 1;
+  accent-color: #e8a838;
+}
+
+.entry-progress-field,
+.entry-task-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Пилюля выполнения задачи */
+.entry-task-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.entry-task-pill.is-done {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+  font-weight: 600;
+}
+
+.task-done-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #c3c8d4;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.task-done-pill.is-done {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+  font-weight: 600;
+}

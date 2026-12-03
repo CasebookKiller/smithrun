@@ -42,6 +42,16 @@ const SCALE = [
   { label: '5', value: 5 },
 ];
 
+function readProgress(entry: Entry | null): number {
+  const value = Number(entry?.metrics?.progress);
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+function readDone(entry: Entry | null): boolean {
+  return entry?.metrics?.done === true;
+}
+
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -62,6 +72,8 @@ export default function EntryEditor({
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState<number | null>(null);
   const [tags, setTags] = useState('');
+  const [progress, setProgress] = useState(0);
+  const [done, setDone] = useState(false);
 
   const tagList = tags
     .split(',')
@@ -91,6 +103,8 @@ export default function EntryEditor({
       setMood(editing.mood);
       setEnergy(editing.energy);
       setTags(editing.tags.map((t) => t.name).join(', '));
+      setProgress(readProgress(editing));
+      setDone(readDone(editing));
       setOccurredAt(toLocalInput(editing.occurredAt));
     } else {
       setTitle('');
@@ -99,6 +113,8 @@ export default function EntryEditor({
       setMood(null);
       setEnergy(null);
       setTags('');
+      setProgress(0);
+      setDone(false);
       setOccurredAt(toLocalInput(new Date().toISOString()));
     }
   }, [visible, editing]);
@@ -116,6 +132,23 @@ export default function EntryEditor({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const metrics: Record<string, unknown> = {
+      ...(editing?.metrics ?? {}),
+    };
+    if (kind === 'idea') {
+      metrics.progress = progress;
+    } else {
+      delete metrics.progress;
+    }
+    if (kind === 'task') {
+      metrics.done = done;
+      if (done) metrics.doneAt = new Date().toISOString();
+      else delete metrics.doneAt;
+    } else {
+      delete metrics.done;
+      delete metrics.doneAt;
+    }
+
     const payload: EntryInput = {
       title: title.trim() || null,
       body,
@@ -123,6 +156,7 @@ export default function EntryEditor({
       mood,
       energy,
       tags: tagList,
+      metrics,
       occurredAt: occurredAt
         ? new Date(occurredAt).toISOString()
         : new Date().toISOString(),
@@ -214,6 +248,42 @@ export default function EntryEditor({
             энергия — запас сил (1–5). Идёт в анализ ИИ.
           </div>
         )}
+        {kind === 'idea' && (
+          <div className="entry-progress-field">
+            <span className="editor-tags-label">Процент выполнения</span>
+            <div className="entry-progress-row">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={progress}
+                onChange={(e) => setProgress(Number(e.target.value))}
+                className="entry-progress-range"
+              />
+              <span className="entry-progress-text">{progress}%</span>
+            </div>
+            <div className="editor-hint">
+              Сколько уже сделано по идее — видно в списке и доступно агенту
+              через бэклог.
+            </div>
+          </div>
+        )}
+
+        {kind === 'task' && (
+          <div className="entry-task-field">
+            <span className="editor-tags-label">Выполнение</span>
+            <button
+              type="button"
+              className={`task-done-pill${done ? ' is-done' : ''}`}
+              onClick={() => setDone((prev) => !prev)}
+            >
+              <AppIcon name="check_circle" size={18} />
+              {done ? 'Выполнено' : 'Отметить выполненной'}
+            </button>
+          </div>
+        )}
+
         <div className="editor-tags">
           <span className="editor-tags-label">Быстрые теги</span>
           <div className="editor-tags-chips">

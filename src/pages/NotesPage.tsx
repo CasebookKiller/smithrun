@@ -31,6 +31,16 @@ const KIND_LABELS: Record<string, string> = {
   task: 'задача',
 };
 
+function entryProgress(entry: Entry): number {
+  const value = Number(entry.metrics?.progress);
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+function entryDone(entry: Entry): boolean {
+  return entry.metrics?.done === true;
+}
+
 function formatDate(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleString('ru-RU', {
@@ -107,6 +117,17 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
     void loadTags();
   };
 
+  const toggleTask = async (entry: Entry) => {
+    try {
+      await api.updateEntry(entry.id, entry.rev, {
+        metrics: { ...entry.metrics, done: !entryDone(entry) },
+      });
+      onSaved();
+    } catch {
+      setError('Не удалось обновить задачу');
+    }
+  };
+
   const remove = async (entry: Entry) => {
     if (!window.confirm('Удалить запись?')) return;
     try {
@@ -127,7 +148,8 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
         <div className="header-spacer" />
         <Button
           rounded
-          className="notes-add-btn"
+          text
+          className="header-add-btn"
           aria-label="Новая запись"
           onClick={openNew}
         >
@@ -197,7 +219,35 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
             {entry.title && <h2 className="entry-title">{entry.title}</h2>}
             {entry.body && <div className="entry-body">{entry.body}</div>}
 
+            {entry.kind === 'idea' && (
+              <div className="entry-progress">
+                <div className="entry-progress-bar">
+                  <span style={{ width: `${entryProgress(entry)}%` }} />
+                </div>
+                <span className="entry-progress-text">
+                  {entryProgress(entry)}%
+                </span>
+              </div>
+            )}
+
             <div className="entry-foot">
+              {entry.kind === 'task' && (
+                <button
+                  type="button"
+                  className={`entry-task-pill${
+                    entryDone(entry) ? ' is-done' : ''
+                  }`}
+                  onClick={() => void toggleTask(entry)}
+                  title={
+                    entryDone(entry)
+                      ? 'Снять отметку выполнения'
+                      : 'Отметить выполненной'
+                  }
+                >
+                  <AppIcon name="check_circle" size={14} />
+                  {entryDone(entry) ? 'Выполнено' : 'В работе'}
+                </button>
+              )}
               {entry.tags.map((t) => (
                 <span
                   key={t.id}

@@ -509,6 +509,7 @@ export interface EntryInput {
   energy?: number | null;
   occurredAt?: string;
   tags?: string[];
+  metrics?: Record<string, unknown>;
 }
 
 export const api = {
