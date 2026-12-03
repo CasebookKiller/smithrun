@@ -370,19 +370,6 @@ export default function TrainingPage({
                       <span className="prep-run-hr">
                         {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
                       </span>
-                      {run.effort && (
-                        <span
-                          className={`run-effort run-effort--${run.effort}`}
-                        >
-                          {EFFORT_LABELS[run.effort] ?? run.effort}
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className="prep-run-rating"
-                      onClick={(e) => e.stopPropagation()}
-                    >
                       <button
                         type="button"
                         className={`prep-run-rpe-value${
@@ -393,54 +380,63 @@ export default function TrainingPage({
                             ? `RPE ${rating}, изменить`
                             : 'Поставить RPE'
                         }
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setRpeFor((prev) =>
                             prev === run.trackId ? null : run.trackId
-                          )
-                        }
+                          );
+                        }}
                       >
                         {rating > 0 ? `RPE ${rating}` : 'RPE'}
                       </button>
-
-                      {rpeFor === run.trackId && (
-                        <div
-                          className="prep-run-rpe-picker"
-                          role="group"
-                          aria-label="RPE — тяжесть тренировки от 1 до 10"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              className={`prep-run-rpe-btn${
-                                value === rating ? ' is-on' : ''
-                              }`}
-                              aria-label={`RPE ${value}`}
-                              onClick={() => {
-                                void rateRun(run, value);
-                                setRpeFor(null);
-                              }}
-                            >
-                              {value}
-                            </button>
-                          ))}
-                          {rating > 0 && (
-                            <button
-                              type="button"
-                              className="prep-run-rpe-clear"
-                              aria-label="Сбросить оценку"
-                              onClick={() => {
-                                void rateRun(run, rating);
-                                setRpeFor(null);
-                              }}
-                            >
-                              ×
-                            </button>
-                          )}
-                        </div>
-                      )}
                     </div>
 
+                    {rpeFor === run.trackId && (
+                      <div
+                        className="prep-run-rpe-picker"
+                        role="group"
+                        aria-label="RPE — тяжесть тренировки от 1 до 10"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className={`prep-run-rpe-btn${
+                              value === rating ? ' is-on' : ''
+                            }`}
+                            aria-label={`RPE ${value}`}
+                            onClick={() => {
+                              void rateRun(run, value);
+                              setRpeFor(null);
+                            }}
+                          >
+                            {value}
+                          </button>
+                        ))}
+                        {rating > 0 && (
+                          <button
+                            type="button"
+                            className="prep-run-rpe-clear"
+                            aria-label="Сбросить оценку"
+                            onClick={() => {
+                              void rateRun(run, rating);
+                              setRpeFor(null);
+                            }}
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="prep-run-meta">
+                      {run.effort && (
+                        <span
+                          className={`run-effort run-effort--${run.effort}`}
+                        >
+                          {EFFORT_LABELS[run.effort] ?? run.effort}
+                        </span>
+                      )}
                     <div
                       className="prep-run-note"
                       onClick={(e) => e.stopPropagation()}
@@ -493,6 +489,7 @@ export default function TrainingPage({
                           Заметка
                         </button>
                       )}
+                    </div>
                     </div>
                   </div>
                 );
