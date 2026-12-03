@@ -19,6 +19,7 @@ import {
   type Role,
 } from '../api';
 import AppIcon from './AppIcon';
+import FormV2Card from './FormV2Card';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
@@ -284,7 +285,7 @@ export default function OwnerPanel({
     : 0;
 
   const [tab, setTab] = useState<
-    'overview' | 'app' | 'server' | 'people' | 'ai' | 'sync'
+    'overview' | 'app' | 'form' | 'server' | 'people' | 'ai' | 'sync'
   >('overview');
 
   const tabs: Array<{
@@ -294,6 +295,7 @@ export default function OwnerPanel({
   }> = [
     { key: 'overview', label: 'Обзор', icon: 'dashboard' },
     { key: 'app', label: 'Приложение', icon: 'tune' },
+    { key: 'form', label: 'Форма', icon: 'monitoring' },
     { key: 'server', label: 'Сервер', icon: 'monitor_heart' },
     { key: 'people', label: 'Люди', icon: 'group' },
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
@@ -659,6 +661,8 @@ export default function OwnerPanel({
           </section>
         </>
       )}
+
+      {tab === 'form' && <FormV2Card />}
 
       {tab === 'people' && (
         <section className="account-card">

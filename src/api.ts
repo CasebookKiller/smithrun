@@ -113,6 +113,37 @@ export interface TrainingRunDetail {
   error?: string;
 }
 
+export interface FormModelCheck {
+  key: string;
+  label: string;
+  have: number;
+  need: number;
+  ok: boolean;
+  hint: string;
+}
+
+export interface FormModelPrediction {
+  target: number;
+  weights: number[];
+  seconds: number;
+  paceSecPerKm: number;
+  intervalPct: number | null;
+  intervalLo: number | null;
+  intervalHi: number | null;
+  calibrated: boolean;
+}
+
+export interface FormModelData {
+  hrMax: number;
+  hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
+  samples: number;
+  composite: FormModelPrediction[];
+  dataQuality: {
+    level: 'ok' | 'partial' | 'insufficient';
+    checks: FormModelCheck[];
+  };
+}
+
 export interface MethodologySection {
   title: string;
   rows: Array<{ label: string; value: string }>;
@@ -738,6 +769,11 @@ export const api = {
       sections: MethodologySection[];
       generatedAt: string;
     }>('/training/methodology');
+  },
+  async trainingFormModel() {
+    return request<{ ok: true; model: FormModelData }>(
+      '/training/form-model'
+    );
   },
   async trainingRuns(params: { limit?: number; before?: string | null } = {}) {
     const query = new URLSearchParams();

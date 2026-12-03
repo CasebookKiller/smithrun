@@ -3924,3 +3924,96 @@ body:has(.p-dialog-mask) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.14);
 }
+
+/* Форма v2 в кабинете владельца */
+.form-level {
+  margin-left: auto;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #aeb5c4;
+}
+
+.form-level--ok {
+  color: #7fc8a9;
+  border-color: rgba(127, 200, 169, 0.4);
+}
+
+.form-level--insufficient {
+  color: #e0a0a0;
+  border-color: rgba(224, 160, 160, 0.4);
+}
+
+.form-checks {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-check-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #e7e9ee;
+}
+
+.form-check-head span {
+  color: #8b93a7;
+}
+
+.form-check-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: #8b93a7;
+  margin-top: 0.1rem;
+}
+
+.form-predictions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+.form-prediction {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #d7dbe4;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.form-prediction-target {
+  flex: 0 0 4.2rem;
+  color: #8b93a7;
+}
+
+.form-prediction-total {
+  margin-left: auto;
+  color: #8b93a7;
+  font-size: 0.75rem;
+}
+
+.form-badge {
+  font-size: 0.65rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #8b93a7;
+}
+
+.form-badge.is-ok {
+  color: #7fc8a9;
+  border-color: rgba(127, 200, 169, 0.4);
+}
+
+.form-interval {
+  font-size: 0.7rem;
+  color: #e8a838;
+}

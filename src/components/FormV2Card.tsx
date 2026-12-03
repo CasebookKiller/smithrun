@@ -1,0 +1,127 @@
+// src/components/FormV2Card.tsx
+//
+// Экспериментальная оценка формы v2: что уже посчитано и чего не хватает.
+
+import { useEffect, useState } from 'react';
+
+import { api, type FormModelData } from '../api';
+import { fmtSec, fmtTarget } from '../lib/format';
+import AppIcon from './AppIcon';
+
+const SOURCE_LABELS: Record<FormModelData['hrMaxSource'], string> = {
+  profile: 'из профиля',
+  observed: 'наблюдённый',
+  tanaka: 'по Танаке',
+  default: 'по умолчанию',
+};
+
+const LEVEL_LABELS: Record<FormModelData['dataQuality']['level'], string> = {
+  ok: 'данных достаточно',
+  partial: 'частично',
+  insufficient: 'мало данных',
+};
+
+export default function FormV2Card() {
+  const [model, setModel] = useState<FormModelData | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .trainingFormModel()
+      .then((res) => {
+        if (alive) setModel(res.model);
+      })
+      .catch(() => {
+        if (alive) setError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const missing = model?.dataQuality.checks.filter((check) => !check.ok) ?? [];
+  const level = model?.dataQuality.level ?? 'partial';
+
+  return (
+    <section className="account-card">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="monitoring" size={20} /> Форма v2
+        </span>
+        {model && (
+          <span className={`form-level form-level--${level}`}>
+            {LEVEL_LABELS[level]}
+          </span>
+        )}
+      </div>
+
+      {!model && !error && <div className="account-hint">Считаем…</div>}
+      {error && (
+        <div className="account-hint">Не удалось получить расчёт формы.</div>
+      )}
+
+      {model && (
+        <>
+          {missing.length > 0 ? (
+            <>
+              <div className="account-hint">
+                Чтобы оценка и прогноз ожили, не хватает:
+              </div>
+              <ul className="form-checks">
+                {missing.map((check) => (
+                  <li key={check.key}>
+                    <div className="form-check-head">
+                      <b>{check.label}</b>
+                      <span>
+                        {check.have} / {check.need}
+                      </span>
+                    </div>
+                    <span className="form-check-hint">{check.hint}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="account-hint">
+              Данных достаточно — прогноз откалиброван.
+            </div>
+          )}
+
+          {model.composite.length > 0 && (
+            <div className="form-predictions">
+              {model.composite.map((prediction) => (
+                <div className="form-prediction" key={prediction.target}>
+                  <span className="form-prediction-target">
+                    {prediction.target} км
+                  </span>
+                  <b>{fmtSec(prediction.paceSecPerKm)}/км</b>
+                  <span className="form-prediction-total">
+                    {fmtTarget(prediction.seconds)}
+                  </span>
+                  <span
+                    className={`form-badge${
+                      prediction.calibrated ? ' is-ok' : ''
+                    }`}
+                  >
+                    {prediction.calibrated ? 'откалибровано' : 'приор'}
+                  </span>
+                  {prediction.intervalPct != null && (
+                    <span className="form-interval">
+                      ±{Math.round(prediction.intervalPct)}%
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="account-hint">
+            HRmax {model.hrMax} ({SOURCE_LABELS[model.hrMaxSource]}) · выборка{' '}
+            {model.samples} усилий
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
