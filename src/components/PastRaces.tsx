@@ -792,12 +792,12 @@ export default function PastRaces() {
                       <div className="race-suspect-text">
                         <AppIcon name="warning" size={16} />
                         <span>
-                          Похоже на ошибку: по остальным забегам ожидается
+                          Похоже на ошибку. По остальным забегам ожидается
                           около{' '}
                           {item.expected_sec
                             ? fmtTarget(item.expected_sec)
-                            : 'другого времени'}
-                          . Учитывать в расчётах?
+                            : 'другое время'}{' '}
+                          — учитывать в расчётах?
                         </span>
                       </div>
                       <div className="race-suspect-actions">
