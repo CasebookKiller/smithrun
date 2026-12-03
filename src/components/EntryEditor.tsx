@@ -216,16 +216,15 @@ export default function EntryEditor({
       metrics.done = done;
       if (done) metrics.doneAt = new Date().toISOString();
       else delete metrics.doneAt;
-      metrics.steps = steps;
+      delete metrics.steps;
     } else {
       delete metrics.done;
       delete metrics.doneAt;
-      delete metrics.steps;
     }
     if (kind === 'plan') {
       metrics.steps = steps;
-      delete metrics.done;
-      delete metrics.doneAt;
+    } else {
+      delete metrics.steps;
     }
 
     const payload: EntryInput = {
@@ -378,11 +377,9 @@ export default function EntryEditor({
           </div>
         )}
 
-        {(kind === 'task' || kind === 'plan') && (
+        {kind === 'plan' && (
           <div className="entry-steps-field">
-            <span className="editor-tags-label">
-              {kind === 'plan' ? 'Этапы плана' : 'Шаги выполнения'}
-            </span>
+            <span className="editor-tags-label">Этапы плана</span>
             {steps.length > 0 && (
               <ul className="entry-steps-editor">
                 {steps.map((step, index) => (
@@ -429,7 +426,7 @@ export default function EntryEditor({
                     addStep();
                   }
                 }}
-                placeholder={kind === 'plan' ? 'Новый этап' : 'Новый шаг'}
+                placeholder="Новый этап"
                 className="w-full"
               />
               <Button size="small" text onClick={addStep}>
@@ -438,9 +435,7 @@ export default function EntryEditor({
               </Button>
             </div>
             <div className="editor-hint">
-              {kind === 'plan'
-                ? 'Этапы идут по порядку: отмечай следующий, когда готов предыдущий.'
-                : 'Разбей большую задачу на шаги — отмечай их по мере готовности.'}
+              Этапы идут по порядку: отмечай следующий, когда готов предыдущий.
             </div>
           </div>
         )}

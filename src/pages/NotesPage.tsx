@@ -168,20 +168,6 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
     }
   };
 
-  const toggleStep = async (entry: Entry, step: EntryStep) => {
-    const steps = entrySteps(entry).map((item) =>
-      item.id === step.id ? { ...item, done: !item.done } : item
-    );
-    try {
-      await api.updateEntry(entry.id, entry.rev, {
-        metrics: { ...entry.metrics, steps },
-      });
-      onSaved();
-    } catch {
-      setError('Не удалось обновить шаг');
-    }
-  };
-
   return (
     <div className="timeline">
       <header className="timeline-header">
@@ -320,50 +306,6 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                 </div>
               );
             })()}
-
-            {entry.kind === 'task' && entrySteps(entry).length > 0 && (
-              <details className="entry-steps">
-                <summary>
-                  <AppIcon name="checklist" size={15} />
-                  <span>
-                    Шаги {entrySteps(entry).filter((s) => s.done).length} из{' '}
-                    {entrySteps(entry).length}
-                  </span>
-                  <span className="entry-steps-track">
-                    <span
-                      style={{
-                        width: `${
-                          (entrySteps(entry).filter((s) => s.done).length /
-                            entrySteps(entry).length) *
-                          100
-                        }%`,
-                      }}
-                    />
-                  </span>
-                </summary>
-                <ul>
-                  {entrySteps(entry).map((step) => (
-                    <li key={step.id}>
-                      <button
-                        type="button"
-                        className={`entry-step${step.done ? ' is-done' : ''}`}
-                        onClick={() => void toggleStep(entry, step)}
-                      >
-                        <AppIcon
-                          name={
-                            step.done
-                              ? 'check_circle'
-                              : 'radio_button_unchecked'
-                          }
-                          size={16}
-                        />
-                        <span>{step.title}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
 
             <div className="entry-foot">
               {entry.kind === 'task' && (
