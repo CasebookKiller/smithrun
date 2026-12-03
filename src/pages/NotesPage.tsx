@@ -182,16 +182,6 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
     }
   };
 
-  const remove = async (entry: Entry) => {
-    if (!window.confirm('Удалить запись?')) return;
-    try {
-      await api.deleteEntry(entry.id);
-      onSaved();
-    } catch {
-      setError('Не удалось удалить запись');
-    }
-  };
-
   return (
     <div className="timeline">
       <header className="timeline-header">
@@ -257,15 +247,6 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                   onClick={() => openEdit(entry)}
                 >
                   <AppIcon name="edit" size={18} />
-                </Button>
-                <Button
-                  rounded
-                  text
-                  severity="danger"
-                  aria-label="Удалить"
-                  onClick={() => void remove(entry)}
-                >
-                  <AppIcon name="delete" size={18} />
                 </Button>
               </div>
             </div>

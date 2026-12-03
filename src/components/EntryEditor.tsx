@@ -15,6 +15,7 @@ import {
   type EntryStep,
 } from '../api';
 import AppIcon from './AppIcon';
+import SlideToConfirm from './SlideToConfirm';
 
 interface Props {
   visible: boolean;
@@ -121,6 +122,7 @@ export default function EntryEditor({
   };
   const [occurredAt, setOccurredAt] = useState('');
   const [busy, setBusy] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -253,6 +255,21 @@ export default function EntryEditor({
       }
     } finally {
       setBusy(false);
+    }
+  };
+
+  const removeEntry = async () => {
+    if (!editing) return;
+    setDeleteBusy(true);
+    setError(null);
+    try {
+      await api.deleteEntry(editing.id);
+      onSaved(editing);
+      onHide();
+    } catch {
+      setError('Не удалось удалить запись. Попробуй ещё раз.');
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -463,6 +480,22 @@ export default function EntryEditor({
           onChange={(e) => setOccurredAt(e.target.value)}
           className="editor-datetime w-full"
         />
+
+        {editing && (
+          <div className="entry-delete">
+            <span className="editor-tags-label">Удаление записи</span>
+            <div className="account-hint">
+              Сдвинь ползунок до конца — запись исчезнет из журнала.
+            </div>
+            <SlideToConfirm
+              label="Сдвинь, чтобы удалить"
+              busyLabel="Удаляем…"
+              busy={deleteBusy}
+              color="#e05a5a"
+              onConfirm={removeEntry}
+            />
+          </div>
+        )}
 
         {error && <div className="editor-error">{error}</div>}
 
