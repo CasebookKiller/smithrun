@@ -4040,3 +4040,43 @@ body:has(.p-dialog-mask) {
   color: #e8a838;
   white-space: nowrap;
 }
+
+/* RPE одной кнопкой, выбор по тапу */
+.prep-run-rpe-value {
+  min-width: 52px;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.prep-run-rpe-value.is-set {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.5);
+  background: rgba(232, 168, 56, 0.1);
+}
+
+.prep-run-rpe-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 0.3rem;
+}
+
+.prep-run-rpe-clear {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

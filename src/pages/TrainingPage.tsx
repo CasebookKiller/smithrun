@@ -115,6 +115,7 @@ export default function TrainingPage({
 
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
@@ -379,25 +380,65 @@ export default function TrainingPage({
                     </div>
 
                     <div
-                      className="prep-run-rating prep-run-rpe"
-                      role="group"
-                      aria-label="RPE — тяжесть тренировки от 1 до 10"
+                      className="prep-run-rating"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          className={`prep-run-rpe-btn${
-                            value === rating ? ' is-on' : ''
-                          }`}
-                          aria-label={`RPE ${value}`}
-                          aria-pressed={value === rating}
-                          onClick={() => void rateRun(run, value)}
+                      <button
+                        type="button"
+                        className={`prep-run-rpe-value${
+                          rating > 0 ? ' is-set' : ''
+                        }`}
+                        aria-label={
+                          rating > 0
+                            ? `RPE ${rating}, изменить`
+                            : 'Поставить RPE'
+                        }
+                        onClick={() =>
+                          setRpeFor((prev) =>
+                            prev === run.trackId ? null : run.trackId
+                          )
+                        }
+                      >
+                        {rating > 0 ? `RPE ${rating}` : 'RPE'}
+                      </button>
+
+                      {rpeFor === run.trackId && (
+                        <div
+                          className="prep-run-rpe-picker"
+                          role="group"
+                          aria-label="RPE — тяжесть тренировки от 1 до 10"
                         >
-                          {value}
-                        </button>
-                      ))}
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              className={`prep-run-rpe-btn${
+                                value === rating ? ' is-on' : ''
+                              }`}
+                              aria-label={`RPE ${value}`}
+                              onClick={() => {
+                                void rateRun(run, value);
+                                setRpeFor(null);
+                              }}
+                            >
+                              {value}
+                            </button>
+                          ))}
+                          {rating > 0 && (
+                            <button
+                              type="button"
+                              className="prep-run-rpe-clear"
+                              aria-label="Сбросить оценку"
+                              onClick={() => {
+                                void rateRun(run, rating);
+                                setRpeFor(null);
+                              }}
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div
