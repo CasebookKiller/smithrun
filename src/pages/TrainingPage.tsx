@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
 
 import {
   api,
@@ -128,6 +129,14 @@ export default function TrainingPage({
   const [detailError, setDetailError] = useState<string | null>(null);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
+  const rpeRun = rpeFor
+    ? runs.find((item) => item.trackId === rpeFor) ?? null
+    : null;
+  const rpeValue = rpeRun ? ratings[rpeRun.trackId] ?? 0 : 0;
+  const noteRun = noteFor
+    ? runs.find((item) => item.trackId === noteFor) ?? null
+    : null;
+  const noteExists = noteRun ? Boolean(notes[noteRun.trackId]) : false;
 
   const loadPage = useCallback(async (before: string | null) => {
     setLoadingRuns(true);
@@ -212,6 +221,27 @@ export default function TrainingPage({
     } catch {
       setNotes(prevNotes);
       setRunsError('Не удалось сохранить заметку');
+    } finally {
+      setNoteBusy(false);
+    }
+  };
+
+  const clearNote = async (run: TrainingRun) => {
+    setNoteBusy(true);
+    try {
+      await api.saveRunFeedback(run.trackId, {
+        rating: ratings[run.trackId] ?? null,
+        runDate: run.date,
+        note: null,
+      });
+      setNotes((prev) => {
+        const copy = { ...prev };
+        delete copy[run.trackId];
+        return copy;
+      });
+      setNoteFor(null);
+    } catch {
+      setRunsError('Не удалось удалить заметку');
     } finally {
       setNoteBusy(false);
     }
@@ -391,44 +421,6 @@ export default function TrainingPage({
                       </button>
                     </div>
 
-                    {rpeFor === run.trackId && (
-                      <div
-                        className="prep-run-rpe-picker"
-                        role="group"
-                        aria-label="RPE — тяжесть тренировки от 1 до 10"
-                      >
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
-                          <button
-                            key={value}
-                            type="button"
-                            className={`prep-run-rpe-btn${
-                              value === rating ? ' is-on' : ''
-                            }`}
-                            aria-label={`RPE ${value}`}
-                            onClick={() => {
-                              void rateRun(run, value);
-                              setRpeFor(null);
-                            }}
-                          >
-                            {value}
-                          </button>
-                        ))}
-                        {rating > 0 && (
-                          <button
-                            type="button"
-                            className="prep-run-rpe-clear"
-                            aria-label="Сбросить оценку"
-                            onClick={() => {
-                              void rateRun(run, rating);
-                              setRpeFor(null);
-                            }}
-                          >
-                            ×
-                          </button>
-                        )}
-                      </div>
-                    )}
-
                     <div className="prep-run-meta">
                       {run.effort && (
                         <span
@@ -437,59 +429,23 @@ export default function TrainingPage({
                           {EFFORT_LABELS[run.effort] ?? run.effort}
                         </span>
                       )}
-                    <div
-                      className="prep-run-note"
-                      onClick={(e) => e.stopPropagation()}
+                    <button
+                      type="button"
+                      className={`prep-run-note-btn${
+                        notes[run.trackId] ? ' is-filled' : ''
+                      }`}
+                      aria-label={
+                        notes[run.trackId]
+                          ? 'Изменить заметку'
+                          : 'Добавить заметку'
+                      }
+                      onClick={() => openNote(run)}
                     >
-                      {noteFor === run.trackId ? (
-                        <div className="prep-run-note-edit">
-                          <InputText
-                            value={noteDraft}
-                            onChange={(e) => setNoteDraft(e.target.value)}
-                            placeholder="Как прошла тренировка"
-                            maxLength={500}
-                            className="w-full"
-                          />
-                          <div className="prep-run-note-actions">
-                            <Button
-                              size="small"
-                              disabled={noteBusy}
-                              onClick={() => void saveNote(run)}
-                            >
-                              Сохранить
-                            </Button>
-                            <Button
-                              size="small"
-                              text
-                              onClick={() => setNoteFor(null)}
-                            >
-                              Отмена
-                            </Button>
-                          </div>
-                        </div>
-                      ) : notes[run.trackId] ? (
-                        <div className="prep-run-note-view">
-                          <span>{notes[run.trackId]}</span>
-                          <button
-                            type="button"
-                            className="prep-run-note-btn"
-                            aria-label="Изменить заметку"
-                            onClick={() => openNote(run)}
-                          >
-                            <AppIcon name="edit_note" size={15} />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="prep-run-note-btn"
-                          onClick={() => openNote(run)}
-                        >
-                          <AppIcon name="add_comment" size={15} />
-                          Заметка
-                        </button>
-                      )}
-                    </div>
+                      <AppIcon
+                        name={notes[run.trackId] ? 'edit_note' : 'add_comment'}
+                        size={15}
+                      />
+                    </button>
                     </div>
                   </div>
                 );
@@ -650,6 +606,99 @@ export default function TrainingPage({
             )}
           </div>
         )}
+      </Dialog>
+
+      <Dialog
+        visible={rpeRun != null}
+        onHide={() => setRpeFor(null)}
+        header="RPE — усилие тренировки"
+        className="rpe-dialog"
+        style={{ width: '360px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="rpe-dialog-body">
+          <div className="rpe-dialog-hint">
+            Насколько тяжело было? 1–2 очень легко, 3–4 легко, 5–6 умеренно,
+            7–8 тяжело, 9–10 максимум.
+          </div>
+          <div className="rpe-grid">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`rpe-choice${value === rpeValue ? ' is-on' : ''}`}
+                aria-pressed={value === rpeValue}
+                onClick={() => {
+                  if (!rpeRun) return;
+                  void rateRun(rpeRun, value);
+                  setRpeFor(null);
+                }}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+          {rpeValue > 0 && (
+            <Button
+              size="small"
+              text
+              severity="danger"
+              onClick={() => {
+                if (!rpeRun) return;
+                void rateRun(rpeRun, rpeValue);
+                setRpeFor(null);
+              }}
+            >
+              Сбросить оценку
+            </Button>
+          )}
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={noteRun != null}
+        onHide={() => setNoteFor(null)}
+        header="Заметка к тренировке"
+        className="note-dialog"
+        style={{ width: '420px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="note-dialog-body">
+          <InputTextarea
+            value={noteDraft}
+            onChange={(e) => setNoteDraft(e.target.value)}
+            placeholder="Как прошла тренировка"
+            rows={5}
+            autoResize
+            maxLength={500}
+            className="w-full"
+          />
+          <div className="note-dialog-actions">
+            <Button
+              disabled={noteBusy}
+              onClick={() => {
+                if (noteRun) void saveNote(noteRun);
+              }}
+            >
+              Сохранить
+            </Button>
+            <Button text onClick={() => setNoteFor(null)}>
+              Отмена
+            </Button>
+            {noteExists && (
+              <Button
+                text
+                severity="danger"
+                disabled={noteBusy}
+                onClick={() => {
+                  if (noteRun) void clearNote(noteRun);
+                }}
+              >
+                Удалить
+              </Button>
+            )}
+          </div>
+        </div>
       </Dialog>
     </div>
   );

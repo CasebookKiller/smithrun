@@ -4101,3 +4101,56 @@ body:has(.p-dialog-mask) {
 .prep-run-rpe-picker {
   margin: 0.25rem 0 0 4.8rem;
 }
+
+/* Диалог RPE */
+.rpe-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rpe-dialog-hint {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.rpe-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.rpe-choice {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #d7dbe4;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.rpe-choice.is-on {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+  font-weight: 700;
+}
+
+/* Заметка — диалогом */
+.prep-run-note-btn.is-filled {
+  color: #e8a838;
+}
+
+.note-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.note-dialog-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
