@@ -3824,3 +3824,31 @@ body:has(.p-dialog-mask) {
   border-radius: 999px;
   padding: 0.05rem 0.4rem;
 }
+
+/* RPE 1–10 в списке пробежек */
+.prep-run-rpe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.prep-run-rpe-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.prep-run-rpe-btn.is-on {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+  font-weight: 700;
+}

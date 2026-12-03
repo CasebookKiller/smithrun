@@ -265,35 +265,36 @@ export default function TrainingPage({
               </summary>
               <div className="rpe-help-body">
                 <div className="rpe-row">
-                  <span className="rpe-stars">★ 1–2</span>
+                  <span className="rpe-stars">1–2</span>
                   <span>очень легко — восстановление, можно петь</span>
                 </div>
                 <div className="rpe-row">
-                  <span className="rpe-stars">★ 3–4</span>
+                  <span className="rpe-stars">3–4</span>
                   <span>легко — разговорный темп</span>
                 </div>
                 <div className="rpe-row">
-                  <span className="rpe-stars">★ 5–6</span>
+                  <span className="rpe-stars">5–6</span>
                   <span>умеренно — темповая, говорить короткими фразами</span>
                 </div>
                 <div className="rpe-row">
-                  <span className="rpe-stars">★ 7–8</span>
+                  <span className="rpe-stars">7–8</span>
                   <span>тяжело — порог и интервалы, только слова</span>
                 </div>
                 <div className="rpe-row">
-                  <span className="rpe-stars">★ 9–10</span>
+                  <span className="rpe-stars">9–10</span>
                   <span>максимум — забег, говорить нельзя</span>
                 </div>
                 <div className="rpe-help-note">
-                  Оценивай каждую пробежку: без RPE тип усилия угадывается
-                  только по пульсу. Пустые звёзды — ещё не оценено.
+                  Шкала 1–10, как в Strava и Intervals.icu. Оценивай каждую
+                  пробежку: без RPE тип усилия угадывается только по пульсу.
+                  Без выбранной цифры — ещё не оценено.
                 </div>
               </div>
             </details>
 
             <div className="prep-toolbar">
               <span className="prep-hint">
-                Нажми на пробежку — пульс, темп и сплиты. Звёзды — RPE.
+                Нажми на пробежку — пульс, темп и сплиты. Цифры 1–10 — RPE.
               </span>
               <Button
                 size="small"
@@ -342,27 +343,23 @@ export default function TrainingPage({
                     </div>
 
                     <div
-                      className="prep-run-rating"
+                      className="prep-run-rating prep-run-rpe"
                       role="group"
-                      aria-label="Оценка тренировки"
+                      aria-label="RPE — тяжесть тренировки от 1 до 10"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {[1, 2, 3, 4, 5].map((value) => (
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
                         <button
                           key={value}
                           type="button"
-                          className={`prep-run-star${
-                            value <= rating ? ' is-on' : ''
+                          className={`prep-run-rpe-btn${
+                            value === rating ? ' is-on' : ''
                           }`}
-                          aria-label={`Оценить на ${value}`}
-                          aria-pressed={value <= rating}
+                          aria-label={`RPE ${value}`}
+                          aria-pressed={value === rating}
                           onClick={() => void rateRun(run, value)}
                         >
-                          <AppIcon
-                            name="star"
-                            size={16}
-                            filled={value <= rating}
-                          />
+                          {value}
                         </button>
                       ))}
                     </div>

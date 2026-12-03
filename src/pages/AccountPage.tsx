@@ -82,6 +82,8 @@ export default function AccountPage({
     sex: null,
     age: null,
     weightKg: null,
+    maxHr: null,
+    restingHr: null,
   });
   const [profileBusy, setProfileBusy] = useState(false);
 
@@ -460,7 +462,9 @@ export default function AccountPage({
             />
           </summary>
           <div className="account-hint">
-            Пол, возраст и вес передаются в ИИ, если Zepp их не отдаёт.
+            Пол, возраст, вес и пульс передаются в ИИ, если Zepp их не
+            отдаёт. Макс. пульс нужен для зон; если не знаешь — оставь пустым,
+            возьмём наблюдаемый.
           </div>
           <div className="account-row account-user-row">
             <span className="account-label">Пол</span>
@@ -505,6 +509,38 @@ export default function AccountPage({
               max={300}
               maxFractionDigits={1}
               suffix=" кг"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Макс. пульс</span>
+            <InputNumber
+              value={profile.maxHr}
+              onValueChange={(e) =>
+                setProfile({ ...profile, maxHr: e.value ?? null })
+              }
+              allowEmpty
+              min={100}
+              max={230}
+              suffix=" уд/мин"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Пульс покоя</span>
+            <InputNumber
+              value={profile.restingHr}
+              onValueChange={(e) =>
+                setProfile({ ...profile, restingHr: e.value ?? null })
+              }
+              allowEmpty
+              min={30}
+              max={120}
+              suffix=" уд/мин"
               locale="ru-RU"
               useGrouping={false}
               inputClassName="prep-number-sm"

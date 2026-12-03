@@ -421,6 +421,8 @@ export interface AthleteProfile {
   sex: 'male' | 'female' | 'other' | null;
   age: number | null;
   weightKg: number | null;
+  maxHr: number | null;
+  restingHr: number | null;
 }
 
 export interface Device {
