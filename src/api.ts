@@ -254,6 +254,8 @@ export interface RaceResult {
   source: string;
   /** ИИ использовался в этом забеге (анализ по ходу или прогноз перед стартом). */
   ai_used?: boolean;
+  /** Название устройства/провайдера, например «Zepp». */
+  device_label?: string | null;
   created_at: string;
 }
 

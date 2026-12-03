@@ -709,9 +709,18 @@ export default function PastRaces() {
                           ЛР
                         </span>
                       )}
-                      {item.source === 'zepp' && (
-                        <span className="prep-source">Устройство</span>
-                      )}
+                      {item.source !== 'manual' &&
+                        item.source !== 'race_session' && (
+                          <span
+                            className="prep-source prep-source--device"
+                            title={`Запись с устройства ${
+                              item.device_label ?? ''
+                            }`.trim()}
+                          >
+                            <AppIcon name="watch" size={12} />
+                            {item.device_label ?? 'Устройство'}
+                          </span>
+                        )}
                       {item.source === 'race_session' && (
                         <span className="prep-source">Таймер</span>
                       )}

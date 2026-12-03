@@ -3489,3 +3489,14 @@ body:has(.p-dialog-mask) {
     box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.9);
   }
 }
+
+/* Значок устройства: иконка часов и название от провайдера */
+.prep-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.prep-source--device .app-icon {
+  color: inherit;
+}
