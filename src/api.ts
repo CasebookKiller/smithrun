@@ -256,6 +256,14 @@ export interface RaceResult {
   ai_used?: boolean;
   /** Название устройства/провайдера, например «Zepp». */
   device_label?: string | null;
+  /** Участвует ли результат в прогнозах и синхронизации. */
+  include_in_calc?: boolean;
+  /** Владелец подтвердил реалистичность. */
+  suspect_ack?: boolean;
+  /** Похож на ошибку: быстрее ожидаемого по остальным результатам. */
+  suspect?: boolean;
+  /** Ожидаемое время по остальным результатам, сек. */
+  expected_sec?: number | null;
   created_at: string;
 }
 
@@ -281,6 +289,8 @@ export interface RaceResultInput {
   timezone?: string;
   confirmDuplicate?: boolean;
   linkTo?: { type: RaceResultMatch['type']; id: string };
+  includeInCalc?: boolean;
+  suspectAck?: boolean;
 }
 
 export interface RaceResultSuggestion {

@@ -3882,3 +3882,45 @@ body:has(.p-dialog-mask) {
   background: rgba(127, 200, 169, 0.14);
   color: #7fc8a9;
 }
+
+/* Подозрительный результат забега */
+.race-suspect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.08);
+  border: 1px solid rgba(232, 168, 56, 0.28);
+}
+
+.race-suspect-text {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  font-size: 0.78rem;
+  color: #e7d3a8;
+}
+
+.race-suspect-actions {
+  display: flex;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.race-excluded {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.prep-source--excluded {
+  color: #8b93a7;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}

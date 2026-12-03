@@ -287,6 +287,18 @@ export default function PastRaces() {
     }
   };
 
+  const answerSuspect = async (item: RaceResult, include: boolean) => {
+    try {
+      await api.raceResultUpdate(
+        item.id,
+        include ? { suspectAck: true } : { includeInCalc: false }
+      );
+      await load();
+    } catch {
+      setError('Не удалось сохранить решение');
+    }
+  };
+
   const setRating = async (item: RaceResult, value: number) => {
     const next = item.rating === value ? null : value;
     setItems((prev) =>
@@ -740,6 +752,14 @@ export default function PastRaces() {
                       {item.source === 'race_session' && (
                         <span className="prep-source">Таймер</span>
                       )}
+                      {item.include_in_calc === false && (
+                        <span
+                          className="prep-source prep-source--excluded"
+                          title="Результат не участвует в прогнозах"
+                        >
+                          не в расчёте
+                        </span>
+                      )}
                       {item.ai_used && (
                         <span
                           className="prep-source prep-ai"
@@ -766,6 +786,52 @@ export default function PastRaces() {
                     <span>{km(Number(item.distance_km))}</span>
                     <strong>{fmtTarget(item.time_sec)}</strong>
                   </div>
+
+                  {item.suspect && (
+                    <div className="race-suspect">
+                      <div className="race-suspect-text">
+                        <AppIcon name="warning" size={16} />
+                        <span>
+                          Похоже на ошибку: по остальным забегам ожидается
+                          около{' '}
+                          {item.expected_sec
+                            ? fmtTarget(item.expected_sec)
+                            : 'другого времени'}
+                          . Учитывать в расчётах?
+                        </span>
+                      </div>
+                      <div className="race-suspect-actions">
+                        <Button
+                          size="small"
+                          outlined
+                          onClick={() => void answerSuspect(item, true)}
+                        >
+                          Это верно
+                        </Button>
+                        <Button
+                          size="small"
+                          text
+                          severity="danger"
+                          onClick={() => void answerSuspect(item, false)}
+                        >
+                          Не учитывать
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {item.include_in_calc === false && (
+                    <div className="race-excluded">
+                      <span>Результат не участвует в прогнозах.</span>
+                      <Button
+                        size="small"
+                        text
+                        onClick={() => void answerSuspect(item, true)}
+                      >
+                        Вернуть в расчёт
+                      </Button>
+                    </div>
+                  )}
 
                   <div
                     className="prep-result-rating"
