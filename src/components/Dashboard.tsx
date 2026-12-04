@@ -14,6 +14,7 @@ import {
   type GlobalPlan,
   type PlannedRace,
   type Progression,
+  type SleepSummary,
   type TrainingLoad,
   type TrainingSummary,
 } from '../api';
@@ -97,6 +98,13 @@ function trendText(value: number | null, unit = '%'): string {
   return `${value > 0 ? '+' : ''}${Math.round(value)}${unit}`;
 }
 
+function fmtMinutes(value: number | null): string {
+  if (value == null) return '—';
+  const h = Math.floor(value / 60);
+  const m = value % 60;
+  return h > 0 ? `${h} ч ${m} мин` : `${m} мин`;
+}
+
 function runsWord(value: number): string {
   const mod10 = value % 10;
   const mod100 = value % 100;
@@ -124,6 +132,7 @@ export default function Dashboard({
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [progression, setProgression] = useState<Progression | null>(null);
   const [load, setLoad] = useState<TrainingLoad | null>(null);
+  const [sleep, setSleep] = useState<SleepSummary | null>(null);
   const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
   const [entryTotal, setEntryTotal] = useState(0);
   const [latestEntry, setLatestEntry] = useState<{
@@ -175,14 +184,17 @@ export default function Dashboard({
 
   // Старты, общий план и записи от периода не зависят — грузим один раз.
   const loadMeta = useCallback(async () => {
-    const [races, plan, stats, progressionRes, loadRes] = await Promise.all([
-      api.plannedRaces().catch(() => null),
-      api.globalPlan().catch(() => null),
-      api.entryStats().catch(() => null),
-      api.trainingProgression().catch(() => null),
-      api.trainingLoad(90).catch(() => null),
-    ]);
+    const [races, plan, stats, progressionRes, loadRes, sleepRes] =
+      await Promise.all([
+        api.plannedRaces().catch(() => null),
+        api.globalPlan().catch(() => null),
+        api.entryStats().catch(() => null),
+        api.trainingProgression().catch(() => null),
+        api.trainingLoad(90).catch(() => null),
+        api.trainingSleep(14).catch(() => null),
+      ]);
     if (loadRes) setLoad(loadRes);
+    if (sleepRes) setSleep(sleepRes);
     if (progressionRes) {
       setProgression({
         current: progressionRes.current,
@@ -782,6 +794,39 @@ export default function Dashboard({
               <span className="is-atl">Fatigue</span>
               <span className="dash-load-days">90 дней</span>
             </div>
+            {sleep?.available && (
+              <div className="dash-sleep-row">
+                <span>Сон · 7 дней</span>
+                <b>{fmtMinutes(sleep.week.avgDurationMin)}</b>
+                <span>score {sleep.week.avgScore ?? '—'}</span>
+                <span>{sleep.nights} ночей</span>
+              </div>
+            )}
+            {load.extras.available && (
+              <div className="dash-load-extras">
+                <span>
+                  Рост недели{' '}
+                  <b
+                    className={
+                      (load.extras.rampPct ?? 0) > 20
+                        ? 'is-hot'
+                        : (load.extras.rampPct ?? 0) < -20
+                          ? 'is-cool'
+                          : ''
+                    }
+                  >
+                    {(load.extras.rampPct ?? 0) > 0 ? '+' : ''}
+                    {fmtNum(load.extras.rampPct ?? 0)}%
+                  </b>
+                </span>
+                <span>
+                  Монотонность <b>{fmtNum(load.extras.monotony ?? 0)}</b>
+                </span>
+                <span>
+                  Напряжение <b>{fmtNum(load.extras.strain ?? 0)}</b>
+                </span>
+              </div>
+            )}
           </article>
         )}
 

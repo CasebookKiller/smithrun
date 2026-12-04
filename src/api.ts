@@ -494,7 +494,39 @@ export interface TrainingLoad {
         status: { key: string; label: string };
       })
     | null;
+  extras: {
+    rampPct: number | null;
+    monotony: number | null;
+    strain: number | null;
+    activeDays: number;
+    available: boolean;
+    reason: string | null;
+  };
   series: TrainingLoadPoint[];
+}
+
+export interface SleepNight {
+  day: string;
+  duration_min: number | null;
+  deep_min: number | null;
+  rem_min: number | null;
+  awake_min: number | null;
+  score: number | null;
+  resting_hr: number | null;
+}
+
+export interface SleepSummary {
+  days: number;
+  available: boolean;
+  nights: number;
+  week: {
+    avgDurationMin: number | null;
+    avgScore: number | null;
+    avgRestingHr: number | null;
+    deepMin: number | null;
+    remMin: number | null;
+  };
+  series: SleepNight[];
 }
 
 export interface BodyMetricSummary {
@@ -1014,6 +1046,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  },
+  async trainingSleep(days = 14) {
+    return request<SleepSummary>(`/training/sleep?days=${days}`);
   },
   async trainingLoad(days = 90) {
     return request<TrainingLoad>(`/training/load?days=${days}`);

@@ -5403,3 +5403,41 @@ button.dash-bar-col {
   color: #ff8b8b;
   border-color: rgba(255, 139, 139, 0.45);
 }
+
+.dash-load-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.dash-load-extras b {
+  color: #d7dbe4;
+}
+
+.dash-load-extras b.is-hot {
+  color: #ff9b6b;
+}
+
+.dash-load-extras b.is-cool {
+  color: #8ed08e;
+}
+
+.dash-sleep-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding-top: 0.15rem;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.dash-sleep-row b {
+  color: #9fb4ff;
+}
+
+.dash-sleep-row span:first-child {
+  color: #8fa8ff;
+}
