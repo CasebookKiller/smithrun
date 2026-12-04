@@ -99,6 +99,35 @@ function weekSessions(week: PlanWeek): PlanSession[] {
   return list;
 }
 
+/** Строка по дням: «Пн 7.7 км качество · Вт 4.7 км легко + силовые». */
+function weekDayLine(week: PlanWeek): string {
+  const order: string[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const days = new Map<string, { km: number; labels: string[] }>();
+
+  for (const session of weekSessions(week)) {
+    const entry = days.get(session.day) ?? { km: 0, labels: [] };
+    if (session.km != null) entry.km += session.km;
+    const label =
+      session.type === 'quality'
+        ? 'качество'
+        : session.type === 'strength'
+          ? 'силовые'
+          : SESSION_LABELS[session.type];
+    if (!entry.labels.includes(label)) entry.labels.push(label);
+    days.set(session.day, entry);
+  }
+
+  return [...days.entries()]
+    .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+    .map(([day, info]) => {
+      const km = info.km > 0 ? `${Math.round(info.km * 10) / 10} км` : '';
+      return `${DAY_LABELS[day] ?? day} ${km} ${info.labels.join(' + ')}`
+        .replace(/\s+/g, ' ')
+        .trim();
+    })
+    .join(' · ');
+}
+
 function weekQualityLabels(week: {
   quality: string;
   qualitySessions?: { label: string }[];
@@ -554,17 +583,7 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                         {week.sessionsPerDay === 2 ? ' · 2 трен./день' : ''}
                       </span>
                       <span className="global-week-sessions">
-                        {weekSessions(week)
-                          .map((session) =>
-                            [
-                              DAY_LABELS[session.day] ?? session.day,
-                              session.km != null ? String(session.km) : null,
-                              SESSION_LABELS[session.type],
-                            ]
-                              .filter(Boolean)
-                              .join(' ')
-                          )
-                          .join(' · ')}
+                        Дни: {weekDayLine(week)}
                       </span>
                       {week.races.length > 0 && (
                         <span className="global-races">

@@ -4884,3 +4884,8 @@ body:has(.p-dialog-mask) {
   gap: 0.4rem;
   margin-top: 0.2rem;
 }
+
+.global-week-sessions {
+  font-size: 0.74rem;
+  color: #9aa2b1;
+}
