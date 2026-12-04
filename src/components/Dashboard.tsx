@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
+import { Toast } from 'primereact/toast';
 
 import {
   api,
@@ -130,6 +131,7 @@ export default function Dashboard({
   const requestSeq = useRef(0);
   // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
   const summaryCache = useRef(new Map<number, TrainingSummary>());
+  const toast = useRef<Toast>(null);
 
   const loadSummary = useCallback(async (period: number) => {
     const seq = ++requestSeq.current;
@@ -283,6 +285,23 @@ export default function Dashboard({
     }
   };
 
+  const showWeek = (week: WeekBar, isCurrent: boolean) => {
+    toast.current?.show({
+      severity: 'info',
+      summary: `Неделя ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
+      detail: [
+        `${week.km} км`,
+        `${week.runs} пробежек`,
+        week.avgPaceSec != null
+          ? `средний темп ${fmtSec(week.avgPaceSec)}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      life: 4000,
+    });
+  };
+
   const saveBody = async () => {
     const weight = bodyWeight.trim()
       ? Number(bodyWeight.replace(',', '.'))
@@ -421,11 +440,14 @@ export default function Dashboard({
                   {weekly.map((week, index) => {
                     const isCurrent = index === weekly.length - 1;
                     return (
-                      <span
+                      <button
                         key={`${week.weekStart}-${index}`}
+                        type="button"
                         className={`dash-bar-col${
                           isCurrent ? ' is-current' : ''
                         }`}
+                        onClick={() => showWeek(week, isCurrent)}
+                        aria-label={`Неделя ${week.weekLabel}: ${week.km} км`}
                       >
                         <span className="dash-bar-track">
                           <span
@@ -444,7 +466,7 @@ export default function Dashboard({
                         <span className="dash-bar-week">
                           {week.weekLabel}
                         </span>
-                      </span>
+                      </button>
                     );
                   })}
                 </div>

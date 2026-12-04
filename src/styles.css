@@ -4958,3 +4958,23 @@ body:has(.p-dialog-mask) {
 .day-mark.is-missed {
   color: #ff8b8b;
 }
+
+button.dash-bar-col {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button.dash-bar-col:hover .dash-bar,
+button.dash-bar-col:focus-visible .dash-bar {
+  filter: brightness(1.15);
+}
+
+button.dash-bar-col:focus-visible {
+  outline: 1px solid rgba(232, 168, 56, 0.55);
+  outline-offset: 2px;
+}

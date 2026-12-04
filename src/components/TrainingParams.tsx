@@ -201,6 +201,7 @@ export default function TrainingParams() {
           {[
             ['intervals', 'Интервалы'],
             ['tempo', 'Темповые'],
+            ['fartlek', 'Фартлек'],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -241,12 +242,23 @@ export default function TrainingParams() {
             : settings.planMaxQuality === 1
               ? 'одна качественная в неделю'
               : settings.planQualityTypes.length >= 2
-                ? 'две в неделю: одна темповая + одна интервалы'
+                ? `две в неделю: ${settings.planQualityTypes
+                    .slice(0, 2)
+                    .map((key) =>
+                      key === 'tempo'
+                        ? 'темповая'
+                        : key === 'fartlek'
+                          ? 'фартлек'
+                          : 'интервальная'
+                    )
+                    .join(' + ')}`
                 : settings.planQualityTypes[0] === 'tempo'
                   ? 'две темповые в неделю'
                   : settings.planQualityTypes[0] === 'intervals'
                     ? 'две интервальные в неделю'
-                    : 'две качественные в неделю'}
+                    : settings.planQualityTypes[0] === 'fartlek'
+                      ? 'два фартлека в неделю'
+                      : 'две качественные в неделю'}
         </span>
       </div>
 
