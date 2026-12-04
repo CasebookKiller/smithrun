@@ -193,6 +193,7 @@ export default function App() {
       <GlobalPlanPage
         onBack={() => navigate('timeline')}
         onOpenPrepare={() => navigate('prepare')}
+        onOpenRace={(raceId) => navigate('prepare', raceId)}
         onHome={() => navigate('timeline')}
       />
     );
@@ -204,6 +205,7 @@ export default function App() {
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenPrepare={() => navigate('prepare')}
+        onOpenRace={(raceId) => navigate('prepare', raceId)}
         onHome={() => navigate('timeline')}
       />
     );

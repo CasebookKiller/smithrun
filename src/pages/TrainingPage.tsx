@@ -26,6 +26,7 @@ interface Props {
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenPrepare: () => void;
+  onOpenRace: (raceId: string) => void;
   onHome: () => void;
 }
 
@@ -108,6 +109,7 @@ export default function TrainingPage({
   onBack,
   onOpenAccount,
   onOpenPrepare,
+  onOpenRace,
   onHome,
 }: Props) {
   const [runs, setRuns] = useState<TrainingRun[]>([]);
@@ -371,7 +373,10 @@ export default function TrainingPage({
         </div>
 
         {tab === 'plan' && (
-          <GlobalPlanView onOpenPrepare={onOpenPrepare} />
+          <GlobalPlanView
+            onOpenPrepare={onOpenPrepare}
+            onOpenRace={onOpenRace}
+          />
         )}
 
         {tab === 'settings' && <TrainingParams />}

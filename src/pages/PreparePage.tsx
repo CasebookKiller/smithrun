@@ -892,6 +892,17 @@ export default function PreparePage({
     };
   }, [planned]);
 
+  // Переход из плана: прокрутить к нужному старту.
+  useEffect(() => {
+    if (!focusRaceId || plannedLoading) return;
+    const target = document.getElementById(`race-${focusRaceId}`);
+    if (!target) return;
+    const timer = window.setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [focusRaceId, plannedLoading, planned]);
+
   const openCreate = () => {
     setEditingId(null);
     setForm(newForm());
@@ -1212,7 +1223,9 @@ export default function PreparePage({
             : raceRole(race) === 'checkpoint'
               ? 'B'
               : 'C'
-        }${isPast ? ' is-past' : ''}`}
+        }${isPast ? ' is-past' : ''}${
+          focusRaceId === race.id ? ' is-focused' : ''
+        }`}
       >
         <div className="prep-race-head">
           <span

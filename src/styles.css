@@ -4595,3 +4595,49 @@ body:has(.p-dialog-mask) {
 .prep-panel-head--hint .prep-hint {
   flex: 1 1 100%;
 }
+
+/* Переход из плана к главному старту */
+.prep-race {
+  scroll-margin-top: calc(4.2rem + env(safe-area-inset-top, 0px));
+}
+
+.prep-race.is-focused {
+  border-color: rgba(232, 168, 56, 0.5);
+  box-shadow: 0 0 0 1px rgba(232, 168, 56, 0.25);
+}
+
+.global-main-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-main-link .global-main-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.global-main-link .global-main-name .app-icon {
+  color: #e8a838;
+  transition: transform 0.15s ease;
+}
+
+.global-main-link:hover .global-main-name .app-icon,
+.global-main-link:focus-visible .global-main-name .app-icon {
+  transform: translateX(3px);
+}
+
+.global-main-link:focus-visible {
+  outline: 2px solid rgba(232, 168, 56, 0.6);
+  outline-offset: 3px;
+  border-radius: 8px;
+}

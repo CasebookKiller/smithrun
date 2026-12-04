@@ -13,11 +13,13 @@ import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 interface Props {
   onBack: () => void;
   onOpenPrepare: () => void;
+  onOpenRace: (raceId: string) => void;
   onHome: () => void;
 }
 
 interface ViewProps {
   onOpenPrepare: () => void;
+  onOpenRace: (raceId: string) => void;
 }
 
 const PHASE_LABELS: Record<string, string> = {
@@ -97,7 +99,7 @@ function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
   return changes;
 }
 
-export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
+export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -267,15 +269,23 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
         {!loading && !error && plan && (
           <>
             <section className="prep-summary">
-              <div className="account-subtitle">Главный старт</div>
-              <div className="global-main-name">
-                {plan.mainRace.name ?? 'Старт'}
-              </div>
-              <div className="global-main-meta">
-                {fmtDay(plan.mainRace.date)} ·{' '}
-                {km(plan.mainRace.distanceKm)} · приоритет{' '}
-                {plan.mainRace.priority}
-              </div>
+              <button
+                type="button"
+                className="global-main-link"
+                onClick={() => onOpenRace(plan.mainRace.id)}
+                title="Открыть этот старт в «Забегах»"
+              >
+                <span className="account-subtitle">Главный старт</span>
+                <span className="global-main-name">
+                  {plan.mainRace.name ?? 'Старт'}
+                  <AppIcon name="arrow_forward" size={18} />
+                </span>
+                <span className="global-main-meta">
+                  {fmtDay(plan.mainRace.date)} ·{' '}
+                  {km(plan.mainRace.distanceKm)} · приоритет{' '}
+                  {plan.mainRace.priority}
+                </span>
+              </button>
 
               <div className="global-plan-note">
                 Это расчётный план по всем указанным стартам: главный — роль
@@ -619,6 +629,7 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
 export default function GlobalPlanPage({
   onBack,
   onOpenPrepare,
+  onOpenRace,
   onHome,
 }: Props) {
   return (
@@ -634,7 +645,7 @@ export default function GlobalPlanPage({
         </Button>
       </header>
       <main className="timeline-main">
-        <GlobalPlanView onOpenPrepare={onOpenPrepare} />
+        <GlobalPlanView onOpenPrepare={onOpenPrepare} onOpenRace={onOpenRace} />
       </main>
     </div>
   );
