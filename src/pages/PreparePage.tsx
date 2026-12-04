@@ -47,6 +47,23 @@ interface FormState {
   notes: string;
 }
 
+function raceRole(race: PlannedRace): 'main' | 'checkpoint' | 'training' {
+  if (race.plan_role === 'main' || race.plan_role === 'checkpoint' || race.plan_role === 'training') {
+    return race.plan_role;
+  }
+  return race.priority === 'A'
+    ? 'main'
+    : race.priority === 'C'
+      ? 'training'
+      : 'checkpoint';
+}
+
+const ROLE_LABELS: Record<'main' | 'checkpoint' | 'training', string> = {
+  main: 'главный',
+  checkpoint: 'контрольный',
+  training: 'тренировка',
+};
+
 interface ReadinessState {
   loading: boolean;
   data?: Readiness;
@@ -595,8 +612,8 @@ function newForm(): FormState {
     hours: 0,
     minutes: 0,
     name: '',
-    priority: 'C',
-    planRole: 'auto',
+    priority: 'B',
+    planRole: 'checkpoint',
     notes: '',
   };
 }
@@ -846,7 +863,14 @@ export default function PreparePage({
       minutes: Math.floor((target % 3600) / 60),
       name: race.name ?? '',
       priority: race.priority,
-      planRole: race.plan_role ?? 'auto',
+      planRole:
+        race.plan_role && race.plan_role !== 'auto'
+          ? race.plan_role
+          : race.priority === 'A'
+            ? 'main'
+            : race.priority === 'C'
+              ? 'training'
+              : 'checkpoint',
       notes: race.notes ?? '',
     });
     setFormError(null);
@@ -1037,27 +1061,25 @@ export default function PreparePage({
                         )}
                       </div>
                       <Dropdown
-                        value={form.priority}
-                        options={PRIORITY_OPTIONS}
-                        onChange={(e) =>
-                          setForm({ ...form, priority: e.value as Priority })
-                        }
-                        className="prep-priority-select"
-                      />
-                      <Dropdown
                         value={form.planRole}
                         options={[
-                          { label: 'Роль: авто', value: 'auto' },
                           { label: 'Главный старт', value: 'main' },
                           { label: 'Контрольный', value: 'checkpoint' },
                           { label: 'Как тренировка', value: 'training' },
                         ]}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const planRole = e.value as FormState['planRole'];
                           setForm({
                             ...form,
-                            planRole: e.value as FormState['planRole'],
-                          })
-                        }
+                            planRole,
+                            priority:
+                              planRole === 'main'
+                                ? 'A'
+                                : planRole === 'checkpoint'
+                                  ? 'B'
+                                  : 'C',
+                          });
+                        }}
                         className="prep-priority-select"
                       />
                     </div>
@@ -1143,7 +1165,7 @@ export default function PreparePage({
         }`}
       >
         <div className="prep-race-head">
-          <span className="prep-priority">{race.priority}</span>
+          <span className="prep-priority">{ROLE_LABELS[raceRole(race)]}</span>
           <div className="prep-race-title">
             <strong>{race.name ?? 'Старт'}</strong>
             <span className="prep-race-date">
