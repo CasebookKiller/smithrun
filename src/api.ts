@@ -137,6 +137,12 @@ export interface FormModelData {
   hrMax: number;
   hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
   daysSinceRun: number | null;
+  durability: {
+    value: number;
+    csMps: number;
+    dPrimeM: number;
+    longRuns: number;
+  } | null;
   detrainingPct: number;
   illnessUntil: string | null;
   illnessActive: boolean;

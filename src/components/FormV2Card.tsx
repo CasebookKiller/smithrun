@@ -173,6 +173,14 @@ export default function FormV2Card() {
             HRmax {model.hrMax} ({SOURCE_LABELS[model.hrMaxSource]}) · выборка{' '}
             {model.samples} усилий
           </div>
+          {model.durability && (
+            <div className="account-hint">
+              CS {model.durability.csMps.toFixed(2)} м/с · D′{' '}
+              {model.durability.dPrimeM} м · durability{' '}
+              {model.durability.value.toFixed(2)} ({model.durability.longRuns}{' '}
+              длинных)
+            </div>
+          )}
           <div className="account-hint">
             Зоны: лёгкая до {Math.round(model.zones.easyMax * 100)}% · темп до{' '}
             {Math.round(model.zones.tempoMax * 100)}% (
