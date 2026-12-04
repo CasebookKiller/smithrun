@@ -61,7 +61,7 @@ function raceRole(race: PlannedRace): 'main' | 'checkpoint' | 'training' {
 const ROLE_LABELS: Record<'main' | 'checkpoint' | 'training', string> = {
   main: 'главный',
   checkpoint: 'контрольный',
-  training: 'тренировка',
+  training: 'проходной',
 };
 
 interface ReadinessState {
