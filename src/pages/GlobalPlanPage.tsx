@@ -106,6 +106,8 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedPlan | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
+  const [revising, setRevising] = useState(false);
+  const [revisionNotice, setRevisionNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -145,6 +147,25 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
       setNotice('Не удалось сохранить план.');
     } finally {
       setSavingPlan(false);
+    }
+  };
+
+  const revisePlan = async () => {
+    setRevising(true);
+    setRevisionNotice(null);
+    try {
+      const res = await api.reviseTrainingPlan();
+      const fresh = await api.trainingPlan();
+      setSaved(fresh.plan);
+      setRevisionNotice(
+        `План пересобран: пик ${res.changes.oldPeakKm ?? '—'} → ${
+          res.changes.newPeakKm
+        } км/нед, ${res.changes.weeks} недель.`
+      );
+    } catch {
+      setRevisionNotice('Не удалось пересобрать план.');
+    } finally {
+      setRevising(false);
     }
   };
 
@@ -445,6 +466,27 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
+                    {saved.progress && saved.progress.missed > 0 && (
+                      <div className="plan-revise">
+                        <span>
+                          Пропущено {saved.progress.missed} — можно пересобрать
+                          оставшиеся недели без догонялок.
+                        </span>
+                        <Button
+                          size="small"
+                          outlined
+                          disabled={revising}
+                          onClick={() => void revisePlan()}
+                        >
+                          {revising ? 'Пересобираем…' : 'Скорректировать план'}
+                        </Button>
+                      </div>
+                    )}
+
+                    {revisionNotice && (
+                      <div className="prep-hint">{revisionNotice}</div>
+                    )}
+
                     {saved.progress && (
                       <div className="plan-progress">
                         <div className="plan-progress-bar">

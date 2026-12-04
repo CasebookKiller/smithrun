@@ -946,6 +946,21 @@ export const api = {
       { method: 'POST' }
     );
   },
+  async reviseTrainingPlan() {
+    return request<{
+      ok: true;
+      planId: string;
+      version: number;
+      changes: {
+        missed: number;
+        oldPeakKm: number | null;
+        newPeakKm: number;
+        oldProjectedSec: number | null;
+        newProjectedSec: number;
+        weeks: number;
+      };
+    }>('/training/plan/revise', { method: 'POST' });
+  },
   async updatePlanWorkout(
     id: string,
     status: 'planned' | 'done' | 'skipped' | 'moved'
