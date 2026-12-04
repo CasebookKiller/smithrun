@@ -171,7 +171,7 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
 
   const setWorkoutStatus = async (
     id: string,
-    status: 'planned' | 'done' | 'skipped'
+    status: 'planned' | 'done' | 'skipped' | 'missed'
   ) => {
     try {
       await api.updatePlanWorkout(id, status);
@@ -549,9 +549,9 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
                               onClick={() =>
                                 void setWorkoutStatus(
                                   w.id,
-                                  w.status === 'skipped'
+                                  w.status === 'missed'
                                     ? 'planned'
-                                    : 'skipped'
+                                    : 'missed'
                                 )
                               }
                             >

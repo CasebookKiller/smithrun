@@ -163,7 +163,7 @@ export interface PlanWorkout {
   distance_km: string | null;
   duration_sec: number | null;
   target_pace_sec: number | null;
-  status: 'planned' | 'done' | 'skipped' | 'moved';
+  status: 'planned' | 'done' | 'skipped' | 'missed' | 'moved';
   run_external_id: string | null;
   note: string | null;
 }
@@ -963,7 +963,7 @@ export const api = {
   },
   async updatePlanWorkout(
     id: string,
-    status: 'planned' | 'done' | 'skipped' | 'moved'
+    status: 'planned' | 'done' | 'skipped' | 'missed' | 'moved'
   ) {
     return request<{ ok: true; item: { id: string; status: string } }>(
       `/training/plan/workouts/${encodeURIComponent(id)}`,
