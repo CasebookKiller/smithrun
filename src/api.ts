@@ -955,6 +955,12 @@ export const api = {
       { method: 'PUT', body: JSON.stringify(payload) }
     );
   },
+  async syncBodyFromZepp() {
+    return request<{ ok: true; from: string; to: string }>(
+      '/training/body/sync',
+      { method: 'POST' }
+    );
+  },
   async addBodyMeasurement(input: {
     date: string;
     weightKg?: number | null;

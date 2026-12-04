@@ -269,6 +269,20 @@ export default function Dashboard({
   ) / 10;
   const maxKm = Math.max(1, ...weekly.map((week) => week.km));
 
+  const syncBody = async () => {
+    setBodyBusy(true);
+    setBodyError(null);
+    try {
+      await api.syncBodyFromZepp();
+      await loadSummary(days);
+      setBodyOpen(false);
+    } catch {
+      setBodyError('Zepp не ответил — попробуй позже.');
+    } finally {
+      setBodyBusy(false);
+    }
+  };
+
   const saveBody = async () => {
     const weight = bodyWeight.trim()
       ? Number(bodyWeight.replace(',', '.'))
@@ -762,6 +776,14 @@ export default function Dashboard({
           </label>
           {bodyError && <div className="prep-error">{bodyError}</div>}
           <div className="body-dialog-actions">
+            <Button
+              size="small"
+              text
+              disabled={bodyBusy}
+              onClick={() => void syncBody()}
+            >
+              Из Zepp
+            </Button>
             <Button
               size="small"
               disabled={bodyBusy}
