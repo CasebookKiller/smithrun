@@ -863,14 +863,13 @@ export default function PreparePage({
       minutes: Math.floor((target % 3600) / 60),
       name: race.name ?? '',
       priority: race.priority,
-      planRole:
-        race.plan_role && race.plan_role !== 'auto'
-          ? race.plan_role
-          : race.priority === 'A'
-            ? 'main'
-            : race.priority === 'C'
-              ? 'training'
-              : 'checkpoint',
+      planRole: race.plan_role
+        ? race.plan_role
+        : race.priority === 'A'
+          ? 'main'
+          : race.priority === 'C'
+            ? 'training'
+            : 'checkpoint',
       notes: race.notes ?? '',
     });
     setFormError(null);
@@ -1065,10 +1064,15 @@ export default function PreparePage({
                         options={[
                           { label: 'A — главный', value: 'main' },
                           { label: 'B — контрольный', value: 'checkpoint' },
-                          { label: 'C — как тренировка', value: 'training' },
+                          { label: 'C — проходной', value: 'training' },
+                          { label: 'Авто — по приоритету', value: 'auto' },
                         ]}
                         onChange={(e) => {
                           const planRole = e.value as FormState['planRole'];
+                          if (planRole === 'auto') {
+                            setForm({ ...form, planRole });
+                            return;
+                          }
                           setForm({
                             ...form,
                             planRole,
