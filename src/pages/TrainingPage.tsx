@@ -118,6 +118,7 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
+  const [tab, setTab] = useState<'plan' | 'runs' | 'settings'>('plan');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
@@ -346,10 +347,32 @@ export default function TrainingPage({
       </header>
 
       <main className="timeline-main prep-main">
-        <TrainingParams />
+        <div className="prep-tabs training-tabs">
+          {[
+            { key: 'plan', label: 'План' },
+            { key: 'runs', label: 'Пробежки' },
+            { key: 'settings', label: 'Настройки' },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
+              onClick={() =>
+                setTab(item.key as 'plan' | 'runs' | 'settings')
+              }
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
-        <GlobalPlanView onOpenPrepare={onOpenPrepare} />
+        {tab === 'plan' && (
+          <GlobalPlanView onOpenPrepare={onOpenPrepare} />
+        )}
 
+        {tab === 'settings' && <TrainingParams />}
+
+        {tab === 'runs' && (
         <details className="prep-panel" open>
           <summary className="prep-panel-head">
             <AppIcon name="directions_run" size={18} />
@@ -536,6 +559,7 @@ export default function TrainingPage({
             )}
           </div>
         </details>
+        )}
       </main>
 
       <Dialog

@@ -4512,3 +4512,13 @@ body:has(.p-dialog-mask) {
   color: #e8a838;
   cursor: pointer;
 }
+
+/* Вкладки «Тренировок»: липкие, чтобы не листать вверх */
+.training-tabs {
+  position: sticky;
+  top: 3.4rem;
+  z-index: 6;
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0;
+  background: #0f131b;
+}
