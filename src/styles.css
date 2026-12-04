@@ -5441,3 +5441,103 @@ button.dash-bar-col {
 .dash-sleep-row span:first-child {
   color: #8fa8ff;
 }
+
+/* Утренняя готовность */
+.dash-morning {
+  grid-column: 1 / -1;
+}
+
+.morning-body {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.morning-score {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #e7e9ee;
+}
+
+.morning-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.morning-body .p-button {
+  margin-left: auto;
+}
+
+.morning-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.morning-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.morning-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.morning-field > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  font-size: 0.78rem;
+}
+
+.morning-field b {
+  color: #e7e9ee;
+}
+
+.morning-field span {
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.morning-chips {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.morning-chips button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.morning-chips button.is-on {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+  font-weight: 700;
+}
+
+.morning-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}

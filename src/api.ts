@@ -505,6 +505,27 @@ export interface TrainingLoad {
   series: TrainingLoadPoint[];
 }
 
+export interface MorningCheckin {
+  sleepQuality: number | null;
+  fatigue: number | null;
+  soreness: number | null;
+  mood: number | null;
+  note: string | null;
+}
+
+export interface MorningReadiness {
+  score: number | null;
+  status: { key: string; label: string } | null;
+  objectiveScore: number | null;
+  subjectiveScore: number | null;
+  sleepScore: number | null;
+  rhrScore: number | null;
+  rhrDelta: number | null;
+  baselineRhr: number | null;
+  sleepDurationMin: number | null;
+  hasCheckin: boolean;
+}
+
 export interface SleepNight {
   day: string;
   duration_min: number | null;
@@ -1046,6 +1067,17 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  },
+  async trainingMorning() {
+    return request<{ ok: true; checkin: MorningCheckin | null; readiness: MorningReadiness }>(
+      '/training/morning'
+    );
+  },
+  async saveMorning(input: MorningCheckin) {
+    return request<{ ok: true; checkin: MorningCheckin | null; readiness: MorningReadiness }>(
+      '/training/morning',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
   },
   async trainingSleep(days = 14) {
     return request<SleepSummary>(`/training/sleep?days=${days}`);

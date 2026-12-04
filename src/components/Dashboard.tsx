@@ -13,6 +13,8 @@ import {
   type EntryStat,
   type GlobalPlan,
   type PlannedRace,
+  type MorningCheckin,
+  type MorningReadiness,
   type Progression,
   type SleepSummary,
   type TrainingLoad,
@@ -133,6 +135,18 @@ export default function Dashboard({
   const [progression, setProgression] = useState<Progression | null>(null);
   const [load, setLoad] = useState<TrainingLoad | null>(null);
   const [sleep, setSleep] = useState<SleepSummary | null>(null);
+  const [morning, setMorning] = useState<{
+    checkin: MorningCheckin | null;
+    readiness: MorningReadiness;
+  } | null>(null);
+  const [morningOpen, setMorningOpen] = useState(false);
+  const [morningBusy, setMorningBusy] = useState(false);
+  const [morningForm, setMorningForm] = useState({
+    sleepQuality: 0,
+    fatigue: 0,
+    soreness: 0,
+    mood: 0,
+  });
   const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
   const [entryTotal, setEntryTotal] = useState(0);
   const [latestEntry, setLatestEntry] = useState<{
@@ -184,7 +198,7 @@ export default function Dashboard({
 
   // Старты, общий план и записи от периода не зависят — грузим один раз.
   const loadMeta = useCallback(async () => {
-    const [races, plan, stats, progressionRes, loadRes, sleepRes] =
+    const [races, plan, stats, progressionRes, loadRes, sleepRes, morningRes] =
       await Promise.all([
         api.plannedRaces().catch(() => null),
         api.globalPlan().catch(() => null),
@@ -192,9 +206,11 @@ export default function Dashboard({
         api.trainingProgression().catch(() => null),
         api.trainingLoad(90).catch(() => null),
         api.trainingSleep(14).catch(() => null),
+        api.trainingMorning().catch(() => null),
       ]);
     if (loadRes) setLoad(loadRes);
     if (sleepRes) setSleep(sleepRes);
+    if (morningRes) setMorning(morningRes);
     if (progressionRes) {
       setProgression({
         current: progressionRes.current,
@@ -267,6 +283,36 @@ export default function Dashboard({
     (trend.weeklyKmRecent - trend.weeklyKmPrev) * 10
   ) / 10;
   const maxKm = Math.max(1, ...weekly.map((week) => week.km));
+
+  const openMorning = () => {
+    const existing = morning?.checkin;
+    setMorningForm({
+      sleepQuality: existing?.sleepQuality ?? 0,
+      fatigue: existing?.fatigue ?? 0,
+      soreness: existing?.soreness ?? 0,
+      mood: existing?.mood ?? 0,
+    });
+    setMorningOpen(true);
+  };
+
+  const saveMorning = async () => {
+    const { sleepQuality, fatigue, soreness, mood } = morningForm;
+    if (!sleepQuality || !fatigue || !soreness || !mood) return;
+    setMorningBusy(true);
+    try {
+      const res = await api.saveMorning({
+        sleepQuality,
+        fatigue,
+        soreness,
+        mood,
+        note: null,
+      });
+      setMorning(res);
+      setMorningOpen(false);
+    } finally {
+      setMorningBusy(false);
+    }
+  };
 
   const syncBody = async () => {
     setBodyBusy(true);
@@ -648,6 +694,59 @@ export default function Dashboard({
             </div>
           )}
         </article>
+        {morning && (
+          <article className="dash-card dash-morning">
+            <div className="dash-head">
+              <span className="dash-title">
+                <AppIcon name="wb_sunny" size={18} /> Утренняя готовность
+              </span>
+              {morning.readiness.status && (
+                <span
+                  className={`load-status is-${morning.readiness.status.key}`}
+                >
+                  {morning.readiness.status.label}
+                </span>
+              )}
+            </div>
+            {morning.readiness.score != null ? (
+              <div className="morning-body">
+                <b className="morning-score">
+                  {morning.readiness.score}
+                </b>
+                <div className="morning-notes">
+                  <span>
+                    {morning.readiness.hasCheckin
+                      ? 'сон + пульс + субъективная оценка'
+                      : 'только данные: сон и пульс'}
+                  </span>
+                  {morning.readiness.sleepScore != null && (
+                    <span>сон {morning.readiness.sleepScore}</span>
+                  )}
+                  {morning.readiness.rhrDelta != null && (
+                    <span>
+                      пульс покоя{' '}
+                      {morning.readiness.rhrDelta > 0 ? '+' : ''}
+                      {fmtNum(morning.readiness.rhrDelta)}
+                    </span>
+                  )}
+                </div>
+                <Button size="small" text onClick={openMorning}>
+                  {morning.readiness.hasCheckin ? 'Изменить' : 'Дополнить'}
+                </Button>
+              </div>
+            ) : (
+              <div className="morning-empty">
+                <span>
+                  Нет данных для оценки. Заполни 4 вопроса — это 10 секунд.
+                </span>
+                <Button size="small" onClick={openMorning}>
+                  Заполнить
+                </Button>
+              </div>
+            )}
+          </article>
+        )}
+
         {summary && (
           <article className="dash-card dash-metrics">
             <div className="dash-head">
@@ -923,6 +1022,92 @@ export default function Dashboard({
               size="small"
               text
               onClick={() => setBodyOpen(false)}
+            >
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={morningOpen}
+        onHide={() => setMorningOpen(false)}
+        header="Утренняя готовность"
+        className="morning-dialog"
+        style={{ width: '360px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="morning-dialog-body">
+          <div className="prep-hint">
+            Оцени по шкале 1–5. Если не заполнишь — останется оценка по сну и
+            пульсу.
+          </div>
+          {[
+            {
+              key: 'sleepQuality' as const,
+              label: 'Сон',
+              hint: '1 плохо — 5 отлично',
+            },
+            {
+              key: 'fatigue' as const,
+              label: 'Усталость',
+              hint: '1 свежий — 5 разбит',
+            },
+            {
+              key: 'soreness' as const,
+              label: 'Мышцы',
+              hint: '1 без боли — 5 болят',
+            },
+            {
+              key: 'mood' as const,
+              label: 'Настроение',
+              hint: '1 плохо — 5 отлично',
+            },
+          ].map((item) => (
+            <div className="morning-field" key={item.key}>
+              <div>
+                <b>{item.label}</b>
+                <span>{item.hint}</span>
+              </div>
+              <div className="morning-chips">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={
+                      morningForm[item.key] === value ? 'is-on' : undefined
+                    }
+                    onClick={() =>
+                      setMorningForm((prev) => ({
+                        ...prev,
+                        [item.key]: value,
+                      }))
+                    }
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="morning-dialog-actions">
+            <Button
+              size="small"
+              disabled={
+                morningBusy ||
+                !morningForm.sleepQuality ||
+                !morningForm.fatigue ||
+                !morningForm.soreness ||
+                !morningForm.mood
+              }
+              onClick={() => void saveMorning()}
+            >
+              {morningBusy ? 'Сохраняем…' : 'Сохранить'}
+            </Button>
+            <Button
+              size="small"
+              text
+              onClick={() => setMorningOpen(false)}
             >
               Отмена
             </Button>
