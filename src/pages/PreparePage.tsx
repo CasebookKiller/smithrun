@@ -1160,9 +1160,13 @@ export default function PreparePage({
       <article
         id={`race-${race.id}`}
         key={race.id}
-        className={`prep-race prep-race--${race.priority}${
-          isPast ? ' is-past' : ''
-        }`}
+        className={`prep-race prep-race--${
+          raceRole(race) === 'main'
+            ? 'A'
+            : raceRole(race) === 'checkpoint'
+              ? 'B'
+              : 'C'
+        }${isPast ? ' is-past' : ''}`}
       >
         <div className="prep-race-head">
           <span
