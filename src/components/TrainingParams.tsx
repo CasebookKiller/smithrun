@@ -121,7 +121,7 @@ export default function TrainingParams() {
   }
 
   return (
-    <details className="prep-params">
+    <details className="prep-params" open>
       <summary className="prep-params-head">
         <span className="prep-params-title">
           <AppIcon name="tune" size={18} /> Параметры тренировок
