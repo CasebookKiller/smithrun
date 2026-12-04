@@ -38,6 +38,26 @@ function viewFromHash(): View {
   return 'timeline';
 }
 
+/** Ждём Telegram WebApp не дольше maxMs: скрипт грузится async и не блокирует приложение. */
+function waitForTelegram(maxMs = 2000): Promise<void> {
+  return new Promise((resolve) => {
+    if ((window as any).Telegram?.WebApp) {
+      resolve();
+      return;
+    }
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      if (
+        (window as any).Telegram?.WebApp ||
+        Date.now() - started >= maxMs
+      ) {
+        window.clearInterval(timer);
+        resolve();
+      }
+    }, 50);
+  });
+}
+
 function focusRaceFromHash(): string | null {
   const match = window.location.hash.match(
     /^#\/prepare\/([0-9a-f-]{36})$/i
@@ -79,6 +99,12 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     (async () => {
+      // Внутри Telegram ждём загрузку SDK; в обычном браузере не задерживаемся.
+      const looksLikeTelegram =
+        /tgWebApp/i.test(window.location.hash + window.location.search) ||
+        Boolean((window as any).TelegramWebviewProxy);
+      if (looksLikeTelegram) await waitForTelegram();
+
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
 
