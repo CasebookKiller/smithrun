@@ -5032,3 +5032,20 @@ button.dash-bar-col:focus-visible {
 .p-toast .p-toast-message.week-toast.is-current .p-toast-icon-close {
   color: #6fb3ff;
 }
+
+/* Явное растягивание столбика: некоторые мобильные браузеры
+   центрируют содержимое button и оставляют полоску 2px. */
+.dash-bar-col,
+button.dash-bar-col {
+  align-items: stretch;
+}
+
+.dash-bar-track {
+  width: 100%;
+}
+
+.dash-bar-track .dash-bar {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
