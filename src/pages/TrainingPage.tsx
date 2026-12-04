@@ -487,6 +487,19 @@ export default function TrainingPage({
                           {EFFORT_LABELS[run.effort] ?? run.effort}
                         </span>
                       )}
+                    {nutritionEnabled && run.durationSec >= 90 * 60 && (
+                      <button
+                        type="button"
+                        className={`prep-run-nutrition-btn${
+                          nutrition[run.trackId] ? ' is-filled' : ''
+                        }`}
+                        aria-label="Питание и вода"
+                        onClick={() => openNutrition(run)}
+                      >
+                        <AppIcon name="water_drop" size={15} />
+                        <span>Питание</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`prep-run-note-btn${
