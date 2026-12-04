@@ -121,20 +121,15 @@ export default function TrainingParams() {
   }
 
   return (
-    <details className="prep-params" open>
-      <summary className="prep-params-head">
+    <section className="prep-params">
+      <div className="prep-params-head">
         <span className="prep-params-title">
           <AppIcon name="tune" size={18} /> Параметры тренировок
         </span>
         <span className="prep-params-note">
           расписание атлета — для всех планов
         </span>
-        <AppIcon
-          name="expand_more"
-          size={18}
-          className="prep-params-chevron"
-        />
-      </summary>
+      </div>
 
       <div className="prep-params-body">
 
@@ -320,6 +315,6 @@ export default function TrainingParams() {
         </div>
       )}
       </div>
-    </details>
+    </section>
   );
 }
