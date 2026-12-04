@@ -229,37 +229,36 @@ export default function Dashboard({
   const weekly = useMemo<WeekBar[]>(() => {
     const points = summary?.weekly ?? [];
     const labelOf = (date: string) => String(isoWeek(date));
-    if (points.length <= 26) {
-      return points.map((point) => ({
-        ...point,
-        weekLabel: labelOf(point.weekStart),
-      }));
-    }
+    const single = (point: (typeof points)[number]): WeekBar => ({
+      ...point,
+      weekLabel: labelOf(point.weekStart),
+    });
 
-    // Год: пары недель, но текущую незавершённую оставляем отдельно,
-    // чтобы её можно было подсветить.
+    // Держим одинаковое число столбиков для 90/182/365 дней, чтобы
+    // на ноутбуке и телефоне они были одной ширины.
+    const TARGET_BARS = 14;
+    if (points.length <= TARGET_BARS) return points.map(single);
+
     const current = points[points.length - 1];
     const rest = points.slice(0, -1);
+    const groupSize = Math.ceil(rest.length / (TARGET_BARS - 1));
     const merged: WeekBar[] = [];
-    let index = 0;
-    if (rest.length % 2 === 1) {
-      merged.push({ ...rest[0], weekLabel: labelOf(rest[0].weekStart) });
-      index = 1;
-    }
-    for (; index < rest.length; index += 2) {
-      const first = rest[index];
-      const second = rest[index + 1];
+    for (let i = 0; i < rest.length; i += groupSize) {
+      const chunk = rest.slice(i, i + groupSize);
+      const first = chunk[0];
+      const last = chunk[chunk.length - 1];
       const labelA = labelOf(first.weekStart);
-      const labelB = labelOf(second.weekStart);
+      const labelB = labelOf(last.weekStart);
       merged.push({
         weekStart: first.weekStart,
-        km: Math.round((first.km + second.km) * 10) / 10,
-        runs: first.runs + second.runs,
+        km: Math.round(chunk.reduce((sum, p) => sum + p.km, 0) * 10) / 10,
+        runs: chunk.reduce((sum, p) => sum + p.runs, 0),
         avgPaceSec: null,
-        weekLabel: labelA === labelB ? labelA : `${labelA}–${labelB}`,
+        weekLabel:
+          labelA === labelB ? labelA : `${labelA}–${labelB}`,
       });
     }
-    merged.push({ ...current, weekLabel: labelOf(current.weekStart) });
+    merged.push(single(current));
     return merged;
   }, [summary]);
 
@@ -299,7 +298,9 @@ export default function Dashboard({
     toast.current?.show({
       severity: 'info',
       className: `week-toast${isCurrent ? ' is-current' : ''}`,
-      summary: `Неделя ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
+      summary: `${
+        week.weekLabel.includes('–') ? 'Недели' : 'Неделя'
+      } ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
       detail: [
         `${fmtNum(week.km)} км`,
         `${week.runs} ${runsWord(week.runs)}`,
