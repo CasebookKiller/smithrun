@@ -4280,3 +4280,26 @@ body:has(.p-dialog-mask) {
   gap: 0.4rem;
   margin-top: 0.2rem;
 }
+
+/* Бейдж роли старта: A/B/C, авто — с иконкой */
+.prep-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.prep-priority-auto {
+  opacity: 0.7;
+}
+
+.prep-priority--A {
+  color: #e8a838;
+}
+
+.prep-priority--B {
+  color: #9fb4ff;
+}
+
+.prep-priority--C {
+  color: #8b93a7;
+}

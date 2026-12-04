@@ -1063,9 +1063,9 @@ export default function PreparePage({
                       <Dropdown
                         value={form.planRole}
                         options={[
-                          { label: 'Главный старт', value: 'main' },
-                          { label: 'Контрольный', value: 'checkpoint' },
-                          { label: 'Как тренировка', value: 'training' },
+                          { label: 'A — главный', value: 'main' },
+                          { label: 'B — контрольный', value: 'checkpoint' },
+                          { label: 'C — как тренировка', value: 'training' },
                         ]}
                         onChange={(e) => {
                           const planRole = e.value as FormState['planRole'];
@@ -1165,7 +1165,33 @@ export default function PreparePage({
         }`}
       >
         <div className="prep-race-head">
-          <span className="prep-priority">{ROLE_LABELS[raceRole(race)]}</span>
+          <span
+            className={`prep-priority prep-priority--${
+              raceRole(race) === 'main'
+                ? 'A'
+                : raceRole(race) === 'checkpoint'
+                  ? 'B'
+                  : 'C'
+            }`}
+            title={
+              race.plan_role === 'auto' || !race.plan_role
+                ? 'Роль определена по приоритету — можно задать явно'
+                : ROLE_LABELS[raceRole(race)]
+            }
+          >
+            {raceRole(race) === 'main'
+              ? 'A'
+              : raceRole(race) === 'checkpoint'
+                ? 'B'
+                : 'C'}
+            {(race.plan_role === 'auto' || !race.plan_role) && (
+              <AppIcon
+                name="autorenew"
+                size={10}
+                className="prep-priority-auto"
+              />
+            )}
+          </span>
           <div className="prep-race-title">
             <strong>{race.name ?? 'Старт'}</strong>
             <span className="prep-race-date">
