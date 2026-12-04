@@ -77,7 +77,6 @@ const PRIORITY_OPTIONS: Array<{ label: string; value: Priority }> = [
 ];
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
-const PERIODS = [90, 182, 365];
 
 function isPresetDistance(value: number | null): boolean {
   return value != null && DISTANCE_PRESETS.some((preset) => preset === value);
@@ -782,29 +781,10 @@ export default function PreparePage({
   const [readiness, setReadiness] = useState<Record<string, ReadinessState>>(
     {}
   );
-  const [periods, setPeriods] = useState<Record<string, number>>({});
-  const [helpId, setHelpId] = useState<string | null>(null);
   const isMobile = useIsMobile(900);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [tab, setTab] = useState<'starts' | 'results'>('starts');
   useBodyScrollLock(formOpen);
-
-  const periodFor = (race: PlannedRace): number => {
-    const saved =
-      readiness[race.id]?.data?.days ??
-      readiness[race.id]?.data?.summary.days;
-    return (
-      periods[race.id] ??
-      (saved != null && PERIODS.includes(saved) ? saved : 90)
-    );
-  };
-
-  const cyclePeriod = (race: PlannedRace) => {
-    const current = periodFor(race);
-    const index = PERIODS.indexOf(current);
-    const next = PERIODS[(index + 1) % PERIODS.length];
-    setPeriods((prev) => ({ ...prev, [race.id]: next }));
-  };
 
   const loadPlanned = useCallback(async () => {
     setPlannedLoading(true);
@@ -948,7 +928,7 @@ export default function PreparePage({
   };
 
   const assess = async (race: PlannedRace) => {
-    const days = periodFor(race);
+    const days = 90;
     setReadiness((prev) => ({
       ...prev,
       [race.id]: { loading: true },
@@ -961,10 +941,6 @@ export default function PreparePage({
       setReadiness((prev) => ({
         ...prev,
         [race.id]: { loading: false, data: res.readiness },
-      }));
-      setPeriods((prev) => ({
-        ...prev,
-        [race.id]: res.readiness.days ?? days,
       }));
       setPlanned((prev) =>
         prev.map((item) =>
@@ -1062,10 +1038,10 @@ export default function PreparePage({
                       <Dropdown
                         value={form.planRole}
                         options={[
+                          { label: 'Авто — по приоритету', value: 'auto' },
                           { label: 'A — главный', value: 'main' },
                           { label: 'B — контрольный', value: 'checkpoint' },
                           { label: 'C — проходной', value: 'training' },
-                          { label: 'Авто — по приоритету', value: 'auto' },
                         ]}
                         onChange={(e) => {
                           const planRole = e.value as FormState['planRole'];
@@ -1159,7 +1135,6 @@ export default function PreparePage({
 
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
-    const period = periodFor(race);
     return (
       <article
         id={`race-${race.id}`}
@@ -1227,50 +1202,6 @@ export default function PreparePage({
 
         {race.notes && <p className="prep-notes">{race.notes}</p>}
 
-        <div className="prep-period">
-          <span className="prep-form-label">Период оценки</span>
-          <button
-            type="button"
-            className="prep-chip is-active prep-period-cycle"
-            title="Переключить 90 / 182 / 365 дней"
-            onClick={() => cyclePeriod(race)}
-          >
-            {period} дн.
-          </button>
-          <button
-            type="button"
-            className="prep-help-btn"
-            aria-label="Что значит период оценки"
-            aria-expanded={helpId === race.id}
-            title="Что значит период оценки"
-            onClick={() =>
-              setHelpId((prev) => (prev === race.id ? null : race.id))
-            }
-          >
-            <AppIcon name="help" size={16} />
-          </button>
-        </div>
-
-        {helpId === race.id && (
-          <div className="prep-help-pop" role="note">
-            <b>Период</b> — за какой срок берём тренировки из устройства для расчёта.
-            <ul>
-              <li>
-                <b>90 дней</b> — текущая форма: быстрее видно паузы и свежий
-                объём.
-              </li>
-              <li>
-                <b>182 дня</b> — полгода: баланс текущей формы и базы.
-              </li>
-              <li>
-                <b>365 дней</b> — год: общая база и регулярность, сглаживает
-                сезонные провалы.
-              </li>
-            </ul>
-            Влияет на объём, длинную, темп и регулярность, а также на текущую
-            оценку и советы ИИ.
-          </div>
-        )}
 
         <div className="prep-race-actions-row">
           <Button
