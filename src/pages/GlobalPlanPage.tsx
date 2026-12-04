@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, type GlobalPlan } from '../api';
+import { api, type GlobalPlan, type SavedPlan } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
@@ -104,6 +104,8 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedPlan | null>(null);
+  const [savingPlan, setSavingPlan] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,6 +113,8 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
     try {
       const res = await api.globalPlan();
       setPlan(res.plan);
+      const savedRes = await api.trainingPlan().catch(() => null);
+      setSaved(savedRes?.plan ?? null);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -128,6 +132,42 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const savePlan = async () => {
+    setSavingPlan(true);
+    setNotice(null);
+    try {
+      await api.saveTrainingPlan();
+      const res = await api.trainingPlan();
+      setSaved(res.plan);
+      setNotice('План сохранён — отмечай выполнение.');
+    } catch {
+      setNotice('Не удалось сохранить план.');
+    } finally {
+      setSavingPlan(false);
+    }
+  };
+
+  const setWorkoutStatus = async (
+    id: string,
+    status: 'planned' | 'done' | 'skipped'
+  ) => {
+    try {
+      await api.updatePlanWorkout(id, status);
+      setSaved((prev) =>
+        prev
+          ? {
+              ...prev,
+              workouts: prev.workouts.map((item) =>
+                item.id === id ? { ...item, status } : item
+              ),
+            }
+          : prev
+      );
+    } catch {
+      setNotice('Не удалось отметить тренировку.');
+    }
+  };
 
   const refresh = async () => {
     setRefreshing(true);
@@ -369,6 +409,102 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
                 </div>
               </div>
             </details>
+
+            <section className="prep-panel">
+              <div className="prep-panel-head">
+                <AppIcon name="checklist" size={18} />
+                <span>Мой план</span>
+                {saved && (
+                  <span className="prep-panel-count">
+                    {saved.workouts.filter((w) => w.status === 'done').length}/
+                    {saved.workouts.length}
+                  </span>
+                )}
+              </div>
+              <div className="prep-panel-body">
+                {!saved ? (
+                  <>
+                    <div className="prep-hint">
+                      Сохрани план, чтобы отмечать тренировки и следить за
+                      выполнением. Потом его можно будет корректировать после
+                      пропусков.
+                    </div>
+                    <Button
+                      size="small"
+                      disabled={savingPlan}
+                      onClick={() => void savePlan()}
+                    >
+                      <AppIcon name="checklist" size={17} />
+                      {savingPlan ? 'Сохраняем…' : 'Использовать этот план'}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <div className="prep-hint">
+                      Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
+                      или пропущенное.
+                    </div>
+                    {saved.workouts
+                      .filter((w) => w.workout_date >= today)
+                      .slice(0, 14)
+                      .map((w) => (
+                        <div
+                          className={`plan-workout status-${w.status}`}
+                          key={w.id}
+                        >
+                          <span className="plan-workout-date">
+                            {fmtShort(w.workout_date)}
+                          </span>
+                          <span
+                            className={`plan-workout-type type-${w.type}`}
+                          >
+                            {w.type === 'long' ? 'длинная' : 'качество'}
+                          </span>
+                          <span className="plan-workout-note">
+                            {w.distance_km
+                              ? `${w.distance_km} км`
+                              : w.note ?? ''}
+                          </span>
+                          <div className="plan-workout-actions">
+                            <button
+                              type="button"
+                              className={
+                                w.status === 'done' ? 'is-on' : undefined
+                              }
+                              aria-label="Сделано"
+                              onClick={() =>
+                                void setWorkoutStatus(
+                                  w.id,
+                                  w.status === 'done' ? 'planned' : 'done'
+                                )
+                              }
+                            >
+                              <AppIcon name="check" size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className={
+                                w.status === 'skipped' ? 'is-on' : undefined
+                              }
+                              aria-label="Пропущено"
+                              onClick={() =>
+                                void setWorkoutStatus(
+                                  w.id,
+                                  w.status === 'skipped'
+                                    ? 'planned'
+                                    : 'skipped'
+                                )
+                              }
+                            >
+                              <AppIcon name="close" size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                  </>
+                )}
+              </div>
+            </section>
 
             {plan.warnings.length > 0 && (
               <section className="prep-panel">

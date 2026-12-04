@@ -156,6 +156,27 @@ export interface FormModelData {
   };
 }
 
+export interface PlanWorkout {
+  id: string;
+  workout_date: string;
+  type: string;
+  distance_km: string | null;
+  duration_sec: number | null;
+  target_pace_sec: number | null;
+  status: 'planned' | 'done' | 'skipped' | 'moved';
+  run_external_id: string | null;
+  note: string | null;
+}
+
+export interface SavedPlan {
+  id: string;
+  version: number;
+  createdAt: string;
+  mainRaceId: string | null;
+  plan: GlobalPlan;
+  workouts: PlanWorkout[];
+}
+
 export interface ProgressionCriterion {
   key: string;
   label: string;
@@ -892,6 +913,24 @@ export const api = {
   async globalPlan() {
     return request<{ ok: true; plan: GlobalPlan }>(
       '/training/global-plan'
+    );
+  },
+  async trainingPlan() {
+    return request<{ ok: true; plan: SavedPlan }>('/training/plan');
+  },
+  async saveTrainingPlan() {
+    return request<{ ok: true; planId: string; version: number }>(
+      '/training/plan',
+      { method: 'POST' }
+    );
+  },
+  async updatePlanWorkout(
+    id: string,
+    status: 'planned' | 'done' | 'skipped' | 'moved'
+  ) {
+    return request<{ ok: true; item: { id: string; status: string } }>(
+      `/training/plan/workouts/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify({ status }) }
     );
   },
   async saveTrainingSettings(settings: AthleteSettings) {

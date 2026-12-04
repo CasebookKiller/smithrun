@@ -4303,3 +4303,76 @@ body:has(.p-dialog-mask) {
 .prep-priority--C {
   color: #8b93a7;
 }
+
+/* Сохранённый план: тренировки и отметки */
+.plan-workout {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.82rem;
+}
+
+.plan-workout:last-child {
+  border-bottom: 0;
+}
+
+.plan-workout-date {
+  flex: 0 0 4rem;
+  color: #8b93a7;
+}
+
+.plan-workout-type {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #aeb5c4;
+}
+
+.plan-workout-type.type-quality {
+  color: #9fb4ff;
+}
+
+.plan-workout-type.type-long {
+  color: #7fc8a9;
+}
+
+.plan-workout-note {
+  flex: 1;
+  min-width: 0;
+  color: #c3c8d4;
+  overflow-wrap: anywhere;
+}
+
+.plan-workout.status-done .plan-workout-note {
+  color: #8b93a7;
+  text-decoration: line-through;
+}
+
+.plan-workout.status-skipped {
+  opacity: 0.6;
+}
+
+.plan-workout-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.plan-workout-actions button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.plan-workout-actions button.is-on {
+  background: #e8a838;
+  border-color: #e8a838;
+  color: #171c26;
+}
