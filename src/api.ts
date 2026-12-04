@@ -504,6 +504,11 @@ export interface Readiness {
   predictedSec: number;
   predictedLabel: string;
   heuristicLabel: string;
+  predictionCalibrated?: boolean;
+  dataQuality?: {
+    level: 'ok' | 'partial' | 'insufficient';
+    checks: FormModelCheck[];
+  } | null;
   projection: {
     weeks: number;
     projectedSec: number;

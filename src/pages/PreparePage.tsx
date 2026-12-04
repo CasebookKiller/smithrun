@@ -684,6 +684,54 @@ function ReadinessBlock({
         <span style={{ width: `${data.score}%` }} />
       </div>
 
+      {data.dataQuality && (() => {
+        const targetKey =
+          Math.abs(data.distanceKm - 5) < 0.6
+            ? '5'
+            : Math.abs(data.distanceKm - 21.1) < 1
+              ? '21'
+              : null;
+        const checks = data.dataQuality.checks.filter(
+          (check) =>
+            !check.key.startsWith('backtest_') ||
+            (targetKey != null && check.key === `backtest_${targetKey}`)
+        );
+        const missing = checks.filter((check) => !check.ok);
+        const label =
+          data.dataQuality.level === 'ok'
+            ? 'Данных достаточно'
+            : data.dataQuality.level === 'partial'
+              ? 'Данных частично'
+              : 'Данных мало';
+        return (
+          <div
+            className={`readiness-data readiness-data--${data.dataQuality.level}`}
+          >
+            <div className="readiness-data-head">
+              <AppIcon name="verified" size={16} />
+              <b>{label}</b>
+              <span>
+                {data.predictionCalibrated
+                  ? 'прогноз откалиброван'
+                  : 'прогноз — прикидка'}
+              </span>
+            </div>
+            {missing.length > 0 && (
+              <ul>
+                {missing.map((check) => (
+                  <li key={check.key}>
+                    <span>
+                      {check.label}: {check.have}/{check.need}
+                    </span>
+                    <em>{check.hint}</em>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })()}
+
       <div className="prep-readiness-grid">
         <span>Недельный объём</span>
         <strong>{km(data.summary.weeklyKm)}</strong>
