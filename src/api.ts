@@ -289,6 +289,8 @@ export interface PlanSession {
   type: 'long' | 'quality' | 'easy' | 'strength' | 'race';
   km: number | null;
   label?: string;
+  actualKm?: number;
+  status?: 'done' | 'partial' | 'missed';
 }
 
 export interface PlanWeek {

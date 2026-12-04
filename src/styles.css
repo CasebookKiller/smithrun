@@ -4893,3 +4893,68 @@ body:has(.p-dialog-mask) {
 .dash-metric b.is-empty {
   color: #6b7280;
 }
+
+/* Сворачиваемая расшифровка качества */
+.quality-legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+
+.quality-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e8a838;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.quality-legend-head::-webkit-details-marker {
+  display: none;
+}
+
+.quality-legend-chevron {
+  margin-left: auto;
+  color: #8b93a7;
+  transition: transform 0.15s ease;
+}
+
+.quality-legend[open] .quality-legend-chevron {
+  transform: rotate(180deg);
+}
+
+.quality-legend-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem 0.1rem;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #aeb5c4;
+}
+
+/* Статус выполнения дня */
+.day-mark {
+  margin-left: 0.35rem;
+  font-weight: 700;
+}
+
+.day-mark.is-done {
+  color: #8ed08e;
+}
+
+.day-mark.is-partial {
+  color: #e8a838;
+}
+
+.day-mark.is-missed {
+  color: #ff8b8b;
+}

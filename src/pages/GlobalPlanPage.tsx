@@ -100,15 +100,36 @@ function weekSessions(week: PlanWeek): PlanSession[] {
 }
 
 /** Дни недели: километры и типы тренировок, по одной строке на день. */
-function weekDayRows(
-  week: PlanWeek
-): Array<{ day: string; km: number; labels: string[] }> {
+function weekDayRows(week: PlanWeek): Array<{
+  day: string;
+  km: number;
+  labels: string[];
+  actualKm: number | null;
+  status?: 'done' | 'partial' | 'missed';
+}> {
   const order: string[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const days = new Map<string, { km: number; labels: string[] }>();
+  const days = new Map<
+    string,
+    {
+      km: number;
+      labels: string[];
+      actualKm: number | null;
+      status?: 'done' | 'partial' | 'missed';
+    }
+  >();
 
   for (const session of weekSessions(week)) {
-    const entry = days.get(session.day) ?? { km: 0, labels: [] };
+    const entry = days.get(session.day) ?? {
+      km: 0,
+      labels: [],
+      actualKm: null,
+      status: undefined,
+    };
     if (session.km != null) entry.km += session.km;
+    if (session.actualKm != null) {
+      entry.actualKm = (entry.actualKm ?? 0) + session.actualKm;
+    }
+    if (session.status) entry.status = session.status;
     const label =
       session.type === 'quality'
         ? 'качество'
@@ -125,7 +146,19 @@ function weekDayRows(
       day,
       km: Math.round(info.km * 10) / 10,
       labels: info.labels,
+      actualKm:
+        info.actualKm == null
+          ? null
+          : Math.round(info.actualKm * 10) / 10,
+      status: info.status,
     }));
+}
+
+function statusMark(status?: 'done' | 'partial' | 'missed'): string {
+  if (status === 'done') return '✓';
+  if (status === 'partial') return '~';
+  if (status === 'missed') return '✕';
+  return '';
 }
 
 /** Строка по дням: «Пн 7.7 км качество · Вт 4.7 км легко + силовые». */
@@ -133,9 +166,10 @@ function weekDayLine(week: PlanWeek): string {
   return weekDayRows(week)
     .map((row) => {
       const km = row.km > 0 ? `${row.km} км` : '';
+      const mark = statusMark(row.status);
       return `${DAY_LABELS[row.day] ?? row.day} ${km} ${row.labels.join(
         ' + '
-      )}`
+      )}${mark ? ` ${mark}` : ''}`
         .replace(/\s+/g, ' ')
         .trim();
     })
@@ -512,7 +546,24 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                         <div className="global-week-day" key={row.day}>
                           <span>{DAY_LABELS[row.day] ?? row.day}</span>
                           <b>{row.km > 0 ? `${row.km} км` : '—'}</b>
-                          <em>{row.labels.join(' + ')}</em>
+                          <em>
+                            {row.labels.join(' + ')}
+                            {row.status && (
+                              <span
+                                className={`day-mark is-${row.status}`}
+                                title={
+                                  row.actualKm != null
+                                    ? `Факт: ${row.actualKm} км`
+                                    : undefined
+                                }
+                              >
+                                {statusMark(row.status)}
+                              </span>
+                            )}
+                            {row.status &&
+                              row.actualKm != null &&
+                              ` · факт ${row.actualKm} км`}
+                          </em>
                         </div>
                       ))}
                     </div>
@@ -550,21 +601,33 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                 {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
                   .filter((quality) => qualityHint(quality))
                   .length > 0 && (
-                  <div className="quality-legend">
-                    <b>Расшифровка качества</b>
-                    <span className="quality-legend-note">
-                      В неделю — 1 или 2 такие тренировки, по настройкам.
-                      Ниже — что значит каждая.
-                    </span>
-                    {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
-                      .filter((quality) => qualityHint(quality))
-                      .map((quality) => (
-                        <div className="quality-legend-row" key={quality}>
-                          <span className="quality-legend-key">{quality}</span>
-                          <span>{qualityHint(quality)}</span>
-                        </div>
-                      ))}
-                  </div>
+                  <details className="quality-legend">
+                    <summary className="quality-legend-head">
+                      <AppIcon name="help" size={16} />
+                      <span>Расшифровка качества</span>
+                      <AppIcon
+                        name="expand_more"
+                        size={16}
+                        className="quality-legend-chevron"
+                      />
+                    </summary>
+                    <div className="quality-legend-body">
+                      <span className="quality-legend-note">
+                        В неделю — 1 или 2 такие тренировки, по настройкам.
+                        Ниже — что значит каждая.
+                      </span>
+                      {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
+                        .filter((quality) => qualityHint(quality))
+                        .map((quality) => (
+                          <div className="quality-legend-row" key={quality}>
+                            <span className="quality-legend-key">
+                              {quality}
+                            </span>
+                            <span>{qualityHint(quality)}</span>
+                          </div>
+                        ))}
+                    </div>
+                  </details>
                 )}
                 <div className="prep-plan-weeks global-weeks">
                   {plan.weeks.map((week) => (
