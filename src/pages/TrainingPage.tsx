@@ -354,7 +354,7 @@ export default function TrainingPage({
         <div className="prep-tabs training-tabs" role="tablist" aria-label="Разделы тренировок">
           {[
             { key: 'plan' as const, label: 'План' },
-            { key: 'runs' as const, label: 'Пробежки', count: runs.length },
+            { key: 'runs' as const, label: 'Пробежки' },
             { key: 'settings' as const, label: 'Настройки' },
           ].map((item) => (
             <button
@@ -366,9 +366,6 @@ export default function TrainingPage({
               onClick={() => setTab(item.key)}
             >
               <span>{item.label}</span>
-              {item.count != null && item.count > 0 && (
-                <span className="prep-tab-count">{item.count}</span>
-              )}
             </button>
           ))}
         </div>

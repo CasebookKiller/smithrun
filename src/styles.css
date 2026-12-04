@@ -4547,22 +4547,6 @@ body:has(.p-dialog-mask) {
   border-color: rgba(232, 168, 56, 0.45);
 }
 
-.prep-tab-count {
-  min-width: 1.35rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 0.68rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #aeb5c4;
-}
-
-.prep-tab.is-active .prep-tab-count {
-  background: rgba(232, 168, 56, 0.2);
-  color: #e8a838;
-}
-
 /* Панель-вкладка не сворачивается: шапка без курсора и стрелки */
 .prep-panel-static .prep-panel-head {
   cursor: default;
