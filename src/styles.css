@@ -4695,3 +4695,9 @@ body:has(.p-dialog-mask) {
     color: #e8a838;
   }
 }
+
+.quality-legend-note {
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
