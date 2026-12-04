@@ -201,6 +201,64 @@ export default function TrainingParams() {
       </div>
 
       <div className="param-row">
+        <span className="param-label">Качественные</span>
+        <div className="param-chips">
+          {[
+            ['intervals', 'Интервалы'],
+            ['tempo', 'Темповые'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`prep-chip${
+                settings.planQualityTypes.includes(key) ? ' is-active' : ''
+              }`}
+              onClick={() =>
+                update({
+                  planQualityTypes: settings.planQualityTypes.includes(key)
+                    ? settings.planQualityTypes.filter((item) => item !== key)
+                    : [...settings.planQualityTypes, key],
+                })
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="param-label">В неделю</span>
+        <div className="param-chips">
+          {[0, 1, 2].map((count) => (
+            <button
+              key={count}
+              type="button"
+              className={`prep-chip${
+                settings.planMaxQuality === count ? ' is-active' : ''
+              }`}
+              onClick={() => update({ planMaxQuality: count })}
+            >
+              {count}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="param-row">
+        <span className="param-label">Силовые</span>
+        <div className="param-chips">
+          <button
+            type="button"
+            className={`prep-chip${
+              settings.planStrength ? ' is-active' : ''
+            }`}
+            onClick={() => update({ planStrength: !settings.planStrength })}
+          >
+            {settings.planStrength ? 'Включены' : 'Выключены'}
+          </button>
+        </div>
+        <span className="param-hint">СБУ и голеностоп в плане</span>
+      </div>
+
+      <div className="param-row">
         <span className="param-label">В день</span>
         <div className="param-chips">
           {[1, 2].map((count) => (

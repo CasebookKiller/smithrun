@@ -250,6 +250,9 @@ export interface AthleteSettings {
   strengthDays: DayKey[];
   minLongKm: number;
   nutritionEnabled: boolean;
+  planQualityTypes: string[];
+  planMaxQuality: number;
+  planStrength: boolean;
 }
 
 export interface PlanWeek {
@@ -297,6 +300,7 @@ export interface PlannedRace {
   target_time_sec: number | null;
   name: string | null;
   priority: 'A' | 'B' | 'C';
+  plan_role?: 'auto' | 'main' | 'checkpoint' | 'training';
   notes: string | null;
   /** Последний сохранённый анализ готовности. */
   readiness: Readiness | null;
@@ -313,6 +317,7 @@ export interface PlannedRaceInput {
   targetTimeSec?: number | null;
   name?: string | null;
   priority?: 'A' | 'B' | 'C';
+  planRole?: 'auto' | 'main' | 'checkpoint' | 'training';
   notes?: string | null;
 }
 

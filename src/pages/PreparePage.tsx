@@ -43,6 +43,7 @@ interface FormState {
   minutes: number | null;
   name: string;
   priority: Priority;
+  planRole: 'auto' | 'main' | 'checkpoint' | 'training';
   notes: string;
 }
 
@@ -595,6 +596,7 @@ function newForm(): FormState {
     minutes: 0,
     name: '',
     priority: 'C',
+    planRole: 'auto',
     notes: '',
   };
 }
@@ -844,6 +846,7 @@ export default function PreparePage({
       minutes: Math.floor((target % 3600) / 60),
       name: race.name ?? '',
       priority: race.priority,
+      planRole: race.plan_role ?? 'auto',
       notes: race.notes ?? '',
     });
     setFormError(null);
@@ -871,6 +874,7 @@ export default function PreparePage({
         targetTimeSec: targetSec > 0 ? targetSec : null,
         name: form.name.trim() || null,
         priority: form.priority,
+        planRole: form.planRole,
         notes: form.notes.trim() || null,
       };
       if (editingId) {
@@ -1037,6 +1041,22 @@ export default function PreparePage({
                         options={PRIORITY_OPTIONS}
                         onChange={(e) =>
                           setForm({ ...form, priority: e.value as Priority })
+                        }
+                        className="prep-priority-select"
+                      />
+                      <Dropdown
+                        value={form.planRole}
+                        options={[
+                          { label: 'Роль: авто', value: 'auto' },
+                          { label: 'Главный старт', value: 'main' },
+                          { label: 'Контрольный', value: 'checkpoint' },
+                          { label: 'Как тренировка', value: 'training' },
+                        ]}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            planRole: e.value as FormState['planRole'],
+                          })
                         }
                         className="prep-priority-select"
                       />
