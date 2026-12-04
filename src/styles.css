@@ -4234,3 +4234,49 @@ body:has(.p-dialog-mask) {
   color: #e8a838;
   white-space: nowrap;
 }
+
+/* Питание на длинных */
+.param-hint {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.prep-run-nutrition-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.prep-run-nutrition-btn.is-filled {
+  color: #7fc8a9;
+  border-color: rgba(127, 200, 169, 0.4);
+}
+
+.nutrition-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.nutrition-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.nutrition-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}

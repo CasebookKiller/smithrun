@@ -181,6 +181,26 @@ export default function TrainingParams() {
       </div>
 
       <div className="param-row">
+        <span className="param-label">Питание и вода</span>
+        <div className="param-chips">
+          <button
+            type="button"
+            className={`prep-chip${
+              settings.nutritionEnabled ? ' is-active' : ''
+            }`}
+            onClick={() =>
+              update({ nutritionEnabled: !settings.nutritionEnabled })
+            }
+          >
+            {settings.nutritionEnabled ? 'Учитывать' : 'Не учитывать'}
+          </button>
+        </div>
+        <span className="param-hint">
+          углеводы, жидкость и соль на длинных
+        </span>
+      </div>
+
+      <div className="param-row">
         <span className="param-label">В день</span>
         <div className="param-chips">
           {[1, 2].map((count) => (

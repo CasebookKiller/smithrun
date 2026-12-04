@@ -185,11 +185,19 @@ export interface MethodologySection {
   rows: Array<{ label: string; value: string }>;
 }
 
+export interface RunNutrition {
+  carbs?: number | null;
+  fluid?: number | null;
+  sodium?: number | null;
+  gi?: boolean;
+}
+
 export interface RunFeedback {
   source: string;
   externalId: string;
   rating: number | null;
   note: string | null;
+  nutrition?: RunNutrition | null;
   runDate: string;
   updatedAt?: string;
 }
@@ -241,6 +249,7 @@ export interface AthleteSettings {
   sessionTimes: SessionTime[];
   strengthDays: DayKey[];
   minLongKm: number;
+  nutritionEnabled: boolean;
 }
 
 export interface PlanWeek {
@@ -848,7 +857,12 @@ export const api = {
   },
   async saveRunFeedback(
     externalId: string,
-    payload: { rating: number | null; runDate: string; note?: string | null }
+    payload: {
+      rating: number | null;
+      runDate: string;
+      note?: string | null;
+      nutrition?: RunNutrition | null;
+    }
   ) {
     return request<{ ok: true; removed?: boolean; item?: RunFeedback }>(
       `/training/feedback/${encodeURIComponent(externalId)}`,

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
@@ -122,6 +123,19 @@ export default function TrainingPage({
   const [noteDraft, setNoteDraft] = useState('');
   const [noteBusy, setNoteBusy] = useState(false);
 
+  // Питание и вода: только для длинных, если включено в параметрах.
+  const [nutritionEnabled, setNutritionEnabled] = useState(false);
+  const [nutrition, setNutrition] = useState<
+    Record<string, { carbs: number | null; fluid: number | null; sodium: number | null; gi: boolean }>
+  >({});
+  const [nutritionFor, setNutritionFor] = useState<string | null>(null);
+  const [nutritionDraft, setNutritionDraft] = useState<{
+    carbs: number | null;
+    fluid: number | null;
+    sodium: number | null;
+    gi: boolean;
+  }>({ carbs: null, fluid: null, sodium: null, gi: false });
+
   // Детали пробежки.
   const [detailFor, setDetailFor] = useState<string | null>(null);
   const [detail, setDetail] = useState<TrainingRunDetail | null>(null);
@@ -153,12 +167,25 @@ export default function TrainingPage({
       if (feedback) {
         const nextRatings: Record<string, number> = {};
         const nextNotes: Record<string, string> = {};
+        const nextNutrition: Record<
+          string,
+          { carbs: number | null; fluid: number | null; sodium: number | null; gi: boolean }
+        > = {};
         for (const item of feedback.items) {
           if (item.rating != null) nextRatings[item.externalId] = item.rating;
           if (item.note) nextNotes[item.externalId] = item.note;
+          if (item.nutrition && Object.keys(item.nutrition).length > 0) {
+            nextNutrition[item.externalId] = {
+              carbs: item.nutrition.carbs ?? null,
+              fluid: item.nutrition.fluid ?? null,
+              sodium: item.nutrition.sodium ?? null,
+              gi: item.nutrition.gi === true,
+            };
+          }
         }
         setRatings(nextRatings);
         setNotes(nextNotes);
+        setNutrition(nextNutrition);
       }
     } catch {
       setRunsError(
@@ -172,6 +199,13 @@ export default function TrainingPage({
   useEffect(() => {
     void loadPage(null);
   }, [loadPage]);
+
+  useEffect(() => {
+    api
+      .trainingSettings()
+      .then((res) => setNutritionEnabled(res.settings.nutritionEnabled))
+      .catch(() => undefined);
+  }, []);
 
   const rateRun = async (run: TrainingRun, value: number) => {
     const current = ratings[run.trackId] ?? 0;
@@ -244,6 +278,30 @@ export default function TrainingPage({
       setRunsError('Не удалось удалить заметку');
     } finally {
       setNoteBusy(false);
+    }
+  };
+
+  const openNutrition = (run: TrainingRun) => {
+    const saved = nutrition[run.trackId];
+    setNutritionDraft(
+      saved ?? { carbs: null, fluid: null, sodium: null, gi: false }
+    );
+    setNutritionFor(run.trackId);
+  };
+
+  const saveNutrition = async (run: TrainingRun) => {
+    const value = { ...nutritionDraft };
+    setNutrition((prev) => ({ ...prev, [run.trackId]: value }));
+    setNutritionFor(null);
+    try {
+      await api.saveRunFeedback(run.trackId, {
+        rating: ratings[run.trackId] ?? null,
+        runDate: run.date,
+        note: notes[run.trackId] ?? null,
+        nutrition: value,
+      });
+    } catch {
+      setRunsError('Не удалось сохранить питание');
     }
   };
 
@@ -702,6 +760,97 @@ export default function TrainingPage({
                 Удалить
               </Button>
             )}
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={nutritionFor != null}
+        onHide={() => setNutritionFor(null)}
+        header="Питание и вода"
+        className="nutrition-dialog"
+        style={{ width: '420px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="nutrition-dialog-body">
+          <div className="rpe-dialog-hint">
+            Сколько брал на этой длинной. Необязательно, но помогает понять,
+            где теряется темп.
+          </div>
+          <div className="nutrition-row">
+            <span>Углеводы</span>
+            <InputNumber
+              value={nutritionDraft.carbs}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  carbs: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={200}
+              suffix=" г/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <div className="nutrition-row">
+            <span>Жидкость</span>
+            <InputNumber
+              value={nutritionDraft.fluid}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  fluid: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={2000}
+              suffix=" мл/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <div className="nutrition-row">
+            <span>Соль</span>
+            <InputNumber
+              value={nutritionDraft.sodium}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  sodium: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={2000}
+              suffix=" мг/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <button
+            type="button"
+            className={`prep-chip${
+              nutritionDraft.gi ? ' is-active' : ''
+            }`}
+            onClick={() =>
+              setNutritionDraft((prev) => ({ ...prev, gi: !prev.gi }))
+            }
+          >
+            Были проблемы с ЖКТ
+          </button>
+          <div className="nutrition-dialog-actions">
+            <Button
+              onClick={() => {
+                const run = runs.find((item) => item.trackId === nutritionFor);
+                if (run) void saveNutrition(run);
+              }}
+            >
+              Сохранить
+            </Button>
+            <Button text onClick={() => setNutritionFor(null)}>
+              Отмена
+            </Button>
           </div>
         </div>
       </Dialog>
