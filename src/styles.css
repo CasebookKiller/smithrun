@@ -5268,3 +5268,32 @@ button.dash-bar-col {
     gap: 0.3rem;
   }
 }
+
+/* Состояние формы: detraining и болезнь */
+.form-health {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.form-health-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.76rem;
+}
+
+.form-health-text b {
+  color: #e7e9ee;
+}
+
+.form-health-text span {
+  color: #8b93a7;
+  font-size: 0.72rem;
+}

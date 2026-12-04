@@ -2,7 +2,8 @@
 //
 // Экспериментальная оценка формы v2: что уже посчитано и чего не хватает.
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
 
 import { api, type FormModelData } from '../api';
 import { fmtSec, fmtTarget } from '../lib/format';
@@ -24,21 +25,31 @@ const LEVEL_LABELS: Record<FormModelData['dataQuality']['level'], string> = {
 export default function FormV2Card() {
   const [model, setModel] = useState<FormModelData | null>(null);
   const [error, setError] = useState(false);
+  const [healthBusy, setHealthBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api.trainingFormModel();
+      setModel(res.model);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }, []);
 
   useEffect(() => {
-    let alive = true;
-    api
-      .trainingFormModel()
-      .then((res) => {
-        if (alive) setModel(res.model);
-      })
-      .catch(() => {
-        if (alive) setError(true);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
+    void load();
+  }, [load]);
+
+  const setIllness = async (active: boolean) => {
+    setHealthBusy(true);
+    try {
+      await api.setIllness(active);
+      await load();
+    } finally {
+      setHealthBusy(false);
+    }
+  };
 
   const missing = model?.dataQuality.checks.filter((check) => !check.ok) ?? [];
   const level = model?.dataQuality.level ?? 'partial';
@@ -55,6 +66,33 @@ export default function FormV2Card() {
           </span>
         )}
       </div>
+
+      {model && (
+        <div className="form-health">
+          <div className="form-health-text">
+            <b>
+              {model.illnessActive
+                ? `Болезнь до ${model.illnessUntil}`
+                : model.daysSinceRun != null && model.daysSinceRun > 14
+                  ? `Без бега ${model.daysSinceRun} дн.`
+                  : 'Состояние: норма'}
+            </b>
+            <span>
+              {model.penaltyPct > 0
+                ? `прогноз снижен на ${model.penaltyPct}%`
+                : 'detraining и болезнь не влияют'}
+            </span>
+          </div>
+          <Button
+            size="small"
+            text
+            disabled={healthBusy}
+            onClick={() => void setIllness(!model.illnessActive)}
+          >
+            {model.illnessActive ? 'Выздоровел' : 'Болею 7 дней'}
+          </Button>
+        </div>
+      )}
 
       {!model && !error && <div className="account-hint">Считаем…</div>}
       {error && (

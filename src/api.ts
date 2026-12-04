@@ -136,6 +136,11 @@ export interface FormModelPrediction {
 export interface FormModelData {
   hrMax: number;
   hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
+  daysSinceRun: number | null;
+  detrainingPct: number;
+  illnessUntil: string | null;
+  illnessActive: boolean;
+  penaltyPct: number;
   zones: {
     easyMax: number;
     tempoMax: number;
@@ -905,6 +910,12 @@ export const api = {
   },
   async trainingProgression() {
     return request<{ ok: true } & Progression>('/training/progression');
+  },
+  async setIllness(active: boolean, days = 7) {
+    return request<{ ok: true; active: boolean; illnessUntil: string | null }>(
+      '/training/illness',
+      { method: 'POST', body: JSON.stringify({ active, days }) }
+    );
   },
   async trainingFormModel() {
     return request<{ ok: true; model: FormModelData }>(
