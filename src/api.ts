@@ -689,6 +689,16 @@ export const api = {
         predictedSec: number;
         predictedLabel: string;
         heuristicLabel: string;
+        source: 'v2' | 'heuristic';
+        calibrated: boolean;
+        intervalPct: number | null;
+        intervalLoLabel: string | null;
+        intervalHiLabel: string | null;
+        scales: Array<{ tau: number; paceSecPerKm: number }>;
+        dataQuality?: {
+          level: 'ok' | 'partial' | 'insufficient';
+          checks: FormModelCheck[];
+        } | null;
         ai: boolean;
         basis: string[];
         advice: string[];

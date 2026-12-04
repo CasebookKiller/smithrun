@@ -563,33 +563,75 @@ export default function RacePage({ onBack }: Props) {
               <div className="account-hint" style={{ fontSize: '0.8rem' }}>
                 <div>
                   Прогноз: <b>{forecast.predictedLabel}</b>
-                  {forecast.ai ? ' · ИИ' : ' · расчёт'}
+                  {' · '}
+                  {forecast.source === 'v2'
+                    ? forecast.calibrated
+                      ? 'v2, откалиброван'
+                      : 'v2, прикидка'
+                    : 'эвристика'}
                 </div>
                 <div className="forecast-source">
-                  Устройство за 120 дней · {forecast.runsUsed} пробежек
+                  {forecast.runsUsed} пробежек за 120 дней
                   {forecast.raceResultsUsed > 0
                     ? ` · ${forecast.raceResultsUsed} прошедших стартов`
                     : ''}
                 </div>
 
-                <div className="forecast-breakdown">
-                  <span>По длинной (оценка)</span>
-                  <b>{forecast.riegelLabel}</b>
-                  <span>По среднему темпу</span>
-                  <b>{forecast.paceBasedLabel}</b>
-                  <span>Средний темп</span>
-                  <b>
-                    {forecast.avgPaceLabel !== '—'
-                      ? `${forecast.avgPaceLabel}/км`
-                      : '—'}
-                  </b>
-                  <span>Длинная</span>
-                  <b>
-                    {forecast.longestKm != null
-                      ? `${forecast.longestKm} км за ${forecast.longestLabel}`
-                      : '—'}
-                  </b>
-                </div>
+                {forecast.intervalPct != null &&
+                  forecast.intervalLoLabel &&
+                  forecast.intervalHiLabel && (
+                    <div className="forecast-source">
+                      Интервал ±{Math.round(forecast.intervalPct)}%:{' '}
+                      {forecast.intervalLoLabel} — {forecast.intervalHiLabel}
+                    </div>
+                  )}
+
+                {forecast.scales.length > 0 && (
+                  <div className="forecast-breakdown">
+                    {forecast.scales.map((scale: { tau: number; paceSecPerKm: number }) => (
+                      <span key={scale.tau}>
+                        τ {scale.tau} дн.
+                        <b>
+                          {Math.floor(scale.paceSecPerKm / 60)}:
+                          {String(scale.paceSecPerKm % 60).padStart(2, '0')}
+                          /км
+                        </b>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {forecast.dataQuality &&
+                  forecast.dataQuality.checks.some(
+                    (check: {
+                      ok: boolean;
+                      label: string;
+                      have: number;
+                      need: number;
+                    }) => !check.ok
+                  ) && (
+                    <div className="forecast-source">
+                      Для уверенного прогноза:{' '}
+                      {forecast.dataQuality.checks
+                        .filter(
+                          (check: {
+                            ok: boolean;
+                            label: string;
+                            have: number;
+                            need: number;
+                          }) => !check.ok
+                        )
+                        .slice(0, 2)
+                        .map(
+                          (check: {
+                            label: string;
+                            have: number;
+                            need: number;
+                          }) => `${check.label} ${check.have}/${check.need}`
+                        )
+                        .join(' · ')}
+                    </div>
+                  )}
 
                 <Button size="small" text onClick={applyForecastTarget}>
                   <AppIcon name="flag" size={16} />
