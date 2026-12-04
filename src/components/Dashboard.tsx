@@ -96,6 +96,16 @@ function trendText(value: number | null, unit = '%'): string {
   return `${value > 0 ? '+' : ''}${Math.round(value)}${unit}`;
 }
 
+function runsWord(value: number): string {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'пробежка';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+    return 'пробежки';
+  }
+  return 'пробежек';
+}
+
 function trendClass(value: number | null): string {
   if (value == null || Math.abs(value) < 1) return '';
   return value > 0 ? 'is-up' : 'is-down';
@@ -291,8 +301,8 @@ export default function Dashboard({
       className: `week-toast${isCurrent ? ' is-current' : ''}`,
       summary: `Неделя ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
       detail: [
-        `${week.km} км`,
-        `${week.runs} пробежек`,
+        `${fmtNum(week.km)} км`,
+        `${week.runs} ${runsWord(week.runs)}`,
         week.avgPaceSec != null
           ? `средний темп ${fmtSec(week.avgPaceSec)}`
           : null,
