@@ -5,7 +5,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import type { GlobalPlan, PlanSession, PlanWeek, SavedPlan } from '../api';
+import type {
+  GlobalPlan,
+  MorningReadiness,
+  PlanSession,
+  PlanWeek,
+  SavedPlan,
+} from '../api';
 import { fmtShort } from '../lib/format';
 import AppIcon from './AppIcon';
 
@@ -52,8 +58,9 @@ interface DayRow {
   km: number | null;
   label: string;
   actualKm: number | null;
-  status?: 'done' | 'partial' | 'missed';
+  status?: 'done' | 'partial' | 'missed' | 'skipped';
   workoutId?: string;
+  easier?: boolean;
 }
 
 function dateFor(weekStart: string, day: string): string {
@@ -93,6 +100,7 @@ function statusMark(status?: DayRow['status']): string {
   if (status === 'done') return '✓';
   if (status === 'partial') return '~';
   if (status === 'missed') return '✕';
+  if (status === 'skipped') return '☾';
   return '';
 }
 
@@ -100,14 +108,21 @@ export default function PlanBoard({
   plan,
   saved,
   today,
+  readiness,
   onStatus,
+  onReadinessAction,
 }: {
   plan: GlobalPlan;
   saved: SavedPlan | null;
   today: string;
+  readiness: MorningReadiness | null;
   onStatus: (
     workoutId: string,
     status: 'planned' | 'done' | 'missed'
+  ) => void;
+  onReadinessAction: (
+    workoutId: string,
+    action: 'leave' | 'easier' | 'skip'
   ) => void;
 }) {
   const current = plan.weeks.find(
@@ -118,6 +133,13 @@ export default function PlanBoard({
   );
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
   const [scale, setScale] = useState<'week' | 'plan'>('week');
+  const [dismissed, setDismissed] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(`smithrun_ready_${today}`);
+    } catch {
+      return null;
+    }
+  });
 
   const planMaxKm = useMemo(
     () =>
@@ -220,6 +242,7 @@ export default function PlanBoard({
             actualKm: null,
             status: undefined,
             workoutId: undefined,
+            easier: false,
           };
           if (session.km != null) entry.km += session.km;
           if (session.actualKm != null) {
@@ -238,9 +261,13 @@ export default function PlanBoard({
             entry.workoutId = savedWorkout.id;
             if (
               savedWorkout.status === 'done' ||
-              savedWorkout.status === 'missed'
+              savedWorkout.status === 'missed' ||
+              savedWorkout.status === 'skipped'
             ) {
               entry.status = savedWorkout.status;
+            }
+            if (savedWorkout.note?.startsWith('легче по готовности')) {
+              entry.easier = true;
             }
           }
           byDay.set(date, entry);
@@ -355,7 +382,12 @@ export default function PlanBoard({
                         <span className="plan-day-km">
                           {day.km != null ? `${day.km} км` : '—'}
                         </span>
-                        <span className="plan-day-desc">{day.label}</span>
+                        <span className="plan-day-desc">
+                          {day.label}
+                          {day.easier && (
+                            <span className="plan-day-tag">легче</span>
+                          )}
+                        </span>
                         {day.workoutId ? (
                           <button
                             type="button"
@@ -378,6 +410,8 @@ export default function PlanBoard({
                               <AppIcon name="check" size={14} />
                             ) : day.status === 'missed' ? (
                               <AppIcon name="close" size={14} />
+                            ) : day.status === 'skipped' ? (
+                              <AppIcon name="bedtime" size={14} />
                             ) : (
                               <span className="plan-day-dot" />
                             )}
@@ -392,6 +426,62 @@ export default function PlanBoard({
                           </span>
                         )}
                       </div>
+                      {day.date === today &&
+                        readiness?.status?.key === 'low' &&
+                        day.workoutId &&
+                        day.status !== 'done' &&
+                        day.status !== 'missed' &&
+                        day.status !== 'skipped' &&
+                        !day.easier &&
+                        dismissed !== today && (
+                          <div className="plan-day-hint">
+                            <span>
+                              Готовность низкая: лучше легче или отдых.
+                            </span>
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDismissed(today);
+                                  try {
+                                    localStorage.setItem(
+                                      `smithrun_ready_${today}`,
+                                      '1'
+                                    );
+                                  } catch {
+                                    /* ignore */
+                                  }
+                                }}
+                              >
+                                Оставить
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDismissed(today);
+                                  onReadinessAction(
+                                    day.workoutId as string,
+                                    'easier'
+                                  );
+                                }}
+                              >
+                                Легче
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDismissed(today);
+                                  onReadinessAction(
+                                    day.workoutId as string,
+                                    'skip'
+                                  );
+                                }}
+                              >
+                                Отдых
+                              </button>
+                            </div>
+                          </div>
+                        )}
                     </div>
                   );
                 })}

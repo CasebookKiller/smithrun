@@ -5,7 +5,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, type GlobalPlan, type SavedPlan } from '../api';
+import {
+  api,
+  type GlobalPlan,
+  type MorningReadiness,
+  type SavedPlan,
+} from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import PlanBoard from '../components/PlanBoard';
@@ -134,6 +139,7 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedPlan | null>(null);
+  const [morning, setMorning] = useState<MorningReadiness | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
   const [revising, setRevising] = useState(false);
   const [revisionNotice, setRevisionNotice] = useState<string | null>(null);
@@ -144,8 +150,12 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
     try {
       const res = await api.globalPlan();
       setPlan(res.plan);
-      const savedRes = await api.trainingPlan().catch(() => null);
+      const [savedRes, morningRes] = await Promise.all([
+        api.trainingPlan().catch(() => null),
+        api.trainingMorning().catch(() => null),
+      ]);
       setSaved(savedRes?.plan ?? null);
+      setMorning(morningRes?.readiness ?? null);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -217,6 +227,16 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
     } catch {
       setNotice('Не удалось отметить тренировку.');
     }
+  };
+
+  const readinessAction = async (
+    workoutId: string,
+    action: 'leave' | 'easier' | 'skip'
+  ) => {
+    if (action === 'leave') return;
+    await api.planWorkoutReadiness(workoutId, action).catch(() => null);
+    const fresh = await api.trainingPlan().catch(() => null);
+    if (fresh) setSaved(fresh.plan);
   };
 
   const refresh = async () => {
@@ -505,8 +525,12 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                   plan={plan}
                   saved={saved}
                   today={today}
+                  readiness={morning}
                   onStatus={(workoutId, status) =>
                     void setWorkoutStatus(workoutId, status)
+                  }
+                  onReadinessAction={(workoutId, action) =>
+                    void readinessAction(workoutId, action)
                   }
                 />
               </div>

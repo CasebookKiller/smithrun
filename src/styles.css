@@ -5625,3 +5625,50 @@ button.dash-bar-col {
   font-size: 0.76rem;
   color: #8b93a7;
 }
+
+.plan-day-tag {
+  margin-left: 0.35rem;
+  padding: 0.02rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.15);
+  color: #e8a838;
+  font-size: 0.64rem;
+}
+
+.plan-day-switch.is-skipped {
+  background: rgba(159, 180, 255, 0.12);
+  border-color: rgba(159, 180, 255, 0.45);
+  color: #9fb4ff;
+}
+
+.plan-day-hint {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.6rem 0.45rem;
+  font-size: 0.72rem;
+  color: #e7d3a8;
+}
+
+.plan-day-hint > span {
+  flex: 1 1 100%;
+}
+
+.plan-day-hint > div {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.plan-day-hint button {
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: transparent;
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}

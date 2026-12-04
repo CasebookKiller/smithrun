@@ -1131,6 +1131,15 @@ export const api = {
       };
     }>('/training/plan/revise', { method: 'POST' });
   },
+  async planWorkoutReadiness(
+    id: string,
+    action: 'leave' | 'easier' | 'skip'
+  ) {
+    return request<{ ok: true; item: { id: string; action?: string } }>(
+      `/training/plan/workouts/${encodeURIComponent(id)}/readiness`,
+      { method: 'POST', body: JSON.stringify({ action }) }
+    );
+  },
   async updatePlanWorkout(
     id: string,
     status: 'planned' | 'done' | 'skipped' | 'missed' | 'moved'
