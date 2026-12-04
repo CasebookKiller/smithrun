@@ -4844,3 +4844,10 @@ body:has(.p-dialog-mask) {
   color: #aeb5c4;
   font-style: normal;
 }
+
+/* Пересборка плана по настройкам */
+.plan-rebuild {
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.15rem 0 0.25rem;
+}

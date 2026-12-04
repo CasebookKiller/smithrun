@@ -327,6 +327,12 @@ export default function TrainingParams() {
           {notice}
         </div>
       )}
+      {notice === 'Сохранено' && (
+        <div className="param-hint">
+          Сохранённый план сам не меняется — обнови его кнопкой
+          «Пересобрать» во вкладке «План».
+        </div>
+      )}
       </div>
     </section>
   );

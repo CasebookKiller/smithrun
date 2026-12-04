@@ -376,7 +376,8 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                 Это расчётный план по всем указанным стартам: главный — роль
                 A (или последний A), B — контрольные, C — проходные, они в план
                 как забеги не входят. Если изменил старт или роль — нажми
-                «Обновить план».
+                «Обновить план». Настройки тренировок применяются к
+                сохранённому плану кнопкой «Пересобрать».
               </div>
               {pending.length > 0 && (
                 <div className="global-stale">
@@ -619,6 +620,21 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
+                    {!saved.stale?.stale && (
+                      <div className="plan-rebuild">
+                        <Button
+                          size="small"
+                          text
+                          disabled={savingPlan}
+                          onClick={() => void savePlan()}
+                        >
+                          <AppIcon name="refresh" size={16} />
+                          {savingPlan
+                            ? 'Пересобираем…'
+                            : 'Пересобрать по настройкам'}
+                        </Button>
+                      </div>
+                    )}
                     {saved.stale?.stale && (
                       <div className="plan-revise">
                         <span>
@@ -712,7 +728,7 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                             <button
                               type="button"
                               className={
-                                w.status === 'skipped' ? 'is-on' : undefined
+                                w.status === 'missed' ? 'is-on' : undefined
                               }
                               aria-label="Пропущено"
                               onClick={() =>
