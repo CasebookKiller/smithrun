@@ -465,6 +465,20 @@ export interface TrainingRun {
   } | null;
 }
 
+export interface BodyMetricSummary {
+  latest: number;
+  latestDate: string | null;
+  unit: string;
+  year: {
+    start: number;
+    startDate: string;
+    end: number;
+    endDate: string;
+    delta: number;
+    points: number;
+  } | null;
+}
+
 export interface TrainingSummary {
   days: number;
   runs: number;
@@ -493,12 +507,9 @@ export interface TrainingSummary {
     runs: number;
     avgPaceSec: number | null;
   }>;
-  weight?: {
-    start: number;
-    end: number;
-    delta: number;
-    unit: string;
-    points: number;
+  body?: {
+    weight: BodyMetricSummary | null;
+    restingHr: BodyMetricSummary | null;
   } | null;
   trend: {
     volumePct: number | null;
@@ -943,6 +954,16 @@ export const api = {
       `/training/feedback/${encodeURIComponent(externalId)}`,
       { method: 'PUT', body: JSON.stringify(payload) }
     );
+  },
+  async addBodyMeasurement(input: {
+    date: string;
+    weightKg?: number | null;
+    restingHr?: number | null;
+  }) {
+    return request<{ ok: true; date: string }>('/training/body', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
   },
   async trainingSummary(days = 90) {
     return request<{

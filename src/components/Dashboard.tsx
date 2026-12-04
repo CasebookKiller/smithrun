@@ -4,6 +4,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
+import { InputText } from 'primereact/inputtext';
 
 import {
   api,
@@ -118,6 +120,12 @@ export default function Dashboard({
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [bodyOpen, setBodyOpen] = useState(false);
+  const [bodyDate, setBodyDate] = useState(todayIso());
+  const [bodyWeight, setBodyWeight] = useState('');
+  const [bodyResting, setBodyResting] = useState('');
+  const [bodyBusy, setBodyBusy] = useState(false);
+  const [bodyError, setBodyError] = useState<string | null>(null);
   // Номер последнего запроса: ответы на старые периоды игнорируются.
   const requestSeq = useRef(0);
   // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
@@ -260,6 +268,42 @@ export default function Dashboard({
     (trend.weeklyKmRecent - trend.weeklyKmPrev) * 10
   ) / 10;
   const maxKm = Math.max(1, ...weekly.map((week) => week.km));
+
+  const saveBody = async () => {
+    const weight = bodyWeight.trim()
+      ? Number(bodyWeight.replace(',', '.'))
+      : null;
+    const resting = bodyResting.trim() ? Number(bodyResting) : null;
+    if (weight == null && resting == null) {
+      setBodyError('Укажи вес или ЧСС покоя.');
+      return;
+    }
+    if (weight != null && (!Number.isFinite(weight) || weight < 20 || weight > 300)) {
+      setBodyError('Вес должен быть от 20 до 300 кг.');
+      return;
+    }
+    if (resting != null && (!Number.isInteger(resting) || resting < 25 || resting > 120)) {
+      setBodyError('ЧСС покоя — целое число от 25 до 120.');
+      return;
+    }
+    setBodyBusy(true);
+    setBodyError(null);
+    try {
+      await api.addBodyMeasurement({
+        date: bodyDate,
+        weightKg: weight,
+        restingHr: resting,
+      });
+      setBodyOpen(false);
+      setBodyWeight('');
+      setBodyResting('');
+      await loadSummary(days);
+    } catch {
+      setBodyError('Не удалось сохранить замер.');
+    } finally {
+      setBodyBusy(false);
+    }
+  };
 
   if (loading && !summary) {
     return (
@@ -547,13 +591,27 @@ export default function Dashboard({
             </div>
           )}
         </article>
-        {summary && (summary.avgPaceSec != null || summary.avgHr != null || summary.weight) && (
+        {summary && (
           <article className="dash-card dash-metrics">
             <div className="dash-head">
               <span className="dash-title">
-                <AppIcon name="monitoring" size={18} /> Метрики периода
+                <AppIcon name="monitoring" size={18} /> Метрики
               </span>
-              <span className="dash-period-hint">{days} дн.</span>
+              <div className="dash-head-actions">
+                <span className="dash-period-hint">{days} дн.</span>
+                <Button
+                  size="small"
+                  text
+                  onClick={() => {
+                    setBodyDate(todayIso());
+                    setBodyError(null);
+                    setBodyOpen(true);
+                  }}
+                >
+                  <AppIcon name="add" size={16} />
+                  Замер
+                </Button>
+              </div>
             </div>
             <div className="dash-metrics-grid">
               {summary.avgPaceSec != null && (
@@ -570,7 +628,7 @@ export default function Dashboard({
               )}
               {summary.avgHr != null && (
                 <div className="dash-metric">
-                  <span className="dash-metric-label">Пульс</span>
+                  <span className="dash-metric-label">Пульс на бегу</span>
                   <b>{summary.avgHr}</b>
                   <span className="dash-metric-note">
                     средний
@@ -578,24 +636,47 @@ export default function Dashboard({
                   </span>
                 </div>
               )}
-              {summary.weight && (
+              {summary.body?.weight && (
                 <div className="dash-metric">
                   <span className="dash-metric-label">Вес</span>
-                  <b
-                    className={
-                      summary.weight.delta < 0
-                        ? 'metric-loss'
-                        : summary.weight.delta > 0
-                          ? 'metric-gain'
-                          : ''
-                    }
-                  >
-                    {summary.weight.delta > 0 ? '+' : ''}
-                    {fmtNum(summary.weight.delta)} {summary.weight.unit}
-                  </b>
+                  <b>{fmtNum(summary.body.weight.latest)} кг</b>
                   <span className="dash-metric-note">
-                    {fmtNum(summary.weight.start)} → {fmtNum(summary.weight.end)}{' '}
-                    · {summary.weight.points} замера
+                    {summary.body.weight.year &&
+                    summary.body.weight.year.points >= 2
+                      ? `${
+                          summary.body.weight.year.delta > 0 ? '+' : ''
+                        }${fmtNum(
+                          summary.body.weight.year.delta
+                        )} кг с начала года · ${fmtNum(
+                          summary.body.weight.year.start
+                        )} → ${fmtNum(summary.body.weight.year.end)}`
+                      : summary.body.weight.latestDate
+                        ? `замер ${fmtShort(
+                            summary.body.weight.latestDate
+                          )}`
+                        : 'из профиля'}
+                  </span>
+                </div>
+              )}
+              {summary.body?.restingHr && (
+                <div className="dash-metric">
+                  <span className="dash-metric-label">ЧСС покоя</span>
+                  <b>{summary.body.restingHr.latest} уд/мин</b>
+                  <span className="dash-metric-note">
+                    {summary.body.restingHr.year &&
+                    summary.body.restingHr.year.points >= 2
+                      ? `${
+                          summary.body.restingHr.year.delta > 0 ? '+' : ''
+                        }${fmtNum(
+                          summary.body.restingHr.year.delta
+                        )} с начала года · ${fmtNum(
+                          summary.body.restingHr.year.start
+                        )} → ${fmtNum(summary.body.restingHr.year.end)}`
+                      : summary.body.restingHr.latestDate
+                        ? `замер ${fmtShort(
+                            summary.body.restingHr.latestDate
+                          )}`
+                        : 'из профиля'}
                   </span>
                 </div>
               )}
@@ -634,6 +715,66 @@ export default function Dashboard({
       </div>
 
       {error && <div className="dash-error">{error}</div>}
+
+      <Dialog
+        visible={bodyOpen}
+        onHide={() => setBodyOpen(false)}
+        header="Замер тела"
+        className="body-dialog"
+        style={{ width: '360px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="body-dialog-body">
+          <div className="prep-hint">
+            Можно добавить прошлую дату — например, 1 января, чтобы увидеть
+            изменение за год.
+          </div>
+          <label className="body-field">
+            <span>Дата</span>
+            <InputText
+              type="date"
+              value={bodyDate}
+              max={todayIso()}
+              onChange={(event) => setBodyDate(event.target.value)}
+            />
+          </label>
+          <label className="body-field">
+            <span>Вес, кг</span>
+            <InputText
+              value={bodyWeight}
+              inputMode="decimal"
+              placeholder="79.7"
+              onChange={(event) => setBodyWeight(event.target.value)}
+            />
+          </label>
+          <label className="body-field">
+            <span>ЧСС покоя</span>
+            <InputText
+              value={bodyResting}
+              inputMode="numeric"
+              placeholder="52"
+              onChange={(event) => setBodyResting(event.target.value)}
+            />
+          </label>
+          {bodyError && <div className="prep-error">{bodyError}</div>}
+          <div className="body-dialog-actions">
+            <Button
+              size="small"
+              disabled={bodyBusy}
+              onClick={() => void saveBody()}
+            >
+              {bodyBusy ? 'Сохраняем…' : 'Сохранить'}
+            </Button>
+            <Button
+              size="small"
+              text
+              onClick={() => setBodyOpen(false)}
+            >
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
     </section>
   );
