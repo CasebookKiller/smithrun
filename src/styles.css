@@ -4451,3 +4451,25 @@ body:has(.p-dialog-mask) {
   color: #8b93a7;
   font-size: 0.72rem;
 }
+
+/* Прогресс выполнения плана */
+.plan-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0.35rem;
+}
+
+.plan-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.plan-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: #e8a838;
+  border-radius: 999px;
+}

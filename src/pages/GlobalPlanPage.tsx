@@ -445,6 +445,22 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
+                    {saved.progress && (
+                      <div className="plan-progress">
+                        <div className="plan-progress-bar">
+                          <span
+                            style={{
+                              width: `${saved.progress.percent}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="prep-hint">
+                          Выполнено {saved.progress.done} · пропущено{' '}
+                          {saved.progress.missed} · осталось{' '}
+                          {saved.progress.planned}
+                        </div>
+                      </div>
+                    )}
                     {saved.workouts
                       .filter((w) => w.workout_date >= today)
                       .slice(0, 14)

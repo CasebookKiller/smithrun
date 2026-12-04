@@ -175,6 +175,13 @@ export interface SavedPlan {
   mainRaceId: string | null;
   plan: GlobalPlan;
   workouts: PlanWorkout[];
+  progress?: {
+    total: number;
+    done: number;
+    missed: number;
+    planned: number;
+    percent: number;
+  };
 }
 
 export interface ProgressionCriterion {
