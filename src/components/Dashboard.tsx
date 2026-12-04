@@ -228,38 +228,10 @@ export default function Dashboard({
   // чтобы гистограмма менялась вместе с периодом и оставалась читаемой.
   const weekly = useMemo<WeekBar[]>(() => {
     const points = summary?.weekly ?? [];
-    const labelOf = (date: string) => String(isoWeek(date));
-    const single = (point: (typeof points)[number]): WeekBar => ({
+    return points.map((point) => ({
       ...point,
-      weekLabel: labelOf(point.weekStart),
-    });
-
-    // Держим одинаковое число столбиков для 90/182/365 дней, чтобы
-    // на ноутбуке и телефоне они были одной ширины.
-    const TARGET_BARS = 14;
-    if (points.length <= TARGET_BARS) return points.map(single);
-
-    const current = points[points.length - 1];
-    const rest = points.slice(0, -1);
-    const groupSize = Math.ceil(rest.length / (TARGET_BARS - 1));
-    const merged: WeekBar[] = [];
-    for (let i = 0; i < rest.length; i += groupSize) {
-      const chunk = rest.slice(i, i + groupSize);
-      const first = chunk[0];
-      const last = chunk[chunk.length - 1];
-      const labelA = labelOf(first.weekStart);
-      const labelB = labelOf(last.weekStart);
-      merged.push({
-        weekStart: first.weekStart,
-        km: Math.round(chunk.reduce((sum, p) => sum + p.km, 0) * 10) / 10,
-        runs: chunk.reduce((sum, p) => sum + p.runs, 0),
-        avgPaceSec: null,
-        weekLabel:
-          labelA === labelB ? labelA : `${labelA}–${labelB}`,
-      });
-    }
-    merged.push(single(current));
-    return merged;
+      weekLabel: String(isoWeek(point.weekStart)),
+    }));
   }, [summary]);
 
   const trend = summary?.trend ?? {
@@ -298,9 +270,7 @@ export default function Dashboard({
     toast.current?.show({
       severity: 'info',
       className: `week-toast${isCurrent ? ' is-current' : ''}`,
-      summary: `${
-        week.weekLabel.includes('–') ? 'Недели' : 'Неделя'
-      } ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
+      summary: `Неделя ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
       detail: [
         `${fmtNum(week.km)} км`,
         `${week.runs} ${runsWord(week.runs)}`,
@@ -451,6 +421,13 @@ export default function Dashboard({
                 <div className="dash-bars" aria-label="Объём по неделям">
                   {weekly.map((week, index) => {
                     const isCurrent = index === weekly.length - 1;
+                    const labelStep =
+                      weekly.length > 30 ? 4 : weekly.length > 18 ? 2 : 1;
+                    const showLabel =
+                      index === 0 ||
+                      index === weekly.length - 1 ||
+                      isCurrent ||
+                      index % labelStep === 0;
                     return (
                       <button
                         key={`${week.weekStart}-${index}`}
@@ -476,7 +453,7 @@ export default function Dashboard({
                           />
                         </span>
                         <span className="dash-bar-week">
-                          {week.weekLabel}
+                          {showLabel ? week.weekLabel : ''}
                         </span>
                       </button>
                     );
