@@ -4978,3 +4978,56 @@ button.dash-bar-col:focus-visible {
   outline: 1px solid rgba(232, 168, 56, 0.55);
   outline-offset: 2px;
 }
+
+.plan-workout-type.type-easy {
+  color: #aeb5c4;
+}
+
+.plan-workout.status-missed {
+  background: rgba(255, 139, 139, 0.05);
+}
+
+.plan-workout.status-missed .plan-workout-date,
+.plan-workout.status-missed .plan-workout-note {
+  color: #ff9b9b;
+}
+
+/* Тост по столбику — в цвет столбика */
+.p-toast .p-toast-message.week-toast {
+  background: rgba(232, 168, 56, 0.14);
+  border: 1px solid rgba(232, 168, 56, 0.5);
+  color: #f1e4c9;
+  backdrop-filter: blur(8px);
+}
+
+.p-toast .p-toast-message.week-toast .p-toast-message-icon,
+.p-toast .p-toast-message.week-toast .p-toast-summary {
+  color: #e8a838;
+}
+
+.p-toast .p-toast-message.week-toast .p-toast-detail {
+  color: #d8cdb6;
+}
+
+.p-toast .p-toast-message.week-toast .p-toast-icon-close {
+  color: #e8a838;
+}
+
+.p-toast .p-toast-message.week-toast.is-current {
+  background: rgba(111, 179, 255, 0.14);
+  border-color: rgba(111, 179, 255, 0.55);
+  color: #dcebff;
+}
+
+.p-toast .p-toast-message.week-toast.is-current .p-toast-message-icon,
+.p-toast .p-toast-message.week-toast.is-current .p-toast-summary {
+  color: #6fb3ff;
+}
+
+.p-toast .p-toast-message.week-toast.is-current .p-toast-detail {
+  color: #c3d7ef;
+}
+
+.p-toast .p-toast-message.week-toast.is-current .p-toast-icon-close {
+  color: #6fb3ff;
+}

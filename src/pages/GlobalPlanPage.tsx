@@ -184,6 +184,13 @@ function weekQualityLabels(week: {
   return labels.length > 0 ? [...new Set(labels)] : [week.quality];
 }
 
+const WORKOUT_LABELS: Record<string, string> = {
+  long: 'длинная',
+  quality: 'качество',
+  easy: 'легко',
+  strength: 'силовые',
+};
+
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
   build: 'объём',
@@ -408,6 +415,9 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
   }, [plan, checkChanges]);
 
   const today = todayIso();
+  const planFrom = new Date(Date.now() - 7 * 86400_000)
+    .toISOString()
+    .slice(0, 10);
   const currentWeek =
     plan?.weeks.find(
       (week) => today >= week.startDate && today <= week.endDate
@@ -775,8 +785,8 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                       </div>
                     )}
                     {saved.workouts
-                      .filter((w) => w.workout_date >= today)
-                      .slice(0, 14)
+                      .filter((w) => w.workout_date >= planFrom)
+                      .slice(0, 24)
                       .map((w) => (
                         <div
                           className={`plan-workout status-${w.status}`}
@@ -788,7 +798,7 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                           <span
                             className={`plan-workout-type type-${w.type}`}
                           >
-                            {w.type === 'long' ? 'длинная' : 'качество'}
+                            {WORKOUT_LABELS[w.type] ?? w.type}
                           </span>
                           <span className="plan-workout-note">
                             {w.distance_km

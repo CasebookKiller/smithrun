@@ -288,6 +288,7 @@ export default function Dashboard({
   const showWeek = (week: WeekBar, isCurrent: boolean) => {
     toast.current?.show({
       severity: 'info',
+      className: `week-toast${isCurrent ? ' is-current' : ''}`,
       summary: `Неделя ${week.weekLabel}${isCurrent ? ' · текущая' : ''}`,
       detail: [
         `${week.km} км`,
