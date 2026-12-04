@@ -4381,3 +4381,9 @@ body:has(.p-dialog-mask) {
   border-color: #e8a838;
   color: #171c26;
 }
+
+/* Период сводки на дашборде — фиксированный */
+.dash-period-label {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}

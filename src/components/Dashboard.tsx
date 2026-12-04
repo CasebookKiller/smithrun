@@ -9,14 +9,12 @@ import {
   api,
   type EntryStat,
   type GlobalPlan,
-  type PeriodRecommendation,
   type PlannedRace,
   type Progression,
   type TrainingSummary,
 } from '../api';
 import AppIcon from './AppIcon';
 import { fmtShort, fmtTarget, km, todayIso } from '../lib/format';
-import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 
 interface Props {
   onOpenPrepare: (raceId?: string) => void;
@@ -25,7 +23,6 @@ interface Props {
   onOpenRace: () => void;
 }
 
-const PERIODS = [90, 182, 365];
 const KIND_FORMS: Record<string, [string, string, string]> = {
   note: ['заметка', 'заметки', 'заметок'],
   training: ['тренировка', 'тренировки', 'тренировок'],
@@ -86,11 +83,8 @@ export default function Dashboard({
   onOpenPlan,
   onOpenNotes,
 }: Props) {
-  const [days, setDays] = useState(getSummaryDays);
-  const [periodHelp, setPeriodHelp] = useState(false);
+  const days = 90;
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
-  const [recommendation, setRecommendation] =
-    useState<PeriodRecommendation | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [progression, setProgression] = useState<Progression | null>(null);
@@ -106,28 +100,19 @@ export default function Dashboard({
   // Номер последнего запроса: ответы на старые периоды игнорируются.
   const requestSeq = useRef(0);
   // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
-  const summaryCache = useRef(
-    new Map<number, { summary: TrainingSummary; recommendation: PeriodRecommendation | null }>()
-  );
+  const summaryCache = useRef(new Map<number, TrainingSummary>());
 
   const loadSummary = useCallback(async (period: number) => {
     const seq = ++requestSeq.current;
     const cached = summaryCache.current.get(period);
-    if (cached) {
-      setSummary(cached.summary);
-      setRecommendation(cached.recommendation);
-    }
+    if (cached) setSummary(cached);
     setLoading(true);
     setError(null);
     try {
       const sum = await api.trainingSummary(period);
       if (seq !== requestSeq.current) return;
-      summaryCache.current.set(period, {
-        summary: sum.summary,
-        recommendation: sum.recommendation ?? null,
-      });
+      summaryCache.current.set(period, sum.summary);
       setSummary(sum.summary);
-      setRecommendation(sum.recommendation);
     } catch (err) {
       if (seq !== requestSeq.current) return;
       const code = (err as Error).message;
@@ -170,9 +155,8 @@ export default function Dashboard({
   }, []);
 
   useEffect(() => {
-    saveSummaryDays(days);
     void loadSummary(days);
-  }, [loadSummary, days]);
+  }, [loadSummary]);
 
   useEffect(() => {
     void loadMeta();
@@ -264,41 +248,8 @@ export default function Dashboard({
             <span className="dash-title">
               <AppIcon name="trending_up" size={18} /> Сводка за период
             </span>
-            <div className="prep-period">
-              {PERIODS.map((period) => (
-                <button
-                  key={period}
-                  type="button"
-                  className={`prep-chip${days === period ? ' is-active' : ''}`}
-                  onClick={() => setDays(period)}
-                >
-                  {period} дн.
-                </button>
-              ))}
-              {loading && summary && (
-                <span className="dash-updating">обновляем…</span>
-              )}
-              <button
-                type="button"
-                className="prep-help-btn"
-                aria-label="Что значит период сводки"
-                aria-expanded={periodHelp}
-                title="Что значит период сводки"
-                onClick={() => setPeriodHelp((prev) => !prev)}
-              >
-                <AppIcon name="help" size={16} />
-              </button>
-            </div>
+            <div className="dash-period-label">90 дней</div>
           </div>
-
-          {periodHelp && (
-            <div className="prep-help-pop" role="note">
-              Период сводки — за какой срок считаем пробежки, километры,
-              длинную и темп. Динамика сравнивает выбранный период с
-              предыдущим таким же: 90 к 90, 182 к 182, год к году.
-              Рекомендация для ИИ всегда считается по последним 90 дням.
-            </div>
-          )}
 
           {summary && (
             <>
@@ -342,7 +293,7 @@ export default function Dashboard({
                   {fmtNum(trend.weeklyKmRecent)} против{' '}
                   {fmtNum(trend.weeklyKmPrev)} км/нед (
                   {weeklyDelta > 0 ? '+' : ''}
-                  {fmtNum(weeklyDelta)}) · {days} к {days}
+                  {fmtNum(weeklyDelta)}) · к прошлым {days} дням
                 </span>
                 {smallBase && (
                   <span className="dash-trend-base">
@@ -371,22 +322,6 @@ export default function Dashboard({
                 </div>
               )}
 
-              {recommendation && (
-                <div className="dash-recommend">
-                  <span>
-                    <b>Для ИИ:</b> {recommendation.reason}
-                  </span>
-                  {recommendation.days !== days && (
-                    <Button
-                      size="small"
-                      text
-                      onClick={() => setDays(recommendation.days)}
-                    >
-                      Период {recommendation.days} дн.
-                    </Button>
-                  )}
-                </div>
-              )}
             </>
           )}
         </article>
