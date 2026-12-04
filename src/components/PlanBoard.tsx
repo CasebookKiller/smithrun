@@ -141,28 +141,73 @@ export default function PlanBoard({
     <div className="plan-board">
       {plan.weeks.map((week) => {
         const sessions = sessionsFor(week);
-        const days: DayRow[] = sessions.map((session) => {
+        const typeRank: Record<string, number> = {
+          race: 0,
+          long: 1,
+          quality: 2,
+          easy: 3,
+          strength: 4,
+        };
+        type GroupedDay = Omit<DayRow, 'km' | 'actualKm' | 'label'> & {
+          km: number;
+          actualKm: number | null;
+          label: string;
+          labels: string[];
+        };
+        const byDay = new Map<string, GroupedDay>();
+
+        for (const session of sessions) {
           const date = dateFor(week.startDate, session.day);
-          const savedWorkout = savedByKey.get(`${date}|${session.type}`);
-          const manual =
-            savedWorkout?.status === 'done' || savedWorkout?.status === 'missed'
-              ? savedWorkout.status
-              : undefined;
-          const status = manual ?? session.status;
-          return {
+          const entry = byDay.get(date) ?? {
             day: session.day,
             date,
             type: session.type,
-            km: session.km,
-            label:
-              session.label ??
-              TYPE_LABELS[session.type] ??
-              session.type,
-            actualKm: session.actualKm ?? null,
-            status,
-            workoutId: savedWorkout?.id,
+            km: 0,
+            label: '',
+            labels: [],
+            actualKm: null,
+            status: undefined,
+            workoutId: undefined,
           };
-        });
+          if (session.km != null) entry.km += session.km;
+          if (session.actualKm != null) {
+            entry.actualKm = (entry.actualKm ?? 0) + session.actualKm;
+          }
+          if ((typeRank[session.type] ?? 9) < (typeRank[entry.type] ?? 9)) {
+            entry.type = session.type;
+          }
+          const label =
+            session.label ?? TYPE_LABELS[session.type] ?? session.type;
+          if (!entry.labels.includes(label)) entry.labels.push(label);
+          if (session.status) entry.status = session.status;
+
+          const savedWorkout = savedByKey.get(`${date}|${session.type}`);
+          if (savedWorkout) {
+            entry.workoutId = savedWorkout.id;
+            if (
+              savedWorkout.status === 'done' ||
+              savedWorkout.status === 'missed'
+            ) {
+              entry.status = savedWorkout.status;
+            }
+          }
+          byDay.set(date, entry);
+        }
+
+        const days: DayRow[] = [...byDay.values()]
+          .sort(
+            (a, b) =>
+              DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)
+          )
+          .map((entry) => ({
+            ...entry,
+            km: Math.round(entry.km * 10) / 10,
+            actualKm:
+              entry.actualKm == null
+                ? null
+                : Math.round(entry.actualKm * 10) / 10,
+            label: entry.labels.join(' + '),
+          }));
 
         const maxKm = Math.max(1, ...days.map((day) => day.km ?? 0));
         const planned = week.km;
