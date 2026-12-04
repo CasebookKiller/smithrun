@@ -220,7 +220,7 @@ export default function TrainingParams() {
             </button>
           ))}
         </div>
-        <span className="param-label">В неделю</span>
+        <span className="param-label">В неделю, всего</span>
         <div className="param-chips">
           {[0, 1, 2].map((count) => (
             <button
@@ -235,6 +235,19 @@ export default function TrainingParams() {
             </button>
           ))}
         </div>
+        <span className="param-hint">
+          {settings.planMaxQuality === 0
+            ? 'без качественных тренировок'
+            : settings.planMaxQuality === 1
+              ? 'одна качественная в неделю'
+              : settings.planQualityTypes.length >= 2
+                ? 'две в неделю: одна темповая + одна интервалы'
+                : settings.planQualityTypes[0] === 'tempo'
+                  ? 'две темповые в неделю'
+                  : settings.planQualityTypes[0] === 'intervals'
+                    ? 'две интервальные в неделю'
+                    : 'две качественные в неделю'}
+        </span>
       </div>
 
       <div className="param-row">

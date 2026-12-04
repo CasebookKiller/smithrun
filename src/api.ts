@@ -292,6 +292,7 @@ export interface PlanWeek {
   km: number;
   longKm: number;
   quality: string;
+  qualitySessions?: { day: DayKey; label: string }[];
   note: string;
   longDay?: DayKey;
   qualityDay?: DayKey | null;
