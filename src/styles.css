@@ -5541,3 +5541,87 @@ button.dash-bar-col {
   gap: 0.4rem;
   margin-top: 0.2rem;
 }
+
+/* Инструменты календаря */
+.plan-board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.plan-board-filter,
+.plan-board-scale {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.plan-board-tools button {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.plan-board-tools button.is-on {
+  background: rgba(232, 168, 56, 0.12);
+  border-color: rgba(232, 168, 56, 0.5);
+  color: #e8a838;
+}
+
+/* Один переключатель выполнения */
+.plan-day-switch {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.plan-day-switch.is-done {
+  background: rgba(142, 208, 142, 0.14);
+  border-color: rgba(142, 208, 142, 0.5);
+  color: #8ed08e;
+}
+
+.plan-day-switch.is-missed {
+  background: rgba(255, 139, 139, 0.12);
+  border-color: rgba(255, 139, 139, 0.45);
+  color: #ff8b8b;
+}
+
+.plan-day-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.plan-day.is-today {
+  background: rgba(232, 168, 56, 0.05);
+}
+
+.plan-day.is-today .plan-day-date {
+  color: #e8a838;
+}
+
+.plan-board-hint {
+  padding: 0.4rem 0;
+  font-size: 0.76rem;
+  color: #8b93a7;
+}

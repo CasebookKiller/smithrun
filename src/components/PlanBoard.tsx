@@ -3,7 +3,7 @@
 // Объединённый план и выполнение: неделя-аккордеон, внутри дни с
 // горизонтальной полосой объёма и статусом выполнения.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { GlobalPlan, PlanSession, PlanWeek, SavedPlan } from '../api';
 import { fmtShort } from '../lib/format';
@@ -116,6 +116,21 @@ export default function PlanBoard({
   const [openWeeks, setOpenWeeks] = useState<Set<number>>(
     () => new Set(current ? [current.week] : [])
   );
+  const [filter, setFilter] = useState<'all' | 'missed'>('all');
+  const [scale, setScale] = useState<'week' | 'plan'>('week');
+
+  const planMaxKm = useMemo(
+    () =>
+      Math.max(
+        1,
+        ...plan.weeks.flatMap((week) =>
+          sessionsFor(week)
+            .filter((session) => session.type !== 'race')
+            .map((session) => session.km ?? 0)
+        )
+      ),
+    [plan]
+  );
 
   useEffect(() => {
     if (current) setOpenWeeks(new Set([current.week]));
@@ -137,8 +152,45 @@ export default function PlanBoard({
     });
   };
 
+  let visibleWeeks = 0;
+
   return (
     <div className="plan-board">
+      <div className="plan-board-tools">
+        <div className="plan-board-filter">
+          <button
+            type="button"
+            className={filter === 'all' ? 'is-on' : undefined}
+            onClick={() => setFilter('all')}
+          >
+            Все
+          </button>
+          <button
+            type="button"
+            className={filter === 'missed' ? 'is-on' : undefined}
+            onClick={() => setFilter('missed')}
+          >
+            Пропущенные
+          </button>
+        </div>
+        <div className="plan-board-scale">
+          <span>Шкала</span>
+          <button
+            type="button"
+            className={scale === 'week' ? 'is-on' : undefined}
+            onClick={() => setScale('week')}
+          >
+            неделя
+          </button>
+          <button
+            type="button"
+            className={scale === 'plan' ? 'is-on' : undefined}
+            onClick={() => setScale('plan')}
+          >
+            план
+          </button>
+        </div>
+      </div>
       {plan.weeks.map((week) => {
         const sessions = sessionsFor(week);
         const typeRank: Record<string, number> = {
@@ -209,7 +261,13 @@ export default function PlanBoard({
             label: entry.labels.join(' + '),
           }));
 
-        const maxKm = Math.max(1, ...days.map((day) => day.km ?? 0));
+        if (filter === 'missed' && !days.some((day) => day.status === 'missed')) {
+          return null;
+        }
+        const maxKm =
+          scale === 'plan'
+            ? planMaxKm
+            : Math.max(1, ...days.map((day) => day.km ?? 0));
         const planned = week.km;
         const actual = days.reduce(
           (sum, day) => sum + (day.actualKm ?? 0),
@@ -220,8 +278,10 @@ export default function PlanBoard({
           planned > 0 && hasActual
             ? Math.round((actual / planned) * 100)
             : null;
-        const isOpen = openWeeks.has(week.week);
+        const isOpen =
+          filter === 'missed' ? true : openWeeks.has(week.week);
         const isCurrent = current?.week === week.week;
+        visibleWeeks += 1;
 
         return (
           <section
@@ -268,7 +328,9 @@ export default function PlanBoard({
                       : 0;
                   return (
                     <div
-                      className={`plan-day type-${day.type}`}
+                      className={`plan-day type-${day.type}${
+                        day.date === today ? ' is-today' : ''
+                      }`}
                       key={`${day.date}-${day.type}`}
                     >
                       {plannedWidth > 0 && (
@@ -294,54 +356,39 @@ export default function PlanBoard({
                           {day.km != null ? `${day.km} км` : '—'}
                         </span>
                         <span className="plan-day-desc">{day.label}</span>
-                        <span
-                          className={`plan-day-status is-${
-                            day.status ?? 'future'
-                          }`}
-                          title={
-                            day.actualKm != null
-                              ? `Факт: ${day.actualKm} км`
-                              : undefined
-                          }
-                        >
-                          {statusMark(day.status)}
-                        </span>
-                        {day.workoutId && (
-                          <span className="plan-day-actions">
-                            <button
-                              type="button"
-                              className={
-                                day.status === 'done' ? 'is-on' : undefined
-                              }
-                              aria-label="Сделано"
-                              onClick={() =>
-                                onStatus(
-                                  day.workoutId as string,
-                                  day.status === 'done' ? 'planned' : 'done'
-                                )
-                              }
-                            >
-                              <AppIcon name="check" size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              className={
-                                day.status === 'missed'
-                                  ? 'is-on is-missed'
-                                  : undefined
-                              }
-                              aria-label="Пропущено"
-                              onClick={() =>
-                                onStatus(
-                                  day.workoutId as string,
-                                  day.status === 'missed'
+                        {day.workoutId ? (
+                          <button
+                            type="button"
+                            className={`plan-day-switch is-${
+                              day.status ?? 'planned'
+                            }`}
+                            title="Сделано → пропущено → сбросить"
+                            aria-label="Отметить выполнение"
+                            onClick={() => {
+                              const next =
+                                day.status === 'done'
+                                  ? 'missed'
+                                  : day.status === 'missed'
                                     ? 'planned'
-                                    : 'missed'
-                                )
-                              }
-                            >
-                              <AppIcon name="close" size={13} />
-                            </button>
+                                    : 'done';
+                              onStatus(day.workoutId as string, next);
+                            }}
+                          >
+                            {day.status === 'done' ? (
+                              <AppIcon name="check" size={14} />
+                            ) : day.status === 'missed' ? (
+                              <AppIcon name="close" size={14} />
+                            ) : (
+                              <span className="plan-day-dot" />
+                            )}
+                          </button>
+                        ) : (
+                          <span
+                            className={`plan-day-status is-${
+                              day.status ?? 'future'
+                            }`}
+                          >
+                            {statusMark(day.status)}
                           </span>
                         )}
                       </div>
@@ -353,6 +400,9 @@ export default function PlanBoard({
           </section>
         );
       })}
+      {filter === 'missed' && visibleWeeks === 0 && (
+        <div className="plan-board-hint">Пропущенных тренировок нет.</div>
+      )}
     </div>
   );
 }
