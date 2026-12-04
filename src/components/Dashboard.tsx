@@ -716,8 +716,8 @@ export default function Dashboard({
                 <div className="morning-notes">
                   <span>
                     {morning.readiness.hasCheckin
-                      ? 'сон + пульс + субъективная оценка'
-                      : 'только данные: сон и пульс'}
+                      ? 'сон + пульс + нагрузка + субъективная оценка'
+                      : 'только данные: сон, пульс и нагрузка'}
                   </span>
                   {morning.readiness.sleepScore != null && (
                     <span>сон {morning.readiness.sleepScore}</span>
