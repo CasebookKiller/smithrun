@@ -178,7 +178,9 @@ export default function FormV2Card() {
             {Math.round(model.zones.tempoMax * 100)}% (
             {model.zones.source === 'rpe'
               ? `по RPE, ${model.zones.ratings} оценок`
-              : 'универсальные'}
+              : model.zones.source === 'karvonen'
+                ? 'по пульсу покоя (Karvonen)'
+                : 'универсальные'}
             )
           </div>
         </>

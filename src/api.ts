@@ -144,7 +144,7 @@ export interface FormModelData {
   zones: {
     easyMax: number;
     tempoMax: number;
-    source: 'universal' | 'rpe';
+    source: 'universal' | 'karvonen' | 'rpe';
     ratings: number;
   };
   samples: number;
