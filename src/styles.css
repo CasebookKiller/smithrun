@@ -4645,3 +4645,53 @@ body:has(.p-dialog-mask) {
   outline-offset: 3px;
   border-radius: 8px;
 }
+
+/* Расшифровка качественной тренировки */
+.global-week-hint {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #8b93a7;
+}
+
+.quality-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #aeb5c4;
+}
+
+.quality-legend > b {
+  margin-bottom: 0.1rem;
+  font-size: 0.75rem;
+  color: #e8a838;
+}
+
+.quality-legend-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.quality-legend-key {
+  flex: 0 0 9.8rem;
+  color: #d7dbe4;
+}
+
+@media (max-width: 640px) {
+  .quality-legend-row {
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+
+  .quality-legend-key {
+    flex: none;
+    color: #e8a838;
+  }
+}

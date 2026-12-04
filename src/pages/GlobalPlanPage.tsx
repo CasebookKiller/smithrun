@@ -22,6 +22,37 @@ interface ViewProps {
   onOpenRace: (raceId: string) => void;
 }
 
+/** Что стоит за короткой формулировкой качественной тренировки. */
+const QUALITY_HINTS: Record<string, string> = {
+  'ровный + 4×100 м':
+    'Ровный бег, в конце 4 ускорения по 100 м — быстро и расслабленно, не спринт.',
+  'ровный + 6×100 м':
+    'Ровный бег, в конце 6 ускорений по 100 м — быстрее темпа, но без закрепощения.',
+  'фартлек 6×2 мин':
+    '6 раз по 2 минуты быстрее, между ними 1–2 минуты лёгкого бега.',
+  'темп 20–30 мин':
+    '20–30 минут в пороговом темпе — «комфортно тяжело», говорить короткими фразами.',
+  'темп 20–30 мин в целевом':
+    '20–30 минут в темпе, в котором планируешь бежать старт.',
+  'интервалы 6×800 м':
+    '6 отрезков по 800 м в целевом темпе, между ними 2–3 минуты лёгкого бега.',
+  'отрезки в целевом темпе':
+    'Отрезки по 1–2 км в целевом темпе старта, между ними лёгкий бег.',
+  '2×1 км в целевом темпе':
+    '2 отрезка по 1 км в целевом темпе, между ними 2 минуты лёгкого бега.',
+  'Только лёгкий бег':
+    'Весь объём в лёгком темпе, без быстрых отрезков.',
+  'Контрольный старт':
+    'Старт B или C: небольшая разгрузка до него и восстановление после.',
+  'Восстановление':
+    'Неделя после контрольного старта — объём снижен, без качественной работы.',
+  'Старт': 'Неделя главного старта.',
+};
+
+function qualityHint(quality: string): string | null {
+  return QUALITY_HINTS[quality] ?? null;
+}
+
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
   build: 'объём',
@@ -369,6 +400,11 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                       {fmtShort(currentWeek.endDate)}
                     </b>
                   </div>
+                  {qualityHint(currentWeek.quality) && (
+                    <div className="global-week-hint">
+                      {qualityHint(currentWeek.quality)}
+                    </div>
+                  )}
                   {currentWeek.races.length > 0 && (
                     <div className="global-races">
                       {currentWeek.races.map((race) => (
@@ -399,6 +435,21 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                 />
               </summary>
               <div className="prep-panel-body">
+                {[...new Set(plan.weeks.map((week) => week.quality))]
+                  .filter((quality) => qualityHint(quality))
+                  .length > 0 && (
+                  <div className="quality-legend">
+                    <b>Расшифровка качества</b>
+                    {[...new Set(plan.weeks.map((week) => week.quality))]
+                      .filter((quality) => qualityHint(quality))
+                      .map((quality) => (
+                        <div className="quality-legend-row" key={quality}>
+                          <span className="quality-legend-key">{quality}</span>
+                          <span>{qualityHint(quality)}</span>
+                        </div>
+                      ))}
+                  </div>
+                )}
                 <div className="prep-plan-weeks global-weeks">
                   {plan.weeks.map((week) => (
                     <div
