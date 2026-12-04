@@ -156,6 +156,30 @@ export interface FormModelData {
   };
 }
 
+export interface ProgressionCriterion {
+  key: string;
+  label: string;
+  have: number;
+  need: number;
+  unit: string;
+  ok: boolean;
+}
+
+export interface ProgressionLevel {
+  target: number;
+  label: string;
+  status: 'ready' | 'close' | 'not_yet';
+  criteria: ProgressionCriterion[];
+  readyCount: number;
+  total: number;
+}
+
+export interface Progression {
+  current: ProgressionLevel | null;
+  next: ProgressionLevel | null;
+  levels: ProgressionLevel[];
+}
+
 export interface MethodologySection {
   title: string;
   rows: Array<{ label: string; value: string }>;
@@ -781,6 +805,9 @@ export const api = {
       sections: MethodologySection[];
       generatedAt: string;
     }>('/training/methodology');
+  },
+  async trainingProgression() {
+    return request<{ ok: true } & Progression>('/training/progression');
   },
   async trainingFormModel() {
     return request<{ ok: true; model: FormModelData }>(

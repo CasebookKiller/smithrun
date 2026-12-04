@@ -11,6 +11,7 @@ import {
   type GlobalPlan,
   type PeriodRecommendation,
   type PlannedRace,
+  type Progression,
   type TrainingSummary,
 } from '../api';
 import AppIcon from './AppIcon';
@@ -92,6 +93,7 @@ export default function Dashboard({
     useState<PeriodRecommendation | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
+  const [progression, setProgression] = useState<Progression | null>(null);
   const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
   const [entryTotal, setEntryTotal] = useState(0);
   const [latestEntry, setLatestEntry] = useState<{
@@ -145,11 +147,19 @@ export default function Dashboard({
 
   // Старты, общий план и записи от периода не зависят — грузим один раз.
   const loadMeta = useCallback(async () => {
-    const [races, plan, stats] = await Promise.all([
+    const [races, plan, stats, progressionRes] = await Promise.all([
       api.plannedRaces().catch(() => null),
       api.globalPlan().catch(() => null),
       api.entryStats().catch(() => null),
+      api.trainingProgression().catch(() => null),
     ]);
+    if (progressionRes) {
+      setProgression({
+        current: progressionRes.current,
+        next: progressionRes.next,
+        levels: progressionRes.levels,
+      });
+    }
     if (races) setPlanned(races.items);
     if (plan) setGlobalPlan(plan.plan);
     if (stats) {
@@ -380,6 +390,62 @@ export default function Dashboard({
             </>
           )}
         </article>
+
+        {progression?.next && (
+          <article className="dash-card dash-level">
+            <div className="dash-head">
+              <span className="dash-title">
+                <AppIcon name="military_tech" size={18} /> Следующий уровень
+              </span>
+              <span className="dash-level-target">
+                {progression.next.label}
+              </span>
+            </div>
+            <div className="dash-level-bar">
+              <span
+                style={{
+                  width: `${
+                    (progression.next.readyCount / progression.next.total) * 100
+                  }%`,
+                }}
+              />
+            </div>
+            <div className="dash-level-note">
+              {progression.current
+                ? `Сейчас: ${progression.current.label}`
+                : 'Пока без уровня'}
+              {' · '}осталось{' '}
+              {progression.next.total - progression.next.readyCount} из{' '}
+              {progression.next.total}
+            </div>
+            <ul className="dash-level-missing">
+              {progression.next.criteria
+                .filter((criterion) => !criterion.ok)
+                .map((criterion) => (
+                  <li key={criterion.key}>
+                    <span>{criterion.label}</span>
+                    <b>
+                      {fmtNum(criterion.have)} / {fmtNum(criterion.need)}{' '}
+                      {criterion.unit}
+                    </b>
+                  </li>
+                ))}
+            </ul>
+          </article>
+        )}
+
+        {progression && !progression.next && (
+          <article className="dash-card dash-level">
+            <div className="dash-head">
+              <span className="dash-title">
+                <AppIcon name="military_tech" size={18} /> Лестница уровней
+              </span>
+            </div>
+            <div className="dash-level-note">
+              Пройдены все уровни до 100 км.
+            </div>
+          </article>
+        )}
 
         <article className="dash-card dash-next">
           <div className="dash-head">

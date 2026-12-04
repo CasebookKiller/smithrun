@@ -4184,3 +4184,53 @@ body:has(.p-dialog-mask) {
 .form-unavailable b {
   color: #c3c8d4;
 }
+
+/* Лестница уровней на дашборде */
+.dash-level-target {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e8a838;
+}
+
+.dash-level-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 0.4rem 0 0.35rem;
+}
+
+.dash-level-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #e8a838;
+}
+
+.dash-level-note {
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.dash-level-missing {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dash-level-missing li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+}
+
+.dash-level-missing b {
+  color: #e8a838;
+  white-space: nowrap;
+}
