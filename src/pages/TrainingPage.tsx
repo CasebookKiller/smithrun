@@ -119,6 +119,10 @@ export default function TrainingPage({
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [tab, setTab] = useState<'plan' | 'runs' | 'settings'>('plan');
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [tab]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
@@ -377,19 +381,19 @@ export default function TrainingPage({
 
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">
-          <div className="prep-panel-head">
-            <AppIcon name="directions_run" size={18} />
-            <span>Пробежки</span>
-            <span className="prep-panel-count">{runs.length}</span>
-            {ratedCount < 5 && (
+          {ratedCount < 5 && (
+            <div className="prep-panel-head prep-panel-head--hint">
               <span
                 className="rpe-counter"
                 title="RPE помогает модели отличать усилие от лёгкого бега"
               >
                 RPE {ratedCount}/5
               </span>
-            )}
-          </div>
+              <span className="prep-hint">
+                Отметь усилие у нескольких пробежек — модель точнее поймёт темп.
+              </span>
+            </div>
+          )}
           <div className="prep-panel-body">
             <details className="rpe-help">
               <summary>
