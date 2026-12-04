@@ -14,6 +14,7 @@ import {
   type GlobalPlan,
   type PlannedRace,
   type Progression,
+  type TrainingLoad,
   type TrainingSummary,
 } from '../api';
 import AppIcon from './AppIcon';
@@ -122,6 +123,7 @@ export default function Dashboard({
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [progression, setProgression] = useState<Progression | null>(null);
+  const [load, setLoad] = useState<TrainingLoad | null>(null);
   const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
   const [entryTotal, setEntryTotal] = useState(0);
   const [latestEntry, setLatestEntry] = useState<{
@@ -173,12 +175,14 @@ export default function Dashboard({
 
   // Старты, общий план и записи от периода не зависят — грузим один раз.
   const loadMeta = useCallback(async () => {
-    const [races, plan, stats, progressionRes] = await Promise.all([
+    const [races, plan, stats, progressionRes, loadRes] = await Promise.all([
       api.plannedRaces().catch(() => null),
       api.globalPlan().catch(() => null),
       api.entryStats().catch(() => null),
       api.trainingProgression().catch(() => null),
+      api.trainingLoad(90).catch(() => null),
     ]);
+    if (loadRes) setLoad(loadRes);
     if (progressionRes) {
       setProgression({
         current: progressionRes.current,
@@ -282,6 +286,23 @@ export default function Dashboard({
         .join(' · '),
       life: 4000,
     });
+  };
+
+  const loadMax = Math.max(
+    1,
+    ...(load?.series ?? []).flatMap((point) => [point.ctl, point.atl])
+  );
+  const loadPath = (key: 'ctl' | 'atl') => {
+    const points = load?.series ?? [];
+    if (points.length === 0) return '';
+    return points
+      .map((point, index) => {
+        const x =
+          points.length > 1 ? (index / (points.length - 1)) * 300 : 0;
+        const y = 66 - (point[key] / loadMax) * 58;
+        return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+      })
+      .join(' ');
   };
 
   const saveBody = async () => {
@@ -708,6 +729,58 @@ export default function Dashboard({
                     : 'добавь два замера: начало года и сегодня'}
                 </span>
               </div>
+            </div>
+          </article>
+        )}
+
+        {load?.current && (
+          <article className="dash-card dash-load">
+            <div className="dash-head">
+              <span className="dash-title">
+                <AppIcon name="battery_charging_full" size={18} /> Нагрузка и
+                восстановление
+              </span>
+              <span
+                className={`load-status is-${load.current.status.key}`}
+              >
+                {load.current.status.label}
+              </span>
+            </div>
+            <div className="dash-load-stats">
+              <div>
+                <b>{fmtNum(load.current.ctl)}</b>
+                <span>Fitness · 45 дн</span>
+              </div>
+              <div>
+                <b>{fmtNum(load.current.atl)}</b>
+                <span>Fatigue · 12 дн</span>
+              </div>
+              <div>
+                <b>{fmtNum(load.current.tsb)}</b>
+                <span>Form</span>
+              </div>
+            </div>
+            {load.series.length > 1 && (
+              <svg
+                className="dash-load-chart"
+                viewBox="0 0 300 70"
+                preserveAspectRatio="none"
+                aria-label="Fitness и Fatigue за 90 дней"
+              >
+                <polyline
+                  className="load-line is-ctl"
+                  points={loadPath('ctl')}
+                />
+                <polyline
+                  className="load-line is-atl"
+                  points={loadPath('atl')}
+                />
+              </svg>
+            )}
+            <div className="dash-load-legend">
+              <span className="is-ctl">Fitness</span>
+              <span className="is-atl">Fatigue</span>
+              <span className="dash-load-days">90 дней</span>
             </div>
           </article>
         )}

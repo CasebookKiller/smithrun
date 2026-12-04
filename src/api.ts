@@ -478,6 +478,25 @@ export interface TrainingRun {
   } | null;
 }
 
+export interface TrainingLoadPoint {
+  date: string;
+  load: number;
+  ctl: number;
+  atl: number;
+  tsb: number;
+}
+
+export interface TrainingLoad {
+  days: number;
+  hrMax: number;
+  current:
+    | (TrainingLoadPoint & {
+        status: { key: string; label: string };
+      })
+    | null;
+  series: TrainingLoadPoint[];
+}
+
 export interface BodyMetricSummary {
   latest: number;
   latestDate: string | null;
@@ -995,6 +1014,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  },
+  async trainingLoad(days = 90) {
+    return request<TrainingLoad>(`/training/load?days=${days}`);
   },
   async trainingSummary(days = 90) {
     return request<{

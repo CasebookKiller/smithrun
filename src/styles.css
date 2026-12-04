@@ -5306,3 +5306,100 @@ button.dash-bar-col {
   font-size: 0.76rem;
   color: #e7d3a8;
 }
+
+/* Нагрузка и восстановление */
+.dash-load {
+  grid-column: 1 / -1;
+}
+
+.dash-load-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.dash-load-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dash-load-stats b {
+  font-size: 1.05rem;
+  color: #e7e9ee;
+}
+
+.dash-load-stats span {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.dash-load-chart {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+
+.load-line {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.load-line.is-ctl {
+  stroke: #e8a838;
+}
+
+.load-line.is-atl {
+  stroke: #ff9b6b;
+}
+
+.dash-load-legend {
+  display: flex;
+  gap: 0.7rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.dash-load-legend .is-ctl {
+  color: #e8a838;
+}
+
+.dash-load-legend .is-atl {
+  color: #ff9b6b;
+}
+
+.dash-load-days {
+  margin-left: auto;
+}
+
+.load-status {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #aeb5c4;
+}
+
+.load-status.is-fresh {
+  color: #8ed08e;
+  border-color: rgba(142, 208, 142, 0.4);
+}
+
+.load-status.is-loaded,
+.load-status.is-neutral {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.4);
+}
+
+.load-status.is-deep,
+.load-status.is-overload {
+  color: #ff8b8b;
+  border-color: rgba(255, 139, 139, 0.45);
+}
