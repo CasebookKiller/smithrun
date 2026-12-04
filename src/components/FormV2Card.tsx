@@ -88,6 +88,21 @@ export default function FormV2Card() {
             </div>
           )}
 
+          {model.targets.some((target) => target.status === 'none') && (
+            <div className="form-unavailable">
+              <div className="account-hint">Пока не считаем:</div>
+              <ul>
+                {model.targets
+                  .filter((target) => target.status === 'none')
+                  .map((target) => (
+                    <li key={target.target}>
+                      <b>{target.target} км</b> — {target.reason}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+
           {model.composite.length > 0 && (
             <div className="form-predictions">
               {model.composite.map((prediction) => (

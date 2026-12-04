@@ -4169,3 +4169,18 @@ body:has(.p-dialog-mask) {
 .note-dialog-actions {
   justify-content: center;
 }
+
+.form-unavailable ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  color: #8b93a7;
+}
+
+.form-unavailable b {
+  color: #c3c8d4;
+}

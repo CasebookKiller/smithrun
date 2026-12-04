@@ -144,6 +144,12 @@ export interface FormModelData {
   };
   samples: number;
   composite: FormModelPrediction[];
+  targets: Array<{
+    target: number;
+    status: 'direct' | 'approx' | 'none';
+    samples: number;
+    reason: string | null;
+  }>;
   dataQuality: {
     level: 'ok' | 'partial' | 'insufficient';
     checks: FormModelCheck[];
