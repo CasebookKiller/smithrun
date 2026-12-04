@@ -4705,15 +4705,16 @@ body:has(.p-dialog-mask) {
 /* Столбики объёма: номер недели и текущая неделя */
 .dash-bars {
   align-items: stretch;
-  height: 72px;
+  gap: 1px;
+  height: 62px;
 }
 
 .dash-bar-col {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .dash-bar-track {
@@ -4729,7 +4730,7 @@ body:has(.p-dialog-mask) {
 }
 
 .dash-bar-week {
-  font-size: 0.52rem;
+  font-size: 0.5rem;
   line-height: 1;
   text-align: center;
   color: #6b7280;
