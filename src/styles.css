@@ -4492,3 +4492,23 @@ body:has(.p-dialog-mask) {
 .plan-revise .p-button {
   margin-left: auto;
 }
+
+/* Роль старта в карточке готовности */
+.readiness-role {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.readiness-role.is-main {
+  color: #e8a838;
+}
+
+/* Предпросмотр плана для не-главного старта */
+.prep-preview-plan > summary {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: #e8a838;
+  cursor: pointer;
+}

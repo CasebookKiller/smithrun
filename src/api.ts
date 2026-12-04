@@ -182,6 +182,7 @@ export interface SavedPlan {
     planned: number;
     percent: number;
   };
+  stale?: { stale: boolean; reasons: string[] };
 }
 
 export interface ProgressionCriterion {
@@ -511,6 +512,13 @@ export interface Readiness {
   predictedSec: number;
   predictedLabel: string;
   heuristicLabel: string;
+  isMainRace?: boolean;
+  mainRace?: {
+    id: string;
+    name: string | null;
+    date: string;
+    distanceKm: number;
+  } | null;
   predictionCalibrated?: boolean;
   dataQuality?: {
     level: 'ok' | 'partial' | 'insufficient';

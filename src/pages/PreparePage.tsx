@@ -675,6 +675,17 @@ function ReadinessBlock({
             {LEVEL_LABELS[data.level]} · текущая оценка {data.predictedLabel}
             {data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}
           </span>
+          <span
+            className={`readiness-role${
+              data.isMainRace ? ' is-main' : ''
+            }`}
+          >
+            {data.isMainRace
+              ? 'главный старт · активный план'
+              : data.mainRace
+                ? `прогноз для этого старта · план под ${data.mainRace.distanceKm} км`
+                : 'прогноз для этого старта'}
+          </span>
         </div>
           <AppIcon name="expand_more" size={18} className="prep-chevron" />
         </summary>
@@ -762,9 +773,17 @@ function ReadinessBlock({
         </>
       )}
 
-      {data.plan && (
-        <TrainingPlanBlock plan={data.plan} autoOpen={autoOpenPlan} />
-      )}
+      {data.plan &&
+        (data.isMainRace ? (
+          <TrainingPlanBlock plan={data.plan} autoOpen={autoOpenPlan} />
+        ) : (
+          <details className="prep-preview-plan">
+            <summary>
+              Если бы этот старт был главным — предпросмотр плана
+            </summary>
+            <TrainingPlanBlock plan={data.plan} autoOpen={false} />
+          </details>
+        ))}
 
       <div className="prep-share-actions">
         <Button

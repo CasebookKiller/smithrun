@@ -466,6 +466,22 @@ export function GlobalPlanView({ onOpenPrepare }: ViewProps) {
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
+                    {saved.stale?.stale && (
+                      <div className="plan-revise">
+                        <span>
+                          План устарел: {saved.stale.reasons.join('; ')}.
+                        </span>
+                        <Button
+                          size="small"
+                          outlined
+                          disabled={savingPlan}
+                          onClick={() => void savePlan()}
+                        >
+                          {savingPlan ? 'Пересобираем…' : 'Пересобрать'}
+                        </Button>
+                      </div>
+                    )}
+
                     {saved.progress && saved.progress.missed > 0 && (
                       <div className="plan-revise">
                         <span>
