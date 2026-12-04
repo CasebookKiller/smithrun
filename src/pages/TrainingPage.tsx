@@ -397,39 +397,26 @@ export default function TrainingPage({
             </div>
           )}
           <div className="prep-panel-body">
-            <details className="rpe-help">
-              <summary>
-                <AppIcon name="help" size={16} />
-                <span>Как ставить RPE — усилие тренировки</span>
-              </summary>
-              <div className="rpe-help-body">
-                <div className="rpe-row">
-                  <span className="rpe-stars">1–2</span>
-                  <span>очень легко — восстановление, можно петь</span>
-                </div>
-                <div className="rpe-row">
-                  <span className="rpe-stars">3–4</span>
-                  <span>легко — разговорный темп</span>
-                </div>
-                <div className="rpe-row">
-                  <span className="rpe-stars">5–6</span>
-                  <span>умеренно — темповая, говорить короткими фразами</span>
-                </div>
-                <div className="rpe-row">
-                  <span className="rpe-stars">7–8</span>
-                  <span>тяжело — порог и интервалы, только слова</span>
-                </div>
-                <div className="rpe-row">
-                  <span className="rpe-stars">9–10</span>
-                  <span>максимум — забег, говорить нельзя</span>
-                </div>
-                <div className="rpe-help-note">
-                  Шкала 1–10, как в Strava и Intervals.icu. Оценивай каждую
-                  пробежку: без RPE тип усилия угадывается только по пульсу.
-                  Без выбранной цифры — ещё не оценено.
-                </div>
+            <div className="rpe-info">
+              <div className="rpe-info-head">
+                <AppIcon name="insights" size={16} />
+                <span>Что даёт RPE</span>
               </div>
-            </details>
+              <ul>
+                <li>
+                  Пульс не отличает усилие от жары, горок и усталости — RPE
+                  уточняет, какой это был бег.
+                </li>
+                <li>
+                  С RPE модель калибрует зоны и точнее прогнозирует темп на
+                  дистанциях.
+                </li>
+                <li>
+                  Без RPE пробежка считается лёгкой по умолчанию: прогноз менее
+                  точный, зоны остаются универсальными.
+                </li>
+              </ul>
+            </div>
 
             <div className="prep-toolbar">
               <span className="prep-hint">
@@ -721,8 +708,29 @@ export default function TrainingPage({
       >
         <div className="rpe-dialog-body">
           <div className="rpe-dialog-hint">
-            Насколько тяжело было? 1–2 очень легко, 3–4 легко, 5–6 умеренно,
-            7–8 тяжело, 9–10 максимум.
+            Насколько тяжело было? Шкала 1–10, как в Strava и Intervals.icu.
+          </div>
+          <div className="rpe-dialog-scale">
+            <div className="rpe-row">
+              <span className="rpe-stars">1–2</span>
+              <span>очень легко — восстановление, можно петь</span>
+            </div>
+            <div className="rpe-row">
+              <span className="rpe-stars">3–4</span>
+              <span>легко — разговорный темп</span>
+            </div>
+            <div className="rpe-row">
+              <span className="rpe-stars">5–6</span>
+              <span>умеренно — темповая, говорить короткими фразами</span>
+            </div>
+            <div className="rpe-row">
+              <span className="rpe-stars">7–8</span>
+              <span>тяжело — порог и интервалы, только слова</span>
+            </div>
+            <div className="rpe-row">
+              <span className="rpe-stars">9–10</span>
+              <span>максимум — забег, говорить нельзя</span>
+            </div>
           </div>
           <div className="rpe-grid">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (

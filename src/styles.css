@@ -3749,32 +3749,32 @@ body:has(.p-dialog-mask) {
 }
 
 /* Подсказка по RPE в списке пробежек */
-.rpe-help {
+.rpe-info {
+  padding: 0.6rem 0.75rem;
   border-radius: 12px;
   background: rgba(232, 168, 56, 0.06);
   border: 1px solid rgba(232, 168, 56, 0.18);
 }
 
-.rpe-help > summary {
+.rpe-info-head {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.3rem;
   font-size: 0.8rem;
+  font-weight: 600;
   color: #e8a838;
-  cursor: pointer;
-  list-style: none;
 }
 
-.rpe-help > summary::-webkit-details-marker {
-  display: none;
-}
-
-.rpe-help-body {
+.rpe-info ul {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0 0.75rem 0.7rem;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #aeb5c4;
 }
 
 .rpe-row {
@@ -3788,12 +3788,6 @@ body:has(.p-dialog-mask) {
   flex: 0 0 3.6rem;
   color: #e8a838;
   font-weight: 600;
-}
-
-.rpe-help-note {
-  margin-top: 0.3rem;
-  font-size: 0.75rem;
-  color: #8b93a7;
 }
 
 /* Условия пробежки: высота и погода с источником */
@@ -4108,6 +4102,16 @@ body:has(.p-dialog-mask) {
 .rpe-dialog-hint {
   font-size: 0.78rem;
   color: #8b93a7;
+}
+
+.rpe-dialog-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(232, 168, 56, 0.06);
+  border: 1px solid rgba(232, 168, 56, 0.18);
 }
 
 .rpe-grid {
