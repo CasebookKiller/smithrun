@@ -99,8 +99,10 @@ function weekSessions(week: PlanWeek): PlanSession[] {
   return list;
 }
 
-/** Строка по дням: «Пн 7.7 км качество · Вт 4.7 км легко + силовые». */
-function weekDayLine(week: PlanWeek): string {
+/** Дни недели: километры и типы тренировок, по одной строке на день. */
+function weekDayRows(
+  week: PlanWeek
+): Array<{ day: string; km: number; labels: string[] }> {
   const order: string[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
   const days = new Map<string, { km: number; labels: string[] }>();
 
@@ -119,9 +121,21 @@ function weekDayLine(week: PlanWeek): string {
 
   return [...days.entries()]
     .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
-    .map(([day, info]) => {
-      const km = info.km > 0 ? `${Math.round(info.km * 10) / 10} км` : '';
-      return `${DAY_LABELS[day] ?? day} ${km} ${info.labels.join(' + ')}`
+    .map(([day, info]) => ({
+      day,
+      km: Math.round(info.km * 10) / 10,
+      labels: info.labels,
+    }));
+}
+
+/** Строка по дням: «Пн 7.7 км качество · Вт 4.7 км легко + силовые». */
+function weekDayLine(week: PlanWeek): string {
+  return weekDayRows(week)
+    .map((row) => {
+      const km = row.km > 0 ? `${row.km} км` : '';
+      return `${DAY_LABELS[row.day] ?? row.day} ${km} ${row.labels.join(
+        ' + '
+      )}`
         .replace(/\s+/g, ' ')
         .trim();
     })
@@ -491,24 +505,14 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                         {qualityHint(label)}
                       </div>
                     ))}
-                  {weekSessions(currentWeek).length > 0 && (
+                  {weekDayRows(currentWeek).length > 0 && (
                     <div className="global-week-days">
                       <div className="global-week-days-head">По дням</div>
-                      {weekSessions(currentWeek).map((session, index) => (
-                        <div
-                          className="global-week-day"
-                          key={`${session.day}-${session.type}-${index}`}
-                        >
-                          <span>{DAY_LABELS[session.day] ?? session.day}</span>
-                          <b>
-                            {session.km != null ? `${session.km} км` : '—'}
-                          </b>
-                          <em>
-                            {session.type === 'strength'
-                              ? 'силовые'
-                              : session.label ??
-                                SESSION_LABELS[session.type]}
-                          </em>
+                      {weekDayRows(currentWeek).map((row) => (
+                        <div className="global-week-day" key={row.day}>
+                          <span>{DAY_LABELS[row.day] ?? row.day}</span>
+                          <b>{row.km > 0 ? `${row.km} км` : '—'}</b>
+                          <em>{row.labels.join(' + ')}</em>
                         </div>
                       ))}
                     </div>
