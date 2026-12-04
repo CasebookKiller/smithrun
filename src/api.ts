@@ -561,6 +561,12 @@ export interface Readiness {
     level: 'ok' | 'partial' | 'insufficient';
     checks: FormModelCheck[];
   } | null;
+  formState?: {
+    penaltyPct: number;
+    detrainingPct: number;
+    illnessActive: boolean;
+    daysSinceRun: number | null;
+  } | null;
   projection: {
     weeks: number;
     projectedSec: number;

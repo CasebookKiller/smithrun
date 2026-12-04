@@ -5297,3 +5297,12 @@ button.dash-bar-col {
   color: #8b93a7;
   font-size: 0.72rem;
 }
+
+.prep-warning-note {
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.08);
+  border: 1px solid rgba(232, 168, 56, 0.28);
+  font-size: 0.76rem;
+  color: #e7d3a8;
+}

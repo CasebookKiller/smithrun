@@ -187,11 +187,11 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
+      `К старту через ${data.projection.weeks} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
     );
   } else if (data.plan) {
     lines.push(
-      `К старту через ${data.plan.weeksAvailable} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
+      `К старту через ${data.plan.weeksAvailable} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
     );
   }
   if (data.plan) {
@@ -497,7 +497,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#8ed08e';
     wrapCanvasText(
       ctx,
-      `К старту через ${plan.weeksAvailable} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
+      `К старту через ${plan.weeksAvailable} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
       innerLeft,
       planTop + 64,
       innerWidth,
@@ -756,9 +756,18 @@ function ReadinessBlock({
         <strong>{data.summary.runs}</strong>
       </div>
 
+      {data.formState && data.formState.penaltyPct > 0 && (
+        <div className="prep-warning-note">
+          {data.formState.illnessActive
+            ? 'Учтена болезнь'
+            : `Учтён перерыв ${data.formState.daysSinceRun ?? 0} дн.`}
+          {' — '}прогноз снижен на {data.formState.penaltyPct}%.
+        </div>
+      )}
+
       {data.projection && (
         <div className="prep-projection-note">
-          {`К старту через ${data.projection.weeks} нед. при росте объёма около 6–8% в неделю (каждая 4-я неделя разгрузочная) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
+          {`К старту через ${data.projection.weeks} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
         </div>
       )}
 
