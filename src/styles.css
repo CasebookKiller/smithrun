@@ -4889,3 +4889,7 @@ body:has(.p-dialog-mask) {
   font-size: 0.74rem;
   color: #9aa2b1;
 }
+
+.dash-metric b.is-empty {
+  color: #6b7280;
+}

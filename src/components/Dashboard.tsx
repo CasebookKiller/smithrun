@@ -658,13 +658,17 @@ export default function Dashboard({
                   </span>
                 </div>
               )}
-              {summary.body?.restingHr && (
-                <div className="dash-metric">
-                  <span className="dash-metric-label">ЧСС покоя</span>
+              <div className="dash-metric">
+                <span className="dash-metric-label">ЧСС покоя</span>
+                {summary.body?.restingHr ? (
                   <b>{summary.body.restingHr.latest} уд/мин</b>
-                  <span className="dash-metric-note">
-                    {summary.body.restingHr.year &&
-                    summary.body.restingHr.year.points >= 2
+                ) : (
+                  <b className="is-empty">—</b>
+                )}
+                <span className="dash-metric-note">
+                  {summary.body?.restingHr
+                    ? summary.body.restingHr.year &&
+                      summary.body.restingHr.year.points >= 2
                       ? `${
                           summary.body.restingHr.year.delta > 0 ? '+' : ''
                         }${fmtNum(
@@ -676,10 +680,10 @@ export default function Dashboard({
                         ? `замер ${fmtShort(
                             summary.body.restingHr.latestDate
                           )}`
-                        : 'из профиля'}
-                  </span>
-                </div>
-              )}
+                        : 'из профиля'
+                    : 'добавь два замера: начало года и сегодня'}
+                </span>
+              </div>
             </div>
           </article>
         )}
