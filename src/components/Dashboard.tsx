@@ -262,7 +262,7 @@ export default function Dashboard({
         <article className="dash-card dash-form">
           <div className="dash-head">
             <span className="dash-title">
-              <AppIcon name="trending_up" size={18} /> Период оценки
+              <AppIcon name="trending_up" size={18} /> Сводка за период
             </span>
             <div className="prep-period">
               {PERIODS.map((period) => (
@@ -281,9 +281,9 @@ export default function Dashboard({
               <button
                 type="button"
                 className="prep-help-btn"
-                aria-label="Что значит период оценки"
+                aria-label="Что значит период сводки"
                 aria-expanded={periodHelp}
-                title="Что значит период оценки"
+                title="Что значит период сводки"
                 onClick={() => setPeriodHelp((prev) => !prev)}
               >
                 <AppIcon name="help" size={16} />
@@ -293,7 +293,7 @@ export default function Dashboard({
 
           {periodHelp && (
             <div className="prep-help-pop" role="note">
-              Период оценки — за какой срок считаем пробежки, километры,
+              Период сводки — за какой срок считаем пробежки, километры,
               длинную и темп. Динамика сравнивает выбранный период с
               предыдущим таким же: 90 к 90, 182 к 182, год к году.
               Рекомендация для ИИ всегда считается по последним 90 дням.

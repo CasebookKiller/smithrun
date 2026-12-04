@@ -573,7 +573,7 @@ export default function RacePage({ onBack }: Props) {
                 </div>
 
                 <div className="forecast-breakdown">
-                  <span>Ригель по длинной</span>
+                  <span>По длинной (оценка)</span>
                   <b>{forecast.riegelLabel}</b>
                   <span>По среднему темпу</span>
                   <b>{forecast.paceBasedLabel}</b>
