@@ -4387,3 +4387,10 @@ body:has(.p-dialog-mask) {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+/* Окно сводки на дашборде — не влияет на оценку формы */
+.dash-period-hint {
+  font-size: 0.68rem;
+  color: #8b93a7;
+  margin-right: 0.1rem;
+}

@@ -15,6 +15,9 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import { fmtShort, fmtTarget, km, todayIso } from '../lib/format';
+import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
+
+const PERIODS = [90, 182, 365];
 
 interface Props {
   onOpenPrepare: (raceId?: string) => void;
@@ -83,7 +86,7 @@ export default function Dashboard({
   onOpenPlan,
   onOpenNotes,
 }: Props) {
-  const days = 90;
+  const [days, setDays] = useState(getSummaryDays);
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
@@ -155,8 +158,9 @@ export default function Dashboard({
   }, []);
 
   useEffect(() => {
+    saveSummaryDays(days);
     void loadSummary(days);
-  }, [loadSummary]);
+  }, [loadSummary, days]);
 
   useEffect(() => {
     void loadMeta();
@@ -248,7 +252,19 @@ export default function Dashboard({
             <span className="dash-title">
               <AppIcon name="trending_up" size={18} /> Сводка за период
             </span>
-            <div className="dash-period-label">90 дней</div>
+            <div className="prep-period" title="Меняет только сводку, не оценку формы">
+              <span className="dash-period-hint">окно</span>
+              {PERIODS.map((period) => (
+                <button
+                  key={period}
+                  type="button"
+                  className={`prep-chip${days === period ? ' is-active' : ''}`}
+                  onClick={() => setDays(period)}
+                >
+                  {period} дн.
+                </button>
+              ))}
+            </div>
           </div>
 
           {summary && (
