@@ -1,0 +1,313 @@
+// src/components/PlanBoard.tsx
+//
+// Объединённый план и выполнение: неделя-аккордеон, внутри дни с
+// горизонтальной полосой объёма и статусом выполнения.
+
+import { useEffect, useState } from 'react';
+
+import type { GlobalPlan, PlanSession, PlanWeek, SavedPlan } from '../api';
+import { fmtShort } from '../lib/format';
+import AppIcon from './AppIcon';
+
+const DAY_ORDER: string[] = [
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+];
+
+const DAY_LABELS: Record<string, string> = {
+  mon: 'Пн',
+  tue: 'Вт',
+  wed: 'Ср',
+  thu: 'Чт',
+  fri: 'Пт',
+  sat: 'Сб',
+  sun: 'Вс',
+};
+
+const PHASE_LABELS: Record<string, string> = {
+  base: 'база',
+  build: 'объём',
+  peak: 'пик',
+  taper: 'тейпер',
+  race: 'старт',
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  long: 'длинная',
+  quality: 'качество',
+  easy: 'легко',
+  strength: 'силовые',
+  race: 'старт',
+};
+
+interface DayRow {
+  day: string;
+  date: string;
+  type: string;
+  km: number | null;
+  label: string;
+  actualKm: number | null;
+  status?: 'done' | 'partial' | 'missed';
+  workoutId?: string;
+}
+
+function dateFor(weekStart: string, day: string): string {
+  const index = DAY_ORDER.indexOf(day);
+  const start = new Date(`${weekStart.slice(0, 10)}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + (index >= 0 ? index : 0));
+  return start.toISOString().slice(0, 10);
+}
+
+function sessionsFor(week: PlanWeek): PlanSession[] {
+  if (week.sessions && week.sessions.length > 0) return week.sessions;
+  const list: PlanSession[] = [];
+  if (week.longKm > 0) {
+    list.push({
+      day: week.longDay ?? 'sun',
+      type: 'long',
+      km: week.longKm,
+      label: 'длинная',
+    });
+  }
+  if (week.qualitySessions && week.qualitySessions.length > 0) {
+    for (const item of week.qualitySessions) {
+      list.push({ day: item.day, type: 'quality', km: null, label: item.label });
+    }
+  } else if (week.qualityDay && week.quality) {
+    list.push({
+      day: week.qualityDay,
+      type: 'quality',
+      km: null,
+      label: week.quality,
+    });
+  }
+  return list;
+}
+
+function statusMark(status?: DayRow['status']): string {
+  if (status === 'done') return '✓';
+  if (status === 'partial') return '~';
+  if (status === 'missed') return '✕';
+  return '';
+}
+
+export default function PlanBoard({
+  plan,
+  saved,
+  today,
+  onStatus,
+}: {
+  plan: GlobalPlan;
+  saved: SavedPlan | null;
+  today: string;
+  onStatus: (
+    workoutId: string,
+    status: 'planned' | 'done' | 'missed'
+  ) => void;
+}) {
+  const current = plan.weeks.find(
+    (week) => today >= week.startDate && today <= week.endDate
+  );
+  const [openWeeks, setOpenWeeks] = useState<Set<number>>(
+    () => new Set(current ? [current.week] : [])
+  );
+
+  useEffect(() => {
+    if (current) setOpenWeeks(new Set([current.week]));
+  }, [current?.week]);
+
+  const savedByKey = new Map(
+    (saved?.workouts ?? []).map((workout) => [
+      `${workout.workout_date}|${workout.type}`,
+      workout,
+    ])
+  );
+
+  const toggleWeek = (week: number) => {
+    setOpenWeeks((prev) => {
+      const next = new Set(prev);
+      if (next.has(week)) next.delete(week);
+      else next.add(week);
+      return next;
+    });
+  };
+
+  return (
+    <div className="plan-board">
+      {plan.weeks.map((week) => {
+        const sessions = sessionsFor(week);
+        const days: DayRow[] = sessions.map((session) => {
+          const date = dateFor(week.startDate, session.day);
+          const savedWorkout = savedByKey.get(`${date}|${session.type}`);
+          const manual =
+            savedWorkout?.status === 'done' || savedWorkout?.status === 'missed'
+              ? savedWorkout.status
+              : undefined;
+          const status = manual ?? session.status;
+          return {
+            day: session.day,
+            date,
+            type: session.type,
+            km: session.km,
+            label:
+              session.label ??
+              TYPE_LABELS[session.type] ??
+              session.type,
+            actualKm: session.actualKm ?? null,
+            status,
+            workoutId: savedWorkout?.id,
+          };
+        });
+
+        const maxKm = Math.max(1, ...days.map((day) => day.km ?? 0));
+        const planned = week.km;
+        const actual = days.reduce(
+          (sum, day) => sum + (day.actualKm ?? 0),
+          0
+        );
+        const hasActual = days.some((day) => day.actualKm != null);
+        const percent =
+          planned > 0 && hasActual
+            ? Math.round((actual / planned) * 100)
+            : null;
+        const isOpen = openWeeks.has(week.week);
+        const isCurrent = current?.week === week.week;
+
+        return (
+          <section
+            className={`plan-week-block${isCurrent ? ' is-current' : ''}`}
+            key={week.week}
+          >
+            <button
+              type="button"
+              className="plan-week-head"
+              onClick={() => toggleWeek(week.week)}
+              aria-expanded={isOpen}
+            >
+              <span className="plan-week-name">Неделя {week.week}</span>
+              <span className="plan-week-dates">
+                {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
+              </span>
+              <span className="plan-week-phase">
+                {PHASE_LABELS[week.phase] ?? week.phase}
+              </span>
+              <span className="plan-week-km">
+                {hasActual ? `${Math.round(actual * 10) / 10} / ` : ''}
+                {planned} км
+              </span>
+              {percent != null && (
+                <span className="plan-week-pct">{percent}%</span>
+              )}
+              <AppIcon
+                name="expand_more"
+                size={18}
+                className={`plan-week-chevron${isOpen ? ' is-open' : ''}`}
+              />
+            </button>
+
+            {isOpen && (
+              <div className="plan-week-days">
+                {days.map((day) => {
+                  const plannedWidth =
+                    day.km != null && day.km > 0
+                      ? (day.km / maxKm) * 100
+                      : 0;
+                  const actualWidth =
+                    day.km != null && day.km > 0 && day.actualKm != null
+                      ? Math.min(100, (day.actualKm / day.km) * 100)
+                      : 0;
+                  return (
+                    <div
+                      className={`plan-day type-${day.type}`}
+                      key={`${day.date}-${day.type}`}
+                    >
+                      {plannedWidth > 0 && (
+                        <span
+                          className="plan-day-bar"
+                          style={{ width: `${plannedWidth}%` }}
+                        />
+                      )}
+                      {plannedWidth > 0 && actualWidth > 0 && (
+                        <span
+                          className="plan-day-fill"
+                          style={{
+                            width: `${(plannedWidth * actualWidth) / 100}%`,
+                          }}
+                        />
+                      )}
+                      <div className="plan-day-content">
+                        <span className="plan-day-date">
+                          {DAY_LABELS[day.day] ?? day.day}{' '}
+                          {fmtShort(day.date)}
+                        </span>
+                        <span className="plan-day-km">
+                          {day.km != null ? `${day.km} км` : '—'}
+                        </span>
+                        <span className="plan-day-desc">{day.label}</span>
+                        <span
+                          className={`plan-day-status is-${
+                            day.status ?? 'future'
+                          }`}
+                          title={
+                            day.actualKm != null
+                              ? `Факт: ${day.actualKm} км`
+                              : undefined
+                          }
+                        >
+                          {statusMark(day.status)}
+                        </span>
+                        {day.workoutId && (
+                          <span className="plan-day-actions">
+                            <button
+                              type="button"
+                              className={
+                                day.status === 'done' ? 'is-on' : undefined
+                              }
+                              aria-label="Сделано"
+                              onClick={() =>
+                                onStatus(
+                                  day.workoutId as string,
+                                  day.status === 'done' ? 'planned' : 'done'
+                                )
+                              }
+                            >
+                              <AppIcon name="check" size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              className={
+                                day.status === 'missed'
+                                  ? 'is-on is-missed'
+                                  : undefined
+                              }
+                              aria-label="Пропущено"
+                              onClick={() =>
+                                onStatus(
+                                  day.workoutId as string,
+                                  day.status === 'missed'
+                                    ? 'planned'
+                                    : 'missed'
+                                )
+                              }
+                            >
+                              <AppIcon name="close" size={13} />
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

@@ -421,8 +421,7 @@ export default function Dashboard({
                 <div className="dash-bars" aria-label="Объём по неделям">
                   {weekly.map((week, index) => {
                     const isCurrent = index === weekly.length - 1;
-                    const labelStep =
-                      weekly.length > 30 ? 4 : weekly.length > 18 ? 2 : 1;
+                    const labelStep = weekly.length > 30 ? 4 : 1;
                     const showLabel =
                       index === 0 ||
                       index === weekly.length - 1 ||
