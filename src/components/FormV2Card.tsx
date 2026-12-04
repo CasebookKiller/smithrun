@@ -120,6 +120,14 @@ export default function FormV2Card() {
             HRmax {model.hrMax} ({SOURCE_LABELS[model.hrMaxSource]}) · выборка{' '}
             {model.samples} усилий
           </div>
+          <div className="account-hint">
+            Зоны: лёгкая до {Math.round(model.zones.easyMax * 100)}% · темп до{' '}
+            {Math.round(model.zones.tempoMax * 100)}% (
+            {model.zones.source === 'rpe'
+              ? `по RPE, ${model.zones.ratings} оценок`
+              : 'универсальные'}
+            )
+          </div>
         </>
       )}
     </section>

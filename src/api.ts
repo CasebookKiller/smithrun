@@ -136,6 +136,12 @@ export interface FormModelPrediction {
 export interface FormModelData {
   hrMax: number;
   hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
+  zones: {
+    easyMax: number;
+    tempoMax: number;
+    source: 'universal' | 'rpe';
+    ratings: number;
+  };
   samples: number;
   composite: FormModelPrediction[];
   dataQuality: {
