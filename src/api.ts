@@ -520,6 +520,8 @@ export interface MorningReadiness {
   subjectiveScore: number | null;
   sleepScore: number | null;
   rhrScore: number | null;
+  tsb: number | null;
+  tsbScore: number | null;
   rhrDelta: number | null;
   baselineRhr: number | null;
   sleepDurationMin: number | null;

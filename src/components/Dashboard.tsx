@@ -722,6 +722,9 @@ export default function Dashboard({
                   {morning.readiness.sleepScore != null && (
                     <span>сон {morning.readiness.sleepScore}</span>
                   )}
+                  {morning.readiness.tsbScore != null && (
+                    <span>нагрузка {morning.readiness.tsbScore}</span>
+                  )}
                   {morning.readiness.rhrDelta != null && (
                     <span>
                       пульс покоя{' '}
