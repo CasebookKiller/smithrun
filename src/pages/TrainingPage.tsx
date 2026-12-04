@@ -347,21 +347,24 @@ export default function TrainingPage({
       </header>
 
       <main className="timeline-main prep-main">
-        <div className="prep-tabs training-tabs">
+        <div className="prep-tabs training-tabs" role="tablist" aria-label="Разделы тренировок">
           {[
-            { key: 'plan', label: 'План' },
-            { key: 'runs', label: 'Пробежки' },
-            { key: 'settings', label: 'Настройки' },
+            { key: 'plan' as const, label: 'План' },
+            { key: 'runs' as const, label: 'Пробежки', count: runs.length },
+            { key: 'settings' as const, label: 'Настройки' },
           ].map((item) => (
             <button
               key={item.key}
               type="button"
+              role="tab"
+              aria-selected={tab === item.key}
               className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
-              onClick={() =>
-                setTab(item.key as 'plan' | 'runs' | 'settings')
-              }
+              onClick={() => setTab(item.key)}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.count != null && item.count > 0 && (
+                <span className="prep-tab-count">{item.count}</span>
+              )}
             </button>
           ))}
         </div>
@@ -373,8 +376,8 @@ export default function TrainingPage({
         {tab === 'settings' && <TrainingParams />}
 
         {tab === 'runs' && (
-        <details className="prep-panel" open>
-          <summary className="prep-panel-head">
+        <section className="prep-panel prep-panel-static">
+          <div className="prep-panel-head">
             <AppIcon name="directions_run" size={18} />
             <span>Пробежки</span>
             <span className="prep-panel-count">{runs.length}</span>
@@ -386,8 +389,7 @@ export default function TrainingPage({
                 RPE {ratedCount}/5
               </span>
             )}
-            <AppIcon name="expand_more" size={18} className="prep-chevron" />
-          </summary>
+          </div>
           <div className="prep-panel-body">
             <details className="rpe-help">
               <summary>
@@ -558,7 +560,7 @@ export default function TrainingPage({
               </Button>
             )}
           </div>
-        </details>
+        </section>
         )}
       </main>
 
