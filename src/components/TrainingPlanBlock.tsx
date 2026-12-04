@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 
 import type { TrainingPlan } from '../api';
+import AppIcon from './AppIcon';
 import { fmtShort } from '../lib/format';
 
 const PHASE_LABELS: Record<TrainingPlan['weeks'][number]['phase'], string> = {
@@ -45,6 +46,7 @@ export default function TrainingPlanBlock({
         <span className="prep-plan-projected">
           {plan.projectedLabel} · −{plan.improvementPct}%
         </span>
+        <AppIcon name="expand_more" size={18} className="prep-plan-chevron" />
       </summary>
 
       <div className="prep-plan-body">

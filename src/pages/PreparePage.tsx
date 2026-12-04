@@ -777,12 +777,12 @@ function ReadinessBlock({
         (data.isMainRace ? (
           <TrainingPlanBlock plan={data.plan} autoOpen={autoOpenPlan} />
         ) : (
-          <details className="prep-preview-plan">
-            <summary>
+          <>
+            <div className="prep-preview-note">
               Если бы этот старт был главным — предпросмотр плана
-            </summary>
+            </div>
             <TrainingPlanBlock plan={data.plan} autoOpen={false} />
-          </details>
+          </>
         ))}
 
       <div className="prep-share-actions">
