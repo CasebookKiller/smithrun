@@ -4701,3 +4701,146 @@ body:has(.p-dialog-mask) {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+/* Столбики объёма: номер недели и текущая неделя */
+.dash-bars {
+  align-items: stretch;
+  height: 72px;
+}
+
+.dash-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dash-bar-track {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+
+.dash-bar-track .dash-bar {
+  width: 100%;
+  min-width: 2px;
+}
+
+.dash-bar-week {
+  font-size: 0.52rem;
+  line-height: 1;
+  text-align: center;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dash-bar-col.is-current .dash-bar {
+  background: linear-gradient(
+    to top,
+    rgba(111, 179, 255, 0.25),
+    rgba(111, 179, 255, 0.95)
+  );
+  box-shadow: 0 0 6px rgba(111, 179, 255, 0.35);
+}
+
+.dash-bar-col.is-current .dash-bar-week {
+  color: #6fb3ff;
+  font-weight: 700;
+}
+
+/* Метрики периода */
+.dash-metrics {
+  grid-column: 1 / -1;
+}
+
+.dash-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+}
+
+.dash-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dash-metric-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8b93a7;
+}
+
+.dash-metric b {
+  font-size: 1.05rem;
+  color: #e7e9ee;
+}
+
+.dash-metric b.metric-loss {
+  color: #8ed08e;
+}
+
+.dash-metric b.metric-gain {
+  color: #e8a838;
+}
+
+.dash-metric-note {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+/* Раскладка тренировок недели по дням */
+.global-week-sessions {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #7f8798;
+}
+
+.global-week-days {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.global-week-days-head {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8b93a7;
+}
+
+.global-week-day {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+}
+
+.global-week-day > span:first-child {
+  flex: 0 0 1.8rem;
+  color: #8b93a7;
+}
+
+.global-week-day > b {
+  flex: 0 0 3.8rem;
+  text-align: right;
+  color: #e7e9ee;
+}
+
+.global-week-day > em {
+  color: #aeb5c4;
+  font-style: normal;
+}

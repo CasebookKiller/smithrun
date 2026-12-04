@@ -284,6 +284,13 @@ export interface AthleteSettings {
   planStrength: boolean;
 }
 
+export interface PlanSession {
+  day: DayKey;
+  type: 'long' | 'quality' | 'easy' | 'strength' | 'race';
+  km: number | null;
+  label?: string;
+}
+
 export interface PlanWeek {
   week: number;
   startDate: string;
@@ -293,6 +300,7 @@ export interface PlanWeek {
   longKm: number;
   quality: string;
   qualitySessions?: { day: DayKey; label: string }[];
+  sessions?: PlanSession[];
   note: string;
   longDay?: DayKey;
   qualityDay?: DayKey | null;
@@ -470,7 +478,10 @@ export interface TrainingSummary {
   } | null;
   avgPaceSec: number | null;
   avgPaceLabel: string;
+  paceFastSec: number | null;
+  paceSlowSec: number | null;
   avgHr: number | null;
+  maxHr: number | null;
   daysWithTraining: number;
   weeks: number;
   weeklyKm: number;
@@ -482,6 +493,13 @@ export interface TrainingSummary {
     runs: number;
     avgPaceSec: number | null;
   }>;
+  weight?: {
+    start: number;
+    end: number;
+    delta: number;
+    unit: string;
+    points: number;
+  } | null;
   trend: {
     volumePct: number | null;
     pacePct: number | null;

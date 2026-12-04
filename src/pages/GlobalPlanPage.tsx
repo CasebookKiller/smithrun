@@ -5,7 +5,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, type GlobalPlan, type SavedPlan } from '../api';
+import {
+  api,
+  type GlobalPlan,
+  type PlanSession,
+  type PlanWeek,
+  type SavedPlan,
+} from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
@@ -58,6 +64,41 @@ function qualityHint(quality: string): string | null {
 }
 
 /** Ярлыки качества недели: две тренировки — две подсказки. */
+const SESSION_LABELS: Record<PlanSession['type'], string> = {
+  long: 'длинная',
+  quality: 'качество',
+  easy: 'легко',
+  strength: 'силовые',
+  race: 'старт',
+};
+
+/** Тренировки недели по дням; для старых планов собираем из сводки. */
+function weekSessions(week: PlanWeek): PlanSession[] {
+  if (week.sessions) return week.sessions;
+  const list: PlanSession[] = [];
+  if (week.longKm > 0) {
+    list.push({
+      day: week.longDay ?? 'sun',
+      type: 'long',
+      km: week.longKm,
+      label: 'длинная',
+    });
+  }
+  if (week.qualitySessions && week.qualitySessions.length > 0) {
+    for (const item of week.qualitySessions) {
+      list.push({ day: item.day, type: 'quality', km: null, label: item.label });
+    }
+  } else if (week.qualityDay && week.quality) {
+    list.push({
+      day: week.qualityDay,
+      type: 'quality',
+      km: null,
+      label: week.quality,
+    });
+  }
+  return list;
+}
+
 function weekQualityLabels(week: {
   quality: string;
   qualitySessions?: { label: string }[];
@@ -420,6 +461,28 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                         {qualityHint(label)}
                       </div>
                     ))}
+                  {weekSessions(currentWeek).length > 0 && (
+                    <div className="global-week-days">
+                      <div className="global-week-days-head">По дням</div>
+                      {weekSessions(currentWeek).map((session, index) => (
+                        <div
+                          className="global-week-day"
+                          key={`${session.day}-${session.type}-${index}`}
+                        >
+                          <span>{DAY_LABELS[session.day] ?? session.day}</span>
+                          <b>
+                            {session.km != null ? `${session.km} км` : '—'}
+                          </b>
+                          <em>
+                            {session.type === 'strength'
+                              ? 'силовые'
+                              : session.label ??
+                                SESSION_LABELS[session.type]}
+                          </em>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {currentWeek.races.length > 0 && (
                     <div className="global-races">
                       {currentWeek.races.map((race) => (
@@ -487,10 +550,20 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                       <span>длинная {week.longKm} км</span>
                       <span className="prep-plan-quality">
                         {week.quality}
-                        {week.longDay
-                          ? ` · длинная ${DAY_LABELS[week.longDay] ?? week.longDay}`
-                          : ''}
                         {week.sessionsPerDay === 2 ? ' · 2 трен./день' : ''}
+                      </span>
+                      <span className="global-week-sessions">
+                        {weekSessions(week)
+                          .map((session) =>
+                            [
+                              DAY_LABELS[session.day] ?? session.day,
+                              session.km != null ? String(session.km) : null,
+                              SESSION_LABELS[session.type],
+                            ]
+                              .filter(Boolean)
+                              .join(' ')
+                          )
+                          .join(' · ')}
                       </span>
                       {week.races.length > 0 && (
                         <span className="global-races">

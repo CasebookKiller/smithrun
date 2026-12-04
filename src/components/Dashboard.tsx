@@ -14,7 +14,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from './AppIcon';
-import { fmtShort, fmtTarget, km, todayIso } from '../lib/format';
+import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 
 const PERIODS = [90, 182, 365];
@@ -57,6 +57,24 @@ const PHASE_LABELS: Record<string, string> = {
   taper: 'тейпер',
   race: 'старт',
 };
+
+/** ISO-номер недели для подписи под столбиком. */
+function isoWeek(dateStr: string): number {
+  const date = new Date(`${dateStr.slice(0, 10)}T00:00:00Z`);
+  const day = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - day + 3);
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  const firstDay = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDay + 3);
+  return (
+    1 +
+    Math.round(
+      (date.getTime() - firstThursday.getTime()) / (7 * 86400_000)
+    )
+  );
+}
+
+type WeekBar = TrainingSummary['weekly'][number] & { weekLabel: string };
 
 function daysUntil(day: string): number {
   const [y, m, d] = day.slice(0, 10).split('-').map(Number);
@@ -188,21 +206,41 @@ export default function Dashboard({
 
   // Столбики объёма: для 90/182 дней — недели, для года — пары недель,
   // чтобы гистограмма менялась вместе с периодом и оставалась читаемой.
-  const weekly = useMemo(() => {
-    const weeks = summary?.weekly ?? [];
-    if (weeks.length <= 26) return weeks;
-    const merged: typeof weeks = [];
-    for (let i = weeks.length; i > 0; i -= 2) {
-      const first = weeks[i - 2] ?? weeks[i - 1];
-      const second = weeks[i - 1];
+  const weekly = useMemo<WeekBar[]>(() => {
+    const points = summary?.weekly ?? [];
+    const labelOf = (date: string) => String(isoWeek(date));
+    if (points.length <= 26) {
+      return points.map((point) => ({
+        ...point,
+        weekLabel: labelOf(point.weekStart),
+      }));
+    }
+
+    // Год: пары недель, но текущую незавершённую оставляем отдельно,
+    // чтобы её можно было подсветить.
+    const current = points[points.length - 1];
+    const rest = points.slice(0, -1);
+    const merged: WeekBar[] = [];
+    let index = 0;
+    if (rest.length % 2 === 1) {
+      merged.push({ ...rest[0], weekLabel: labelOf(rest[0].weekStart) });
+      index = 1;
+    }
+    for (; index < rest.length; index += 2) {
+      const first = rest[index];
+      const second = rest[index + 1];
+      const labelA = labelOf(first.weekStart);
+      const labelB = labelOf(second.weekStart);
       merged.push({
         weekStart: first.weekStart,
-        km: Math.round((first.km + (second?.km ?? 0)) * 10) / 10,
-        runs: first.runs + (second?.runs ?? 0),
+        km: Math.round((first.km + second.km) * 10) / 10,
+        runs: first.runs + second.runs,
         avgPaceSec: null,
+        weekLabel: labelA === labelB ? labelA : `${labelA}–${labelB}`,
       });
     }
-    return merged.reverse();
+    merged.push({ ...current, weekLabel: labelOf(current.weekStart) });
+    return merged;
   }, [summary]);
 
   const trend = summary?.trend ?? {
@@ -322,19 +360,35 @@ export default function Dashboard({
 
               {weekly.length > 0 && (
                 <div className="dash-bars" aria-label="Объём по неделям">
-                  {weekly.map((week) => (
-                    <span
-                      key={week.weekStart}
-                      className="dash-bar"
-                      style={{
-                        height: `${Math.max(
-                          2,
-                          Math.round((week.km / maxKm) * 100)
-                        )}%`,
-                      }}
-                      title={`нед. с ${fmtShort(week.weekStart)}: ${week.km} км`}
-                    />
-                  ))}
+                  {weekly.map((week, index) => {
+                    const isCurrent = index === weekly.length - 1;
+                    return (
+                      <span
+                        key={`${week.weekStart}-${index}`}
+                        className={`dash-bar-col${
+                          isCurrent ? ' is-current' : ''
+                        }`}
+                      >
+                        <span className="dash-bar-track">
+                          <span
+                            className="dash-bar"
+                            style={{
+                              height: `${Math.max(
+                                2,
+                                Math.round((week.km / maxKm) * 100)
+                              )}%`,
+                            }}
+                            title={`нед. ${week.weekLabel}${
+                              isCurrent ? ' (текущая)' : ''
+                            }: ${week.km} км`}
+                          />
+                        </span>
+                        <span className="dash-bar-week">
+                          {week.weekLabel}
+                        </span>
+                      </span>
+                    );
+                  })}
                 </div>
               )}
 
@@ -493,6 +547,62 @@ export default function Dashboard({
             </div>
           )}
         </article>
+        {summary && (summary.avgPaceSec != null || summary.avgHr != null || summary.weight) && (
+          <article className="dash-card dash-metrics">
+            <div className="dash-head">
+              <span className="dash-title">
+                <AppIcon name="monitoring" size={18} /> Метрики периода
+              </span>
+              <span className="dash-period-hint">{days} дн.</span>
+            </div>
+            <div className="dash-metrics-grid">
+              {summary.avgPaceSec != null && (
+                <div className="dash-metric">
+                  <span className="dash-metric-label">Темп</span>
+                  <b>
+                    {fmtSec(summary.paceFastSec)} —{' '}
+                    {fmtSec(summary.paceSlowSec)}
+                  </b>
+                  <span className="dash-metric-note">
+                    средний {summary.avgPaceLabel}
+                  </span>
+                </div>
+              )}
+              {summary.avgHr != null && (
+                <div className="dash-metric">
+                  <span className="dash-metric-label">Пульс</span>
+                  <b>{summary.avgHr}</b>
+                  <span className="dash-metric-note">
+                    средний
+                    {summary.maxHr != null ? ` · макс ${summary.maxHr}` : ''}
+                  </span>
+                </div>
+              )}
+              {summary.weight && (
+                <div className="dash-metric">
+                  <span className="dash-metric-label">Вес</span>
+                  <b
+                    className={
+                      summary.weight.delta < 0
+                        ? 'metric-loss'
+                        : summary.weight.delta > 0
+                          ? 'metric-gain'
+                          : ''
+                    }
+                  >
+                    {summary.weight.delta > 0 ? '+' : ''}
+                    {fmtNum(summary.weight.delta)} {summary.weight.unit}
+                  </b>
+                  <span className="dash-metric-note">
+                    {fmtNum(summary.weight.start)} → {fmtNum(summary.weight.end)}{' '}
+                    · {summary.weight.points} замера
+                  </span>
+                </div>
+              )}
+            </div>
+          </article>
+        )}
+
         <article className="dash-card dash-notes">
           <div className="dash-head">
             <span className="dash-title">
