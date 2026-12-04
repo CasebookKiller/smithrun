@@ -824,6 +824,7 @@ export default function Dashboard({
         </div>
       </Dialog>
 
+      <Toast ref={toast} position="bottom-center" />
     </section>
   );
 }
