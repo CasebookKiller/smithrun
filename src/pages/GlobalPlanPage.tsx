@@ -273,6 +273,8 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
   }, [plan, checkChanges]);
 
   const today = todayIso();
+  const isStale = saved?.stale?.stale === true;
+  const hasMissed = (saved?.progress?.missed ?? 0) > 0;
 
   return (
     <>
@@ -393,7 +395,42 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
-                    {!saved.stale?.stale && (
+                    {isStale ? (
+                      <div className="plan-revise">
+                        <span>
+                          План устарел: {saved.stale?.reasons.join('; ')}.
+                          Пересборка учтёт настройки и начнёт с сегодняшнего
+                          дня.
+                        </span>
+                        <Button
+                          size="small"
+                          outlined
+                          disabled={savingPlan}
+                          onClick={() => void savePlan()}
+                        >
+                          {savingPlan
+                            ? 'Пересобираем…'
+                            : 'Пересобрать план'}
+                        </Button>
+                      </div>
+                    ) : hasMissed ? (
+                      <div className="plan-revise">
+                        <span>
+                          Пропущено {saved.progress?.missed} — скорректируем
+                          только текущую и будущие недели, без догонялок.
+                        </span>
+                        <Button
+                          size="small"
+                          outlined
+                          disabled={revising}
+                          onClick={() => void revisePlan()}
+                        >
+                          {revising
+                            ? 'Пересобираем…'
+                            : 'Скорректировать'}
+                        </Button>
+                      </div>
+                    ) : (
                       <div className="plan-rebuild">
                         <Button
                           size="small"
@@ -405,38 +442,6 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
                           {savingPlan
                             ? 'Пересобираем…'
                             : 'Пересобрать по настройкам'}
-                        </Button>
-                      </div>
-                    )}
-                    {saved.stale?.stale && (
-                      <div className="plan-revise">
-                        <span>
-                          План устарел: {saved.stale.reasons.join('; ')}.
-                        </span>
-                        <Button
-                          size="small"
-                          outlined
-                          disabled={savingPlan}
-                          onClick={() => void savePlan()}
-                        >
-                          {savingPlan ? 'Пересобираем…' : 'Пересобрать'}
-                        </Button>
-                      </div>
-                    )}
-
-                    {saved.progress && saved.progress.missed > 0 && (
-                      <div className="plan-revise">
-                        <span>
-                          Пропущено {saved.progress.missed} — можно пересобрать
-                          оставшиеся недели без догонялок.
-                        </span>
-                        <Button
-                          size="small"
-                          outlined
-                          disabled={revising}
-                          onClick={() => void revisePlan()}
-                        >
-                          {revising ? 'Пересобираем…' : 'Скорректировать план'}
                         </Button>
                       </div>
                     )}
