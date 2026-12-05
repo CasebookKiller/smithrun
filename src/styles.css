@@ -6199,6 +6199,11 @@ button.dash-bar-col {
   border-radius: 14px;
 }
 
+.knowledge-cover.is-diagram {
+  object-fit: contain;
+  background: #151b26;
+}
+
 .knowledge-meta {
   font-size: 0.72rem;
   color: #8b93a7;

@@ -144,7 +144,15 @@ export default function KnowledgePage({
                 <AppIcon name="arrow_back" size={16} /> Все материалы
               </a>
               {entry.cover_url && (
-                <img src={entry.cover_url} alt="" className="knowledge-cover" />
+                <img
+                  src={entry.cover_url}
+                  alt=""
+                  className={
+                    entry.cover_url.endsWith('.svg')
+                      ? 'knowledge-cover is-diagram'
+                      : 'knowledge-cover'
+                  }
+                />
               )}
               <div className="knowledge-meta">
                 {entry.published_at
