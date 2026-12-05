@@ -17,27 +17,48 @@ const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'event', label: 'События' },
 ];
 
+function renderInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code key={index}>{part.slice(1, -1)}</code>;
+    }
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      return (
+        <a key={index} href={link[2]} target="_blank" rel="noreferrer">
+          {link[1]}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 function renderBody(body: string) {
   const blocks = body.split(/\n{2,}/);
   return blocks.map((block, index) => {
     const text = block.trim();
     if (!text) return null;
     if (text.startsWith('## ')) {
-      return <h2 key={index}>{text.slice(3)}</h2>;
+      return <h2 key={index}>{renderInline(text.slice(3))}</h2>;
     }
     if (text.startsWith('# ')) {
-      return <h2 key={index}>{text.slice(2)}</h2>;
+      return <h2 key={index}>{renderInline(text.slice(2))}</h2>;
     }
     if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
       return (
         <ul key={index}>
           {text.split('\n').map((line) => (
-            <li key={line}>{line.replace(/^-\s*/, '')}</li>
+            <li key={line}>{renderInline(line.replace(/^-\s*/, ''))}</li>
           ))}
         </ul>
       );
     }
-    return <p key={index}>{text}</p>;
+    return <p key={index}>{renderInline(text)}</p>;
   });
 }
 
