@@ -13,6 +13,16 @@ export interface User {
 export type KnowledgeType = 'article' | 'term' | 'event';
 export type KnowledgeStatus = 'draft' | 'published';
 
+export interface Announcement {
+  id: string;
+  kind: 'info' | 'help' | 'update';
+  title: string;
+  body: string;
+  cta_label: string | null;
+  cta_url: string | null;
+  published_at: string;
+}
+
 export interface KnowledgeItem {
   id: string;
   type: KnowledgeType;
@@ -1305,6 +1315,17 @@ export const api = {
     return request<{ ok: true }>(
       `/account/devices/${encodeURIComponent(provider)}`,
       { method: 'DELETE' }
+    );
+  },
+  async announcementsUnread() {
+    return request<{ ok: true; items: Announcement[] }>(
+      '/announcements/unread'
+    );
+  },
+  async markAnnouncementRead(id: string) {
+    return request<{ ok: true }>(
+      `/announcements/${encodeURIComponent(id)}/read`,
+      { method: 'POST' }
     );
   },
   async knowledgeList(params: {

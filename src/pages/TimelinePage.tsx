@@ -6,6 +6,7 @@ import { Button } from 'primereact/button';
 
 import type { User } from '../api';
 import AppIcon from '../components/AppIcon';
+import AnnouncementBell from '../components/AnnouncementBell';
 import Dashboard from '../components/Dashboard';
 
 interface Props {
@@ -40,6 +41,7 @@ export default function TimelinePage({
         <span className="header-user">
           {user.displayName ?? user.username ?? user.email}
         </span>
+        <AnnouncementBell />
         <Button rounded text aria-label="Записи" onClick={onOpenNotes}>
           <AppIcon name="edit_note" size={20} />
         </Button>

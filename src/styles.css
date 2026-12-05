@@ -6440,3 +6440,98 @@ button.dash-bar-col {
   width: 100% !important;
   padding-right: 2.6rem;
 }
+
+/* Сообщения проекта */
+.announcement-bell {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e8a838;
+  cursor: pointer;
+}
+
+.announcement-bell:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.announcement-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8b8b;
+  box-shadow: 0 0 0 2px #0f131b;
+}
+
+.announcement-dialog .p-dialog-content {
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.announcement-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.announcement-close {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+}
+
+.announcement-kind {
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(232, 168, 56, 0.12);
+  color: #e8a838;
+}
+
+.announcement-kind.is-help {
+  background: rgba(255, 139, 139, 0.12);
+  color: #ff8b8b;
+}
+
+.announcement-body h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #e7e9ee;
+}
+
+.announcement-body p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #aeb5c4;
+}
+
+.announcement-actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  margin-top: 0.3rem;
+}

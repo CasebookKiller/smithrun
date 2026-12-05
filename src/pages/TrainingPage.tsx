@@ -16,6 +16,7 @@ import {
   type TrainingRunDetail,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import AnnouncementBell from '../components/AnnouncementBell';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
@@ -349,6 +350,7 @@ export default function TrainingPage({
         </Button>
         <BrandHome icon="sprint" label="Тренировки" onClick={onHome} />
         <div className="header-spacer" />
+        <AnnouncementBell />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
           <AppIcon name="emoji_events" size={20} />
         </Button>
