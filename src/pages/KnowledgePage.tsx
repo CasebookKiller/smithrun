@@ -58,6 +58,17 @@ function renderBody(body: string) {
         </figure>
       );
     }
+    if (text.split('\n').every((line) => /^\d+\.\s/.test(line.trim()))) {
+      return (
+        <ol key={index}>
+          {text.split('\n').map((line) => (
+            <li key={line}>
+              {renderInline(line.trim().replace(/^\d+\.\s*/, ''))}
+            </li>
+          ))}
+        </ol>
+      );
+    }
     if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
       return (
         <ul key={index}>
