@@ -133,6 +133,7 @@ export default function PlanBoard({
   );
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
   const [scale, setScale] = useState<'week' | 'plan'>('week');
+  const [readyOpen, setReadyOpen] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(() => {
     try {
       return localStorage.getItem(`smithrun_ready_${today}`);
@@ -148,7 +149,9 @@ export default function PlanBoard({
         ...plan.weeks.flatMap((week) =>
           sessionsFor(week)
             .filter((session) => session.type !== 'race')
-            .map((session) => session.km ?? 0)
+            .map((session) =>
+              Math.max(session.km ?? 0, session.actualKm ?? 0)
+            )
         )
       ),
     [plan]
@@ -294,7 +297,12 @@ export default function PlanBoard({
         const maxKm =
           scale === 'plan'
             ? planMaxKm
-            : Math.max(1, ...days.map((day) => day.km ?? 0));
+            : Math.max(
+                1,
+                ...days.map((day) =>
+                  Math.max(day.km ?? 0, day.actualKm ?? 0)
+                )
+              );
         const planned = week.km;
         const actual = days.reduce(
           (sum, day) => sum + (day.actualKm ?? 0),
@@ -350,8 +358,8 @@ export default function PlanBoard({
                       ? (day.km / maxKm) * 100
                       : 0;
                   const actualWidth =
-                    day.km != null && day.km > 0 && day.actualKm != null
-                      ? Math.min(100, (day.actualKm / day.km) * 100)
+                    day.actualKm != null
+                      ? Math.min(100, (day.actualKm / maxKm) * 100)
                       : 0;
                   return (
                     <div
@@ -366,12 +374,10 @@ export default function PlanBoard({
                           style={{ width: `${plannedWidth}%` }}
                         />
                       )}
-                      {plannedWidth > 0 && actualWidth > 0 && (
+                      {actualWidth > 0 && (
                         <span
                           className="plan-day-fill"
-                          style={{
-                            width: `${(plannedWidth * actualWidth) / 100}%`,
-                          }}
+                          style={{ width: `${actualWidth}%` }}
                         />
                       )}
                       <div className="plan-day-content">
@@ -427,58 +433,81 @@ export default function PlanBoard({
                         )}
                       </div>
                       {day.date === today &&
-                        readiness?.status?.key === 'low' &&
-                        day.workoutId &&
-                        day.status !== 'done' &&
-                        day.status !== 'missed' &&
-                        day.status !== 'skipped' &&
-                        !day.easier &&
+                        readiness?.score != null &&
+                        dismissed !== today && (
+                          <button
+                            type="button"
+                            className={`plan-ready-dot is-${
+                              readiness.status?.key ?? 'medium'
+                            }`}
+                            title={`Готовность ${readiness.score} · ${
+                              readiness.status?.label ?? ''
+                            }`}
+                            onClick={() => setReadyOpen((open) => !open)}
+                          >
+                            {readiness.score}
+                          </button>
+                        )}
+                      {day.date === today &&
+                        readyOpen &&
+                        readiness?.score != null &&
                         dismissed !== today && (
                           <div className="plan-day-hint">
                             <span>
-                              Готовность низкая: лучше легче или отдых.
+                              Готовность {readiness.score} ·{' '}
+                              {readiness.status?.label ?? 'нет данных'}
                             </span>
                             <div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDismissed(today);
-                                  try {
-                                    localStorage.setItem(
-                                      `smithrun_ready_${today}`,
-                                      '1'
-                                    );
-                                  } catch {
-                                    /* ignore */
-                                  }
-                                }}
-                              >
-                                Оставить
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDismissed(today);
-                                  onReadinessAction(
-                                    day.workoutId as string,
-                                    'easier'
-                                  );
-                                }}
-                              >
-                                Легче
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDismissed(today);
-                                  onReadinessAction(
-                                    day.workoutId as string,
-                                    'skip'
-                                  );
-                                }}
-                              >
-                                Отдых
-                              </button>
+                              {readiness.status?.key !== 'ready' &&
+                                day.workoutId &&
+                                day.status !== 'done' &&
+                                day.status !== 'missed' &&
+                                day.status !== 'skipped' &&
+                                !day.easier && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setReadyOpen(false);
+                                        setDismissed(today);
+                                        try {
+                                          localStorage.setItem(
+                                            `smithrun_ready_${today}`,
+                                            '1'
+                                          );
+                                        } catch {
+                                          /* ignore */
+                                        }
+                                      }}
+                                    >
+                                      Оставить
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setReadyOpen(false);
+                                        onReadinessAction(
+                                          day.workoutId as string,
+                                          'easier'
+                                        );
+                                      }}
+                                    >
+                                      Легче
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setReadyOpen(false);
+                                        onReadinessAction(
+                                          day.workoutId as string,
+                                          'skip'
+                                        );
+                                      }}
+                                    >
+                                      Отдых
+                                    </button>
+                                  </>
+                                )}
                             </div>
                           </div>
                         )}

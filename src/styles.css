@@ -5672,3 +5672,67 @@ button.dash-bar-col {
   font-size: 0.7rem;
   cursor: pointer;
 }
+
+/* Полосы: план — фон с бордюром, факт — полупрозрачный и может выходить за план */
+.plan-day-bar {
+  z-index: 2;
+  opacity: 1;
+  background: color-mix(in srgb, var(--type-color) 12%, transparent);
+  border-right: 2px solid var(--type-color);
+}
+
+.plan-day-fill {
+  z-index: 1;
+  opacity: 0.3;
+}
+
+.plan-day-content {
+  z-index: 3;
+}
+
+/* Точка готовности у сегодняшнего дня */
+.plan-ready-dot {
+  position: absolute;
+  right: 3.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #171c26;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-ready-dot.is-ready {
+  color: #8ed08e;
+  border-color: rgba(142, 208, 142, 0.5);
+}
+
+.plan-ready-dot.is-medium {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.5);
+}
+
+.plan-ready-dot.is-low {
+  color: #ff8b8b;
+  border-color: rgba(255, 139, 139, 0.5);
+}
+
+@media (max-width: 640px) {
+  .plan-ready-dot {
+    right: 3.2rem;
+    width: 24px;
+    height: 24px;
+    font-size: 0.58rem;
+  }
+}
