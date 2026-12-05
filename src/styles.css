@@ -6428,3 +6428,15 @@ button.dash-bar-col {
   background: rgba(255, 255, 255, 0.06);
   color: #e7e9ee;
 }
+
+/* Пароль в модальном входе: поле той же ширины, что остальные */
+.login-dialog-form .p-password,
+.login-dialog-form .p-password .p-icon-field,
+.login-dialog-form .p-password-input {
+  width: 100%;
+}
+
+.login-dialog-form .p-password-input {
+  width: 100% !important;
+  padding-right: 2.6rem;
+}
