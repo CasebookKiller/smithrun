@@ -19,6 +19,7 @@ import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
+import OwnerDaily from '../components/OwnerDaily';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
@@ -122,7 +123,9 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const [tab, setTab] = useState<'plan' | 'runs' | 'settings'>('plan');
+  const [tab, setTab] = useState<'plan' | 'runs' | 'daily' | 'settings'>(
+    'plan'
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -359,6 +362,9 @@ export default function TrainingPage({
           {[
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
+            ...(isOwner
+              ? [{ key: 'daily' as const, label: 'Дневник' }]
+              : []),
             { key: 'settings' as const, label: 'Настройки' },
           ].map((item) => (
             <button
@@ -381,6 +387,8 @@ export default function TrainingPage({
             onOpenRace={onOpenRace}
           />
         )}
+
+        {tab === 'daily' && isOwner && <OwnerDaily />}
 
         {tab === 'settings' && <TrainingParams />}
 

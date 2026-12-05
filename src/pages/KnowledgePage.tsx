@@ -87,8 +87,7 @@ export default function KnowledgePage({
           <span>{brand}</span>
         </a>
         <nav className="landing-nav">
-          <a href="#/learn">Статьи</a>
-          <a href="#/learn">Энциклопедия</a>
+          <a href="#/">На главную</a>
           {authenticated ? (
             <button type="button" className="landing-login" onClick={onBack}>
               <AppIcon name="arrow_back" size={17} />
@@ -150,11 +149,7 @@ export default function KnowledgePage({
                 <div className="landing-kicker">Знания</div>
                 <h1>Статьи и энциклопедия</h1>
               </div>
-              {!authenticated && (
-                <Button size="small" outlined onClick={onLogin}>
-                  Войти
-                </Button>
-              )}
+
             </div>
 
             <div className="prep-tabs knowledge-tabs">
