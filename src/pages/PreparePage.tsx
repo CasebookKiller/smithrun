@@ -531,7 +531,7 @@ function renderReadinessCard(
 
   ctx.font = font(500, 20);
   ctx.fillStyle = '#8b93a7';
-  ctx.fillText(`${brand} · smith.run`, left, 1745);
+  ctx.fillText(brand, left, 1745);
 
   return canvas;
 }
