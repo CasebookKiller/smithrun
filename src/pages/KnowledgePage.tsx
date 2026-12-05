@@ -44,21 +44,27 @@ function renderBody(body: string) {
 export default function KnowledgePage({
   brand,
   slug,
+  initialTab,
   authenticated,
   onLogin,
   onBack,
 }: {
   brand: string;
   slug: string | null;
+  initialTab?: KnowledgeType | null;
   authenticated: boolean;
   onLogin: () => void;
   onBack: () => void;
 }) {
-  const [tab, setTab] = useState<KnowledgeType>('article');
+  const [tab, setTab] = useState<KnowledgeType>(initialTab ?? 'article');
   const [items, setItems] = useState<KnowledgeItem[]>([]);
   const [entry, setEntry] = useState<KnowledgeItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
 
   useEffect(() => {
     setLoading(true);
@@ -158,7 +164,14 @@ export default function KnowledgePage({
                   key={item.key}
                   type="button"
                   className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
-                  onClick={() => setTab(item.key)}
+                  onClick={() => {
+                    setTab(item.key);
+                    window.history.replaceState(
+                      null,
+                      '',
+                      `#/learn?type=${item.key}`
+                    );
+                  }}
                 >
                   {item.label}
                 </button>

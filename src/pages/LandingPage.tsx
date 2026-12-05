@@ -31,8 +31,8 @@ export default function LandingPage({
           <span>{brand}</span>
         </a>
         <nav className="landing-nav">
-          <a href="#/learn">Статьи</a>
-          <a href="#/learn">Энциклопедия</a>
+          <a href="#/learn?type=article">Статьи</a>
+          <a href="#/learn?type=term">Энциклопедия</a>
           <button type="button" className="landing-login" onClick={onLogin}>
             <AppIcon name="login" size={17} />
             <span>Войти</span>
@@ -142,8 +142,8 @@ export default function LandingPage({
         <span>
           {brand} · беговой журнал
         </span>
-        <a href="#/learn">Статьи</a>
-        <a href="#/learn">Энциклопедия</a>
+        <a href="#/learn?type=article">Статьи</a>
+        <a href="#/learn?type=term">Энциклопедия</a>
       </footer>
     </div>
   );

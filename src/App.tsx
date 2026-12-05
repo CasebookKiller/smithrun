@@ -62,6 +62,13 @@ function waitForTelegram(maxMs = 2000): Promise<void> {
   });
 }
 
+function learnTypeFromHash(): 'article' | 'term' | 'event' | null {
+  const match = window.location.hash.match(
+    /^#\/learn\?(?:[^#]*&)?type=(article|term|event)(?:&|$)/
+  );
+  return (match?.[1] as 'article' | 'term' | 'event') ?? null;
+}
+
 function learnSlugFromHash(): string | null {
   const match = window.location.hash.match(/^#\/learn\/([^/?#]+)$/);
   return match?.[1] ? decodeURIComponent(match[1]) : null;
@@ -83,6 +90,9 @@ export default function App() {
   );
   const [learnSlug, setLearnSlug] = useState<string | null>(
     learnSlugFromHash
+  );
+  const [learnType, setLearnType] = useState<'article' | 'term' | 'event' | null>(
+    learnTypeFromHash
   );
   const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
@@ -114,6 +124,7 @@ export default function App() {
       setView(viewFromHash());
       setFocusRaceId(focusRaceFromHash());
       setLearnSlug(learnSlugFromHash());
+      setLearnType(learnTypeFromHash());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -205,6 +216,7 @@ export default function App() {
           <KnowledgePage
             brand={brand}
             slug={learnSlug}
+            initialTab={learnType}
             authenticated={false}
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
@@ -264,6 +276,7 @@ export default function App() {
       <KnowledgePage
         brand={brand}
         slug={learnSlug}
+        initialTab={learnType}
         authenticated={true}
         onLogin={() => undefined}
         onBack={() => navigate('timeline')}
