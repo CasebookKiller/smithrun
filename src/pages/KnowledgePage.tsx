@@ -49,6 +49,15 @@ function renderBody(body: string) {
     if (text.startsWith('# ')) {
       return <h2 key={index}>{renderInline(text.slice(2))}</h2>;
     }
+    const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (image) {
+      return (
+        <figure key={index} className="knowledge-figure">
+          <img src={image[2]} alt={image[1]} loading="lazy" />
+          {image[1] && <figcaption>{image[1]}</figcaption>}
+        </figure>
+      );
+    }
     if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
       return (
         <ul key={index}>

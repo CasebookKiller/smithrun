@@ -6204,6 +6204,23 @@ button.dash-bar-col {
   background: #151b26;
 }
 
+.knowledge-figure {
+  margin: 0.4rem 0;
+}
+
+.knowledge-figure img {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+}
+
+.knowledge-figure figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  color: #8b93a7;
+  text-align: center;
+}
+
 .knowledge-meta {
   font-size: 0.72rem;
   color: #8b93a7;
