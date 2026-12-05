@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1119"/>
+      <stop offset="1" stop-color="#151b26"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8a838"/>
+      <stop offset="1" stop-color="#f2c14e"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#e8a838" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+
+  <!-- Заголовок -->
+  <text x="80" y="78" fill="#e7e9ee" font-size="34" font-weight="700">Intervals.icu</text>
+  <text x="80" y="112" fill="#8b93a7" font-size="19">где взять API-ключ и athlete id</text>
+  <rect x="80" y="134" width="72" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- Панель настроек -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="180" width="620" height="520" rx="18" fill="#1b2230" stroke="#2a3344"/>
+  </g>
+
+  <!-- Шапка панели -->
+  <circle cx="118" cy="222" r="8" fill="#ff8b8b"/>
+  <circle cx="144" cy="222" r="8" fill="#f2c14e"/>
+  <circle cx="170" cy="222" r="8" fill="#6fcf97"/>
+  <text x="360" y="228" fill="#aeb5c4" font-size="16">intervals.icu / settings</text>
+  <line x1="80" y1="256" x2="700" y2="256" stroke="#2a3344"/>
+
+  <!-- Пункт меню -->
+  <rect x="108" y="286" width="564" height="60" rx="12" fill="#151b26" stroke="#2a3344"/>
+  <text x="132" y="324" fill="#e7e9ee" font-size="19" font-weight="600">Settings</text>
+  <text x="628" y="324" fill="#8b93a7" font-size="15">→</text>
+
+  <!-- Developer Settings -->
+  <rect x="108" y="364" width="564" height="66" rx="12" fill="#151b26" stroke="#e8a838" stroke-width="2"/>
+  <text x="132" y="396" fill="#e7e9ee" font-size="19" font-weight="600">Developer Settings</text>
+  <text x="132" y="418" fill="#8b93a7" font-size="14">внизу страницы настроек</text>
+  <circle cx="646" cy="397" r="18" fill="url(#accent)" filter="url(#glow)"/>
+  <text x="646" y="403" fill="#0d1119" font-size="18" font-weight="700" text-anchor="middle">1</text>
+
+  <!-- Поле API key -->
+  <text x="108" y="470" fill="#8b93a7" font-size="15">API Key</text>
+  <rect x="108" y="484" width="564" height="54" rx="10" fill="#0f141d" stroke="#2a3344"/>
+  <text x="132" y="518" fill="#d8dce6" font-size="17" font-family="ui-monospace, Menlo, monospace">••••••••••••••••••••••••••••</text>
+  <rect x="560" y="494" width="98" height="34" rx="8" fill="#2a3344"/>
+  <text x="609" y="517" fill="#e7e9ee" font-size="14" text-anchor="middle">Generate</text>
+
+  <!-- Стрелка к блоку -->
+  <path d="M108 570 C 108 600, 150 600, 150 570" fill="none" stroke="#3a4458" stroke-width="2"/>
+  <text x="108" y="606" fill="#8b93a7" font-size="14">ключ = пароль, никому не показывай</text>
+
+  <!-- Athlete id -->
+  <text x="108" y="650" fill="#8b93a7" font-size="15">Athlete ID — цифры в адресе профиля</text>
+  <rect x="108" y="664" width="564" height="22" rx="6" fill="#0f141d" stroke="#2a3344"/>
+  <text x="130" y="681" fill="#8b93a7" font-size="14" font-family="ui-monospace, Menlo, monospace">intervals.icu/athlete/</text>
+  <rect x="352" y="664" width="92" height="22" rx="6" fill="#e8a838" fill-opacity="0.22" stroke="#e8a838"/>
+  <text x="398" y="681" fill="#f2c14e" font-size="14" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">i123456</text>
+
+  <!-- Правый блок: подсказки -->
+  <g filter="url(#shadow)">
+    <rect x="748" y="180" width="372" height="238" rx="18" fill="#1b2230" stroke="#2a3344"/>
+  </g>
+  <circle cx="792" cy="228" r="18" fill="url(#accent)" filter="url(#glow)"/>
+  <text x="792" y="234" fill="#0d1119" font-size="18" font-weight="700" text-anchor="middle">1</text>
+  <text x="824" y="234" fill="#e7e9ee" font-size="20" font-weight="700">API-ключ</text>
+  <text x="780" y="276" fill="#aeb5c4" font-size="16">Settings → Developer Settings</text>
+  <text x="780" y="304" fill="#aeb5c4" font-size="16">→ Generate → скопируй</text>
+  <text x="780" y="332" fill="#8b93a7" font-size="14">Длинная строка. Относись к ней</text>
+  <text x="780" y="354" fill="#8b93a7" font-size="14">как к паролю.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="748" y="440" width="372" height="260" rx="18" fill="#1b2230" stroke="#2a3344"/>
+  </g>
+  <circle cx="792" cy="488" r="18" fill="url(#accent)" filter="url(#glow)"/>
+  <text x="792" y="494" fill="#0d1119" font-size="18" font-weight="700" text-anchor="middle">2</text>
+  <text x="824" y="494" fill="#e7e9ee" font-size="20" font-weight="700">Athlete ID</text>
+  <text x="780" y="536" fill="#aeb5c4" font-size="16">Открой свой профиль и</text>
+  <text x="780" y="560" fill="#aeb5c4" font-size="16">посмотри адрес:</text>
+  <rect x="780" y="580" width="308" height="40" rx="8" fill="#0f141d" stroke="#2a3344"/>
+  <text x="798" y="607" fill="#8b93a7" font-size="14" font-family="ui-monospace, Menlo, monospace">…/athlete/</text>
+  <rect x="898" y="587" width="80" height="26" rx="6" fill="#e8a838" fill-opacity="0.22" stroke="#e8a838"/>
+  <text x="938" y="606" fill="#f2c14e" font-size="14" font-family="ui-monospace, Menlo, monospace" text-anchor="middle">i123456</text>
+  <text x="780" y="652" fill="#8b93a7" font-size="14">Можно оставить пустым — тогда</text>
+  <text x="780" y="674" fill="#8b93a7" font-size="14">используется атлет ключа.</text>
+
+  <!-- Подпись -->
+  <text x="80" y="760" fill="#5f6779" font-size="14">Бег · Аккаунт → Устройства → Intervals.icu</text>
+</svg>
