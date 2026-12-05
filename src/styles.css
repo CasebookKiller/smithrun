@@ -6055,7 +6055,7 @@ button.dash-bar-col {
   width: 100%;
   height: 120px;
   object-fit: cover;
-  object-position: top;
+  object-position: center 28%;
   border-radius: 9px;
 }
 
@@ -6164,7 +6164,7 @@ button.dash-bar-col {
   width: 100%;
   height: 130px;
   object-fit: cover;
-  object-position: top;
+  object-position: center 28%;
   border-radius: 9px;
 }
 
