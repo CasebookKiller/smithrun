@@ -29,6 +29,7 @@ interface Props {
 }
 
 const ZEPP = 'zepp-direct';
+const ICU = 'intervals-icu';
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -71,6 +72,14 @@ export default function AccountPage({
   const [zeppUserId, setZeppUserId] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Intervals.icu
+  const [icuOpen, setIcuOpen] = useState(false);
+  const [icuKey, setIcuKey] = useState('');
+  const [icuAthlete, setIcuAthlete] = useState('');
+  const [icuBusy, setIcuBusy] = useState(false);
+  const [icuError, setIcuError] = useState<string | null>(null);
+  const [icuNotice, setIcuNotice] = useState<string | null>(null);
+
   // Пароль
   const [curPass, setCurPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -88,6 +97,7 @@ export default function AccountPage({
   const [profileBusy, setProfileBusy] = useState(false);
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
+  const icu = devices.find((d) => d.provider === ICU) ?? null;
 
   const load = useCallback(async () => {
     setError(null);
@@ -169,6 +179,61 @@ export default function AccountPage({
       setError('Не удалось отвязать устройство');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const connectIntervals = async () => {
+    if (icuKey.trim().length < 8) {
+      setIcuError('Ключ слишком короткий');
+      return;
+    }
+    setIcuBusy(true);
+    setIcuError(null);
+    setIcuNotice(null);
+    try {
+      const res = await api.intervalsConnect(
+        icuKey.trim(),
+        icuAthlete.trim()
+      );
+      const athlete =
+        typeof res.device.meta?.athleteName === 'string'
+          ? res.device.meta.athleteName
+          : null;
+      setIcuKey('');
+      setIcuOpen(false);
+      await load();
+      setIcuNotice(
+        athlete ? `Intervals.icu подключён: ${athlete}` : 'Intervals.icu подключён'
+      );
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      const map: Record<string, string> = {
+        invalid_api_key: 'Ключ не подошёл. Проверьте его в Intervals.',
+        no_athlete_access: 'Нет доступа к этому athlete id.',
+        rate_limited: 'Слишком много запросов, попробуйте позже.',
+        intervals_unreachable: 'Intervals.icu не отвечает. Попробуйте позже.',
+        bad_api_key: 'Ключ слишком короткий или содержит запрещённые символы.',
+        bad_athlete_id: 'Athlete id — только цифры, например 123456.',
+      };
+      setIcuError(map[code] ?? 'Не удалось подключить Intervals.icu');
+    } finally {
+      setIcuBusy(false);
+    }
+  };
+
+  const unlinkIntervals = async () => {
+    if (!window.confirm('Отвязать Intervals.icu?')) return;
+    setIcuBusy(true);
+    setIcuError(null);
+    setIcuNotice(null);
+    try {
+      await api.unlinkDevice(ICU);
+      await load();
+      setIcuNotice('Intervals.icu отвязан');
+    } catch {
+      setIcuError('Не удалось отвязать Intervals.icu');
+    } finally {
+      setIcuBusy(false);
     }
   };
 
@@ -442,6 +507,129 @@ export default function AccountPage({
                   text
                   onClick={() => setFormOpen(false)}
                   disabled={busy}
+                >
+                  Отмена
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="account-divider" />
+
+          {icu ? (
+            <div className="account-device">
+              <div className="account-row">
+                <span className="account-label">Intervals.icu</span>
+                <b>
+                  {typeof icu.meta?.athleteName === 'string'
+                    ? icu.meta.athleteName
+                    : 'подключён'}
+                </b>
+              </div>
+              {typeof icu.meta?.athleteId === 'string' && (
+                <div className="account-row">
+                  <span className="account-label">Athlete id</span>
+                  <span className="account-mono">{icu.meta.athleteId}</span>
+                </div>
+              )}
+              <div className="account-row">
+                <span className="account-label">Ключ</span>
+                <span className="account-mono">{icu.hint}</span>
+              </div>
+              <div className="account-row">
+                <span className="account-label">Привязан</span>
+                <span>{new Date(icu.createdAt).toLocaleString('ru-RU')}</span>
+              </div>
+              {icuNotice && <div className="account-hint">{icuNotice}</div>}
+              {icuError && <div className="account-error">{icuError}</div>}
+              <div className="account-actions">
+                <Button
+                  severity="secondary"
+                  outlined
+                  onClick={() => {
+                    setIcuError(null);
+                    setIcuNotice(null);
+                    setIcuOpen(true);
+                  }}
+                  disabled={icuBusy}
+                >
+                  <AppIcon name="key" size={18} />
+                  <span>Обновить ключ</span>
+                </Button>
+                <Button
+                  severity="danger"
+                  outlined
+                  onClick={() => void unlinkIntervals()}
+                  disabled={icuBusy}
+                >
+                  <AppIcon name="link_off" size={18} />
+                  <span>Отвязать</span>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="account-device">
+              <div className="account-card-head account-device-head">
+                <span className="account-title">
+                  <AppIcon name="sync" size={20} /> Прямого подключения пока нет?
+                </span>
+              </div>
+              <p className="account-text">
+                Intervals.icu принимает данные с разных часов и сервисов, но API
+                отдаёт не всё: данные Strava через API недоступны, по Garmin
+                условия меняются. Подключите Intervals.icu — покажем, что
+                реально видно, и объясним, как получить API-ключ и athlete id.
+              </p>
+              <div className="account-actions">
+                <Button
+                  onClick={() => {
+                    setIcuError(null);
+                    setIcuNotice(null);
+                    setIcuOpen(true);
+                  }}
+                >
+                  <AppIcon name="link" size={18} />
+                  <span>Подключить через Intervals.icu</span>
+                </Button>
+                <a
+                  className="account-link"
+                  href="#/learn/intervals-icu-api-key"
+                >
+                  Как получить ключ
+                </a>
+              </div>
+              {icuNotice && <div className="account-hint">{icuNotice}</div>}
+              {icuError && <div className="account-error">{icuError}</div>}
+            </div>
+          )}
+
+          {icuOpen && (
+            <div className="account-form">
+              <Password
+                value={icuKey}
+                onChange={(e) => setIcuKey(e.target.value)}
+                placeholder="API-ключ Intervals.icu"
+                feedback={false}
+                toggleMask
+                className="w-full"
+                inputClassName="w-full"
+              />
+              <InputText
+                value={icuAthlete}
+                onChange={(e) => setIcuAthlete(e.target.value)}
+                placeholder="Athlete id, например i123456 (можно пусто)"
+                className="w-full"
+              />
+              {icuError && <div className="account-error">{icuError}</div>}
+              <div className="account-form-actions">
+                <Button onClick={() => void connectIntervals()} disabled={icuBusy}>
+                  <AppIcon name="check" size={18} />
+                  <span>{icuBusy ? 'Проверяем…' : 'Подключить'}</span>
+                </Button>
+                <Button
+                  severity="secondary"
+                  text
+                  onClick={() => setIcuOpen(false)}
+                  disabled={icuBusy}
                 >
                   Отмена
                 </Button>

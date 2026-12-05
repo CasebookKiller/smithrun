@@ -6535,3 +6535,43 @@ button.dash-bar-col {
   justify-content: flex-end;
   margin-top: 0.3rem;
 }
+
+/* Устройства: Intervals.icu */
+.account-divider {
+  height: 1px;
+  margin: 0.85rem 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.account-device {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.account-device-head {
+  gap: 0.35rem;
+}
+
+.account-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #aeb5c4;
+}
+
+.account-error {
+  font-size: 0.82rem;
+  color: #ff8b8b;
+}
+
+.account-link {
+  align-self: center;
+  font-size: 0.8rem;
+  color: #e8a838;
+  text-decoration: none;
+}
+
+.account-link:hover {
+  text-decoration: underline;
+}

@@ -1311,6 +1311,15 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ email, password }) }
     );
   },
+  async intervalsConnect(apiKey: string, athleteId?: string) {
+    return request<{ ok: true; device: Device }>(
+      '/account/devices/intervals-icu/connect',
+      {
+        method: 'POST',
+        body: JSON.stringify({ apiKey, athleteId: athleteId ?? '' }),
+      }
+    );
+  },
   async unlinkDevice(provider: string) {
     return request<{ ok: true }>(
       `/account/devices/${encodeURIComponent(provider)}`,
