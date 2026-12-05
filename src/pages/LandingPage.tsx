@@ -79,7 +79,7 @@ export default function LandingPage({
             {
               icon: 'battery_charging_full',
               title: 'Нагрузка и сон',
-              text: 'Fitness, Fatigue, Form и сон из часов. Предупреждение, когда пора разгрузиться.',
+              text: 'Тренированность, усталость, форма и сон из часов. Предупреждение, когда пора разгрузиться.',
             },
           ].map((item) => (
             <article className="landing-feature" key={item.title}>

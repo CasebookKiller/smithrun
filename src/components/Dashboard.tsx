@@ -863,15 +863,15 @@ export default function Dashboard({
             <div className="dash-load-stats">
               <div>
                 <b>{fmtNum(load.current.ctl)}</b>
-                <span>Fitness · 45 дн</span>
+                <span>Тренированность · 45 дн</span>
               </div>
               <div>
                 <b>{fmtNum(load.current.atl)}</b>
-                <span>Fatigue · 12 дн</span>
+                <span>Усталость · 12 дн</span>
               </div>
               <div>
                 <b>{fmtNum(load.current.tsb)}</b>
-                <span>Form</span>
+                <span>Форма</span>
               </div>
             </div>
             {load.series.length > 1 && (
@@ -879,7 +879,7 @@ export default function Dashboard({
                 className="dash-load-chart"
                 viewBox="0 0 300 70"
                 preserveAspectRatio="none"
-                aria-label="Fitness и Fatigue за 90 дней"
+                aria-label="Тренированность и усталость за 90 дней"
               >
                 <polyline
                   className="load-line is-ctl"
@@ -892,8 +892,8 @@ export default function Dashboard({
               </svg>
             )}
             <div className="dash-load-legend">
-              <span className="is-ctl">Fitness</span>
-              <span className="is-atl">Fatigue</span>
+              <span className="is-ctl">Тренированность</span>
+              <span className="is-atl">Усталость</span>
               <span className="dash-load-days">90 дней</span>
             </div>
             {sleep?.available && (
