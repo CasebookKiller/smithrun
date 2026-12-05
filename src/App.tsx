@@ -217,6 +217,7 @@ export default function App() {
   if (view === 'plan') {
     return (
       <GlobalPlanPage
+        isOwner={user?.role === 'owner'}
         onBack={() => navigate('timeline')}
         onOpenPrepare={() => navigate('prepare')}
         onOpenRace={(raceId) => navigate('prepare', raceId)}
@@ -228,6 +229,7 @@ export default function App() {
   if (view === 'training') {
     return (
       <TrainingPage
+        isOwner={user?.role === 'owner'}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenPrepare={() => navigate('prepare')}

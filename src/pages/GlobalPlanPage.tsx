@@ -17,6 +17,7 @@ import PlanBoard from '../components/PlanBoard';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 
 interface Props {
+  isOwner: boolean;
   onBack: () => void;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 interface ViewProps {
+  isOwner: boolean;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
 }
@@ -131,7 +133,11 @@ function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
   return changes;
 }
 
-export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
+export function GlobalPlanView({
+  isOwner,
+  onOpenPrepare,
+  onOpenRace,
+}: ViewProps) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -536,6 +542,72 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
               </div>
             </section>
 
+            {isOwner && (
+              <details className="prep-panel stability-panel">
+                <summary className="prep-panel-head">
+                  <AppIcon name="accessibility_new" size={18} />
+                  <span>Устойчивость</span>
+                  <span className="stability-owner">только владелец</span>
+                  <AppIcon
+                    name="expand_more"
+                    size={18}
+                    className="prep-chevron"
+                  />
+                </summary>
+                <div className="prep-panel-body">
+                  <div className="prep-hint">
+                    2 раза в неделю по 15–20 минут, лучше после лёгкого бега
+                    или в отдельный день. Сначала техника, потом объём.
+                  </div>
+                  {[
+                    {
+                      title: 'ОФП',
+                      items: [
+                        'Приседания 3×12',
+                        'Выпады 3×10 на ногу',
+                        'Отжимания 3×8',
+                        'Планка 3×40 сек',
+                      ],
+                    },
+                    {
+                      title: 'СБУ',
+                      items: [
+                        'Семенящий бег 4×30 м',
+                        'Высокое бедро 4×30 м',
+                        'Захлёст голени 4×30 м',
+                        'Подскоки 4×20 м',
+                      ],
+                    },
+                    {
+                      title: 'Стопы',
+                      items: [
+                        'Подъёмы на носки 3×15',
+                        'Эспандер на стопу 3×12',
+                        'Баланс на одной ноге 3×30 сек',
+                      ],
+                    },
+                    {
+                      title: 'Голеностоп',
+                      items: [
+                        'Мобилити у стены 2×10',
+                        '«Алфавит» стопой 2 круга',
+                        'Баланс с закрытыми глазами 3×20 сек',
+                      ],
+                    },
+                  ].map((category) => (
+                    <div className="stability-group" key={category.title}>
+                      <b>{category.title}</b>
+                      <ul>
+                        {category.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+
             {plan.warnings.length > 0 && (
               <section className="prep-panel">
                 <div className="prep-panel-head">
@@ -572,6 +644,7 @@ export function GlobalPlanView({ onOpenPrepare, onOpenRace }: ViewProps) {
 }
 
 export default function GlobalPlanPage({
+  isOwner,
   onBack,
   onOpenPrepare,
   onOpenRace,
@@ -590,7 +663,11 @@ export default function GlobalPlanPage({
         </Button>
       </header>
       <main className="timeline-main">
-        <GlobalPlanView onOpenPrepare={onOpenPrepare} onOpenRace={onOpenRace} />
+        <GlobalPlanView
+          isOwner={isOwner}
+          onOpenPrepare={onOpenPrepare}
+          onOpenRace={onOpenRace}
+        />
       </main>
     </div>
   );

@@ -23,6 +23,7 @@ import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
 interface Props {
+  isOwner: boolean;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenPrepare: () => void;
@@ -106,6 +107,7 @@ const EFFORT_LABELS: Record<string, string> = {
 };
 
 export default function TrainingPage({
+  isOwner,
   onBack,
   onOpenAccount,
   onOpenPrepare,
@@ -374,6 +376,7 @@ export default function TrainingPage({
 
         {tab === 'plan' && (
           <GlobalPlanView
+            isOwner={isOwner}
             onOpenPrepare={onOpenPrepare}
             onOpenRace={onOpenRace}
           />
