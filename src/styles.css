@@ -5444,7 +5444,7 @@ button.dash-bar-col {
 
 /* Утренняя готовность */
 .dash-morning {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .morning-body {
