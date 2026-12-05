@@ -52,7 +52,8 @@ export default function LoginDialog({
     <Dialog
       visible={visible}
       onHide={onHide}
-      header={null}
+      showHeader={false}
+      closable={false}
       className="login-dialog"
       style={{ width: '360px', maxWidth: '92vw' }}
       modal
@@ -64,6 +65,14 @@ export default function LoginDialog({
           void submit();
         }}
       >
+        <button
+          type="button"
+          className="login-dialog-close"
+          aria-label="Закрыть"
+          onClick={onHide}
+        >
+          <AppIcon name="close" size={20} />
+        </button>
         <div className="login-brand">
           <AppIcon name="directions_run" size={24} />
           <span>{brand}</span>
