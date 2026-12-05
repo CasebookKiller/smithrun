@@ -505,6 +505,12 @@ export interface TrainingLoad {
   series: TrainingLoadPoint[];
 }
 
+export interface DailyTracking {
+  waterMl: number;
+  caloriesKcal: number | null;
+  calisthenics: Record<string, boolean>;
+}
+
 export interface MorningCheckin {
   sleepQuality: number | null;
   fatigue: number | null;
@@ -1066,6 +1072,22 @@ export const api = {
     restingHr?: number | null;
   }) {
     return request<{ ok: true; date: string }>('/training/body', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async dailyTracking() {
+    return request<{ ok: true; today: DailyTracking; week: unknown[]; averages: { waterMl: number | null; caloriesKcal: number | null } }>(
+      '/training/daily'
+    );
+  },
+  async updateDaily(input: {
+    waterDelta?: number;
+    waterMl?: number;
+    caloriesKcal?: number | null;
+    calisthenics?: Record<string, boolean>;
+  }) {
+    return request<{ ok: true; today: DailyTracking }>('/training/daily', {
       method: 'POST',
       body: JSON.stringify(input),
     });

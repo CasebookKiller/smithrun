@@ -393,6 +393,15 @@ export default function PlanBoard({
                           {day.easier && (
                             <span className="plan-day-tag">легче</span>
                           )}
+                          {(day.type === 'race' ||
+                            (day.km ?? 0) >= 18) && (
+                            <span
+                              className="plan-day-tag is-nutrition"
+                              title="Питание: подсказки в блоке «Питание»"
+                            >
+                              питание
+                            </span>
+                          )}
                         </span>
                         {day.workoutId ? (
                           <button

@@ -5766,3 +5766,95 @@ button.dash-bar-col {
   font-size: 0.76rem;
   color: #c3c8d4;
 }
+
+/* Питание в плане */
+.plan-day-tag.is-nutrition {
+  background: rgba(159, 180, 255, 0.14);
+  color: #9fb4ff;
+}
+
+.nutrition-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.nutrition-group b {
+  color: #e8a838;
+  font-size: 0.78rem;
+}
+
+.nutrition-group ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.76rem;
+  color: #c3c8d4;
+}
+
+/* Дневник владельца */
+.owner-daily-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+}
+
+.owner-daily-row > b {
+  flex: 0 0 5rem;
+  color: #e7e9ee;
+}
+
+.owner-daily-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.owner-daily-actions button,
+.owner-calisthenics button {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.owner-daily-actions button:disabled,
+.owner-calisthenics button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.owner-calisthenics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.owner-calisthenics > b {
+  color: #e7e9ee;
+}
+
+.owner-calisthenics > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.owner-calisthenics button.is-on {
+  background: rgba(232, 168, 56, 0.14);
+  border-color: rgba(232, 168, 56, 0.5);
+  color: #e8a838;
+}
+
+.owner-daily .p-inputtext {
+  width: 9rem;
+}

@@ -4,9 +4,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { InputText } from 'primereact/inputtext';
 
 import {
   api,
+  type DailyTracking,
   type GlobalPlan,
   type MorningReadiness,
   type SavedPlan,
@@ -146,6 +148,9 @@ export function GlobalPlanView({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedPlan | null>(null);
   const [morning, setMorning] = useState<MorningReadiness | null>(null);
+  const [daily, setDaily] = useState<DailyTracking | null>(null);
+  const [dailyBusy, setDailyBusy] = useState(false);
+  const [caloriesDraft, setCaloriesDraft] = useState('');
   const [savingPlan, setSavingPlan] = useState(false);
   const [revising, setRevising] = useState(false);
   const [revisionNotice, setRevisionNotice] = useState<string | null>(null);
@@ -162,6 +167,17 @@ export function GlobalPlanView({
       ]);
       setSaved(savedRes?.plan ?? null);
       setMorning(morningRes?.readiness ?? null);
+      if (isOwner) {
+        const dailyRes = await api.dailyTracking().catch(() => null);
+        if (dailyRes) {
+          setDaily(dailyRes.today);
+          setCaloriesDraft(
+            dailyRes.today.caloriesKcal == null
+              ? ''
+              : String(dailyRes.today.caloriesKcal)
+          );
+        }
+      }
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -232,6 +248,20 @@ export function GlobalPlanView({
       );
     } catch {
       setNotice('Не удалось отметить тренировку.');
+    }
+  };
+
+  const updateDaily = async (patch: {
+    waterDelta?: number;
+    caloriesKcal?: number | null;
+    calisthenics?: Record<string, boolean>;
+  }) => {
+    setDailyBusy(true);
+    try {
+      const res = await api.updateDaily(patch);
+      setDaily(res.today);
+    } finally {
+      setDailyBusy(false);
     }
   };
 
@@ -527,6 +557,72 @@ export function GlobalPlanView({
                   </details>
                 )}
 
+                <details className="prep-panel nutrition-panel">
+                  <summary className="prep-panel-head">
+                    <AppIcon name="restaurant" size={18} />
+                    <span>Питание</span>
+                    <span className="prep-panel-count">подсказки</span>
+                    <AppIcon
+                      name="expand_more"
+                      size={18}
+                      className="prep-chevron"
+                    />
+                  </summary>
+                  <div className="prep-panel-body">
+                    <div className="prep-hint">
+                      Не пробуй новое на старте. Всё, что планируешь есть и
+                      пить в гонке, проверь на длинных тренировках.
+                    </div>
+                    {[
+                      {
+                        title: 'Длинные: больше 90 минут или 18+ км',
+                        items: [
+                          'За 2–3 часа: 60–90 г углеводов, легко усваиваемое.',
+                          'За 30–60 минут: 15–30 г углеводов, если рано встал.',
+                          'Во время: 30–60 г углеводов в час; при хорошей тренированности — до 90 г.',
+                          'Вода: 400–800 мл в час, в жару больше.',
+                          'Соль/электролиты — если бежишь дольше 60 минут или жарко.',
+                          'После: 1–1.2 г/кг углеводов и 20–30 г белка.',
+                        ],
+                      },
+                      {
+                        title: 'Неделя старта',
+                        items: [
+                          'За 2–3 дня: углеводы 6–8 г/кг в день.',
+                          'Вода и соль — по жажде и погоде, без «заливания».',
+                          'Никаких новых продуктов и добавок.',
+                          'Вечером перед стартом — привычный ужин, не эксперимент.',
+                        ],
+                      },
+                      {
+                        title: 'Жара',
+                        items: [
+                          'Вода и электролиты каждые 15–20 минут, 500–1000 мл в час.',
+                          'Снизить темп: пульс в жару выше при том же усилии.',
+                          'Тяжёлую тренировку — в прохладное время суток.',
+                        ],
+                      },
+                      {
+                        title: 'ОФП и силовые',
+                        items: [
+                          'Белок 1.6–2.0 г/кг в день, 3–4 приёма.',
+                          'Углеводы — вокруг тренировки, не отменять.',
+                          'Не ставить силовую за день до длинной или качественной.',
+                        ],
+                      },
+                    ].map((group) => (
+                      <div className="nutrition-group" key={group.title}>
+                        <b>{group.title}</b>
+                        <ul>
+                          {group.items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+
                 <PlanBoard
                   plan={plan}
                   saved={saved}
@@ -604,6 +700,108 @@ export function GlobalPlanView({
                       </ul>
                     </div>
                   ))}
+                </div>
+              </details>
+            )}
+
+            {isOwner && daily && (
+              <details className="prep-panel owner-daily">
+                <summary className="prep-panel-head">
+                  <AppIcon name="water_drop" size={18} />
+                  <span>Дневник</span>
+                  <span className="stability-owner">
+                    владелец · позже Pro
+                  </span>
+                  <AppIcon
+                    name="expand_more"
+                    size={18}
+                    className="prep-chevron"
+                  />
+                </summary>
+                <div className="prep-panel-body">
+                  <div className="owner-daily-row">
+                    <b>Вода</b>
+                    <span>{daily.waterMl} мл</span>
+                    <div className="owner-daily-actions">
+                      <button
+                        type="button"
+                        disabled={dailyBusy}
+                        onClick={() => void updateDaily({ waterDelta: 250 })}
+                      >
+                        +250
+                      </button>
+                      <button
+                        type="button"
+                        disabled={dailyBusy}
+                        onClick={() => void updateDaily({ waterDelta: 500 })}
+                      >
+                        +500
+                      </button>
+                      <button
+                        type="button"
+                        disabled={dailyBusy}
+                        onClick={() => void updateDaily({ waterDelta: -250 })}
+                      >
+                        −250
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="owner-daily-row">
+                    <b>Калории</b>
+                    <InputText
+                      value={caloriesDraft}
+                      inputMode="numeric"
+                      placeholder="например 2400"
+                      onChange={(event) =>
+                        setCaloriesDraft(event.target.value)
+                      }
+                    />
+                    <Button
+                      size="small"
+                      text
+                      disabled={dailyBusy}
+                      onClick={() =>
+                        void updateDaily({
+                          caloriesKcal: caloriesDraft.trim()
+                            ? Number(caloriesDraft.replace(',', '.'))
+                            : null,
+                        })
+                      }
+                    >
+                      Сохранить
+                    </Button>
+                  </div>
+
+                  <div className="owner-calisthenics">
+                    <b>Калистеника</b>
+                    <div>
+                      {[
+                        ['ofp', 'ОФП'],
+                        ['sbu', 'СБУ'],
+                        ['feet', 'Стопы'],
+                        ['ankle', 'Голеностоп'],
+                      ].map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={
+                            daily.calisthenics[key] ? 'is-on' : undefined
+                          }
+                          disabled={dailyBusy}
+                          onClick={() =>
+                            void updateDaily({
+                              calisthenics: {
+                                [key]: !daily.calisthenics[key],
+                              },
+                            })
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </details>
             )}
