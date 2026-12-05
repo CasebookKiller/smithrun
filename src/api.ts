@@ -10,6 +10,43 @@ export interface User {
   role: Role;
 }
 
+export type KnowledgeType = 'article' | 'term' | 'event';
+export type KnowledgeStatus = 'draft' | 'published';
+
+export interface KnowledgeItem {
+  id: string;
+  type: KnowledgeType;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body?: string;
+  cover_url: string | null;
+  tags: string[];
+  status: KnowledgeStatus;
+  published_at: string | null;
+  updated_at: string;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  social_title?: string | null;
+  social_text?: string | null;
+}
+
+export interface KnowledgeInput {
+  type: KnowledgeType;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  coverUrl: string;
+  tags: string;
+  status: KnowledgeStatus;
+  publishedAt: string;
+  seoTitle: string;
+  seoDescription: string;
+  socialTitle: string;
+  socialText: string;
+}
+
 export interface Tag {
   id: string;
   name: string;
@@ -1267,6 +1304,52 @@ export const api = {
   async unlinkDevice(provider: string) {
     return request<{ ok: true }>(
       `/account/devices/${encodeURIComponent(provider)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async knowledgeList(params: {
+    type?: KnowledgeType;
+    tag?: string;
+    limit?: number;
+  } = {}) {
+    const query = new URLSearchParams();
+    if (params.type) query.set('type', params.type);
+    if (params.tag) query.set('tag', params.tag);
+    if (params.limit) query.set('limit', String(params.limit));
+    const suffix = query.toString();
+    return request<{ ok: true; items: KnowledgeItem[] }>(
+      `/knowledge${suffix ? `?${suffix}` : ''}`
+    );
+  },
+  async knowledgeEntry(slug: string) {
+    return request<{ ok: true; item: KnowledgeItem }>(
+      `/knowledge/${encodeURIComponent(slug)}`
+    );
+  },
+  async knowledgeAdminList() {
+    return request<{ ok: true; items: KnowledgeItem[] }>(
+      '/knowledge/admin/list'
+    );
+  },
+  async knowledgeAdminGet(id: string) {
+    return request<{ ok: true; item: KnowledgeItem }>(
+      `/knowledge/admin/${encodeURIComponent(id)}`
+    );
+  },
+  async knowledgeSave(id: string | null, input: KnowledgeInput) {
+    return request<{ ok: true; item: KnowledgeItem }>(
+      id
+        ? `/knowledge/admin/${encodeURIComponent(id)}`
+        : '/knowledge/admin',
+      {
+        method: id ? 'PUT' : 'POST',
+        body: JSON.stringify(input),
+      }
+    );
+  },
+  async knowledgeDelete(id: string) {
+    return request<{ ok: true }>(
+      `/knowledge/admin/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
     );
   },

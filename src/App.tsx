@@ -6,7 +6,6 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
 import RacePage from './pages/RacePage';
-import LoginPage from './pages/LoginPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
@@ -14,6 +13,9 @@ import TrainingPage from './pages/TrainingPage';
 import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
+import LandingPage from './pages/LandingPage';
+import KnowledgePage from './pages/KnowledgePage';
+import LoginDialog from './components/LoginDialog';
 
 type View =
   | 'timeline'
@@ -24,7 +26,8 @@ type View =
   | 'plan'
   | 'notes'
   | 'owner'
-  | 'methodology';
+  | 'methodology'
+  | 'learn';
 
 function viewFromHash(): View {
   if (window.location.hash === '#/account') return 'account';
@@ -35,6 +38,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/notes') return 'notes';
   if (window.location.hash === '#/owner') return 'owner';
   if (window.location.hash === '#/methodology') return 'methodology';
+  if (window.location.hash.startsWith('#/learn')) return 'learn';
   return 'timeline';
 }
 
@@ -58,6 +62,11 @@ function waitForTelegram(maxMs = 2000): Promise<void> {
   });
 }
 
+function learnSlugFromHash(): string | null {
+  const match = window.location.hash.match(/^#\/learn\/([^/?#]+)$/);
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
 function focusRaceFromHash(): string | null {
   const match = window.location.hash.match(
     /^#\/prepare\/([0-9a-f-]{36})$/i
@@ -72,6 +81,10 @@ export default function App() {
   const [focusRaceId, setFocusRaceId] = useState<string | null>(
     focusRaceFromHash
   );
+  const [learnSlug, setLearnSlug] = useState<string | null>(
+    learnSlugFromHash
+  );
+  const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Беговой журнал'
   );
@@ -95,6 +108,16 @@ export default function App() {
   useEffect(() => {
     void loadConfig();
   }, [loadConfig]);
+
+  useEffect(() => {
+    const onHash = () => {
+      setView(viewFromHash());
+      setFocusRaceId(focusRaceFromHash());
+      setLearnSlug(learnSlugFromHash());
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -176,7 +199,33 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginPage brand={brand} onLogin={setUser} />;
+    return (
+      <>
+        {view === 'learn' ? (
+          <KnowledgePage
+            brand={brand}
+            slug={learnSlug}
+            authenticated={false}
+            onLogin={() => setLoginOpen(true)}
+            onBack={() => setLoginOpen(true)}
+          />
+        ) : (
+          <LandingPage
+            brand={brand}
+            onLogin={() => setLoginOpen(true)}
+          />
+        )}
+        <LoginDialog
+          visible={loginOpen}
+          brand={brand}
+          onHide={() => setLoginOpen(false)}
+          onLogin={(next) => {
+            setUser(next);
+            setLoginOpen(false);
+          }}
+        />
+      </>
+    );
   }
 
   const logout = async () => {
@@ -209,6 +258,18 @@ export default function App() {
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setView(next);
   };
+
+  if (view === 'learn') {
+    return (
+      <KnowledgePage
+        brand={brand}
+        slug={learnSlug}
+        authenticated={true}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
+  }
 
   if (view === 'race') {
     return <RacePage onBack={() => navigate('timeline')} />;

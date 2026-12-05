@@ -20,6 +20,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import FormV2Card from './FormV2Card';
+import KnowledgeEditor from './KnowledgeEditor';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
@@ -285,7 +286,14 @@ export default function OwnerPanel({
     : 0;
 
   const [tab, setTab] = useState<
-    'overview' | 'app' | 'form' | 'server' | 'people' | 'ai' | 'sync'
+    | 'overview'
+    | 'app'
+    | 'form'
+    | 'server'
+    | 'people'
+    | 'ai'
+    | 'sync'
+    | 'content'
   >('overview');
 
   const tabs: Array<{
@@ -300,6 +308,7 @@ export default function OwnerPanel({
     { key: 'people', label: 'Люди', icon: 'group' },
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
     { key: 'sync', label: 'Связь', icon: 'sync' },
+    { key: 'content', label: 'Контент', icon: 'menu_book' },
   ];
 
   const totalCallsToday = busyUsers.reduce(
@@ -663,6 +672,7 @@ export default function OwnerPanel({
       )}
 
       {tab === 'form' && <FormV2Card />}
+      {tab === 'content' && <KnowledgeEditor />}
 
       {tab === 'people' && (
         <section className="account-card">

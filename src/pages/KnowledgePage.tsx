@@ -1,0 +1,214 @@
+// src/pages/KnowledgePage.tsx
+
+import { useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+
+import {
+  api,
+  type KnowledgeItem,
+  type KnowledgeType,
+} from '../api';
+import AppIcon from '../components/AppIcon';
+import { fmtDay } from '../lib/format';
+
+const TABS: Array<{ key: KnowledgeType; label: string }> = [
+  { key: 'article', label: 'Статьи' },
+  { key: 'term', label: 'Энциклопедия' },
+  { key: 'event', label: 'События' },
+];
+
+function renderBody(body: string) {
+  const blocks = body.split(/\n{2,}/);
+  return blocks.map((block, index) => {
+    const text = block.trim();
+    if (!text) return null;
+    if (text.startsWith('## ')) {
+      return <h2 key={index}>{text.slice(3)}</h2>;
+    }
+    if (text.startsWith('# ')) {
+      return <h2 key={index}>{text.slice(2)}</h2>;
+    }
+    if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
+      return (
+        <ul key={index}>
+          {text.split('\n').map((line) => (
+            <li key={line}>{line.replace(/^-\s*/, '')}</li>
+          ))}
+        </ul>
+      );
+    }
+    return <p key={index}>{text}</p>;
+  });
+}
+
+export default function KnowledgePage({
+  brand,
+  slug,
+  authenticated,
+  onLogin,
+  onBack,
+}: {
+  brand: string;
+  slug: string | null;
+  authenticated: boolean;
+  onLogin: () => void;
+  onBack: () => void;
+}) {
+  const [tab, setTab] = useState<KnowledgeType>('article');
+  const [items, setItems] = useState<KnowledgeItem[]>([]);
+  const [entry, setEntry] = useState<KnowledgeItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    setError(false);
+    setEntry(null);
+    if (slug) {
+      api
+        .knowledgeEntry(slug)
+        .then((res) => setEntry(res.item))
+        .catch(() => setError(true))
+        .finally(() => setLoading(false));
+      return;
+    }
+    api
+      .knowledgeList({ type: tab, limit: 50 })
+      .then((res) => setItems(res.items))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [slug, tab]);
+
+  return (
+    <div className="knowledge-page">
+      <header className="landing-header">
+        <a className="landing-brand" href="#/">
+          <AppIcon name="directions_run" size={22} />
+          <span>{brand}</span>
+        </a>
+        <nav className="landing-nav">
+          <a href="#/learn">Статьи</a>
+          <a href="#/learn">Энциклопедия</a>
+          {authenticated ? (
+            <button type="button" className="landing-login" onClick={onBack}>
+              <AppIcon name="arrow_back" size={17} />
+              <span>В приложение</span>
+            </button>
+          ) : (
+            <button type="button" className="landing-login" onClick={onLogin}>
+              <AppIcon name="login" size={17} />
+              <span>Войти</span>
+            </button>
+          )}
+        </nav>
+      </header>
+
+      <main className="knowledge-main">
+        {slug ? (
+          loading ? (
+            <div className="landing-empty">Загружаем материал…</div>
+          ) : error || !entry ? (
+            <div className="landing-empty">
+              Материал не найден.{' '}
+              <a href="#/learn">Вернуться в знания</a>
+            </div>
+          ) : (
+            <article className="knowledge-entry">
+              <a className="knowledge-back" href="#/learn">
+                <AppIcon name="arrow_back" size={16} /> Все материалы
+              </a>
+              {entry.cover_url && (
+                <img src={entry.cover_url} alt="" className="knowledge-cover" />
+              )}
+              <div className="knowledge-meta">
+                {entry.published_at
+                  ? fmtDay(entry.published_at)
+                  : 'черновик'}
+                {entry.tags.length > 0 && ` · ${entry.tags.join(', ')}`}
+              </div>
+              <h1>{entry.title}</h1>
+              {entry.excerpt && (
+                <div className="knowledge-excerpt">{entry.excerpt}</div>
+              )}
+              <div className="knowledge-body">{renderBody(entry.body ?? '')}</div>
+              {!authenticated && (
+                <div className="knowledge-cta">
+                  <b>Хочешь план и прогноз под свой старт?</b>
+                  <span>
+                    Войди — и получи оценку формы, план и календарь
+                    выполнения.
+                  </span>
+                  <Button onClick={onLogin}>Войти</Button>
+                </div>
+              )}
+            </article>
+          )
+        ) : (
+          <>
+            <div className="knowledge-head">
+              <div>
+                <div className="landing-kicker">Знания</div>
+                <h1>Статьи и энциклопедия</h1>
+              </div>
+              {!authenticated && (
+                <Button size="small" outlined onClick={onLogin}>
+                  Войти
+                </Button>
+              )}
+            </div>
+
+            <div className="prep-tabs knowledge-tabs">
+              {TABS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
+                  onClick={() => setTab(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <div className="landing-empty">Загружаем…</div>
+            ) : error ? (
+              <div className="landing-empty">Не удалось загрузить материалы.</div>
+            ) : items.length === 0 ? (
+              <div className="landing-empty">Пока пусто — материалы скоро появятся.</div>
+            ) : (
+              <div className="knowledge-grid">
+                {items.map((item) => (
+                  <a
+                    className="knowledge-card"
+                    href={`#/learn/${item.slug}`}
+                    key={item.id}
+                  >
+                    {item.cover_url && (
+                      <img src={item.cover_url} alt="" loading="lazy" />
+                    )}
+                    <span className="knowledge-card-type">
+                      {item.type === 'article'
+                        ? 'статья'
+                        : item.type === 'term'
+                          ? 'термин'
+                          : 'событие'}
+                    </span>
+                    <b>{item.title}</b>
+                    {item.excerpt && <span>{item.excerpt}</span>}
+                  </a>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      <footer className="landing-footer">
+        <span>{brand} · знания</span>
+        <a href="#/learn">Статьи</a>
+        <a href="#/learn">Энциклопедия</a>
+      </footer>
+    </div>
+  );
+}
