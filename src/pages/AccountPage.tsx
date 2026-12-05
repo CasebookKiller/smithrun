@@ -206,14 +206,33 @@ export default function AccountPage({
         athlete ? `Intervals.icu подключён: ${athlete}` : 'Intervals.icu подключён'
       );
     } catch (err) {
-      const code = (err as { message?: string }).message ?? '';
+      const payload = (
+        err as {
+          message?: string;
+          payload?: {
+            error?: string;
+            keyAthleteId?: string | null;
+            keyAthleteName?: string | null;
+          };
+        }
+      ).payload;
+      const code = payload?.error ?? (err as { message?: string }).message ?? '';
+      if (code === 'athlete_mismatch') {
+        const who = payload?.keyAthleteName
+          ? `${payload.keyAthleteId} (${payload.keyAthleteName})`
+          : payload?.keyAthleteId;
+        setIcuError(
+          `Ключ принадлежит атлету ${who}. Оставьте athlete id пустым или укажите его.`
+        );
+        return;
+      }
       const map: Record<string, string> = {
         invalid_api_key: 'Ключ не подошёл. Проверьте его в Intervals.',
-        no_athlete_access: 'Нет доступа к этому athlete id.',
+        no_athlete_access: 'Нет доступа к этому athlete id. Оставьте поле пустым.',
         rate_limited: 'Слишком много запросов, попробуйте позже.',
         intervals_unreachable: 'Intervals.icu не отвечает. Попробуйте позже.',
         bad_api_key: 'Ключ слишком короткий или содержит запрещённые символы.',
-        bad_athlete_id: 'Athlete id — только цифры, например 123456.',
+        bad_athlete_id: 'Athlete id — вида i123456 или 123456.',
       };
       setIcuError(map[code] ?? 'Не удалось подключить Intervals.icu');
     } finally {
