@@ -4576,7 +4576,7 @@ body:has(.p-dialog-mask) {
   }
 
   .training-tabs .prep-tab {
-    min-height: 2.6rem;
+    min-height: 44px;
     font-size: 0.8rem;
   }
 
