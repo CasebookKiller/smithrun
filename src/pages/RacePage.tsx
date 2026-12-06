@@ -506,6 +506,34 @@ export default function RacePage({ onBack }: Props) {
         <div className="header-spacer" />
       </header>
 
+      {session && session.status === 'active' && (
+        <div className="race-sticky" aria-label="Текущий забег">
+          <div className="race-sticky-top">
+            <b className="race-sticky-time">{fmt(elapsed)}</b>
+            <span className="race-sticky-progress">
+              {lastKm} / {Number(session.distance_km)} км
+            </span>
+            <span className="race-sticky-next">
+              след. {lastKm + 1} км
+            </span>
+          </div>
+          <div className="race-sticky-marks">
+            {splits.length === 0 ? (
+              <span className="race-sticky-empty">
+                Отметок пока нет — введи первый километр
+              </span>
+            ) : (
+              splits.map((split) => (
+                <span className="race-sticky-mark" key={split.id}>
+                  <b>{Number(split.km)}</b>
+                  <span>{fmt(split.cumulative_sec)}</span>
+                </span>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
       <main className="timeline-main">
         {error && <div className="timeline-error">{error}</div>}
 

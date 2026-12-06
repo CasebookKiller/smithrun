@@ -6697,3 +6697,88 @@ button.dash-bar-col {
     min-height: 6.5rem;
   }
 }
+
+/* Липкая панель текущего забега */
+.race-sticky {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 9;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem 0.55rem;
+  background: rgba(15, 19, 27, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.race-sticky-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.race-sticky-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #e8a838;
+}
+
+.race-sticky-progress {
+  font-size: 0.78rem;
+  color: #c3c8d4;
+}
+
+.race-sticky-next {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.race-sticky-marks {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1rem;
+}
+
+.race-sticky-marks::-webkit-scrollbar {
+  display: none;
+}
+
+.race-sticky-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.12);
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  font-size: 0.7rem;
+  color: #aeb5c4;
+}
+
+.race-sticky-mark b {
+  color: #e8a838;
+  font-weight: 600;
+}
+
+.race-sticky-empty {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+@media (max-width: 640px) {
+  .race-sticky {
+    top: 3.3rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+}
