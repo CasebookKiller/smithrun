@@ -1279,7 +1279,9 @@ export default function PreparePage({
             )}
           </span>
           <div className="prep-race-title">
-            <strong>{race.name ?? 'Старт'}</strong>
+            <strong title={race.name ?? undefined}>
+              {race.name ?? 'Старт'}
+            </strong>
             <span className="prep-race-date">
               {fmtDay(race.date)} · {leftLabel(race.date)}
             </span>

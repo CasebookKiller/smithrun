@@ -460,7 +460,17 @@ export default function TrainingPage({
             {runsError && <div className="prep-hint">{runsError}</div>}
 
             {runs.length === 0 && !loadingRuns && !runsError ? (
-              <div className="prep-hint">Нет данных из Zepp.</div>
+              <div className="empty-state empty-state--inline">
+                <AppIcon name="watch" size={36} />
+                <div>
+                  Пока нет пробежек — подключи Zepp или Intervals.icu, и они
+                  появятся сами.
+                </div>
+                <Button size="small" onClick={onOpenAccount}>
+                  <AppIcon name="link" size={16} />
+                  <span>Открыть аккаунт</span>
+                </Button>
+              </div>
             ) : (
               runs.map((run) => {
                 const rating = ratings[run.trackId] ?? 0;

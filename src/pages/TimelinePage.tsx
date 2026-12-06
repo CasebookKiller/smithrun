@@ -76,6 +76,7 @@ export default function TimelinePage({
           onOpenRace={onOpenRace}
           onOpenPlan={onOpenPlan}
           onOpenNotes={onOpenNotes}
+          onOpenAccount={onOpenAccount}
         />
       </main>
     </div>

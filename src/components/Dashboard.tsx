@@ -31,6 +31,7 @@ interface Props {
   onOpenPlan: () => void;
   onOpenNotes: () => void;
   onOpenRace: () => void;
+  onOpenAccount: () => void;
 }
 
 const KIND_FORMS: Record<string, [string, string, string]> = {
@@ -127,6 +128,7 @@ export default function Dashboard({
   onOpenRace,
   onOpenPlan,
   onOpenNotes,
+  onOpenAccount,
 }: Props) {
   const [days, setDays] = useState(getSummaryDays);
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
@@ -156,6 +158,8 @@ export default function Dashboard({
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Ошибка про устройство: предлагаем не «Повторить», а открыть аккаунт.
+  const [errorNeedsDevice, setErrorNeedsDevice] = useState(false);
   const [bodyOpen, setBodyOpen] = useState(false);
   const [bodyDate, setBodyDate] = useState(todayIso());
   const [bodyWeight, setBodyWeight] = useState('');
@@ -182,11 +186,14 @@ export default function Dashboard({
     } catch (err) {
       if (seq !== requestSeq.current) return;
       const code = (err as Error).message;
-      setError(
+      const needsDevice =
         code === 'zepp_not_linked' ||
-          code === 'zepp_not_configured' ||
-          code === 'zepp_meta_incomplete'
-          ? 'Подключи Zepp в аккаунте — появится форма и динамика.'
+        code === 'zepp_not_configured' ||
+        code === 'zepp_meta_incomplete';
+      setErrorNeedsDevice(needsDevice);
+      setError(
+        needsDevice
+          ? 'Подключи устройство в аккаунте — Zepp или Intervals.icu: появится форма и динамика.'
           : code === 'no_history'
             ? 'В устройстве пока нет пробежек за выбранный период.'
             : 'Не удалось загрузить сводку.'
@@ -413,8 +420,18 @@ export default function Dashboard({
     return (
       <section className="dash">
         <div className="dash-card dash-empty">
-          <AppIcon name="watch" size={28} />
+          <AppIcon name={errorNeedsDevice ? 'watch' : 'cloud_off'} size={28} />
           <span>{error}</span>
+          <Button
+            size="small"
+            onClick={() => {
+              if (errorNeedsDevice) onOpenAccount();
+              else void loadSummary(days);
+            }}
+          >
+            <AppIcon name={errorNeedsDevice ? 'link' : 'refresh'} size={16} />
+            <span>{errorNeedsDevice ? 'Открыть аккаунт' : 'Повторить'}</span>
+          </Button>
         </div>
       </section>
     );
@@ -772,6 +789,12 @@ export default function Dashboard({
                 </Button>
               </div>
             </div>
+            {summary.runs === 0 && (
+              <div className="account-hint">
+                Пробежек за {summary.days} дн. нет — выбери окно больше или
+                подключи устройство в аккаунте.
+              </div>
+            )}
             <div className="dash-metrics-grid">
               {summary.avgPaceSec != null && (
                 <div className="dash-metric">

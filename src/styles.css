@@ -6777,3 +6777,48 @@ button.dash-bar-col {
   outline: 2px solid #e8a838;
   outline-offset: 2px;
 }
+
+/* Пустые состояния внутри панелей — без большого отступа */
+.empty-state--inline {
+  margin-top: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Цели нажатия в плотных списках */
+.plan-week-head {
+  min-height: 44px;
+}
+
+.entry-task-pill {
+  min-height: 32px;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+.plan-day-switch {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+
+@media (max-width: 760px) {
+  .entry-actions .p-button,
+  .entry-head .p-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .entry-task-pill {
+    min-height: 36px;
+  }
+
+  .plan-day-switch {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .plan-week-head {
+    min-height: 48px;
+  }
+}

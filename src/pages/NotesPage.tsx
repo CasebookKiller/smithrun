@@ -218,7 +218,14 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
         {items.length === 0 && !loading && (
           <div className="empty-state">
             <AppIcon name="edit_note" size={40} />
-            <div>Пока пусто. Начни с первой записи.</div>
+            <div>
+              Пока пусто. Записывай тренировки, идеи и здоровье — всё в одном
+              журнале.
+            </div>
+            <Button size="small" onClick={openNew}>
+              <AppIcon name="add" size={16} />
+              <span>Создать запись</span>
+            </Button>
           </div>
         )}
 
