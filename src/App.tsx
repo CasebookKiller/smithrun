@@ -229,6 +229,31 @@ export default function App() {
     };
   }, [retryTick]);
 
+  const navigate = (next: View, raceId?: string) => {
+    window.location.hash =
+      next === 'account'
+        ? '#/account'
+        : next === 'race'
+          ? '#/race'
+          : next === 'prepare'
+            ? raceId
+              ? `#/prepare/${raceId}`
+              : '#/prepare'
+            : next === 'training'
+              ? '#/training'
+              : next === 'plan'
+                ? '#/plan'
+                : next === 'notes'
+                  ? '#/notes'
+                  : next === 'owner'
+                    ? '#/owner'
+                    : next === 'methodology'
+                      ? '#/methodology'
+                      : '';
+    setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
+    setView(next);
+  };
+
   if (loading) {
     return (
       <div className="app-center">
@@ -322,30 +347,6 @@ export default function App() {
     setUser(null);
   };
 
-  const navigate = (next: View, raceId?: string) => {
-    window.location.hash =
-      next === 'account'
-        ? '#/account'
-        : next === 'race'
-          ? '#/race'
-          : next === 'prepare'
-            ? raceId
-              ? `#/prepare/${raceId}`
-              : '#/prepare'
-            : next === 'training'
-              ? '#/training'
-              : next === 'plan'
-                ? '#/plan'
-                : next === 'notes'
-                  ? '#/notes'
-                  : next === 'owner'
-                    ? '#/owner'
-                    : next === 'methodology'
-                      ? '#/methodology'
-                      : '';
-    setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
-    setView(next);
-  };
 
   if (view === 'learn') {
     return (
