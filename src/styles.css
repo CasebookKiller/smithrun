@@ -7463,3 +7463,114 @@ button.dash-bar-col {
     font-size: 0.56rem;
   }
 }
+
+/* Комментарии канала */
+.comment-stats {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: #8b93a7;
+}
+
+.comment-stats b {
+  color: #e7e9ee;
+}
+
+.comment-stats .is-warn b {
+  color: #e8a838;
+}
+
+.comment-stats .is-bad b {
+  color: #ff9b9b;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.comment-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.comment-head {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.comment-head b {
+  color: #e7e9ee;
+  font-size: 0.82rem;
+}
+
+.comment-badge {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.68rem;
+  color: #c3c8d4;
+}
+
+.comment-badge.is-negative {
+  color: #ff9b9b;
+  border-color: rgba(255, 155, 155, 0.45);
+}
+
+.comment-badge.is-positive {
+  color: #8ed08e;
+  border-color: rgba(142, 208, 142, 0.45);
+}
+
+.comment-badge.is-need {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.45);
+}
+
+.comment-badge.is-done {
+  color: #8ed08e;
+  border-color: rgba(142, 208, 142, 0.35);
+}
+
+.comment-text {
+  font-size: 0.86rem;
+  color: #e7e9ee;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-topics {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.comment-topics span {
+  font-size: 0.7rem;
+  color: #9fb4ff;
+  background: rgba(159, 180, 255, 0.12);
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+}
+
+.comment-post {
+  font-size: 0.72rem;
+  color: #6f7789;
+}
+
+.comment-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}

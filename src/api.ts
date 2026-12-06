@@ -898,6 +898,32 @@ export interface Publication {
   channel_title: string | null;
 }
 
+export interface PostComment {
+  id: string;
+  publication_id: string | null;
+  publication_text: string | null;
+  channel_id: string | null;
+  post_message_id: string | null;
+  external_id: string | null;
+  author_id: string | null;
+  author_name: string | null;
+  text: string;
+  created_at: string;
+  sentiment: string | null;
+  kind: string | null;
+  topics: string[];
+  needs_reply: boolean;
+  analyzed_at: string | null;
+  replied_at: string | null;
+}
+
+export interface CommentStats {
+  total: number;
+  negative: number;
+  questions: number;
+  unanswered: number;
+}
+
 export interface ContentTopic {
   id: string;
   title: string;
@@ -1049,6 +1075,25 @@ export const api = {
       to: string;
       items: CalendarPost[];
     }>(`/admin/calendar?from=${from}&to=${to}`);
+  },
+  async adminComments(filter: string) {
+    return request<{
+      ok: true;
+      items: PostComment[];
+      stats: CommentStats;
+    }>(`/admin/comments?filter=${encodeURIComponent(filter)}`);
+  },
+  async adminAnalyzeComments(limit = 20) {
+    return request<{ ok: true; analyzed: number }>(
+      '/admin/comments/analyze',
+      { method: 'POST', body: JSON.stringify({ limit }) }
+    );
+  },
+  async adminReplyComment(id: string, text: string) {
+    return request<{ ok: true }>(`/admin/comments/${id}/reply`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
   },
   async adminMaxStatus() {
     return request<MaxStatus>('/admin/max/status');
