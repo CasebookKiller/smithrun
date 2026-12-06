@@ -409,7 +409,7 @@ export default function TrainingPage({
 
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">
-          {ratedCount < 5 && (
+          {ratedCount < 5 && runs.length > 0 && (
             <div className="prep-panel-head prep-panel-head--hint">
               <span
                 className="rpe-counter"
@@ -423,6 +423,7 @@ export default function TrainingPage({
             </div>
           )}
           <div className="prep-panel-body">
+            {runs.length > 0 && (
             <div className="rpe-info">
               <div className="rpe-info-head">
                 <AppIcon name="insights" size={16} />
@@ -443,6 +444,7 @@ export default function TrainingPage({
                 </li>
               </ul>
             </div>
+            )}
 
             <div className="prep-toolbar">
               <span className="prep-hint">
