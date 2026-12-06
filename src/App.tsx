@@ -1,6 +1,7 @@
 // src/App.tsx
 
 import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
 
 import { api, getToken, setToken, type User } from './api';
@@ -16,6 +17,7 @@ import MethodologyPage from './pages/MethodologyPage';
 import LandingPage from './pages/LandingPage';
 import KnowledgePage from './pages/KnowledgePage';
 import LoginDialog from './components/LoginDialog';
+import AppIcon from './components/AppIcon';
 
 type View =
   | 'timeline'
@@ -84,6 +86,9 @@ function focusRaceFromHash(): string | null {
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // Проверка сессии не удалась из-за сети: токен не трогаем, даём повторить.
+  const [connectError, setConnectError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [view, setView] = useState<View>(viewFromHash);
   const [focusRaceId, setFocusRaceId] = useState<string | null>(
     focusRaceFromHash
@@ -189,9 +194,17 @@ export default function App() {
       }
       try {
         const res = await api.me();
-        if (alive) setUser(res.user);
-      } catch {
-        setToken(null);
+        if (alive) {
+          setUser(res.user);
+          setConnectError(false);
+        }
+      } catch (err) {
+        const status = (err as { status?: number }).status;
+        // Выход только при явном отказе в доступе. Обрыв сети или 5xx —
+        // не повод стирать сессию: на мобильной связи это выкидывает
+        // человека из аккаунта на ровном месте.
+        if (status === 401 || status === 403) setToken(null);
+        else if (alive) setConnectError(true);
       } finally {
         if (alive) setLoading(false);
       }
@@ -199,12 +212,48 @@ export default function App() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [retryTick]);
 
   if (loading) {
     return (
       <div className="app-center">
         <ProgressSpinner />
+      </div>
+    );
+  }
+
+  if (connectError && !user && getToken()) {
+    return (
+      <div className="app-center app-connect">
+        <div className="dash-card dash-empty">
+          <AppIcon name="cloud_off" size={30} />
+          <span>
+            Нет связи с сервером. Проверь интернет — вход сохранён, можно
+            повторить.
+          </span>
+          <div className="app-connect-actions">
+            <Button
+              onClick={() => {
+                setLoading(true);
+                setConnectError(false);
+                setRetryTick((v) => v + 1);
+              }}
+            >
+              <AppIcon name="refresh" size={16} />
+              <span>Повторить</span>
+            </Button>
+            <Button
+              text
+              severity="secondary"
+              onClick={() => {
+                setToken(null);
+                setConnectError(false);
+              }}
+            >
+              Выйти
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }

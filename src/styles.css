@@ -6822,3 +6822,19 @@ button.dash-bar-col {
     min-height: 48px;
   }
 }
+
+/* Нет связи с сервером: повтор без потери сессии */
+.app-connect {
+  padding: 1rem;
+}
+
+.app-connect .dash-card {
+  max-width: 420px;
+}
+
+.app-connect-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
