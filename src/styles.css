@@ -7574,3 +7574,19 @@ button.dash-bar-col {
   flex-direction: column;
   gap: 0.35rem;
 }
+
+.cal-post.is-site {
+  color: #9fb4ff;
+  background: rgba(159, 180, 255, 0.16);
+}
+
+.cal-site-link {
+  font-size: 0.74rem;
+  color: #9fb4ff;
+  text-decoration: none;
+  padding: 0 0.2rem;
+}
+
+.cal-site-link:hover {
+  text-decoration: underline;
+}

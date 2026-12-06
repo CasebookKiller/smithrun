@@ -938,6 +938,8 @@ export interface ContentTopic {
 
 export interface CalendarPost {
   id: string;
+  origin: 'max' | 'site';
+  url: string | null;
   channel_id: string | null;
   channel_title: string | null;
   topic_id: string | null;
@@ -945,7 +947,7 @@ export interface CalendarPost {
   rubric: string | null;
   planned_date: string | null;
   text: string;
-  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed';
+  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed' | 'published';
   scheduled_at: string | null;
   published_at: string | null;
   error: string | null;

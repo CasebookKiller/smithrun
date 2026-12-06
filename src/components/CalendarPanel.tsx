@@ -26,12 +26,19 @@ const RUBRIC_LABELS: Record<string, string> = {
   other: 'Другое',
 };
 
-const STATUS_LABELS: Record<CalendarPost['status'], string> = {
+const STATUS_LABELS: Record<string, string> = {
   draft: 'черновик',
   scheduled: 'запланирован',
   sending: 'отправляется',
   sent: 'опубликован',
   failed: 'ошибка',
+  published: 'на сайте',
+};
+
+const SITE_LABELS: Record<string, string> = {
+  article: 'Статья',
+  term: 'Термин',
+  event: 'Событие',
 };
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -317,12 +324,18 @@ export default function CalendarPanel() {
                 {items.slice(0, 3).map((post) => (
                   <span
                     key={post.id}
-                    className={`cal-post is-${post.status}`}
+                    className={`cal-post is-${
+                      post.origin === 'site' ? 'site' : post.status
+                    }`}
                     title={post.text.slice(0, 120)}
                   >
-                    {post.rubric
-                      ? RUBRIC_LABELS[post.rubric] ?? post.rubric
-                      : 'Пост'}
+                    {post.origin === 'site'
+                      ? SITE_LABELS[post.rubric ?? ''] ??
+                        post.rubric ??
+                        'Сайт'
+                      : post.rubric
+                        ? RUBRIC_LABELS[post.rubric] ?? post.rubric
+                        : 'Пост'}
                   </span>
                 ))}
                 {items.length > 3 && (
@@ -339,6 +352,7 @@ export default function CalendarPanel() {
         <span className="cal-post is-scheduled">запланирован</span>
         <span className="cal-post is-sent">опубликован</span>
         <span className="cal-post is-failed">ошибка</span>
+        <span className="cal-post is-site">сайт</span>
       </div>
 
       <div className="cal-topics">
@@ -435,34 +449,56 @@ export default function CalendarPanel() {
               {dayPosts.map((post) => (
                 <div className="cal-day-post" key={post.id}>
                   <div>
-                    <span className={`cal-post is-${post.status}`}>
-                      {STATUS_LABELS[post.status]}
+                    <span
+                      className={`cal-post is-${
+                        post.origin === 'site' ? 'site' : post.status
+                      }`}
+                    >
+                      {post.origin === 'site'
+                        ? post.status === 'published'
+                          ? 'на сайте'
+                          : 'черновик сайта'
+                        : STATUS_LABELS[post.status]}
                     </span>
                     <span className="cal-topic-title">
-                      {post.topic_title ?? post.text.slice(0, 60)}
+                      {post.origin === 'site'
+                        ? SITE_LABELS[post.rubric ?? ''] ?? post.rubric
+                        : post.topic_title ?? post.text.slice(0, 60)}
                     </span>
                   </div>
                   <div className="cal-day-post-actions">
-                    {post.status !== 'sent' && (
-                      <Button
-                        size="small"
-                        text
-                        disabled={busy}
-                        onClick={() => void publishPost(post)}
-                      >
-                        Отправить
-                      </Button>
-                    )}
-                    {post.status !== 'sent' && (
-                      <Button
-                        size="small"
-                        text
-                        severity="danger"
-                        disabled={busy}
-                        onClick={() => void removePost(post)}
-                      >
-                        Удалить
-                      </Button>
+                    {post.origin === 'site' ? (
+                      post.url ? (
+                        <a className="cal-site-link" href={post.url}>
+                          Открыть
+                        </a>
+                      ) : (
+                        <span className="cal-site-link">в редакторе</span>
+                      )
+                    ) : (
+                      <>
+                        {post.status !== 'sent' && (
+                          <Button
+                            size="small"
+                            text
+                            disabled={busy}
+                            onClick={() => void publishPost(post)}
+                          >
+                            Отправить
+                          </Button>
+                        )}
+                        {post.status !== 'sent' && (
+                          <Button
+                            size="small"
+                            text
+                            severity="danger"
+                            disabled={busy}
+                            onClick={() => void removePost(post)}
+                          >
+                            Удалить
+                          </Button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
