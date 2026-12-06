@@ -6771,3 +6771,9 @@ button.dash-bar-col {
     max-width: 28vw;
   }
 }
+
+/* Видимый фокус для клавиатуры на всех интерактивных элементах */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+}
