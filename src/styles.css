@@ -7073,7 +7073,8 @@ button.dash-bar-col {
 
   .landing-auth-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* «Войти» уже, «Есть приглашение» шире — чтобы текст влезал */
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     gap: 0.5rem;
     width: 100%;
   }
@@ -7081,5 +7082,13 @@ button.dash-bar-col {
   .landing-auth-actions .p-button {
     width: 100%;
     white-space: nowrap;
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    font-size: 0.85rem;
+  }
+
+  .landing-auth-actions .p-button .p-button-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
