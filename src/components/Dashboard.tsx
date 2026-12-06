@@ -791,15 +791,17 @@ export default function Dashboard({
                   <b>{summary.avgHr}</b>
                   <span className="dash-metric-note">
                     средний
-                    {summary.maxHr != null ? ` · макс ${summary.maxHr}` : ''}
+                    {summary.maxHr != null
+                      ? ` · макс ${summary.maxHr} за ${summary.days} дн.`
+                      : ''}
                   </span>
                   {summary.hrMax?.tanaka != null && (
                     <span
                       className="dash-metric-note"
-                      title="Наблюдаемый — 99-й перцентиль максимального пульса за 12 месяцев. Танака — 208 − 0,7 × возраст."
+                      title="HRmax за год — 99-й перцентиль максимального пульса за 12 месяцев (так модель считает зоны). Танака — 208 − 0,7 × возраст."
                     >
                       {summary.hrMax.observed != null
-                        ? `HRmax наблюд. ${summary.hrMax.observed} · Танака ${
+                        ? `HRmax за год ${summary.hrMax.observed} · Танака ${
                             summary.hrMax.tanaka
                           } (${
                             summary.hrMax.observed - summary.hrMax.tanaka >= 0
