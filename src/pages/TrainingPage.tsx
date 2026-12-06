@@ -10,6 +10,8 @@ import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
+import StrengthPanel from '../components/StrengthPanel';
+
 import {
   api,
   type TrainingRun,
@@ -126,9 +128,9 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const [tab, setTab] = useState<'plan' | 'runs' | 'daily' | 'settings'>(
-    'plan'
-  );
+  const [tab, setTab] = useState<
+    'plan' | 'runs' | 'strength' | 'daily' | 'settings'
+  >('plan');
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -378,7 +380,10 @@ export default function TrainingPage({
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
             ...(isOwner
-              ? [{ key: 'daily' as const, label: 'Дневник' }]
+              ? [
+                  { key: 'strength' as const, label: 'Силовые' },
+                  { key: 'daily' as const, label: 'Дневник' },
+                ]
               : []),
             { key: 'settings' as const, label: 'Настройки' },
           ].map((item) => (
@@ -406,6 +411,8 @@ export default function TrainingPage({
         {tab === 'daily' && isOwner && <OwnerDaily />}
 
         {tab === 'settings' && <TrainingParams />}
+
+        {tab === 'strength' && isOwner && <StrengthPanel />}
 
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">

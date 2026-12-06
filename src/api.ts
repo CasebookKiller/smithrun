@@ -898,6 +898,34 @@ export interface Publication {
   channel_title: string | null;
 }
 
+export interface SessionExercise {
+  movementKey: string;
+  level?: number;
+  rung?: number;
+  target?: string;
+  actualSets?: number[];
+  isTimeBased?: boolean;
+  skipped?: boolean;
+  note?: string;
+  rawText?: string;
+}
+
+export interface WorkoutSession {
+  id: string;
+  workout_date: string;
+  start_time: string | null;
+  program_key: string | null;
+  category: string | null;
+  exercises: SessionExercise[];
+  rpe: number | null;
+  is_test: boolean;
+  notes: string | null;
+  source: string;
+  external_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PostComment {
   id: string;
   publication_id: string | null;
@@ -1035,6 +1063,50 @@ export const api = {
       '/auth/register',
       { method: 'POST', body: JSON.stringify(input) }
     );
+  },
+  async workouts(from: string, to: string) {
+    return request<{
+      ok: true;
+      from: string;
+      to: string;
+      items: WorkoutSession[];
+    }>(`/workouts?from=${from}&to=${to}`);
+  },
+  async workoutCreate(input: {
+    date: string;
+    startTime?: string | null;
+    programKey?: string | null;
+    category?: string | null;
+    exercises: SessionExercise[];
+    rpe?: number | null;
+    isTest?: boolean;
+    notes?: string | null;
+  }) {
+    return request<{ ok: true; item: WorkoutSession }>('/workouts', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async workoutUpdate(
+    id: string,
+    patch: {
+      date?: string;
+      startTime?: string | null;
+      programKey?: string | null;
+      category?: string | null;
+      exercises?: SessionExercise[];
+      rpe?: number | null;
+      isTest?: boolean;
+      notes?: string | null;
+    }
+  ) {
+    return request<{ ok: true; item: WorkoutSession }>(`/workouts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    });
+  },
+  async workoutDelete(id: string) {
+    return request<{ ok: true }>(`/workouts/${id}`, { method: 'DELETE' });
   },
   async adminTopics(status?: string) {
     return request<{ ok: true; items: ContentTopic[] }>(

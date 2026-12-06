@@ -1,0 +1,440 @@
+// src/components/StrengthPanel.tsx
+//
+// Факты силовых: калистеника, СБУ, ОФП, профилактика стоп/голеностопа.
+// Формат упражнений совместим с Prana-Bindu.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
+import { Dropdown } from 'primereact/dropdown';
+import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
+
+import { api, type SessionExercise, type WorkoutSession } from '../api';
+import AppIcon from './AppIcon';
+
+const CATEGORY_OPTIONS = [
+  { value: 'cali', label: 'Калистеника' },
+  { value: 'drill', label: 'СБУ' },
+  { value: 'ofp', label: 'ОФП' },
+  { value: 'prehab', label: 'Профилактика (стопы/голеностоп)' },
+  { value: 'big6', label: 'Big-6' },
+  { value: 'other', label: 'Другое' },
+];
+
+const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
+  CATEGORY_OPTIONS.map((option) => [option.value, option.label])
+);
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function fmtDate(value: string): string {
+  return new Date(`${value}T12:00`).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    weekday: 'short',
+  });
+}
+
+function slug(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-zа-я0-9]+/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'exercise'
+  );
+}
+
+/**
+ * Строка → упражнение: «Push-ups W3 3x10», «Plank 30s», «Squats 12 10 8».
+ */
+export function parseExerciseLine(line: string): SessionExercise | null {
+  const raw = line.trim();
+  if (!raw) return null;
+
+  let target: string | undefined;
+  let actualSets: number[] | undefined;
+  let isTimeBased: boolean | undefined;
+  let rest = raw;
+
+  const timeMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*(?:s|сек(?:унд[ы]?)?)\b/i);
+  const repeatMatch = raw.match(/(\d+)\s*[x×]\s*(\d+)/i);
+  const listMatch = raw.match(/(\d+(?:\s+\d+){1,8})\s*$/);
+
+  if (timeMatch) {
+    const seconds = Math.round(Number(timeMatch[1].replace(',', '.')));
+    target = timeMatch[0].trim();
+    actualSets = [seconds];
+    isTimeBased = true;
+    rest = raw.replace(timeMatch[0], ' ');
+  } else if (repeatMatch) {
+    const times = Number(repeatMatch[1]);
+    const reps = Number(repeatMatch[2]);
+    target = repeatMatch[0].trim();
+    actualSets = Array.from(
+      { length: Math.min(20, times) },
+      () => reps
+    );
+    rest = raw.replace(repeatMatch[0], ' ');
+  } else if (listMatch) {
+    target = listMatch[1].trim();
+    actualSets = listMatch[1]
+      .split(/\s+/)
+      .map((n) => Number(n))
+      .filter((n) => Number.isFinite(n));
+    rest = raw.replace(listMatch[0], ' ');
+  }
+
+  const levelMatch = raw.match(/\bW(\d+)\b/i);
+  const level = levelMatch ? Number(levelMatch[1]) : undefined;
+  if (levelMatch) rest = rest.replace(levelMatch[0], ' ');
+
+  const label = rest.replace(/[•·:;,\-–—]+$/g, '').replace(/\s+/g, ' ').trim();
+  const movementKey = slug(label || raw);
+
+  return {
+    movementKey,
+    level,
+    target,
+    actualSets,
+    isTimeBased,
+    rawText: raw,
+  };
+}
+
+function exerciseLabel(exercise: SessionExercise): string {
+  const base = exercise.rawText ?? exercise.movementKey;
+  return base;
+}
+
+function exerciseVolume(exercise: SessionExercise): string {
+  if (exercise.isTimeBased && exercise.actualSets?.length) {
+    return exercise.actualSets.map((s) => `${s} с`).join(' · ');
+  }
+  if (exercise.actualSets?.length) {
+    return exercise.actualSets.join(' · ');
+  }
+  return exercise.target ?? '';
+}
+
+export default function StrengthPanel() {
+  const [items, setItems] = useState<WorkoutSession[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [date, setDate] = useState(todayIso());
+  const [category, setCategory] = useState('cali');
+  const [program, setProgram] = useState('');
+  const [lines, setLines] = useState('');
+  const [rpe, setRpe] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const to = todayIso();
+      const from = new Date(Date.now() - 365 * 86400_000)
+        .toISOString()
+        .slice(0, 10);
+      const res = await api.workouts(from, to);
+      setItems(res.items);
+    } catch {
+      setError('Не удалось загрузить силовые тренировки');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, WorkoutSession[]>();
+    for (const item of items) {
+      const list = map.get(item.workout_date) ?? [];
+      list.push(item);
+      map.set(item.workout_date, list);
+    }
+    return [...map.entries()];
+  }, [items]);
+
+  const openNew = () => {
+    setEditingId(null);
+    setDate(todayIso());
+    setCategory('cali');
+    setProgram('');
+    setLines('');
+    setRpe('');
+    setNotes('');
+    setError(null);
+    setNotice(null);
+    setOpen(true);
+  };
+
+  const openEdit = (workout: WorkoutSession) => {
+    setEditingId(workout.id);
+    setDate(workout.workout_date);
+    setCategory(workout.category ?? 'other');
+    setProgram(workout.program_key ?? '');
+    setLines(
+      workout.exercises
+        .map((exercise) => exercise.rawText ?? exerciseLabel(exercise))
+        .join('\n')
+    );
+    setRpe(workout.rpe == null ? '' : String(workout.rpe));
+    setNotes(workout.notes ?? '');
+    setError(null);
+    setNotice(null);
+    setOpen(true);
+  };
+
+  const save = async () => {
+    const exercises = lines
+      .split('\n')
+      .map(parseExerciseLine)
+      .filter((exercise): exercise is SessionExercise => exercise != null);
+    if (!date || exercises.length === 0) {
+      setError('Добавь хотя бы одно упражнение');
+      return;
+    }
+    const rpeNumber = Number(rpe);
+    setBusy(true);
+    setError(null);
+    try {
+      const payload = {
+        date,
+        programKey: program.trim() || null,
+        category,
+        exercises,
+        rpe:
+          rpe.trim() && Number.isFinite(rpeNumber)
+            ? Math.min(10, Math.max(1, rpeNumber))
+            : null,
+        notes: notes.trim() || null,
+      };
+      if (editingId) {
+        await api.workoutUpdate(editingId, payload);
+        setNotice('Тренировка обновлена');
+      } else {
+        await api.workoutCreate(payload);
+        setNotice('Тренировка записана');
+      }
+      setOpen(false);
+      await load();
+    } catch {
+      setError('Не удалось сохранить тренировку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (workout: WorkoutSession) => {
+    if (!window.confirm('Удалить эту тренировку?')) return;
+    setBusy(true);
+    try {
+      await api.workoutDelete(workout.id);
+      await load();
+    } catch {
+      setError('Не удалось удалить тренировку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="prep-panel prep-panel-static">
+      <div className="prep-toolbar">
+        <span className="prep-hint">
+          Запись факта: калистеника, СБУ, ОФП, стопы и голеностоп.
+        </span>
+        <Button size="small" onClick={openNew}>
+          <AppIcon name="add" size={16} />
+          <span>Записать</span>
+        </Button>
+      </div>
+
+      {(error || notice) && (
+        <div className={error ? 'timeline-error' : 'account-notice'}>
+          {error ?? notice}
+        </div>
+      )}
+
+      {loading && <div className="prep-loading">Загружаем тренировки…</div>}
+
+      {!loading && items.length === 0 && (
+        <div className="empty-state empty-state--inline">
+          <AppIcon name="fitness_center" size={36} />
+          <div>Пока нет записей — начни с калистеники или СБУ.</div>
+          <Button size="small" onClick={openNew}>
+            <AppIcon name="add" size={16} />
+            <span>Записать тренировку</span>
+          </Button>
+        </div>
+      )}
+
+      <div className="strength-list">
+        {grouped.map(([day, workouts]) => (
+          <div className="strength-day" key={day}>
+            <div className="strength-day-head">{fmtDate(day)}</div>
+            {workouts.map((workout) => (
+              <article className="strength-card" key={workout.id}>
+                <div className="strength-card-head">
+                  <span className="cal-rubric">
+                    {CATEGORY_LABELS[workout.category ?? ''] ??
+                      workout.category ??
+                      'Тренировка'}
+                  </span>
+                  {workout.program_key && (
+                    <span className="strength-program">
+                      {workout.program_key}
+                    </span>
+                  )}
+                  {workout.rpe != null && (
+                    <span className="strength-rpe">RPE {workout.rpe}</span>
+                  )}
+                  {workout.source === 'prana' && (
+                    <span className="strength-source">Prana</span>
+                  )}
+                  <div className="strength-actions">
+                    <Button
+                      size="small"
+                      text
+                      aria-label="Изменить тренировку"
+                      onClick={() => openEdit(workout)}
+                    >
+                      <AppIcon name="edit" size={16} />
+                    </Button>
+                    <Button
+                      size="small"
+                      text
+                      severity="danger"
+                      aria-label="Удалить тренировку"
+                      disabled={busy}
+                      onClick={() => void remove(workout)}
+                    >
+                      <AppIcon name="delete" size={16} />
+                    </Button>
+                  </div>
+                </div>
+                <ul className="strength-exercises">
+                  {workout.exercises.map((exercise, index) => (
+                    <li key={`${exercise.movementKey}-${index}`}>
+                      <span>{exerciseLabel(exercise)}</span>
+                      <em>{exerciseVolume(exercise)}</em>
+                    </li>
+                  ))}
+                </ul>
+                {workout.notes && (
+                  <div className="strength-notes">{workout.notes}</div>
+                )}
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <Dialog
+        visible={open}
+        onHide={() => setOpen(false)}
+        header={editingId ? 'Правка тренировки' : 'Новая тренировка'}
+        className="strength-dialog"
+        style={{ width: '560px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="strength-form">
+          <div className="strength-form-row">
+            <label className="pub-field">
+              <span>Дата</span>
+              <InputText
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                aria-label="Дата тренировки"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Категория</span>
+              <Dropdown
+                value={category}
+                options={CATEGORY_OPTIONS}
+                onChange={(e) => setCategory(e.value)}
+                aria-label="Категория тренировки"
+                className="w-full"
+              />
+            </label>
+          </div>
+
+          <label className="pub-field">
+            <span>Программа (необязательно)</span>
+            <InputText
+              value={program}
+              onChange={(e) => setProgram(e.target.value)}
+              placeholder="например, Базовые СБУ"
+              aria-label="Программа тренировки"
+              className="w-full"
+            />
+          </label>
+
+          <label className="pub-field">
+            <span>Упражнения — по одному в строке</span>
+            <InputTextarea
+              value={lines}
+              onChange={(e) => setLines(e.target.value)}
+              rows={8}
+              autoResize
+              placeholder={
+                'Push-ups W3 3x10\nSquats 12 10 8\nPlank 30s\nTibialis raises 2x15'
+              }
+              aria-label="Упражнения"
+              className="w-full"
+            />
+            <small className="pub-counter">
+              Формат: название, уровень W#, подходы 3x10, список 12 10 8 или
+              время 30s
+            </small>
+          </label>
+
+          <div className="strength-form-row">
+            <label className="pub-field">
+              <span>RPE (1–10)</span>
+              <InputText
+                value={rpe}
+                onChange={(e) => setRpe(e.target.value)}
+                inputMode="numeric"
+                placeholder="необязательно"
+                aria-label="RPE"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Заметка</span>
+              <InputText
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="самочувствие, условия"
+                aria-label="Заметка"
+                className="w-full"
+              />
+            </label>
+          </div>
+
+          <div className="account-actions">
+            <Button disabled={busy} onClick={() => void save()}>
+              <AppIcon name="check" size={17} />
+              <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
+            </Button>
+            <Button text severity="secondary" onClick={() => setOpen(false)}>
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </section>
+  );
+}
