@@ -5770,7 +5770,7 @@ button.dash-bar-col {
 /* Питание в плане */
 .plan-day-tag.is-nutrition {
   background: rgba(159, 180, 255, 0.24);
-  color: #e6ecff;
+  color: #ffffff;
 }
 
 .nutrition-group {

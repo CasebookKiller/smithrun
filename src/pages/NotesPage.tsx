@@ -189,6 +189,9 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
 
       <main className="timeline-main">
         <div className="timeline-toolbar flex flex-wrap gap-2 align-items-center">
+          <label id="notes-tag-label" className="sr-only">
+            Фильтр по тегу
+          </label>
           <Dropdown
             value={tag}
             options={tags.map((t) => ({
@@ -197,7 +200,7 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
             }))}
             onChange={(e) => setTag(e.value ?? null)}
             placeholder="Все теги"
-            ariaLabel="Фильтр по тегу"
+            ariaLabelledBy="notes-tag-label"
             showClear
             className="tag-filter notes-tag-filter"
           />
