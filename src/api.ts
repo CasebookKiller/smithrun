@@ -653,6 +653,11 @@ export interface TrainingSummary {
   paceSlowSec: number | null;
   avgHr: number | null;
   maxHr: number | null;
+  /** Наблюдаемый HRmax против расчётного по Танаке. */
+  hrMax?: {
+    observed: number | null;
+    tanaka: number | null;
+  } | null;
   daysWithTraining: number;
   weeks: number;
   weeklyKm: number;

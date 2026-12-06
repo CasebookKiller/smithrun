@@ -793,6 +793,22 @@ export default function Dashboard({
                     средний
                     {summary.maxHr != null ? ` · макс ${summary.maxHr}` : ''}
                   </span>
+                  {summary.hrMax?.tanaka != null && (
+                    <span
+                      className="dash-metric-note"
+                      title="Наблюдаемый — 99-й перцентиль максимального пульса за 12 месяцев. Танака — 208 − 0,7 × возраст."
+                    >
+                      {summary.hrMax.observed != null
+                        ? `HRmax наблюд. ${summary.hrMax.observed} · Танака ${
+                            summary.hrMax.tanaka
+                          } (${
+                            summary.hrMax.observed - summary.hrMax.tanaka >= 0
+                              ? '+'
+                              : ''
+                          }${summary.hrMax.observed - summary.hrMax.tanaka})`
+                        : `Танака ${summary.hrMax.tanaka}`}
+                    </span>
+                  )}
                 </div>
               )}
               {summary.body?.weight && (
