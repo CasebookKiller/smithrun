@@ -634,7 +634,11 @@ export default function TrainingPage({
                     <span>
                       Набор высоты {detail.summary.elevationGain} м
                     </span>
-                    <span className="run-source">Zepp</span>
+                    <span className="run-source">
+                      {detail.summary.source === 'intervals'
+                        ? 'Intervals.icu'
+                        : 'Zepp'}
+                    </span>
                   </div>
                 )}
                 {detail.summary.weather && (

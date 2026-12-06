@@ -505,6 +505,7 @@ export interface CompletedRace {
 export interface TrainingRun {
   date: string;
   trackId: string;
+  source?: string;
   startTime: string;
   name: string | null;
   distanceKm: number;
