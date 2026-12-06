@@ -6838,3 +6838,14 @@ button.dash-bar-col {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* Плотные переключатели на телефоне — крупнее пальцем */
+@media (max-width: 760px) {
+  .plan-board-tools button {
+    min-height: 40px;
+  }
+
+  .prep-chip {
+    min-height: 36px;
+  }
+}
