@@ -6698,87 +6698,76 @@ button.dash-bar-col {
   }
 }
 
-/* Липкая панель текущего забега */
-.race-sticky {
-  position: sticky;
-  top: 3.5rem;
-  z-index: 9;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0.5rem 1rem 0.55rem;
-  background: rgba(15, 19, 27, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.race-sticky-top {
+/* Время и отметки в шапке забега */
+.race-header-live {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+  margin-left: auto;
 }
 
-.race-sticky-time {
+.race-header-time {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   line-height: 1;
   color: #e8a838;
+  white-space: nowrap;
 }
 
-.race-sticky-progress {
-  font-size: 0.78rem;
+.race-header-progress {
+  font-size: 0.72rem;
   color: #c3c8d4;
+  white-space: nowrap;
 }
 
-.race-sticky-next {
-  margin-left: auto;
-  font-size: 0.7rem;
-  color: #8b93a7;
-}
-
-.race-sticky-marks {
+.race-header-marks {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 42vw;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 0.1rem;
 }
 
-.race-sticky-marks::-webkit-scrollbar {
+.race-header-marks::-webkit-scrollbar {
   display: none;
 }
 
-.race-sticky-mark {
+.race-header-mark {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: baseline;
-  gap: 0.25rem;
-  padding: 0.12rem 0.4rem;
+  gap: 0.2rem;
+  padding: 0.08rem 0.32rem;
   border-radius: 999px;
   background: rgba(232, 168, 56, 0.12);
-  border: 1px solid rgba(232, 168, 56, 0.22);
-  font-size: 0.7rem;
+  border: 1px solid rgba(232, 168, 56, 0.2);
+  font-size: 0.66rem;
   color: #aeb5c4;
 }
 
-.race-sticky-mark b {
+.race-header-mark b {
   color: #e8a838;
   font-weight: 600;
 }
 
-.race-sticky-empty {
-  font-size: 0.72rem;
+.race-header-empty {
+  font-size: 0.68rem;
   color: #8b93a7;
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
-  .race-sticky {
-    top: 3.3rem;
-    padding-left: 0.65rem;
-    padding-right: 0.65rem;
+  .race-header-live {
+    gap: 0.3rem;
+  }
+
+  .race-header-time {
+    font-size: 0.95rem;
+  }
+
+  .race-header-marks {
+    max-width: 28vw;
   }
 }

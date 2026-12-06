@@ -504,35 +504,27 @@ export default function RacePage({ onBack }: Props) {
           <span>Забег</span>
         </div>
         <div className="header-spacer" />
+        {session && session.status === 'active' && (
+          <div className="race-header-live" aria-label="Текущий забег">
+            <b className="race-header-time">{fmt(elapsed)}</b>
+            <span className="race-header-progress">
+              {lastKm}/{Number(session.distance_km)}
+            </span>
+            <div className="race-header-marks">
+              {splits.length === 0 ? (
+                <span className="race-header-empty">нет отметок</span>
+              ) : (
+                splits.map((split) => (
+                  <span className="race-header-mark" key={split.id}>
+                    <b>{Number(split.km)}</b>
+                    <span>{fmt(split.cumulative_sec)}</span>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </header>
-
-      {session && session.status === 'active' && (
-        <div className="race-sticky" aria-label="Текущий забег">
-          <div className="race-sticky-top">
-            <b className="race-sticky-time">{fmt(elapsed)}</b>
-            <span className="race-sticky-progress">
-              {lastKm} / {Number(session.distance_km)} км
-            </span>
-            <span className="race-sticky-next">
-              след. {lastKm + 1} км
-            </span>
-          </div>
-          <div className="race-sticky-marks">
-            {splits.length === 0 ? (
-              <span className="race-sticky-empty">
-                Отметок пока нет — введи первый километр
-              </span>
-            ) : (
-              splits.map((split) => (
-                <span className="race-sticky-mark" key={split.id}>
-                  <b>{Number(split.km)}</b>
-                  <span>{fmt(split.cumulative_sec)}</span>
-                </span>
-              ))
-            )}
-          </div>
-        </div>
-      )}
 
       <main className="timeline-main">
         {error && <div className="timeline-error">{error}</div>}
