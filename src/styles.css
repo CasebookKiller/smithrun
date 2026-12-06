@@ -6674,3 +6674,26 @@ button.dash-bar-col {
     min-height: 44px;
   }
 }
+
+/* На узком экране имя пользователя уступает место действиям */
+@media (max-width: 640px) {
+  .header-user {
+    display: none;
+  }
+}
+
+/* Поле записи не сжимается до одной строки при клавиатуре */
+.p-dialog.entry-dialog .editor-form textarea {
+  min-height: 7.5rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .p-dialog.entry-dialog .p-dialog-content {
+    overflow-y: auto;
+  }
+
+  .p-dialog.entry-dialog .editor-form textarea {
+    min-height: 6.5rem;
+  }
+}

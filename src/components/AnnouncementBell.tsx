@@ -9,7 +9,11 @@ import { Dialog } from 'primereact/dialog';
 import { api, type Announcement } from '../api';
 import AppIcon from './AppIcon';
 
-export default function AnnouncementBell() {
+export default function AnnouncementBell({
+  showBell = true,
+}: {
+  showBell?: boolean;
+}) {
   const [items, setItems] = useState<Announcement[]>([]);
   const [current, setCurrent] = useState<Announcement | null>(null);
   const [open, setOpen] = useState(false);
@@ -42,20 +46,22 @@ export default function AnnouncementBell() {
 
   return (
     <>
-      <button
-        type="button"
-        className="announcement-bell"
-        aria-label="Сообщения проекта"
-        title="Сообщения проекта"
-        onClick={() => {
-          const next = items[0] ?? null;
-          setCurrent(next);
-          setOpen(next != null);
-        }}
-      >
-        <AppIcon name="campaign" size={20} />
-        {items.length > 0 && <span className="announcement-dot" />}
-      </button>
+      {showBell && (
+        <button
+          type="button"
+          className="announcement-bell"
+          aria-label="Сообщения проекта"
+          title="Сообщения проекта"
+          onClick={() => {
+            const next = items[0] ?? null;
+            setCurrent(next);
+            setOpen(next != null);
+          }}
+        >
+          <AppIcon name="campaign" size={20} />
+          {items.length > 0 && <span className="announcement-dot" />}
+        </button>
+      )}
 
       <Dialog
         visible={open}

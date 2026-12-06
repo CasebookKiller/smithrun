@@ -42,7 +42,7 @@ export default function TimelinePage({
         <span className="header-user">
           {user.displayName ?? user.username ?? user.email}
         </span>
-        <AnnouncementBell />
+        <AnnouncementBell showBell={false} />
         <Button rounded text aria-label="Записи" onClick={onOpenNotes}>
           <AppIcon name="edit_note" size={20} />
         </Button>

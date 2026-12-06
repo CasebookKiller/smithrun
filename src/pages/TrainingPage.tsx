@@ -351,7 +351,7 @@ export default function TrainingPage({
         </Button>
         <BrandHome icon="sprint" label="Тренировки" onClick={onHome} />
         <div className="header-spacer" />
-        <AnnouncementBell />
+        <AnnouncementBell showBell={false} />
         <Button rounded text aria-label="Забеги" onClick={onOpenPrepare}>
           <AppIcon name="emoji_events" size={20} />
         </Button>
