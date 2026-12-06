@@ -197,6 +197,7 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
             }))}
             onChange={(e) => setTag(e.value ?? null)}
             placeholder="Все теги"
+            ariaLabel="Фильтр по тегу"
             showClear
             className="tag-filter notes-tag-filter"
           />

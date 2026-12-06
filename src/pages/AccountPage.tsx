@@ -349,7 +349,11 @@ export default function AccountPage({
           <div className="account-fold-body">
 
           <div className="account-subtitle">Пароль</div>
+          <label className="sr-only" htmlFor="account-current-password">
+            Текущий пароль
+          </label>
           <Password
+            inputId="account-current-password"
             value={curPass}
             onChange={(e) => setCurPass(e.target.value)}
             placeholder="Текущий пароль"
@@ -358,7 +362,11 @@ export default function AccountPage({
             className="w-full"
             inputClassName="w-full"
           />
+          <label className="sr-only" htmlFor="account-new-password">
+            Новый пароль
+          </label>
           <Password
+            inputId="account-new-password"
             value={newPass}
             onChange={(e) => setNewPass(e.target.value)}
             placeholder="Новый пароль"
@@ -367,7 +375,11 @@ export default function AccountPage({
             className="w-full"
             inputClassName="w-full"
           />
+          <label className="sr-only" htmlFor="account-new-password-2">
+            Новый пароль ещё раз
+          </label>
           <Password
+            inputId="account-new-password-2"
             value={newPass2}
             onChange={(e) => setNewPass2(e.target.value)}
             placeholder="Новый пароль ещё раз"

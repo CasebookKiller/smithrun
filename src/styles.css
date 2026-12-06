@@ -5185,7 +5185,7 @@ button.dash-bar-col {
 
 .plan-day-date {
   flex: 0 0 5.2rem;
-  color: #9aa2b1;
+  color: #d8dce6;
 }
 
 .plan-day-km {
@@ -5197,7 +5197,7 @@ button.dash-bar-col {
 .plan-day-desc {
   flex: 1;
   min-width: 0;
-  color: #c3c8d4;
+  color: #d8dce6;
   overflow-wrap: anywhere;
 }
 
@@ -5769,8 +5769,8 @@ button.dash-bar-col {
 
 /* Питание в плане */
 .plan-day-tag.is-nutrition {
-  background: rgba(159, 180, 255, 0.14);
-  color: #9fb4ff;
+  background: rgba(159, 180, 255, 0.24);
+  color: #e6ecff;
 }
 
 .nutrition-group {
@@ -6639,4 +6639,17 @@ button.dash-bar-col {
 
 .prep-race-forecast-error {
   color: #8ed08e;
+}
+
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
