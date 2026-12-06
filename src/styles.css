@@ -6653,3 +6653,24 @@ button.dash-bar-col {
   white-space: nowrap;
   border: 0;
 }
+
+/* Мобильные цели нажатия */
+@media (max-width: 760px) {
+  .timeline-header .p-button,
+  .header-add-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .brand-home {
+    min-height: 44px;
+  }
+
+  .prep-tab {
+    min-height: 44px;
+  }
+
+  .p-button-sm {
+    min-height: 44px;
+  }
+}

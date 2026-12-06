@@ -302,6 +302,7 @@ export default function AccountPage({
 
   return (
     <div className="timeline">
+      <h1 className="sr-only">Аккаунт</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
@@ -507,7 +508,11 @@ export default function AccountPage({
 
           {formOpen && isOwner && (
             <div className="account-form">
+              <label className="sr-only" htmlFor="account-zepp-token">
+                Токен Zepp
+              </label>
               <Password
+                inputId="account-zepp-token"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Токен Zepp"
@@ -520,12 +525,14 @@ export default function AccountPage({
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="Название устройства"
+                aria-label="Название устройства"
                 className="w-full"
               />
               <InputText
                 value={zeppUserId}
                 onChange={(e) => setZeppUserId(e.target.value)}
                 placeholder="User ID Zepp (обязательно)"
+                aria-label="User ID Zepp"
                 className="w-full"
               />
               <div className="account-form-actions">
@@ -635,7 +642,11 @@ export default function AccountPage({
 
           {icuOpen && (
             <div className="account-form">
+              <label className="sr-only" htmlFor="account-icu-key">
+                API-ключ Intervals.icu
+              </label>
               <Password
+                inputId="account-icu-key"
                 value={icuKey}
                 onChange={(e) => setIcuKey(e.target.value)}
                 placeholder="API-ключ Intervals.icu"
@@ -648,6 +659,7 @@ export default function AccountPage({
                 value={icuAthlete}
                 onChange={(e) => setIcuAthlete(e.target.value)}
                 placeholder="Athlete id, например i123456 (можно пусто)"
+                aria-label="Athlete id Intervals.icu"
                 className="w-full"
               />
               {icuError && <div className="account-error">{icuError}</div>}
@@ -704,6 +716,7 @@ export default function AccountPage({
             <span className="account-label">Возраст</span>
             <InputNumber
               value={profile.age}
+              aria-label="Возраст"
               onValueChange={(e) =>
                 setProfile({ ...profile, age: e.value ?? null })
               }
@@ -720,6 +733,7 @@ export default function AccountPage({
             <span className="account-label">Вес</span>
             <InputNumber
               value={profile.weightKg}
+              aria-label="Вес"
               onValueChange={(e) =>
                 setProfile({ ...profile, weightKg: e.value ?? null })
               }
@@ -737,6 +751,7 @@ export default function AccountPage({
             <span className="account-label">Макс. пульс</span>
             <InputNumber
               value={profile.maxHr}
+              aria-label="Максимальный пульс"
               onValueChange={(e) =>
                 setProfile({ ...profile, maxHr: e.value ?? null })
               }
@@ -753,6 +768,7 @@ export default function AccountPage({
             <span className="account-label">Пульс покоя</span>
             <InputNumber
               value={profile.restingHr}
+              aria-label="Пульс покоя"
               onValueChange={(e) =>
                 setProfile({ ...profile, restingHr: e.value ?? null })
               }
@@ -824,9 +840,14 @@ export default function AccountPage({
             value={zeppEmail}
             onChange={(e) => setZeppEmail(e.target.value)}
             placeholder="Email Zepp"
+            aria-label="Email Zepp"
             className="w-full"
           />
+          <label className="sr-only" htmlFor="account-zepp-password">
+            Пароль Zepp
+          </label>
           <Password
+            inputId="account-zepp-password"
             value={zeppPassword}
             onChange={(e) => setZeppPassword(e.target.value)}
             placeholder="Пароль Zepp"

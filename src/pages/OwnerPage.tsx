@@ -26,6 +26,7 @@ export default function OwnerPage({
 
   return (
     <div className="timeline">
+      <h1 className="sr-only">Кабинет владельца</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />

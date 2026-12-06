@@ -32,6 +32,7 @@ export default function TimelinePage({
 }: Props) {
   return (
     <div className="timeline">
+      <h1 className="sr-only">Дневник</h1>
       <header className="timeline-header">
         <div className="brand">
           <AppIcon name="directions_run" size={22} />

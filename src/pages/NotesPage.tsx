@@ -170,6 +170,7 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
 
   return (
     <div className="timeline">
+      <h1 className="sr-only">Записи</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />

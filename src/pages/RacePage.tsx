@@ -494,6 +494,7 @@ export default function RacePage({ onBack }: Props) {
 
   return (
     <div className="timeline">
+      <h1 className="sr-only">Забег</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />

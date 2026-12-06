@@ -25,6 +25,7 @@ export default function LandingPage({
 
   return (
     <div className="landing">
+      <h1 className="sr-only">{brand}</h1>
       <header className="landing-header">
         <a className="landing-brand" href="#/">
           <AppIcon name="directions_run" size={22} />
