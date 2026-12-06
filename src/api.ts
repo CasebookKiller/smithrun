@@ -70,6 +70,7 @@ export interface AppConfig {
   ok: true;
   env: 'production' | 'development';
   brandName: string;
+  publicAppUrl?: string;
 }
 
 export interface Identity {
@@ -93,6 +94,7 @@ export interface AdminSettings {
   activeEnv: 'production' | 'development';
   brands: { production: string; development: string };
   registrationOpen: boolean;
+  publicAppUrl: string;
 }
 
 export interface AiUsageRow {
@@ -1545,6 +1547,7 @@ export const api = {
     activeEnv?: 'production' | 'development';
     brands?: { production?: string; development?: string };
     registrationOpen?: boolean;
+    publicAppUrl?: string;
   }) {
     return request<{ ok: true }>('/admin/settings', {
       method: 'PUT',

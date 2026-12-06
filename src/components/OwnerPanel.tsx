@@ -114,6 +114,7 @@ export default function OwnerPanel({
 }: Props) {
   const [prodBrand, setProdBrand] = useState('');
   const [devBrand, setDevBrand] = useState('');
+  const [publicAppUrl, setPublicAppUrl] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
@@ -155,6 +156,7 @@ export default function OwnerPanel({
       ]);
       setProdBrand(settings.brands.production);
       setDevBrand(settings.brands.development);
+      setPublicAppUrl(settings.publicAppUrl ?? '');
       setEnv(settings.activeEnv);
       setAdminUsers(users.items);
       setAiUsage(usage.items);
@@ -200,8 +202,9 @@ export default function OwnerPanel({
       await api.adminSaveSettings({
         activeEnv: env,
         brands: { production: prodBrand, development: devBrand },
+        publicAppUrl,
       });
-      setNotice('Названия сохранены');
+      setNotice('Настройки приложения сохранены');
       onConfigChanged();
       await loadAdmin();
     } catch {
@@ -334,8 +337,14 @@ export default function OwnerPanel({
   if (cloud?.configured && cloud.error) attention.push(cloud.error);
   if (cloud && !cloud.configured) attention.push('Cloud.ru не подключён');
 
+  // Ссылка всегда строится от публичного адреса из настроек: при переезде
+  // на свой домен старые закладки GitHub Pages не должны попадать в QR.
+  const appBase = (
+    publicAppUrl || `${window.location.origin}${window.location.pathname}`
+  ).replace(/\/+$/, '');
+
   const inviteLink = (token: string) =>
-    `${window.location.origin}${window.location.pathname}#/register?invite=${token}`;
+    `${appBase}/#/register?invite=${token}`;
 
   const loadInvites = useCallback(async () => {
     setInvitesBusy(true);
@@ -594,6 +603,20 @@ export default function OwnerPanel({
               value={devBrand}
               onChange={(e) => setDevBrand(e.target.value)}
               placeholder="Название для разработки"
+              className="w-full"
+            />
+            <div className="account-subtitle">Публичный адрес</div>
+            <div className="account-hint">
+              Домен, который попадёт в ссылки-приглашения и QR. Пусто —
+              берётся адрес текущей страницы. Например,
+              https://beg.run
+            </div>
+            <InputText
+              value={publicAppUrl}
+              onChange={(e) => setPublicAppUrl(e.target.value)}
+              placeholder="https://…"
+              aria-label="Публичный адрес приложения"
+              inputMode="url"
               className="w-full"
             />
             <Button onClick={() => void saveSettings()}>
