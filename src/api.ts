@@ -409,6 +409,22 @@ export interface PlannedRace {
   created_at: string;
 }
 
+export interface RaceForecast {
+  id: string;
+  planned_race_id: string;
+  race_date: string;
+  distance_km: string | number;
+  model_version: string;
+  predicted_sec: number | null;
+  interval_pct: string | number | null;
+  status: string;
+  actual_sec: number | null;
+  error_pct: string | number | null;
+  evaluated_at: string | null;
+  race_name: string | null;
+  priority: string;
+}
+
 export interface PlannedRaceInput {
   date?: string;
   distanceKm?: number;
@@ -963,6 +979,11 @@ export const api = {
   },
   async plannedRaces() {
     return request<{ ok: true; items: PlannedRace[] }>('/planned-races');
+  },
+  async trainingForecasts() {
+    return request<{ ok: true; items: RaceForecast[] }>(
+      '/training/forecasts'
+    );
   },
   async plannedRaceCreate(input: PlannedRaceInput) {
     return request<{ ok: true; item: PlannedRace }>('/planned-races', {

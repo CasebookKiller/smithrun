@@ -6600,3 +6600,43 @@ button.dash-bar-col {
 .account-link:hover {
   text-decoration: underline;
 }
+
+/* Предрегистрация прогнозов на старт */
+.prep-race-forecast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(111, 179, 255, 0.07);
+  border: 1px solid rgba(111, 179, 255, 0.16);
+  font-size: 0.74rem;
+}
+
+.prep-race-forecast-label {
+  color: #8fa8ff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.62rem;
+}
+
+.prep-race-forecast-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: #aeb5c4;
+}
+
+.prep-race-forecast-item em {
+  font-style: normal;
+  color: #8b93a7;
+}
+
+.prep-race-forecast-item b {
+  color: #e7e9ee;
+}
+
+.prep-race-forecast-error {
+  color: #8ed08e;
+}

@@ -13,6 +13,7 @@ import { InputText } from 'primereact/inputtext';
 import {
   api,
   type PlannedRace,
+  type RaceForecast,
   type Readiness,
 } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -846,6 +847,7 @@ export default function PreparePage({
   onHome,
 }: Props) {
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
+  const [forecasts, setForecasts] = useState<RaceForecast[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -865,8 +867,12 @@ export default function PreparePage({
   const loadPlanned = useCallback(async () => {
     setPlannedLoading(true);
     try {
-      const res = await api.plannedRaces();
+      const [res, forecastRes] = await Promise.all([
+        api.plannedRaces(),
+        api.trainingForecasts().catch(() => null),
+      ]);
       setPlanned(res.items);
+      setForecasts(forecastRes?.items ?? []);
       setReadiness((prev) => {
         const next = { ...prev };
         for (const race of res.items) {
@@ -1220,6 +1226,14 @@ export default function PreparePage({
                   </div>
   );
 
+  const forecastsByRace = useMemo(() => {
+    const map: Record<string, RaceForecast[]> = {};
+    for (const forecast of forecasts) {
+      (map[forecast.planned_race_id] ??= []).push(forecast);
+    }
+    return map;
+  }, [forecasts]);
+
   const renderRace = (race: PlannedRace, isPast: boolean) => {
     const state = readiness[race.id];
     return (
@@ -1288,6 +1302,42 @@ export default function PreparePage({
             <span>цель {fmtTarget(race.target_time_sec)}</span>
           )}
         </div>
+
+        {!isPast && (forecastsByRace[race.id]?.length ?? 0) > 0 && (
+          <div className="prep-race-forecast">
+            <span className="prep-race-forecast-label">
+              Прогноз до старта
+            </span>
+            {forecastsByRace[race.id].map((forecast) => (
+              <span
+                key={forecast.id}
+                className="prep-race-forecast-item"
+              >
+                <em>
+                  {forecast.model_version.startsWith('lab')
+                    ? 'кандидат'
+                    : 'текущая'}
+                </em>
+                <b>
+                  {forecast.predicted_sec
+                    ? fmt(forecast.predicted_sec)
+                    : 'нет данных'}
+                </b>
+                {forecast.interval_pct != null && (
+                  <span>
+                    ±{Number(forecast.interval_pct).toFixed(1)}%
+                  </span>
+                )}
+                {forecast.error_pct != null && (
+                  <span className="prep-race-forecast-error">
+                    факт: {Number(forecast.error_pct) > 0 ? '+' : ''}
+                    {Number(forecast.error_pct).toFixed(1)}%
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+        )}
 
         {race.notes && <p className="prep-notes">{race.notes}</p>}
 
