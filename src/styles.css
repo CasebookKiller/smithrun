@@ -7056,3 +7056,30 @@ button.dash-bar-col {
     flex: 1 1 100%;
   }
 }
+
+/* На телефоне «Войти» и «Есть приглашение» — в одной строке */
+.landing-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .landing-hero-actions {
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  .landing-auth-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .landing-auth-actions .p-button {
+    width: 100%;
+    white-space: nowrap;
+  }
+}

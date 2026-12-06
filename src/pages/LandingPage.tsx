@@ -55,14 +55,16 @@ export default function LandingPage({
             одном месте. Без таблиц в блокноте и догадок «хватит ли объёма».
           </p>
           <div className="landing-hero-actions">
-            <Button onClick={onLogin}>
-              <AppIcon name="login" size={18} />
-              <span>Войти</span>
-            </Button>
-            <Button severity="secondary" outlined onClick={onRegister}>
-              <AppIcon name="person_add" size={18} />
-              <span>У меня есть приглашение</span>
-            </Button>
+            <div className="landing-auth-actions">
+              <Button onClick={onLogin}>
+                <AppIcon name="login" size={18} />
+                <span>Войти</span>
+              </Button>
+              <Button severity="secondary" outlined onClick={onRegister}>
+                <AppIcon name="person_add" size={18} />
+                <span>Есть приглашение</span>
+              </Button>
+            </div>
             <a className="landing-link" href="#/learn">
               Читать статьи
               <AppIcon name="arrow_forward" size={17} />
