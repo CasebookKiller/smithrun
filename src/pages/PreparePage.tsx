@@ -711,10 +711,10 @@ function ReadinessBlock({
         const missing = checks.filter((check) => !check.ok);
         const label =
           data.dataQuality.level === 'ok'
-            ? 'Данных достаточно'
+            ? 'Достаточно данных'
             : data.dataQuality.level === 'partial'
-              ? 'Данных частично'
-              : 'Данных мало';
+              ? 'Неполные данные'
+              : 'Мало данных';
         return (
           <div
             className={`readiness-data readiness-data--${data.dataQuality.level}`}
