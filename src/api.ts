@@ -855,6 +855,45 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+export interface MaxChannel {
+  chat_id: string;
+  title: string | null;
+  username: string | null;
+  is_channel: boolean;
+  added_at: string;
+  removed_at: string | null;
+}
+
+export interface MaxStatus {
+  ok: true;
+  configured: boolean;
+  webhookSecretSet: boolean;
+  bot: { name?: string; username?: string } | null;
+  botError: string | null;
+  subscriptions: Array<{ url?: string; update_types?: string[] }>;
+  channels: MaxChannel[];
+}
+
+export interface PublicationAttachment {
+  type: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface Publication {
+  id: string;
+  channel_id: string | null;
+  text: string;
+  attachments: PublicationAttachment[];
+  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed';
+  scheduled_at: string | null;
+  published_at: string | null;
+  external_message_id: string | null;
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+  channel_title: string | null;
+}
+
 export interface InviteInfo {
   ok: true;
   eventName: string | null;
@@ -937,6 +976,55 @@ export const api = {
       '/auth/register',
       { method: 'POST', body: JSON.stringify(input) }
     );
+  },
+  async adminMaxStatus() {
+    return request<MaxStatus>('/admin/max/status');
+  },
+  async adminMaxSubscribe(url?: string) {
+    return request<{ ok: true; url: string }>('/admin/max/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
+  },
+  async adminPublications() {
+    return request<{ ok: true; items: Publication[] }>(
+      '/admin/publications'
+    );
+  },
+  async adminCreatePublication(input: {
+    channelId?: number | null;
+    text: string;
+    attachments?: PublicationAttachment[];
+    scheduledAt?: string | null;
+  }) {
+    return request<{ ok: true; item: Publication }>('/admin/publications', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async adminUpdatePublication(
+    id: string,
+    patch: {
+      channelId?: number | null;
+      text?: string;
+      attachments?: PublicationAttachment[];
+      scheduledAt?: string | null;
+    }
+  ) {
+    return request<{ ok: true; item: Publication }>(
+      `/admin/publications/${id}`,
+      { method: 'PUT', body: JSON.stringify(patch) }
+    );
+  },
+  async adminDeletePublication(id: string) {
+    return request<{ ok: true }>(`/admin/publications/${id}`, {
+      method: 'DELETE',
+    });
+  },
+  async adminPublishPublication(id: string) {
+    return request<{ ok: true }>(`/admin/publications/${id}/publish`, {
+      method: 'POST',
+    });
   },
   async adminInvites() {
     return request<{ ok: true; items: InviteView[]; registrationOpen: boolean }>(

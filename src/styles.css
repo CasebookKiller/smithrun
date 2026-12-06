@@ -7092,3 +7092,136 @@ button.dash-bar-col {
     text-overflow: ellipsis;
   }
 }
+
+/* Публикации в MAX */
+.pub-status {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #8b93a7;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pub-status.is-on {
+  color: #8ed08e;
+}
+
+.pub-bot {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: #aeb5c4;
+}
+
+.pub-bad {
+  color: #ff9b9b;
+  font-size: 0.78rem;
+}
+
+.pub-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.pub-field .p-inputtext,
+.pub-field .p-inputtextarea,
+.pub-field .p-dropdown {
+  width: 100%;
+}
+
+.pub-counter {
+  align-self: flex-end;
+  font-size: 0.7rem;
+  color: #6f7789;
+}
+
+.pub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.pub-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pub-row-main {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pub-row-head {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.pub-badge {
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #c3c8d4;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pub-badge.is-sent {
+  color: #8ed08e;
+  border-color: rgba(142, 208, 142, 0.45);
+}
+
+.pub-badge.is-scheduled {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.45);
+}
+
+.pub-badge.is-failed {
+  color: #ff9b9b;
+  border-color: rgba(255, 155, 155, 0.45);
+}
+
+.pub-row-text {
+  font-size: 0.84rem;
+  color: #e7e9ee;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pub-row-actions {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+}

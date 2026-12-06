@@ -22,6 +22,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import FormV2Card from './FormV2Card';
+import PublicationsPanel from './PublicationsPanel';
 import KnowledgeEditor from './KnowledgeEditor';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -308,6 +309,7 @@ export default function OwnerPanel({
     | 'ai'
     | 'sync'
     | 'invites'
+    | 'publish'
     | 'content'
   >('overview');
 
@@ -324,6 +326,7 @@ export default function OwnerPanel({
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
     { key: 'sync', label: 'Связь', icon: 'sync' },
     { key: 'invites', label: 'Приглашения', icon: 'qr_code_2' },
+    { key: 'publish', label: 'Публикации', icon: 'campaign' },
     { key: 'content', label: 'Контент', icon: 'menu_book' },
   ];
 
@@ -998,6 +1001,8 @@ export default function OwnerPanel({
           </div>
         </section>
       )}
+
+      {tab === 'publish' && <PublicationsPanel />}
 
       {tab === 'content' && <KnowledgeEditor />}
 
