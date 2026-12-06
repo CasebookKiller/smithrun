@@ -118,7 +118,9 @@ export default function TrainingPage({
 }: Props) {
   const [runs, setRuns] = useState<TrainingRun[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
-  const [runsError, setRunsError] = useState<string | null>(null);
+  const [runsError, setRunsError] = useState<string | null>(null);  // Ошибка «нет устройства» — показываем не текст, а действие.
+  const [runsDeviceError, setRunsDeviceError] = useState(false);
+
   const [loadingRuns, setLoadingRuns] = useState(false);
 
   // Оценки и заметки по trackId записи Zepp.
@@ -200,9 +202,19 @@ export default function TrainingPage({
         setNotes(nextNotes);
         setNutrition(nextNutrition);
       }
-    } catch {
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      const needsDevice =
+        code === 'zepp_not_linked' ||
+        code === 'zepp_not_configured' ||
+        code === 'zepp_meta_incomplete';
+      setRunsDeviceError(needsDevice);
       setRunsError(
-        before ? 'Не удалось загрузить ещё.' : 'Нет данных из устройств.'
+        needsDevice
+          ? null
+          : before
+            ? 'Не удалось загрузить ещё.'
+            : 'Не удалось загрузить пробежки. Проверь связь.'
       );
     } finally {
       setLoadingRuns(false);
@@ -457,14 +469,27 @@ export default function TrainingPage({
               </div>
             )}
 
-            {runsError && <div className="prep-hint">{runsError}</div>}
+            {runsError && (
+              <div className="prep-hint">
+                {runsError}
+                <Button
+                  size="small"
+                  text
+                  onClick={() => void loadPage(null)}
+                >
+                  <AppIcon name="refresh" size={16} />
+                  <span>Повторить</span>
+                </Button>
+              </div>
+            )}
 
             {runs.length === 0 && !loadingRuns && !runsError ? (
               <div className="empty-state empty-state--inline">
                 <AppIcon name="watch" size={36} />
                 <div>
-                  Пока нет пробежек — подключи Zepp или Intervals.icu, и они
-                  появятся сами.
+                  {runsDeviceError
+                    ? 'Пробежек пока нет — подключи Zepp или Intervals.icu, и они появятся сами.'
+                    : 'Пробежек пока нет. Загляни позже или обнови список.'}
                 </div>
                 <Button size="small" onClick={onOpenAccount}>
                   <AppIcon name="link" size={16} />
