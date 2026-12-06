@@ -23,6 +23,7 @@ import {
 import AppIcon from './AppIcon';
 import FormV2Card from './FormV2Card';
 import PublicationsPanel from './PublicationsPanel';
+import CalendarPanel from './CalendarPanel';
 import KnowledgeEditor from './KnowledgeEditor';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -310,6 +311,7 @@ export default function OwnerPanel({
     | 'sync'
     | 'invites'
     | 'publish'
+    | 'calendar'
     | 'content'
   >('overview');
 
@@ -327,6 +329,7 @@ export default function OwnerPanel({
     { key: 'sync', label: 'Связь', icon: 'sync' },
     { key: 'invites', label: 'Приглашения', icon: 'qr_code_2' },
     { key: 'publish', label: 'Публикации', icon: 'campaign' },
+    { key: 'calendar', label: 'Календарь', icon: 'calendar_month' },
     { key: 'content', label: 'Контент', icon: 'menu_book' },
   ];
 
@@ -1009,6 +1012,7 @@ export default function OwnerPanel({
       )}
 
       {tab === 'publish' && <PublicationsPanel />}
+      {tab === 'calendar' && <CalendarPanel />}
 
       {tab === 'content' && <KnowledgeEditor />}
 

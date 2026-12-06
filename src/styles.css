@@ -7233,3 +7233,233 @@ button.dash-bar-col {
     overflow-x: visible;
   }
 }
+
+/* Календарь публикаций */
+.cal-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: #c3c8d4;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.cal-weekday {
+  font-size: 0.68rem;
+  color: #8b93a7;
+  text-align: center;
+  padding: 0.2rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cal-day {
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cal-day:hover {
+  border-color: rgba(232, 168, 56, 0.4);
+}
+
+.cal-day.is-out {
+  opacity: 0.45;
+}
+
+.cal-day.is-today {
+  border-color: rgba(232, 168, 56, 0.65);
+  background: rgba(232, 168, 56, 0.05);
+}
+
+.cal-day-num {
+  font-size: 0.72rem;
+  color: #aeb5c4;
+}
+
+.cal-day-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cal-post {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: #c3c8d4;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-post.is-sent {
+  color: #8ed08e;
+  background: rgba(142, 208, 142, 0.14);
+}
+
+.cal-post.is-scheduled {
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.14);
+}
+
+.cal-post.is-failed {
+  color: #ff9b9b;
+  background: rgba(255, 155, 155, 0.14);
+}
+
+.cal-more {
+  font-size: 0.62rem;
+  color: #8b93a7;
+}
+
+.cal-legend {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.cal-topics {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cal-topic-form {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cal-topic-form .p-inputtext {
+  flex: 1 1 240px;
+}
+
+.cal-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cal-topic {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cal-topic-main {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.cal-topic-title {
+  font-size: 0.82rem;
+  color: #e7e9ee;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-topic-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.cal-topic-status {
+  font-size: 0.72rem;
+  color: #8ed08e;
+}
+
+.cal-rubric {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  background: rgba(255, 255, 255, 0.07);
+  color: #c3c8d4;
+  white-space: nowrap;
+}
+
+.cal-rubric.is-afisha {
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.14);
+}
+
+.cal-rubric.is-term {
+  color: #9fb4ff;
+  background: rgba(159, 180, 255, 0.14);
+}
+
+.cal-rubric.is-analysis {
+  color: #8ed08e;
+  background: rgba(142, 208, 142, 0.14);
+}
+
+.cal-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cal-day-existing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cal-day-post {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cal-day-post-actions {
+  display: flex;
+  gap: 0.2rem;
+}
+
+@media (max-width: 760px) {
+  .cal-day {
+    min-height: 60px;
+    padding: 0.2rem;
+  }
+
+  .cal-post {
+    font-size: 0.56rem;
+  }
+}

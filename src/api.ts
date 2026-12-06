@@ -882,6 +882,10 @@ export interface PublicationAttachment {
 export interface Publication {
   id: string;
   channel_id: string | null;
+  topic_id: string | null;
+  topic_title: string | null;
+  rubric: string | null;
+  planned_date: string | null;
   text: string;
   attachments: PublicationAttachment[];
   status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed';
@@ -892,6 +896,33 @@ export interface Publication {
   created_at: string;
   updated_at: string;
   channel_title: string | null;
+}
+
+export interface ContentTopic {
+  id: string;
+  title: string;
+  rubric: string;
+  geography: string | null;
+  status: 'idea' | 'in_work' | 'used' | 'archived';
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  used_at: string | null;
+}
+
+export interface CalendarPost {
+  id: string;
+  channel_id: string | null;
+  channel_title: string | null;
+  topic_id: string | null;
+  topic_title: string | null;
+  rubric: string | null;
+  planned_date: string | null;
+  text: string;
+  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed';
+  scheduled_at: string | null;
+  published_at: string | null;
+  error: string | null;
 }
 
 export interface InviteInfo {
@@ -977,6 +1008,48 @@ export const api = {
       { method: 'POST', body: JSON.stringify(input) }
     );
   },
+  async adminTopics(status?: string) {
+    return request<{ ok: true; items: ContentTopic[] }>(
+      `/admin/topics${status ? `?status=${encodeURIComponent(status)}` : ''}`
+    );
+  },
+  async adminCreateTopic(input: {
+    title: string;
+    rubric?: string;
+    geography?: string | null;
+    notes?: string | null;
+  }) {
+    return request<{ ok: true; item: ContentTopic }>('/admin/topics', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async adminUpdateTopic(
+    id: string,
+    patch: {
+      title?: string;
+      rubric?: string;
+      geography?: string | null;
+      status?: string;
+      notes?: string | null;
+    }
+  ) {
+    return request<{ ok: true; item: ContentTopic }>(`/admin/topics/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    });
+  },
+  async adminDeleteTopic(id: string) {
+    return request<{ ok: true }>(`/admin/topics/${id}`, { method: 'DELETE' });
+  },
+  async adminCalendar(from: string, to: string) {
+    return request<{
+      ok: true;
+      from: string;
+      to: string;
+      items: CalendarPost[];
+    }>(`/admin/calendar?from=${from}&to=${to}`);
+  },
   async adminMaxStatus() {
     return request<MaxStatus>('/admin/max/status');
   },
@@ -993,6 +1066,9 @@ export const api = {
   },
   async adminCreatePublication(input: {
     channelId?: number | null;
+    topicId?: string | null;
+    rubric?: string | null;
+    plannedDate?: string | null;
     text: string;
     attachments?: PublicationAttachment[];
     scheduledAt?: string | null;
@@ -1006,6 +1082,9 @@ export const api = {
     id: string,
     patch: {
       channelId?: number | null;
+      topicId?: string | null;
+      rubric?: string | null;
+      plannedDate?: string | null;
       text?: string;
       attachments?: PublicationAttachment[];
       scheduledAt?: string | null;
