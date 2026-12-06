@@ -17,6 +17,7 @@ import MethodologyPage from './pages/MethodologyPage';
 import LandingPage from './pages/LandingPage';
 import KnowledgePage from './pages/KnowledgePage';
 import LoginDialog from './components/LoginDialog';
+import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 
 type View =
@@ -29,9 +30,23 @@ type View =
   | 'notes'
   | 'owner'
   | 'methodology'
-  | 'learn';
+  | 'learn'
+  | 'register';
+
+function registerInviteFromHash(): string {
+  const match = window.location.hash.match(
+    /^#\/register(?:\?[^#]*\binvite=([^&#]+))?/
+  );
+  if (!match?.[1]) return '';
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
 
 function viewFromHash(): View {
+  if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash === '#/account') return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
@@ -261,7 +276,18 @@ export default function App() {
   if (!user) {
     return (
       <>
-        {view === 'learn' ? (
+        {view === 'register' ? (
+          <RegisterPage
+            brand={brand}
+            invite={registerInviteFromHash()}
+            onBack={() => navigate('timeline')}
+            onLogin={() => setLoginOpen(true)}
+            onRegistered={(next) => {
+              setUser(next);
+              navigate('timeline');
+            }}
+          />
+        ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
             slug={learnSlug}
@@ -274,6 +300,7 @@ export default function App() {
           <LandingPage
             brand={brand}
             onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
           />
         )}
         <LoginDialog

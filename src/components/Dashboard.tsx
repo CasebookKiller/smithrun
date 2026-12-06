@@ -941,7 +941,7 @@ export default function Dashboard({
               <div className="dash-sleep-row">
                 <span>Сон · 7 дней</span>
                 <b>{fmtMinutes(sleep.week.avgDurationMin)}</b>
-                <span>score {sleep.week.avgScore ?? '—'}</span>
+                <span>оценка {sleep.week.avgScore ?? '—'}</span>
                 <span>{sleep.nights} ночей</span>
               </div>
             )}

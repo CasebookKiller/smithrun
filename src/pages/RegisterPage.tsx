@@ -1,0 +1,303 @@
+// src/pages/RegisterPage.tsx
+//
+// Регистрация по приглашению: токен из ссылки #/register?invite=...
+// Пока приложение закрыто, без токена зарегистрироваться нельзя.
+
+import { useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+import { InputText } from 'primereact/inputtext';
+import { Password } from 'primereact/password';
+
+import {
+  api,
+  setToken,
+  type InviteInfo,
+  type User,
+} from '../api';
+import AppIcon from '../components/AppIcon';
+
+const ERROR_TEXT: Record<string, string> = {
+  invite_required: 'Нужен код приглашения.',
+  invite_invalid:
+    'Приглашение не действует: истекло, отозвано или уже использовано.',
+  bad_email: 'Проверь email — похоже, там опечатка.',
+  bad_username:
+    'Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание.',
+  bad_password: 'Пароль должен быть не короче 8 символов.',
+  email_taken: 'Этот email уже зарегистрирован.',
+  username_taken: 'Этот логин занят. Попробуй другой.',
+  too_many_attempts: 'Слишком много попыток. Попробуй через 15 минут.',
+  register_failed: 'Не удалось создать аккаунт. Попробуй ещё раз.',
+};
+
+/** Принимает и код, и полную ссылку вида .../register?invite=... */
+function parseInvite(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/[?&]invite=([^&#\s]+)/);
+  if (match?.[1]) {
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      return match[1];
+    }
+  }
+  return trimmed;
+}
+
+function messageFor(err: unknown): string {
+  const code = (err as { message?: string }).message ?? '';
+  return ERROR_TEXT[code] ?? 'Не удалось зарегистрироваться. Попробуй ещё раз.';
+}
+
+export default function RegisterPage({
+  brand,
+  invite,
+  onBack,
+  onLogin,
+  onRegistered,
+}: {
+  brand: string;
+  invite: string;
+  onBack: () => void;
+  onLogin: () => void;
+  onRegistered: (user: User) => void;
+}) {
+  const [code, setCode] = useState(invite);
+  const [info, setInfo] = useState<InviteInfo | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!invite) {
+      setInfo(null);
+      return;
+    }
+    let alive = true;
+    setChecking(true);
+    setInviteError(null);
+    api
+      .inviteInfo(invite)
+      .then((res) => {
+        if (alive) setInfo(res);
+      })
+      .catch(() => {
+        if (alive) {
+          setInfo(null);
+          setInviteError(ERROR_TEXT.invite_invalid);
+        }
+      })
+      .finally(() => {
+        if (alive) setChecking(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [invite]);
+
+  const checkCode = async () => {
+    const trimmed = parseInvite(code);
+    if (!trimmed) {
+      setInviteError('Вставь код или ссылку из приглашения.');
+      return;
+    }
+    setChecking(true);
+    setInviteError(null);
+    try {
+      const res = await api.inviteInfo(trimmed);
+      setInfo(res);
+      setCode(trimmed);
+    } catch {
+      setInfo(null);
+      setInviteError(ERROR_TEXT.invite_invalid);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const submit = async () => {
+    if (!info || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api.register({
+        invite: parseInvite(code),
+        email: email.trim(),
+        username: username.trim(),
+        password,
+        displayName: displayName.trim(),
+      });
+      setToken(res.token);
+      onRegistered(res.user);
+    } catch (err) {
+      setError(messageFor(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="register-page">
+      <header className="register-header">
+        <Button rounded text aria-label="Назад" onClick={onBack}>
+          <AppIcon name="arrow_back" size={20} />
+        </Button>
+        <div className="brand">
+          <AppIcon name="directions_run" size={22} />
+          <span>{brand}</span>
+        </div>
+      </header>
+
+      <main className="register-main">
+        <section className="register-card">
+          <h1 className="register-title">Регистрация по приглашению</h1>
+
+          {!info && (
+            <>
+              <p className="register-text">
+                Пока приложение закрыто для всех: нужен код приглашения.
+                Вставь его из письма или открой ссылку целиком.
+              </p>
+              <label className="register-label" htmlFor="register-invite">
+                Код приглашения
+              </label>
+              <InputText
+                id="register-invite"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Код или ссылка с invite="
+                aria-label="Код приглашения"
+                className="w-full"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void checkCode();
+                }}
+              />
+              {inviteError && (
+                <div className="register-error">{inviteError}</div>
+              )}
+              <Button
+                onClick={() => void checkCode()}
+                disabled={checking || !code.trim()}
+              >
+                <AppIcon name="check" size={18} />
+                <span>{checking ? 'Проверяем…' : 'Проверить код'}</span>
+              </Button>
+            </>
+          )}
+
+          {info && (
+            <>
+              <div className="register-invite-ok">
+                <AppIcon name="verified" size={18} />
+                <div>
+                  <b>Приглашение действует</b>
+                  {(info.eventName || info.place) && (
+                    <span>
+                      {[info.eventName, info.place]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  )}
+                  {info.remaining != null && (
+                    <span>Осталось использований: {info.remaining}</span>
+                  )}
+                </div>
+              </div>
+
+              <label className="register-label" htmlFor="register-email">
+                Email
+              </label>
+              <InputText
+                id="register-email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                aria-label="Email"
+                inputMode="email"
+                autoComplete="email"
+                className="w-full"
+              />
+
+              <label className="register-label" htmlFor="register-username">
+                Логин
+              </label>
+              <InputText
+                id="register-username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="латиница, 3–32 символа"
+                aria-label="Логин"
+                autoComplete="username"
+                className="w-full"
+              />
+
+              <label className="register-label" htmlFor="register-name">
+                Имя (необязательно)
+              </label>
+              <InputText
+                id="register-name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Как обращаться"
+                aria-label="Имя"
+                autoComplete="name"
+                className="w-full"
+              />
+
+              <label className="register-label" htmlFor="register-password">
+                Пароль
+              </label>
+              <Password
+                inputId="register-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Не короче 8 символов"
+                aria-label="Пароль"
+                autoComplete="new-password"
+                toggleMask
+                feedback={false}
+                className="w-full"
+                inputClassName="w-full"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void submit();
+                }}
+              />
+
+              {error && <div className="register-error">{error}</div>}
+
+              <Button onClick={() => void submit()} disabled={busy}>
+                <AppIcon name="person_add" size={18} />
+                <span>{busy ? 'Создаём…' : 'Создать аккаунт'}</span>
+              </Button>
+
+              <button
+                type="button"
+                className="register-link"
+                onClick={() => {
+                  setInfo(null);
+                  setInviteError(null);
+                }}
+              >
+                Ввести другой код
+              </button>
+            </>
+          )}
+
+          <div className="register-footer">
+            Уже есть аккаунт?{' '}
+            <button type="button" className="register-link" onClick={onLogin}>
+              Войти
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

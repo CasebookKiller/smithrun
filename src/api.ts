@@ -92,6 +92,7 @@ export interface AdminSettings {
   ok: true;
   activeEnv: 'production' | 'development';
   brands: { production: string; development: string };
+  registrationOpen: boolean;
 }
 
 export interface AiUsageRow {
@@ -852,6 +853,32 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+export interface InviteInfo {
+  ok: true;
+  eventName: string | null;
+  place: string | null;
+  rank: string;
+  expiresAt: string | null;
+  remaining: number | null;
+}
+
+export interface InviteView {
+  id: string;
+  token: string | null;
+  hint: string;
+  maxUses: number | null;
+  usedCount: number;
+  remaining: number | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  rank: string;
+  eventName: string | null;
+  place: string | null;
+  note: string | null;
+  createdAt: string;
+  usable: boolean;
+}
+
 export interface EntryInput {
   title?: string | null;
   body?: string;
@@ -892,6 +919,44 @@ export const api = {
     return request<{ ok: true }>('/account/identities/vk/link', {
       method: 'POST',
       body: JSON.stringify({ rawQuery }),
+    });
+  },
+  async inviteInfo(token: string) {
+    return request<InviteInfo>(`/auth/invite/${encodeURIComponent(token)}`);
+  },
+  async register(input: {
+    invite: string;
+    email: string;
+    username: string;
+    password: string;
+    displayName?: string;
+  }) {
+    return request<{ ok: true; token: string; user: User }>(
+      '/auth/register',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async adminInvites() {
+    return request<{ ok: true; items: InviteView[]; registrationOpen: boolean }>(
+      '/admin/invites'
+    );
+  },
+  async adminCreateInvite(input: {
+    maxUses?: number | null;
+    expiresInDays?: number | null;
+    rank?: string;
+    eventName?: string | null;
+    place?: string | null;
+    note?: string | null;
+  }) {
+    return request<{ ok: true; invite: InviteView }>('/admin/invites', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async adminRevokeInvite(id: string) {
+    return request<{ ok: true }>(`/admin/invites/${id}/revoke`, {
+      method: 'POST',
     });
   },
   async trainingForecast(distanceKm: number, targetTimeSec?: number | null) {
@@ -1479,6 +1544,7 @@ export const api = {
   async adminSaveSettings(payload: {
     activeEnv?: 'production' | 'development';
     brands?: { production?: string; development?: string };
+    registrationOpen?: boolean;
   }) {
     return request<{ ok: true }>('/admin/settings', {
       method: 'PUT',

@@ -9,6 +9,7 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
+import QRCode from 'qrcode';
 
 import {
   api,
@@ -16,6 +17,7 @@ import {
   type AdminSystem,
   type AdminUser,
   type AiUsageRow,
+  type InviteView,
   type Role,
 } from '../api';
 import AppIcon from './AppIcon';
@@ -121,6 +123,15 @@ export default function OwnerPanel({
   const [cloudBusy, setCloudBusy] = useState(false);
   const [syncToken, setSyncToken] = useState<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
+  const [invites, setInvites] = useState<InviteView[]>([]);
+  const [invitesOpen, setInvitesOpen] = useState(false);
+  const [invitesBusy, setInvitesBusy] = useState(false);
+  const [inviteMaxUses, setInviteMaxUses] = useState('1');
+  const [inviteDays, setInviteDays] = useState('30');
+  const [inviteEvent, setInviteEvent] = useState('');
+  const [invitePlace, setInvitePlace] = useState('');
+  const [createdInvite, setCreatedInvite] = useState<InviteView | null>(null);
+  const [inviteQr, setInviteQr] = useState<string | null>(null);
   const [roleTarget, setRoleTarget] = useState<{
     user: AdminUser;
     role: Role;
@@ -293,6 +304,7 @@ export default function OwnerPanel({
     | 'people'
     | 'ai'
     | 'sync'
+    | 'invites'
     | 'content'
   >('overview');
 
@@ -308,6 +320,7 @@ export default function OwnerPanel({
     { key: 'people', label: 'Люди', icon: 'group' },
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
     { key: 'sync', label: 'Связь', icon: 'sync' },
+    { key: 'invites', label: 'Приглашения', icon: 'qr_code_2' },
     { key: 'content', label: 'Контент', icon: 'menu_book' },
   ];
 
@@ -320,6 +333,104 @@ export default function OwnerPanel({
   if (diskPct >= 85) attention.push('диск заполнен на ' + diskPct + '%');
   if (cloud?.configured && cloud.error) attention.push(cloud.error);
   if (cloud && !cloud.configured) attention.push('Cloud.ru не подключён');
+
+  const inviteLink = (token: string) =>
+    `${window.location.origin}${window.location.pathname}#/register?invite=${token}`;
+
+  const loadInvites = useCallback(async () => {
+    setInvitesBusy(true);
+    try {
+      const res = await api.adminInvites();
+      setInvites(res.items);
+      setInvitesOpen(res.registrationOpen);
+    } catch {
+      setError('Не удалось загрузить приглашения');
+    } finally {
+      setInvitesBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'invites') void loadInvites();
+  }, [tab, loadInvites]);
+
+  useEffect(() => {
+    if (!createdInvite?.token) {
+      setInviteQr(null);
+      return;
+    }
+    let alive = true;
+    QRCode.toDataURL(inviteLink(createdInvite.token), {
+      margin: 1,
+      width: 240,
+      color: { dark: '#0f131b', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (alive) setInviteQr(url);
+      })
+      .catch(() => {
+        if (alive) setInviteQr(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [createdInvite]);
+
+  const issueInvite = async () => {
+    setInvitesBusy(true);
+    setError(null);
+    try {
+      const maxUsesRaw = inviteMaxUses.trim();
+      const daysRaw = inviteDays.trim();
+      const res = await api.adminCreateInvite({
+        maxUses: maxUsesRaw ? Number(maxUsesRaw) : null,
+        expiresInDays: daysRaw ? Number(daysRaw) : null,
+        eventName: inviteEvent.trim() || null,
+        place: invitePlace.trim() || null,
+        rank: 'basic',
+      });
+      setCreatedInvite(res.invite);
+      setNotice('Приглашение создано');
+      await loadInvites();
+    } catch {
+      setError('Не удалось создать приглашение');
+    } finally {
+      setInvitesBusy(false);
+    }
+  };
+
+  const revokeInvite = async (id: string) => {
+    setInvitesBusy(true);
+    setError(null);
+    try {
+      await api.adminRevokeInvite(id);
+      if (createdInvite?.id === id) setCreatedInvite(null);
+      await loadInvites();
+      setNotice('Приглашение отозвано');
+    } catch {
+      setError('Не удалось отозвать приглашение');
+    } finally {
+      setInvitesBusy(false);
+    }
+  };
+
+  const toggleRegistration = async () => {
+    setInvitesBusy(true);
+    setError(null);
+    try {
+      await api.adminSaveSettings({ registrationOpen: !invitesOpen });
+      setInvitesOpen(!invitesOpen);
+      setNotice(
+        invitesOpen
+          ? 'Регистрация снова только по приглашению'
+          : 'Регистрация открыта для всех'
+      );
+    } catch {
+      setError('Не удалось изменить режим регистрации');
+    } finally {
+      setInvitesBusy(false);
+    }
+  };
 
   return (
     <>
@@ -672,6 +783,199 @@ export default function OwnerPanel({
       )}
 
       {tab === 'form' && <FormV2Card />}
+      {tab === 'invites' && (
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="qr_code_2" size={20} /> Приглашения
+            </span>
+            <span
+              className={`invite-status${invitesOpen ? ' is-open' : ''}`}
+            >
+              {invitesOpen ? 'регистрация открыта' : 'только по приглашению'}
+            </span>
+          </div>
+          <div className="account-hint">
+            Пока регистрация закрыта, новый человек попадает в приложение
+            только по ссылке-приглашению. Ссылку можно скопировать или
+            показать QR-кодом.
+          </div>
+          <div className="account-actions">
+            <Button
+              size="small"
+              text
+              disabled={invitesBusy}
+              onClick={() => void toggleRegistration()}
+            >
+              <AppIcon name={invitesOpen ? 'lock' : 'lock_open'} size={16} />
+              <span>
+                {invitesOpen ? 'Закрыть регистрацию' : 'Открыть для всех'}
+              </span>
+            </Button>
+            <Button
+              size="small"
+              text
+              disabled={invitesBusy}
+              onClick={() => void loadInvites()}
+            >
+              <AppIcon name="refresh" size={16} />
+              <span>Обновить</span>
+            </Button>
+          </div>
+
+          <div className="invite-form">
+            <label className="invite-field">
+              <span>Использований</span>
+              <InputText
+                value={inviteMaxUses}
+                onChange={(e) => setInviteMaxUses(e.target.value)}
+                placeholder="пусто — без лимита"
+                inputMode="numeric"
+                aria-label="Сколько раз можно использовать"
+              />
+            </label>
+            <label className="invite-field">
+              <span>Действует, дней</span>
+              <InputText
+                value={inviteDays}
+                onChange={(e) => setInviteDays(e.target.value)}
+                placeholder="пусто — бессрочно"
+                inputMode="numeric"
+                aria-label="Срок действия в днях"
+              />
+            </label>
+            <label className="invite-field">
+              <span>Событие</span>
+              <InputText
+                value={inviteEvent}
+                onChange={(e) => setInviteEvent(e.target.value)}
+                placeholder="например, забег в парке"
+                aria-label="Событие"
+              />
+            </label>
+            <label className="invite-field">
+              <span>Место</span>
+              <InputText
+                value={invitePlace}
+                onChange={(e) => setInvitePlace(e.target.value)}
+                placeholder="город или площадка"
+                aria-label="Место"
+              />
+            </label>
+            <Button
+              disabled={invitesBusy}
+              onClick={() => void issueInvite()}
+            >
+              <AppIcon name="add_link" size={17} />
+              <span>{invitesBusy ? 'Выпускаем…' : 'Выпустить приглашение'}</span>
+            </Button>
+          </div>
+
+          {createdInvite && (
+            <div className="invite-created">
+              <div className="invite-created-head">
+                Приглашение готово — покажи ссылку или QR
+              </div>
+              {createdInvite.token ? (
+                <>
+                  <div className="sync-token">
+                    <code>{inviteLink(createdInvite.token)}</code>
+                    <Button
+                      size="small"
+                      text
+                      onClick={() => {
+                        void navigator.clipboard
+                          .writeText(inviteLink(createdInvite.token ?? ''))
+                          .then(() => setNotice('Ссылка скопирована'))
+                          .catch(() => setError('Не удалось скопировать'));
+                      }}
+                    >
+                      <AppIcon name="content_copy" size={16} />
+                      <span>Скопировать</span>
+                    </Button>
+                  </div>
+                  {inviteQr && (
+                    <img
+                      className="invite-qr"
+                      src={inviteQr}
+                      alt="QR-код приглашения"
+                      width={180}
+                      height={180}
+                    />
+                  )}
+                </>
+              ) : (
+                <div className="invite-badge">
+                  ссылка недоступна — выпусти новое приглашение
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="invite-list">
+            {invites.length === 0 && !invitesBusy && (
+              <div className="account-hint">Приглашений пока нет.</div>
+            )}
+            {invites.map((invite) => (
+              <div className="invite-row" key={invite.id}>
+                <div className="invite-row-main">
+                  <b>…{invite.hint}</b>
+                  <span>
+                    {[invite.eventName, invite.place]
+                      .filter(Boolean)
+                      .join(' · ') || 'без привязки'}
+                  </span>
+                  <span>
+                    использовано {invite.usedCount}
+                    {invite.maxUses == null
+                      ? ' · без лимита'
+                      : ` из ${invite.maxUses}`}
+                    {invite.expiresAt
+                      ? ` · до ${new Date(
+                          invite.expiresAt
+                        ).toLocaleDateString('ru-RU')}`
+                      : ''}
+                  </span>
+                </div>
+                <div className="invite-row-actions">
+                  {invite.token && (
+                    <Button
+                      size="small"
+                      text
+                      onClick={() => {
+                        void navigator.clipboard
+                          .writeText(inviteLink(invite.token ?? ''))
+                          .then(() => setNotice('Ссылка скопирована'))
+                          .catch(() => setError('Не удалось скопировать'));
+                      }}
+                    >
+                      <AppIcon name="link" size={16} />
+                      <span>Ссылка</span>
+                    </Button>
+                  )}
+                  {invite.usable ? (
+                    <Button
+                      size="small"
+                      severity="danger"
+                      outlined
+                      disabled={invitesBusy}
+                      onClick={() => void revokeInvite(invite.id)}
+                    >
+                      <AppIcon name="link_off" size={16} />
+                      <span>Отозвать</span>
+                    </Button>
+                  ) : (
+                    <span className="invite-badge">
+                      {invite.revokedAt ? 'отозвано' : 'не действует'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {tab === 'content' && <KnowledgeEditor />}
 
       {tab === 'people' && (

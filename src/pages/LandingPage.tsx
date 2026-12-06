@@ -10,9 +10,11 @@ import { fmtShort } from '../lib/format';
 export default function LandingPage({
   brand,
   onLogin,
+  onRegister,
 }: {
   brand: string;
   onLogin: () => void;
+  onRegister: () => void;
 }) {
   const [articles, setArticles] = useState<KnowledgeItem[]>([]);
 
@@ -56,6 +58,10 @@ export default function LandingPage({
             <Button onClick={onLogin}>
               <AppIcon name="login" size={18} />
               <span>Войти</span>
+            </Button>
+            <Button severity="secondary" outlined onClick={onRegister}>
+              <AppIcon name="person_add" size={18} />
+              <span>У меня есть приглашение</span>
             </Button>
             <a className="landing-link" href="#/learn">
               Читать статьи
