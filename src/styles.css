@@ -7225,3 +7225,11 @@ button.dash-bar-col {
   gap: 0.3rem;
   align-items: center;
 }
+
+/* На широком экране все вкладки кабинета видны без прокрутки */
+@media (min-width: 900px) {
+  .owner-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}

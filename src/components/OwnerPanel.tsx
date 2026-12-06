@@ -330,6 +330,12 @@ export default function OwnerPanel({
     { key: 'content', label: 'Контент', icon: 'menu_book' },
   ];
 
+  useEffect(() => {
+    // Активная вкладка не должна уезжать за край прокрутки.
+    const el = document.querySelector('.owner-tab.is-active');
+    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
+
   const totalCallsToday = busyUsers.reduce(
     (sum, row) => sum + row.callsDay,
     0
