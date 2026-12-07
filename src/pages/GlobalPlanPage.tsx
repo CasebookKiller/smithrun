@@ -727,13 +727,33 @@ function mergeCurrentWeek(plan: GlobalPlan, saved: GlobalPlan | null): GlobalPla
   if (!savedWeek) return plan;
   // Номер недели берём из свежего плана: в сохранённом он мог остаться
   // от старой нумерации — иначе «Неделя 2» показывалась бы дважды.
+  // Факт и статус дней (`actualKm`, `status`) приходят только в свежем
+  // плане — в сохранённом их нет, поэтому переносим их в подменяемую неделю.
   return {
     ...plan,
-    weeks: plan.weeks.map((week) =>
-      week.startDate === savedWeek.startDate
-        ? { ...savedWeek, week: week.week }
-        : week
-    ),
+    weeks: plan.weeks.map((week) => {
+      if (week.startDate !== savedWeek.startDate) return week;
+      const fresh = new Map(
+        (week.sessions ?? []).map((session) => [
+          `${session.day}|${session.type}`,
+          session,
+        ])
+      );
+      const sessions = savedWeek.sessions?.map((session) => {
+        const computed = fresh.get(`${session.day}|${session.type}`);
+        if (!computed) return session;
+        return {
+          ...session,
+          actualKm: computed.actualKm ?? session.actualKm,
+          status: computed.status ?? session.status,
+        };
+      });
+      return {
+        ...savedWeek,
+        week: week.week,
+        ...(sessions ? { sessions } : {}),
+      };
+    }),
   };
 }
 
