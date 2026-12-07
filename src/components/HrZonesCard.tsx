@@ -31,11 +31,15 @@ export default function HrZonesCard({
   tanakaHrMax,
   restingHr,
   periodDays,
+  periods,
+  onPeriodChange,
 }: {
   observedHrMax: number | null;
   tanakaHrMax: number | null;
   restingHr: number | null;
   periodDays?: number;
+  periods?: number[];
+  onPeriodChange?: (days: number) => void;
 }) {
   const mainMax = observedHrMax ?? tanakaHrMax;
   const rest = restingHr != null && restingHr > 0 ? restingHr : null;
@@ -66,11 +70,32 @@ export default function HrZonesCard({
         <span className="dash-title">
           <AppIcon name="favorite" size={18} /> Пульсовые зоны
         </span>
-        <span className="dash-zones-summary">
-          {periodDays ? `за ${periodDays} дн. · ` : ''}
-          HRmax {observedHrMax ?? '—'} · Танака {tanakaHrMax ?? '—'} · покой{' '}
-          {rest ?? '—'}
-        </span>
+        <div className="dash-zones-head">
+          <span className="dash-zones-summary">
+            {!periods && periodDays ? `за ${periodDays} дн. · ` : ''}
+            HRmax {observedHrMax ?? '—'} · Танака {tanakaHrMax ?? '—'} · покой{' '}
+            {rest ?? '—'}
+          </span>
+          {periods && onPeriodChange && (
+            <div
+              className="prep-period dash-zones-period"
+              title="Период, за который берутся HRmax и пульс покоя"
+            >
+              {periods.map((period) => (
+                <button
+                  key={period}
+                  type="button"
+                  className={`prep-chip${
+                    periodDays === period ? ' is-active' : ''
+                  }`}
+                  onClick={() => onPeriodChange(period)}
+                >
+                  {period} дн.
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {(showKarvonen || showTanaka) && (

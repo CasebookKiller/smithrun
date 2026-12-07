@@ -7839,10 +7839,26 @@ button.dash-bar-col {
   grid-column: 1 / -1;
 }
 
-.dash-zones-summary {
+.dash-zones-head {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dash-zones-summary {
   font-size: 0.72rem;
   color: #8b93a7;
+}
+
+.dash-zones-period {
+  gap: 0.25rem;
+}
+
+.dash-zones-period .prep-chip {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
 }
 
 .dash-zones-table-wrap {

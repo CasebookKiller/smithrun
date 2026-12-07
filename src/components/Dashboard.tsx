@@ -907,6 +907,8 @@ export default function Dashboard({
               null
             }
             periodDays={summary.zones?.days ?? summary.days}
+            periods={PERIODS}
+            onPeriodChange={(period) => setDays(period)}
           />
         )}
 
