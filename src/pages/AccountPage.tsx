@@ -44,6 +44,19 @@ const SOCIALS = [
   { provider: 'max', label: 'MAX', icon: 'chat' },
 ];
 
+function ageFromBirthDate(value: string | null): number | null {
+  if (!value) return null;
+  const birth = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const month = now.getMonth() - birth.getMonth();
+  if (month < 0 || (month === 0 && now.getDate() < birth.getDate())) {
+    age -= 1;
+  }
+  return age >= 0 && age <= 120 ? age : null;
+}
+
 export default function AccountPage({
   user,
   onBack,
@@ -730,20 +743,29 @@ export default function AccountPage({
           </div>
           <div className="account-row account-user-row">
             <span className="account-label">Возраст</span>
-            <InputNumber
-              value={profile.age}
-              aria-label="Возраст"
-              onValueChange={(e) =>
-                setProfile({ ...profile, age: e.value ?? null })
-              }
-              allowEmpty
-              min={0}
-              max={120}
-              suffix=" лет"
-              locale="ru-RU"
-              useGrouping={false}
-              inputClassName="prep-number-sm"
-            />
+            {profile.birthDate ? (
+              <b className="account-age-readonly">
+                {ageFromBirthDate(profile.birthDate) ?? '—'} лет
+                <span className="account-hint">
+                  считается из даты рождения
+                </span>
+              </b>
+            ) : (
+              <InputNumber
+                value={profile.age}
+                aria-label="Возраст"
+                onValueChange={(e) =>
+                  setProfile({ ...profile, age: e.value ?? null })
+                }
+                allowEmpty
+                min={0}
+                max={120}
+                suffix=" лет"
+                locale="ru-RU"
+                useGrouping={false}
+                inputClassName="prep-number-sm"
+              />
+            )}
           </div>
           <div className="account-row account-user-row">
             <span className="account-label">Вес</span>

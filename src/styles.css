@@ -7880,3 +7880,85 @@ button.dash-bar-col {
     display: none;
   }
 }
+
+.account-age-readonly {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.account-age-readonly .account-hint {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.72rem;
+}
+
+/* Пикер каталога упражнений */
+.catalog-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.catalog-picker-chips {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.catalog-picker-chips .cal-rubric {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.15rem 0.5rem;
+}
+
+.catalog-picker-chips .cal-rubric.is-active {
+  border-color: #e8a838;
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.12);
+}
+
+.catalog-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.catalog-picker-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-picker-row:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+}
+
+.catalog-picker-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-picker-meta {
+  color: #8b93a7;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}

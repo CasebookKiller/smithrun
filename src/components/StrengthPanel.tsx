@@ -10,7 +10,12 @@ import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
-import { api, type SessionExercise, type WorkoutSession } from '../api';
+import {
+  api,
+  type CatalogItem,
+  type SessionExercise,
+  type WorkoutSession,
+} from '../api';
 import AppIcon from './AppIcon';
 
 const CATEGORY_OPTIONS = [
@@ -87,8 +92,8 @@ export function parseExerciseLine(line: string): SessionExercise | null {
     rest = raw.replace(listMatch[0], ' ');
   }
 
-  const levelMatch = raw.match(/\bW(\d+)\b/i);
-  const level = levelMatch ? Number(levelMatch[1]) : undefined;
+  const levelMatch = raw.match(/\b([WL])(\d+(?:\.\d+)?)\b/i);
+  const level = levelMatch ? Number(levelMatch[2]) : undefined;
   if (levelMatch) rest = rest.replace(levelMatch[0], ' ');
 
   const label = rest.replace(/[•·:;,\-–—]+$/g, '').replace(/\s+/g, ' ').trim();
@@ -134,6 +139,10 @@ export default function StrengthPanel() {
   const [lines, setLines] = useState('');
   const [rpe, setRpe] = useState('');
   const [notes, setNotes] = useState('');
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogCategory, setCatalogCategory] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -154,6 +163,42 @@ export default function StrengthPanel() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    api
+      .workoutCatalog()
+      .then((res) => setCatalog(res.items))
+      .catch(() => setCatalog([]));
+  }, []);
+
+  const catalogCategories = useMemo(
+    () => [...new Set(catalog.map((item) => item.category))].sort(),
+    [catalog]
+  );
+
+  const filteredCatalog = useMemo(() => {
+    const query = catalogQuery.trim().toLowerCase();
+    return catalog.filter((item) => {
+      if (catalogCategory && item.category !== catalogCategory) return false;
+      if (!query) return true;
+      return [item.label, item.nameRu ?? '', item.key, item.icuName ?? '']
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [catalog, catalogCategory, catalogQuery]);
+
+  const addFromCatalog = (item: CatalogItem) => {
+    const level = item.kind === 'progression' ? `L${item.level}` : '';
+    const target =
+      (item.benchmark.length > 0
+        ? item.benchmark[item.benchmark.length - 1]
+        : item.defaultDuration) ??
+      (item.timeBased ? '30s' : '3x10');
+    const name = item.icuName ?? item.label;
+    const line = `${name} ${level} ${target}`.replace(/\s+/g, ' ').trim();
+    setLines((prev) => (prev.trim() ? `${prev.trim()}\n${line}` : line));
+  };
 
   const grouped = useMemo(() => {
     const map = new Map<string, WorkoutSession[]>();
@@ -401,6 +446,22 @@ export default function StrengthPanel() {
             </small>
           </label>
 
+          <div className="account-actions">
+            <Button
+              size="small"
+              text
+              onClick={() => setPickerOpen(true)}
+              disabled={catalog.length === 0}
+            >
+              <AppIcon name="list" size={16} />
+              <span>
+                {catalog.length === 0
+                  ? 'Каталог пуст — синхронизируй Prana'
+                  : 'Выбрать из каталога'}
+              </span>
+            </Button>
+          </div>
+
           <div className="strength-form-row">
             <label className="pub-field">
               <span>RPE (1–10)</span>
@@ -432,6 +493,77 @@ export default function StrengthPanel() {
             <Button text severity="secondary" onClick={() => setOpen(false)}>
               Отмена
             </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={pickerOpen}
+        onHide={() => setPickerOpen(false)}
+        header="Каталог упражнений"
+        className="catalog-picker-dialog"
+        style={{ width: '640px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="catalog-picker">
+          <InputText
+            value={catalogQuery}
+            onChange={(e) => setCatalogQuery(e.target.value)}
+            placeholder="Поиск: отжимания, СБУ, стопа…"
+            aria-label="Поиск по каталогу"
+            className="w-full"
+          />
+          <div className="catalog-picker-chips">
+            <button
+              type="button"
+              className={catalogCategory == null ? 'cal-rubric is-active' : 'cal-rubric'}
+              onClick={() => setCatalogCategory(null)}
+            >
+              Все
+            </button>
+            {catalogCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={
+                  catalogCategory === category
+                    ? 'cal-rubric is-active'
+                    : 'cal-rubric'
+                }
+                onClick={() => setCatalogCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          <div className="catalog-picker-list">
+            {filteredCatalog.slice(0, 300).map((item) => (
+              <button
+                key={`${item.key}-${item.level}`}
+                type="button"
+                className="catalog-picker-row"
+                onClick={() => addFromCatalog(item)}
+              >
+                <span className="catalog-picker-name">
+                  {item.nameRu ?? item.label}
+                </span>
+                <span className="catalog-picker-meta">
+                  {item.kind === 'progression'
+                    ? `L${item.level}`
+                    : item.defaultDuration ?? 'named'}
+                  {item.benchmark.length > 0
+                    ? ` · ${item.benchmark[item.benchmark.length - 1]}`
+                    : ''}
+                </span>
+              </button>
+            ))}
+            {filteredCatalog.length === 0 && (
+              <div className="account-hint">Ничего не найдено.</div>
+            )}
+          </div>
+          <div className="account-hint">
+            Упражнение добавится строкой в форму. Подходы и RPE поправь
+            вручную.
           </div>
         </div>
       </Dialog>
