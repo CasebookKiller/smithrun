@@ -343,6 +343,8 @@ export interface AthleteSettings {
   planQualityTypes: string[];
   planMaxQuality: number;
   planStrength: boolean;
+  /** Категории каталога, скрытые в пикере «Силовых». */
+  hiddenCatalogs: string[];
 }
 
 export interface PlanSession {

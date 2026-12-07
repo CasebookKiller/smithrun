@@ -8126,3 +8126,27 @@ button.dash-bar-col {
 .dash-zones-table {
   min-width: 0;
 }
+
+/* Галочки каталогов в настройках */
+.param-catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.param-catalog-check input {
+  accent-color: #e8a838;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.param-catalog-check:hover {
+  border-color: rgba(232, 168, 56, 0.35);
+}

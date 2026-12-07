@@ -16,10 +16,7 @@ import {
   type SessionExercise,
   type WorkoutSession,
 } from '../api';
-import {
-  CATALOG_CATEGORY_LABELS,
-  readHiddenCategories,
-} from '../lib/catalogVisibility';
+import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
 
 const CATEGORY_OPTIONS = [
@@ -148,6 +145,9 @@ export default function StrengthPanel() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogCategory, setCatalogCategory] = useState<string | null>(null);
+  const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(
+    new Set()
+  );
 
   const load = useCallback(async () => {
     setError(null);
@@ -176,11 +176,23 @@ export default function StrengthPanel() {
       .catch(() => setCatalog([]));
   }, []);
 
-  // Скрытые категории задаются в «Настройках»; перечитываем при открытии.
-  const hiddenCategories = useMemo(
-    () => readHiddenCategories(),
-    [pickerOpen]
-  );
+  // Скрытые каталоги задаются в «Настройках» и хранятся в аккаунте;
+  // перечитываем при открытии пикера.
+  useEffect(() => {
+    if (!pickerOpen) return;
+    let cancelled = false;
+    api
+      .trainingSettings()
+      .then((res) => {
+        if (!cancelled) {
+          setHiddenCategories(new Set(res.settings.hiddenCatalogs ?? []));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [pickerOpen]);
 
   const visibleCatalog = useMemo(
     () => catalog.filter((item) => !hiddenCategories.has(item.category)),
