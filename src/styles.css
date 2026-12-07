@@ -11,13 +11,30 @@ body,
   margin: 0;
 }
 
+html {
+  background: #0f131b;
+}
+
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(232, 168, 56, 0.08), transparent),
-    #0f131b;
+  background: transparent;
   color: #e7e9ee;
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Мягкий градиент закреплён за вьюпортом: при прокрутке не уезжает
+   и не оставляет видимую границу на широких экранах. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    1200px 600px at 80% -10%,
+    rgba(232, 168, 56, 0.08),
+    transparent
+  );
 }
 
 /* ---------- Иконки ---------- */
