@@ -5814,8 +5814,7 @@ button.dash-bar-col {
   margin-left: auto;
 }
 
-.owner-daily-actions button,
-.owner-calisthenics button {
+.owner-daily-actions button {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -5826,18 +5825,11 @@ button.dash-bar-col {
   cursor: pointer;
 }
 
-.owner-daily-actions button:disabled,
-.owner-calisthenics button:disabled {
+.owner-daily-actions button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.owner-calisthenics {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-}
 
 .owner-calisthenics > b {
   color: #e7e9ee;

@@ -128,31 +128,6 @@ export default function OwnerDaily() {
           </Button>
         </div>
 
-        <div className="owner-calisthenics">
-          <b>Калистеника</b>
-          <div>
-            {[
-              ['ofp', 'ОФП'],
-              ['sbu', 'СБУ'],
-              ['feet', 'Стопы'],
-              ['ankle', 'Голеностоп'],
-            ].map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                className={daily.calisthenics[key] ? 'is-on' : undefined}
-                disabled={busy}
-                onClick={() =>
-                  void update({
-                    calisthenics: { [key]: !daily.calisthenics[key] },
-                  })
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
