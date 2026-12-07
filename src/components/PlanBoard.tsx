@@ -321,7 +321,7 @@ export default function PlanBoard({
         return (
           <section
             className={`plan-week-block${isCurrent ? ' is-current' : ''}`}
-            key={week.week}
+            key={week.startDate}
           >
             <button
               type="button"

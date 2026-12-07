@@ -7,7 +7,12 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
 
-import { api, type AthleteSettings, type DayKey } from '../api';
+import { api, type AthleteSettings, type CatalogItem, type DayKey } from '../api';
+import {
+  CATALOG_CATEGORY_LABELS,
+  readHiddenCategories,
+  writeHiddenCategories,
+} from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
 
 const ALL_DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -25,6 +30,10 @@ export default function TrainingParams() {
   const [settings, setSettings] = useState<AthleteSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(
+    () => readHiddenCategories()
+  );
 
   const load = useCallback(async () => {
     try {
@@ -38,6 +47,13 @@ export default function TrainingParams() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    api
+      .workoutCatalog()
+      .then((res) => setCatalog(res.items))
+      .catch(() => setCatalog([]));
+  }, []);
 
   const update = (patch: Partial<AthleteSettings>) => {
     setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
@@ -99,6 +115,42 @@ export default function TrainingParams() {
           : [...prev.sessionTimes, time],
       };
     });
+  };
+
+  const catalogCategories = (() => {
+    const counts = new Map<string, number>();
+    for (const item of catalog) {
+      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  })();
+
+  const visibleCategoryCount = catalogCategories.filter(
+    ([category]) => !hiddenCategories.has(category)
+  ).length;
+
+  const toggleCategory = (category: string) => {
+    setHiddenCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(category)) next.delete(category);
+      else next.add(category);
+      writeHiddenCategories(next);
+      return next;
+    });
+  };
+
+  const showAllCategories = () => {
+    const next = new Set<string>();
+    writeHiddenCategories(next);
+    setHiddenCategories(next);
+  };
+
+  const onlySmithrun = () => {
+    const next = new Set(
+      catalogCategories.map(([category]) => category).filter((c) => c !== 'smithrun')
+    );
+    writeHiddenCategories(next);
+    setHiddenCategories(next);
   };
 
   const save = async () => {
@@ -327,6 +379,61 @@ export default function TrainingParams() {
           ))}
         </div>
       </div>
+
+      <details className="param-catalog">
+        <summary className="param-catalog-summary">
+          <AppIcon name="list" size={16} />
+          <span>Каталог упражнений</span>
+          <span className="param-catalog-note">
+            {catalog.length === 0
+              ? 'пусто — синхронизируй Prana'
+              : `${visibleCategoryCount} из ${catalogCategories.length} категорий`}
+          </span>
+        </summary>
+
+        <div className="param-catalog-body">
+          <span className="param-hint">
+            Скрытые категории не попадают в пикер «Выбрать из каталога» в
+            «Силовых». Настройка хранится на этом устройстве.
+          </span>
+
+          <div className="param-catalog-list">
+            {catalogCategories.map(([category, count]) => {
+              const visible = !hiddenCategories.has(category);
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className={`param-catalog-item${visible ? ' is-visible' : ''}`}
+                  aria-pressed={visible}
+                  onClick={() => toggleCategory(category)}
+                >
+                  <span className="param-catalog-name">
+                    {CATALOG_CATEGORY_LABELS[category] ?? category}
+                  </span>
+                  <span className="param-catalog-count">{count}</span>
+                </button>
+              );
+            })}
+            {catalogCategories.length === 0 && (
+              <span className="param-hint">Каталог пуст.</span>
+            )}
+          </div>
+
+          <div className="param-catalog-actions">
+            <button
+              type="button"
+              className="prep-chip"
+              onClick={showAllCategories}
+            >
+              Показывать все
+            </button>
+            <button type="button" className="prep-chip" onClick={onlySmithrun}>
+              Только Кузницу
+            </button>
+          </div>
+        </div>
+      </details>
 
       <div className="prep-params-actions">
         <Button size="small" disabled={saving} onClick={() => void save()}>

@@ -7962,3 +7962,87 @@ button.dash-bar-col {
   font-size: 0.72rem;
   white-space: nowrap;
 }
+
+/* Список категорий каталога в настройках */
+.param-catalog {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.45rem;
+}
+
+.param-catalog-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d7dbe4;
+}
+
+.param-catalog-summary::-webkit-details-marker {
+  display: none;
+}
+
+.param-catalog-summary::after {
+  content: 'expand_more';
+  font-family: 'Material Symbols Rounded';
+  margin-left: auto;
+  color: #8b93a7;
+  transition: transform 0.15s ease;
+}
+
+.param-catalog[open] .param-catalog-summary::after {
+  transform: rotate(180deg);
+}
+
+.param-catalog-note {
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: #8b93a7;
+}
+
+.param-catalog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.5rem;
+}
+
+.param-catalog-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.param-catalog-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #7d8598;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.param-catalog-item.is-visible {
+  border-color: rgba(232, 168, 56, 0.5);
+  background: rgba(232, 168, 56, 0.1);
+  color: #e7e9ee;
+}
+
+.param-catalog-count {
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.param-catalog-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}

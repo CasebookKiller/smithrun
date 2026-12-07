@@ -16,6 +16,10 @@ import {
   type SessionExercise,
   type WorkoutSession,
 } from '../api';
+import {
+  CATALOG_CATEGORY_LABELS,
+  readHiddenCategories,
+} from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
 
 const CATEGORY_OPTIONS = [
@@ -30,20 +34,7 @@ const CATEGORY_OPTIONS = [
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORY_OPTIONS.map((option) => [option.value, option.label])
 );
-const CATALOG_CATEGORY_LABELS: Record<string, string> = {
-  smithrun: 'Кузница',
-  wade: 'Wade',
-  cali: 'Cali',
-  runner: 'Бегун',
-  core: 'Кор',
-  posture: 'Осанка',
-  weightloss: 'Жиросжигание',
-  drill: 'СБУ',
-  plyo: 'Плио',
-  warmup: 'Разминка',
-  'run-basic': 'Бег',
-  prehab: 'Профилактика',
-};
+
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -185,14 +176,25 @@ export default function StrengthPanel() {
       .catch(() => setCatalog([]));
   }, []);
 
+  // Скрытые категории задаются в «Настройках»; перечитываем при открытии.
+  const hiddenCategories = useMemo(
+    () => readHiddenCategories(),
+    [pickerOpen]
+  );
+
+  const visibleCatalog = useMemo(
+    () => catalog.filter((item) => !hiddenCategories.has(item.category)),
+    [catalog, hiddenCategories]
+  );
+
   const catalogCategories = useMemo(
-    () => [...new Set(catalog.map((item) => item.category))].sort(),
-    [catalog]
+    () => [...new Set(visibleCatalog.map((item) => item.category))].sort(),
+    [visibleCatalog]
   );
 
   const filteredCatalog = useMemo(() => {
     const query = catalogQuery.trim().toLowerCase();
-    return catalog.filter((item) => {
+    return visibleCatalog.filter((item) => {
       if (catalogCategory && item.category !== catalogCategory) return false;
       if (!query) return true;
       return [item.label, item.nameRu ?? '', item.key, item.icuName ?? '']
@@ -200,7 +202,7 @@ export default function StrengthPanel() {
         .toLowerCase()
         .includes(query);
     });
-  }, [catalog, catalogCategory, catalogQuery]);
+  }, [visibleCatalog, catalogCategory, catalogQuery]);
 
   const addFromCatalog = (item: CatalogItem) => {
     const level = item.kind === 'progression' ? `L${item.level}` : '';
@@ -572,7 +574,13 @@ export default function StrengthPanel() {
               </button>
             ))}
             {filteredCatalog.length === 0 && (
-              <div className="account-hint">Ничего не найдено.</div>
+              <div className="account-hint">
+                {catalog.length === 0
+                  ? 'Каталог пуст — синхронизируй Prana.'
+                  : visibleCatalog.length === 0
+                    ? 'Все категории скрыты. Включи нужные в «Настройках» → «Каталог упражнений».'
+                    : 'Ничего не найдено.'}
+              </div>
             )}
           </div>
           <div className="account-hint">

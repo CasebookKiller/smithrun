@@ -720,10 +720,14 @@ function mergeCurrentWeek(plan: GlobalPlan, saved: GlobalPlan | null): GlobalPla
     (week) => week.startDate <= today && week.endDate >= today
   );
   if (!savedWeek) return plan;
+  // Номер недели берём из свежего плана: в сохранённом он мог остаться
+  // от старой нумерации — иначе «Неделя 2» показывалась бы дважды.
   return {
     ...plan,
     weeks: plan.weeks.map((week) =>
-      week.startDate === savedWeek.startDate ? savedWeek : week
+      week.startDate === savedWeek.startDate
+        ? { ...savedWeek, week: week.week }
+        : week
     ),
   };
 }
