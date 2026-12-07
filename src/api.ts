@@ -898,6 +898,70 @@ export interface Publication {
   channel_title: string | null;
 }
 
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export interface NutritionEntry {
+  id: string;
+  day: string;
+  meal_type: MealType;
+  food_name: string;
+  calories: number | null;
+  protein_g: number | null;
+  fat_g: number | null;
+  carbs_g: number | null;
+  source: string;
+  external_id: string | null;
+  created_at: string;
+}
+
+export interface NutritionGoals {
+  calories: number | null;
+  proteinG: number | null;
+  waterMl: number | null;
+  weightKg: number | null;
+}
+
+export interface NutritionProfile {
+  sex: string | null;
+  age: number | null;
+  birthDate: string | null;
+  weightKg: number | null;
+  heightCm: number | null;
+  goals: NutritionGoals;
+}
+
+export interface NutritionDay {
+  ok: true;
+  date: string;
+  profile: NutritionProfile;
+  entries: NutritionEntry[];
+  eaten: {
+    calories: number;
+    proteinG: number;
+    fatG: number;
+    carbsG: number;
+  };
+  burned: {
+    bmr: number;
+    active: number;
+    total: number;
+    source: 'run-estimate' | 'none';
+    runKcal: number;
+    distanceKm: number;
+  };
+  balance: number;
+  remaining: { calories: number | null; proteinG: number | null };
+  water: { totalMl: number; goalMl: number; auto: boolean };
+  weight: {
+    latest: number | null;
+    goal: number | null;
+    deltaToGoal: number | null;
+    trend7: number | null;
+    trend30: number | null;
+  };
+  bmrSource: 'mifflin' | 'estimate' | 'none';
+}
+
 export interface SessionExercise {
   movementKey: string;
   level?: number;
@@ -1063,6 +1127,50 @@ export const api = {
       '/auth/register',
       { method: 'POST', body: JSON.stringify(input) }
     );
+  },
+  async nutritionDay(date: string) {
+    return request<NutritionDay>(
+      `/nutrition/day?date=${encodeURIComponent(date)}`
+    );
+  },
+  async nutritionProfile() {
+    return request<{ ok: true; profile: NutritionProfile }>(
+      '/nutrition/profile'
+    );
+  },
+  async nutritionSaveProfile(input: {
+    heightCm?: number | null;
+    birthDate?: string | null;
+    goals?: {
+      calories?: number | null;
+      proteinG?: number | null;
+      waterMl?: number | null;
+      weightKg?: number | null;
+    };
+  }) {
+    return request<{ ok: true; profile: NutritionProfile }>(
+      '/nutrition/profile',
+      { method: 'PUT', body: JSON.stringify(input) }
+    );
+  },
+  async nutritionAddEntry(input: {
+    date: string;
+    mealType: MealType;
+    foodName: string;
+    calories?: number | null;
+    proteinG?: number | null;
+    fatG?: number | null;
+    carbsG?: number | null;
+  }) {
+    return request<{ ok: true; item: NutritionEntry }>(
+      '/nutrition/entries',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async nutritionDeleteEntry(id: string) {
+    return request<{ ok: true }>(`/nutrition/entries/${id}`, {
+      method: 'DELETE',
+    });
   },
   async workouts(from: string, to: string) {
     return request<{

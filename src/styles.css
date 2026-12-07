@@ -7676,3 +7676,143 @@ button.dash-bar-col {
     grid-template-columns: 1fr;
   }
 }
+
+/* Дневник питания */
+.nutrition-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.nutrition-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.nutrition-summary b {
+  font-size: 1rem;
+  color: #e7e9ee;
+}
+
+.nutrition-summary b.metric-gain {
+  color: #e8a838;
+}
+
+.nutrition-summary b.metric-loss {
+  color: #8ed08e;
+}
+
+.nutrition-summary em {
+  font-style: normal;
+  font-size: 0.68rem;
+  color: #6f7789;
+}
+
+.nutrition-water {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #c3c8d4;
+}
+
+.nutrition-water > b {
+  color: #e7e9ee;
+}
+
+.nutrition-add {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nutrition-add .nutrition-food {
+  flex: 1 1 180px;
+}
+
+.nutrition-add .nutrition-num {
+  width: 5rem;
+}
+
+.nutrition-add .nutrition-macro {
+  width: 3.6rem;
+}
+
+.nutrition-meals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nutrition-meal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nutrition-meal-head {
+  font-size: 0.72rem;
+  color: #8b93a7;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nutrition-entry {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.82rem;
+  color: #e7e9ee;
+}
+
+.nutrition-entry > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nutrition-entry-macros {
+  font-size: 0.72rem;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+
+.nutrition-goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.nutrition-goals .account-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .nutrition-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nutrition-goals {
+    grid-template-columns: 1fr;
+  }
+
+  .nutrition-add .nutrition-num,
+  .nutrition-add .nutrition-macro {
+    width: 4.2rem;
+  }
+}
