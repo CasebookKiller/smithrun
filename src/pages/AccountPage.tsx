@@ -90,6 +90,7 @@ export default function AccountPage({
   const [profile, setProfile] = useState<AthleteProfile>({
     sex: null,
     age: null,
+    birthDate: null,
     weightKg: null,
     maxHr: null,
     restingHr: null,
@@ -710,6 +711,21 @@ export default function AccountPage({
               showClear
               placeholder="Не указан"
               className="account-role"
+            />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">Дата рождения</span>
+            <InputText
+              type="date"
+              value={profile.birthDate ?? ''}
+              aria-label="Дата рождения"
+              onChange={(e) =>
+                setProfile({
+                  ...profile,
+                  birthDate: e.target.value || null,
+                })
+              }
+              className="prep-number-sm"
             />
           </div>
           <div className="account-row account-user-row">

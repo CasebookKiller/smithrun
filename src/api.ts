@@ -661,6 +661,15 @@ export interface TrainingSummary {
     observed: number | null;
     tanaka: number | null;
   } | null;
+  /** Зоны за выбранный период: HRmax, пульс покоя, возраст. */
+  zones?: {
+    days: number;
+    observedHrMax: number | null;
+    tanakaHrMax: number | null;
+    restingHr: number | null;
+    restingSamples: number;
+    age: number | null;
+  } | null;
   daysWithTraining: number;
   weeks: number;
   weeklyKm: number;
@@ -756,6 +765,7 @@ export interface Readiness {
 export interface AthleteProfile {
   sex: 'male' | 'female' | 'other' | null;
   age: number | null;
+  birthDate: string | null;
   weightKg: number | null;
   maxHr: number | null;
   restingHr: number | null;

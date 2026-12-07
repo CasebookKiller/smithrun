@@ -28,10 +28,12 @@ export default function HrZonesCard({
   observedHrMax,
   tanakaHrMax,
   restingHr,
+  periodDays,
 }: {
   observedHrMax: number | null;
   tanakaHrMax: number | null;
   restingHr: number | null;
+  periodDays?: number;
 }) {
   const mainMax = observedHrMax ?? tanakaHrMax;
   if (mainMax == null) return null;
@@ -45,6 +47,7 @@ export default function HrZonesCard({
           <AppIcon name="favorite" size={18} /> Пульсовые зоны
         </span>
         <span className="dash-zones-summary">
+          {periodDays ? `за ${periodDays} дн. · ` : ''}
           HRmax {observedHrMax ?? '—'} · Танака {tanakaHrMax ?? '—'} · покой{' '}
           {rest ?? '—'}
         </span>

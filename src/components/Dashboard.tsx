@@ -891,9 +891,22 @@ export default function Dashboard({
 
         {summary && (summary.hrMax?.observed != null || summary.hrMax?.tanaka != null) && (
           <HrZonesCard
-            observedHrMax={summary.hrMax?.observed ?? null}
-            tanakaHrMax={summary.hrMax?.tanaka ?? null}
-            restingHr={summary.body?.restingHr?.latest ?? null}
+            observedHrMax={
+              summary.zones?.observedHrMax ??
+              summary.hrMax?.observed ??
+              null
+            }
+            tanakaHrMax={
+              summary.zones?.tanakaHrMax ??
+              summary.hrMax?.tanaka ??
+              null
+            }
+            restingHr={
+              summary.zones?.restingHr ??
+              summary.body?.restingHr?.latest ??
+              null
+            }
+            periodDays={summary.zones?.days ?? summary.days}
           />
         )}
 
