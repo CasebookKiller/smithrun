@@ -553,7 +553,7 @@ export default function StrengthPanel() {
             ))}
           </div>
           <div className="catalog-picker-list">
-            {filteredCatalog.slice(0, 300).map((item) => (
+            {filteredCatalog.map((item) => (
               <button
                 key={`${item.key}-${item.level}`}
                 type="button"
