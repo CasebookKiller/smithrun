@@ -154,13 +154,14 @@ export function GlobalPlanView({
     setLoading(true);
     setError(null);
     try {
-      const res = await api.globalPlan();
-      setPlan(res.plan);
-      const [savedRes, morningRes] = await Promise.all([
+      const [res, savedRes, morningRes] = await Promise.all([
+        api.globalPlan(),
         api.trainingPlan().catch(() => null),
         api.trainingMorning().catch(() => null),
       ]);
-      setSaved(savedRes?.plan ?? null);
+      const savedPlan = savedRes?.plan ?? null;
+      setPlan(mergeCurrentWeek(res.plan, savedPlan?.plan ?? null));
+      setSaved(savedPlan);
       setMorning(morningRes?.readiness ?? null);
     } catch (err) {
       const code = (err as Error).message;
@@ -202,6 +203,8 @@ export function GlobalPlanView({
       const res = await api.reviseTrainingPlan();
       const fresh = await api.trainingPlan();
       setSaved(fresh.plan);
+      const rebuilt = await api.globalPlan().catch(() => null);
+      if (rebuilt) setPlan(rebuilt.plan);
       setRevisionNotice(
         `План пересобран: пик ${res.changes.oldPeakKm ?? '—'} → ${
           res.changes.newPeakKm
@@ -707,6 +710,22 @@ export function GlobalPlanView({
     )}
     </>
   );
+}
+
+/** Сохранённая текущая неделя важнее свежего пересчёта: не меняем план без согласия. */
+function mergeCurrentWeek(plan: GlobalPlan, saved: GlobalPlan | null): GlobalPlan {
+  if (!saved) return plan;
+  const today = todayIso();
+  const savedWeek = saved.weeks.find(
+    (week) => week.startDate <= today && week.endDate >= today
+  );
+  if (!savedWeek) return plan;
+  return {
+    ...plan,
+    weeks: plan.weeks.map((week) =>
+      week.startDate === savedWeek.startDate ? savedWeek : week
+    ),
+  };
 }
 
 export default function GlobalPlanPage({
