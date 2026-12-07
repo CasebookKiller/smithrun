@@ -59,11 +59,11 @@ export default function HrZonesCard({
             <tr>
               <th>Зона</th>
               <th>%</th>
-              <th>% HRmax</th>
-              {showKarvonen && <th>Карвонен</th>}
-              {tanakaHrMax != null && <th>Танака</th>}
+              <th>% факт</th>
+              {showKarvonen && <th>Карвонен факт</th>}
+              {tanakaHrMax != null && <th>% Танака</th>}
               {showKarvonen && tanakaHrMax != null && (
-                <th>Карвонен Т.</th>
+                <th>Карвонен Танака</th>
               )}
             </tr>
           </thead>
@@ -103,11 +103,10 @@ export default function HrZonesCard({
       </div>
 
       <div className="dash-metric-note">
-        Карвонен: (HRmax − пульс покоя) × % + пульс покоя. При низком пульсе
-        покоя зоны выше простого процента от максимума — это нормально.
-        {observedHrMax != null
-          ? ' «Карвонен» — по наблюдаемому HRmax.'
-          : ''}
+        Формула Карвонена: (HRmax − пульс покоя) × % + пульс покоя.
+        «Факт» — по наблюдаемому HRmax за период, «Танака» — по формуле
+        208 − 0,7 × возраст. При низком пульсе покоя зоны выше простого
+        процента от максимума — это нормально.
         {!showKarvonen
           ? ' Для Карвонена нужен замер пульса покоя.'
           : ''}
