@@ -4,12 +4,13 @@
 
 import AppIcon from './AppIcon';
 
+// Названия зон как в Zepp: от лёгкой к МПК.
 const ZONES = [
-  { key: 1, name: 'Восстановительная', from: 0.5, to: 0.6 },
-  { key: 2, name: 'Аэробная база', from: 0.6, to: 0.7 },
-  { key: 3, name: 'Умеренная', from: 0.7, to: 0.8 },
-  { key: 4, name: 'Тяжёлая', from: 0.8, to: 0.9 },
-  { key: 5, name: 'Максимальная', from: 0.9, to: 1 },
+  { key: 1, name: 'Лёгкая', from: 0.5, to: 0.6 },
+  { key: 2, name: 'Интенсивная', from: 0.6, to: 0.7 },
+  { key: 3, name: 'Аэробная', from: 0.7, to: 0.8 },
+  { key: 4, name: 'Анаэробная', from: 0.8, to: 0.9 },
+  { key: 5, name: 'МПК', from: 0.9, to: 1 },
 ];
 
 function pct(value: number, max: number): string {
