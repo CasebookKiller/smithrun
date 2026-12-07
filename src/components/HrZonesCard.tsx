@@ -41,11 +41,15 @@ export default function HrZonesCard({
   const rest = restingHr != null && restingHr > 0 ? restingHr : null;
   const showKarvonen = rest != null;
   const showTanaka = tanakaHrMax != null;
-  const [basis, setBasis] = useState<'karvonen' | 'tanaka'>(
-    showKarvonen ? 'karvonen' : 'tanaka'
-  );
+  // Пока пользователь не выбрал основу вручную, по умолчанию считаем
+  // по Карвонену, как только есть пульс покоя. Это важно, потому что
+  // данные сводки приходят асинхронно и пульс покоя может появиться
+  // уже после первого рендера.
+  const [choice, setChoice] = useState<'karvonen' | 'tanaka' | null>(null);
 
   if (mainMax == null) return null;
+
+  const basis = choice ?? (showKarvonen ? 'karvonen' : 'tanaka');
 
   // Если выбранной основы нет (например, не заполнен пульс покоя) —
   // показываем то, что доступно.
@@ -87,7 +91,7 @@ export default function HrZonesCard({
                   ? 'По наблюдаемому HRmax с учётом пульса покоя'
                   : 'Нужен замер пульса покоя'
               }
-              onClick={() => setBasis('karvonen')}
+              onClick={() => setChoice('karvonen')}
             >
               Карвонен
             </button>
@@ -97,7 +101,7 @@ export default function HrZonesCard({
               aria-pressed={active === 'tanaka'}
               disabled={!showTanaka}
               title="По HRmax из формулы Танаки (208 − 0,7 × возраст)"
-              onClick={() => setBasis('tanaka')}
+              onClick={() => setChoice('tanaka')}
             >
               Танака
             </button>
