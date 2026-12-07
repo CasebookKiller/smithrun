@@ -2,6 +2,8 @@
 //
 // Пульсовые зоны: Карвонен по наблюдаемому HRmax и Танака по возрасту.
 
+import { useState } from 'react';
+
 import AppIcon from './AppIcon';
 
 // Названия зон как в Zepp: от лёгкой к МПК.
@@ -36,9 +38,23 @@ export default function HrZonesCard({
   periodDays?: number;
 }) {
   const mainMax = observedHrMax ?? tanakaHrMax;
-  if (mainMax == null) return null;
   const rest = restingHr != null && restingHr > 0 ? restingHr : null;
   const showKarvonen = rest != null;
+  const showTanaka = tanakaHrMax != null;
+  const [basis, setBasis] = useState<'karvonen' | 'tanaka'>(
+    showKarvonen ? 'karvonen' : 'tanaka'
+  );
+
+  if (mainMax == null) return null;
+
+  // Если выбранной основы нет (например, не заполнен пульс покоя) —
+  // показываем то, что доступно.
+  const active: 'karvonen' | 'tanaka' | 'plain' =
+    basis === 'karvonen' && showKarvonen
+      ? 'karvonen'
+      : showTanaka
+        ? 'tanaka'
+        : 'plain';
 
   return (
     <article className="dash-card dash-zones">
@@ -53,18 +69,55 @@ export default function HrZonesCard({
         </span>
       </div>
 
+      {(showKarvonen || showTanaka) && (
+        <div className="dash-zones-tools">
+          <span className="dash-zones-tool-label">Основа</span>
+          <div
+            className="dash-zones-switch"
+            role="group"
+            aria-label="Основа расчёта пульсовых зон"
+          >
+            <button
+              type="button"
+              className={active === 'karvonen' ? 'is-on' : undefined}
+              aria-pressed={active === 'karvonen'}
+              disabled={!showKarvonen}
+              title={
+                showKarvonen
+                  ? 'По наблюдаемому HRmax с учётом пульса покоя'
+                  : 'Нужен замер пульса покоя'
+              }
+              onClick={() => setBasis('karvonen')}
+            >
+              Карвонен
+            </button>
+            <button
+              type="button"
+              className={active === 'tanaka' ? 'is-on' : undefined}
+              aria-pressed={active === 'tanaka'}
+              disabled={!showTanaka}
+              title="По HRmax из формулы Танаки (208 − 0,7 × возраст)"
+              onClick={() => setBasis('tanaka')}
+            >
+              Танака
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="dash-zones-table-wrap">
         <table className="dash-zones-table">
           <thead>
             <tr>
               <th>Зона</th>
               <th>%</th>
-              {showKarvonen ? (
-                <th>Карвонен</th>
-              ) : (
-                <th>% HRmax</th>
-              )}
-              {tanakaHrMax != null && <th>Танака</th>}
+              <th>
+                {active === 'karvonen'
+                  ? 'Карвонен'
+                  : active === 'tanaka'
+                    ? 'Танака'
+                    : '% HRmax'}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -80,16 +133,18 @@ export default function HrZonesCard({
                   {Math.round(zone.to * 100)}%
                 </td>
                 <td>
-                  {showKarvonen
-                    ? karvonen(zone.from, zone.to, mainMax, rest)
-                    : `${pct(zone.from, mainMax)}–${pct(zone.to, mainMax)}`}
+                  {active === 'karvonen'
+                    ? karvonen(zone.from, zone.to, mainMax, rest as number)
+                    : active === 'tanaka' && tanakaHrMax != null
+                      ? `${pct(zone.from, tanakaHrMax)}–${pct(
+                          zone.to,
+                          tanakaHrMax
+                        )}`
+                      : `${pct(zone.from, mainMax)}–${pct(
+                          zone.to,
+                          mainMax
+                        )}`}
                 </td>
-                {tanakaHrMax != null && (
-                  <td>
-                    {pct(zone.from, tanakaHrMax)}–
-                    {pct(zone.to, tanakaHrMax)}
-                  </td>
-                )}
               </tr>
             ))}
           </tbody>
@@ -99,10 +154,8 @@ export default function HrZonesCard({
       <div className="dash-metric-note">
         «Карвонен» = (наблюдаемый HRmax − пульс покоя) × % + пульс покоя.
         «Танака» = простой процент от HRmax по формуле 208 − 0,7 × возраст.
-        При низком пульсе покоя Карвонен даёт более высокие зоны, чем
-        простой процент, — это нормально.
         {!showKarvonen
-          ? ' Для Карвонена нужен замер пульса покоя — пока показан простой процент.'
+          ? ' Для Карвонена нужен замер пульса покоя — пока показан доступный расчёт.'
           : ''}
       </div>
     </article>

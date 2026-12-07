@@ -8063,3 +8063,50 @@ button.dash-bar-col {
   gap: 0.3rem;
   flex-wrap: wrap;
 }
+
+/* Свитчер основы расчёта пульсовых зон */
+.dash-zones-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.15rem 0 0.35rem;
+}
+
+.dash-zones-tool-label {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.dash-zones-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dash-zones-switch button {
+  border: 0;
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.dash-zones-switch button.is-on {
+  background: rgba(232, 168, 56, 0.16);
+  color: #e8a838;
+}
+
+.dash-zones-switch button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Три колонки помещаются на телефоне без горизонтальной прокрутки */
+.dash-zones-table {
+  min-width: 0;
+}
