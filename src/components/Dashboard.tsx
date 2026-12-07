@@ -21,6 +21,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from './AppIcon';
+import HrZonesCard from './HrZonesCard';
 import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 
@@ -886,6 +887,14 @@ export default function Dashboard({
               </div>
             </div>
           </article>
+        )}
+
+        {summary && (summary.hrMax?.observed != null || summary.hrMax?.tanaka != null) && (
+          <HrZonesCard
+            observedHrMax={summary.hrMax?.observed ?? null}
+            tanakaHrMax={summary.hrMax?.tanaka ?? null}
+            restingHr={summary.body?.restingHr?.latest ?? null}
+          />
         )}
 
         {load?.current && (

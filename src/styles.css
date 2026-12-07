@@ -7816,3 +7816,67 @@ button.dash-bar-col {
     width: 4.2rem;
   }
 }
+
+/* Пульсовые зоны в сводке */
+.dash-zones {
+  grid-column: 1 / -1;
+}
+
+.dash-zones-summary {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.dash-zones-table-wrap {
+  overflow-x: auto;
+  margin: 0 -0.15rem;
+}
+
+.dash-zones-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  color: #d7dbe4;
+  min-width: 520px;
+}
+
+.dash-zones-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  padding: 0.25rem 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.dash-zones-table td {
+  padding: 0.28rem 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+.dash-zones-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash-zone-name {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+
+.dash-zone-name b {
+  color: #e8a838;
+}
+
+.dash-zone-pct {
+  color: #8b93a7;
+}
+
+@media (max-width: 760px) {
+  .dash-zones-summary {
+    display: none;
+  }
+}

@@ -962,6 +962,21 @@ export interface NutritionDay {
   bmrSource: 'mifflin' | 'estimate' | 'none';
 }
 
+export interface CatalogItem {
+  key: string;
+  level: number;
+  kind: 'progression' | 'named';
+  label: string;
+  nameRu: string | null;
+  category: string;
+  icuName: string | null;
+  benchmark: string[];
+  defaultDuration: string | null;
+  defaultZone: number | null;
+  hint: string | null;
+  timeBased: boolean;
+}
+
 export interface SessionExercise {
   movementKey: string;
   level?: number;
@@ -1171,6 +1186,9 @@ export const api = {
     return request<{ ok: true }>(`/nutrition/entries/${id}`, {
       method: 'DELETE',
     });
+  },
+  async workoutCatalog() {
+    return request<{ ok: true; items: CatalogItem[] }>('/workouts/catalog');
   },
   async workouts(from: string, to: string) {
     return request<{
