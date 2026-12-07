@@ -30,6 +30,20 @@ const CATEGORY_OPTIONS = [
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORY_OPTIONS.map((option) => [option.value, option.label])
 );
+const CATALOG_CATEGORY_LABELS: Record<string, string> = {
+  smithrun: 'Кузница',
+  wade: 'Wade',
+  cali: 'Cali',
+  runner: 'Бегун',
+  core: 'Кор',
+  posture: 'Осанка',
+  weightloss: 'Жиросжигание',
+  drill: 'СБУ',
+  plyo: 'Плио',
+  warmup: 'Разминка',
+  'run-basic': 'Бег',
+  prehab: 'Профилактика',
+};
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -532,7 +546,7 @@ export default function StrengthPanel() {
                 }
                 onClick={() => setCatalogCategory(category)}
               >
-                {category}
+                {CATALOG_CATEGORY_LABELS[category] ?? category}
               </button>
             ))}
           </div>
