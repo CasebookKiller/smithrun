@@ -221,20 +221,25 @@ export function GlobalPlanView({
     id: string,
     status: 'planned' | 'done' | 'skipped' | 'missed'
   ) => {
+    // Сначала показываем отметку, потом сохраняем: при медленной связи
+    // кнопка не выглядит «мёртвой». Если сервер не ответил — откатываем.
+    let previous: SavedPlan | null = null;
+    setSaved((prev) => {
+      previous = prev;
+      return prev
+        ? {
+            ...prev,
+            workouts: prev.workouts.map((item) =>
+              item.id === id ? { ...item, status } : item
+            ),
+          }
+        : prev;
+    });
     try {
       await api.updatePlanWorkout(id, status);
-      setSaved((prev) =>
-        prev
-          ? {
-              ...prev,
-              workouts: prev.workouts.map((item) =>
-                item.id === id ? { ...item, status } : item
-              ),
-            }
-          : prev
-      );
     } catch {
-      setNotice('Не удалось отметить тренировку.');
+      if (previous) setSaved(previous);
+      setNotice('Не удалось отметить тренировку — нет связи. Попробуй ещё раз.');
     }
   };
 
