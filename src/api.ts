@@ -571,8 +571,10 @@ export interface TrainingRun {
   quality?: number | null;
   gapPace?: number | null;
   elevationGain?: number | null;
-  /** Сколько быстрых 100-метровых отрезков найдено. */
+  /** Сколько быстрых отрезков найдено. */
   stridesCount?: number;
+  /** Средняя длина найденного отрезка, метры. */
+  stridesAvgM?: number;
   /** Подтверждённый тип качественной тренировки. */
   qualityKind?: 'intervals' | 'tempo' | 'fartlek' | null;
   qualityParams?: Record<string, unknown> | null;

@@ -111,6 +111,14 @@ const EFFORT_LABELS: Record<string, string> = {
   race: 'забег',
 };
 
+function strideLength(meters: number): string {
+  if (!Number.isFinite(meters) || meters <= 0) return '100 м';
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1).replace('.0', '')} км`;
+  }
+  return `${Math.round(meters / 10) * 10} м`;
+}
+
 function stridePace(secPer100m: number): string {
   const pace = Math.round(secPer100m * 10);
   return `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, '0')}/км`;
@@ -574,7 +582,8 @@ export default function TrainingPage({
                           className="run-strides-badge"
                           title="Найдены быстрые 100-метровые отрезки"
                         >
-                          ускорения {run.stridesCount}×100
+                          ускорения {run.stridesCount}×
+                          {strideLength(run.stridesAvgM ?? 0)}
                         </span>
                       )}
                     {nutritionEnabled && run.durationSec >= 90 * 60 && (
@@ -778,7 +787,8 @@ export default function TrainingPage({
                   <div className="run-strides-head">
                     <AppIcon name="speed" size={16} />
                     <b>
-                      Ускорения: {detail.summary.strides.count}×100 м
+                      Ускорения: {detail.summary.strides.count}×
+                      {strideLength(detail.summary.stridesAvgM ?? 0)}
                     </b>
                     <span>
                       медиана 100 м —{' '}
