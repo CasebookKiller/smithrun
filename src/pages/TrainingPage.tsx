@@ -112,11 +112,11 @@ const EFFORT_LABELS: Record<string, string> = {
 };
 
 function strideLength(meters: number): string {
-  if (!Number.isFinite(meters) || meters <= 0) return '100 м';
+  if (!Number.isFinite(meters) || meters <= 0) return '~100 м';
   if (meters >= 1000) {
-    return `${(meters / 1000).toFixed(1).replace('.0', '')} км`;
+    return `~${(meters / 1000).toFixed(1).replace('.0', '')} км`;
   }
-  return `${Math.round(meters / 10) * 10} м`;
+  return `~${Math.round(meters / 10) * 10} м`;
 }
 
 function stridePace(secPer100m: number): string {
