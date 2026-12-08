@@ -18,6 +18,7 @@ import {
   type TrainingRunDetail,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import RunQualityAsk from '../components/RunQualityAsk';
 import AnnouncementBell from '../components/AnnouncementBell';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
@@ -723,6 +724,53 @@ export default function TrainingPage({
                 )}
               </div>
             )}
+
+            <RunQualityAsk
+              trackId={detail.summary.trackId}
+              effort={detail.summary.effort}
+              patterns={detail.summary.qualityPatterns}
+              qualityKind={detail.summary.qualityKind}
+              qualityParams={detail.summary.qualityParams}
+              qualityConfirmedAt={detail.summary.qualityConfirmedAt}
+              onConfirmed={(kind) => {
+                setDetail((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        summary: {
+                          ...prev.summary,
+                          qualityKind: kind,
+                          qualityConfirmedAt: kind
+                            ? new Date().toISOString()
+                            : null,
+                          effort:
+                            kind === 'intervals'
+                              ? 'intervals'
+                              : kind
+                                ? 'tempo'
+                                : 'easy',
+                        },
+                      }
+                    : prev
+                );
+                setRuns((prev) =>
+                  prev.map((run) =>
+                    run.trackId === detail.summary.trackId
+                      ? {
+                          ...run,
+                          qualityKind: kind,
+                          effort:
+                            kind === 'intervals'
+                              ? 'intervals'
+                              : kind
+                                ? 'tempo'
+                                : 'easy',
+                        }
+                      : run
+                  )
+                );
+              }}
+            />
 
             {detail.summary.strides &&
               detail.summary.strides.count >= 3 && (

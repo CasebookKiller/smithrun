@@ -156,8 +156,32 @@ export interface TrainingRunStrides {
   sampleSec: number;
 }
 
+export interface QualityCandidate {
+  kind: 'intervals' | 'tempo' | 'fartlek';
+  count: number;
+  effortDistanceM: number;
+  effortPaceSecPerKm: number;
+  recoverySec: number | null;
+  confidence: number;
+}
+
+export interface QualityPatterns {
+  baselinePaceSecPerKm: number;
+  blocks: Array<{
+    startSec: number;
+    endSec: number;
+    durationSec: number;
+    distanceM: number;
+    paceSecPerKm: number;
+  }>;
+  candidates: QualityCandidate[];
+}
+
 export interface TrainingRunDetail {
-  summary: TrainingRun & { strides?: TrainingRunStrides | null };
+  summary: TrainingRun & {
+    strides?: TrainingRunStrides | null;
+    qualityPatterns?: QualityPatterns | null;
+  };
   detail: {
     secT: (number | null)[];
     hr: (number | null)[];
@@ -547,6 +571,10 @@ export interface TrainingRun {
   elevationGain?: number | null;
   /** Сколько быстрых 100-метровых отрезков найдено. */
   stridesCount?: number;
+  /** Подтверждённый тип качественной тренировки. */
+  qualityKind?: 'intervals' | 'tempo' | 'fartlek' | null;
+  qualityParams?: Record<string, unknown> | null;
+  qualityConfirmedAt?: string | null;
   weather?: {
     tempC?: number | null;
     humidity?: number | null;
@@ -1599,6 +1627,16 @@ export const api = {
       items: TrainingRun[];
       nextBefore: string | null;
     }>(`/training/runs?${query.toString()}`);
+  },
+  async confirmRunQuality(
+    trackId: string,
+    kind: 'intervals' | 'tempo' | 'fartlek' | 'none',
+    params?: Record<string, unknown>
+  ) {
+    return request<{ ok: true; item: unknown }>(
+      `/training/runs/${encodeURIComponent(trackId)}/quality`,
+      { method: 'POST', body: JSON.stringify({ kind, params }) }
+    );
   },
   async trainingRunDetail(trackId: string) {
     return request<TrainingRunDetail & { ok: true }>(

@@ -8201,3 +8201,121 @@ button.dash-bar-col {
   color: #d7dbe4;
   font-variant-numeric: tabular-nums;
 }
+
+/* Уточнение типа качественной тренировки */
+.run-quality {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(108, 124, 255, 0.35);
+  background: rgba(108, 124, 255, 0.08);
+}
+
+.run-quality--confirmed {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  border-color: rgba(142, 208, 142, 0.35);
+  background: rgba(142, 208, 142, 0.07);
+}
+
+.run-quality--confirmed b {
+  font-size: 0.82rem;
+}
+
+.run-quality--confirmed span {
+  font-size: 0.76rem;
+  color: #aeb6c6;
+}
+
+.run-quality-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
+.run-quality-hint {
+  font-size: 0.76rem;
+  color: #aeb6c6;
+}
+
+.run-quality-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.run-quality-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #d7dbe4;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.run-quality-option span {
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+
+.run-quality-option:hover {
+  border-color: rgba(108, 124, 255, 0.6);
+}
+
+.run-quality-option--none {
+  color: #8b93a7;
+}
+
+.run-quality-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.run-quality-form label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.run-quality-form select {
+  background: #171c26;
+  color: #e7e9ee;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 0.18rem 0.4rem;
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.run-quality-number {
+  width: 4.5rem !important;
+}
+
+.run-quality-pace {
+  font-size: 0.76rem;
+  color: #aeb6c6;
+}
+
+.run-quality-edit {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
