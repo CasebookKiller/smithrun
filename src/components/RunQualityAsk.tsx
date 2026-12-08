@@ -11,10 +11,15 @@ import { InputNumber } from 'primereact/inputnumber';
 import { api, type QualityCandidate, type QualityPatterns } from '../api';
 import AppIcon from './AppIcon';
 
-const KIND_LABELS: Record<QualityCandidate['kind'], string> = {
+type ConfirmKind = QualityCandidate['kind'] | 'other';
+
+const KIND_LABELS: Record<ConfirmKind, string> = {
   intervals: 'Интервалы',
   tempo: 'Темповая',
   fartlek: 'Фартлек',
+  progression: 'Прогрессивная',
+  hills: 'Горки',
+  other: 'Другое',
 };
 
 
@@ -45,19 +50,19 @@ export default function RunQualityAsk({
   trackId: string;
   effort?: string | null;
   patterns?: QualityPatterns | null;
-  qualityKind?: 'intervals' | 'tempo' | 'fartlek' | null;
+  qualityKind?: ConfirmKind | null;
   qualityParams?: Record<string, unknown> | null;
   qualityConfirmedAt?: string | null;
-  onConfirmed: (kind: 'intervals' | 'tempo' | 'fartlek' | null) => void;
+  onConfirmed: (kind: ConfirmKind | null) => void;
 }) {
   const candidates = patterns?.candidates ?? [];
   const best = candidates[0] ?? null;
   const autoQuality = effort === 'intervals' || effort === 'tempo';
   const [editing, setEditing] = useState(false);
-  const [kind, setKind] = useState<QualityCandidate['kind']>(
+  const [kind, setKind] = useState<ConfirmKind>(
     (qualityKind ??
       best?.kind ??
-      (effort === 'intervals' ? 'intervals' : 'tempo')) as QualityCandidate['kind']
+      (effort === 'intervals' ? 'intervals' : 'tempo')) as ConfirmKind
   );
   const [count, setCount] = useState<number | null>(
     Number(qualityParams?.count ?? best?.count ?? 1)
@@ -83,7 +88,7 @@ export default function RunQualityAsk({
     return parts.join(' · ');
   }, [best]);
 
-  const save = async (value: 'intervals' | 'tempo' | 'fartlek' | 'none') => {
+  const save = async (value: ConfirmKind | 'none') => {
     setBusy(true);
     setError(null);
     try {
@@ -114,13 +119,14 @@ export default function RunQualityAsk({
             <span>Тип</span>
             <select
               value={kind}
-              onChange={(e) =>
-                setKind(e.target.value as QualityCandidate['kind'])
-              }
+              onChange={(e) => setKind(e.target.value as ConfirmKind)}
             >
               <option value="intervals">Интервалы</option>
               <option value="tempo">Темповая</option>
               <option value="fartlek">Фартлек</option>
+              <option value="progression">Прогрессивная</option>
+              <option value="hills">Горки</option>
+              <option value="other">Другое</option>
             </select>
           </label>
           <label>
@@ -243,7 +249,15 @@ export default function RunQualityAsk({
           . Уточни, что это было — от этого зависит план и прогноз.
         </div>
         <div className="run-quality-actions">
-          {(['intervals', 'tempo', 'fartlek'] as const).map((value) => {
+          {(
+            [
+              'intervals',
+              'tempo',
+              'fartlek',
+              'progression',
+              'hills',
+            ] as const
+          ).map((value) => {
             const candidate = candidates.find((c) => c.kind === value);
             return (
               <button
@@ -268,6 +282,23 @@ export default function RunQualityAsk({
               </button>
             );
           })}
+          <button
+            type="button"
+            className={`run-quality-option${
+              kind === 'other' && editing ? ' is-on' : ''
+            }`}
+            onClick={() => {
+              setKind('other');
+              setCount(1);
+              setDistanceM(
+                patterns?.blocks[patterns.blocks.length - 1]?.endMarkM ?? 1000
+              );
+              setPace(0);
+              setEditing(true);
+            }}
+          >
+            Другое
+          </button>
           <button
             type="button"
             className="run-quality-option run-quality-option--none"

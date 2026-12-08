@@ -157,7 +157,7 @@ export interface TrainingRunStrides {
 }
 
 export interface QualityCandidate {
-  kind: 'intervals' | 'tempo' | 'fartlek';
+  kind: 'intervals' | 'tempo' | 'fartlek' | 'progression' | 'hills';
   count: number;
   effortDistanceM: number;
   effortPaceSecPerKm: number;
@@ -173,6 +173,7 @@ export interface QualityPatterns {
     durationSec: number;
     distanceM: number;
     paceSecPerKm: number;
+    endMarkM: number;
   }>;
   candidates: QualityCandidate[];
 }
@@ -576,7 +577,14 @@ export interface TrainingRun {
   /** Средняя длина найденного отрезка, метры. */
   stridesAvgM?: number;
   /** Подтверждённый тип качественной тренировки. */
-  qualityKind?: 'intervals' | 'tempo' | 'fartlek' | null;
+  qualityKind?:
+    | 'intervals'
+    | 'tempo'
+    | 'fartlek'
+    | 'progression'
+    | 'hills'
+    | 'other'
+    | null;
   qualityParams?: Record<string, unknown> | null;
   qualityConfirmedAt?: string | null;
   weather?: {
@@ -1634,7 +1642,14 @@ export const api = {
   },
   async confirmRunQuality(
     trackId: string,
-    kind: 'intervals' | 'tempo' | 'fartlek' | 'none',
+    kind:
+      | 'intervals'
+      | 'tempo'
+      | 'fartlek'
+      | 'progression'
+      | 'hills'
+      | 'other'
+      | 'none',
     params?: Record<string, unknown>
   ) {
     return request<{ ok: true; item: unknown }>(

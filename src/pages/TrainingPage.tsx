@@ -754,7 +754,7 @@ export default function TrainingPage({
                             ? new Date().toISOString()
                             : null,
                           effort:
-                            kind === 'intervals'
+                            kind === 'intervals' || kind === 'hills'
                               ? 'intervals'
                               : kind
                                 ? 'tempo'
@@ -770,7 +770,7 @@ export default function TrainingPage({
                           ...run,
                           qualityKind: kind,
                           effort:
-                            kind === 'intervals'
+                            kind === 'intervals' || kind === 'hills'
                               ? 'intervals'
                               : kind
                                 ? 'tempo'
