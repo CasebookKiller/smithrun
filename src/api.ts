@@ -274,6 +274,8 @@ export interface SavedPlan {
     planned: number;
     percent: number;
   };
+  /** Фактические качественные пробежки за последние N дней. */
+  qualityRuns?: { days: number; count: number };
   stale?: { stale: boolean; reasons: string[] };
 }
 

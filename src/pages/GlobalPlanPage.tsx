@@ -438,14 +438,26 @@ export function GlobalPlanView({
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
-                    {qualityPast.length > 0 && (
+                    {(qualityPast.length > 0 ||
+                      (saved.qualityRuns?.count ?? 0) > 0) && (
                       <div className="plan-quality-count">
-                        Качественные:{' '}
-                        <b>
-                          {qualityDone} из {qualityPast.length}
-                        </b>
-                        {qualityMissed > 0 && (
-                          <span> · пропущено {qualityMissed}</span>
+                        {qualityPast.length > 0 && (
+                          <>
+                            Качественные по плану:{' '}
+                            <b>
+                              {qualityDone} из {qualityPast.length}
+                            </b>
+                            {qualityMissed > 0 && (
+                              <span> · пропущено {qualityMissed}</span>
+                            )}
+                          </>
+                        )}
+                        {saved.qualityRuns && saved.qualityRuns.count > 0 && (
+                          <span>
+                            {qualityPast.length > 0 ? ' · ' : ''}
+                            фактически за {saved.qualityRuns.days} дн.:{' '}
+                            <b>{saved.qualityRuns.count}</b>
+                          </span>
                         )}
                       </div>
                     )}
