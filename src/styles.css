@@ -8319,3 +8319,14 @@ button.dash-bar-col {
   cursor: pointer;
   text-decoration: underline;
 }
+
+.plan-quality-count {
+  font-size: 0.76rem;
+  color: #8b93a7;
+  padding: 0.1rem 0 0.2rem;
+}
+
+.plan-quality-count b {
+  color: #e8a838;
+  font-weight: 600;
+}

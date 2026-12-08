@@ -309,6 +309,15 @@ export function GlobalPlanView({
   const today = todayIso();
   const isStale = saved?.stale?.stale === true;
   const hasMissed = (saved?.progress?.missed ?? 0) > 0;
+  const qualityPast = (saved?.workouts ?? []).filter(
+    (workout) => workout.type === 'quality' && workout.workout_date <= today
+  );
+  const qualityDone = qualityPast.filter(
+    (workout) => workout.status === 'done'
+  ).length;
+  const qualityMissed = qualityPast.filter(
+    (workout) => workout.status === 'missed'
+  ).length;
 
   return (
     <>
@@ -429,6 +438,17 @@ export function GlobalPlanView({
                       Версия от {fmtDay(saved.createdAt)} · отмечай сделанное
                       или пропущенное.
                     </div>
+                    {qualityPast.length > 0 && (
+                      <div className="plan-quality-count">
+                        Качественные:{' '}
+                        <b>
+                          {qualityDone} из {qualityPast.length}
+                        </b>
+                        {qualityMissed > 0 && (
+                          <span> · пропущено {qualityMissed}</span>
+                        )}
+                      </div>
+                    )}
                     {isStale ? (
                       <div className="plan-revise">
                         <span>
