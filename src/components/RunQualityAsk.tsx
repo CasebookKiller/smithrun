@@ -162,7 +162,7 @@ export default function RunQualityAsk({
             disabled={busy}
             onClick={() => void save('none')}
           >
-            Это не качественная
+            Обычная пробежка
           </Button>
           <Button
             size="small"
@@ -255,7 +255,7 @@ export default function RunQualityAsk({
             disabled={busy}
             onClick={() => void save('none')}
           >
-            Не качественная
+            Обычная пробежка
           </button>
         </div>
       </div>
