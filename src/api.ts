@@ -379,6 +379,10 @@ export interface AthleteSettings {
   planStrength: boolean;
   /** Категории каталога, скрытые в пикере «Силовых». */
   hiddenCatalogs: string[];
+  /** Какие качественные тренировки искать автоматически. */
+  autoQualityKinds: string[];
+  /** Показывать подсказку «с ускорениями». */
+  stridesDetection: boolean;
 }
 
 export interface PlanSession {

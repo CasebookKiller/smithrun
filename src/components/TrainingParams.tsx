@@ -12,6 +12,14 @@ import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
 
 const ALL_DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const QUALITY_KIND_OPTIONS: Array<{ key: string; label: string }> = [
+  { key: 'intervals', label: 'Интервалы' },
+  { key: 'tempo', label: 'Темповая' },
+  { key: 'fartlek', label: 'Фартлек' },
+  { key: 'progression', label: 'Прогрессивная' },
+  { key: 'hills', label: 'Горки' },
+];
+
 const DAY_LABELS: Record<DayKey, string> = {
   mon: 'Пн',
   tue: 'Вт',
@@ -424,6 +432,62 @@ export default function TrainingParams() {
             <button type="button" className="prep-chip" onClick={onlySmithrun}>
               Только Кузницу
             </button>
+          </div>
+        </div>
+      </details>
+
+      <details className="param-catalog">
+        <summary className="param-catalog-summary">
+          <AppIcon name="speed" size={16} />
+          <span>Автодетект тренировок</span>
+          <span className="param-catalog-note">
+            {(settings.stridesDetection ? 1 : 0) +
+              settings.autoQualityKinds.length}{' '}
+            включено
+          </span>
+        </summary>
+
+        <div className="param-catalog-body">
+          <span className="param-hint">
+            Какие качественные тренировки искать и предлагать. Подтверждение
+            всё равно остаётся за тобой в деталях пробежки. «Другое» — только
+            вручную.
+          </span>
+
+          <div className="param-catalog-list">
+            <label className="param-catalog-check">
+              <input
+                type="checkbox"
+                checked={settings.stridesDetection}
+                onChange={(e) =>
+                  update({ stridesDetection: e.target.checked })
+                }
+              />
+              <span className="param-catalog-name">Ускорения</span>
+            </label>
+            {QUALITY_KIND_OPTIONS.map((option) => (
+              <label key={option.key} className="param-catalog-check">
+                <input
+                  type="checkbox"
+                  checked={settings.autoQualityKinds.includes(option.key)}
+                  onChange={(e) =>
+                    update({
+                      autoQualityKinds: e.target.checked
+                        ? [
+                            ...new Set([
+                              ...settings.autoQualityKinds,
+                              option.key,
+                            ]),
+                          ]
+                        : settings.autoQualityKinds.filter(
+                            (item) => item !== option.key
+                          ),
+                    })
+                  }
+                />
+                <span className="param-catalog-name">{option.label}</span>
+              </label>
+            ))}
           </div>
         </div>
       </details>
