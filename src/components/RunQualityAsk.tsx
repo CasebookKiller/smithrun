@@ -52,11 +52,12 @@ export default function RunQualityAsk({
 }) {
   const candidates = patterns?.candidates ?? [];
   const best = candidates[0] ?? null;
-  const alreadyQuality =
-    effort === 'intervals' || effort === 'tempo' || effort === 'race';
+  const autoQuality = effort === 'intervals' || effort === 'tempo';
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<QualityCandidate['kind']>(
-    (qualityKind ?? best?.kind ?? 'intervals') as QualityCandidate['kind']
+    (qualityKind ??
+      best?.kind ??
+      (effort === 'intervals' ? 'intervals' : 'tempo')) as QualityCandidate['kind']
   );
   const [count, setCount] = useState<number | null>(
     Number(qualityParams?.count ?? best?.count ?? 1)
@@ -203,9 +204,27 @@ export default function RunQualityAsk({
     );
   }
 
-  // Нет смысла спрашивать, если тренировка уже качественная по ярлыку
-  // или структура не найдена.
-  if (!best || alreadyQuality) return null;
+  // Автоматически размеченная качественная тренировка: даём возможность
+  // исправить тип, если классификатор ошибся.
+  if (autoQuality) {
+    return (
+      <div className="run-quality run-quality--auto">
+        <AppIcon name="tune" size={16} />
+        <b>Ярлык: {effort === 'intervals' ? 'интервалы' : 'темповая'}</b>
+        <span>определено автоматически</span>
+        <button
+          type="button"
+          className="run-quality-edit"
+          onClick={() => setEditing(true)}
+        >
+          исправить
+        </button>
+      </div>
+    );
+  }
+
+  // Структура не найдена — подсказывать нечего.
+  if (!best) return null;
 
   if (!editing) {
     return (

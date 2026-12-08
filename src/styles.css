@@ -8330,3 +8330,21 @@ button.dash-bar-col {
   color: #e8a838;
   font-weight: 600;
 }
+
+.run-quality--auto {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.run-quality--auto b {
+  font-size: 0.8rem;
+}
+
+.run-quality--auto span {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
