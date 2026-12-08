@@ -580,10 +580,11 @@ export default function TrainingPage({
                       {(run.stridesCount ?? 0) >= 3 && (
                         <span
                           className="run-strides-badge"
-                          title="Найдены быстрые 100-метровые отрезки"
+                          title={`Найдены ускорения: ${run.stridesCount}×${strideLength(
+                            run.stridesAvgM ?? 0
+                          )}`}
                         >
-                          ускорения {run.stridesCount}×
-                          {strideLength(run.stridesAvgM ?? 0)}
+                          с ускорениями
                         </span>
                       )}
                     {nutritionEnabled && run.durationSec >= 90 * 60 && (
