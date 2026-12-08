@@ -110,6 +110,11 @@ const EFFORT_LABELS: Record<string, string> = {
   race: 'забег',
 };
 
+function stridePace(secPer100m: number): string {
+  const pace = Math.round(secPer100m * 10);
+  return `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, '0')}/км`;
+}
+
 export default function TrainingPage({
   isOwner,
   onBack,
@@ -563,6 +568,14 @@ export default function TrainingPage({
                           {EFFORT_LABELS[run.effort] ?? run.effort}
                         </span>
                       )}
+                      {(run.stridesCount ?? 0) >= 3 && (
+                        <span
+                          className="run-strides-badge"
+                          title="Найдены быстрые 100-метровые отрезки"
+                        >
+                          ускорения {run.stridesCount}×100
+                        </span>
+                      )}
                     {nutritionEnabled && run.durationSec >= 90 * 60 && (
                       <button
                         type="button"
@@ -710,6 +723,37 @@ export default function TrainingPage({
                 )}
               </div>
             )}
+
+            {detail.summary.strides &&
+              detail.summary.strides.count >= 3 && (
+                <div className="run-strides">
+                  <div className="run-strides-head">
+                    <AppIcon name="speed" size={16} />
+                    <b>
+                      Ускорения: {detail.summary.strides.count}×100 м
+                    </b>
+                    <span>
+                      медиана 100 м —{' '}
+                      {detail.summary.strides.medianSec.toFixed(1)} с · шаг
+                      данных {Math.round(detail.summary.strides.sampleSec)} с
+                    </span>
+                  </div>
+                  <div className="run-strides-list">
+                    {detail.summary.strides.segments.map((segment) => (
+                      <span
+                        className="run-stride-row"
+                        key={segment.m}
+                      >
+                        {(segment.m / 1000)
+                          .toFixed(1)
+                          .replace('.0', '')}{' '}
+                        км — {segment.sec.toFixed(1)} с ·{' '}
+                        {stridePace(segment.sec)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {detail.detail ? (
               <>

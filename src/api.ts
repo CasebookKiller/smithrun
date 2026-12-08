@@ -149,8 +149,15 @@ export interface AdminCloud {
   error?: string;
 }
 
+export interface TrainingRunStrides {
+  count: number;
+  medianSec: number;
+  segments: Array<{ m: number; sec: number }>;
+  sampleSec: number;
+}
+
 export interface TrainingRunDetail {
-  summary: TrainingRun;
+  summary: TrainingRun & { strides?: TrainingRunStrides | null };
   detail: {
     secT: (number | null)[];
     hr: (number | null)[];
@@ -538,6 +545,8 @@ export interface TrainingRun {
   quality?: number | null;
   gapPace?: number | null;
   elevationGain?: number | null;
+  /** Сколько быстрых 100-метровых отрезков найдено. */
+  stridesCount?: number;
   weather?: {
     tempC?: number | null;
     humidity?: number | null;

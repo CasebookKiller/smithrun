@@ -8150,3 +8150,54 @@ button.dash-bar-col {
 .param-catalog-check:hover {
   border-color: rgba(232, 168, 56, 0.35);
 }
+
+/* Автодетект ускорений */
+.run-strides-badge {
+  font-size: 0.68rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.4);
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.1);
+  white-space: nowrap;
+}
+
+.run-strides {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  background: rgba(232, 168, 56, 0.06);
+}
+
+.run-strides-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: #e7e9ee;
+}
+
+.run-strides-head > span {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.run-strides-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.run-stride-row {
+  font-size: 0.76rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #d7dbe4;
+  font-variant-numeric: tabular-nums;
+}
