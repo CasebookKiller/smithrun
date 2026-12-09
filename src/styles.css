@@ -8348,3 +8348,24 @@ button.dash-bar-col {
   font-size: 0.72rem;
   color: #8b93a7;
 }
+
+/* Пояснение к оценке готовности */
+.dash-info-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 0.15rem;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 168, 56, 0.5);
+  color: #e8a838;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.dash-info-chip:hover {
+  background: rgba(232, 168, 56, 0.15);
+}
