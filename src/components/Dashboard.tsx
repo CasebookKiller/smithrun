@@ -716,7 +716,15 @@ export default function Dashboard({
           <article className="dash-card dash-morning">
             <div className="dash-head">
               <span className="dash-title">
-                <AppIcon name="wb_sunny" size={18} /> Утренняя готовность
+                <AppIcon name="wb_sunny" size={18} /> Оценка готовности
+                <a
+                  className="dash-info-chip"
+                  href="#/learn/gotovnost-kak-schitaem"
+                  title="Как считается оценка готовности"
+                  aria-label="Как считается оценка готовности"
+                >
+                  ?
+                </a>
               </span>
               {morning.readiness.status && (
                 <span
@@ -1100,7 +1108,7 @@ export default function Dashboard({
       <Dialog
         visible={morningOpen}
         onHide={() => setMorningOpen(false)}
-        header="Утренняя готовность"
+        header="Оценка готовности"
         className="morning-dialog"
         style={{ width: '360px', maxWidth: '92vw' }}
         modal
