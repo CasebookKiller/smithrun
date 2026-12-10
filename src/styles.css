@@ -7809,6 +7809,138 @@ button.dash-bar-col {
   white-space: nowrap;
 }
 
+.nutrition-recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nutrition-recipes-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nutrition-recipes-head > b {
+  font-size: 0.8rem;
+  color: #e7e9ee;
+  margin-right: auto;
+}
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.recipe-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.recipe-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.recipe-card-main > b {
+  font-size: 0.84rem;
+  color: #e7e9ee;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipe-card-main > em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.recipe-card-actions {
+  display: flex;
+  gap: 0.1rem;
+  flex: 0 0 auto;
+}
+
+.recipe-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.recipe-editor-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.recipe-editor .recipe-servings {
+  width: 6rem;
+}
+
+.recipe-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.recipe-row {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.recipe-row .recipe-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.recipe-row .recipe-row-num {
+  flex: 0 0 4.5rem;
+  width: 4.5rem;
+}
+
+.recipe-row .recipe-row-macro {
+  flex: 0 0 3.2rem;
+  width: 3.2rem;
+}
+
+.recipe-editor-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.recipe-general-total {
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+@media (max-width: 560px) {
+  .recipe-row {
+    flex-wrap: wrap;
+  }
+
+  .recipe-row .recipe-row-name {
+    flex: 1 1 100%;
+  }
+}
+
 .nutrition-goals {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -396,7 +396,7 @@ export default function TrainingPage({
             ...(isOwner
               ? [
                   { key: 'strength' as const, label: 'Силовые' },
-                  { key: 'daily' as const, label: 'Дневник' },
+                  { key: 'daily' as const, label: 'Питание' },
                 ]
               : []),
             { key: 'settings' as const, label: 'Настройки' },

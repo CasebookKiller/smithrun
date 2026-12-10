@@ -979,6 +979,24 @@ export interface NutritionEntry {
   created_at: string;
 }
 
+export interface RecipeItem {
+  foodName: string;
+  calories: number | null;
+  proteinG: number | null;
+  fatG: number | null;
+  carbsG: number | null;
+}
+
+export interface NutritionRecipe {
+  id: string;
+  title: string;
+  servings: number;
+  items: RecipeItem[];
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface NutritionGoals {
   calories: number | null;
   proteinG: number | null;
@@ -1266,6 +1284,41 @@ export const api = {
   },
   async nutritionDeleteEntry(id: string) {
     return request<{ ok: true }>(`/nutrition/entries/${id}`, {
+      method: 'DELETE',
+    });
+  },
+  async nutritionRecipes() {
+    return request<{ ok: true; items: NutritionRecipe[] }>(
+      '/nutrition/recipes'
+    );
+  },
+  async nutritionRecipeCreate(input: {
+    title: string;
+    servings: number;
+    items: RecipeItem[];
+    notes?: string | null;
+  }) {
+    return request<{ ok: true; item: NutritionRecipe }>('/nutrition/recipes', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async nutritionRecipeUpdate(
+    id: string,
+    input: {
+      title: string;
+      servings: number;
+      items: RecipeItem[];
+      notes?: string | null;
+    }
+  ) {
+    return request<{ ok: true; item: NutritionRecipe }>(
+      `/nutrition/recipes/${id}`,
+      { method: 'PUT', body: JSON.stringify(input) }
+    );
+  },
+  async nutritionRecipeDelete(id: string) {
+    return request<{ ok: true }>(`/nutrition/recipes/${id}`, {
       method: 'DELETE',
     });
   },

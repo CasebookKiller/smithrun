@@ -9,7 +9,13 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type MealType, type NutritionDay } from '../api';
+import {
+  api,
+  type MealType,
+  type NutritionDay,
+  type NutritionRecipe,
+  type RecipeItem,
+} from '../api';
 import AppIcon from './AppIcon';
 
 const MEALS: Array<{ value: MealType; label: string }> = [
@@ -36,6 +42,62 @@ function signed(value: number): string {
   return `${value > 0 ? '+' : ''}${value}`;
 }
 
+function numOrNull(value: string): number | null {
+  const trimmed = value.trim().replace(',', '.');
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+interface RecipeRowDraft {
+  foodName: string;
+  calories: string;
+  protein: string;
+  fat: string;
+  carbs: string;
+}
+
+function emptyRecipeRow(): RecipeRowDraft {
+  return { foodName: '', calories: '', protein: '', fat: '', carbs: '' };
+}
+
+function draftTotals(rows: RecipeRowDraft[]): {
+  calories: number;
+  proteinG: number;
+  fatG: number;
+  carbsG: number;
+} {
+  const sum = (pick: (row: RecipeRowDraft) => string) =>
+    rows.reduce((acc, row) => acc + (numOrNull(pick(row)) ?? 0), 0);
+  return {
+    calories: Math.round(sum((row) => row.calories)),
+    proteinG: round1(sum((row) => row.protein)),
+    fatG: round1(sum((row) => row.fat)),
+    carbsG: round1(sum((row) => row.carbs)),
+  };
+}
+
+function perServing(recipe: NutritionRecipe): {
+  calories: number;
+  proteinG: number;
+  fatG: number;
+  carbsG: number;
+} {
+  const servings = Math.max(1, recipe.servings);
+  const sum = (pick: (item: RecipeItem) => number | null) =>
+    recipe.items.reduce((acc, item) => acc + (pick(item) ?? 0), 0);
+  return {
+    calories: Math.round(sum((item) => item.calories) / servings),
+    proteinG: round1(sum((item) => item.proteinG) / servings),
+    fatG: round1(sum((item) => item.fatG) / servings),
+    carbsG: round1(sum((item) => item.carbsG) / servings),
+  };
+}
+
 export default function OwnerDaily() {
   const [summary, setSummary] = useState<NutritionDay | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,6 +111,16 @@ export default function OwnerDaily() {
   const [fat, setFat] = useState('');
   const [carbs, setCarbs] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [recipes, setRecipes] = useState<NutritionRecipe[]>([]);
+  const [recipeOpen, setRecipeOpen] = useState(false);
+  const [recipeId, setRecipeId] = useState<string | null>(null);
+  const [recipeTitle, setRecipeTitle] = useState('');
+  const [recipeServings, setRecipeServings] = useState('1');
+  const [recipeNotes, setRecipeNotes] = useState('');
+  const [recipeRows, setRecipeRows] = useState<RecipeRowDraft[]>([
+    emptyRecipeRow(),
+  ]);
 
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [goalCalories, setGoalCalories] = useState('');
@@ -64,6 +136,12 @@ export default function OwnerDaily() {
       setSummary(res);
     } catch {
       setError('Не удалось загрузить дневник питания');
+    }
+    try {
+      const res = await api.nutritionRecipes();
+      setRecipes(res.items);
+    } catch {
+      setRecipes([]);
     }
   }, []);
 
@@ -147,6 +225,116 @@ export default function OwnerDaily() {
     }
   };
 
+  const openRecipe = (recipe?: NutritionRecipe) => {
+    setError(null);
+    setRecipeId(recipe?.id ?? null);
+    setRecipeTitle(recipe?.title ?? '');
+    setRecipeServings(recipe ? String(recipe.servings) : '1');
+    setRecipeNotes(recipe?.notes ?? '');
+    setRecipeRows(
+      recipe && recipe.items.length > 0
+        ? recipe.items.map((item) => ({
+            foodName: item.foodName,
+            calories: item.calories == null ? '' : String(item.calories),
+            protein: item.proteinG == null ? '' : String(item.proteinG),
+            fat: item.fatG == null ? '' : String(item.fatG),
+            carbs: item.carbsG == null ? '' : String(item.carbsG),
+          }))
+        : [emptyRecipeRow()]
+    );
+    setRecipeOpen(true);
+  };
+
+  const patchRecipeRow = (index: number, patch: Partial<RecipeRowDraft>) => {
+    setRecipeRows((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row))
+    );
+  };
+
+  const saveRecipe = async () => {
+    const title = recipeTitle.trim();
+    if (!title) {
+      setError('Укажи название рецепта');
+      return;
+    }
+    const items: RecipeItem[] = recipeRows
+      .filter((row) => row.foodName.trim())
+      .map((row) => ({
+        foodName: row.foodName.trim(),
+        calories: numOrNull(row.calories),
+        proteinG: numOrNull(row.protein),
+        fatG: numOrNull(row.fat),
+        carbsG: numOrNull(row.carbs),
+      }));
+    if (items.length === 0) {
+      setError('Добавь хотя бы один продукт');
+      return;
+    }
+    const servings = Math.min(
+      50,
+      Math.max(1, Math.round(Number(recipeServings.replace(',', '.')) || 1))
+    );
+    setBusy(true);
+    setError(null);
+    const input = {
+      title,
+      servings,
+      items,
+      notes: recipeNotes.trim() || null,
+    };
+    try {
+      if (recipeId) {
+        await api.nutritionRecipeUpdate(recipeId, input);
+        setNotice('Рецепт обновлён');
+      } else {
+        await api.nutritionRecipeCreate(input);
+        setNotice('Рецепт создан');
+      }
+      setRecipeOpen(false);
+      await load();
+    } catch {
+      setError('Не удалось сохранить рецепт');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeRecipe = async (id: string) => {
+    setBusy(true);
+    try {
+      await api.nutritionRecipeDelete(id);
+      setNotice('Рецепт удалён');
+      await load();
+    } catch {
+      setError('Не удалось удалить рецепт');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const recipeToDiary = async (recipe: NutritionRecipe) => {
+    const per = perServing(recipe);
+    setBusy(true);
+    setError(null);
+    try {
+      await api.nutritionAddEntry({
+        date: todayIso(),
+        mealType,
+        foodName: recipe.title,
+        calories: per.calories,
+        proteinG: per.proteinG,
+        fatG: per.fatG,
+        carbsG: per.carbsG,
+      });
+      setNotice(`«${recipe.title}» добавлен в дневник`);
+      await load();
+    } catch {
+      setError('Не удалось добавить рецепт в дневник');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const addWater = async (delta: number) => {
     setBusy(true);
     try {
@@ -200,7 +388,7 @@ export default function OwnerDaily() {
       <section className="prep-panel owner-daily">
         <div className="prep-panel-head">
           <AppIcon name="restaurant" size={18} />
-          <span>Дневник питания</span>
+          <span>Питание</span>
         </div>
         <div className="prep-panel-body">
           <div className="prep-hint">{error ?? 'Загружаем…'}</div>
@@ -215,7 +403,7 @@ export default function OwnerDaily() {
     <section className="prep-panel owner-daily">
       <div className="prep-panel-head">
         <AppIcon name="restaurant" size={18} />
-        <span>Дневник питания</span>
+        <span>Питание</span>
         <span className="stability-owner">владелец · позже Pro</span>
         <Button size="small" text onClick={openGoals}>
           <AppIcon name="tune" size={16} />
@@ -395,6 +583,74 @@ export default function OwnerDaily() {
             </div>
           )}
         </div>
+
+        <div className="nutrition-recipes">
+          <div className="nutrition-recipes-head">
+            <b>Рецепты</b>
+            <Button size="small" text onClick={() => openRecipe()}>
+              <AppIcon name="add" size={16} />
+              <span>Новый рецепт</span>
+            </Button>
+          </div>
+          {recipes.length === 0 ? (
+            <div className="account-hint">
+              Собери блюдо из продуктов — потом добавляй его в дневник
+              одной кнопкой. Видно только тебе.
+            </div>
+          ) : (
+            <div className="recipe-list">
+              {recipes.map((recipe) => {
+                const per = perServing(recipe);
+                return (
+                  <div className="recipe-card" key={recipe.id}>
+                    <div className="recipe-card-main">
+                      <b>{recipe.title}</b>
+                      <em>
+                        {recipe.servings > 1
+                          ? `${recipe.servings} порц. · `
+                          : ''}
+                        {per.calories} ккал на порцию
+                      </em>
+                      <span className="nutrition-entry-macros">
+                        Б {per.proteinG} · Ж {per.fatG} · У {per.carbsG}
+                      </span>
+                    </div>
+                    <div className="recipe-card-actions">
+                      <Button
+                        size="small"
+                        text
+                        aria-label={`Добавить «${recipe.title}» в дневник`}
+                        disabled={busy}
+                        onClick={() => void recipeToDiary(recipe)}
+                      >
+                        <AppIcon name="add" size={14} />
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        aria-label={`Изменить «${recipe.title}»`}
+                        disabled={busy}
+                        onClick={() => openRecipe(recipe)}
+                      >
+                        <AppIcon name="edit" size={14} />
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        severity="danger"
+                        aria-label={`Удалить «${recipe.title}»`}
+                        disabled={busy}
+                        onClick={() => void removeRecipe(recipe.id)}
+                      >
+                        <AppIcon name="close" size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       <Dialog
@@ -470,6 +726,159 @@ export default function OwnerDaily() {
               <span>Сохранить</span>
             </Button>
             <Button text severity="secondary" onClick={() => setGoalsOpen(false)}>
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={recipeOpen}
+        onHide={() => setRecipeOpen(false)}
+        header={recipeId ? 'Рецепт' : 'Новый рецепт'}
+        style={{ width: '680px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="recipe-editor">
+          <div className="recipe-editor-top">
+            <label className="pub-field">
+              <span>Название</span>
+              <InputText
+                value={recipeTitle}
+                onChange={(e) => setRecipeTitle(e.target.value)}
+                placeholder="например Овсянка с бананом"
+                aria-label="Название рецепта"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Порций</span>
+              <InputText
+                value={recipeServings}
+                onChange={(e) => setRecipeServings(e.target.value)}
+                inputMode="numeric"
+                aria-label="Количество порций"
+                className="recipe-servings"
+              />
+            </label>
+          </div>
+
+          <div className="recipe-rows">
+            {recipeRows.map((row, index) => (
+              <div className="recipe-row" key={index}>
+                <InputText
+                  value={row.foodName}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { foodName: e.target.value })
+                  }
+                  placeholder="Продукт"
+                  aria-label={`Продукт ${index + 1}`}
+                  className="recipe-row-name"
+                />
+                <InputText
+                  value={row.calories}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { calories: e.target.value })
+                  }
+                  placeholder="ккал"
+                  aria-label={`Калории продукта ${index + 1}`}
+                  inputMode="numeric"
+                  className="recipe-row-num"
+                />
+                <InputText
+                  value={row.protein}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { protein: e.target.value })
+                  }
+                  placeholder="Б"
+                  aria-label={`Белки продукта ${index + 1}`}
+                  inputMode="decimal"
+                  className="recipe-row-macro"
+                />
+                <InputText
+                  value={row.fat}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { fat: e.target.value })
+                  }
+                  placeholder="Ж"
+                  aria-label={`Жиры продукта ${index + 1}`}
+                  inputMode="decimal"
+                  className="recipe-row-macro"
+                />
+                <InputText
+                  value={row.carbs}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { carbs: e.target.value })
+                  }
+                  placeholder="У"
+                  aria-label={`Углеводы продукта ${index + 1}`}
+                  inputMode="decimal"
+                  className="recipe-row-macro"
+                />
+                <Button
+                  size="small"
+                  text
+                  severity="danger"
+                  aria-label={`Убрать продукт ${index + 1}`}
+                  disabled={recipeRows.length === 1}
+                  onClick={() =>
+                    setRecipeRows((rows) =>
+                      rows.filter((_, i) => i !== index)
+                    )
+                  }
+                >
+                  <AppIcon name="close" size={14} />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="recipe-editor-foot">
+            <Button
+              size="small"
+              text
+              onClick={() => setRecipeRows((rows) => [...rows, emptyRecipeRow()])}
+            >
+              <AppIcon name="add" size={14} />
+              <span>Продукт</span>
+            </Button>
+            {(() => {
+              const totals = draftTotals(recipeRows);
+              const servings = Math.max(
+                1,
+                Math.round(Number(recipeServings.replace(',', '.')) || 1)
+              );
+              return (
+                <span className="recipe-general-total">
+                  Итого {totals.calories} ккал · Б {totals.proteinG} · Ж{' '}
+                  {totals.fatG} · У {totals.carbsG}
+                  {servings > 1 && (
+                    <>
+                      {' '}
+                      · на порцию{' '}
+                      {Math.round(totals.calories / servings)} ккал
+                    </>
+                  )}
+                </span>
+              );
+            })()}
+          </div>
+
+          <label className="pub-field">
+            <span>Заметка (необязательно)</span>
+            <InputText
+              value={recipeNotes}
+              onChange={(e) => setRecipeNotes(e.target.value)}
+              placeholder="например варить 15 минут"
+              aria-label="Заметка к рецепту"
+            />
+          </label>
+
+          <div className="account-actions">
+            <Button disabled={busy} onClick={() => void saveRecipe()}>
+              <AppIcon name="check" size={16} />
+              <span>{recipeId ? 'Сохранить' : 'Создать'}</span>
+            </Button>
+            <Button text onClick={() => setRecipeOpen(false)}>
               Отмена
             </Button>
           </div>
