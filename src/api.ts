@@ -997,6 +997,31 @@ export interface NutritionRecipe {
   updatedAt: string;
 }
 
+export interface MenuSlot {
+  date: string;
+  mealType: MealType;
+  portions: number;
+  recipeId: string;
+  title: string;
+  recipeServings: number;
+  items: RecipeItem[];
+}
+
+export interface MenuTemplateItem {
+  weekday: number;
+  mealType: MealType;
+  recipeId: string;
+  portions: number;
+}
+
+export interface MenuTemplate {
+  id: string;
+  title: string;
+  items: MenuTemplateItem[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface NutritionGoals {
   calories: number | null;
   proteinG: number | null;
@@ -1319,6 +1344,53 @@ export const api = {
   },
   async nutritionRecipeDelete(id: string) {
     return request<{ ok: true }>(`/nutrition/recipes/${id}`, {
+      method: 'DELETE',
+    });
+  },
+  async nutritionMenu(week: string) {
+    return request<{
+      ok: true;
+      weekStart: string;
+      weekEnd: string;
+      slots: MenuSlot[];
+    }>(`/nutrition/menu?week=${encodeURIComponent(week)}`);
+  },
+  async nutritionMenuSetSlot(input: {
+    date: string;
+    mealType: MealType;
+    recipeId: string | null;
+    portions?: number;
+  }) {
+    return request<{ ok: true }>('/nutrition/menu/slot', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    });
+  },
+  async nutritionMenuFill(week: string) {
+    return request<{ ok: true; filled: number }>('/nutrition/menu/fill', {
+      method: 'POST',
+      body: JSON.stringify({ week }),
+    });
+  },
+  async nutritionMenuTemplates() {
+    return request<{ ok: true; items: MenuTemplate[] }>(
+      '/nutrition/menu/templates'
+    );
+  },
+  async nutritionMenuSaveTemplate(input: { title: string; week: string }) {
+    return request<{ ok: true; item: MenuTemplate }>(
+      '/nutrition/menu/templates',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async nutritionMenuApplyTemplate(id: string, week: string) {
+    return request<{ ok: true; applied: number; weekStart: string }>(
+      `/nutrition/menu/templates/${id}/apply`,
+      { method: 'POST', body: JSON.stringify({ week }) }
+    );
+  },
+  async nutritionMenuDeleteTemplate(id: string) {
+    return request<{ ok: true }>(`/nutrition/menu/templates/${id}`, {
       method: 'DELETE',
     });
   },

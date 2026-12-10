@@ -17,6 +17,7 @@ import {
   type RecipeItem,
 } from '../api';
 import AppIcon from './AppIcon';
+import NutritionMenu from './NutritionMenu';
 
 const MEALS: Array<{ value: MealType; label: string }> = [
   { value: 'breakfast', label: 'Завтрак' },
@@ -583,6 +584,8 @@ export default function OwnerDaily() {
             </div>
           )}
         </div>
+
+        <NutritionMenu recipes={recipes} onFilled={load} />
 
         <div className="nutrition-recipes">
           <div className="nutrition-recipes-head">
