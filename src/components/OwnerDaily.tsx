@@ -48,6 +48,7 @@ export default function OwnerDaily() {
   const [protein, setProtein] = useState('');
   const [fat, setFat] = useState('');
   const [carbs, setCarbs] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [goalCalories, setGoalCalories] = useState('');
@@ -80,32 +81,55 @@ export default function OwnerDaily() {
     return map;
   }, [summary]);
 
-  const addFood = async () => {
+  const resetForm = () => {
+    setEditingId(null);
+    setFoodName('');
+    setCalories('');
+    setProtein('');
+    setFat('');
+    setCarbs('');
+  };
+
+  const startEdit = (entry: NutritionDay['entries'][number]) => {
+    setEditingId(entry.id);
+    setMealType(entry.meal_type);
+    setFoodName(entry.food_name);
+    setCalories(entry.calories == null ? '' : String(entry.calories));
+    setProtein(entry.protein_g == null ? '' : String(entry.protein_g));
+    setFat(entry.fat_g == null ? '' : String(entry.fat_g));
+    setCarbs(entry.carbs_g == null ? '' : String(entry.carbs_g));
+  };
+
+  const saveFood = async () => {
     if (!foodName.trim()) {
       setError('Укажи продукт');
       return;
     }
     setBusy(true);
     setError(null);
+    const input = {
+      date: todayIso(),
+      mealType,
+      foodName: foodName.trim(),
+      calories: calories.trim() ? Number(calories.replace(',', '.')) : null,
+      proteinG: protein.trim() ? Number(protein.replace(',', '.')) : null,
+      fatG: fat.trim() ? Number(fat.replace(',', '.')) : null,
+      carbsG: carbs.trim() ? Number(carbs.replace(',', '.')) : null,
+    };
     try {
-      await api.nutritionAddEntry({
-        date: todayIso(),
-        mealType,
-        foodName: foodName.trim(),
-        calories: calories.trim() ? Number(calories.replace(',', '.')) : null,
-        proteinG: protein.trim() ? Number(protein.replace(',', '.')) : null,
-        fatG: fat.trim() ? Number(fat.replace(',', '.')) : null,
-        carbsG: carbs.trim() ? Number(carbs.replace(',', '.')) : null,
-      });
-      setFoodName('');
-      setCalories('');
-      setProtein('');
-      setFat('');
-      setCarbs('');
-      setNotice('Добавлено');
+      if (editingId) {
+        await api.nutritionUpdateEntry(editingId, input);
+        setNotice('Изменено');
+      } else {
+        await api.nutritionAddEntry(input);
+        setNotice('Добавлено');
+      }
+      resetForm();
       await load();
     } catch {
-      setError('Не удалось добавить продукт');
+      setError(
+        editingId ? 'Не удалось изменить продукт' : 'Не удалось добавить продукт'
+      );
     } finally {
       setBusy(false);
     }
@@ -279,7 +303,7 @@ export default function OwnerDaily() {
             aria-label="Продукт"
             className="nutrition-food"
             onKeyDown={(e) => {
-              if (e.key === 'Enter') void addFood();
+              if (e.key === 'Enter') void saveFood();
             }}
           />
           <InputText
@@ -314,10 +338,15 @@ export default function OwnerDaily() {
             inputMode="decimal"
             className="nutrition-macro"
           />
-          <Button size="small" disabled={busy} onClick={() => void addFood()}>
-            <AppIcon name="add" size={16} />
-            <span>Добавить</span>
+          <Button size="small" disabled={busy} onClick={() => void saveFood()}>
+            <AppIcon name={editingId ? 'check' : 'add'} size={16} />
+            <span>{editingId ? 'Сохранить' : 'Добавить'}</span>
           </Button>
+          {editingId && (
+            <Button size="small" text disabled={busy} onClick={resetForm}>
+              <span>Отмена</span>
+            </Button>
+          )}
         </div>
 
         <div className="nutrition-meals">
@@ -336,6 +365,15 @@ export default function OwnerDaily() {
                       {entry.fat_g != null ? ` · Ж ${entry.fat_g}` : ''}
                       {entry.carbs_g != null ? ` · У ${entry.carbs_g}` : ''}
                     </span>
+                    <Button
+                      size="small"
+                      text
+                      aria-label="Изменить продукт"
+                      disabled={busy}
+                      onClick={() => startEdit(entry)}
+                    >
+                      <AppIcon name="edit" size={14} />
+                    </Button>
                     <Button
                       size="small"
                       text

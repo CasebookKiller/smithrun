@@ -1247,6 +1247,23 @@ export const api = {
       { method: 'POST', body: JSON.stringify(input) }
     );
   },
+  async nutritionUpdateEntry(
+    id: string,
+    input: {
+      date: string;
+      mealType: MealType;
+      foodName: string;
+      calories?: number | null;
+      proteinG?: number | null;
+      fatG?: number | null;
+      carbsG?: number | null;
+    }
+  ) {
+    return request<{ ok: true; item: NutritionEntry }>(
+      `/nutrition/entries/${id}`,
+      { method: 'PUT', body: JSON.stringify(input) }
+    );
+  },
   async nutritionDeleteEntry(id: string) {
     return request<{ ok: true }>(`/nutrition/entries/${id}`, {
       method: 'DELETE',
