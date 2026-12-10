@@ -8151,7 +8151,7 @@ button.dash-bar-col {
 
 .param-catalog-summary::after {
   content: 'expand_more';
-  font-family: 'Material Symbols Rounded';
+  font-family: 'Material Symbols Outlined';
   margin-left: auto;
   color: #8b93a7;
   transition: transform 0.15s ease;
