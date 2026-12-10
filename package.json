@@ -11,7 +11,8 @@
     "dep": "node scripts/mjs/dep.mjs",
     "idx": "node scripts/mjs/code-index.mjs",
     "slice": "node scripts/mjs/slice.mjs",
-    "tokens": "node scripts/mjs/token-map.mjs --dir src,docs,scripts"
+    "tokens": "node scripts/mjs/token-map.mjs --dir src,docs,scripts",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "primeflex": "^4.0.0",

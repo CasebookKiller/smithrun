@@ -7,9 +7,8 @@ interface Props {
   name: string;
   size?: number;
   className?: string;
-  /** Залитая версия иконки. */
+  /** Залитая версия иконки (отдельный сабсет шрифта). */
   filled?: boolean;
-  weight?: number;
   color?: string;
   title?: string;
 }
@@ -19,7 +18,6 @@ export default function AppIcon({
   size = 20,
   className,
   filled = false,
-  weight = 400,
   color,
   title,
 }: Props) {
@@ -28,7 +26,9 @@ export default function AppIcon({
       className={`material-symbols-outlined app-icon ${className ?? ''}`}
       style={{
         fontSize: `${size}px`,
-        fontVariationSettings: `'FILL' ${filled ? 1 : 0}, 'wght' ${weight}, 'GRAD' 0, 'opsz' ${size}`,
+        fontFamily: filled
+          ? "'Material Symbols Outlined Filled'"
+          : undefined,
         color,
       }}
       title={title}
