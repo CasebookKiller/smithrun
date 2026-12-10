@@ -7948,6 +7948,51 @@ button.dash-bar-col {
   cursor: default;
 }
 
+.nutrition-menu-cell-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nutrition-menu-cell-portions {
+  font-style: normal;
+  font-size: 0.68rem;
+  color: #b9c0d0;
+  white-space: nowrap;
+}
+
+.nutrition-menu-past {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.nutrition-menu-past input {
+  accent-color: #6c7cff;
+}
+
+.nutrition-menu-portions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #c3c8d4;
+}
+
+.nutrition-menu-portions .p-dropdown {
+  min-width: 9rem;
+}
+
+.nutrition-menu-confirm p {
+  margin: 0 0 0.75rem;
+  font-size: 0.86rem;
+  color: #d7dbe4;
+}
+
 .nutrition-menu-actions {
   display: flex;
   gap: 0.35rem;

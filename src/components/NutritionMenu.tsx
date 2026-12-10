@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 
 import {
@@ -25,6 +26,15 @@ const MEALS: Array<{ value: MealType; label: string }> = [
 ];
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+const PORTIONS = [
+  { value: 0.5, label: '0,5 порции' },
+  { value: 1, label: '1 порция' },
+  { value: 1.5, label: '1,5 порции' },
+  { value: 2, label: '2 порции' },
+  { value: 3, label: '3 порции' },
+  { value: 4, label: '4 порции' },
+];
 
 function isoToday(): string {
   return new Date().toISOString().slice(0, 10);
@@ -83,6 +93,11 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
     mealType: MealType;
   } | null>(null);
   const [slotQuery, setSlotQuery] = useState('');
+  const [slotPortions, setSlotPortions] = useState(1);
+  const [includePast, setIncludePast] = useState(false);
+  const [pendingTemplate, setPendingTemplate] = useState<MenuTemplate | null>(
+    null
+  );
 
   const [templates, setTemplates] = useState<MenuTemplate[]>([]);
   const [templatesOpen, setTemplatesOpen] = useState(false);
@@ -159,7 +174,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
         date: slotTarget.date,
         mealType: slotTarget.mealType,
         recipeId,
-        portions: 1,
+        portions: slotPortions,
       });
       setSlotTarget(null);
       setSlotQuery('');
@@ -175,11 +190,15 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.nutritionMenuFill(weekStart);
+      const res = await api.nutritionMenuFill(weekStart, includePast);
+      const skipped =
+        res.skipped > 0 ? `, прошедших дней пропущено: ${res.skipped}` : '';
       setNotice(
         res.filled > 0
-          ? `В дневник записано ${res.filled} приёмов пищи`
-          : 'Меню пустое — сначала выбери рецепты'
+          ? `В дневник записано ${res.filled} приёмов пищи${skipped}`
+          : includePast
+            ? 'Меню пустое — сначала выбери рецепты'
+            : 'На этой неделе нечего заполнять: остались только прошедшие дни'
       );
       if (res.filled > 0) await onFilled();
     } catch {
@@ -214,6 +233,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
       const res = await api.nutritionMenuApplyTemplate(id, weekStart);
       setNotice(`Шаблон применён: ${res.applied} слотов`);
       setTemplatesOpen(false);
+      setPendingTemplate(null);
       await load();
     } catch {
       setError('Не удалось применить шаблон');
@@ -315,11 +335,21 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
                           }
                           onClick={() => {
                             setSlotQuery('');
+                            setSlotPortions(slot?.portions ?? 1);
                             setSlotTarget({ date, mealType: meal.value });
                           }}
                         >
                           {recipe ? (
-                            recipe.title
+                            <>
+                              <span className="nutrition-menu-cell-name">
+                                {recipe.title}
+                              </span>
+                              {slot && slot.portions !== 1 && (
+                                <em className="nutrition-menu-cell-portions">
+                                  ×{slot.portions}
+                                </em>
+                              )}
+                            </>
                           ) : (
                             <AppIcon name="add" size={16} />
                           )}
@@ -339,6 +369,14 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
           <AppIcon name="playlist_add_check" size={16} />
           <span>Заполнить дневник</span>
         </Button>
+        <label className="nutrition-menu-past">
+          <input
+            type="checkbox"
+            checked={includePast}
+            onChange={(e) => setIncludePast(e.target.checked)}
+          />
+          <span>включая прошедшие дни</span>
+        </label>
         <Button
           size="small"
           text
@@ -380,6 +418,15 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
         modal
       >
         <div className="nutrition-menu-picker">
+          <div className="nutrition-menu-portions">
+            <span>Порций</span>
+            <Dropdown
+              value={slotPortions}
+              options={PORTIONS}
+              onChange={(e) => setSlotPortions(Number(e.value))}
+              aria-label="Количество порций"
+            />
+          </div>
           <InputText
             value={slotQuery}
             onChange={(e) => setSlotQuery(e.target.value)}
@@ -456,7 +503,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
                   size="small"
                   text
                   disabled={busy}
-                  onClick={() => void applyTemplate(template.id)}
+                  onClick={() => setPendingTemplate(template)}
                 >
                   <AppIcon name="check" size={14} />
                   <span>Применить</span>
@@ -476,6 +523,40 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
             {templates.length === 0 && (
               <div className="account-hint">Шаблонов пока нет</div>
             )}
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={pendingTemplate != null}
+        onHide={() => setPendingTemplate(null)}
+        header="Применить шаблон?"
+        style={{ width: '440px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="nutrition-menu-confirm">
+          <p>
+            Расстановка блюд на эту неделю будет заменена шаблоном
+            «{pendingTemplate?.title}».
+          </p>
+          <div className="account-actions">
+            <Button
+              size="small"
+              disabled={busy}
+              onClick={() =>
+                pendingTemplate && void applyTemplate(pendingTemplate.id)
+              }
+            >
+              <AppIcon name="check" size={16} />
+              <span>Заменить</span>
+            </Button>
+            <Button
+              size="small"
+              text
+              onClick={() => setPendingTemplate(null)}
+            >
+              <span>Отмена</span>
+            </Button>
           </div>
         </div>
       </Dialog>

@@ -1366,11 +1366,11 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
-  async nutritionMenuFill(week: string) {
-    return request<{ ok: true; filled: number }>('/nutrition/menu/fill', {
-      method: 'POST',
-      body: JSON.stringify({ week }),
-    });
+  async nutritionMenuFill(week: string, includePast = false) {
+    return request<{ ok: true; filled: number; skipped: number }>(
+      '/nutrition/menu/fill',
+      { method: 'POST', body: JSON.stringify({ week, includePast }) }
+    );
   },
   async nutritionMenuTemplates() {
     return request<{ ok: true; items: MenuTemplate[] }>(
