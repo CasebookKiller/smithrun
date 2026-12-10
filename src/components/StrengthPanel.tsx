@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+
+import SlideToConfirm from './SlideToConfirm';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
@@ -308,11 +310,14 @@ export default function StrengthPanel() {
     }
   };
 
-  const remove = async (workout: WorkoutSession) => {
-    if (!window.confirm('Удалить эту тренировку?')) return;
+  const deleteEditing = async () => {
+    if (!editingId) return;
     setBusy(true);
+    setError(null);
     try {
-      await api.workoutDelete(workout.id);
+      await api.workoutDelete(editingId);
+      setOpen(false);
+      setNotice('Тренировка удалена');
       await load();
     } catch {
       setError('Не удалось удалить тренировку');
@@ -383,16 +388,6 @@ export default function StrengthPanel() {
                       onClick={() => openEdit(workout)}
                     >
                       <AppIcon name="edit" size={16} />
-                    </Button>
-                    <Button
-                      size="small"
-                      text
-                      severity="danger"
-                      aria-label="Удалить тренировку"
-                      disabled={busy}
-                      onClick={() => void remove(workout)}
-                    >
-                      <AppIcon name="delete" size={16} />
                     </Button>
                   </div>
                 </div>
@@ -522,6 +517,23 @@ export default function StrengthPanel() {
               Отмена
             </Button>
           </div>
+
+          {editingId && (
+            <div className="prep-delete">
+              <div className="prep-form-label">Удаление тренировки</div>
+              <div className="account-hint">
+                Сдвинь ползунок до конца — запись удалится из «Бега» и из
+                Праны при следующей синхронизации.
+              </div>
+              <SlideToConfirm
+                label="Сдвинь, чтобы удалить"
+                busyLabel="Удаляем…"
+                busy={busy}
+                color="#e05a5a"
+                onConfirm={deleteEditing}
+              />
+            </div>
+          )}
         </div>
       </Dialog>
 
