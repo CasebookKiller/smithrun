@@ -15,6 +15,7 @@ import {
   type NutritionDay,
   type NutritionRecipe,
   type RecipeItem,
+  type RecipeUnit,
 } from '../api';
 import AppIcon from './AppIcon';
 import NutritionMenu from './NutritionMenu';
@@ -54,16 +55,32 @@ function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+const RECIPE_UNITS: Array<{ value: RecipeUnit; label: string }> = [
+  { value: 'g', label: 'г' },
+  { value: 'ml', label: 'мл' },
+  { value: 'pcs', label: 'шт' },
+];
+
 interface RecipeRowDraft {
   foodName: string;
   calories: string;
   protein: string;
   fat: string;
   carbs: string;
+  amount: string;
+  unit: RecipeUnit;
 }
 
 function emptyRecipeRow(): RecipeRowDraft {
-  return { foodName: '', calories: '', protein: '', fat: '', carbs: '' };
+  return {
+    foodName: '',
+    calories: '',
+    protein: '',
+    fat: '',
+    carbs: '',
+    amount: '',
+    unit: 'g',
+  };
 }
 
 function draftTotals(rows: RecipeRowDraft[]): {
@@ -240,6 +257,8 @@ export default function OwnerDaily() {
             protein: item.proteinG == null ? '' : String(item.proteinG),
             fat: item.fatG == null ? '' : String(item.fatG),
             carbs: item.carbsG == null ? '' : String(item.carbsG),
+            amount: item.amount == null ? '' : String(item.amount),
+            unit: item.unit ?? 'g',
           }))
         : [emptyRecipeRow()]
     );
@@ -266,6 +285,8 @@ export default function OwnerDaily() {
         proteinG: numOrNull(row.protein),
         fatG: numOrNull(row.fat),
         carbsG: numOrNull(row.carbs),
+        amount: numOrNull(row.amount),
+        unit: row.unit,
       }));
     if (items.length === 0) {
       setError('Добавь хотя бы один продукт');
@@ -816,6 +837,25 @@ export default function OwnerDaily() {
                   aria-label={`Углеводы продукта ${index + 1}`}
                   inputMode="decimal"
                   className="recipe-row-macro"
+                />
+                <InputText
+                  value={row.amount}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { amount: e.target.value })
+                  }
+                  placeholder="кол-во"
+                  aria-label={`Количество продукта ${index + 1}`}
+                  inputMode="decimal"
+                  className="recipe-row-amount"
+                />
+                <Dropdown
+                  value={row.unit}
+                  options={RECIPE_UNITS}
+                  onChange={(e) =>
+                    patchRecipeRow(index, { unit: e.value as RecipeUnit })
+                  }
+                  aria-label={`Единица продукта ${index + 1}`}
+                  className="recipe-row-unit"
                 />
                 <Button
                   size="small"

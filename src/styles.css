@@ -8229,6 +8229,21 @@ button.dash-bar-col {
   width: 3.2rem;
 }
 
+.recipe-row .recipe-row-amount {
+  flex: 0 0 4.6rem;
+  width: 4.6rem;
+}
+
+.recipe-row .recipe-row-unit {
+  flex: 0 0 4.4rem;
+  width: 4.4rem;
+}
+
+.recipe-row .p-dropdown-label {
+  padding: 0.35rem 0.4rem;
+  font-size: 0.82rem;
+}
+
 .recipe-editor-foot {
   display: flex;
   align-items: center;

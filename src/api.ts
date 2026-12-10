@@ -979,12 +979,16 @@ export interface NutritionEntry {
   created_at: string;
 }
 
+export type RecipeUnit = 'g' | 'ml' | 'pcs';
+
 export interface RecipeItem {
   foodName: string;
   calories: number | null;
   proteinG: number | null;
   fatG: number | null;
   carbsG: number | null;
+  amount?: number | null;
+  unit?: RecipeUnit | null;
 }
 
 export interface NutritionRecipe {

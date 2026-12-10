@@ -149,7 +149,8 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
   }, [slots]);
 
   const shopping = useMemo(() => {
-    const map = new Map<string, number>();
+    const portionsMap = new Map<string, number>();
+    const amountMap = new Map<string, { amount: number; unit: string }>();
     for (const slot of slots) {
       const recipe = recipeById.get(slot.recipeId);
       if (!recipe) continue;
@@ -157,12 +158,35 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
       for (const item of recipe.items) {
         const name = item.foodName.trim();
         if (!name) continue;
-        map.set(name, (map.get(name) ?? 0) + factor);
+        if (item.amount != null && item.unit) {
+          const key = `${name}|${item.unit}`;
+          const prev = amountMap.get(key);
+          amountMap.set(key, {
+            amount: (prev?.amount ?? 0) + item.amount * factor,
+            unit: item.unit,
+          });
+        } else {
+          portionsMap.set(name, (portionsMap.get(name) ?? 0) + factor);
+        }
       }
     }
-    return [...map.entries()]
-      .map(([name, portions]) => ({ name, portions: Math.round(portions * 10) / 10 }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    const unitLabel: Record<string, string> = { g: 'г', ml: 'мл', pcs: 'шт' };
+    const list = [
+      ...[...amountMap.entries()].map(([key, value]) => ({
+        key,
+        name: key.split('|')[0],
+        text: `${Math.round(value.amount * 10) / 10} ${unitLabel[value.unit] ?? value.unit}`,
+      })),
+      ...[...portionsMap.entries()].map(([name, portions]) => ({
+        key: `portion|${name}`,
+        name,
+        text:
+          portions === 1
+            ? '1 порция'
+            : `${Math.round(portions * 10) / 10} порций`,
+      })),
+    ];
+    return list.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }, [slots, recipeById]);
 
   const chooseRecipe = async (recipeId: string | null) => {
@@ -393,13 +417,9 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
           <b>Список покупок на неделю</b>
           <ul>
             {shopping.map((item) => (
-              <li key={item.name}>
+              <li key={item.key}>
                 <span>{item.name}</span>
-                <em>
-                  {item.portions === 1
-                    ? '1 порция'
-                    : `${item.portions} порций`}
-                </em>
+                <em>{item.text}</em>
               </li>
             ))}
           </ul>
