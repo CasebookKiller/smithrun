@@ -32,6 +32,11 @@ npm run preview
 Push в `main` → GitHub Actions собирает и публикует Pages
 (`.github/workflows/pages.yml`). Pages включён с типом «GitHub Actions».
 
+Основной адрес — `smthrun.ru` (cloud.ru VPS, Caddy). **GitHub Pages
+остаётся зеркалом и резервом**: если основной сайт недоступен, вход
+через Pages продолжает работать. В будущем Pages можно превратить
+в админ-панель владельца — решение отложено, сейчас не делаем.
+
 ## Что уже есть
 
 - вход по email/логину и паролю (токен в localStorage, запросы с `Authorization: Bearer`);
