@@ -130,6 +130,7 @@ export default function OwnerDaily() {
   const [carbs, setCarbs] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
+  const [view, setView] = useState<'diary' | 'menu' | 'recipes'>('diary');
   const [recipes, setRecipes] = useState<NutritionRecipe[]>([]);
   const [recipeOpen, setRecipeOpen] = useState(false);
   const [recipeId, setRecipeId] = useState<string | null>(null);
@@ -440,6 +441,28 @@ export default function OwnerDaily() {
           </div>
         )}
 
+        <div className="nutrition-views" role="tablist" aria-label="Разделы питания">
+          {[
+            { key: 'diary' as const, label: 'Дневник', icon: 'restaurant' },
+            { key: 'menu' as const, label: 'Меню', icon: 'calendar_month' },
+            { key: 'recipes' as const, label: 'Рецепты', icon: 'list' },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={view === item.key}
+              className={`nutrition-view${view === item.key ? ' is-active' : ''}`}
+              onClick={() => setView(item.key)}
+            >
+              <AppIcon name={item.icon} size={16} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {view === 'diary' && (
+        <>
         <div className="nutrition-summary">
           <div>
             <span>Съедено</span>
@@ -605,9 +628,14 @@ export default function OwnerDaily() {
             </div>
           )}
         </div>
+        </>
+        )}
 
-        <NutritionMenu recipes={recipes} onFilled={load} />
+        {view === 'menu' && (
+          <NutritionMenu recipes={recipes} onFilled={load} />
+        )}
 
+        {view === 'recipes' && (
         <div className="nutrition-recipes">
           <div className="nutrition-recipes-head">
             <b>Рецепты</b>
@@ -675,6 +703,7 @@ export default function OwnerDaily() {
             </div>
           )}
         </div>
+        )}
       </div>
 
       <Dialog
@@ -775,7 +804,7 @@ export default function OwnerDaily() {
               />
             </label>
             <label className="pub-field">
-              <span>Порций</span>
+              <span>Порций в рецепте</span>
               <InputText
                 value={recipeServings}
                 onChange={(e) => setRecipeServings(e.target.value)}

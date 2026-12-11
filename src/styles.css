@@ -5875,6 +5875,44 @@ button.dash-bar-col {
   color: #c3c8d4;
 }
 
+/* Под-вкладки питания */
+.nutrition-views {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nutrition-view {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.nutrition-view.is-active {
+  background: rgba(232, 168, 56, 0.16);
+  border-color: rgba(232, 168, 56, 0.42);
+  color: #e7e9ee;
+}
+
+.toolbar-margin,
+.prep-toolbar {
+  margin-bottom: 0.6rem;
+}
+
 /* Дневник владельца */
 .owner-daily-row {
   display: flex;
@@ -8091,6 +8129,12 @@ button.dash-bar-col {
   accent-color: #6c7cff;
 }
 
+.nutrition-menu-portions-hint {
+  font-size: 0.72rem;
+  color: #8b93a7;
+  line-height: 1.3;
+}
+
 .nutrition-menu-portions {
   display: flex;
   align-items: center;
@@ -8283,15 +8327,21 @@ button.dash-bar-col {
 .recipe-card-main > b {
   font-size: 0.84rem;
   color: #e7e9ee;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .recipe-card-main > em {
   font-style: normal;
   font-size: 0.72rem;
   color: #8b93a7;
+}
+
+.recipe-card .nutrition-entry-macros {
+  white-space: normal;
 }
 
 .recipe-card-actions {

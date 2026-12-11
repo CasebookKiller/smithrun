@@ -320,6 +320,11 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
         </div>
       </div>
 
+      <div className="account-hint">
+        Расставь блюда по дням: выбери день, затем приём пищи. Кнопка
+        «Заполнить дневник» перенесёт меню в записи о еде.
+      </div>
+
       {(error || notice) && (
         <div className={error ? 'timeline-error' : 'account-notice'}>
           {error ?? notice}
@@ -517,6 +522,9 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
               onChange={(e) => setSlotPortions(Number(e.value))}
               aria-label="Количество порций"
             />
+            <span className="nutrition-menu-portions-hint">
+              сколько съешь; БЖУ посчитается само
+            </span>
           </div>
           <InputText
             value={slotQuery}
@@ -535,7 +543,20 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
                 onClick={() => void chooseRecipe(recipe.id)}
               >
                 <span>{recipe.title}</span>
-                <em>{recipe.servings} порц.</em>
+                <em>
+                  {(() => {
+                    const total = recipe.items.reduce(
+                      (acc, item) => acc + (item.calories ?? 0),
+                      0
+                    );
+                    const per = Math.round(
+                      total / Math.max(1, recipe.servings)
+                    );
+                    return recipe.servings > 1
+                      ? `${per} ккал/порция · рецепт на ${recipe.servings}`
+                      : `${per} ккал`;
+                  })()}
+                </em>
               </button>
             ))}
             {filteredRecipes.length === 0 && (
