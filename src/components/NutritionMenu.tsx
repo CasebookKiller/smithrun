@@ -155,47 +155,6 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
     return map;
   }, [slots]);
 
-  const shopping = useMemo(() => {
-    const portionsMap = new Map<string, number>();
-    const amountMap = new Map<string, { amount: number; unit: string }>();
-    for (const slot of slots) {
-      const recipe = recipeById.get(slot.recipeId);
-      if (!recipe) continue;
-      const factor = slot.portions / Math.max(1, recipe.servings);
-      for (const item of recipe.items) {
-        const name = item.foodName.trim();
-        if (!name) continue;
-        if (item.amount != null && item.unit) {
-          const key = `${name}|${item.unit}`;
-          const prev = amountMap.get(key);
-          amountMap.set(key, {
-            amount: (prev?.amount ?? 0) + item.amount * factor,
-            unit: item.unit,
-          });
-        } else {
-          portionsMap.set(name, (portionsMap.get(name) ?? 0) + factor);
-        }
-      }
-    }
-    const unitLabel: Record<string, string> = { g: 'г', ml: 'мл', pcs: 'шт' };
-    const list = [
-      ...[...amountMap.entries()].map(([key, value]) => ({
-        key,
-        name: key.split('|')[0],
-        text: `${Math.round(value.amount * 10) / 10} ${unitLabel[value.unit] ?? value.unit}`,
-      })),
-      ...[...portionsMap.entries()].map(([name, portions]) => ({
-        key: `portion|${name}`,
-        name,
-        text:
-          portions === 1
-            ? '1 порция'
-            : `${Math.round(portions * 10) / 10} порций`,
-      })),
-    ];
-    return list.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-  }, [slots, recipeById]);
-
   const chooseRecipe = async (recipeId: string | null) => {
     if (!slotTarget) return;
     setBusy(true);
@@ -487,20 +446,6 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
           <span>Шаблоны{templates.length > 0 ? ` (${templates.length})` : ''}</span>
         </Button>
       </div>
-
-      {shopping.length > 0 && (
-        <div className="nutrition-shopping">
-          <b>Список покупок на неделю</b>
-          <ul>
-            {shopping.map((item) => (
-              <li key={item.key}>
-                <span>{item.name}</span>
-                <em>{item.text}</em>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <Dialog
         visible={slotTarget != null}

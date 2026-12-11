@@ -5908,6 +5908,18 @@ button.dash-bar-col {
   color: #e7e9ee;
 }
 
+@media (max-width: 430px) {
+  .nutrition-view {
+    flex: 1 1 auto;
+    padding: 0.3rem 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  .nutrition-view .material-symbols-outlined {
+    display: none;
+  }
+}
+
 .toolbar-margin,
 .prep-toolbar {
   margin-bottom: 0.6rem;
@@ -8462,6 +8474,82 @@ button.dash-bar-col {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Покупки на неделю (отдельная вкладка) */
+.nutrition-shopping-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nutrition-shopping-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.nutrition-shopping-head > b {
+  font-size: 0.82rem;
+  color: #e7e9ee;
+  margin-right: auto;
+}
+
+.nutrition-shopping-progress {
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.nutrition-shopping-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nutrition-shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.84rem;
+  color: #e7e9ee;
+  cursor: pointer;
+}
+
+.nutrition-shopping-item.is-done {
+  opacity: 0.55;
+}
+
+.nutrition-shopping-item.is-done .nutrition-shopping-name {
+  text-decoration: line-through;
+}
+
+.nutrition-shopping-item input {
+  width: 20px;
+  height: 20px;
+  accent-color: #6c7cff;
+}
+
+.nutrition-shopping-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nutrition-shopping-amount {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  color: #8b93a7;
 }
 
 .nutrition-recipes {

@@ -20,6 +20,7 @@ import {
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
 import NutritionMenu from './NutritionMenu';
+import NutritionShopping from './NutritionShopping';
 
 const MEALS: Array<{ value: MealType; label: string }> = [
   { value: 'breakfast', label: 'Завтрак' },
@@ -140,7 +141,9 @@ export default function OwnerDaily() {
   const [editCarbs, setEditCarbs] = useState('');
   const [editBusy, setEditBusy] = useState(false);
 
-  const [view, setView] = useState<'diary' | 'menu' | 'recipes'>('diary');
+  const [view, setView] = useState<
+    'diary' | 'menu' | 'shopping' | 'recipes'
+  >('diary');
   const [recipes, setRecipes] = useState<NutritionRecipe[]>([]);
   const [recipeOpen, setRecipeOpen] = useState(false);
   const [recipeId, setRecipeId] = useState<string | null>(null);
@@ -489,6 +492,11 @@ export default function OwnerDaily() {
           {[
             { key: 'diary' as const, label: 'Дневник', icon: 'restaurant' },
             { key: 'menu' as const, label: 'Меню', icon: 'calendar_month' },
+            {
+              key: 'shopping' as const,
+              label: 'Покупки',
+              icon: 'shopping_cart',
+            },
             { key: 'recipes' as const, label: 'Рецепты', icon: 'list' },
           ].map((item) => (
             <button
@@ -663,6 +671,8 @@ export default function OwnerDaily() {
         {view === 'menu' && (
           <NutritionMenu recipes={recipes} onFilled={load} />
         )}
+
+        {view === 'shopping' && <NutritionShopping recipes={recipes} />}
 
         {view === 'recipes' && (
         <div className="nutrition-recipes">
