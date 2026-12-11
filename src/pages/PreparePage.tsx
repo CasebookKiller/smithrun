@@ -20,6 +20,7 @@ import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
+import KnowledgeCard from '../components/KnowledgeCard';
 import TimeField from '../components/TimeField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { useIsMobile } from '../lib/useIsMobile';
@@ -1458,6 +1459,8 @@ export default function PreparePage({
         )}
 
         {tab === 'results' && <PastRaces />}
+
+        <KnowledgeCard />
       </main>
 
       <Dialog
