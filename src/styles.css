@@ -9288,3 +9288,50 @@ button.dash-bar-col {
 .dash-info-chip:hover {
   background: rgba(232, 168, 56, 0.15);
 }
+
+@media (max-width: 560px) {
+  /* Вода: показатель сверху, кнопки — ровной строкой на всю ширину */
+  .nutrition-water {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .nutrition-water .owner-daily-actions {
+    margin-left: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .nutrition-water .owner-daily-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Добавление продукта: приём пищи и продукт на всю ширину,
+     ккал/Б/Ж/У по четыре в ряд, кнопка отдельной строкой */
+  .nutrition-add {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+    align-items: end;
+  }
+
+  .nutrition-add > .p-dropdown,
+  .nutrition-add .nutrition-food {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .nutrition-add .nutrition-num,
+  .nutrition-add .nutrition-macro {
+    width: 100%;
+  }
+
+  .nutrition-add > button {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
