@@ -1,6 +1,6 @@
 // src/pages/KnowledgePage.tsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import {
@@ -10,6 +10,8 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import { fmtDay } from '../lib/format';
+import { learnPath, withBase } from '../lib/router';
+import { useSeo } from '../lib/seo';
 
 const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'article', label: 'Статьи' },
@@ -141,15 +143,107 @@ export default function KnowledgePage({
     return () => window.clearTimeout(timer);
   }, [slug, tab, query]);
 
+  const seoPath = slug
+    ? `/learn/${slug}`
+    : `/learn${tab ? `?type=${tab}` : ''}`;
+
+  const seoTitle = entry
+    ? `${entry.title} — Бег`
+    : 'Статьи и энциклопедия — Бег';
+  const seoDescription =
+    entry?.excerpt ??
+    'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.';
+
+  const seoJsonLd = useMemo(() => {
+    const base = 'https://smthrun.ru';
+    const breadcrumbs = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: `${base}/` },
+        { '@type': 'ListItem', position: 2, name: 'Знания', item: `${base}/learn` },
+        ...(entry
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: entry.title,
+                item: `${base}${seoPath}`,
+              },
+            ]
+          : []),
+      ],
+    };
+    if (!entry) {
+      return [
+        breadcrumbs,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Статьи и энциклопедия',
+          url: `${base}/learn`,
+          inLanguage: 'ru',
+        },
+      ];
+    }
+    if (entry.type === 'term') {
+      return [
+        breadcrumbs,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'DefinedTerm',
+          name: entry.title,
+          description: entry.excerpt ?? undefined,
+          inDefinedTermSet: {
+            '@type': 'DefinedTermSet',
+            name: 'Энциклопедия бега',
+            url: `${base}/learn?type=term`,
+          },
+          url: `${base}${seoPath}`,
+        },
+      ];
+    }
+    return [
+      breadcrumbs,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: entry.title,
+        description: entry.excerpt ?? undefined,
+        datePublished: entry.published_at ?? undefined,
+        dateModified: entry.updated_at ?? undefined,
+        inLanguage: 'ru',
+        mainEntityOfPage: `${base}${seoPath}`,
+        image: entry.cover_url ?? undefined,
+        author: { '@type': 'Organization', name: 'Бег' },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Бег',
+          logo: `${base}/icons/icon-512.png`,
+        },
+      },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entry?.id, seoPath]);
+
+  useSeo({
+    title: seoTitle,
+    description: seoDescription,
+    path: seoPath,
+    type: entry ? 'article' : 'website',
+    image: entry?.cover_url ?? null,
+    jsonLd: seoJsonLd,
+  });
+
   return (
     <div className="knowledge-page">
       <header className="landing-header">
-        <a className="landing-brand" href="#/">
+        <a className="landing-brand" href={withBase('/')}>
           <AppIcon name="directions_run" size={22} />
           <span>{brand}</span>
         </a>
         <nav className="landing-nav">
-          <a href="#/">На главную</a>
+          <a href={withBase('/')}>На главную</a>
           {authenticated ? (
             <button type="button" className="landing-login" onClick={onBack}>
               <AppIcon name="arrow_back" size={17} />
@@ -171,7 +265,7 @@ export default function KnowledgePage({
           ) : error || !entry ? (
             <div className="landing-empty">
               Материал не найден.{' '}
-              <a href="#/learn">Вернуться в знания</a>
+              <a href={learnPath()}>Вернуться в знания</a>
             </div>
           ) : (
             <article className="knowledge-entry">
@@ -183,17 +277,17 @@ export default function KnowledgePage({
                       const prev = sessionStorage.getItem(
                         'smithrun_learn_prev'
                       );
-                      return prev && prev !== `#/learn/${entry.slug}`
+                      return prev && prev !== `/learn/${entry.slug}`
                         ? prev
-                        : '#/learn';
+                        : learnPath();
                     } catch {
-                      return '#/learn';
+                      return learnPath();
                     }
                   })()}
                 >
                   <AppIcon name="arrow_back" size={16} /> Назад
                 </a>
-                <a className="knowledge-back is-muted" href="#/learn">
+                <a className="knowledge-back is-muted" href={learnPath()}>
                   Все материалы
                 </a>
               </div>
@@ -300,7 +394,7 @@ export default function KnowledgePage({
                 {items.map((item) => (
                   <a
                     className="knowledge-card"
-                    href={`#/learn/${item.slug}`}
+                    href={learnPath(item.slug)}
                     key={item.id}
                   >
                     {item.cover_url && (
@@ -325,8 +419,8 @@ export default function KnowledgePage({
 
       <footer className="landing-footer">
         <span>{brand} · знания</span>
-        <a href="#/learn">Статьи</a>
-        <a href="#/learn">Энциклопедия</a>
+        <a href={learnPath()}>Статьи</a>
+        <a href={learnPath()}>Энциклопедия</a>
       </footer>
     </div>
   );

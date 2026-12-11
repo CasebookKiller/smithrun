@@ -19,6 +19,7 @@ import KnowledgePage from './pages/KnowledgePage';
 import LoginDialog from './components/LoginDialog';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
+import { pushPath, stripBase, withBase } from './lib/router';
 
 type View =
   | 'timeline'
@@ -43,6 +44,28 @@ function registerInviteFromHash(): string {
   } catch {
     return match[1];
   }
+}
+
+function viewFromLocation(): View {
+  const path = stripBase(window.location.pathname);
+  if (path.startsWith('/register')) return 'register';
+  if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
+  return viewFromHash();
+}
+
+function learnSlugFromLocation(): string | null {
+  const path = stripBase(window.location.pathname);
+  const match = path.match(/^\/learn\/([^/?#]+)$/);
+  if (match?.[1]) return decodeURIComponent(match[1]);
+  return learnSlugFromHash();
+}
+
+function learnTypeFromLocation(): 'article' | 'term' | 'event' | null {
+  const path = stripBase(window.location.pathname);
+  if (!path.startsWith('/learn')) return null;
+  const type = new URLSearchParams(window.location.search).get('type');
+  if (type === 'article' || type === 'term' || type === 'event') return type;
+  return learnTypeFromHash();
 }
 
 function viewFromHash(): View {
@@ -104,15 +127,15 @@ export default function App() {
   // Проверка сессии не удалась из-за сети: токен не трогаем, даём повторить.
   const [connectError, setConnectError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
-  const [view, setView] = useState<View>(viewFromHash);
+  const [view, setView] = useState<View>(viewFromLocation);
   const [focusRaceId, setFocusRaceId] = useState<string | null>(
     focusRaceFromHash
   );
   const [learnSlug, setLearnSlug] = useState<string | null>(
-    learnSlugFromHash
+    learnSlugFromLocation
   );
   const [learnType, setLearnType] = useState<'article' | 'term' | 'event' | null>(
-    learnTypeFromHash
+    learnTypeFromLocation
   );
   const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
@@ -139,33 +162,78 @@ export default function App() {
     void loadConfig();
   }, [loadConfig]);
 
+  // Внутренние ссылки знаний ведём без перезагрузки, чтобы сохранить SPA
+  // и историю «назад»; для робота это обычные <a href>.
   useEffect(() => {
-    const onHash = () => {
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const anchor = (event.target as HTMLElement | null)?.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || !href.startsWith('/')) return;
+      const isPublic =
+        href === '/' || href.startsWith('/learn') || href.startsWith('/register');
+      if (!isPublic) return;
+      event.preventDefault();
+      window.history.pushState({}, '', href);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
+  useEffect(() => {
+    const onLocation = () => {
+      // Старые ссылки вида #/learn/tsb переводим на реальный путь.
+      if (window.location.hash.startsWith('#/learn')) {
+        const hash = window.location.hash;
+        const slugMatch = hash.match(/^#\/learn\/([^/?#]+)/);
+        const typeMatch = hash.match(/[?&]type=(article|term|event)/);
+        const path = slugMatch
+          ? `/learn/${slugMatch[1]}`
+          : typeMatch
+            ? `/learn?type=${typeMatch[1]}`
+            : '/learn';
+        window.history.replaceState({}, '', withBase(path));
+      }
       try {
-        const next = window.location.hash;
+        const current = `${window.location.pathname}${window.location.search}`;
         const prev = sessionStorage.getItem('smithrun_learn_current');
         if (
-          next.startsWith('#/learn') &&
+          current.startsWith('/learn') &&
           prev &&
-          prev !== next &&
-          prev.startsWith('#/learn')
+          prev !== current &&
+          prev.startsWith('/learn')
         ) {
           sessionStorage.setItem('smithrun_learn_prev', prev);
         }
-        if (next.startsWith('#/learn')) {
-          sessionStorage.setItem('smithrun_learn_current', next);
+        if (current.startsWith('/learn')) {
+          sessionStorage.setItem('smithrun_learn_current', current);
         }
       } catch {
         /* private mode — история не сохраняется */
       }
-      setView(viewFromHash());
+      setView(viewFromLocation());
       setFocusRaceId(focusRaceFromHash());
-      setLearnSlug(learnSlugFromHash());
-      setLearnType(learnTypeFromHash());
+      setLearnSlug(learnSlugFromLocation());
+      setLearnType(learnTypeFromLocation());
     };
-    onHash();
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    onLocation();
+    window.addEventListener('popstate', onLocation);
+    window.addEventListener('hashchange', onLocation);
+    return () => {
+      window.removeEventListener('popstate', onLocation);
+      window.removeEventListener('hashchange', onLocation);
+    };
   }, []);
 
   useEffect(() => {
@@ -248,6 +316,18 @@ export default function App() {
   }, [retryTick]);
 
   const navigate = (next: View, raceId?: string) => {
+    if (next === 'register') {
+      pushPath('/register');
+      setView('register');
+      setFocusRaceId(null);
+      return;
+    }
+    if (next === 'learn') {
+      pushPath('/learn');
+      setView('learn');
+      setFocusRaceId(null);
+      return;
+    }
     window.location.hash =
       next === 'account'
         ? '#/account'
@@ -268,7 +348,14 @@ export default function App() {
                     : next === 'methodology'
                       ? '#/methodology'
                       : '';
+    window.history.replaceState(
+      {},
+      '',
+      `${withBase('/')}${window.location.hash}`
+    );
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
+    setLearnSlug(null);
+    setLearnType(null);
     setView(next);
   };
 

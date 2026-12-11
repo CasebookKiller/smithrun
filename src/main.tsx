@@ -14,7 +14,7 @@ import App from './App';
 // PWA: service worker только в продакшене, чтобы не кэшировать dev-сборку.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
   });
 }
 
@@ -23,3 +23,15 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>
 );
+
+// Telegram SDK грузим только внутри Mini App: вне Telegram скрипт
+// бесполезен и даёт ошибку MIME при блокировке telegram.org.
+if (
+  /tgWebApp/i.test(window.location.hash + window.location.search) ||
+  Boolean((window as any).TelegramWebviewProxy)
+) {
+  const script = document.createElement('script');
+  script.src = 'https://telegram.org/js/telegram-web-app.js';
+  script.async = true;
+  document.head.appendChild(script);
+}

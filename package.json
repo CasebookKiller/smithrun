@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "dep": "node scripts/mjs/dep.mjs",
     "idx": "node scripts/mjs/code-index.mjs",
     "slice": "node scripts/mjs/slice.mjs",
     "tokens": "node scripts/mjs/token-map.mjs --dir src,docs,scripts",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "seo": "node scripts/build-seo.mjs"
   },
   "dependencies": {
     "primeflex": "^4.0.0",

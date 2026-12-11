@@ -5,6 +5,8 @@ import { Button } from 'primereact/button';
 
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
+import { learnPath, withBase } from '../lib/router';
+import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
 
 export default function LandingPage({
@@ -25,16 +27,39 @@ export default function LandingPage({
       .catch(() => undefined);
   }, []);
 
+  useSeo({
+    title: 'Бег — план подготовки, прогноз и знания',
+    description:
+      'Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности, статьи и энциклопедия о беге.',
+    path: '/',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: brand,
+        url: 'https://smthrun.ru/',
+        logo: 'https://smthrun.ru/icons/icon-512.png',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Бег',
+        url: 'https://smthrun.ru/',
+        inLanguage: 'ru',
+      },
+    ],
+  });
+
   return (
     <div className="landing">
       <header className="landing-header">
-        <a className="landing-brand" href="#/">
+        <a className="landing-brand" href={withBase('/')}>
           <AppIcon name="directions_run" size={22} />
           <span>{brand}</span>
         </a>
         <nav className="landing-nav">
-          <a href="#/learn?type=article">Статьи</a>
-          <a href="#/learn?type=term">Энциклопедия</a>
+          <a href={learnPath(null, 'article')}>Статьи</a>
+          <a href={learnPath(null, 'term')}>Энциклопедия</a>
           <button type="button" className="landing-login" onClick={onLogin}>
             <AppIcon name="login" size={17} />
             <span>Войти</span>
@@ -65,7 +90,7 @@ export default function LandingPage({
                 <span>Есть приглашение</span>
               </Button>
             </div>
-            <a className="landing-link" href="#/learn">
+            <a className="landing-link" href={learnPath()}>
               Читать статьи
               <AppIcon name="arrow_forward" size={17} />
             </a>
@@ -104,7 +129,7 @@ export default function LandingPage({
               <div className="landing-kicker">Знания</div>
               <h2>Статьи и энциклопедия</h2>
             </div>
-            <a href="#/learn">Все материалы</a>
+            <a href={learnPath()}>Все материалы</a>
           </div>
           {articles.length > 0 ? (
             <div className="landing-articles">
@@ -150,8 +175,8 @@ export default function LandingPage({
         <span>
           {brand} · беговой журнал
         </span>
-        <a href="#/learn?type=article">Статьи</a>
-        <a href="#/learn?type=term">Энциклопедия</a>
+        <a href={learnPath(null, 'article')}>Статьи</a>
+        <a href={learnPath(null, 'term')}>Энциклопедия</a>
       </footer>
     </div>
   );
