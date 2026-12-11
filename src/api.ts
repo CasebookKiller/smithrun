@@ -1087,6 +1087,11 @@ export interface CatalogItem {
   defaultZone: number | null;
   hint: string | null;
   timeBased: boolean;
+  pattern: string | null;
+  muscles: string | null;
+  technique: string | null;
+  guideKeys: string | null;
+  guideRest: string | null;
 }
 
 export interface SessionExercise {

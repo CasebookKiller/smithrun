@@ -226,6 +226,10 @@ export default function StrengthPanel() {
   const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(
     new Set()
   );
+  const [helpExercise, setHelpExercise] = useState<SessionExercise | null>(
+    null
+  );
+  const [helpCopied, setHelpCopied] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -302,6 +306,36 @@ export default function StrengthPanel() {
         .includes(query);
     });
   }, [visibleCatalog, catalogCategory, catalogQuery]);
+
+  const catalogItemFor = useCallback(
+    (exercise: SessionExercise): CatalogItem | null =>
+      catalogIndex.get(`${exercise.movementKey}:${exercise.level ?? 0}`) ??
+      catalogIndex.get(exercise.movementKey) ??
+      null,
+    [catalogIndex]
+  );
+
+  const parserLine = useCallback(
+    (exercise: SessionExercise): string => {
+      const item = catalogItemFor(exercise);
+      const name = item?.icuName ?? item?.label ?? exercise.movementKey;
+      const level =
+        exercise.level != null ? ` L${exercise.level}` : '';
+      const target = exercise.target ? ` ${exercise.target}` : '';
+      return `${name}${level}${target}`.trim();
+    },
+    [catalogItemFor]
+  );
+
+  const copyParserLine = async (exercise: SessionExercise) => {
+    try {
+      await navigator.clipboard.writeText(parserLine(exercise));
+      setHelpCopied(true);
+      window.setTimeout(() => setHelpCopied(false), 1500);
+    } catch {
+      /* игнорируем: копирование может быть запрещено */
+    }
+  };
 
   const addFromCatalog = (item: CatalogItem) => {
     const level = item.kind === 'progression' ? `L${item.level}` : '';
@@ -483,18 +517,37 @@ export default function StrengthPanel() {
                       {(() => {
                         const names = exerciseNames(exercise, catalogIndex);
                         return (
-                          <span title={names.key}>
-                            {names.ru}
-                            {names.en && names.en !== names.ru && (
-                              <span className="strength-ex-alias">
-                                {' '}
-                                · {names.en}
+                          <>
+                            <div className="strength-ex-main">
+                              <span className="strength-ex-name">
+                                {names.ru}
+                              </span>
+                              {names.en && names.en !== names.ru && (
+                                <span className="strength-ex-en">
+                                  {names.en}
+                                </span>
+                              )}
+                            </div>
+                            {exercise.level != null && (
+                              <span className="strength-ex-level">
+                                L{exercise.level}
                               </span>
                             )}
-                          </span>
+                            <em>{exerciseVolume(exercise)}</em>
+                            <button
+                              type="button"
+                              className="strength-ex-help"
+                              aria-label={`Справка: ${names.ru}`}
+                              onClick={() => {
+                                setHelpCopied(false);
+                                setHelpExercise(exercise);
+                              }}
+                            >
+                              ?
+                            </button>
+                          </>
                         );
                       })()}
-                      <em>{exerciseVolume(exercise)}</em>
                     </li>
                   ))}
                 </ul>
@@ -677,8 +730,8 @@ export default function StrengthPanel() {
           </div>
           <div className="catalog-picker-list">
             {filteredCatalog.map((item) => (
+              <div className="catalog-picker-item" key={`${item.key}-${item.level}`}>
               <button
-                key={`${item.key}-${item.level}`}
                 type="button"
                 className="catalog-picker-row"
                 onClick={() => addFromCatalog(item)}
@@ -712,6 +765,21 @@ export default function StrengthPanel() {
                     : ''}
                 </span>
               </button>
+              <button
+                type="button"
+                className="catalog-picker-help"
+                aria-label={`Справка: ${item.label}`}
+                onClick={() => {
+                  setHelpCopied(false);
+                  setHelpExercise({
+                    movementKey: item.key,
+                    level: item.kind === 'progression' ? item.level : undefined,
+                  });
+                }}
+              >
+                ?
+              </button>
+              </div>
             ))}
             {filteredCatalog.length === 0 && (
               <div className="account-hint">
@@ -728,6 +796,109 @@ export default function StrengthPanel() {
             вручную.
           </div>
         </div>
+      </Dialog>
+
+      <Dialog
+        visible={helpExercise != null}
+        onHide={() => setHelpExercise(null)}
+        header="Об упражнении"
+        style={{ width: '560px', maxWidth: '96vw' }}
+        modal
+      >
+        {helpExercise &&
+          (() => {
+            const names = exerciseNames(helpExercise, catalogIndex);
+            const item = catalogItemFor(helpExercise);
+            const levelName =
+              item && item.nameRu && item.nameRu !== item.label
+                ? item.nameRu
+                : null;
+            const hasGuide = Boolean(
+              item?.muscles || item?.technique || item?.guideKeys || item?.guideRest
+            );
+            return (
+              <div className="strength-help">
+                <div className="strength-help-head">
+                  <b>{names.ru}</b>
+                  {names.en && (
+                    <span className="strength-ex-en">{names.en}</span>
+                  )}
+                </div>
+
+                <div className="strength-help-meta">
+                  {helpExercise.level != null && (
+                    <span>
+                      <em>Уровень</em> L{helpExercise.level}
+                      {levelName ? ` · ${levelName}` : ''}
+                    </span>
+                  )}
+                  {item?.label && (
+                    <span>
+                      <em>Канон</em> {item.label}
+                    </span>
+                  )}
+                  {item?.pattern && (
+                    <span>
+                      <em>Паттерн</em> {item.pattern}
+                    </span>
+                  )}
+                  {item?.key && (
+                    <span>
+                      <em>Ключ</em> <code>{item.key}</code>
+                    </span>
+                  )}
+                </div>
+
+                {item?.muscles && (
+                  <section>
+                    <h4>Целевые мышцы</h4>
+                    <p>{item.muscles}</p>
+                  </section>
+                )}
+                {item?.technique && (
+                  <section>
+                    <h4>Техника</h4>
+                    <p>{item.technique}</p>
+                  </section>
+                )}
+                {item?.guideKeys && (
+                  <section>
+                    <h4>Ключевые моменты</h4>
+                    <p>{item.guideKeys}</p>
+                  </section>
+                )}
+                {item?.guideRest && (
+                  <section>
+                    <h4>Отдых</h4>
+                    <p>{item.guideRest}</p>
+                  </section>
+                )}
+
+                {!hasGuide && (
+                  <div className="account-hint">
+                    Описание пока не заполнено — добавим в Пране и
+                    синхронизируем каталог.
+                  </div>
+                )}
+
+                <div className="strength-help-parse">
+                  <span>Строка для плана и парсера:</span>
+                  <code>{parserLine(helpExercise)}</code>
+                  <Button
+                    size="small"
+                    text
+                    onClick={() => void copyParserLine(helpExercise)}
+                  >
+                    <AppIcon
+                      name={helpCopied ? 'check' : 'content_copy'}
+                      size={16}
+                    />
+                    <span>{helpCopied ? 'Скопировано' : 'Копировать'}</span>
+                  </Button>
+                </div>
+              </div>
+            );
+          })()}
       </Dialog>
     </section>
   );

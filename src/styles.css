@@ -7772,14 +7772,163 @@ button.dash-bar-col {
 }
 
 .strength-exercises li {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: space-between;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.82rem;
   color: #d7dbe4;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
-  padding-bottom: 0.1rem;
+  padding: 0.2rem 0;
+}
+
+.strength-ex-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strength-ex-name {
+  color: #e7e9ee;
+  line-height: 1.25;
+}
+
+.strength-ex-en {
+  font-size: 0.7rem;
+  color: #6f7789;
+  line-height: 1.2;
+}
+
+.strength-ex-level {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #b9c0d0;
+  padding: 0.05rem 0.32rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.strength-ex-help {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.strength-ex-help:hover {
+  color: #e8a838;
+  border-color: rgba(232, 168, 56, 0.5);
+}
+
+/* Пикер каталога: строка + «?» */
+.catalog-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.catalog-picker-item .catalog-picker-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.catalog-picker-help {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Справка об упражнении */
+.strength-help {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.strength-help-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.strength-help-head > b {
+  font-size: 1rem;
+  color: #e7e9ee;
+}
+
+.strength-help-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+}
+
+.strength-help-meta em {
+  font-style: normal;
+  color: #6f7789;
+  margin-right: 0.25rem;
+}
+
+.strength-help-meta code {
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.strength-help section h4 {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8b93a7;
+  font-weight: 600;
+}
+
+.strength-help section p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #d7dbe4;
+}
+
+.strength-help-parse {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.strength-help-parse code {
+  flex: 1 1 200px;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 0.76rem;
+  color: #e7e9ee;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
 }
 
 .strength-exercises em {
