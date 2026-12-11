@@ -19,6 +19,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
+import { metrikaGoal } from '../lib/metrica';
 import NutritionMenu from './NutritionMenu';
 import NutritionShopping from './NutritionShopping';
 
@@ -233,6 +234,7 @@ export default function OwnerDaily() {
       });
       setNotice('Добавлено');
       resetForm();
+      metrikaGoal('nutrition_entry');
       await load();
     } catch {
       setError('Не удалось добавить продукт');

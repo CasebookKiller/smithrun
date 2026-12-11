@@ -16,10 +16,12 @@ import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
 import LandingPage from './pages/LandingPage';
 import KnowledgePage from './pages/KnowledgePage';
+import PrivacyPage from './pages/PrivacyPage';
 import LoginDialog from './components/LoginDialog';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
+import { metrikaGoal } from './lib/metrica';
 
 type View =
   | 'timeline'
@@ -32,6 +34,7 @@ type View =
   | 'owner'
   | 'methodology'
   | 'learn'
+  | 'privacy'
   | 'register';
 
 function registerInviteFromHash(): string {
@@ -50,6 +53,7 @@ function viewFromLocation(): View {
   const path = stripBase(window.location.pathname);
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
+  if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
   return viewFromHash();
 }
 
@@ -181,7 +185,10 @@ export default function App() {
       const href = anchor.getAttribute('href');
       if (!href || !href.startsWith('/')) return;
       const isPublic =
-        href === '/' || href.startsWith('/learn') || href.startsWith('/register');
+        href === '/' ||
+        href.startsWith('/learn') ||
+        href.startsWith('/privacy') ||
+        href.startsWith('/register');
       if (!isPublic) return;
       event.preventDefault();
       window.history.pushState({}, '', href);
@@ -415,8 +422,11 @@ export default function App() {
             onRegistered={(next) => {
               setUser(next);
               navigate('timeline');
+              metrikaGoal('register');
             }}
           />
+        ) : view === 'privacy' ? (
+          <PrivacyPage brand={brand} />
         ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
@@ -452,6 +462,10 @@ export default function App() {
     setUser(null);
   };
 
+
+  if (view === 'privacy') {
+    return <PrivacyPage brand={brand} />;
+  }
 
   if (view === 'learn') {
     return (

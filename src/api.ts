@@ -1403,6 +1403,12 @@ export const api = {
       method: 'DELETE',
     });
   },
+  async deleteAccount(password: string) {
+    return request<{ ok: true }>('/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    });
+  },
   async workoutCatalog() {
     return request<{ ok: true; items: CatalogItem[] }>('/workouts/catalog');
   },

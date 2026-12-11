@@ -44,6 +44,7 @@ if (isMirror) {
   const urls = [
     { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${SITE}/learn`, priority: '0.8', changefreq: 'weekly' },
+    { loc: `${SITE}/privacy`, priority: '0.3', changefreq: 'yearly' },
     ...items.map((item) => ({
       loc: `${SITE}/learn/${item.slug}`,
       lastmod: (item.published_at ?? item.updated_at ?? '').slice(0, 10),

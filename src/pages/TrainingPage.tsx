@@ -25,6 +25,7 @@ import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
 import KnowledgeCard from '../components/KnowledgeCard';
+import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
@@ -146,6 +147,10 @@ export default function TrainingPage({
   const [tab, setTab] = useState<
     'plan' | 'runs' | 'strength' | 'daily' | 'settings'
   >('plan');
+
+  useEffect(() => {
+    metrikaGoal('training_open');
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

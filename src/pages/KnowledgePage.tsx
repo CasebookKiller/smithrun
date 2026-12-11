@@ -421,6 +421,7 @@ export default function KnowledgePage({
         <span>{brand} · знания</span>
         <a href={learnPath()}>Статьи</a>
         <a href={learnPath()}>Энциклопедия</a>
+        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
     </div>
   );

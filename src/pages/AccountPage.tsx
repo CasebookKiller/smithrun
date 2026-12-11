@@ -100,6 +100,10 @@ export default function AccountPage({
   const [passBusy, setPassBusy] = useState(false);
 
   const [loggingOut, setLoggingOut] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [profile, setProfile] = useState<AthleteProfile>({
     sex: null,
     age: null,
@@ -841,6 +845,31 @@ export default function AccountPage({
           </section>
         )}
 
+        <section className="account-card account-danger">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="delete" size={20} /> Удаление аккаунта
+            </span>
+          </div>
+          <div className="account-hint">
+            Удаляются профиль, тренировки, питание, устройства и
+            приглашения. Восстановить данные нельзя.
+          </div>
+          <Button
+            size="small"
+            severity="danger"
+            outlined
+            onClick={() => {
+              setDeleteError(null);
+              setDeletePassword('');
+              setDeleteOpen(true);
+            }}
+          >
+            <AppIcon name="delete_forever" size={17} />
+            <span>Удалить аккаунт и данные</span>
+          </Button>
+        </section>
+
         <section className="account-card account-logout">
           <div className="account-card-head">
             <span className="account-title">
@@ -862,6 +891,60 @@ export default function AccountPage({
           />
         </section>
       </main>
+
+      <Dialog
+        visible={deleteOpen}
+        onHide={() => setDeleteOpen(false)}
+        header="Удалить аккаунт?"
+        style={{ width: '480px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="account-form">
+          <div className="account-hint">
+            Будут удалены профиль, история тренировок, дневник питания,
+            устройства и приглашения. Это действие необратимо.
+          </div>
+          {deleteError && (
+            <div className="timeline-error">{deleteError}</div>
+          )}
+          <label className="pub-field">
+            <span>Пароль для подтверждения</span>
+            <Password
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              feedback={false}
+              toggleMask
+              inputStyle={{ width: '100%' }}
+              aria-label="Пароль"
+            />
+          </label>
+          <SlideToConfirm
+            label="Сдвинь, чтобы удалить"
+            busyLabel="Удаляем…"
+            busy={deleteBusy}
+            color="#e05a5a"
+            onConfirm={async () => {
+              setDeleteBusy(true);
+              setDeleteError(null);
+              try {
+                await api.deleteAccount(deletePassword);
+                await onLogout();
+              } catch (err) {
+                const code = (err as Error).message;
+                setDeleteError(
+                  code === 'bad_password'
+                    ? 'Неверный пароль'
+                    : code === 'last_owner'
+                      ? 'Нельзя удалить единственного владельца'
+                      : 'Не удалось удалить аккаунт'
+                );
+              } finally {
+                setDeleteBusy(false);
+              }
+            }}
+          />
+        </div>
+      </Dialog>
 
       <Dialog
         visible={zeppLoginOpen}

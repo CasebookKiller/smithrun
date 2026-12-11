@@ -60,6 +60,7 @@ export default function LandingPage({
         <nav className="landing-nav">
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
+        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
           <button type="button" className="landing-login" onClick={onLogin}>
             <AppIcon name="login" size={17} />
             <span>Войти</span>
@@ -177,6 +178,7 @@ export default function LandingPage({
         </span>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>
+        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
     </div>
   );
