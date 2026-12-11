@@ -28,8 +28,13 @@ function renderInline(text: string) {
     }
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
+      const internal = link[2].startsWith('#');
       return (
-        <a key={index} href={link[2]} target="_blank" rel="noreferrer">
+        <a
+          key={index}
+          href={link[2]}
+          {...(internal ? {} : { target: '_blank', rel: 'noreferrer' })}
+        >
           {link[1]}
         </a>
       );
@@ -160,9 +165,28 @@ export default function KnowledgePage({
             </div>
           ) : (
             <article className="knowledge-entry">
-              <a className="knowledge-back" href="#/learn">
-                <AppIcon name="arrow_back" size={16} /> Все материалы
-              </a>
+              <div className="knowledge-nav">
+                <a
+                  className="knowledge-back"
+                  href={(() => {
+                    try {
+                      const prev = sessionStorage.getItem(
+                        'smithrun_learn_prev'
+                      );
+                      return prev && prev !== `#/learn/${entry.slug}`
+                        ? prev
+                        : '#/learn';
+                    } catch {
+                      return '#/learn';
+                    }
+                  })()}
+                >
+                  <AppIcon name="arrow_back" size={16} /> Назад
+                </a>
+                <a className="knowledge-back is-muted" href="#/learn">
+                  Все материалы
+                </a>
+              </div>
               {entry.cover_url && (
                 <img
                   src={entry.cover_url}

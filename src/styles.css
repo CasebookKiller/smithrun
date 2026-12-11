@@ -9474,3 +9474,16 @@ button.dash-bar-col {
 .plan-week-chip.is-active > b {
   color: #f0d3a0;
 }
+
+/* Навигация внутри материала знаний */
+.knowledge-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.knowledge-back.is-muted {
+  color: #6f7789;
+  font-size: 0.8rem;
+}

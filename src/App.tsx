@@ -141,11 +141,29 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
+      try {
+        const next = window.location.hash;
+        const prev = sessionStorage.getItem('smithrun_learn_current');
+        if (
+          next.startsWith('#/learn') &&
+          prev &&
+          prev !== next &&
+          prev.startsWith('#/learn')
+        ) {
+          sessionStorage.setItem('smithrun_learn_prev', prev);
+        }
+        if (next.startsWith('#/learn')) {
+          sessionStorage.setItem('smithrun_learn_current', next);
+        }
+      } catch {
+        /* private mode — история не сохраняется */
+      }
       setView(viewFromHash());
       setFocusRaceId(focusRaceFromHash());
       setLearnSlug(learnSlugFromHash());
       setLearnType(learnTypeFromHash());
     };
+    onHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
