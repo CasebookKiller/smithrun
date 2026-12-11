@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-seo.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-seo.mjs && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "dep": "node scripts/mjs/dep.mjs",
@@ -13,7 +13,8 @@
     "slice": "node scripts/mjs/slice.mjs",
     "tokens": "node scripts/mjs/token-map.mjs --dir src,docs,scripts",
     "icons": "node scripts/build-icons.mjs",
-    "seo": "node scripts/build-seo.mjs"
+    "seo": "node scripts/build-seo.mjs",
+    "prerender": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "primeflex": "^4.0.0",

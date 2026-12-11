@@ -1,0 +1,310 @@
+// scripts/prerender.mjs
+//
+// Генерирует статические страницы публичного раздела «Знания», чтобы
+// поисковые роботы видели текст без выполнения JS. SPA поверх этого
+// просто монтируется в #root и заменяет содержимое.
+//
+// Запуск: node scripts/prerender.mjs (после vite build и build-seo)
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const SITE = 'https://smthrun.ru';
+const API = 'https://api.smthrun.ru';
+const base = (process.env.SITE_BASE ?? '/smithrun/').replace(/\/$/, '');
+
+const template = await readFile(join(DIST, 'index.html'), 'utf8');
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function inline(text) {
+  let out = esc(text);
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(
+    /\[([^\]]+)\]\(([^)]+)\)/g,
+    (_m, label, href) => `<a href="${href}">${label}</a>`
+  );
+  return out;
+}
+
+function markdownToHtml(body) {
+  const blocks = body.split(/\n{2,}/);
+  return blocks
+    .map((block) => {
+      const text = block.trim();
+      if (!text) return '';
+      if (text.startsWith('## ')) return `<h2>${inline(text.slice(3))}</h2>`;
+      if (text.startsWith('# ')) return `<h2>${inline(text.slice(2))}</h2>`;
+      const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (image) {
+        const caption = image[1] ? `<figcaption>${esc(image[1])}</figcaption>` : '';
+        return `<figure><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure>`;
+      }
+      const lines = text.split('\n').map((line) => line.trim());
+      if (lines.every((line) => /^\d+\.\s/.test(line))) {
+        return `<ol>${lines
+          .map((line) => `<li>${inline(line.replace(/^\d+\.\s*/, ''))}</li>`)
+          .join('')}</ol>`;
+      }
+      if (lines.every((line) => line.startsWith('- '))) {
+        return `<ul>${lines
+          .map((line) => `<li>${inline(line.replace(/^-\s*/, ''))}</li>`)
+          .join('')}</ul>`;
+      }
+      return `<p>${inline(text.replace(/\n/g, ' '))}</p>`;
+    })
+    .join('\n');
+}
+
+function urlFor(slug) {
+  return `${base}/learn/${encodeURIComponent(slug)}`;
+}
+
+function withHead({ title, description, path, type = 'article', image, jsonLd, body }) {
+  let html = template;
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="description" content="${esc(description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:title" content="${esc(title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:description" content="${esc(description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:type" content="${type}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:url" content="${SITE}${path}" />`
+  );
+  if (image) {
+    html = html.replace(
+      '</head>',
+      `<meta property="og:image" content="${esc(image)}" />\n</head>`
+    );
+  }
+  html = html.replace(
+    '</head>',
+    `<link rel="canonical" href="${SITE}${path}" />\n` +
+      `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`
+  );
+  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  return html;
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res.json();
+}
+
+function fmtDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+async function writePage(path, html) {
+  const file = join(DIST, path, 'index.html');
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, html);
+}
+
+let items = [];
+try {
+  const data = await fetchJson(`${API}/knowledge?limit=200`);
+  items = Array.isArray(data.items) ? data.items : [];
+} catch (error) {
+  console.warn('prerender: API недоступен, пропускаю', error.message);
+  process.exit(0);
+}
+
+const typeLabel = { article: 'Статья', term: 'Термин', event: 'Событие' };
+
+// Обложка списка знаний
+const listCards = items
+  .map((item) => {
+    const href = base ? `${base}${urlFor(item.slug).slice(base.length)}` : urlFor(item.slug);
+    return `<a class="knowledge-card" href="${href}">
+  <span class="knowledge-card-type">${typeLabel[item.type] ?? ''}</span>
+  <b>${esc(item.title)}</b>
+  ${item.excerpt ? `<span>${esc(item.excerpt)}</span>` : ''}
+</a>`;
+  })
+  .join('\n');
+
+const listBody = `<main class="knowledge-main">
+  <div class="knowledge-head"><div><div class="landing-kicker">Знания</div><h1>Статьи и энциклопедия</h1></div></div>
+  <div class="knowledge-grid">${listCards}</div>
+</main>`;
+
+await writePage(
+  'learn',
+  withHead({
+    title: 'Статьи и энциклопедия — Бег',
+    description:
+      'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.',
+    path: '/learn',
+    type: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Статьи и энциклопедия',
+      url: `${SITE}/learn`,
+      inLanguage: 'ru',
+    },
+    body: listBody,
+  })
+);
+
+let pages = 0;
+for (const item of items) {
+  let entry;
+  try {
+    const data = await fetchJson(`${API}/knowledge/${encodeURIComponent(item.slug)}`);
+    entry = data.item;
+  } catch {
+    continue;
+  }
+  if (!entry) continue;
+
+  const path = `/learn/${entry.slug}`;
+  const bodyHtml = markdownToHtml(entry.body ?? '');
+  const meta = [
+    fmtDate(entry.published_at),
+    entry.tags?.length ? entry.tags.join(', ') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const articleBody = `<main class="knowledge-main"><article class="knowledge-entry">
+  <div class="knowledge-meta">${esc(meta)}</div>
+  <h1>${esc(entry.title)}</h1>
+  ${entry.excerpt ? `<div class="knowledge-excerpt">${esc(entry.excerpt)}</div>` : ''}
+  <div class="knowledge-body">${bodyHtml}</div>
+</article></main>`;
+
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Знания', item: `${SITE}/learn` },
+      { '@type': 'ListItem', position: 3, name: entry.title, item: `${SITE}${path}` },
+    ],
+  };
+
+  const jsonLd =
+    entry.type === 'term'
+      ? [
+          breadcrumbs,
+          {
+            '@context': 'https://schema.org',
+            '@type': 'DefinedTerm',
+            name: entry.title,
+            description: entry.excerpt ?? undefined,
+            inDefinedTermSet: {
+              '@type': 'DefinedTermSet',
+              name: 'Энциклопедия бега',
+              url: `${SITE}/learn?type=term`,
+            },
+            url: `${SITE}${path}`,
+          },
+        ]
+      : [
+          breadcrumbs,
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: entry.title,
+            description: entry.excerpt ?? undefined,
+            datePublished: entry.published_at ?? undefined,
+            dateModified: entry.updated_at ?? undefined,
+            inLanguage: 'ru',
+            mainEntityOfPage: `${SITE}${path}`,
+            image: entry.cover_url ?? undefined,
+            author: { '@type': 'Organization', name: 'Бег' },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Бег',
+              logo: `${SITE}/icons/icon-512.png`,
+            },
+          },
+        ];
+
+  await writePage(
+    `learn/${entry.slug}`,
+    withHead({
+      title: `${entry.title} — Бег`,
+      description: entry.excerpt ?? 'Материал о беге и подготовке.',
+      path,
+      type: 'article',
+      image: entry.cover_url,
+      jsonLd,
+      body: articleBody,
+    })
+  );
+  pages += 1;
+}
+
+// Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
+const homeLinks = items
+  .slice(0, 5)
+  .map((item) => `<li><a href="${urlFor(item.slug)}">${esc(item.title)}</a></li>`)
+  .join('');
+
+const homeBody = `<main class="knowledge-main">
+  <div class="landing-kicker">Бег, форма и подготовка</div>
+  <h1>Бег — план подготовки, прогноз и знания</h1>
+  <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
+  <p><a href="${base}/learn">Статьи и энциклопедия</a></p>
+  <h2>Материалы</h2>
+  <ul>${homeLinks}</ul>
+</main>`;
+
+const homeHtml = withHead({
+  title: 'Бег — план подготовки, прогноз и знания',
+  description:
+    'Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности, статьи и энциклопедия о беге.',
+  path: '/',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Бег',
+      url: `${SITE}/`,
+      logo: `${SITE}/icons/icon-512.png`,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Бег',
+      url: `${SITE}/`,
+      inLanguage: 'ru',
+    },
+  ],
+  body: homeBody,
+});
+await writeFile(join(DIST, 'index.html'), homeHtml);
+
+console.log(`prerender: ${pages} материалов + список + главная`);
