@@ -18,6 +18,7 @@ import {
   type RecipeUnit,
 } from '../api';
 import AppIcon from './AppIcon';
+import SlideToConfirm from './SlideToConfirm';
 import NutritionMenu from './NutritionMenu';
 
 const MEALS: Array<{ value: MealType; label: string }> = [
@@ -128,7 +129,16 @@ export default function OwnerDaily() {
   const [protein, setProtein] = useState('');
   const [fat, setFat] = useState('');
   const [carbs, setCarbs] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editEntry, setEditEntry] = useState<
+    NutritionDay['entries'][number] | null
+  >(null);
+  const [editMeal, setEditMeal] = useState<MealType>('breakfast');
+  const [editName, setEditName] = useState('');
+  const [editKcal, setEditKcal] = useState('');
+  const [editProtein, setEditProtein] = useState('');
+  const [editFat, setEditFat] = useState('');
+  const [editCarbs, setEditCarbs] = useState('');
+  const [editBusy, setEditBusy] = useState(false);
 
   const [view, setView] = useState<'diary' | 'menu' | 'recipes'>('diary');
   const [recipes, setRecipes] = useState<NutritionRecipe[]>([]);
@@ -179,7 +189,6 @@ export default function OwnerDaily() {
   }, [summary]);
 
   const resetForm = () => {
-    setEditingId(null);
     setFoodName('');
     setCalories('');
     setProtein('');
@@ -187,60 +196,95 @@ export default function OwnerDaily() {
     setCarbs('');
   };
 
-  const startEdit = (entry: NutritionDay['entries'][number]) => {
-    setEditingId(entry.id);
-    setMealType(entry.meal_type);
-    setFoodName(entry.food_name);
-    setCalories(entry.calories == null ? '' : String(entry.calories));
-    setProtein(entry.protein_g == null ? '' : String(entry.protein_g));
-    setFat(entry.fat_g == null ? '' : String(entry.fat_g));
-    setCarbs(entry.carbs_g == null ? '' : String(entry.carbs_g));
-  };
-
-  const saveFood = async () => {
+  const addFood = async () => {
     if (!foodName.trim()) {
       setError('Укажи продукт');
       return;
     }
     setBusy(true);
     setError(null);
-    const input = {
-      date: todayIso(),
-      mealType,
-      foodName: foodName.trim(),
-      calories: calories.trim() ? Number(calories.replace(',', '.')) : null,
-      proteinG: protein.trim() ? Number(protein.replace(',', '.')) : null,
-      fatG: fat.trim() ? Number(fat.replace(',', '.')) : null,
-      carbsG: carbs.trim() ? Number(carbs.replace(',', '.')) : null,
-    };
     try {
-      if (editingId) {
-        await api.nutritionUpdateEntry(editingId, input);
-        setNotice('Изменено');
-      } else {
-        await api.nutritionAddEntry(input);
-        setNotice('Добавлено');
-      }
+      await api.nutritionAddEntry({
+        date: todayIso(),
+        mealType,
+        foodName: foodName.trim(),
+        calories: calories.trim()
+          ? Number(calories.replace(',', '.'))
+          : null,
+        proteinG: protein.trim()
+          ? Number(protein.replace(',', '.'))
+          : null,
+        fatG: fat.trim() ? Number(fat.replace(',', '.')) : null,
+        carbsG: carbs.trim() ? Number(carbs.replace(',', '.')) : null,
+      });
+      setNotice('Добавлено');
       resetForm();
       await load();
     } catch {
-      setError(
-        editingId ? 'Не удалось изменить продукт' : 'Не удалось добавить продукт'
-      );
+      setError('Не удалось добавить продукт');
     } finally {
       setBusy(false);
     }
   };
 
-  const removeEntry = async (id: string) => {
-    setBusy(true);
+  const openEditEntry = (entry: NutritionDay['entries'][number]) => {
+    setEditEntry(entry);
+    setEditMeal(entry.meal_type);
+    setEditName(entry.food_name);
+    setEditKcal(entry.calories == null ? '' : String(entry.calories));
+    setEditProtein(entry.protein_g == null ? '' : String(entry.protein_g));
+    setEditFat(entry.fat_g == null ? '' : String(entry.fat_g));
+    setEditCarbs(entry.carbs_g == null ? '' : String(entry.carbs_g));
+    setError(null);
+  };
+
+  const saveEditedEntry = async () => {
+    if (!editEntry) return;
+    if (!editName.trim()) {
+      setError('Укажи продукт');
+      return;
+    }
+    setEditBusy(true);
+    setError(null);
     try {
-      await api.nutritionDeleteEntry(id);
+      await api.nutritionUpdateEntry(editEntry.id, {
+        date: todayIso(),
+        mealType: editMeal,
+        foodName: editName.trim(),
+        calories: editKcal.trim()
+          ? Number(editKcal.replace(',', '.'))
+          : null,
+        proteinG: editProtein.trim()
+          ? Number(editProtein.replace(',', '.'))
+          : null,
+        fatG: editFat.trim() ? Number(editFat.replace(',', '.')) : null,
+        carbsG: editCarbs.trim()
+          ? Number(editCarbs.replace(',', '.'))
+          : null,
+      });
+      setNotice('Изменено');
+      setEditEntry(null);
+      await load();
+    } catch {
+      setError('Не удалось изменить продукт');
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const deleteEditedEntry = async () => {
+    if (!editEntry) return;
+    setEditBusy(true);
+    setError(null);
+    try {
+      await api.nutritionDeleteEntry(editEntry.id);
+      setNotice('Продукт удалён');
+      setEditEntry(null);
       await load();
     } catch {
       setError('Не удалось удалить продукт');
     } finally {
-      setBusy(false);
+      setEditBusy(false);
     }
   };
 
@@ -536,7 +580,7 @@ export default function OwnerDaily() {
             aria-label="Продукт"
             className="nutrition-food"
             onKeyDown={(e) => {
-              if (e.key === 'Enter') void saveFood();
+              if (e.key === 'Enter') void addFood();
             }}
           />
           <InputText
@@ -571,15 +615,10 @@ export default function OwnerDaily() {
             inputMode="decimal"
             className="nutrition-macro"
           />
-          <Button size="small" disabled={busy} onClick={() => void saveFood()}>
-            <AppIcon name={editingId ? 'check' : 'add'} size={16} />
-            <span>{editingId ? 'Сохранить' : 'Добавить'}</span>
+          <Button size="small" disabled={busy} onClick={() => void addFood()}>
+            <AppIcon name="add" size={16} />
+            <span>Добавить</span>
           </Button>
-          {editingId && (
-            <Button size="small" text disabled={busy} onClick={resetForm}>
-              <span>Отмена</span>
-            </Button>
-          )}
         </div>
 
         <div className="nutrition-meals">
@@ -601,21 +640,11 @@ export default function OwnerDaily() {
                     <Button
                       size="small"
                       text
-                      aria-label="Изменить продукт"
+                      aria-label={`Изменить «${entry.food_name}»`}
                       disabled={busy}
-                      onClick={() => startEdit(entry)}
+                      onClick={() => openEditEntry(entry)}
                     >
                       <AppIcon name="edit" size={14} />
-                    </Button>
-                    <Button
-                      size="small"
-                      text
-                      severity="danger"
-                      aria-label="Удалить продукт"
-                      disabled={busy}
-                      onClick={() => void removeEntry(entry.id)}
-                    >
-                      <AppIcon name="close" size={14} />
                     </Button>
                   </div>
                 ))}
@@ -705,6 +734,96 @@ export default function OwnerDaily() {
         </div>
         )}
       </div>
+
+      <Dialog
+        visible={editEntry != null}
+        onHide={() => setEditEntry(null)}
+        header="Изменить продукт"
+        style={{ width: '480px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="nutrition-edit">
+          <label className="pub-field">
+            <span>Приём пищи</span>
+            <Dropdown
+              value={editMeal}
+              options={MEALS}
+              onChange={(e) => setEditMeal(e.value)}
+              aria-label="Приём пищи"
+            />
+          </label>
+          <label className="pub-field">
+            <span>Продукт</span>
+            <InputText
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              aria-label="Продукт"
+            />
+          </label>
+          <div className="nutrition-edit-macros">
+            <label className="pub-field">
+              <span>Ккал</span>
+              <InputText
+                value={editKcal}
+                onChange={(e) => setEditKcal(e.target.value)}
+                inputMode="numeric"
+                aria-label="Калории"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Белки</span>
+              <InputText
+                value={editProtein}
+                onChange={(e) => setEditProtein(e.target.value)}
+                inputMode="decimal"
+                aria-label="Белки"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Жиры</span>
+              <InputText
+                value={editFat}
+                onChange={(e) => setEditFat(e.target.value)}
+                inputMode="decimal"
+                aria-label="Жиры"
+              />
+            </label>
+            <label className="pub-field">
+              <span>Углеводы</span>
+              <InputText
+                value={editCarbs}
+                onChange={(e) => setEditCarbs(e.target.value)}
+                inputMode="decimal"
+                aria-label="Углеводы"
+              />
+            </label>
+          </div>
+
+          <div className="account-actions">
+            <Button disabled={editBusy} onClick={() => void saveEditedEntry()}>
+              <AppIcon name="check" size={16} />
+              <span>Сохранить</span>
+            </Button>
+            <Button text onClick={() => setEditEntry(null)}>
+              <span>Отмена</span>
+            </Button>
+          </div>
+
+          <div className="prep-delete">
+            <div className="prep-form-label">Удаление продукта</div>
+            <div className="account-hint">
+              Сдвинь ползунок до конца — запись удалится из дневника.
+            </div>
+            <SlideToConfirm
+              label="Сдвинь, чтобы удалить"
+              busyLabel="Удаляем…"
+              busy={editBusy}
+              color="#e05a5a"
+              onConfirm={deleteEditedEntry}
+            />
+          </div>
+        </div>
+      </Dialog>
 
       <Dialog
         visible={goalsOpen}

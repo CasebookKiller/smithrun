@@ -30,9 +30,38 @@ const CATEGORY_OPTIONS = [
   { value: 'other', label: 'Другое' },
 ];
 
-const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
-  CATEGORY_OPTIONS.map((option) => [option.value, option.label])
-);
+const CATEGORY_LABELS: Record<string, string> = {
+  ...Object.fromEntries(
+    CATEGORY_OPTIONS.map((option) => [option.value, option.label])
+  ),
+  // категории, которые приходят из Праны/плана
+  strength: 'Силовая',
+  wade: 'Big-6 (Уэйд)',
+  test: 'Тест',
+  run: 'Бег',
+  mobility: 'Мобильность',
+  smithrun: 'Smithrun',
+};
+
+/** Русские названия программ; ключ остаётся техническим идентификатором. */
+const PROGRAM_LABELS: Record<string, string> = {
+  'smithrun-strength': 'Smithrun',
+  'new-blood': 'Новая кровь (Уэйд)',
+  'wade-big6': 'Big-6 (Уэйд)',
+  'smithrun-big6': 'Big-6 Smithrun',
+};
+
+const CYRILLIC = /[а-яё]/i;
+
+function labelCategory(value: string | null | undefined): string {
+  if (!value) return 'Тренировка';
+  return CATEGORY_LABELS[value] ?? (CYRILLIC.test(value) ? value : 'Тренировка');
+}
+
+function labelProgram(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return PROGRAM_LABELS[value] ?? (CYRILLIC.test(value) ? value : value);
+}
 
 
 function todayIso(): string {
@@ -118,6 +147,53 @@ function exerciseLabel(exercise: SessionExercise): string {
   return base;
 }
 
+interface ExerciseNames {
+  /** Русское название упражнения + уточнение уровня. */
+  ru: string;
+  /** Английское название — по нему ищет матчер и оно же ищется на англ. сайтах. */
+  en: string | null;
+  /** Технический ключ каталога — в подсказке. */
+  key: string;
+}
+
+function exerciseNames(
+  exercise: SessionExercise,
+  index: Map<string, CatalogItem>
+): ExerciseNames {
+  const exact = index.get(
+    `${exercise.movementKey}:${exercise.level ?? 0}`
+  );
+  const anyLevel = exact ?? index.get(exercise.movementKey);
+  if (anyLevel) {
+    const base = anyLevel.label;
+    const labelRu = CYRILLIC.test(base);
+    // Если канон назван по-английски (Single Leg Balance), русское имя
+    // берём из nameRu и ставим его первым.
+    const level =
+      labelRu && anyLevel.nameRu && anyLevel.nameRu !== base
+        ? anyLevel.nameRu
+        : null;
+    const ru = labelRu
+      ? level
+        ? `${base} (${level})`
+        : base
+      : anyLevel.nameRu ?? base;
+    const en = anyLevel.icuName?.trim() || (labelRu ? null : base);
+    return {
+      ru,
+      en: en && en !== ru ? en : null,
+      key: anyLevel.key,
+    };
+  }
+  const raw = exerciseLabel(exercise);
+  const looksEnglish = !CYRILLIC.test(raw) && /[a-z]/i.test(raw);
+  return {
+    ru: raw,
+    en: looksEnglish ? raw : null,
+    key: exercise.movementKey,
+  };
+}
+
 function exerciseVolume(exercise: SessionExercise): string {
   if (exercise.isTimeBased && exercise.actualSets?.length) {
     return exercise.actualSets.map((s) => `${s} с`).join(' · ');
@@ -195,6 +271,15 @@ export default function StrengthPanel() {
       cancelled = true;
     };
   }, [pickerOpen]);
+
+  const catalogIndex = useMemo(() => {
+    const map = new Map<string, CatalogItem>();
+    for (const item of catalog) {
+      map.set(`${item.key}:${item.level}`, item);
+      if (!map.has(item.key)) map.set(item.key, item);
+    }
+    return map;
+  }, [catalog]);
 
   const visibleCatalog = useMemo(
     () => catalog.filter((item) => !hiddenCategories.has(item.category)),
@@ -365,13 +450,14 @@ export default function StrengthPanel() {
               <article className="strength-card" key={workout.id}>
                 <div className="strength-card-head">
                   <span className="cal-rubric">
-                    {CATEGORY_LABELS[workout.category ?? ''] ??
-                      workout.category ??
-                      'Тренировка'}
+                    {labelCategory(workout.category)}
                   </span>
-                  {workout.program_key && (
-                    <span className="strength-program">
-                      {workout.program_key}
+                  {labelProgram(workout.program_key) && (
+                    <span
+                      className="strength-program"
+                      title={workout.program_key ?? undefined}
+                    >
+                      {labelProgram(workout.program_key)}
                     </span>
                   )}
                   {workout.rpe != null && (
@@ -394,7 +480,20 @@ export default function StrengthPanel() {
                 <ul className="strength-exercises">
                   {workout.exercises.map((exercise, index) => (
                     <li key={`${exercise.movementKey}-${index}`}>
-                      <span>{exerciseLabel(exercise)}</span>
+                      {(() => {
+                        const names = exerciseNames(exercise, catalogIndex);
+                        return (
+                          <span title={names.key}>
+                            {names.ru}
+                            {names.en && names.en !== names.ru && (
+                              <span className="strength-ex-alias">
+                                {' '}
+                                · {names.en}
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })()}
                       <em>{exerciseVolume(exercise)}</em>
                     </li>
                   ))}
@@ -585,7 +684,24 @@ export default function StrengthPanel() {
                 onClick={() => addFromCatalog(item)}
               >
                 <span className="catalog-picker-name">
-                  {item.nameRu ?? item.label}
+                  {CYRILLIC.test(item.label)
+                    ? item.label
+                    : item.nameRu ?? item.label}
+                  {CYRILLIC.test(item.label) &&
+                    item.nameRu &&
+                    item.nameRu !== item.label && (
+                      <span className="catalog-picker-level">
+                        {' '}
+                        ({item.nameRu})
+                      </span>
+                    )}
+                  {(item.icuName ||
+                    !CYRILLIC.test(item.label)) && (
+                    <span className="strength-ex-alias">
+                      {' '}
+                      · {item.icuName ?? item.label}
+                    </span>
+                  )}
                 </span>
                 <span className="catalog-picker-meta">
                   {item.kind === 'progression'

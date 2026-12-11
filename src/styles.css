@@ -7751,6 +7751,17 @@ button.dash-bar-col {
   gap: 0.1rem;
 }
 
+.catalog-picker-level {
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+
+.strength-ex-alias {
+  font-size: 0.72rem;
+  color: #6f7789;
+  font-weight: 400;
+}
+
 .strength-exercises {
   list-style: none;
   margin: 0;
@@ -7764,6 +7775,7 @@ button.dash-bar-col {
   display: flex;
   gap: 0.5rem;
   justify-content: space-between;
+  align-items: baseline;
   font-size: 0.82rem;
   color: #d7dbe4;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
@@ -7867,6 +7879,30 @@ button.dash-bar-col {
 
 .nutrition-add .nutrition-macro {
   width: 3.6rem;
+}
+
+.nutrition-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nutrition-edit-macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+@media (max-width: 520px) {
+  .nutrition-edit-macros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nutrition-edit .prep-delete {
+  margin-top: 0.2rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .nutrition-meals {
