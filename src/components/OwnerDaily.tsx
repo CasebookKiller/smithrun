@@ -57,6 +57,14 @@ function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+const PORTION_OPTIONS = [
+  { value: 0.5, label: '0,5 порции' },
+  { value: 1, label: '1 порция' },
+  { value: 1.5, label: '1,5 порции' },
+  { value: 2, label: '2 порции' },
+  { value: 3, label: '3 порции' },
+];
+
 const RECIPE_UNITS: Array<{ value: RecipeUnit; label: string }> = [
   { value: 'g', label: 'г' },
   { value: 'ml', label: 'мл' },
@@ -145,6 +153,9 @@ export default function OwnerDaily() {
     'diary' | 'menu' | 'shopping' | 'recipes'
   >('diary');
   const [recipes, setRecipes] = useState<NutritionRecipe[]>([]);
+  const [addRecipe, setAddRecipe] = useState<NutritionRecipe | null>(null);
+  const [addMeal, setAddMeal] = useState<MealType>('breakfast');
+  const [addPortions, setAddPortions] = useState(1);
   const [recipeOpen, setRecipeOpen] = useState(false);
   const [recipeId, setRecipeId] = useState<string | null>(null);
   const [recipeTitle, setRecipeTitle] = useState('');
@@ -374,6 +385,7 @@ export default function OwnerDaily() {
     try {
       await api.nutritionRecipeDelete(id);
       setNotice('Рецепт удалён');
+      setRecipeOpen(false);
       await load();
     } catch {
       setError('Не удалось удалить рецепт');
@@ -382,21 +394,33 @@ export default function OwnerDaily() {
     }
   };
 
-  const recipeToDiary = async (recipe: NutritionRecipe) => {
-    const per = perServing(recipe);
+  const openAddRecipe = (recipe: NutritionRecipe) => {
+    setAddRecipe(recipe);
+    setAddMeal(mealType);
+    setAddPortions(1);
+  };
+
+  const confirmAddRecipe = async () => {
+    if (!addRecipe) return;
+    const per = perServing(addRecipe);
+    const kcal = Math.round(per.calories * addPortions);
+    const p = round1(per.proteinG * addPortions);
+    const f = round1(per.fatG * addPortions);
+    const c = round1(per.carbsG * addPortions);
     setBusy(true);
     setError(null);
     try {
       await api.nutritionAddEntry({
         date: todayIso(),
-        mealType,
-        foodName: recipe.title,
-        calories: per.calories,
-        proteinG: per.proteinG,
-        fatG: per.fatG,
-        carbsG: per.carbsG,
+        mealType: addMeal,
+        foodName: addRecipe.title,
+        calories: kcal,
+        proteinG: p,
+        fatG: f,
+        carbsG: c,
       });
-      setNotice(`«${recipe.title}» добавлен в дневник`);
+      setNotice(`«${addRecipe.title}» добавлен в дневник`);
+      setAddRecipe(null);
       await load();
     } catch {
       setError('Не удалось добавить рецепт в дневник');
@@ -712,9 +736,10 @@ export default function OwnerDaily() {
                         text
                         aria-label={`Добавить «${recipe.title}» в дневник`}
                         disabled={busy}
-                        onClick={() => void recipeToDiary(recipe)}
+                        onClick={() => openAddRecipe(recipe)}
                       >
                         <AppIcon name="add" size={14} />
+                        <span>В дневник</span>
                       </Button>
                       <Button
                         size="small"
@@ -725,16 +750,6 @@ export default function OwnerDaily() {
                       >
                         <AppIcon name="edit" size={14} />
                       </Button>
-                      <Button
-                        size="small"
-                        text
-                        severity="danger"
-                        aria-label={`Удалить «${recipe.title}»`}
-                        disabled={busy}
-                        onClick={() => void removeRecipe(recipe.id)}
-                      >
-                        <AppIcon name="close" size={14} />
-                      </Button>
                     </div>
                   </div>
                 );
@@ -744,6 +759,62 @@ export default function OwnerDaily() {
         </div>
         )}
       </div>
+
+      <Dialog
+        visible={addRecipe != null}
+        onHide={() => setAddRecipe(null)}
+        header={
+          addRecipe
+            ? `Добавить «${addRecipe.title}» в дневник`
+            : 'Добавить в дневник'
+        }
+        style={{ width: '460px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="nutrition-edit">
+          <label className="pub-field">
+            <span>Приём пищи</span>
+            <Dropdown
+              value={addMeal}
+              options={MEALS}
+              onChange={(e) => setAddMeal(e.value)}
+              aria-label="Приём пищи для рецепта"
+            />
+          </label>
+          <label className="pub-field">
+            <span>Сколько порций съел</span>
+            <Dropdown
+              value={addPortions}
+              options={PORTION_OPTIONS}
+              onChange={(e) => setAddPortions(Number(e.value))}
+              aria-label="Количество порций рецепта"
+            />
+          </label>
+
+          {addRecipe &&
+            (() => {
+              const per = perServing(addRecipe);
+              return (
+                <div className="nutrition-add-preview">
+                  В дневник: {Math.round(per.calories * addPortions)} ккал ·
+                  Б {round1(per.proteinG * addPortions)} · Ж{' '}
+                  {round1(per.fatG * addPortions)} · У{' '}
+                  {round1(per.carbsG * addPortions)}
+                </div>
+              );
+            })()}
+
+          <div className="account-actions">
+            <Button disabled={busy} onClick={() => void confirmAddRecipe()}>
+              <AppIcon name="check" size={16} />
+              <span>Добавить</span>
+            </Button>
+            <Button text onClick={() => setAddRecipe(null)}>
+              <span>Отмена</span>
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
       <Dialog
         visible={editEntry != null}
@@ -1083,6 +1154,23 @@ export default function OwnerDaily() {
               Отмена
             </Button>
           </div>
+
+          {recipeId && (
+            <div className="prep-delete">
+              <div className="prep-form-label">Удаление рецепта</div>
+              <div className="account-hint">
+                Сдвинь ползунок до конца — рецепт удалится. Записи в
+                дневнике, добавленные из него, останутся.
+              </div>
+              <SlideToConfirm
+                label="Сдвинь, чтобы удалить"
+                busyLabel="Удаляем…"
+                busy={busy}
+                color="#e05a5a"
+                onConfirm={() => void removeRecipe(recipeId)}
+              />
+            </div>
+          )}
         </div>
       </Dialog>
     </section>

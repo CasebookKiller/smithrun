@@ -8048,6 +8048,15 @@ button.dash-bar-col {
   gap: 0.6rem;
 }
 
+.nutrition-add-preview {
+  font-size: 0.8rem;
+  color: #b9c0d0;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
 .nutrition-edit-macros {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
