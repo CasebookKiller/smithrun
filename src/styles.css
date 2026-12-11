@@ -4816,6 +4816,14 @@ body:has(.p-dialog-mask) {
   font-weight: 700;
 }
 
+/* График объёма растягивается на свободную высоту карточки,
+   чтобы под ним не оставалось пустого места */
+.dash-form .dash-bars {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 62px;
+}
+
 /* Метрики периода */
 .dash-metrics {
   grid-column: 1 / -1;
