@@ -2079,11 +2079,13 @@ export const api = {
   async knowledgeList(params: {
     type?: KnowledgeType;
     tag?: string;
+    q?: string;
     limit?: number;
   } = {}) {
     const query = new URLSearchParams();
     if (params.type) query.set('type', params.type);
     if (params.tag) query.set('tag', params.tag);
+    if (params.q) query.set('q', params.q);
     if (params.limit) query.set('limit', String(params.limit));
     const suffix = query.toString();
     return request<{ ok: true; items: KnowledgeItem[] }>(

@@ -105,6 +105,7 @@ export default function KnowledgePage({
   const [tab, setTab] = useState<KnowledgeType>(initialTab ?? 'article');
   const [items, setItems] = useState<KnowledgeItem[]>([]);
   const [entry, setEntry] = useState<KnowledgeItem | null>(null);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -124,12 +125,21 @@ export default function KnowledgePage({
         .finally(() => setLoading(false));
       return;
     }
-    api
-      .knowledgeList({ type: tab, limit: 50 })
-      .then((res) => setItems(res.items))
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [slug, tab]);
+    const q = query.trim();
+    const timer = window.setTimeout(
+      () => {
+        api
+          .knowledgeList(
+            q.length >= 2 ? { q, limit: 50 } : { type: tab, limit: 50 }
+          )
+          .then((res) => setItems(res.items))
+          .catch(() => setError(true))
+          .finally(() => setLoading(false));
+      },
+      q.length >= 2 ? 250 : 0
+    );
+    return () => window.clearTimeout(timer);
+  }, [slug, tab, query]);
 
   return (
     <div className="knowledge-page">
@@ -231,7 +241,34 @@ export default function KnowledgePage({
 
             </div>
 
-            <div className="prep-tabs knowledge-tabs">
+            <div className="knowledge-search">
+              <AppIcon name="search" size={18} />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Поиск по статьям и терминам"
+                aria-label="Поиск по знаниям"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Очистить поиск"
+                  onClick={() => setQuery('')}
+                >
+                  <AppIcon name="close" size={16} />
+                </button>
+              )}
+            </div>
+
+            {query.trim().length >= 2 ? (
+              <div className="knowledge-search-result">
+                {loading
+                  ? 'Ищем…'
+                  : `Найдено: ${items.length}`}
+              </div>
+            ) : (
+              <div className="prep-tabs knowledge-tabs">
               {TABS.map((item) => (
                 <button
                   key={item.key}
@@ -249,7 +286,8 @@ export default function KnowledgePage({
                   {item.label}
                 </button>
               ))}
-            </div>
+              </div>
+            )}
 
             {loading ? (
               <div className="landing-empty">Загружаем…</div>

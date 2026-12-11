@@ -9487,3 +9487,60 @@ button.dash-bar-col {
   color: #6f7789;
   font-size: 0.8rem;
 }
+
+/* Ссылки в материалах знаний — золотые с пунктиром */
+.knowledge-body a {
+  color: #e8a838;
+  text-decoration: underline dotted rgba(232, 168, 56, 0.6);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.knowledge-body a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
+
+/* Поиск по знаниям */
+.knowledge-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.8rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #8b93a7;
+}
+
+.knowledge-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.knowledge-search input::placeholder {
+  color: #6f7789;
+}
+
+.knowledge-search button {
+  border: 0;
+  background: transparent;
+  color: #8b93a7;
+  cursor: pointer;
+  padding: 0.3rem;
+  display: inline-flex;
+}
+
+.knowledge-search-result {
+  font-size: 0.78rem;
+  color: #8b93a7;
+  margin-bottom: 0.6rem;
+}
