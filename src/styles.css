@@ -9343,3 +9343,134 @@ button.dash-bar-col {
     justify-content: center;
   }
 }
+
+/* Карточка «Знания» — вход в статьи из приложения */
+.knowledge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: rgba(23, 28, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.knowledge-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e7e9ee;
+  font-size: 0.86rem;
+}
+
+.knowledge-card-head > b {
+  font-weight: 600;
+}
+
+.knowledge-card-note {
+  font-size: 0.72rem;
+  color: #6f7789;
+  margin-left: auto;
+}
+
+.knowledge-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.knowledge-card-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 40px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #c3c8d4;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.knowledge-card-links a:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+  color: #e8a838;
+}
+
+.knowledge-card-links a.is-primary {
+  margin-left: auto;
+  border-color: rgba(232, 168, 56, 0.4);
+  color: #e8a838;
+}
+
+@media (max-width: 560px) {
+  .knowledge-card-links a.is-primary {
+    margin-left: 0;
+  }
+}
+
+/* Лента недель плана: горизонтальная прокрутка вместо длинного списка */
+.plan-week-strip {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.1rem 0.1rem 0.5rem;
+  margin-bottom: 0.1rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.plan-week-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.plan-week-chip {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  min-width: 86px;
+  min-height: 52px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: #8b93a7;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.plan-week-chip > b {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #c3c8d4;
+}
+
+.plan-week-chip > em {
+  font-style: normal;
+  font-size: 0.66rem;
+}
+
+.plan-week-chip > span {
+  font-size: 0.66rem;
+  opacity: 0.75;
+}
+
+.plan-week-chip.is-current {
+  border-color: rgba(232, 168, 56, 0.35);
+}
+
+.plan-week-chip.is-active {
+  background: rgba(232, 168, 56, 0.16);
+  border-color: rgba(232, 168, 56, 0.5);
+  color: #e7e9ee;
+}
+
+.plan-week-chip.is-active > b {
+  color: #f0d3a0;
+}

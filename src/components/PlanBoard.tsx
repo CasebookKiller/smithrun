@@ -3,7 +3,7 @@
 // Объединённый план и выполнение: неделя-аккордеон, внутри дни с
 // горизонтальной полосой объёма и статусом выполнения.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   GlobalPlan,
@@ -128,11 +128,12 @@ export default function PlanBoard({
   const current = plan.weeks.find(
     (week) => today >= week.startDate && today <= week.endDate
   );
-  const [openWeeks, setOpenWeeks] = useState<Set<number>>(
-    () => new Set(current ? [current.week] : [])
+  const [selectedWeek, setSelectedWeek] = useState<number | null>(
+    current?.week ?? plan.weeks[0]?.week ?? null
   );
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
   const [scale, setScale] = useState<'week' | 'plan'>('week');
+  const stripRef = useRef<HTMLDivElement>(null);
   const [readyOpen, setReadyOpen] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(() => {
     try {
@@ -158,7 +159,7 @@ export default function PlanBoard({
   );
 
   useEffect(() => {
-    if (current) setOpenWeeks(new Set([current.week]));
+    if (current) setSelectedWeek(current.week);
   }, [current?.week]);
 
   const savedByKey = new Map(
@@ -168,14 +169,36 @@ export default function PlanBoard({
     ])
   );
 
-  const toggleWeek = (week: number) => {
-    setOpenWeeks((prev) => {
-      const next = new Set(prev);
-      if (next.has(week)) next.delete(week);
-      else next.add(week);
-      return next;
+  const weekHasMissed = (week: (typeof plan.weeks)[number]) =>
+    sessionsFor(week).some((session) => {
+      const date = dateFor(week.startDate, session.day);
+      const savedWorkout = savedByKey.get(`${date}|${session.type}`);
+      return (
+        session.status === 'missed' || savedWorkout?.status === 'missed'
+      );
     });
-  };
+
+  const stripWeeks =
+    filter === 'missed' ? plan.weeks.filter(weekHasMissed) : plan.weeks;
+
+  useEffect(() => {
+    if (stripWeeks.length === 0) return;
+    if (!stripWeeks.some((week) => week.week === selectedWeek)) {
+      setSelectedWeek(stripWeeks[0].week);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
+  // Активная неделя подъезжает в центр ленты; страницу не трогаем.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const active = strip?.querySelector<HTMLElement>(
+      '.plan-week-chip.is-active'
+    );
+    if (!strip || !active) return;
+    strip.scrollLeft =
+      active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2;
+  }, [selectedWeek, filter]);
 
   let visibleWeeks = 0;
 
@@ -216,6 +239,34 @@ export default function PlanBoard({
           </button>
         </div>
       </div>
+      <div
+        className="plan-week-strip"
+        role="tablist"
+        aria-label="Недели плана"
+        ref={stripRef}
+      >
+        {stripWeeks.map((week) => {
+          const isActive = week.week === selectedWeek;
+          const isCurrent = current?.week === week.week;
+          return (
+            <button
+              key={week.startDate}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`plan-week-chip${isActive ? ' is-active' : ''}${
+                isCurrent ? ' is-current' : ''
+              }`}
+              onClick={() => setSelectedWeek(week.week)}
+            >
+              <b>{week.week}</b>
+              <em>{fmtShort(week.startDate)}</em>
+              <span>{week.km} км</span>
+            </button>
+          );
+        })}
+      </div>
+
       {plan.weeks.map((week) => {
         const sessions = sessionsFor(week);
         const typeRank: Record<string, number> = {
@@ -313,8 +364,8 @@ export default function PlanBoard({
           planned > 0 && hasActual
             ? Math.round((actual / planned) * 100)
             : null;
-        const isOpen =
-          filter === 'missed' ? true : openWeeks.has(week.week);
+        const isOpen = week.week === selectedWeek;
+        if (!isOpen) return null;
         const isCurrent = current?.week === week.week;
         visibleWeeks += 1;
 
@@ -323,12 +374,7 @@ export default function PlanBoard({
             className={`plan-week-block${isCurrent ? ' is-current' : ''}`}
             key={week.startDate}
           >
-            <button
-              type="button"
-              className="plan-week-head"
-              onClick={() => toggleWeek(week.week)}
-              aria-expanded={isOpen}
-            >
+            <div className="plan-week-head">
               <span className="plan-week-name">Неделя {week.week}</span>
               <span className="plan-week-dates">
                 {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
@@ -343,15 +389,9 @@ export default function PlanBoard({
               {percent != null && (
                 <span className="plan-week-pct">{percent}%</span>
               )}
-              <AppIcon
-                name="expand_more"
-                size={18}
-                className={`plan-week-chevron${isOpen ? ' is-open' : ''}`}
-              />
-            </button>
+            </div>
 
-            {isOpen && (
-              <div className="plan-week-days">
+            <div className="plan-week-days">
                 {days.map((day) => {
                   const plannedWidth =
                     day.km != null && day.km > 0
@@ -523,8 +563,7 @@ export default function PlanBoard({
                     </div>
                   );
                 })}
-              </div>
-            )}
+            </div>
           </section>
         );
       })}

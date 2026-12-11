@@ -8,6 +8,7 @@ import type { User } from '../api';
 import AppIcon from '../components/AppIcon';
 import AnnouncementBell from '../components/AnnouncementBell';
 import Dashboard from '../components/Dashboard';
+import KnowledgeCard from '../components/KnowledgeCard';
 
 interface Props {
   user: User;
@@ -78,6 +79,7 @@ export default function TimelinePage({
           onOpenNotes={onOpenNotes}
           onOpenAccount={onOpenAccount}
         />
+        <KnowledgeCard />
       </main>
     </div>
   );

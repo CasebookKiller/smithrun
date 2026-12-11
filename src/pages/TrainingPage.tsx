@@ -24,6 +24,7 @@ import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
+import KnowledgeCard from '../components/KnowledgeCard';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 
@@ -423,11 +424,14 @@ export default function TrainingPage({
         </div>
 
         {tab === 'plan' && (
-          <GlobalPlanView
-            isOwner={isOwner}
-            onOpenPrepare={onOpenPrepare}
-            onOpenRace={onOpenRace}
-          />
+          <>
+            <GlobalPlanView
+              isOwner={isOwner}
+              onOpenPrepare={onOpenPrepare}
+              onOpenRace={onOpenRace}
+            />
+            <KnowledgeCard />
+          </>
         )}
 
         {tab === 'daily' && isOwner && <OwnerDaily />}
