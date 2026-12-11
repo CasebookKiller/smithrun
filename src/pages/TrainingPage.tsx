@@ -407,7 +407,15 @@ export default function TrainingPage({
               role="tab"
               aria-selected={tab === item.key}
               className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
-              onClick={() => setTab(item.key)}
+              onClick={(event) => {
+                setTab(item.key);
+                // прокручиваем вкладку в видимую зону при переполнении
+                event.currentTarget.scrollIntoView({
+                  inline: 'center',
+                  block: 'nearest',
+                  behavior: 'smooth',
+                });
+              }}
             >
               <span>{item.label}</span>
             </button>

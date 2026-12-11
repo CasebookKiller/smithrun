@@ -4578,16 +4578,25 @@ body:has(.p-dialog-mask) {
   top: calc(3.35rem + env(safe-area-inset-top, 0px));
   z-index: 6;
   gap: 0.3rem;
-  padding: 0.3rem;
+  padding: 0.3rem 0.45rem;
   margin: 0 0 0.7rem;
-  border-radius: 999px;
+  border-radius: 16px;
   background: rgba(23, 28, 38, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(8px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.45rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.training-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .training-tabs .prep-tab {
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4628,14 +4637,9 @@ body:has(.p-dialog-mask) {
     margin-right: -0.1rem;
   }
 
-  .training-tabs {
-    flex-wrap: wrap;
-  }
-
   .training-tabs .prep-tab {
-    flex: 1 1 30%;
     min-height: 44px;
-    padding: 0.35rem 0.45rem;
+    padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
   }
 
