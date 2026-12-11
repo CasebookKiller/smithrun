@@ -8021,6 +8021,9 @@ button.dash-bar-col {
 
 .nutrition-water > b {
   color: #e7e9ee;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .nutrition-add {

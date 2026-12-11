@@ -580,20 +580,44 @@ export default function OwnerDaily() {
         </div>
 
         <div className="nutrition-water">
-          <b>Вода</b>
+          <b>
+            <AppIcon name="water_drop" size={16} />
+            <span>Вода</span>
+          </b>
           <span>
             {water.totalMl} / {water.goalMl} мл
             {water.auto ? ' · норма по весу' : ''}
           </span>
           <div className="owner-daily-actions">
-            <button type="button" disabled={busy} onClick={() => void addWater(250)}>
-              +250
+            <button
+              type="button"
+              disabled={busy}
+              aria-label="Добавить стакан, 250 мл"
+              title="Стакан, 250 мл"
+              onClick={() => void addWater(250)}
+            >
+              <AppIcon name="local_drink" size={16} />
+              <span>250</span>
             </button>
-            <button type="button" disabled={busy} onClick={() => void addWater(500)}>
-              +500
+            <button
+              type="button"
+              disabled={busy}
+              aria-label="Добавить бутылку, 500 мл"
+              title="Бутылка, 500 мл"
+              onClick={() => void addWater(500)}
+            >
+              <AppIcon name="water_bottle" size={16} />
+              <span>500</span>
             </button>
-            <button type="button" disabled={busy} onClick={() => void addWater(-250)}>
-              −250
+            <button
+              type="button"
+              disabled={busy}
+              aria-label="Убрать 250 мл"
+              title="Убрать 250 мл"
+              onClick={() => void addWater(-250)}
+            >
+              <AppIcon name="remove" size={16} />
+              <span>250</span>
             </button>
           </div>
         </div>
