@@ -19,6 +19,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import SlideToConfirm from '../components/SlideToConfirm';
+import { withBase } from '../lib/router';
 
 interface Props {
   user: User;
@@ -853,7 +854,8 @@ export default function AccountPage({
           </div>
           <div className="account-hint">
             Удаляются профиль, тренировки, питание, устройства и
-            приглашения. Восстановить данные нельзя.
+            приглашения. Восстановить данные нельзя. Подробнее —{' '}
+            <a href={withBase('/privacy')}>политика конфиденциальности</a>.
           </div>
           <Button
             size="small"
