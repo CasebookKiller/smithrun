@@ -4628,8 +4628,14 @@ body:has(.p-dialog-mask) {
     margin-right: -0.1rem;
   }
 
+  .training-tabs {
+    flex-wrap: wrap;
+  }
+
   .training-tabs .prep-tab {
+    flex: 1 1 30%;
     min-height: 44px;
+    padding: 0.35rem 0.45rem;
     font-size: 0.8rem;
   }
 
@@ -5746,7 +5752,7 @@ button.dash-bar-col {
 /* Точка готовности у сегодняшнего дня */
 .plan-ready-dot {
   position: absolute;
-  right: 3.5rem;
+  right: 4.15rem;
   top: 50%;
   transform: translateY(-50%);
   z-index: 4;
@@ -5766,6 +5772,25 @@ button.dash-bar-col {
   cursor: pointer;
 }
 
+.plan-ready-dot::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+.plan-ready-dot::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
 .plan-ready-dot.is-ready {
   color: #8ed08e;
   border-color: rgba(142, 208, 142, 0.5);
@@ -5783,7 +5808,7 @@ button.dash-bar-col {
 
 @media (max-width: 640px) {
   .plan-ready-dot {
-    right: 3.2rem;
+    right: 4.15rem;
     width: 24px;
     height: 24px;
     font-size: 0.58rem;
@@ -5868,7 +5893,9 @@ button.dash-bar-col {
 }
 
 .owner-daily-actions button {
-  padding: 0.2rem 0.55rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.6rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: transparent;
@@ -7875,6 +7902,78 @@ button.dash-bar-col {
   color: #8b93a7;
 }
 
+.nutrition-menu-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nutrition-menu-days {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1rem;
+}
+
+.nutrition-menu-days::-webkit-scrollbar {
+  display: none;
+}
+
+.nutrition-menu-day {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #8b93a7;
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.nutrition-menu-day > em {
+  font-style: normal;
+  font-size: 0.64rem;
+  opacity: 0.75;
+}
+
+.nutrition-menu-day.is-active {
+  border-color: rgba(108, 124, 255, 0.5);
+  background: rgba(108, 124, 255, 0.16);
+  color: #e7e9ee;
+}
+
+.nutrition-menu-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.nutrition-menu-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nutrition-menu-slot-meal {
+  flex: 0 0 5.4rem;
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.nutrition-menu-slot .nutrition-menu-cell {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+
 .nutrition-menu-grid-wrap {
   overflow-x: auto;
 }
@@ -7882,8 +7981,13 @@ button.dash-bar-col {
 .nutrition-menu-grid {
   width: 100%;
   min-width: 540px;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.74rem;
+}
+
+.nutrition-menu-grid tbody th {
+  width: 4.6rem;
 }
 
 .nutrition-menu-grid th,
@@ -7966,9 +8070,17 @@ button.dash-bar-col {
 .nutrition-menu-past {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.74rem;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  font-size: 0.8rem;
   color: #8b93a7;
+  cursor: pointer;
+}
+
+.nutrition-menu-past input {
+  width: 18px;
+  height: 18px;
 }
 
 .nutrition-menu-past input {
@@ -8254,6 +8366,16 @@ button.dash-bar-col {
 .recipe-general-total {
   font-size: 0.74rem;
   color: #8b93a7;
+}
+
+@media (max-width: 719px) {
+  .nutrition-menu-grid-wrap {
+    display: none;
+  }
+
+  .nutrition-menu-mobile {
+    display: flex;
+  }
 }
 
 @media (max-width: 560px) {

@@ -95,6 +95,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
   const [slotQuery, setSlotQuery] = useState('');
   const [slotPortions, setSlotPortions] = useState(1);
   const [includePast, setIncludePast] = useState(false);
+  const [mobileDay, setMobileDay] = useState<string>('');
   const [pendingTemplate, setPendingTemplate] = useState<MenuTemplate | null>(
     null
   );
@@ -139,6 +140,12 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
     () => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)),
     [weekStart]
   );
+
+  useEffect(() => {
+    setMobileDay((current) =>
+      current && days.includes(current) ? current : isoToday() >= days[0] && isoToday() <= days[6] ? isoToday() : days[0]
+    );
+  }, [days]);
 
   const slotMap = useMemo(() => {
     const map = new Map<string, MenuSlot>();
@@ -324,6 +331,69 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
           Сначала создай рецепт ниже — потом расставишь его по дням.
         </div>
       ) : (
+        <>
+          <div className="nutrition-menu-mobile">
+          <div className="nutrition-menu-days">
+            {days.map((date, index) => (
+              <button
+                key={date}
+                type="button"
+                className={`nutrition-menu-day${
+                  date === mobileDay ? ' is-active' : ''
+                }`}
+                onClick={() => setMobileDay(date)}
+                aria-pressed={date === mobileDay}
+              >
+                <span>{WEEKDAYS[index]}</span>
+                <em>{dayLabel(date)}</em>
+              </button>
+            ))}
+          </div>
+          <div className="nutrition-menu-slots">
+            {MEALS.map((meal) => {
+              const slot = slotMap.get(`${mobileDay}|${meal.value}`);
+              const recipe = slot ? recipeById.get(slot.recipeId) : null;
+              return (
+                <div className="nutrition-menu-slot" key={meal.value}>
+                  <span className="nutrition-menu-slot-meal">{meal.label}</span>
+                  <button
+                    type="button"
+                    className={`nutrition-menu-cell${
+                      recipe ? ' is-filled' : ''
+                    }`}
+                    disabled={busy}
+                    aria-label={
+                      recipe
+                        ? `${meal.label} ${dayLabel(mobileDay)}: ${recipe.title}`
+                        : `Добавить ${meal.label} ${dayLabel(mobileDay)}`
+                    }
+                    onClick={() => {
+                      setSlotQuery('');
+                      setSlotPortions(slot?.portions ?? 1);
+                      setSlotTarget({ date: mobileDay, mealType: meal.value });
+                    }}
+                  >
+                    {recipe ? (
+                      <>
+                        <span className="nutrition-menu-cell-name">
+                          {recipe.title}
+                        </span>
+                        {slot && slot.portions !== 1 && (
+                          <em className="nutrition-menu-cell-portions">
+                            ×{slot.portions}
+                          </em>
+                        )}
+                      </>
+                    ) : (
+                      <AppIcon name="add" size={16} />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="nutrition-menu-grid-wrap">
           <table className="nutrition-menu-grid">
             <thead>
@@ -386,6 +456,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <div className="nutrition-menu-actions">
