@@ -167,12 +167,11 @@ function exerciseNames(
   if (anyLevel) {
     const base = anyLevel.label;
     const labelRu = CYRILLIC.test(base);
-    // Если канон назван по-английски (Single Leg Balance), русское имя
-    // берём из nameRu и ставим его первым.
-    // В списке — только общее название; уровень показывается бейджем,
-    // а его расшифровка живёт в справке.
-    const ru = labelRu ? base : anyLevel.nameRu ?? base;
-    const en = anyLevel.icuName?.trim() || (labelRu ? null : base);
+    // Основное имя — русское название именно этого уровня (nameRu);
+    // канон остаётся в справке.
+    const ru = anyLevel.nameRu?.trim() || base;
+    const en =
+      anyLevel.icuName?.trim() || (labelRu ? null : base);
     return {
       ru,
       en: en && en !== ru ? en : null,
@@ -731,9 +730,7 @@ export default function StrengthPanel() {
                 onClick={() => addFromCatalog(item)}
               >
                 <span className="catalog-picker-name">
-                  {CYRILLIC.test(item.label)
-                    ? item.label
-                    : item.nameRu ?? item.label}
+                  {item.nameRu?.trim() || item.label}
                   {(item.icuName ||
                     !CYRILLIC.test(item.label)) && (
                     <span className="strength-ex-alias">
