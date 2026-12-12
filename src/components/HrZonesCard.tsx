@@ -92,6 +92,14 @@ export default function HrZonesCard({
       <div className="dash-head">
         <span className="dash-title">
           <AppIcon name="favorite" size={18} /> Пульсовые зоны
+          <a
+            className="dash-info-chip"
+            href="#/learn/pulsovye-zony-tanaka-karvonen"
+            title="Как считаются пульсовые зоны"
+            aria-label="Как считаются пульсовые зоны"
+          >
+            ?
+          </a>
         </span>
         <div className="dash-zones-head">
           <span className="dash-zones-summary">
