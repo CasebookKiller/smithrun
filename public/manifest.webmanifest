@@ -1,6 +1,6 @@
 {
-  "name": "Беговой журнал",
-  "short_name": "Бег",
+  "name": "Смитран — беговой журнал",
+  "short_name": "Смитран",
   "description": "Журнал пробежек, план подготовки и забеги.",
   "lang": "ru",
   "start_url": "./",
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

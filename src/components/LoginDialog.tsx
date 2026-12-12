@@ -8,6 +8,7 @@ import { Password } from 'primereact/password';
 
 import { api, setToken, type User } from '../api';
 import AppIcon from './AppIcon';
+import BrandLogo from './BrandLogo';
 
 export default function LoginDialog({
   visible,
@@ -74,8 +75,7 @@ export default function LoginDialog({
           <AppIcon name="close" size={20} />
         </button>
         <div className="login-brand">
-          <AppIcon name="directions_run" size={24} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </div>
         <div className="login-dialog-hint">Вход в личный кабинет</div>
         <InputText

@@ -22,6 +22,7 @@ import SlideToConfirm from './SlideToConfirm';
 import { metrikaGoal } from '../lib/metrica';
 import NutritionMenu from './NutritionMenu';
 import NutritionShopping from './NutritionShopping';
+import LogoSpinner from './LogoSpinner';
 
 const MEALS: Array<{ value: MealType; label: string }> = [
   { value: 'breakfast', label: 'Завтрак' },
@@ -487,7 +488,7 @@ export default function OwnerDaily() {
           <span>Питание</span>
         </div>
         <div className="prep-panel-body">
-          <div className="prep-hint">{error ?? 'Загружаем…'}</div>
+          <div className="prep-hint">{error ?? <><LogoSpinner />Загружаем…</>}</div>
         </div>
       </section>
     );

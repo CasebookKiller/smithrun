@@ -16,6 +16,7 @@ import {
   type PublicationAttachment,
 } from '../api';
 import AppIcon from './AppIcon';
+import LogoSpinner from './LogoSpinner';
 
 const STATUS_LABELS: Record<Publication['status'], string> = {
   draft: 'черновик',
@@ -181,7 +182,7 @@ export default function PublicationsPanel() {
   if (loading) {
     return (
       <section className="account-card">
-        <div className="dash-loading">Загружаем публикации…</div>
+        <div className="dash-loading"><LogoSpinner />Загружаем публикации…</div>
       </section>
     );
   }

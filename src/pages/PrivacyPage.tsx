@@ -3,6 +3,7 @@
 // Политика конфиденциальности и обработки персональных данных.
 
 import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
 import { withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 
@@ -10,9 +11,9 @@ export default function PrivacyPage({ brand }: { brand: string }) {
   const contact = 'support@smthrun.ru';
 
   useSeo({
-    title: 'Политика конфиденциальности — Бег',
+    title: `Политика конфиденциальности — ${brand}`,
     description:
-      'Какие данные собирает «Бег», зачем, где хранит и как удалить профиль и персональные данные.',
+      `Какие данные собирает «${brand}», зачем, где хранит и как удалить профиль и персональные данные.`,
     path: '/privacy',
   });
 
@@ -20,8 +21,7 @@ export default function PrivacyPage({ brand }: { brand: string }) {
     <div className="knowledge-page">
       <header className="landing-header">
         <a className="landing-brand" href={withBase('/')}>
-          <AppIcon name="directions_run" size={22} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
           <a href={withBase('/')}>На главную</a>
@@ -61,7 +61,7 @@ export default function PrivacyPage({ brand }: { brand: string }) {
             <ul>
               <li>вход в аккаунт и работа личного кабинета;</li>
               <li>расчёт прогноза, плана подготовки и оценки готовности;</li>
-              <li>синхронизация между приложением и «Бегом» по вашему запросу;</li>
+              <li>синхронизация между приложением и «{brand}» по вашему запросу;</li>
               <li>улучшение интерфейса и поиск ошибок;</li>
               <li>ответы на обращения в поддержку.</li>
             </ul>

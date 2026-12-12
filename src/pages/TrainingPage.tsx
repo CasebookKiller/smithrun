@@ -28,6 +28,7 @@ import KnowledgeCard from '../components/KnowledgeCard';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
+import LogoSpinner from '../components/LogoSpinner';
 
 interface Props {
   isOwner: boolean;
@@ -648,7 +649,7 @@ export default function TrainingPage({
                 onClick={() => void loadPage(nextBefore)}
               >
                 <AppIcon name="expand_more" size={16} />
-                <span>{loadingRuns ? 'Загружаем…' : 'Показать ещё'}</span>
+                <span>{loadingRuns ? <><LogoSpinner />Загружаем…</> : 'Показать ещё'}</span>
               </Button>
             )}
           </div>
@@ -669,7 +670,7 @@ export default function TrainingPage({
         style={{ width: '720px', maxWidth: '96vw' }}
         modal
       >
-        {detailLoading && <div className="prep-hint">Загружаем детали…</div>}
+        {detailLoading && <div className="prep-hint"><LogoSpinner />Загружаем детали…</div>}
         {detailError && <div className="prep-hint">{detailError}</div>}
         {detail && (
           <div className="run-detail">

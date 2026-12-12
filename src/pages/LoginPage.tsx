@@ -7,6 +7,7 @@ import { Password } from 'primereact/password';
 
 import { api, setToken, type User } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
 
 interface Props {
   brand: string;
@@ -49,8 +50,7 @@ export default function LoginPage({ brand, onLogin }: Props) {
         }}
       >
         <div className="login-brand">
-          <AppIcon name="directions_run" size={26} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </div>
 
         <InputText

@@ -9,9 +9,11 @@ import {
   type KnowledgeType,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
 import { fmtDay } from '../lib/format';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
+import LogoSpinner from '../components/LogoSpinner';
 
 const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'article', label: 'Статьи' },
@@ -148,8 +150,8 @@ export default function KnowledgePage({
     : `/learn${tab ? `?type=${tab}` : ''}`;
 
   const seoTitle = entry
-    ? `${entry.title} — Бег`
-    : 'Статьи и энциклопедия — Бег';
+    ? `${entry.title} — ${brand}`
+    : `Статьи и энциклопедия — ${brand}`;
   const seoDescription =
     entry?.excerpt ??
     'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.';
@@ -215,10 +217,10 @@ export default function KnowledgePage({
         inLanguage: 'ru',
         mainEntityOfPage: `${base}${seoPath}`,
         image: entry.cover_url ?? undefined,
-        author: { '@type': 'Organization', name: 'Бег' },
+        author: { '@type': 'Organization', name: brand },
         publisher: {
           '@type': 'Organization',
-          name: 'Бег',
+          name: brand,
           logo: `${base}/icons/icon-512.png`,
         },
       },
@@ -239,29 +241,28 @@ export default function KnowledgePage({
     <div className="knowledge-page">
       <header className="landing-header">
         <a className="landing-brand" href={withBase('/')}>
-          <AppIcon name="directions_run" size={22} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
           <a href={withBase('/')}>На главную</a>
-          {authenticated ? (
-            <button type="button" className="landing-login" onClick={onBack}>
-              <AppIcon name="arrow_back" size={17} />
-              <span>В приложение</span>
-            </button>
-          ) : (
-            <button type="button" className="landing-login" onClick={onLogin}>
-              <AppIcon name="login" size={17} />
-              <span>Войти</span>
-            </button>
-          )}
         </nav>
+        {authenticated ? (
+          <button type="button" className="landing-login" onClick={onBack}>
+            <AppIcon name="arrow_back" size={17} />
+            <span>В приложение</span>
+          </button>
+        ) : (
+          <button type="button" className="landing-login" onClick={onLogin}>
+            <AppIcon name="login" size={17} />
+            <span>Войти</span>
+          </button>
+        )}
       </header>
 
       <main className="knowledge-main">
         {slug ? (
           loading ? (
-            <div className="landing-empty">Загружаем материал…</div>
+            <div className="landing-empty"><LogoSpinner />Загружаем материал…</div>
           ) : error || !entry ? (
             <div className="landing-empty">
               Материал не найден.{' '}
@@ -384,7 +385,7 @@ export default function KnowledgePage({
             )}
 
             {loading ? (
-              <div className="landing-empty">Загружаем…</div>
+              <div className="landing-empty"><LogoSpinner />Загружаем…</div>
             ) : error ? (
               <div className="landing-empty">Не удалось загрузить материалы.</div>
             ) : items.length === 0 ? (

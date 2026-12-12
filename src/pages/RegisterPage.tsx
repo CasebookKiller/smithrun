@@ -15,6 +15,7 @@ import {
   type User,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
 
 const ERROR_TEXT: Record<string, string> = {
   invite_required: 'Нужен код приглашения.',
@@ -150,8 +151,7 @@ export default function RegisterPage({
           <AppIcon name="arrow_back" size={20} />
         </Button>
         <div className="brand">
-          <AppIcon name="directions_run" size={22} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </div>
       </header>
 

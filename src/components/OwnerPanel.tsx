@@ -28,6 +28,7 @@ import CommentsPanel from './CommentsPanel';
 import KnowledgeEditor from './KnowledgeEditor';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
+import LogoSpinner from './LogoSpinner';
 
 interface Props {
   onConfigChanged: () => void;
@@ -758,7 +759,7 @@ export default function OwnerPanel({
             </div>
 
             {!cloud ? (
-              <div className="account-hint">Загружаем расход…</div>
+              <div className="account-hint"><LogoSpinner />Загружаем расход…</div>
             ) : !cloud.configured ? (
               <div className="account-hint">
                 Не подключено. Нужен ключ сервисного аккаунта Cloud.ru с ролью
@@ -1232,7 +1233,7 @@ export default function OwnerPanel({
           </div>
           <div className="account-hint">
             Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
-            оценки и заметки из «Бегового журнала». Токен показывается один
+            оценки и заметки из «Смитран». Токен показывается один
             раз.
           </div>
           {syncToken && (

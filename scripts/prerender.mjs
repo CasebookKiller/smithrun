@@ -161,7 +161,7 @@ const listBody = `<main class="knowledge-main">
 await writePage(
   'learn',
   withHead({
-    title: 'Статьи и энциклопедия — Бег',
+    title: 'Статьи и энциклопедия — Смитран',
     description:
       'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.',
     path: '/learn',
@@ -243,10 +243,10 @@ for (const item of items) {
             inLanguage: 'ru',
             mainEntityOfPage: `${SITE}${path}`,
             image: entry.cover_url ?? undefined,
-            author: { '@type': 'Organization', name: 'Бег' },
+            author: { '@type': 'Organization', name: 'Смитран' },
             publisher: {
               '@type': 'Organization',
-              name: 'Бег',
+              name: 'Смитран',
               logo: `${SITE}/icons/icon-512.png`,
             },
           },
@@ -255,7 +255,7 @@ for (const item of items) {
   await writePage(
     `learn/${entry.slug}`,
     withHead({
-      title: `${entry.title} — Бег`,
+      title: `${entry.title} — Смитран`,
       description: entry.excerpt ?? 'Материал о беге и подготовке.',
       path,
       type: 'article',
@@ -274,7 +274,7 @@ const privacyBody = `<main class="knowledge-main"><article class="knowledge-entr
   <div class="knowledge-meta">действует с 11 декабря 2026</div>
   <div class="knowledge-body">
     <h2>Кто обрабатывает данные</h2>
-    <p>Сервис «Бег» обрабатывает персональные данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных». Оператор — владелец Сервиса. Контакт: support@smthrun.ru.</p>
+    <p>Сервис «Смитран» обрабатывает персональные данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных». Оператор — владелец Сервиса. Контакт: support@smthrun.ru.</p>
     <h2>Какие данные мы собираем</h2>
     <ul>
       <li>учётные данные: e-mail или логин, хеш пароля;</li>
@@ -297,9 +297,9 @@ const privacyBody = `<main class="knowledge-main"><article class="knowledge-entr
 await writePage(
   'privacy',
   withHead({
-    title: 'Политика конфиденциальности — Бег',
+    title: 'Политика конфиденциальности — Смитран',
     description:
-      'Какие данные собирает «Бег», зачем, где хранит и как удалить профиль и персональные данные.',
+      'Какие данные собирает «Смитран», зачем, где хранит и как удалить профиль и персональные данные.',
     path: '/privacy',
     type: 'website',
     jsonLd: {
@@ -321,7 +321,7 @@ const homeLinks = items
 
 const homeBody = `<main class="knowledge-main">
   <div class="landing-kicker">Бег, форма и подготовка</div>
-  <h1>Бег — план подготовки, прогноз и знания</h1>
+  <h1>Смитран — план подготовки, прогноз и знания</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
   <p><a href="${base}/learn">Статьи и энциклопедия</a></p>
   <h2>Материалы</h2>
@@ -329,7 +329,7 @@ const homeBody = `<main class="knowledge-main">
 </main>`;
 
 const homeHtml = withHead({
-  title: 'Бег — план подготовки, прогноз и знания',
+  title: 'Смитран — план подготовки, прогноз и знания',
   description:
     'Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности, статьи и энциклопедия о беге.',
   path: '/',
@@ -337,14 +337,14 @@ const homeHtml = withHead({
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Бег',
+      name: 'Смитран',
       url: `${SITE}/`,
       logo: `${SITE}/icons/icon-512.png`,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Бег',
+      name: 'Смитран',
       url: `${SITE}/`,
       inLanguage: 'ru',
     },

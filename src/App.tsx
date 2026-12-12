@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
-import { ProgressSpinner } from 'primereact/progressspinner';
 
 import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
@@ -22,6 +21,7 @@ import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
 import { metrikaGoal } from './lib/metrica';
+import LogoSpinner from './components/LogoSpinner';
 
 type View =
   | 'timeline'
@@ -143,7 +143,7 @@ export default function App() {
   );
   const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
-    () => localStorage.getItem('smithrun_brand') ?? 'Беговой журнал'
+    () => localStorage.getItem('smithrun_brand') ?? 'Смитран'
   );
 
   const loadConfig = useCallback(async () => {
@@ -369,7 +369,7 @@ export default function App() {
   if (loading) {
     return (
       <div className="app-center">
-        <ProgressSpinner />
+        <LogoSpinner variant="word" />
       </div>
     );
   }

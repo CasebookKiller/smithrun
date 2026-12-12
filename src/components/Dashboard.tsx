@@ -24,6 +24,7 @@ import AppIcon from './AppIcon';
 import HrZonesCard from './HrZonesCard';
 import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
+import LogoSpinner from './LogoSpinner';
 
 const PERIODS = [90, 182, 365];
 
@@ -411,7 +412,7 @@ export default function Dashboard({
     return (
       <section className="dash">
         <div className="dash-card">
-          <div className="dash-loading">Загружаем форму…</div>
+          <div className="dash-loading"><LogoSpinner />Загружаем форму…</div>
         </div>
       </section>
     );

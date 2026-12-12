@@ -62,7 +62,7 @@ export function useSeo({
     if (desc) upsertMeta('property', 'og:description', desc);
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:url', canonicalUrl(path));
-    upsertMeta('property', 'og:site_name', 'Бег');
+    upsertMeta('property', 'og:site_name', 'Смитран');
     upsertMeta('property', 'og:locale', 'ru_RU');
     if (image) upsertMeta('property', 'og:image', image);
     upsertMeta('name', 'twitter:card', image ? 'summary_large_image' : 'summary');

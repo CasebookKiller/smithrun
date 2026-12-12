@@ -26,6 +26,7 @@ import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import { useIsMobile } from '../lib/useIsMobile';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
+import LogoSpinner from './LogoSpinner';
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
 
@@ -710,7 +711,7 @@ export default function PastRaces() {
         )}
 
         {loading ? (
-          <div className="prep-hint">Загружаем…</div>
+          <div className="prep-hint"><LogoSpinner />Загружаем…</div>
         ) : items.length === 0 ? (
           <div className="prep-hint">
             Пока пусто. Добавь марафоны, полумарафоны и другие старты —

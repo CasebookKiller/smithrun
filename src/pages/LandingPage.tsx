@@ -5,6 +5,7 @@ import { Button } from 'primereact/button';
 
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
@@ -28,7 +29,7 @@ export default function LandingPage({
   }, []);
 
   useSeo({
-    title: 'Бег — план подготовки, прогноз и знания',
+    title: `${brand} — план подготовки, прогноз и знания`,
     description:
       'Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности, статьи и энциклопедия о беге.',
     path: '/',
@@ -43,7 +44,7 @@ export default function LandingPage({
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'Бег',
+        name: brand,
         url: 'https://smthrun.ru/',
         inLanguage: 'ru',
       },
@@ -54,18 +55,16 @@ export default function LandingPage({
     <div className="landing">
       <header className="landing-header">
         <a className="landing-brand" href={withBase('/')}>
-          <AppIcon name="directions_run" size={22} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
-        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
-          <button type="button" className="landing-login" onClick={onLogin}>
-            <AppIcon name="login" size={17} />
-            <span>Войти</span>
-          </button>
         </nav>
+        <button type="button" className="landing-login" onClick={onLogin}>
+          <AppIcon name="login" size={17} />
+          <span>Войти</span>
+        </button>
       </header>
 
       <main className="landing-main">

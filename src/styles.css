@@ -127,6 +127,7 @@ body::before {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex: 0 0 auto;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--primary-color, #e8a838);
@@ -173,10 +174,172 @@ body::before {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  flex: 0 0 auto;
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--primary-color, #e8a838);
 }
+
+.brand-logo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 32px;
+  max-width: 100%;
+}
+
+/* ---------- загрузка с логотипом ---------- */
+
+.logo-spinner {
+  display: inline-block;
+  flex: none;
+  background: linear-gradient(
+    100deg,
+    #8a6420 0%,
+    #e8a838 32%,
+    #ffe9b0 50%,
+    #e8a838 68%,
+    #8a6420 100%
+  );
+  background-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  animation: logo-sweep 1.9s linear infinite;
+}
+
+.logo-spinner--mark {
+  width: 30px;
+  height: 30px;
+  margin-right: 0.55em;
+  vertical-align: -0.5em;
+}
+
+.logo-spinner--word {
+  width: 232px;
+  height: 51px;
+  animation-duration: 2.2s;
+}
+
+.logo-spinner--inline {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.4em;
+  vertical-align: -0.18em;
+}
+
+@keyframes logo-sweep {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-spinner {
+    animation: none;
+    background: #e8a838;
+  }
+}
+
+.app-center .logo-spinner {
+  margin-right: 0;
+}
+
+/* три квадратные точки — как период в знаке */
+.logo-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 0.5em;
+  vertical-align: -0.1em;
+}
+
+.logo-dots i {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #e8a838;
+  border-radius: 2px;
+  animation: logo-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.logo-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.logo-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes logo-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-dots i {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.landing-brand .brand-logo {
+  height: 44px;
+}
+
+.login-brand .brand-logo {
+  height: 40px;
+}
+
+@media (max-width: 640px) {
+  .brand-logo {
+    height: 28px;
+  }
+
+  .landing-brand .brand-logo {
+    height: 36px;
+  }
+
+  .login-brand .brand-logo {
+    height: 32px;
+  }
+
+  /* логотип и «Войти» — первая строка, текстовые ссылки — вторая */
+  .landing-header {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .landing-brand {
+    order: 1;
+  }
+
+  .landing-login {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .landing-nav {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+/* На узких экранах в шапке приложения — только знак «m + точка»,
+   поэтому все кнопки помещаются в одну строку. */
 
 .header-spacer {
   flex: 1;
@@ -6004,6 +6167,7 @@ button.dash-bar-col {
 .landing-brand {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 0.4rem;
   color: #e8a838;
   font-weight: 700;
@@ -6015,6 +6179,7 @@ button.dash-bar-col {
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  margin-left: auto;
   font-size: 0.78rem;
 }
 

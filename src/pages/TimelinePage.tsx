@@ -7,6 +7,7 @@ import { Button } from 'primereact/button';
 import type { User } from '../api';
 import AppIcon from '../components/AppIcon';
 import AnnouncementBell from '../components/AnnouncementBell';
+import BrandLogo from '../components/BrandLogo';
 import Dashboard from '../components/Dashboard';
 import KnowledgeCard from '../components/KnowledgeCard';
 
@@ -36,8 +37,7 @@ export default function TimelinePage({
       <h1 className="sr-only">Дневник</h1>
       <header className="timeline-header">
         <div className="brand">
-          <AppIcon name="directions_run" size={22} />
-          <span>{brand}</span>
+          <BrandLogo label={brand} compact />
         </div>
         <div className="header-spacer" />
         <span className="header-user">

@@ -20,6 +20,7 @@ import {
 } from '../api';
 import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
+import LogoSpinner from './LogoSpinner';
 
 const CATEGORY_OPTIONS = [
   { value: 'cali', label: 'Калистеника' },
@@ -456,7 +457,7 @@ export default function StrengthPanel() {
         </div>
       )}
 
-      {loading && <div className="prep-loading">Загружаем тренировки…</div>}
+      {loading && <div className="prep-loading"><LogoSpinner />Загружаем тренировки…</div>}
 
       {!loading && items.length === 0 && (
         <div className="empty-state empty-state--inline">
@@ -667,7 +668,7 @@ export default function StrengthPanel() {
             <div className="prep-delete">
               <div className="prep-form-label">Удаление тренировки</div>
               <div className="account-hint">
-                Сдвинь ползунок до конца — запись удалится из «Бега» и из
+                Сдвинь ползунок до конца — запись удалится из «Смитран» и из
                 Праны при следующей синхронизации.
               </div>
               <SlideToConfirm

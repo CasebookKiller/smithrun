@@ -9,6 +9,7 @@ import { Button } from 'primereact/button';
 import { api, type MethodologySection } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
+import LogoSpinner from '../components/LogoSpinner';
 
 interface Props {
   onBack: () => void;
@@ -64,7 +65,7 @@ export default function MethodologyPage({
       </header>
 
       <main className="timeline-main">
-        {loading && <div className="prep-hint">Загружаем методику…</div>}
+        {loading && <div className="prep-hint"><LogoSpinner />Загружаем методику…</div>}
         {error && <div className="timeline-error">{error}</div>}
 
         {!loading && !error && (
