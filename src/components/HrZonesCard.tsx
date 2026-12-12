@@ -27,6 +27,7 @@ function karvonen(from: number, to: number, max: number, rest: number): string {
 }
 
 export default function HrZonesCard({
+  manualHrMax,
   observedHrMax,
   tanakaHrMax,
   restingHr,
@@ -34,6 +35,8 @@ export default function HrZonesCard({
   periods,
   onPeriodChange,
 }: {
+  /** Ручной максимум из профиля — приоритетнее наблюдаемого. */
+  manualHrMax?: number | null;
   observedHrMax: number | null;
   tanakaHrMax: number | null;
   restingHr: number | null;
@@ -41,7 +44,8 @@ export default function HrZonesCard({
   periods?: number[];
   onPeriodChange?: (days: number) => void;
 }) {
-  const mainMax = observedHrMax ?? tanakaHrMax;
+  // Одна логика с планом: профиль → наблюдаемый → Танака.
+  const mainMax = manualHrMax ?? observedHrMax ?? tanakaHrMax;
   const rest = restingHr != null && restingHr > 0 ? restingHr : null;
   const showKarvonen = rest != null;
   const showTanaka = tanakaHrMax != null;
@@ -73,7 +77,9 @@ export default function HrZonesCard({
         <div className="dash-zones-head">
           <span className="dash-zones-summary">
             {!periods && periodDays ? `за ${periodDays} дн. · ` : ''}
-            HRmax {observedHrMax ?? '—'} · Танака {tanakaHrMax ?? '—'} · покой{' '}
+            HRmax {mainMax ?? '—'}
+            {manualHrMax != null ? ' (профиль)' : ''} · Танака{' '}
+            {tanakaHrMax ?? '—'} · покой{' '}
             {rest ?? '—'}
           </span>
           {periods && onPeriodChange && (

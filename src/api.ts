@@ -720,6 +720,8 @@ export interface TrainingSummary {
   zones?: {
     days: number;
     observedHrMax: number | null;
+    /** Ручной HRmax из профиля — приоритетнее наблюдаемого. */
+    manualHrMax: number | null;
     tanakaHrMax: number | null;
     restingHr: number | null;
     restingSamples: number;

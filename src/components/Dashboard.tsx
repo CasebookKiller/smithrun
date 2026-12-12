@@ -900,6 +900,7 @@ export default function Dashboard({
 
         {summary && (summary.hrMax?.observed != null || summary.hrMax?.tanaka != null) && (
           <HrZonesCard
+            manualHrMax={summary.zones?.manualHrMax ?? null}
             observedHrMax={
               summary.zones?.observedHrMax ??
               summary.hrMax?.observed ??
