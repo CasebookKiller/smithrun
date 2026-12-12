@@ -14,6 +14,7 @@ import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
 import LandingPage from './pages/LandingPage';
+import ResetPage from './pages/ResetPage';
 import KnowledgePage from './pages/KnowledgePage';
 import PrivacyPage from './pages/PrivacyPage';
 import LoginDialog from './components/LoginDialog';
@@ -35,7 +36,8 @@ type View =
   | 'methodology'
   | 'learn'
   | 'privacy'
-  | 'register';
+  | 'register'
+  | 'reset';
 
 function registerInviteFromHash(): string {
   const match = window.location.hash.match(
@@ -74,6 +76,7 @@ function learnTypeFromLocation(): 'article' | 'term' | 'event' | null {
 
 function viewFromHash(): View {
   if (window.location.hash.startsWith('#/register')) return 'register';
+  if (window.location.hash.startsWith('#/reset')) return 'reset';
   if (window.location.hash === '#/account') return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
@@ -372,6 +375,10 @@ export default function App() {
         <LogoSpinner variant="word" />
       </div>
     );
+  }
+
+  if (view === 'reset') {
+    return <ResetPage brand={brand} onDone={() => navigate('timeline')} />;
   }
 
   if (connectError && !user && getToken()) {

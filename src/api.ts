@@ -1221,6 +1221,18 @@ export const api = {
       body: JSON.stringify({ login, password }),
     });
   },
+  async requestPasswordReset(login: string) {
+    return request<{ ok: true }>('/auth/password/request', {
+      method: 'POST',
+      body: JSON.stringify({ login }),
+    });
+  },
+  async resetPassword(token: string, password: string) {
+    return request<{ ok: true }>('/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    });
+  },
   async telegramLogin(initData: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/telegram', {
       method: 'POST',
