@@ -28,6 +28,9 @@ function karvonen(from: number, to: number, max: number, rest: number): string {
 
 export default function HrZonesCard({
   manualHrMax,
+  hrMax,
+  hrMaxSource,
+  onOpenAccount,
   observedHrMax,
   tanakaHrMax,
   restingHr,
@@ -37,6 +40,10 @@ export default function HrZonesCard({
 }: {
   /** Ручной максимум из профиля — приоритетнее наблюдаемого. */
   manualHrMax?: number | null;
+  /** Итоговый HRmax с сервера и его источник. */
+  hrMax?: number | null;
+  hrMaxSource?: 'profile' | 'observed' | 'tanaka' | 'default' | null;
+  onOpenAccount?: () => void;
   observedHrMax: number | null;
   tanakaHrMax: number | null;
   restingHr: number | null;
@@ -45,7 +52,7 @@ export default function HrZonesCard({
   onPeriodChange?: (days: number) => void;
 }) {
   // Одна логика с планом: профиль → наблюдаемый → Танака.
-  const mainMax = manualHrMax ?? observedHrMax ?? tanakaHrMax;
+  const mainMax = hrMax ?? manualHrMax ?? observedHrMax ?? tanakaHrMax;
   const rest = restingHr != null && restingHr > 0 ? restingHr : null;
   const showKarvonen = rest != null;
   const showTanaka = tanakaHrMax != null;
@@ -56,6 +63,18 @@ export default function HrZonesCard({
   const [choice, setChoice] = useState<'karvonen' | 'tanaka' | null>(null);
 
   if (mainMax == null) return null;
+
+  const source = hrMaxSource ?? null;
+  const sourceLabel =
+    source === 'profile'
+      ? 'задан вручную в профиле'
+      : source === 'observed'
+        ? 'наблюдаемый: 99-й перцентиль максимума за период'
+        : source === 'tanaka'
+          ? 'по формуле Танаки (208 − 0,7 × возраст)'
+          : source === 'default'
+            ? 'по умолчанию — данных о максимуме нет'
+            : null;
 
   const basis = choice ?? (showKarvonen ? 'karvonen' : 'tanaka');
 
@@ -137,6 +156,23 @@ export default function HrZonesCard({
               Танака
             </button>
           </div>
+        </div>
+      )}
+
+      {sourceLabel && (
+        <div className="dash-zone-source">
+          <span>
+            HRmax {mainMax} — {sourceLabel}.
+          </span>
+          {onOpenAccount && (
+            <button
+              type="button"
+              className="dash-zone-source-link"
+              onClick={onOpenAccount}
+            >
+              {source === 'profile' ? 'Изменить в профиле' : 'Задать вручную'}
+            </button>
+          )}
         </div>
       )}
 

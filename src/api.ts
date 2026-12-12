@@ -722,6 +722,9 @@ export interface TrainingSummary {
     observedHrMax: number | null;
     /** Ручной HRmax из профиля — приоритетнее наблюдаемого. */
     manualHrMax: number | null;
+    /** Итоговый HRmax и источник. */
+    hrMax: number;
+    hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
     tanakaHrMax: number | null;
     restingHr: number | null;
     restingSamples: number;
