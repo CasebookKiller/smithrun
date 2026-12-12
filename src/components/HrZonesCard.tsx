@@ -5,6 +5,7 @@
 import { useState } from 'react';
 
 import AppIcon from './AppIcon';
+import { withBase } from '../lib/router';
 
 // Названия зон как в Zepp: от лёгкой к МПК.
 const ZONES = [
@@ -94,7 +95,7 @@ export default function HrZonesCard({
           <AppIcon name="favorite" size={18} /> Пульсовые зоны
           <a
             className="dash-info-chip"
-            href="#/learn/pulsovye-zony-tanaka-karvonen"
+            href={withBase('/learn/pulsovye-zony-tanaka-karvonen')}
             title="Как считаются пульсовые зоны"
             aria-label="Как считаются пульсовые зоны"
           >

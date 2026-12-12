@@ -187,11 +187,12 @@ export default function App() {
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href || !href.startsWith('/')) return;
+      const path = stripBase(href);
       const isPublic =
-        href === '/' ||
-        href.startsWith('/learn') ||
-        href.startsWith('/privacy') ||
-        href.startsWith('/register');
+        path === '/' ||
+        path.startsWith('/learn') ||
+        path.startsWith('/privacy') ||
+        path.startsWith('/register');
       if (!isPublic) return;
       event.preventDefault();
       window.history.pushState({}, '', href);
@@ -338,7 +339,7 @@ export default function App() {
       setFocusRaceId(null);
       return;
     }
-    window.location.hash =
+    const hash =
       next === 'account'
         ? '#/account'
         : next === 'race'
@@ -358,11 +359,9 @@ export default function App() {
                     : next === 'methodology'
                       ? '#/methodology'
                       : '';
-    window.history.replaceState(
-      {},
-      '',
-      `${withBase('/')}${window.location.hash}`
-    );
+    // Путь сбрасываем на корень: иначе /learn/... перебивает хеш-маршрут
+    // и приложение застревает на странице знаний.
+    window.history.pushState({}, '', `${withBase('/')}${hash}`);
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setLearnSlug(null);
     setLearnType(null);

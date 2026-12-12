@@ -32,11 +32,16 @@ function renderInline(text: string) {
     }
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
-      const internal = link[2].startsWith('#');
+      const href = link[2];
+      const internal =
+        href.startsWith('#') ||
+        (href.startsWith('/') && !href.startsWith('//'));
+      const resolved =
+        internal && href.startsWith('/') ? withBase(href) : href;
       return (
         <a
           key={index}
-          href={link[2]}
+          href={resolved}
           {...(internal ? {} : { target: '_blank', rel: 'noreferrer' })}
         >
           {link[1]}
