@@ -255,6 +255,8 @@ export default function TrainingParams() {
             ['intervals', 'Интервалы'],
             ['tempo', 'Темповые'],
             ['fartlek', 'Фартлек'],
+            ['progression', 'Прогрессии'],
+            ['hills', 'Горки'],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -302,7 +304,11 @@ export default function TrainingParams() {
                         ? 'темповая'
                         : key === 'fartlek'
                           ? 'фартлек'
-                          : 'интервальная'
+                          : key === 'progression'
+                            ? 'прогрессия'
+                            : key === 'hills'
+                              ? 'горки'
+                              : 'интервальная'
                     )
                     .join(' + ')}`
                 : settings.planQualityTypes[0] === 'tempo'
@@ -311,7 +317,11 @@ export default function TrainingParams() {
                     ? 'две интервальные в неделю'
                     : settings.planQualityTypes[0] === 'fartlek'
                       ? 'два фартлека в неделю'
-                      : 'две качественные в неделю'}
+                      : settings.planQualityTypes[0] === 'progression'
+                        ? 'две прогрессии в неделю'
+                        : settings.planQualityTypes[0] === 'hills'
+                          ? 'две горки в неделю'
+                          : 'две качественные в неделю'}
         </span>
       </div>
 
