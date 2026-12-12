@@ -67,6 +67,49 @@ function renderBody(body: string) {
         </figure>
       );
     }
+    const rows = text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (
+      rows.length >= 2 &&
+      rows.every((line) => line.startsWith('|') && line.endsWith('|'))
+    ) {
+      const cells = (line: string) =>
+        line
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((cell) => cell.trim());
+      const separator = /^\|?[\s:|-]+\|?$/;
+      const header = cells(rows[0]);
+      const bodyRows = rows
+        .slice(1)
+        .filter((line) => !separator.test(line))
+        .map(cells);
+      return (
+        <div key={index} className="knowledge-table-wrap">
+          <table className="knowledge-table">
+            <thead>
+              <tr>
+                {header.map((cell, cellIndex) => (
+                  <th key={cellIndex}>{renderInline(cell)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {bodyRows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{renderInline(cell)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
     if (text.split('\n').every((line) => /^\d+\.\s/.test(line.trim()))) {
       return (
         <ol key={index}>

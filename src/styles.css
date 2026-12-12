@@ -275,6 +275,36 @@ body::before {
   line-height: 1.5;
 }
 
+/* Таблицы в материалах «Знаний» */
+.knowledge-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.knowledge-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.knowledge-table th,
+.knowledge-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.knowledge-table th {
+  color: #e8a838;
+  font-weight: 600;
+  border-bottom-color: rgba(232, 168, 56, 0.35);
+}
+
+.knowledge-table tr:last-child td {
+  border-bottom: 0;
+}
+
 .reset-form {
   display: flex;
   flex-direction: column;
@@ -2956,7 +2986,7 @@ body::before {
   padding: 0;
   border: 0;
   background: none;
-  color: #4b5364;
+  color: #8b93a7;
   cursor: pointer;
 }
 
@@ -4016,7 +4046,7 @@ body:has(.p-dialog-mask) {
 }
 
 .plan-step.is-locked .plan-text {
-  color: #727a8c;
+  color: #8b93a7;
 }
 
 /* Удаление записи — в форме, ползунком */
@@ -5058,7 +5088,7 @@ body:has(.p-dialog-mask) {
   font-size: 0.5rem;
   line-height: 1;
   text-align: center;
-  color: #6b7280;
+  color: #8b93a7;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -5225,7 +5255,7 @@ body:has(.p-dialog-mask) {
 }
 
 .dash-metric b.is-empty {
-  color: #6b7280;
+  color: #8b93a7;
 }
 
 /* Сворачиваемая расшифровка качества */
@@ -7528,7 +7558,7 @@ button.dash-bar-col {
 .pub-counter {
   align-self: flex-end;
   font-size: 0.7rem;
-  color: #6f7789;
+  color: #8b93a7;
 }
 
 .pub-list {
@@ -7948,7 +7978,7 @@ button.dash-bar-col {
 
 .comment-post {
   font-size: 0.72rem;
-  color: #6f7789;
+  color: #8b93a7;
 }
 
 .comment-reply {
@@ -8042,7 +8072,7 @@ button.dash-bar-col {
 
 .strength-ex-alias {
   font-size: 0.72rem;
-  color: #6f7789;
+  color: #8b93a7;
   font-weight: 400;
 }
 
@@ -8079,7 +8109,7 @@ button.dash-bar-col {
 
 .strength-ex-en {
   font-size: 0.7rem;
-  color: #6f7789;
+  color: #8b93a7;
   line-height: 1.2;
 }
 
@@ -8167,7 +8197,7 @@ button.dash-bar-col {
 
 .strength-help-meta em {
   font-style: normal;
-  color: #6f7789;
+  color: #8b93a7;
   margin-right: 0.25rem;
 }
 
@@ -8279,7 +8309,7 @@ button.dash-bar-col {
 .nutrition-summary em {
   font-style: normal;
   font-size: 0.68rem;
-  color: #6f7789;
+  color: #8b93a7;
 }
 
 .nutrition-water {
@@ -8541,7 +8571,7 @@ button.dash-bar-col {
 .nutrition-menu-grid tbody th > em {
   font-style: normal;
   font-size: 0.66rem;
-  color: #6f7789;
+  color: #8b93a7;
 }
 
 .nutrition-menu-cell {
@@ -9634,7 +9664,7 @@ button.dash-bar-col {
 
 .knowledge-card-note {
   font-size: 0.72rem;
-  color: #6f7789;
+  color: #8b93a7;
   margin-left: auto;
 }
 
@@ -9748,7 +9778,7 @@ button.dash-bar-col {
 }
 
 .knowledge-back.is-muted {
-  color: #6f7789;
+  color: #8b93a7;
   font-size: 0.8rem;
 }
 
@@ -9800,7 +9830,7 @@ button.dash-bar-col {
 }
 
 .knowledge-search input::placeholder {
-  color: #6f7789;
+  color: #8b93a7;
 }
 
 .knowledge-search button {
