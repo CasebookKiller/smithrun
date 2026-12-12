@@ -190,6 +190,36 @@ body::before {
 
 /* ---------- сброс пароля ---------- */
 
+/* Поля пароля — явно поля, а не кнопки: темнее фон, тоньше рамка, фокус золотом */
+.reset-form .p-password,
+.reset-form .p-password .p-icon-field,
+.reset-form .p-password-input,
+.login-dialog-form .p-password-input {
+  width: 100%;
+}
+
+.reset-form .p-password-input,
+.login-dialog-form .p-password-input {
+  height: 46px;
+  padding: 0 2.6rem 0 0.9rem;
+  border: 1px solid #2a3242;
+  border-radius: 10px;
+  background: #0f141d;
+  color: #e7e9ee;
+}
+
+.login-dialog-form .p-inputtext {
+  height: 46px;
+}
+
+.reset-form .p-password-input:enabled:focus,
+.login-dialog-form .p-password-input:enabled:focus {
+  border-color: #e8a838;
+  box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.14);
+}
+
+
+
 .login-forgot {
   align-self: center;
   border: 0;
