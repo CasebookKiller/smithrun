@@ -137,6 +137,10 @@ export default function OwnerPanel({
   const [invitePlace, setInvitePlace] = useState('');
   const [createdInvite, setCreatedInvite] = useState<InviteView | null>(null);
   const [inviteQr, setInviteQr] = useState<string | null>(null);
+  const [emailInvite, setEmailInvite] = useState<InviteView | null>(null);
+  const [emailTo, setEmailTo] = useState('');
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
   const [roleTarget, setRoleTarget] = useState<{
     user: AdminUser;
     role: Role;
@@ -358,6 +362,19 @@ export default function OwnerPanel({
   const appBase = (
     publicAppUrl || `${window.location.origin}${window.location.pathname}`
   ).replace(/\/+$/, '');
+
+  const sendInviteEmail = async () => {
+    if (!emailInvite || !emailTo.trim()) return;
+    setEmailBusy(true);
+    try {
+      await api.adminEmailInvite(emailInvite.id, emailTo.trim());
+      setEmailSent(true);
+    } catch {
+      setError('Не удалось отправить приглашение');
+    } finally {
+      setEmailBusy(false);
+    }
+  };
 
   const inviteLink = (token: string) =>
     `${appBase}/#/register?invite=${token}`;
@@ -977,6 +994,21 @@ export default function OwnerPanel({
                   </span>
                 </div>
                 <div className="invite-row-actions">
+                  {invite.usable && invite.token && (
+                    <Button
+                      size="small"
+                      text
+                      disabled={invitesBusy}
+                      onClick={() => {
+                        setEmailInvite(invite);
+                        setEmailTo('');
+                        setEmailSent(false);
+                      }}
+                    >
+                      <AppIcon name="mail" size={16} />
+                      <span>Email</span>
+                    </Button>
+                  )}
                   {invite.token && (
                     <Button
                       size="small"
@@ -1012,6 +1044,42 @@ export default function OwnerPanel({
               </div>
             ))}
           </div>
+
+          <Dialog
+            visible={!!emailInvite}
+            onHide={() => {
+              setEmailInvite(null);
+              setEmailTo('');
+              setEmailSent(false);
+            }}
+            header="Отправить приглашение"
+            style={{ width: '380px', maxWidth: '94vw' }}
+            modal
+          >
+            {emailSent ? (
+              <div className="account-hint">
+                Письмо отправлено на {emailTo}. Ссылка внутри действует по
+                правилам приглашения.
+              </div>
+            ) : (
+              <div className="invite-email-form">
+                <InputText
+                  value={emailTo}
+                  onChange={(event) => setEmailTo(event.target.value)}
+                  placeholder="email получателя"
+                  inputMode="email"
+                  className="w-full"
+                />
+                <Button
+                  disabled={emailBusy || !emailTo.trim()}
+                  onClick={() => void sendInviteEmail()}
+                >
+                  <AppIcon name="send" size={16} />
+                  <span>{emailBusy ? 'Отправляем…' : 'Отправить'}</span>
+                </Button>
+              </div>
+            )}
+          </Dialog>
         </section>
       )}
 

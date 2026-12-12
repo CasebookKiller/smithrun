@@ -1602,6 +1602,12 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
+  async adminEmailInvite(id: string, to: string) {
+    return request<{ ok: true }>(`/admin/invites/${id}/email`, {
+      method: 'POST',
+      body: JSON.stringify({ to }),
+    });
+  },
   async adminRevokeInvite(id: string) {
     return request<{ ok: true }>(`/admin/invites/${id}/revoke`, {
       method: 'POST',
