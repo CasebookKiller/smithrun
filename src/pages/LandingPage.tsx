@@ -38,6 +38,7 @@ export default function LandingPage({
         '@context': 'https://schema.org',
         '@type': 'Organization',
         name: brand,
+        alternateName: 'smthrun',
         url: 'https://smthrun.ru/',
         logo: 'https://smthrun.ru/icons/icon-512.png',
       },
