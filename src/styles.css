@@ -7094,6 +7094,24 @@ button.dash-bar-col {
   border: 0;
 }
 
+/* Полосы вкладок на телефоне: подсказка, что они прокручиваются */
+@media (max-width: 640px) {
+  .prep-tabs,
+  .owner-tabs {
+    padding-right: 22px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 22px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 22px),
+      transparent
+    );
+  }
+}
+
 /* Мобильные цели нажатия */
 @media (max-width: 760px) {
   .timeline-header .p-button,
