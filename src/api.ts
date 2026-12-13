@@ -223,12 +223,22 @@ export interface FormSummaryPrediction {
   calibrated: boolean;
 }
 
+export interface FormSummaryCheck {
+  key: string;
+  label: string;
+  have: number;
+  need: number;
+  ok: boolean;
+  hint: string;
+}
+
 export interface FormSummary {
   ok: true;
   predictions: FormSummaryPrediction[];
   targets: Array<{ target: number; status: string; reason: string | null }>;
   samples: number;
   dataQuality: 'ok' | 'partial' | 'insufficient' | null;
+  checks: FormSummaryCheck[];
   lastRunDate: string | null;
   daysSinceRun: number | null;
 }

@@ -141,6 +141,8 @@ export default function App() {
   );
   // Переход из онбординга: сразу открыть форму нового старта.
   const [prepareAutoCreate, setPrepareAutoCreate] = useState(false);
+  // Переход из «Данных для прогноза»: раскрыть «Устройства» в аккаунте.
+  const [accountFocusImport, setAccountFocusImport] = useState(false);
   const [learnSlug, setLearnSlug] = useState<string | null>(
     learnSlugFromLocation
   );
@@ -340,6 +342,7 @@ export default function App() {
 
   const navigate = (next: View, raceId?: string) => {
     if (next !== 'prepare') setPrepareAutoCreate(false);
+    if (next !== 'account') setAccountFocusImport(false);
     if (next === 'register') {
       pushPath('/register');
       setView('register');
@@ -521,6 +524,10 @@ export default function App() {
         isOwner={user?.role === 'owner'}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
+        onOpenImport={() => {
+          setAccountFocusImport(true);
+          navigate('account');
+        }}
         onOpenPrepare={() => navigate('prepare')}
         onOpenRace={(raceId) => navigate('prepare', raceId)}
         onHome={() => navigate('timeline')}
@@ -587,6 +594,7 @@ export default function App() {
           navigate('prepare');
         }}
         onOpenTraining={() => navigate('training')}
+        focusImport={accountFocusImport}
       />
     );
   }

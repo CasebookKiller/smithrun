@@ -31,6 +31,8 @@ interface Props {
   onHome: () => void;
   onOpenPrepare: () => void;
   onOpenTraining: () => void;
+  /** Открыть раздел «Устройства» при переходе из «Данных для прогноза». */
+  focusImport?: boolean;
 }
 
 const ZEPP = 'zepp-direct';
@@ -70,6 +72,7 @@ export default function AccountPage({
   onHome,
   onOpenPrepare,
   onOpenTraining,
+  focusImport = false,
 }: Props) {
   const isOwner = user.role === 'owner';
 
@@ -158,6 +161,21 @@ export default function AccountPage({
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Переход из «Данных для прогноза»: сразу раскрываем «Устройства».
+  useEffect(() => {
+    if (!focusImport) return;
+    const timer = window.setTimeout(() => {
+      const fold = document.querySelector<HTMLDetailsElement>(
+        'details.account-fold[data-fold="devices"]'
+      );
+      if (fold) {
+        fold.open = true;
+        fold.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [focusImport]);
 
   const openForm = () => {
     setToken('');
@@ -526,7 +544,7 @@ export default function AccountPage({
         </div></details>
 
         {/* Устройства */}
-        <details className="account-card account-fold">
+        <details className="account-card account-fold" data-fold="devices">
           <summary className="account-card-head">
             <span className="account-title">
               <AppIcon name="watch" size={20} /> Устройства
@@ -1057,6 +1075,24 @@ export default function AccountPage({
                   ? 'Данных пока мало — прогноз будет уточняться по новым пробежкам.'
                   : 'Прогноз по загруженным пробежкам. Интервал показывает разброс.'}
               </div>
+              {importSummary.checks?.some((check) => !check.ok) && (
+                <details className="data-needs-fold">
+                  <summary>Что улучшит прогноз</summary>
+                  <ul className="data-needs">
+                    {importSummary.checks
+                      .filter((check) => !check.ok)
+                      .slice(0, 4)
+                      .map((check) => (
+                        <li key={check.key}>
+                          <span className="data-needs-title">
+                            {check.label}: {check.have} из {check.need}
+                          </span>
+                          <span className="data-needs-hint">{check.hint}</span>
+                        </li>
+                      ))}
+                  </ul>
+                </details>
+              )}
               <div className="account-actions account-actions--stack">
                 <Button onClick={() => { setImportDialog(false); onOpenPrepare(); }}>
                   <AppIcon name="flag" size={18} />
@@ -1083,6 +1119,21 @@ export default function AccountPage({
                 Для прогноза нужна история пробежек — обычно 5–10 тренировок.
                 Загрузите ещё файлы, и форма появится.
               </div>
+              {importSummary?.checks?.some((check) => !check.ok) && (
+                <ul className="data-needs">
+                  {(importSummary.checks ?? [])
+                    .filter((check) => !check.ok)
+                    .slice(0, 4)
+                    .map((check) => (
+                      <li key={check.key}>
+                        <span className="data-needs-title">
+                          {check.label}: {check.have} из {check.need}
+                        </span>
+                        <span className="data-needs-hint">{check.hint}</span>
+                      </li>
+                    ))}
+                </ul>
+              )}
               <div className="account-actions account-actions--stack">
                 <Button onClick={() => { setImportDialog(false); importInputRef.current?.click(); }}>
                   <AppIcon name="add" size={18} />

@@ -25,6 +25,7 @@ import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
 import KnowledgeCard from '../components/KnowledgeCard';
+import ForecastDataNote from '../components/ForecastDataNote';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -34,6 +35,7 @@ interface Props {
   isOwner: boolean;
   onBack: () => void;
   onOpenAccount: () => void;
+  onOpenImport: () => void;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
   onHome: () => void;
@@ -131,6 +133,7 @@ export default function TrainingPage({
   isOwner,
   onBack,
   onOpenAccount,
+  onOpenImport,
   onOpenPrepare,
   onOpenRace,
   onHome,
@@ -431,6 +434,7 @@ export default function TrainingPage({
 
         {tab === 'plan' && (
           <>
+            <ForecastDataNote onOpenAccount={onOpenImport} />
             <GlobalPlanView
               isOwner={isOwner}
               onOpenPrepare={onOpenPrepare}
@@ -448,6 +452,7 @@ export default function TrainingPage({
 
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">
+          <ForecastDataNote onOpenAccount={onOpenImport} />
           {ratedCount < 5 && runs.length > 0 && (
             <div className="prep-panel-head prep-panel-head--hint">
               <span
