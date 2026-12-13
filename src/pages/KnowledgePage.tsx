@@ -444,7 +444,7 @@ export default function KnowledgePage({
                     window.history.replaceState(
                       null,
                       '',
-                      `#/learn?type=${item.key}`
+                      withBase(`/learn?type=${item.key}`)
                     );
                   }}
                 >
