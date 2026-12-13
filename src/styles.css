@@ -10504,3 +10504,8 @@ button.dash-bar-col {
 .scenario-pace .p-inputtext {
   width: 100%;
 }
+
+.scenario-forecasts small {
+  font-size: 0.62rem;
+  color: #6f7789;
+}

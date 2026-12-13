@@ -452,7 +452,11 @@ export default function PlanScenario() {
         <div>
           <span>Без плана</span>
           <b>{result?.noPlan ? fmtTarget(result.noPlan.seconds) : '—'}</b>
-          <em>на дату старта</em>
+          <em>
+            {result?.noPlan && result?.current
+              ? `${fmtDelta(result.noPlan.seconds - result.current.seconds)} к сегодня`
+              : 'на дату старта'}
+          </em>
         </div>
         <div>
           <span>План модели</span>
@@ -464,6 +468,11 @@ export default function PlanScenario() {
                 ? `±${Math.round(result.modelPlan.intervalPct)}%`
                 : 'нет данных'}
           </em>
+          {result?.modelPlan && result?.current && (
+            <small>
+              {fmtDelta(result.modelPlan.seconds - result.current.seconds)} к сегодня
+            </small>
+          )}
         </div>
         <div className="is-main">
           <span>Сценарий</span>
@@ -473,6 +482,11 @@ export default function PlanScenario() {
               ? `${fmtDelta(result.deltaSec)} к плану модели`
               : '—'}
           </em>
+          {result?.manual && result?.current && (
+            <small>
+              {fmtDelta(result.manual.seconds - result.current.seconds)} к сегодня
+            </small>
+          )}
         </div>
       </div>
 
