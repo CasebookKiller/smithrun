@@ -10543,3 +10543,7 @@ button.dash-bar-col {
   font-size: 0.66rem;
   color: #8b93a7;
 }
+
+.dash-next-projection.is-stale {
+  color: #e8a838;
+}

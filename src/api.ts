@@ -426,6 +426,7 @@ export interface TrainingPlan {
   projectedLabel: string;
   improvementSec: number;
   improvementPct: number;
+  projectionVersion?: string;
   assumptions: string[];
   warnings: string[];
   weeks: PlanWeek[];
@@ -474,6 +475,7 @@ export interface PlannedRace {
   /** Последний сохранённый анализ готовности. */
   readiness: Readiness | null;
   readiness_at: string | null;
+  projection_stale?: boolean;
   /** Последний сгенерированный план подготовки. */
   training_plan: TrainingPlan | null;
   training_plan_at: string | null;
@@ -829,8 +831,11 @@ export interface Readiness {
     projectedLabel: string;
     improvementSec: number;
     improvementPct: number;
+    version?: string;
     assumption: string;
   } | null;
+  projectionVersion?: string;
+  projectionStale?: boolean;
   plan: TrainingPlan | null;
   ai: boolean;
   basis: string[];

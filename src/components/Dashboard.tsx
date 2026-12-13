@@ -1080,10 +1080,15 @@ export default function Dashboard({
                   <span>оценка не рассчитана</span>
                 )}
               </div>
-              {nextRace.readiness?.projection && (
+              {nextRace.readiness?.projection && !nextRace.projection_stale && (
                 <div className="dash-next-projection">
                   к старту {nextRace.readiness.projection.projectedLabel} · −
                   {nextRace.readiness.projection.improvementPct}%
+                </div>
+              )}
+              {nextRace.projection_stale && (
+                <div className="dash-next-projection is-stale">
+                  проекция устарела — обновите в «Забегах»
                 </div>
               )}
               <Button

@@ -767,6 +767,12 @@ function ReadinessBlock({
         </div>
       )}
 
+      {data.projectionStale && (
+        <div className="prep-warning-note">
+          Проекция устарела — нажмите «Оценить», чтобы пересчитать.
+        </div>
+      )}
+
       {data.projection && (
         <div className="prep-projection-note">
           {`К старту через ${data.projection.weeks} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
@@ -878,11 +884,16 @@ export default function PreparePage({
         const next = { ...prev };
         for (const race of res.items) {
           if (race.readiness && !next[race.id]) {
+            const stale = race.projection_stale === true;
             next[race.id] = {
               loading: false,
               data: {
                 ...race.readiness,
-                plan: race.readiness.plan ?? race.training_plan,
+                projection: stale ? null : race.readiness.projection,
+                plan: stale
+                  ? null
+                  : race.readiness.plan ?? race.training_plan,
+                projectionStale: stale,
               },
             };
           }
