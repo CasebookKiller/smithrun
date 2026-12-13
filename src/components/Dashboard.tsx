@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Button } from 'primereact/button';
@@ -264,7 +265,7 @@ function LoadPanel({
   onWheel,
   onZoom,
   onReset,
-  onSelect,
+  onChartClick,
 }: {
   load: TrainingLoad;
   max: number;
@@ -277,7 +278,7 @@ function LoadPanel({
   onWheel: (event: React.WheelEvent<HTMLDivElement>) => void;
   onZoom: (factor: number) => void;
   onReset: () => void;
-  onSelect: (index: number) => void;
+  onChartClick: (event: ReactMouseEvent<HTMLDivElement>) => void;
 }) {
   const point = selectedPoint != null ? load.series[selectedPoint] : null;
   return (
@@ -303,6 +304,7 @@ function LoadPanel({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onWheel={onWheel}
+        onClick={onChartClick}
       >
         <LoadChart
           series={load.series}
@@ -312,7 +314,6 @@ function LoadPanel({
           start={viewStart}
           span={viewSpan}
           selected={selectedPoint}
-          onSelect={onSelect}
           className="dash-load-chart"
         />
       </div>
@@ -682,8 +683,19 @@ export default function Dashboard({
     setLoadOverlay(false);
   };
 
-  const selectPoint = (index: number) => {
-    if (!chartMoved.current) setSelectedPoint(index);
+  const chartClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (chartMoved.current) return;
+    const series = load?.series ?? [];
+    if (series.length === 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = clamp(
+      (event.clientX - rect.left) / rect.width,
+      0,
+      1
+    );
+    const world = viewStart + fraction * viewSpan;
+    const index = Math.round(world * (series.length - 1));
+    setSelectedPoint(clamp(index, 0, series.length - 1));
   };
 
   const zoomChart = (factor: number) => {
@@ -740,8 +752,8 @@ export default function Dashboard({
     if (!gesture) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (
-      Math.abs(event.clientX - gesture.startX) > 4 ||
-      Math.abs(event.clientY - gesture.startY) > 4
+      Math.abs(event.clientX - gesture.startX) > 8 ||
+      Math.abs(event.clientY - gesture.startY) > 8
     ) {
       chartMoved.current = true;
     }
@@ -1458,7 +1470,7 @@ export default function Dashboard({
                 setViewStart(0);
                 setViewSpan(1);
               }}
-              onSelect={selectPoint}
+              onChartClick={chartClick}
             />
           </Dialog>
         )}
@@ -1495,7 +1507,7 @@ export default function Dashboard({
                 setViewStart(0);
                 setViewSpan(1);
               }}
-              onSelect={selectPoint}
+              onChartClick={chartClick}
             />
           </div>
         )}
