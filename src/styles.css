@@ -5157,6 +5157,10 @@ body:has(.p-dialog-mask) {
   color: #8b93a7;
 }
 
+.prep-main > .quality-legend {
+  margin-bottom: 0;
+}
+
 .quality-legend {
   display: flex;
   flex-direction: column;

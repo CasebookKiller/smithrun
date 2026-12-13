@@ -563,6 +563,8 @@ export function GlobalPlanView({
                     void readinessAction(workoutId, action)
                   }
                 />
+              </div>
+            </section>
 
                 {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
                   .filter((quality) => qualityHint(quality))
@@ -661,9 +663,6 @@ export function GlobalPlanView({
                     ))}
                   </div>
                 </details>
-
-              </div>
-            </section>
 
             {isOwner && (
               <details className="prep-panel stability-panel">
