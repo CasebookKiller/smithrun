@@ -433,8 +433,14 @@ export default function PlanScenario() {
 
       <div className="account-hint">
         {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
-        {raceDistance} км. План модели остаётся отдельно; здесь ручная
-        песочница.
+        {raceDistance} км
+        {plan.mainRace.targetTimeSec
+          ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
+          : ''}
+        . План модели остаётся отдельно; здесь ручная песочница.
+        <br />
+        «Сейчас» — сегодняшняя форма. Остальные три — прогноз на дату
+        старта; план и сценарий сравнивайте с «Без плана».
       </div>
 
       <div className="scenario-forecasts">
