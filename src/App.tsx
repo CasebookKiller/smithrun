@@ -133,6 +133,8 @@ function focusRaceFromHash(): string | null {
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // Не показываем спиннер на один кадр: минимум 320 мс, иначе он «дёргается».
+  const [splashMin, setSplashMin] = useState(false);
   // Проверка сессии не удалась из-за сети: токен не трогаем, даём повторить.
   const [connectError, setConnectError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
@@ -173,6 +175,11 @@ export default function App() {
         }
       }
     }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSplashMin(true), 320);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -385,7 +392,7 @@ export default function App() {
     setView(next);
   };
 
-  if (loading && !(hasSeed && view === 'learn')) {
+  if ((loading || !splashMin) && !(hasSeed && view === 'learn')) {
     return (
       <div className="app-center app-center--loading">
         <EcgBackdrop />
