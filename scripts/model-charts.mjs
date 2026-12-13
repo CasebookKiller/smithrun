@@ -140,15 +140,15 @@ function chartCriticalSpeed() {
   const bottom = H - PAD.bottom;
   const dMax = 42.2;
   const x = (km) => left + ((km - 0.5) / (dMax - 0.5)) * (right - left);
-  const vMin = 3.5;
-  const vMax = 5.5;
+  const vMin = 2.4;
+  const vMax = 4.4;
   const y = (speed) => bottom - ((speed - vMin) / (vMax - vMin)) * (bottom - top);
-  const cs = 4.0;
+  const cs = 3.0;
   const dPrimeKm = 0.3;
   const speedAt = (km) => (km * cs) / Math.max(0.05, km - dPrimeKm);
 
   let grid = '';
-  for (const speed of [4, 4.5, 5, 5.5]) {
+  for (const speed of [2.5, 3, 3.5, 4]) {
     grid += `<line x1="${left}" y1="${y(speed)}" x2="${right}" y2="${y(speed)}" stroke="${C.grid}" stroke-width="1"/>`;
     grid += `<text x="${left - 8}" y="${y(speed) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${speed.toFixed(1).replace('.', ',')}</text>`;
   }
@@ -165,7 +165,7 @@ function chartCriticalSpeed() {
   }
 
   const asymptote = `<line x1="${left}" y1="${y(cs)}" x2="${right}" y2="${y(cs)}" stroke="${C.gold}" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>`;
-  let marks = `<text x="${x(30)}" y="${y(cs) - 8}" fill="${C.gold}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">CS = 4,0 м/с</text>`;
+  let marks = `<text x="${x(30)}" y="${y(cs) - 8}" fill="${C.gold}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">CS = 3,0 м/с</text>`;
   const distances = [
     [5, '5 км'],
     [10, '10 км'],
@@ -372,15 +372,15 @@ function chartDurability() {
   const dMin = 0.6;
   const dMax = 1.05;
   const x = (d) => left + ((d - dMin) / (dMax - dMin)) * (right - left);
-  const tMin = 3 * 3600 + 10 * 60; // 3:10
-  const tMax = 6 * 3600; // 6:00
+  const tMin = 3 * 3600 + 30 * 60; // 3:30
+  const tMax = 6 * 3600 + 40 * 60; // 6:40
   const y = (sec) => bottom - ((tMax - sec) / (tMax - tMin)) * (bottom - top);
-  // Нижняя граница: T = 42,2 км / (CS × durability), CS = 5:00/км.
-  const cs = 1000 / 300;
+  // Нижняя граница: T = 42,2 км / (CS × durability), CS = 5:33/км.
+  const cs = 1000 / 333.333;
   const timeAt = (d) => 42195 / (cs * d);
 
   let grid = '';
-  for (const value of [3.5, 4, 4.5, 5, 5.5, 6]) {
+  for (const value of [3.5, 4, 4.5, 5, 5.5, 6, 6.5]) {
     const sec = value * 3600;
     grid += `<line x1="${left}" y1="${y(sec)}" x2="${right}" y2="${y(sec)}" stroke="${C.grid}" stroke-width="1"/>`;
     grid += `<text x="${left - 8}" y="${y(sec) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${Math.floor(value)}:${String(Math.round((value % 1) * 60)).padStart(2, '0')}</text>`;
@@ -426,7 +426,7 @@ function chartDurability() {
       `<polyline points="${points.join(' ')}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
       marks +
       `<text x="${x(0.6) + 10}" y="${y(timeAt(0.6)) - 28}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">мало длинных</text>` +
-      `<text x="${right}" y="${bottom - 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5" text-anchor="end">CS = 5:00/км, 42,2 км</text>`
+      `<text x="${right}" y="${bottom - 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5" text-anchor="end">CS = 5:33/км, 42,2 км</text>`
   );
 }
 
