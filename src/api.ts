@@ -437,6 +437,7 @@ export interface ScenarioForecast {
   paceSecPerKm: number;
   intervalPct: number | null;
   calibrated: boolean;
+  gainPct?: number;
 }
 
 export interface PlanScenarioResult {

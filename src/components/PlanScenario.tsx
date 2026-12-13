@@ -440,7 +440,8 @@ export default function PlanScenario() {
         . План модели остаётся отдельно; здесь ручная песочница.
         <br />
         «Сейчас» — сегодняшняя форма. Остальные три — прогноз на дату
-        старта; план и сценарий сравнивайте с «Без плана».
+        старта; план и сценарий сравнивайте с «Без плана». План —
+        проекция тренировочного отклика, не больше 10 %.
         {result?.inputs && (
           <>
             <br />
@@ -482,6 +483,9 @@ export default function PlanScenario() {
               {fmtDelta(result.modelPlan.seconds - result.current.seconds)} к сегодня
             </small>
           )}
+          {result?.modelPlan?.gainPct != null && (
+            <small>проекция +{result.modelPlan.gainPct}%</small>
+          )}
         </div>
         <div className="is-main">
           <span>Сценарий</span>
@@ -495,6 +499,9 @@ export default function PlanScenario() {
             <small>
               {fmtDelta(result.manual.seconds - result.current.seconds)} к сегодня
             </small>
+          )}
+          {result?.manual?.gainPct != null && (
+            <small>проекция +{result.manual.gainPct}%</small>
           )}
         </div>
       </div>
