@@ -10528,6 +10528,22 @@ button.dash-bar-col {
   padding-top: 0.55rem;
 }
 
+.scenario-paces-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.scenario-paces-head .account-hint {
+  margin: 0;
+  max-width: 42rem;
+}
+
+.scenario-paces-head .p-button {
+  flex-shrink: 0;
+}
+
 .scenario-pace-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

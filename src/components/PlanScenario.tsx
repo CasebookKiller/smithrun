@@ -411,6 +411,9 @@ export default function PlanScenario() {
         if (!initRef.current) {
           initRef.current = true;
           setPaces(res.paces);
+        } else if (nextPaces == null) {
+          // «Автоматически»: сервер вернул темпы по текущей форме и цели.
+          setPaces(res.paces);
         }
       } catch {
         if (id === seqRef.current) setError('Не удалось посчитать сценарий.');
@@ -746,9 +749,22 @@ export default function PlanScenario() {
 
       {paces && (
         <div className="scenario-paces">
-          <div className="account-hint">
-            Темпы будущих тренировок — в мин/км; ниже справочно секунды
-            для расчёта.
+          <div className="scenario-paces-head">
+            <div className="account-hint">
+              <b>Темпы будущих тренировок</b> — допущение сценария, а не
+              желаемый результат. По этим темпам модель строит
+              смоделированные тренировки и уже по ним считает прогноз.
+              По умолчанию подставлены из формы и цели.
+            </div>
+            <Button
+              size="small"
+              text
+              onClick={() => setPaces(null)}
+              title="Вернуть темпы, рассчитанные моделью"
+            >
+              <AppIcon name="restart_alt" size={16} />
+              <span>Автоматически</span>
+            </Button>
           </div>
           <div className="scenario-pace-grid">
             {[
