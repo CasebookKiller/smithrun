@@ -86,9 +86,6 @@ export default function ChartFigure({ src, alt, caption }: Props) {
       </figure>
 
       <div className="knowledge-chart-actions">
-        <span className="knowledge-chart-hint">
-          ↔ график можно прокрутить вбок
-        </span>
         <button
           type="button"
           className="chart-open-btn"

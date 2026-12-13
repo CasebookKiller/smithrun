@@ -6985,9 +6985,6 @@ button.dash-bar-col {
   max-width: 100%;
 }
 
-.knowledge-chart-hint {
-  display: none;
-}
 
 .knowledge-chart-actions {
   display: none;
@@ -7117,25 +7114,15 @@ button.dash-bar-col {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 0.3rem;
-    box-shadow: inset -18px 0 16px -16px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+    padding-bottom: 0;
   }
 
   .knowledge-figure.knowledge-chart img {
-    width: auto;
-    min-width: 620px;
+    width: 100%;
+    min-width: 0;
   }
 
-  .knowledge-chart-actions .knowledge-chart-hint {
-    display: block;
-    flex: 1;
-    margin: 0;
-    font-size: 0.68rem;
-    color: #8b93a7;
-    text-align: left;
-  }
 }
 
 .knowledge-meta {
@@ -11038,11 +11025,12 @@ button.dash-bar-col {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    overflow-x: auto;
+    overflow: hidden;
   }
 
   .scenario-forecast-chart svg {
-    min-width: 520px;
+    width: 100%;
+    min-width: 0;
   }
 
   .import-forecast-grid {
