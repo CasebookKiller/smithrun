@@ -139,6 +139,8 @@ export default function App() {
   const [focusRaceId, setFocusRaceId] = useState<string | null>(
     focusRaceFromHash
   );
+  // Переход из онбординга: сразу открыть форму нового старта.
+  const [prepareAutoCreate, setPrepareAutoCreate] = useState(false);
   const [learnSlug, setLearnSlug] = useState<string | null>(
     learnSlugFromLocation
   );
@@ -337,6 +339,7 @@ export default function App() {
   }, [retryTick]);
 
   const navigate = (next: View, raceId?: string) => {
+    if (next !== 'prepare') setPrepareAutoCreate(false);
     if (next === 'register') {
       pushPath('/register');
       setView('register');
@@ -540,6 +543,7 @@ export default function App() {
       <PreparePage
         brand={brand}
         focusRaceId={focusRaceId}
+        autoCreate={prepareAutoCreate}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenTraining={() => navigate('training')}
@@ -578,7 +582,10 @@ export default function App() {
         onOpenOwner={() => navigate('owner')}
         onLogout={logout}
         onHome={() => navigate('timeline')}
-        onOpenPrepare={() => navigate('prepare')}
+        onOpenPrepare={() => {
+          setPrepareAutoCreate(true);
+          navigate('prepare');
+        }}
         onOpenTraining={() => navigate('training')}
       />
     );

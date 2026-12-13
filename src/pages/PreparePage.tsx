@@ -3,7 +3,7 @@
 // «Подготовка» вне забега: сводка Zepp, планируемые старты, оценка
 // готовности и история ручных забегов. Панели раскрываются по нажатию.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
@@ -33,6 +33,8 @@ interface Props {
   onOpenAccount: () => void;
   onOpenTraining: () => void;
   onHome: () => void;
+  /** Открыть форму нового старта, если предстоящих стартов нет. */
+  autoCreate?: boolean;
 }
 
 type Priority = 'A' | 'B' | 'C';
@@ -852,6 +854,7 @@ export default function PreparePage({
   onOpenAccount,
   onOpenTraining,
   onHome,
+  autoCreate = false,
 }: Props) {
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [forecasts, setForecasts] = useState<RaceForecast[]>([]);
@@ -936,6 +939,14 @@ export default function PreparePage({
     setFormError(null);
     setFormOpen(true);
   };
+
+  // Из онбординга: если стартов ещё нет, сразу открываем форму.
+  const autoCreateDone = useRef(false);
+  useEffect(() => {
+    if (!autoCreate || plannedLoading || autoCreateDone.current) return;
+    autoCreateDone.current = true;
+    if (planned.length === 0) openCreate();
+  }, [autoCreate, plannedLoading, planned.length]);
 
   const openEdit = (race: PlannedRace) => {
     const target = race.target_time_sec ?? 0;

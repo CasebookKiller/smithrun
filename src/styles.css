@@ -10665,12 +10665,57 @@ button.dash-bar-col {
 .import-onboarding {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  margin-top: 0.55rem;
-  padding: 0.6rem;
-  border-radius: 12px;
-  border: 1px solid rgba(232, 168, 56, 0.28);
-  background: rgba(232, 168, 56, 0.05);
+  gap: 0.7rem;
+}
+
+.import-result {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.import-result > .app-icon {
+  color: #e8a838;
+}
+
+.import-result div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.import-result b {
+  font-size: 0.92rem;
+  color: #e7e9ee;
+}
+
+.import-result span {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.import-result + .import-onboarding-head {
+  margin-top: 0.1rem;
+}
+
+.account-actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.account-actions--stack .p-button {
+  justify-content: center;
+}
+
+.import-secondary {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .import-onboarding-head {
@@ -10683,7 +10728,7 @@ button.dash-bar-col {
 
 .import-forecast-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
   gap: 0.35rem;
 }
 

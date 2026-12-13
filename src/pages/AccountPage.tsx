@@ -1,6 +1,6 @@
 // src/pages/AccountPage.tsx
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Dialog } from 'primereact/dialog';
@@ -103,6 +103,13 @@ export default function AccountPage({
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importSummary, setImportSummary] = useState<FormSummary | null>(null);
+  const [importDialog, setImportDialog] = useState(false);
+  const [importResult, setImportResult] = useState<{
+    distanceKm: number;
+    durationSec: number;
+    date: string;
+  } | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   // Пароль
   const [curPass, setCurPass] = useState('');
@@ -304,9 +311,20 @@ export default function AccountPage({
               )} мин.`
             : 'Файл импортирован.'
         );
-        setImportSummary(
-          await api.trainingFormSummary().catch(() => null)
+        setImportResult(
+          res.run
+            ? {
+                distanceKm: res.run.distanceKm,
+                durationSec: res.run.durationSec,
+                date: res.run.date,
+              }
+            : null
         );
+        const summary = await api.trainingFormSummary().catch(() => null);
+        if (summary) {
+          setImportSummary(summary);
+          setImportDialog(true);
+        }
       }
     } catch (err) {
       const code = (err as { code?: string }).code;
@@ -768,15 +786,15 @@ export default function AccountPage({
               </span>
             </div>
             <p className="account-text">
-              Выгрузите тренировку из Garmin Connect, Polar Flow или другого
-              сервиса файлом FIT, GPX или TCX. Файл разберётся без OAuth и
-              партнёрских подключений.
+              Файл тренировки FIT, GPX или TCX из приложения часов — Garmin
+              Connect, Polar Flow, COROS, Strava. Подключаться к ним не нужно.
             </p>
             <div className="account-actions">
               <label className={`p-button p-component${importBusy ? ' p-disabled' : ''}`}>
                 <AppIcon name="attach_file" size={18} />
                 <span>{importBusy ? 'Импортируем…' : 'Выбрать FIT / GPX / TCX'}</span>
                 <input
+                  ref={importInputRef}
                   type="file"
                   accept=".fit,.gpx,.tcx"
                   className="sr-only"
@@ -792,60 +810,6 @@ export default function AccountPage({
             {importNotice && <div className="account-hint">{importNotice}</div>}
             {importError && <div className="account-error">{importError}</div>}
 
-            {importSummary && (
-              <div className="import-onboarding">
-                <div className="import-onboarding-head">
-                  <AppIcon name="insights" size={18} />
-                  <b>Что дальше</b>
-                </div>
-                {importSummary.predictions.length > 0 ? (
-                  <>
-                    <div className="import-forecast-grid">
-                      {importSummary.predictions
-                        .filter((item) =>
-                          [5, 10, 21.1, 42.2].includes(item.target)
-                        )
-                        .map((item) => (
-                          <div key={item.target}>
-                            <span>{item.target} км</span>
-                            <b>{fmtTarget(item.seconds)}</b>
-                            {item.intervalPct != null && (
-                              <em>±{Math.round(item.intervalPct)}%</em>
-                            )}
-                          </div>
-                        ))}
-                    </div>
-                    <div className="account-hint">
-                      Текущая форма по загруженным пробежкам.
-                      {importSummary.dataQuality === 'insufficient'
-                        ? ' Данных пока мало — прогноз будет уточняться.'
-                        : ''}
-                    </div>
-                    <div className="account-actions">
-                      <Button onClick={onOpenPrepare}>
-                        <AppIcon name="flag" size={18} />
-                        <span>Построить план к старту</span>
-                      </Button>
-                      <Button text onClick={onOpenTraining}>
-                        <span>Открыть тренировки</span>
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="account-hint">
-                      Для прогноза пока мало данных. Добавьте ещё пробежки
-                      или загрузите файл с более длинной историей.
-                    </div>
-                    <div className="account-actions">
-                      <Button text onClick={onOpenTraining}>
-                        <span>Открыть тренировки</span>
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
           </div>
         </div></details>
 
@@ -1042,6 +1006,96 @@ export default function AccountPage({
           />
         </section>
       </main>
+
+      <Dialog
+        visible={importDialog}
+        onHide={() => setImportDialog(false)}
+        header="Файл импортирован"
+        style={{ width: '480px', maxWidth: '94vw' }}
+        modal
+      >
+        <div className="import-onboarding">
+          {importResult && (
+            <div className="import-result">
+              <AppIcon name="directions_run" size={20} />
+              <div>
+                <b>
+                  {importResult.distanceKm} км ·{' '}
+                  {Math.round(importResult.durationSec / 60)} мин.
+                </b>
+                <span>
+                  {new Date(importResult.date + 'T00:00:00').toLocaleDateString(
+                    'ru-RU',
+                    { day: 'numeric', month: 'long' }
+                  )}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {importSummary && importSummary.predictions.length > 0 ? (
+            <>
+              <div className="import-onboarding-head">
+                <AppIcon name="insights" size={20} />
+                <b>Текущая форма</b>
+              </div>
+              <div className="import-forecast-grid">
+                {importSummary.predictions
+                  .filter((item) => [5, 10, 21.1, 42.2].includes(item.target))
+                  .map((item) => (
+                    <div key={item.target}>
+                      <span>{item.target} км</span>
+                      <b>{fmtTarget(item.seconds)}</b>
+                      {item.intervalPct != null && (
+                        <em>±{Math.round(item.intervalPct)}%</em>
+                      )}
+                    </div>
+                  ))}
+              </div>
+              <div className="account-hint">
+                {importSummary.dataQuality === 'insufficient'
+                  ? 'Данных пока мало — прогноз будет уточняться по новым пробежкам.'
+                  : 'Прогноз по загруженным пробежкам. Интервал показывает разброс.'}
+              </div>
+              <div className="account-actions account-actions--stack">
+                <Button onClick={() => { setImportDialog(false); onOpenPrepare(); }}>
+                  <AppIcon name="flag" size={18} />
+                  <span>Построить план к старту</span>
+                </Button>
+                <div className="import-secondary">
+                  <Button text onClick={() => { setImportDialog(false); importInputRef.current?.click(); }}>
+                    <AppIcon name="add" size={18} />
+                    <span>Загрузить ещё файл</span>
+                  </Button>
+                  <Button text onClick={() => { setImportDialog(false); onOpenTraining(); }}>
+                    <span>Тренировки</span>
+                  </Button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="import-onboarding-head">
+                <AppIcon name="insights" size={20} />
+                <b>Пока мало данных</b>
+              </div>
+              <div className="account-hint">
+                Для прогноза нужна история пробежек — обычно 5–10 тренировок.
+                Загрузите ещё файлы, и форма появится.
+              </div>
+              <div className="account-actions account-actions--stack">
+                <Button onClick={() => { setImportDialog(false); importInputRef.current?.click(); }}>
+                  <AppIcon name="add" size={18} />
+                  <span>Загрузить ещё файл</span>
+                </Button>
+                <Button text onClick={() => { setImportDialog(false); onOpenTraining(); }}>
+                  <span>Открыть тренировки</span>
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </Dialog>
 
       <Dialog
         visible={deleteOpen}
