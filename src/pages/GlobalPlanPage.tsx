@@ -551,6 +551,19 @@ export function GlobalPlanView({
                   </>
                 )}
 
+                <PlanBoard
+                  plan={plan}
+                  saved={saved}
+                  today={today}
+                  readiness={morning}
+                  onStatus={(workoutId, status) =>
+                    void setWorkoutStatus(workoutId, status)
+                  }
+                  onReadinessAction={(workoutId, action) =>
+                    void readinessAction(workoutId, action)
+                  }
+                />
+
                 {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
                   .filter((quality) => qualityHint(quality))
                   .length > 0 && (
@@ -649,18 +662,6 @@ export function GlobalPlanView({
                   </div>
                 </details>
 
-                <PlanBoard
-                  plan={plan}
-                  saved={saved}
-                  today={today}
-                  readiness={morning}
-                  onStatus={(workoutId, status) =>
-                    void setWorkoutStatus(workoutId, status)
-                  }
-                  onReadinessAction={(workoutId, action) =>
-                    void readinessAction(workoutId, action)
-                  }
-                />
               </div>
             </section>
 
