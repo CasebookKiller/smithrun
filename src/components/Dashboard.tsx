@@ -316,22 +316,11 @@ function LoadPanel({
           selected={selectedPoint}
           className="dash-load-chart"
         />
-      </div>
-      {point && (
-        <div className="load-point">
-          <b>{fmtDay(point.date)}</b>
-          <span>
-            Тренированность <b>{fmtNum(point.ctl)}</b>
-          </span>
-          <span>
-            Усталость <b>{fmtNum(point.atl)}</b>
-          </span>
-          <span>
-            Форма <b>{fmtNum(point.tsb)}</b>
-          </span>
-        </div>
-      )}
-      <div className="load-dialog-tools">
+      <div
+        className="load-dialog-tools"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+      >
         <Button
           size="small"
           text
@@ -362,6 +351,21 @@ function LoadPanel({
           <AppIcon name="restart_alt" size={16} />
         </Button>
       </div>
+      </div>
+      {point && (
+        <div className="load-point">
+          <b>{fmtDay(point.date)}</b>
+          <span>
+            Тренированность <b>{fmtNum(point.ctl)}</b>
+          </span>
+          <span>
+            Усталость <b>{fmtNum(point.atl)}</b>
+          </span>
+          <span>
+            Форма <b>{fmtNum(point.tsb)}</b>
+          </span>
+        </div>
+      )}
       <div className="dash-load-legend">
         <span className="is-ctl">Тренированность</span>
         <span className="is-atl">Усталость</span>

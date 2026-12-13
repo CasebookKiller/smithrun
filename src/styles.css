@@ -5828,6 +5828,7 @@ button.dash-bar-col {
 }
 
 .load-dialog-chart {
+  position: relative;
   width: 100%;
   height: clamp(120px, calc(92vh - 330px), 520px);
   touch-action: none;
@@ -5867,16 +5868,11 @@ button.dash-bar-col {
 
 .load-overlay .load-dialog-tools {
   position: absolute;
-  top: 0.25rem;
+  top: auto;
   left: 0.25rem;
+  bottom: 0.25rem;
   z-index: 3;
   width: auto;
-  padding: 0.1rem 0.2rem;
-  border-radius: 10px;
-  background: rgba(18, 22, 31, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .load-overlay .load-dialog-tools .p-button {
@@ -5945,10 +5941,20 @@ button.dash-bar-col {
 }
 
 .load-dialog-tools {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 3;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 10px;
+  background: rgba(18, 22, 31, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .load-dialog-tools .p-button {
