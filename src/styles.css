@@ -10547,3 +10547,116 @@ button.dash-bar-col {
 .dash-next-projection.is-stale {
   color: #e8a838;
 }
+
+/* Калибровка проекции (owner) */
+.calibration-badge {
+  margin-left: auto;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.calibration-badge.is-ok {
+  border-color: rgba(111, 179, 255, 0.45);
+  color: #6fb3ff;
+}
+
+.calibration-indicator {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.06);
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  color: #e8a838;
+}
+
+.calibration-indicator.is-ok {
+  background: rgba(111, 179, 255, 0.06);
+  border-color: rgba(111, 179, 255, 0.25);
+  color: #6fb3ff;
+}
+
+.calibration-indicator div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.calibration-indicator b {
+  color: #e7e9ee;
+  font-size: 0.82rem;
+}
+
+.calibration-indicator span {
+  color: #8b93a7;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.calibration-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.calibration-counts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.calibration-counts b {
+  font-size: 0.9rem;
+  color: #e7e9ee;
+}
+
+.calibration-counts span {
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+
+.calibration-note {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #8b93a7;
+}
+
+.calibration-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.calibration-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.calibration-grid .p-inputnumber,
+.calibration-grid .p-inputnumber-input {
+  width: 100%;
+}
+
+.calibration-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .calibration-counts,
+  .calibration-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

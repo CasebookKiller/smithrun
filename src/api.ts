@@ -441,6 +441,28 @@ export interface ScenarioForecast {
   gainPct?: number;
 }
 
+export interface CalibrationSettings {
+  enabled: boolean;
+  volumeWeight: number;
+  qualityWeight: number;
+  longWeight: number;
+  cap: number;
+}
+
+export interface CalibrationData {
+  ok: true;
+  enough: boolean;
+  requirements: { usersWithRaces: number; raceResults: number };
+  counts: {
+    users: number;
+    activeUsers: number;
+    usersWithRaces: number;
+    raceResults: number;
+    runs: number;
+  };
+  settings: CalibrationSettings;
+}
+
 export interface PlanScenarioResult {
   ok: true;
   race: { date: string; distanceKm: number };
@@ -2002,6 +2024,15 @@ export const api = {
     return request<{ ok: true; id: string; createdAt: string }>(
       '/training/plan/scenario/draft',
       { method: 'POST', body: JSON.stringify(body) }
+    );
+  },
+  async calibration() {
+    return request<CalibrationData>('/admin/calibration');
+  },
+  async saveCalibration(settings: Partial<CalibrationSettings>) {
+    return request<{ ok: true; settings: CalibrationSettings }>(
+      '/admin/calibration',
+      { method: 'PUT', body: JSON.stringify(settings) }
     );
   },
   async planScenario(body: {
