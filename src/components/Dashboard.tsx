@@ -34,6 +34,10 @@ import { fmtDay, fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import { learnPath } from '../lib/router';
 import LogoSpinner from './LogoSpinner';
+import {
+  enterElementFullscreen,
+  exitFullscreen,
+} from '../lib/fullscreen';
 
 const PERIODS = [90, 182, 365];
 
@@ -248,6 +252,121 @@ function LoadChart({
   );
 }
 
+function LoadPanel({
+  load,
+  max,
+  viewStart,
+  viewSpan,
+  selectedPoint,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onWheel,
+  onZoom,
+  onReset,
+  onSelect,
+}: {
+  load: TrainingLoad;
+  max: number;
+  viewStart: number;
+  viewSpan: number;
+  selectedPoint: number | null;
+  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onWheel: (event: React.WheelEvent<HTMLDivElement>) => void;
+  onZoom: (factor: number) => void;
+  onReset: () => void;
+  onSelect: (index: number) => void;
+}) {
+  const point = selectedPoint != null ? load.series[selectedPoint] : null;
+  return (
+    <div className="load-dialog-body">
+      <div className="dash-load-stats">
+        <div>
+          <b>{fmtNum(load.current?.ctl ?? 0)}</b>
+          <span>Тренированность · 45 дн</span>
+        </div>
+        <div>
+          <b>{fmtNum(load.current?.atl ?? 0)}</b>
+          <span>Усталость · 12 дн</span>
+        </div>
+        <div>
+          <b>{fmtNum(load.current?.tsb ?? 0)}</b>
+          <span>Форма</span>
+        </div>
+      </div>
+      <div
+        className="load-dialog-chart"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onWheel={onWheel}
+      >
+        <LoadChart
+          series={load.series}
+          max={max}
+          width={600}
+          height={260}
+          start={viewStart}
+          span={viewSpan}
+          selected={selectedPoint}
+          onSelect={onSelect}
+          className="dash-load-chart"
+        />
+      </div>
+      {point && (
+        <div className="load-point">
+          <b>{fmtDay(point.date)}</b>
+          <span>
+            Тренированность <b>{fmtNum(point.ctl)}</b>
+          </span>
+          <span>
+            Усталость <b>{fmtNum(point.atl)}</b>
+          </span>
+          <span>
+            Форма <b>{fmtNum(point.tsb)}</b>
+          </span>
+        </div>
+      )}
+      <div className="load-dialog-tools">
+        <Button
+          size="small"
+          text
+          rounded
+          aria-label="Уменьшить масштаб"
+          onClick={() => onZoom(1.25)}
+        >
+          <AppIcon name="remove" size={16} />
+        </Button>
+        <span>{Math.round((1 / viewSpan) * 10) / 10}×</span>
+        <Button
+          size="small"
+          text
+          rounded
+          aria-label="Увеличить масштаб"
+          onClick={() => onZoom(0.8)}
+        >
+          <AppIcon name="add" size={16} />
+        </Button>
+        <Button size="small" text onClick={onReset}>
+          Сбросить
+        </Button>
+      </div>
+      <div className="dash-load-legend">
+        <span className="is-ctl">Тренированность</span>
+        <span className="is-atl">Усталость</span>
+        <span className="dash-load-days">90 дней</span>
+      </div>
+      <div className="account-hint">
+        Щипок или колесо — масштаб, перетаскивание — сдвиг. Нажмите на
+        день — показатели.
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({
   onOpenPrepare,
   onOpenRace,
@@ -297,9 +416,11 @@ export default function Dashboard({
   const summaryCache = useRef(new Map<number, TrainingSummary>());
   const toast = useRef<Toast>(null);
   const [loadDialog, setLoadDialog] = useState(false);
+  const [loadOverlay, setLoadOverlay] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<number | null>(null);
   const [viewStart, setViewStart] = useState(0);
   const [viewSpan, setViewSpan] = useState(1);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const chartMoved = useRef(false);
   const chartPointers = useRef(new Map<number, { x: number; y: number }>());
   const chartGesture = useRef<null | {
@@ -497,10 +618,19 @@ export default function Dashboard({
     1,
     ...(load?.series ?? []).flatMap((point) => [point.ctl, point.atl])
   );
+  useEffect(() => {
+    if (!loadOverlay) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [loadOverlay]);
+
   const clamp = (value: number, min: number, max: number) =>
     Math.max(min, Math.min(max, value));
 
-  const openLoadDialog = (index?: number) => {
+  const openLoadView = (index?: number) => {
     setViewStart(0);
     setViewSpan(1);
     setSelectedPoint(
@@ -508,7 +638,19 @@ export default function Dashboard({
     );
     chartPointers.current.clear();
     chartGesture.current = null;
-    setLoadDialog(true);
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      setLoadOverlay(true);
+      window.setTimeout(() => {
+        if (overlayRef.current) void enterElementFullscreen(overlayRef.current);
+      }, 60);
+    } else {
+      setLoadDialog(true);
+    }
+  };
+
+  const closeLoadOverlay = async () => {
+    await exitFullscreen();
+    setLoadOverlay(false);
   };
 
   const selectPoint = (index: number) => {
@@ -1206,7 +1348,7 @@ export default function Dashboard({
                   width={300}
                   height={70}
                   className="dash-load-chart"
-                  onSelect={(index) => openLoadDialog(index)}
+                  onSelect={(index) => openLoadView(index)}
                 />
                 <Button
                   size="small"
@@ -1214,7 +1356,7 @@ export default function Dashboard({
                   rounded
                   className="dash-load-fs"
                   aria-label="Открыть график в большом окне"
-                  onClick={() => openLoadDialog()}
+                  onClick={() => openLoadView()}
                 >
                   <AppIcon name="open_in_full" size={18} />
                 </Button>
@@ -1272,97 +1414,58 @@ export default function Dashboard({
             maximizable
             dismissableMask
           >
-            <div className="load-dialog-body">
-              <div className="dash-load-stats">
-                <div>
-                  <b>{fmtNum(load.current.ctl)}</b>
-                  <span>Тренированность · 45 дн</span>
-                </div>
-                <div>
-                  <b>{fmtNum(load.current.atl)}</b>
-                  <span>Усталость · 12 дн</span>
-                </div>
-                <div>
-                  <b>{fmtNum(load.current.tsb)}</b>
-                  <span>Форма</span>
-                </div>
-              </div>
-              <div
-                className="load-dialog-chart"
-                onPointerDown={chartPointerDown}
-                onPointerMove={chartPointerMove}
-                onPointerUp={chartPointerUp}
-                onPointerCancel={chartPointerUp}
-                onWheel={chartWheel}
-              >
-                <LoadChart
-                  series={load.series}
-                  max={loadMax}
-                  width={600}
-                  height={260}
-                  start={viewStart}
-                  span={viewSpan}
-                  selected={selectedPoint}
-                  onSelect={selectPoint}
-                  className="dash-load-chart"
-                />
-              </div>
-              {selectedPoint != null && load.series[selectedPoint] && (
-                <div className="load-point">
-                  <b>{fmtDay(load.series[selectedPoint].date)}</b>
-                  <span>
-                    Тренированность{' '}
-                    <b>{fmtNum(load.series[selectedPoint].ctl)}</b>
-                  </span>
-                  <span>
-                    Усталость <b>{fmtNum(load.series[selectedPoint].atl)}</b>
-                  </span>
-                  <span>
-                    Форма <b>{fmtNum(load.series[selectedPoint].tsb)}</b>
-                  </span>
-                </div>
-              )}
-              <div className="load-dialog-tools">
-                <Button
-                  size="small"
-                  text
-                  rounded
-                  aria-label="Уменьшить масштаб"
-                  onClick={() => zoomChart(1.25)}
-                >
-                  <AppIcon name="remove" size={16} />
-                </Button>
-                <span>{Math.round((1 / viewSpan) * 10) / 10}×</span>
-                <Button
-                  size="small"
-                  text
-                  rounded
-                  aria-label="Увеличить масштаб"
-                  onClick={() => zoomChart(0.8)}
-                >
-                  <AppIcon name="add" size={16} />
-                </Button>
-                <Button
-                  size="small"
-                  text
-                  onClick={() => {
-                    setViewStart(0);
-                    setViewSpan(1);
-                  }}
-                >
-                  Сбросить
-                </Button>
-              </div>
-              <div className="dash-load-legend">
-                <span className="is-ctl">Тренированность</span>
-                <span className="is-atl">Усталость</span>
-                <span className="dash-load-days">90 дней</span>
-              </div>
-              <div className="account-hint">
-                Щипок или колесо — масштаб, перетаскивание — сдвиг. Нажмите на день — показатели.
-              </div>
-            </div>
+            <LoadPanel
+              load={load}
+              max={loadMax}
+              viewStart={viewStart}
+              viewSpan={viewSpan}
+              selectedPoint={selectedPoint}
+              onPointerDown={chartPointerDown}
+              onPointerMove={chartPointerMove}
+              onPointerUp={chartPointerUp}
+              onWheel={chartWheel}
+              onZoom={zoomChart}
+              onReset={() => {
+                setViewStart(0);
+                setViewSpan(1);
+              }}
+              onSelect={selectPoint}
+            />
           </Dialog>
+        )}
+
+        {loadOverlay && load?.current && (
+          <div className="load-overlay" ref={overlayRef}>
+            <div className="load-overlay-head">
+              <b>Нагрузка и восстановление</b>
+              <Button
+                size="small"
+                text
+                rounded
+                aria-label="Закрыть полноэкранный график"
+                onClick={() => void closeLoadOverlay()}
+              >
+                <AppIcon name="close" size={20} />
+              </Button>
+            </div>
+            <LoadPanel
+              load={load}
+              max={loadMax}
+              viewStart={viewStart}
+              viewSpan={viewSpan}
+              selectedPoint={selectedPoint}
+              onPointerDown={chartPointerDown}
+              onPointerMove={chartPointerMove}
+              onPointerUp={chartPointerUp}
+              onWheel={chartWheel}
+              onZoom={zoomChart}
+              onReset={() => {
+                setViewStart(0);
+                setViewSpan(1);
+              }}
+              onSelect={selectPoint}
+            />
+          </div>
         )}
 
         <article className="dash-card dash-notes">
