@@ -2,7 +2,14 @@
 //
 // Дашборд главной: форма за период, ближайший старт и текущая неделя плана.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
@@ -19,20 +26,14 @@ import {
   type SleepSummary,
   type TrainingLoad,
   type TrainingSummary,
+  type TrainingLoadPoint,
 } from '../api';
 import AppIcon from './AppIcon';
 import HrZonesCard from './HrZonesCard';
-import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
+import { fmtDay, fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import { learnPath } from '../lib/router';
 import LogoSpinner from './LogoSpinner';
-import {
-  currentFullscreenElement,
-  enterElementFullscreen,
-  exitFullscreen,
-  fullscreenSupported,
-  onFullscreenChange,
-} from '../lib/fullscreen';
 
 const PERIODS = [90, 182, 365];
 
@@ -133,6 +134,120 @@ function trendClass(value: number | null): string {
   return value > 0 ? 'is-up' : 'is-down';
 }
 
+function LoadChart({
+  series,
+  max,
+  width,
+  height,
+  start = 0,
+  span = 1,
+  className,
+  selected = null,
+  onSelect,
+}: {
+  series: TrainingLoadPoint[];
+  max: number;
+  width: number;
+  height: number;
+  start?: number;
+  span?: number;
+  className?: string;
+  selected?: number | null;
+  onSelect?: (index: number) => void;
+}) {
+  const path = (key: 'ctl' | 'atl') => {
+    if (series.length === 0) return '';
+    const pad = Math.max(3, height * 0.06);
+    const usable = height - pad * 2;
+    return series
+      .map((point, index) => {
+        const x = series.length > 1 ? (index / (series.length - 1)) * width : 0;
+        const y = height - pad - (point[key] / max) * usable;
+        return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+      })
+      .join(' ');
+  };
+  const viewWidth = width * span;
+  const viewX = width * start;
+  return (
+    <svg
+      className={className}
+      viewBox={`${viewX} 0 ${viewWidth} ${height}`}
+      preserveAspectRatio="none"
+      aria-label="Тренированность и усталость"
+    >
+      <polyline className="load-line is-ctl" points={path('ctl')} />
+      <polyline className="load-line is-atl" points={path('atl')} />
+      {onSelect &&
+        series.map((point, index) => {
+          const step = series.length > 1 ? width / (series.length - 1) : width;
+          const x =
+            series.length > 1 ? (index / (series.length - 1)) * width : 0;
+          return (
+            <rect
+              key={`hit-${point.date}`}
+              x={Math.max(0, x - step / 2)}
+              y={0}
+              width={step}
+              height={height}
+              fill="transparent"
+              style={{ cursor: 'pointer' }}
+              onClick={() => onSelect(index)}
+            />
+          );
+        })}
+      {selected != null && series[selected] && (
+        <g pointerEvents="none">
+          <line
+            x1={
+              series.length > 1
+                ? (selected / (series.length - 1)) * width
+                : 0
+            }
+            y1={0}
+            x2={
+              series.length > 1
+                ? (selected / (series.length - 1)) * width
+                : 0
+            }
+            y2={height}
+            stroke="rgba(255,255,255,0.3)"
+            strokeDasharray="3 3"
+          />
+          <circle
+            cx={
+              series.length > 1
+                ? (selected / (series.length - 1)) * width
+                : 0
+            }
+            cy={
+              height -
+              Math.max(3, height * 0.06) -
+              (series[selected].ctl / max) * (height - Math.max(3, height * 0.06) * 2)
+            }
+            r={3}
+            fill="#e8a838"
+          />
+          <circle
+            cx={
+              series.length > 1
+                ? (selected / (series.length - 1)) * width
+                : 0
+            }
+            cy={
+              height -
+              Math.max(3, height * 0.06) -
+              (series[selected].atl / max) * (height - Math.max(3, height * 0.06) * 2)
+            }
+            r={3}
+            fill="#6fb3ff"
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export default function Dashboard({
   onOpenPrepare,
   onOpenRace,
@@ -181,10 +296,21 @@ export default function Dashboard({
   // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
   const summaryCache = useRef(new Map<number, TrainingSummary>());
   const toast = useRef<Toast>(null);
-  const loadCardRef = useRef<HTMLElement | null>(null);
-  const [loadFullscreen, setLoadFullscreen] = useState(false);
-  const [loadZoom, setLoadZoom] = useState(1);
-  const fsSupported = useMemo(() => fullscreenSupported(), []);
+  const [loadDialog, setLoadDialog] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<number | null>(null);
+  const [viewStart, setViewStart] = useState(0);
+  const [viewSpan, setViewSpan] = useState(1);
+  const chartMoved = useRef(false);
+  const chartPointers = useRef(new Map<number, { x: number; y: number }>());
+  const chartGesture = useRef<null | {
+    mode: 'pan' | 'pinch';
+    startX: number;
+    startY: number;
+    startStart: number;
+    startSpan: number;
+    startDistance: number;
+    center: number;
+  }>(null);
 
   const loadSummary = useCallback(async (period: number) => {
     const seq = ++requestSeq.current;
@@ -371,59 +497,126 @@ export default function Dashboard({
     1,
     ...(load?.series ?? []).flatMap((point) => [point.ctl, point.atl])
   );
-  useEffect(
-    () =>
-      onFullscreenChange(() => {
-        const active = currentFullscreenElement() === loadCardRef.current;
-        setLoadFullscreen(active);
-        if (!active) setLoadZoom(1);
-      }),
-    []
-  );
+  const clamp = (value: number, min: number, max: number) =>
+    Math.max(min, Math.min(max, value));
 
-  const toggleLoadFullscreen = async () => {
-    const orientation = screen.orientation as ScreenOrientation & {
-      lock?: (value: string) => Promise<void>;
-      unlock?: () => void;
-    };
-    if (loadFullscreen) {
-      try {
-        orientation.unlock?.();
-      } catch {
-        /* не поддерживается */
-      }
-      await exitFullscreen();
-      setLoadZoom(1);
-    } else if (loadCardRef.current) {
-      await enterElementFullscreen(loadCardRef.current);
-      try {
-        await orientation.lock?.('landscape');
-      } catch {
-        /* iOS и часть браузеров не умеют блокировать ориентацию */
-      }
+  const openLoadDialog = (index?: number) => {
+    setViewStart(0);
+    setViewSpan(1);
+    setSelectedPoint(
+      index ?? ((load?.series.length ?? 0) - 1 || null)
+    );
+    chartPointers.current.clear();
+    chartGesture.current = null;
+    setLoadDialog(true);
+  };
+
+  const selectPoint = (index: number) => {
+    if (!chartMoved.current) setSelectedPoint(index);
+  };
+
+  const zoomChart = (factor: number) => {
+    setViewSpan((span) => {
+      const next = clamp(span * factor, 0.25, 1);
+      setViewStart((start) =>
+        clamp(start + span / 2 - next / 2, 0, 1 - next)
+      );
+      return next;
+    });
+  };
+
+  const chartPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    chartMoved.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    chartPointers.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    const points = [...chartPointers.current.values()];
+    if (points.length === 1) {
+      chartGesture.current = {
+        mode: 'pan',
+        startX: event.clientX,
+        startY: event.clientY,
+        startStart: viewStart,
+        startSpan: viewSpan,
+        startDistance: 0,
+        center: 0.5,
+      };
+    } else if (points.length === 2) {
+      const [a, b] = points;
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const rect = event.currentTarget.getBoundingClientRect();
+      const center = ((a.x + b.x) / 2 - rect.left) / rect.width;
+      chartGesture.current = {
+        mode: 'pinch',
+        startX: 0,
+        startY: 0,
+        startStart: viewStart,
+        startSpan: viewSpan,
+        startDistance: Math.max(1, distance),
+        center: clamp(center, 0, 1),
+      };
     }
-    setLoadFullscreen(currentFullscreenElement() === loadCardRef.current);
   };
 
-  const loadPath = (key: 'ctl' | 'atl', width: number, height: number) => {
-    const points = load?.series ?? [];
-    if (points.length === 0) return '';
-    const pad = Math.max(3, height * 0.06);
-    const usable = height - pad * 2;
-    return points
-      .map((point, index) => {
-        const x = points.length > 1 ? (index / (points.length - 1)) * width : 0;
-        const y = height - pad - (point[key] / loadMax) * usable;
-        return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
-      })
-      .join(' ');
+  const chartPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const pointer = chartPointers.current.get(event.pointerId);
+    if (!pointer) return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    const gesture = chartGesture.current;
+    if (!gesture) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (
+      Math.abs(event.clientX - gesture.startX) > 4 ||
+      Math.abs(event.clientY - gesture.startY) > 4
+    ) {
+      chartMoved.current = true;
+    }
+    if (gesture.mode === 'pan' && chartPointers.current.size === 1) {
+      const dx = event.clientX - gesture.startX;
+      setViewStart(
+        clamp(
+          gesture.startStart - (dx / rect.width) * gesture.startSpan,
+          0,
+          1 - gesture.startSpan
+        )
+      );
+      return;
+    }
+    const points = [...chartPointers.current.values()];
+    if (gesture.mode === 'pinch' && points.length >= 2) {
+      const [a, b] = points;
+      const distance = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+      const span = clamp(
+        gesture.startSpan * (gesture.startDistance / distance),
+        0.25,
+        1
+      );
+      const world = gesture.startStart + gesture.center * gesture.startSpan;
+      setViewSpan(span);
+      setViewStart(clamp(world - gesture.center * span, 0, 1 - span));
+    }
   };
 
-  const chartWidth = loadFullscreen ? 600 : 300;
-  const chartHeight = loadFullscreen ? 240 : 70;
-  const chartZoom = loadFullscreen ? loadZoom : 1;
-  const chartViewWidth = chartWidth / chartZoom;
-  const chartViewX = chartWidth - chartViewWidth;
+  const chartPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    chartPointers.current.delete(event.pointerId);
+    if (chartPointers.current.size < 2) chartGesture.current = null;
+  };
+
+  const chartWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const rect = event.currentTarget.getBoundingClientRect();
+    const cursor = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    const factor = event.deltaY > 0 ? 1.12 : 0.89;
+    setViewSpan((span) => {
+      const next = clamp(span * factor, 0.25, 1);
+      const world = viewStart + cursor * span;
+      setViewStart(clamp(world - cursor * next, 0, 1 - next));
+      return next;
+    });
+  };
 
   const saveBody = async () => {
     const weight = bodyWeight.trim()
@@ -979,7 +1172,7 @@ export default function Dashboard({
         )}
 
         {load?.current && (
-          <article className="dash-card dash-load" ref={loadCardRef}>
+          <article className="dash-card dash-load">
             <div className="dash-head">
               <span className="dash-title">
                 <AppIcon name="battery_charging_full" size={18} /> Нагрузка и
@@ -1007,74 +1200,26 @@ export default function Dashboard({
             </div>
             {load.series.length > 1 && (
               <div className="dash-load-chart-wrap">
-                <svg
+                <LoadChart
+                  series={load.series}
+                  max={loadMax}
+                  width={300}
+                  height={70}
                   className="dash-load-chart"
-                  viewBox={`${chartViewX} 0 ${chartViewWidth} ${chartHeight}`}
-                  preserveAspectRatio={
-                    loadFullscreen ? 'xMidYMid meet' : 'none'
-                  }
-                  aria-label="Тренированность и усталость за 90 дней"
+                  onSelect={(index) => openLoadDialog(index)}
+                />
+                <Button
+                  size="small"
+                  text
+                  rounded
+                  className="dash-load-fs"
+                  aria-label="Открыть график в большом окне"
+                  onClick={() => openLoadDialog()}
                 >
-                  <polyline
-                    className="load-line is-ctl"
-                    points={loadPath('ctl', chartWidth, chartHeight)}
-                  />
-                  <polyline
-                    className="load-line is-atl"
-                    points={loadPath('atl', chartWidth, chartHeight)}
-                  />
-                </svg>
-                {loadFullscreen && (
-                  <div className="dash-load-zoom">
-                    <Button
-                      size="small"
-                      text
-                      rounded
-                      aria-label="Уменьшить масштаб графика"
-                      onClick={() =>
-                        setLoadZoom((value) => Math.max(1, value - 0.5))
-                      }
-                    >
-                      <AppIcon name="remove" size={16} />
-                    </Button>
-                    <span>{loadZoom.toFixed(1)}×</span>
-                    <Button
-                      size="small"
-                      text
-                      rounded
-                      aria-label="Увеличить масштаб графика"
-                      onClick={() =>
-                        setLoadZoom((value) => Math.min(3, value + 0.5))
-                      }
-                    >
-                      <AppIcon name="add" size={16} />
-                    </Button>
-                  </div>
-                )}
-                {fsSupported && (
-                  <Button
-                    size="small"
-                    text
-                    rounded
-                    className="dash-load-fs"
-                    aria-label={
-                      loadFullscreen
-                        ? 'Выйти из полноэкранного графика'
-                        : 'Открыть график на весь экран'
-                    }
-                    onClick={() => void toggleLoadFullscreen()}
-                  >
-                    <AppIcon
-                      name={loadFullscreen ? 'fullscreen_exit' : 'fullscreen'}
-                      size={18}
-                    />
-                  </Button>
-                )}
+                  <AppIcon name="open_in_full" size={18} />
+                </Button>
               </div>
             )}
-            <div className="dash-load-rotate">
-              Поверните телефон горизонтально — график станет крупнее
-            </div>
             <div className="dash-load-legend">
               <span className="is-ctl">Тренированность</span>
               <span className="is-atl">Усталость</span>
@@ -1114,6 +1259,110 @@ export default function Dashboard({
               </div>
             )}
           </article>
+        )}
+
+        {load?.current && (
+          <Dialog
+            visible={loadDialog}
+            onHide={() => setLoadDialog(false)}
+            header="Нагрузка и восстановление"
+            className="load-dialog"
+            style={{ width: 'min(1100px, 94vw)' }}
+            modal
+            maximizable
+            dismissableMask
+          >
+            <div className="load-dialog-body">
+              <div className="dash-load-stats">
+                <div>
+                  <b>{fmtNum(load.current.ctl)}</b>
+                  <span>Тренированность · 45 дн</span>
+                </div>
+                <div>
+                  <b>{fmtNum(load.current.atl)}</b>
+                  <span>Усталость · 12 дн</span>
+                </div>
+                <div>
+                  <b>{fmtNum(load.current.tsb)}</b>
+                  <span>Форма</span>
+                </div>
+              </div>
+              <div
+                className="load-dialog-chart"
+                onPointerDown={chartPointerDown}
+                onPointerMove={chartPointerMove}
+                onPointerUp={chartPointerUp}
+                onPointerCancel={chartPointerUp}
+                onWheel={chartWheel}
+              >
+                <LoadChart
+                  series={load.series}
+                  max={loadMax}
+                  width={600}
+                  height={260}
+                  start={viewStart}
+                  span={viewSpan}
+                  selected={selectedPoint}
+                  onSelect={selectPoint}
+                  className="dash-load-chart"
+                />
+              </div>
+              {selectedPoint != null && load.series[selectedPoint] && (
+                <div className="load-point">
+                  <b>{fmtDay(load.series[selectedPoint].date)}</b>
+                  <span>
+                    Тренированность{' '}
+                    <b>{fmtNum(load.series[selectedPoint].ctl)}</b>
+                  </span>
+                  <span>
+                    Усталость <b>{fmtNum(load.series[selectedPoint].atl)}</b>
+                  </span>
+                  <span>
+                    Форма <b>{fmtNum(load.series[selectedPoint].tsb)}</b>
+                  </span>
+                </div>
+              )}
+              <div className="load-dialog-tools">
+                <Button
+                  size="small"
+                  text
+                  rounded
+                  aria-label="Уменьшить масштаб"
+                  onClick={() => zoomChart(1.25)}
+                >
+                  <AppIcon name="remove" size={16} />
+                </Button>
+                <span>{Math.round((1 / viewSpan) * 10) / 10}×</span>
+                <Button
+                  size="small"
+                  text
+                  rounded
+                  aria-label="Увеличить масштаб"
+                  onClick={() => zoomChart(0.8)}
+                >
+                  <AppIcon name="add" size={16} />
+                </Button>
+                <Button
+                  size="small"
+                  text
+                  onClick={() => {
+                    setViewStart(0);
+                    setViewSpan(1);
+                  }}
+                >
+                  Сбросить
+                </Button>
+              </div>
+              <div className="dash-load-legend">
+                <span className="is-ctl">Тренированность</span>
+                <span className="is-atl">Усталость</span>
+                <span className="dash-load-days">90 дней</span>
+              </div>
+              <div className="account-hint">
+                Щипок или колесо — масштаб, перетаскивание — сдвиг. Нажмите на день — показатели.
+              </div>
+            </div>
+          </Dialog>
         )}
 
         <article className="dash-card dash-notes">
