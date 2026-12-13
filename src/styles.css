@@ -49,6 +49,32 @@ body,
 
 html {
   background: #0f131b;
+  scrollbar-width: thin;
+  scrollbar-color: #e8a838 rgba(255, 255, 255, 0.06);
+}
+
+/* Основная полоса прокрутки — в цветах приложения */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid #12161f;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e8a838 0%, #8a6420 100%);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f0b84e 0%, #a97a2a 100%);
+}
+
+*::-webkit-scrollbar-corner {
+  background: #12161f;
 }
 
 body {
