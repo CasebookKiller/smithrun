@@ -5815,6 +5815,7 @@ button.dash-bar-col {
 .load-dialog .p-dialog-content {
   background: #12161f;
   overflow: hidden;
+  padding-top: 0.7rem;
   max-height: calc(92vh - 3.5rem);
 }
 
