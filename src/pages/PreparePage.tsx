@@ -1313,7 +1313,7 @@ export default function PreparePage({
             </span>
             {forecastsByRace[race.id][0]?.forecast_at && (
               <span className="prep-race-forecast-at">
-                {fmtShort(forecastsByRace[race.id][0].forecast_at)}
+                {fmtShort(forecastsByRace[race.id][0].forecast_at ?? '')}
               </span>
             )}
             {forecastsByRace[race.id].map((forecast) => (
