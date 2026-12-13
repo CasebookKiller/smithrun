@@ -279,22 +279,41 @@ export default function PlanScenario() {
   const [paces, setPaces] = useState<Record<string, number> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const initRef = useRef(false);
   const seqRef = useRef(0);
 
   useEffect(() => {
-    api
-      .globalPlan()
-      .then((res) => {
+    (async () => {
+      try {
+        const res = await api.globalPlan();
         const planWeeks = cloneWeeks(res.plan.weeks);
         const today = new Date().toISOString().slice(0, 10);
         const current = planWeeks.findIndex((week) => week.endDate >= today);
         setPlan(res.plan);
-        setWeeks(planWeeks);
         setModelWeeks(cloneWeeks(planWeeks));
         setSelected(current >= 0 ? current : 0);
-      })
-      .catch(() => setError('Не удалось загрузить план модели.'));
+
+        const draft = await api
+          .scenarioDraft(res.plan.mainRace.id)
+          .catch(() => null);
+        const draftPlan = draft?.draft?.plan;
+        if (draftPlan?.weeks && draftPlan.weeks.length > 0) {
+          setWeeks(cloneWeeks(draftPlan.weeks));
+          setSavedAt(draft?.draft?.createdAt ?? null);
+          if (draftPlan.paces) {
+            setPaces(draftPlan.paces);
+            initRef.current = true;
+          }
+        } else {
+          setWeeks(planWeeks);
+        }
+      } catch {
+        setError('Не удалось загрузить план модели.');
+      }
+    })();
   }, []);
 
   const preview = useCallback(
@@ -412,6 +431,26 @@ export default function PlanScenario() {
     setPaces((prev) => ({ ...(prev ?? {}), [key]: value ?? 0 }));
   };
 
+  const saveDraft = async () => {
+    if (!plan) return;
+    setSaveBusy(true);
+    setSaveNotice(null);
+    try {
+      const res = await api.saveScenarioDraft({
+        plannedRaceId: plan.mainRace.id,
+        weeks,
+        paces: paces ?? undefined,
+        result,
+      });
+      setSavedAt(res.createdAt);
+      setSaveNotice('Черновик сохранён');
+    } catch {
+      setSaveNotice('Не удалось сохранить черновик');
+    } finally {
+      setSaveBusy(false);
+    }
+  };
+
   if (!plan) {
     return (
       <div className="account-card">
@@ -438,6 +477,25 @@ export default function PlanScenario() {
           ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
           : ''}
         . План модели остаётся отдельно; здесь ручная песочница.
+        {savedAt && (
+          <>
+            <br />
+            Черновик сохранён{' '}
+            {new Date(savedAt).toLocaleString('ru-RU', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            .
+          </>
+        )}
+        {saveNotice && (
+          <>
+            <br />
+            {saveNotice}
+          </>
+        )}
         <br />
         «Сейчас» — сегодняшняя форма. Остальные три — прогноз на дату
         старта; план и сценарий сравнивайте с «Без плана». План —
@@ -645,6 +703,15 @@ export default function PlanScenario() {
           onClick={() => void preview(weeks, paces)}
         >
           {busy ? 'Считаем…' : 'Пересчитать'}
+        </Button>
+        <Button
+          size="small"
+          outlined
+          disabled={saveBusy}
+          onClick={() => void saveDraft()}
+        >
+          <AppIcon name="save" size={16} />
+          {saveBusy ? 'Сохраняем…' : 'Сохранить черновик'}
         </Button>
       </div>
     </section>

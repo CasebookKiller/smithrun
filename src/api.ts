@@ -1978,6 +1978,32 @@ export const api = {
       '/training/global-plan'
     );
   },
+  async scenarioDraft(plannedRaceId: string) {
+    return request<{
+      ok: true;
+      draft: {
+        id: string;
+        createdAt: string;
+        plan: {
+          weeks?: PlanWeek[];
+          paces?: Record<string, number>;
+          result?: unknown;
+          savedAt?: string;
+        };
+      } | null;
+    }>(`/training/plan/scenario/draft?plannedRaceId=${encodeURIComponent(plannedRaceId)}`);
+  },
+  async saveScenarioDraft(body: {
+    plannedRaceId: string;
+    weeks: PlanWeek[];
+    paces?: Record<string, number>;
+    result?: unknown;
+  }) {
+    return request<{ ok: true; id: string; createdAt: string }>(
+      '/training/plan/scenario/draft',
+      { method: 'POST', body: JSON.stringify(body) }
+    );
+  },
   async planScenario(body: {
     raceDate: string;
     distanceKm: number;
