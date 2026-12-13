@@ -512,6 +512,7 @@ export interface PlanScenarioResult {
   deltaSec: number | null;
   deltaPct: number | null;
   paces: Record<string, number>;
+  version?: string;
   warnings: string[];
 }
 

@@ -430,6 +430,87 @@ function chartDurability() {
   );
 }
 
+function chartPrior() {
+  const left = 74;
+  const right = W - 54;
+  const top = 92;
+  const barH = 54;
+  const segments = [
+    { label: '35 дней', value: 0.5, color: C.gold },
+    { label: '90 дней', value: 0.35, color: C.green },
+    { label: '220 дней', value: 0.15, color: C.blue },
+  ];
+  const total = segments.reduce((sum, item) => sum + item.value, 0);
+  let x = left;
+  let bars = '';
+  for (const segment of segments) {
+    const width = ((right - left) * segment.value) / total;
+    bars += `<rect x="${x}" y="${top}" width="${width}" height="${barH}" fill="${segment.color}" opacity="0.9"/>`;
+    bars += `<text x="${x + width / 2}" y="${top + barH / 2 + 5}" fill="#14161b" font-family="system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">${Math.round(segment.value * 100)}%</text>`;
+    bars += `<text x="${x + width / 2}" y="${top + barH + 24}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">${segment.label}</text>`;
+    x += width;
+  }
+  return svg(
+    frame(
+      'Приор для 5 км: как распределяются веса',
+      'Пока данных мало, модель не доверяет одному временному окну.'
+    ) +
+      `<text x="${left}" y="${top - 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">вес окна</text>` +
+      bars +
+      `<text x="${left}" y="${top + barH + 70}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11">Короткие дистанции больше доверяют быстрому окну, длинные — медленному.</text>` +
+      `<text x="${left}" y="${top + barH + 92}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11">Когда накопится бэктест, веса сдвигаются к тем окнам, что точнее.</text>` +
+      `<text x="${left}" y="${H - 26}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">Пример приора: 0,5 / 0,35 / 0,15.</text>`
+  );
+}
+
+function chartReadiness() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 18;
+  const bottom = H - PAD.bottom;
+  const xMin = -30;
+  const xMax = 30;
+  const x = (tsb) => left + ((tsb - xMin) / (xMax - xMin)) * (right - left);
+  const y = (score) => bottom - (score / 100) * (bottom - top);
+  const scoreAt = (tsb) => Math.max(0, Math.min(100, 60 + tsb * 1.5));
+
+  let grid = '';
+  for (const score of [0, 25, 50, 75, 100]) {
+    grid += `<line x1="${left}" y1="${y(score)}" x2="${right}" y2="${y(score)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(score) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${score}</text>`;
+  }
+  for (const tsb of [-30, -20, -10, 0, 10, 20, 30]) {
+    grid += `<line x1="${x(tsb)}" y1="${top}" x2="${x(tsb)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(tsb)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${tsb}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${(left + right) / 2}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">TSB</text>`;
+
+  const points = [];
+  for (let tsb = xMin; tsb <= xMax; tsb += 0.5) {
+    points.push(`${x(tsb).toFixed(1)},${y(scoreAt(tsb)).toFixed(1)}`);
+  }
+  let marks = '';
+  for (const tsb of [-20, 0, 10]) {
+    const px = x(tsb);
+    const py = y(scoreAt(tsb));
+    marks += `<circle cx="${px}" cy="${py}" r="4" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+    marks += `<text x="${px}" y="${py - 10}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" stroke="#14161b" stroke-width="3" paint-order="stroke">${Math.round(scoreAt(tsb))}</text>`;
+  }
+
+  return svg(
+    frame(
+      'TSB переводится в балл готовности',
+      '60 + TSB × 1.5, ограничение 0–100. Пример: TSB −20 → 30, TSB +10 → 75.'
+    ) +
+      grid +
+      `<rect x="${left}" y="${top}" width="${x(-10) - left}" height="${bottom - top}" fill="${C.red}" opacity="0.05"/>` +
+      `<rect x="${x(10)}" y="${top}" width="${right - x(10)}" height="${bottom - top}" fill="${C.green}" opacity="0.05"/>` +
+      `<polyline points="${points.join(' ')}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
+      marks
+  );
+}
+
 function chartInterval() {
   const left = PAD.left;
   const right = W - PAD.right;
@@ -490,6 +571,8 @@ const files = {
   'model-durability.svg': chartDurability(),
   'model-composite.svg': chartComposite(),
   'model-critical-speed.svg': chartCriticalSpeed(),
+  'model-prior.svg': chartPrior(),
+  'model-readiness.svg': chartReadiness(),
 };
 for (const [name, content] of Object.entries(files)) {
   await writeFile(`${OUT}${name}`, content, 'utf8');
