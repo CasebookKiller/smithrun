@@ -441,6 +441,15 @@ export default function PlanScenario() {
         <br />
         «Сейчас» — сегодняшняя форма. Остальные три — прогноз на дату
         старта; план и сценарий сравнивайте с «Без плана».
+        {result?.inputs && (
+          <>
+            <br />
+            В расчёте: {result.inputs.actualQuality} фактических
+            качественных и {result.inputs.actualLong} длинных +{' '}
+            {result.inputs.simulatedQuality} смоделированных и{' '}
+            {result.inputs.simulatedLong} длинных.
+          </>
+        )}
       </div>
 
       <div className="scenario-forecasts">

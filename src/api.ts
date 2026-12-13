@@ -446,6 +446,13 @@ export interface PlanScenarioResult {
   noPlan: ScenarioForecast | null;
   modelPlan: ScenarioForecast | null;
   manual: ScenarioForecast;
+  inputs: {
+    actualQuality: number;
+    actualLong: number;
+    simulatedQuality: number;
+    simulatedLong: number;
+    simulated25: number;
+  };
   deltaSec: number | null;
   deltaPct: number | null;
   paces: Record<string, number>;
