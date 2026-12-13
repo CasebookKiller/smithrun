@@ -499,6 +499,18 @@ export default function PlanScenario() {
         </div>
       </div>
 
+      <div className="scenario-explain">
+        <b>Почему план не быстрее «сейчас»</b>
+        <span>
+          «Сейчас» — форма на сегодня. К дате старта фактические быстрые
+          пробежки стареют, а модель не добавляет прирост от объёма —
+          она пересчитывает форму по пробежкам. План удерживает форму:
+          {result?.noPlan && result?.modelPlan
+            ? ` без плана ${fmtTarget(result.noPlan.seconds)} → план ${fmtTarget(result.modelPlan.seconds)}.`
+            : ' сравнивайте план с «Без плана».'}
+        </span>
+      </div>
+
       <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
 
       <div className="scenario-weeks prep-tabs">
