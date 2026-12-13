@@ -133,6 +133,87 @@ function chartPace() {
   );
 }
 
+function chartComposite() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 46;
+  const bottom = H - PAD.bottom;
+  const x = (d) => left + (d / 42.2) * (right - left);
+  const yMin = 255;
+  const yMax = 345;
+  const y = (pace) => bottom - ((yMax - pace) / (yMax - yMin)) * (bottom - top);
+
+  // Три окна: одна и та же формула T = a·D^k с разными a и k.
+  const windows = [
+    { key: 'fast', label: '35 дней', weight: 0.25, t5: 1350, k: 1.04, color: C.blue, dash: '5 4' },
+    { key: 'mid', label: '90 дней', weight: 0.5, t5: 1390, k: 1.06, color: C.green, dash: '5 4' },
+    { key: 'long', label: '220 дней', weight: 0.25, t5: 1440, k: 1.07, color: C.red, dash: '5 4' },
+  ];
+  const timeAt = (w, d) => (w.t5 / Math.pow(5, w.k)) * Math.pow(d, w.k);
+  const paceAt = (w, d) => timeAt(w, d) / d;
+  const compositePace = (d) =>
+    windows.reduce((sum, w) => sum + w.weight * timeAt(w, d), 0) / d;
+
+  let grid = '';
+  for (const value of [270, 290, 310, 330]) {
+    grid += `<line x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(value) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${fmtPace(value)}</text>`;
+  }
+  for (const d of [5, 10, 21.1, 42.2]) {
+    grid += `<line x1="${x(d)}" y1="${top}" x2="${x(d)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(d)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${String(d).replace('.', ',')} км</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${left}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">темп, мин/км</text>`;
+
+  const curve = (paceFn, color, width, dash = '') => {
+    const points = [];
+    for (let d = 2; d <= 42.2; d += 0.4) {
+      points.push(`${x(d).toFixed(1)},${y(paceFn(d)).toFixed(1)}`);
+    }
+    return `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  };
+
+  let legend = '';
+  windows.forEach((w, i) => {
+    const lx = left + i * 128;
+    legend += `<line x1="${lx}" y1="${top - 18}" x2="${lx + 16}" y2="${top - 18}" stroke="${w.color}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    legend += `<text x="${lx + 21}" y="${top - 14}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">${w.label} · ${Math.round(w.weight * 100)}%</text>`;
+  });
+  const cx = left + 3 * 128;
+  legend += `<line x1="${cx}" y1="${top - 18}" x2="${cx + 16}" y2="${top - 18}" stroke="${C.gold}" stroke-width="2.6"/>`;
+  legend += `<text x="${cx + 21}" y="${top - 14}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10">композит</text>`;
+
+  // Подписи прогноза композита на 5, 21,1 и 42,2 км.
+  let marks = '';
+  for (const d of [5, 21.1, 42.2]) {
+    const pace = compositePace(d);
+    const px = x(d);
+    const py = y(pace);
+    marks += `<circle cx="${px}" cy="${py}" r="4" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+    const seconds = compositePace(d) * d;
+    const label = fmtTime(seconds);
+    const anchor = d > 30 || d < 10 ? 'end' : 'start';
+    const dx = d > 30 || d < 10 ? -9 : 9;
+    marks += `<text x="${px + dx}" y="${py - 10}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" text-anchor="${anchor}" stroke="#14161b" stroke-width="3" paint-order="stroke">${label}</text>`;
+  }
+
+  return svg(
+    frame(
+      'Композит: три окна и их смесь',
+      'Каждое окно — своя кривая T = a·D^k. Итоговый прогноз — взвешенная смесь, веса подбирает бэктест.'
+    ) +
+      legend +
+      grid +
+      windows
+        .map((w) => curve((d) => paceAt(w, d), w.color, 1.6, w.dash))
+        .join('') +
+      curve(compositePace, C.gold, 2.8) +
+      marks +
+      `<text x="${right}" y="${bottom - 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5" text-anchor="end">пример весов 25 / 50 / 25</text>`
+  );
+}
+
 function chartLoad() {
   const left = PAD.left;
   const right = W - PAD.right;
@@ -349,6 +430,7 @@ const files = {
   'model-plan-gain.svg': chartGain(),
   'model-interval.svg': chartInterval(),
   'model-durability.svg': chartDurability(),
+  'model-composite.svg': chartComposite(),
 };
 for (const [name, content] of Object.entries(files)) {
   await writeFile(`${OUT}${name}`, content, 'utf8');
