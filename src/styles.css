@@ -10494,3 +10494,13 @@ button.dash-bar-col {
   opacity: 0.4;
   cursor: default;
 }
+
+.scenario-pace em {
+  font-style: normal;
+  font-size: 0.62rem;
+  color: #6f7789;
+}
+
+.scenario-pace .p-inputtext {
+  width: 100%;
+}

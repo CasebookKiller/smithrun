@@ -1967,6 +1967,7 @@ export const api = {
   async planScenario(body: {
     raceDate: string;
     distanceKm: number;
+    targetTimeSec?: number | null;
     weeks: PlanWeek[];
     paces?: Record<string, number>;
   }) {

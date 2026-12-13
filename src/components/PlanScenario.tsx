@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
+import { InputText } from 'primereact/inputtext';
 
 import {
   api,
@@ -91,6 +92,72 @@ function qualityLabel(week: PlanWeek): string {
     .filter((item) => item.type === 'quality')
     .map((item) => item.label ?? 'качественная');
   return labels.length > 0 ? labels.join(' · ') : 'только лёгкий бег';
+}
+
+function formatPace(seconds: number | null | undefined): string {
+  if (!seconds || !Number.isFinite(seconds)) return '';
+  const value = Math.round(seconds);
+  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+}
+
+function parsePace(text: string): number | null {
+  const value = text.trim().replace(',', ':').replace('.', ':');
+  const match = value.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (match) {
+    const seconds = Number(match[1]) * 60 + Number(match[2]);
+    return seconds >= 120 && seconds <= 900 ? seconds : null;
+  }
+  const seconds = Number(value);
+  return Number.isFinite(seconds) && seconds >= 120 && seconds <= 900
+    ? Math.round(seconds)
+    : null;
+}
+
+function PaceInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (seconds: number) => void;
+}) {
+  const [text, setText] = useState(() => formatPace(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setText(formatPace(value));
+  }, [value, focused]);
+
+  const commit = () => {
+    const seconds = parsePace(text);
+    if (seconds != null) onChange(seconds);
+    else setText(formatPace(value));
+  };
+
+  return (
+    <label className="scenario-pace">
+      <span>{label}</span>
+      <InputText
+        value={text}
+        inputMode="text"
+        onFocus={() => setFocused(true)}
+        onChange={(event) =>
+          setText(event.target.value.replace(/[^0-9:.,]/g, ''))
+        }
+        onBlur={() => {
+          setFocused(false);
+          commit();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            (event.target as HTMLInputElement).blur();
+          }
+        }}
+      />
+      <em>{Math.round(value)} с/км</em>
+    </label>
+  );
 }
 
 function fmtDelta(seconds: number | null): string {
@@ -239,6 +306,7 @@ export default function PlanScenario() {
         const res = await api.planScenario({
           raceDate: plan.mainRace.date,
           distanceKm: plan.mainRace.distanceKm,
+          targetTimeSec: plan.mainRace.targetTimeSec,
           weeks: nextWeeks,
           paces: nextPaces ?? undefined,
         });
@@ -483,7 +551,8 @@ export default function PlanScenario() {
       {paces && (
         <div className="scenario-paces">
           <div className="account-hint">
-            Темпы будущих тренировок, сек/км. Например, 330 = 5:30.
+            Темпы будущих тренировок — в мин/км; ниже справочно секунды
+            для расчёта.
           </div>
           <div className="scenario-pace-grid">
             {[
@@ -492,16 +561,12 @@ export default function PlanScenario() {
               ['tempo', 'Темп'],
               ['intervals', 'Интервалы'],
             ].map(([key, label]) => (
-              <label key={key} className="scenario-pace">
-                <span>{label}</span>
-                <InputNumber
-                  value={paces[key] ?? null}
-                  onValueChange={(event) => setPace(key, event.value ?? null)}
-                  min={180}
-                  max={900}
-                  step={5}
-                />
-              </label>
+              <PaceInput
+                key={key}
+                label={label}
+                value={paces[key] ?? 0}
+                onChange={(seconds) => setPace(key, seconds)}
+              />
             ))}
           </div>
         </div>
