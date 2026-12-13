@@ -5729,15 +5729,67 @@ button.dash-bar-col {
   color: #8b93a7;
 }
 
+.dash-load-chart-wrap {
+  position: relative;
+  width: 100%;
+  margin: 0.25rem 0 0.1rem;
+}
+
 .dash-load-chart {
   width: 100%;
   height: 96px;
   display: block;
-  margin: 0.25rem 0 0.1rem;
 }
 
 .dash-load-fs {
-  margin-left: 0.25rem;
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 12px;
+  color: #e7e9ee;
+  background: rgba(18, 22, 31, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.dash-load-rotate {
+  display: none;
+}
+
+.dash-load-zoom {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 10px;
+  background: rgba(18, 22, 31, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.dash-load-zoom .p-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  color: #e7e9ee;
+}
+
+.dash-load-zoom span {
+  min-width: 2.2rem;
+  text-align: center;
+  font-size: 0.7rem;
   color: #8b93a7;
 }
 
@@ -5772,12 +5824,34 @@ button.dash-bar-col {
   margin-right: auto;
 }
 
+.dash-load:fullscreen .dash-load-chart-wrap,
+.dash-load:-webkit-full-screen .dash-load-chart-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0.75rem auto 0.35rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  touch-action: pinch-zoom;
+}
+
 .dash-load:fullscreen .dash-load-chart,
 .dash-load:-webkit-full-screen .dash-load-chart {
   width: 100%;
-  max-width: 1200px;
-  height: clamp(240px, 55vh, 560px);
-  margin: 0.75rem auto 0.35rem;
+  height: min(55vh, 520px);
+  max-height: calc(100vh - 190px);
+  margin: 0 auto;
+}
+
+@media (orientation: portrait) {
+  .dash-load:fullscreen .dash-load-rotate,
+  .dash-load:-webkit-full-screen .dash-load-rotate {
+    display: block;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #8b93a7;
+    margin-top: 0.35rem;
+  }
 }
 
 .dash-load:fullscreen .dash-sleep-row,

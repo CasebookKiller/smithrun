@@ -183,6 +183,7 @@ export default function Dashboard({
   const toast = useRef<Toast>(null);
   const loadCardRef = useRef<HTMLElement | null>(null);
   const [loadFullscreen, setLoadFullscreen] = useState(false);
+  const [loadZoom, setLoadZoom] = useState(1);
   const fsSupported = useMemo(() => fullscreenSupported(), []);
 
   const loadSummary = useCallback(async (period: number) => {
@@ -372,33 +373,57 @@ export default function Dashboard({
   );
   useEffect(
     () =>
-      onFullscreenChange(() =>
-        setLoadFullscreen(currentFullscreenElement() === loadCardRef.current)
-      ),
+      onFullscreenChange(() => {
+        const active = currentFullscreenElement() === loadCardRef.current;
+        setLoadFullscreen(active);
+        if (!active) setLoadZoom(1);
+      }),
     []
   );
 
   const toggleLoadFullscreen = async () => {
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (value: string) => Promise<void>;
+      unlock?: () => void;
+    };
     if (loadFullscreen) {
+      try {
+        orientation.unlock?.();
+      } catch {
+        /* не поддерживается */
+      }
       await exitFullscreen();
+      setLoadZoom(1);
     } else if (loadCardRef.current) {
       await enterElementFullscreen(loadCardRef.current);
+      try {
+        await orientation.lock?.('landscape');
+      } catch {
+        /* iOS и часть браузеров не умеют блокировать ориентацию */
+      }
     }
     setLoadFullscreen(currentFullscreenElement() === loadCardRef.current);
   };
 
-  const loadPath = (key: 'ctl' | 'atl') => {
+  const loadPath = (key: 'ctl' | 'atl', width: number, height: number) => {
     const points = load?.series ?? [];
     if (points.length === 0) return '';
+    const pad = Math.max(3, height * 0.06);
+    const usable = height - pad * 2;
     return points
       .map((point, index) => {
-        const x =
-          points.length > 1 ? (index / (points.length - 1)) * 300 : 0;
-        const y = 66 - (point[key] / loadMax) * 58;
+        const x = points.length > 1 ? (index / (points.length - 1)) * width : 0;
+        const y = height - pad - (point[key] / loadMax) * usable;
         return `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
       })
       .join(' ');
   };
+
+  const chartWidth = loadFullscreen ? 600 : 300;
+  const chartHeight = loadFullscreen ? 240 : 70;
+  const chartZoom = loadFullscreen ? loadZoom : 1;
+  const chartViewWidth = chartWidth / chartZoom;
+  const chartViewX = chartWidth - chartViewWidth;
 
   const saveBody = async () => {
     const weight = bodyWeight.trim()
@@ -965,25 +990,6 @@ export default function Dashboard({
               >
                 {load.current.status.label}
               </span>
-              {fsSupported && (
-                <Button
-                  size="small"
-                  text
-                  rounded
-                  className="dash-load-fs"
-                  aria-label={
-                    loadFullscreen
-                      ? 'Выйти из полноэкранного графика'
-                      : 'Открыть график на весь экран'
-                  }
-                  onClick={() => void toggleLoadFullscreen()}
-                >
-                  <AppIcon
-                    name={loadFullscreen ? 'fullscreen_exit' : 'fullscreen'}
-                    size={18}
-                  />
-                </Button>
-              )}
             </div>
             <div className="dash-load-stats">
               <div>
@@ -1000,22 +1006,75 @@ export default function Dashboard({
               </div>
             </div>
             {load.series.length > 1 && (
-              <svg
-                className="dash-load-chart"
-                viewBox="0 0 300 70"
-                preserveAspectRatio="none"
-                aria-label="Тренированность и усталость за 90 дней"
-              >
-                <polyline
-                  className="load-line is-ctl"
-                  points={loadPath('ctl')}
-                />
-                <polyline
-                  className="load-line is-atl"
-                  points={loadPath('atl')}
-                />
-              </svg>
+              <div className="dash-load-chart-wrap">
+                <svg
+                  className="dash-load-chart"
+                  viewBox={`${chartViewX} 0 ${chartViewWidth} ${chartHeight}`}
+                  preserveAspectRatio={
+                    loadFullscreen ? 'xMidYMid meet' : 'none'
+                  }
+                  aria-label="Тренированность и усталость за 90 дней"
+                >
+                  <polyline
+                    className="load-line is-ctl"
+                    points={loadPath('ctl', chartWidth, chartHeight)}
+                  />
+                  <polyline
+                    className="load-line is-atl"
+                    points={loadPath('atl', chartWidth, chartHeight)}
+                  />
+                </svg>
+                {loadFullscreen && (
+                  <div className="dash-load-zoom">
+                    <Button
+                      size="small"
+                      text
+                      rounded
+                      aria-label="Уменьшить масштаб графика"
+                      onClick={() =>
+                        setLoadZoom((value) => Math.max(1, value - 0.5))
+                      }
+                    >
+                      <AppIcon name="remove" size={16} />
+                    </Button>
+                    <span>{loadZoom.toFixed(1)}×</span>
+                    <Button
+                      size="small"
+                      text
+                      rounded
+                      aria-label="Увеличить масштаб графика"
+                      onClick={() =>
+                        setLoadZoom((value) => Math.min(3, value + 0.5))
+                      }
+                    >
+                      <AppIcon name="add" size={16} />
+                    </Button>
+                  </div>
+                )}
+                {fsSupported && (
+                  <Button
+                    size="small"
+                    text
+                    rounded
+                    className="dash-load-fs"
+                    aria-label={
+                      loadFullscreen
+                        ? 'Выйти из полноэкранного графика'
+                        : 'Открыть график на весь экран'
+                    }
+                    onClick={() => void toggleLoadFullscreen()}
+                  >
+                    <AppIcon
+                      name={loadFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+                      size={18}
+                    />
+                  </Button>
+                )}
+              </div>
             )}
+            <div className="dash-load-rotate">
+              Поверните телефон горизонтально — график станет крупнее
+            </div>
             <div className="dash-load-legend">
               <span className="is-ctl">Тренированность</span>
               <span className="is-atl">Усталость</span>
