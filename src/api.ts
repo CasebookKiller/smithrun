@@ -1984,6 +1984,26 @@ export const api = {
   async trainingLoad(days = 90) {
     return request<TrainingLoad>(`/training/load?days=${days}`);
   },
+  async importRunFile(input: { filename: string; contentBase64: string }) {
+    return request<{
+      ok: true;
+      imported?: number;
+      skipped?: boolean;
+      reason?: string;
+      id?: string;
+      run?: {
+        date: string;
+        distanceKm: number;
+        durationSec: number;
+        avgHr: number | null;
+        maxHr: number | null;
+        elevationGain: number | null;
+      };
+    }>('/training/import', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
   async trainingSummary(days = 90) {
     return request<{
       ok: true;

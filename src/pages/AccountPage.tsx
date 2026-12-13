@@ -93,6 +93,9 @@ export default function AccountPage({
   const [icuBusy, setIcuBusy] = useState(false);
   const [icuError, setIcuError] = useState<string | null>(null);
   const [icuNotice, setIcuNotice] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
 
   // Пароль
   const [curPass, setCurPass] = useState('');
@@ -256,6 +259,53 @@ export default function AccountPage({
       setIcuError(map[code] ?? 'Не удалось подключить Intervals.icu');
     } finally {
       setIcuBusy(false);
+    }
+  };
+
+  const importFile = async (file: File) => {
+    setImportBusy(true);
+    setImportNotice(null);
+    setImportError(null);
+    try {
+      if (file.size > 6 * 1024 * 1024) {
+        setImportError('Файл больше 6 МБ.');
+        return;
+      }
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(new Error('read_failed'));
+        reader.readAsDataURL(file);
+      });
+      const contentBase64 = dataUrl.split(',')[1] ?? '';
+      const res = await api.importRunFile({
+        filename: file.name,
+        contentBase64,
+      });
+      if (res.skipped) {
+        setImportNotice(
+          res.reason === 'duplicate'
+            ? 'Такая пробежка уже есть в дневнике.'
+            : 'Этот файл уже импортирован.'
+        );
+      } else {
+        setImportNotice(
+          res.run
+            ? `Импортировано: ${res.run.distanceKm} км, ${Math.round(
+                res.run.durationSec / 60
+              )} мин.`
+            : 'Файл импортирован.'
+        );
+      }
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      setImportError(
+        code === 'parse_failed'
+          ? 'Не удалось разобрать файл. Проверьте, что это FIT, GPX или TCX.'
+          : 'Не удалось импортировать файл.'
+      );
+    } finally {
+      setImportBusy(false);
     }
   };
 
@@ -698,6 +748,39 @@ export default function AccountPage({
               </div>
             </div>
           )}
+
+          <div className="account-divider" />
+          <div className="account-device">
+            <div className="account-card-head account-device-head">
+              <span className="account-title">
+                <AppIcon name="upload_file" size={20} /> Импорт файла
+              </span>
+            </div>
+            <p className="account-text">
+              Выгрузите тренировку из Garmin Connect, Polar Flow или другого
+              сервиса файлом FIT, GPX или TCX. Файл разберётся без OAuth и
+              партнёрских подключений.
+            </p>
+            <div className="account-actions">
+              <label className={`p-button p-component${importBusy ? ' p-disabled' : ''}`}>
+                <AppIcon name="attach_file" size={18} />
+                <span>{importBusy ? 'Импортируем…' : 'Выбрать FIT / GPX / TCX'}</span>
+                <input
+                  type="file"
+                  accept=".fit,.gpx,.tcx"
+                  className="sr-only"
+                  disabled={importBusy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) void importFile(file);
+                  }}
+                />
+              </label>
+            </div>
+            {importNotice && <div className="account-hint">{importNotice}</div>}
+            {importError && <div className="account-error">{importError}</div>}
+          </div>
         </div></details>
 
         <details className="account-card account-profile">
