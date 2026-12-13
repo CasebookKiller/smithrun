@@ -386,8 +386,13 @@ export default function PlanScenario() {
         } else {
           setWeeks(planWeeks);
         }
-      } catch {
-        setError('Не удалось загрузить план модели.');
+      } catch (err) {
+        const status = (err as { status?: number }).status;
+        setError(
+          status === 401
+            ? 'Сессия истекла. Войдите заново — сценарий станет доступен.'
+            : 'Не удалось загрузить план модели.'
+        );
       }
     })();
   }, []);
@@ -415,8 +420,17 @@ export default function PlanScenario() {
           // «Автоматически»: сервер вернул темпы по текущей форме и цели.
           setPaces(res.paces);
         }
-      } catch {
-        if (id === seqRef.current) setError('Не удалось посчитать сценарий.');
+      } catch (err) {
+        if (id === seqRef.current) {
+          const status = (err as { status?: number }).status;
+          setError(
+            status === 401
+              ? 'Сессия истекла. Войдите заново — сценарий станет доступен.'
+              : status === 400
+                ? 'Проверьте план: дата старта в прошлом или пустые недели.'
+                : 'Не удалось посчитать сценарий.'
+          );
+        }
       } finally {
         if (id === seqRef.current) setBusy(false);
       }
