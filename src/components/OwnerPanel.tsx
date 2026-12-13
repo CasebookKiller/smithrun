@@ -22,6 +22,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import FormV2Card from './FormV2Card';
+import PlanScenario from './PlanScenario';
 import PublicationsPanel from './PublicationsPanel';
 import CalendarPanel from './CalendarPanel';
 import CommentsPanel from './CommentsPanel';
@@ -311,6 +312,7 @@ export default function OwnerPanel({
     | 'overview'
     | 'app'
     | 'form'
+    | 'scenario'
     | 'server'
     | 'people'
     | 'ai'
@@ -330,6 +332,7 @@ export default function OwnerPanel({
     { key: 'overview', label: 'Обзор', icon: 'dashboard' },
     { key: 'app', label: 'Приложение', icon: 'tune' },
     { key: 'form', label: 'Форма', icon: 'monitoring' },
+    { key: 'scenario', label: 'Сценарий', icon: 'science' },
     { key: 'server', label: 'Сервер', icon: 'monitor_heart' },
     { key: 'people', label: 'Люди', icon: 'group' },
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
@@ -839,6 +842,7 @@ export default function OwnerPanel({
       )}
 
       {tab === 'form' && <FormV2Card />}
+      {tab === 'scenario' && <PlanScenario />}
       {tab === 'invites' && (
         <section className="account-card">
           <div className="account-card-head">

@@ -432,6 +432,26 @@ export interface TrainingPlan {
   curve: Array<{ week: number; date: string; projectedSec: number }>;
 }
 
+export interface ScenarioForecast {
+  seconds: number;
+  paceSecPerKm: number;
+  intervalPct: number | null;
+  calibrated: boolean;
+}
+
+export interface PlanScenarioResult {
+  ok: true;
+  race: { date: string; distanceKm: number };
+  current: ScenarioForecast | null;
+  noPlan: ScenarioForecast | null;
+  modelPlan: ScenarioForecast | null;
+  manual: ScenarioForecast;
+  deltaSec: number | null;
+  deltaPct: number | null;
+  paces: Record<string, number>;
+  warnings: string[];
+}
+
 export interface PlannedRace {
   id: string;
   user_id: string;
@@ -1943,6 +1963,17 @@ export const api = {
     return request<{ ok: true; plan: GlobalPlan }>(
       '/training/global-plan'
     );
+  },
+  async planScenario(body: {
+    raceDate: string;
+    distanceKm: number;
+    weeks: PlanWeek[];
+    paces?: Record<string, number>;
+  }) {
+    return request<PlanScenarioResult>('/training/plan/scenario', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
   },
   async trainingPlan() {
     return request<{ ok: true; plan: SavedPlan }>('/training/plan');

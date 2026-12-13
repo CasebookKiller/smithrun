@@ -1,0 +1,530 @@
+// src/components/PlanScenario.tsx
+//
+// Owner-only песочница: ручной план под старт и сценарный прогноз.
+// Модель формы считается по факту + смоделированным тренировкам.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from 'primereact/button';
+import { Dropdown } from 'primereact/dropdown';
+import { InputNumber } from 'primereact/inputnumber';
+
+import {
+  api,
+  type DayKey,
+  type GlobalPlan,
+  type PlanScenarioResult,
+  type PlanSession,
+  type PlanWeek,
+} from '../api';
+import AppIcon from './AppIcon';
+import { fmtTarget } from '../lib/format';
+
+const DAYS: Array<{ key: DayKey; label: string }> = [
+  { key: 'mon', label: 'Пн' },
+  { key: 'tue', label: 'Вт' },
+  { key: 'wed', label: 'Ср' },
+  { key: 'thu', label: 'Чт' },
+  { key: 'fri', label: 'Пт' },
+  { key: 'sat', label: 'Сб' },
+  { key: 'sun', label: 'Вс' },
+];
+
+const PHASE_LABELS: Record<string, string> = {
+  base: 'база',
+  build: 'объём',
+  peak: 'пик',
+  taper: 'тейпер',
+  race: 'старт',
+};
+
+const PHASE_COLORS: Record<string, string> = {
+  base: '#4a6fa5',
+  build: '#6b8e6b',
+  peak: '#e8a838',
+  taper: '#8b93a7',
+  race: '#d9534f',
+};
+
+const QUALITY_OPTIONS = [
+  { value: 'интервалы 6×800 м', label: 'Интервалы 6×800 м' },
+  { value: 'темп 20–30 мин', label: 'Темп 20–30 мин' },
+  { value: 'фартлек 8×1 мин', label: 'Фартлек 8×1 мин' },
+  { value: 'прогрессия 10–12 км', label: 'Прогрессия 10–12 км' },
+  { value: 'горки 8×60 м', label: 'Горки 8×60 м' },
+];
+
+const TYPE_OPTIONS = [
+  { value: 'rest', label: 'Отдых' },
+  { value: 'easy', label: 'Лёгкая' },
+  { value: 'long', label: 'Длинная' },
+  { value: 'quality', label: 'Качественная' },
+  { value: 'strength', label: 'Силовая' },
+  { value: 'race', label: 'Старт' },
+];
+
+function cloneWeeks(weeks: PlanWeek[]): PlanWeek[] {
+  return JSON.parse(JSON.stringify(weeks)) as PlanWeek[];
+}
+
+function sessionKm(session: PlanSession | undefined): number {
+  return session?.km ?? 0;
+}
+
+function weekVolume(week: PlanWeek): number {
+  return (week.sessions ?? [])
+    .filter((item) => item.type !== 'strength')
+    .reduce((sum, item) => sum + sessionKm(item), 0);
+}
+
+function weekLong(week: PlanWeek): number {
+  return (week.sessions ?? [])
+    .filter((item) => item.type === 'long')
+    .reduce((max, item) => Math.max(max, sessionKm(item)), 0);
+}
+
+function weekQuality(week: PlanWeek): number {
+  return (week.sessions ?? []).filter((item) => item.type === 'quality').length;
+}
+
+function qualityLabel(week: PlanWeek): string {
+  const labels = (week.sessions ?? [])
+    .filter((item) => item.type === 'quality')
+    .map((item) => item.label ?? 'качественная');
+  return labels.length > 0 ? labels.join(' · ') : 'только лёгкий бег';
+}
+
+function fmtDelta(seconds: number | null): string {
+  if (seconds == null) return '—';
+  const rounded = Math.round(seconds);
+  if (rounded === 0) return '0';
+  return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
+}
+
+function ScenarioChart({
+  weeks,
+  modelWeeks,
+}: {
+  weeks: PlanWeek[];
+  modelWeeks: PlanWeek[];
+}) {
+  const series = useMemo(() => {
+    const volumes = weeks.map(weekVolume);
+    const longs = weeks.map(weekLong);
+    const model = modelWeeks.map(weekVolume);
+    const max = Math.max(10, ...volumes, ...model) * 1.08;
+    return { volumes, longs, model, max };
+  }, [weeks, modelWeeks]);
+
+  const width = 640;
+  const height = 200;
+  const left = 28;
+  const bottom = 158;
+  const chartW = width - left - 12;
+  const chartH = 118;
+  const step = series.volumes.length > 0 ? chartW / series.volumes.length : chartW;
+  const barW = Math.max(4, Math.min(18, step * 0.55));
+
+  const point = (value: number, index: number) => {
+    const x = left + step * index + step / 2;
+    const y = bottom - (value / series.max) * chartH;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  };
+
+  return (
+    <div className="scenario-chart">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Объём и длинная по неделям">
+        <line x1={left} y1={bottom} x2={width - 12} y2={bottom} stroke="rgba(255,255,255,0.14)" />
+        <line x1={left} y1={bottom - chartH} x2={left} y2={bottom} stroke="rgba(255,255,255,0.14)" />
+        <text x={left - 6} y={bottom - chartH + 4} textAnchor="end" className="scenario-axis">
+          {Math.round(series.max)}
+        </text>
+        <text x={left - 6} y={bottom + 4} textAnchor="end" className="scenario-axis">
+          0
+        </text>
+        {weeks.map((week, index) => {
+          const value = series.volumes[index] ?? 0;
+          const h = (value / series.max) * chartH;
+          const x = left + step * index + (step - barW) / 2;
+          return (
+            <g key={`${week.week}-${index}`}>
+              <rect
+                x={x}
+                y={bottom - h}
+                width={barW}
+                height={Math.max(0, h)}
+                rx={2}
+                fill={PHASE_COLORS[week.phase] ?? '#4a6fa5'}
+                opacity={0.75}
+              />
+              {index % 4 === 0 && (
+                <text
+                  x={x + barW / 2}
+                  y={bottom + 15}
+                  textAnchor="middle"
+                  className="scenario-axis"
+                >
+                  {week.week}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {series.model.length > 1 && (
+          <polyline
+            points={series.model.map((value, index) => point(value, index)).join(' ')}
+            fill="none"
+            stroke="rgba(255,255,255,0.42)"
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+          />
+        )}
+        <polyline
+          points={series.longs.map((value, index) => point(value, index)).join(' ')}
+          fill="none"
+          stroke="#e8a838"
+          strokeWidth={2}
+        />
+        {series.longs.map((value, index) => (
+          <circle
+            key={`long-${index}`}
+            cx={left + step * index + step / 2}
+            cy={bottom - (value / series.max) * chartH}
+            r={2.4}
+            fill="#e8a838"
+          />
+        ))}
+      </svg>
+      <div className="scenario-legend">
+        <span><i className="scenario-dot scenario-dot--km" /> объём</span>
+        <span><i className="scenario-dot scenario-dot--long" /> длинная</span>
+        <span><i className="scenario-dot scenario-dot--model" /> план модели</span>
+      </div>
+    </div>
+  );
+}
+
+export default function PlanScenario() {
+  const [plan, setPlan] = useState<GlobalPlan | null>(null);
+  const [weeks, setWeeks] = useState<PlanWeek[]>([]);
+  const [modelWeeks, setModelWeeks] = useState<PlanWeek[]>([]);
+  const [selected, setSelected] = useState(0);
+  const [result, setResult] = useState<PlanScenarioResult | null>(null);
+  const [paces, setPaces] = useState<Record<string, number> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const initRef = useRef(false);
+  const seqRef = useRef(0);
+
+  useEffect(() => {
+    api
+      .globalPlan()
+      .then((res) => {
+        const planWeeks = cloneWeeks(res.plan.weeks);
+        setPlan(res.plan);
+        setWeeks(planWeeks);
+        setModelWeeks(cloneWeeks(planWeeks));
+      })
+      .catch(() => setError('Не удалось загрузить план модели.'));
+  }, []);
+
+  const preview = useCallback(
+    async (nextWeeks: PlanWeek[], nextPaces: Record<string, number> | null) => {
+      if (!plan) return;
+      const id = ++seqRef.current;
+      setBusy(true);
+      try {
+        const res = await api.planScenario({
+          raceDate: plan.mainRace.date,
+          distanceKm: plan.mainRace.distanceKm,
+          weeks: nextWeeks,
+          paces: nextPaces ?? undefined,
+        });
+        if (id !== seqRef.current) return;
+        setResult(res);
+        setError(null);
+        if (!initRef.current) {
+          initRef.current = true;
+          setPaces(res.paces);
+        }
+      } catch {
+        if (id === seqRef.current) setError('Не удалось посчитать сценарий.');
+      } finally {
+        if (id === seqRef.current) setBusy(false);
+      }
+    },
+    [plan]
+  );
+
+  useEffect(() => {
+    if (!plan || weeks.length === 0) return;
+    const timer = window.setTimeout(() => {
+      void preview(weeks, paces);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [plan, weeks, paces, preview]);
+
+  const updateWeek = (index: number, updater: (week: PlanWeek) => PlanWeek) => {
+    setWeeks((prev) =>
+      prev.map((week, weekIndex) =>
+        weekIndex === index ? updater(week) : week
+      )
+    );
+  };
+
+  const setDay = (weekIndex: number, day: DayKey, next: PlanSession | null) => {
+    updateWeek(weekIndex, (week) => {
+      const sessions = (week.sessions ?? []).filter((item) => item.day !== day);
+      if (next) sessions.push(next);
+      sessions.sort(
+        (a, b) => DAYS.findIndex((item) => item.key === a.day) -
+          DAYS.findIndex((item) => item.key === b.day)
+      );
+      const km = sessions
+        .filter((item) => item.type !== 'strength')
+        .reduce((sum, item) => sum + sessionKm(item), 0);
+      return {
+        ...week,
+        sessions,
+        km: Math.round(km),
+        longKm: weekLong({ ...week, sessions }),
+        quality: qualityLabel({ ...week, sessions }),
+      };
+    });
+  };
+
+  const selectedWeek = weeks[selected];
+  const raceDistance = plan?.mainRace.distanceKm ?? 0;
+
+  const changeType = (day: DayKey, type: string) => {
+    if (type === 'rest') {
+      setDay(selected, day, null);
+      return;
+    }
+    const existing = selectedWeek?.sessions?.find((item) => item.day === day);
+    const defaultKm =
+      type === 'easy'
+        ? existing?.km ?? 8
+        : type === 'long'
+          ? existing?.km ?? Math.max(15, Math.round(raceDistance * 0.45))
+          : type === 'quality'
+            ? existing?.km ?? 10
+            : type === 'race'
+              ? raceDistance
+              : null;
+    setDay(selected, day, {
+      day,
+      type: type as PlanSession['type'],
+      km: defaultKm,
+      label:
+        type === 'quality'
+          ? existing?.label ?? 'темп 20–30 мин'
+          : type === 'race'
+            ? 'Старт'
+            : undefined,
+    });
+  };
+
+  const setDayKm = (day: DayKey, km: number | null) => {
+    const existing = selectedWeek?.sessions?.find((item) => item.day === day);
+    if (!existing) return;
+    setDay(selected, day, { ...existing, km });
+  };
+
+  const setDayQuality = (day: DayKey, label: string) => {
+    const existing = selectedWeek?.sessions?.find((item) => item.day === day);
+    if (!existing) return;
+    setDay(selected, day, { ...existing, label });
+  };
+
+  const setPace = (key: string, value: number | null) => {
+    setPaces((prev) => ({ ...(prev ?? {}), [key]: value ?? 0 }));
+  };
+
+  if (!plan) {
+    return (
+      <div className="account-card">
+        <div className="account-hint">
+          {error ?? 'Загружаем план модели…'}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section className="account-card scenario">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="science" size={20} /> Сценарий к старту
+        </span>
+        <span className="scenario-badge">только владелец · сценарий</span>
+      </div>
+
+      <div className="account-hint">
+        {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
+        {raceDistance} км. План модели остаётся отдельно; здесь ручная
+        песочница.
+      </div>
+
+      <div className="scenario-forecasts">
+        <div>
+          <span>Сейчас</span>
+          <b>{result?.current ? fmtTarget(result.current.seconds) : '—'}</b>
+          <em>{busy ? 'считаем…' : 'по факту'}</em>
+        </div>
+        <div>
+          <span>Без плана</span>
+          <b>{result?.noPlan ? fmtTarget(result.noPlan.seconds) : '—'}</b>
+          <em>на дату старта</em>
+        </div>
+        <div>
+          <span>План модели</span>
+          <b>{result?.modelPlan ? fmtTarget(result.modelPlan.seconds) : '—'}</b>
+          <em>
+            {result?.modelPlan && result?.noPlan
+              ? `${fmtDelta(result.modelPlan.seconds - result.noPlan.seconds)} к «без плана»`
+              : result?.modelPlan?.intervalPct != null
+                ? `±${Math.round(result.modelPlan.intervalPct)}%`
+                : 'нет данных'}
+          </em>
+        </div>
+        <div className="is-main">
+          <span>Сценарий</span>
+          <b>{result?.manual ? fmtTarget(result.manual.seconds) : '—'}</b>
+          <em>
+            {result?.deltaSec != null
+              ? `${fmtDelta(result.deltaSec)} к плану модели`
+              : '—'}
+          </em>
+        </div>
+      </div>
+
+      <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
+
+      <div className="scenario-weeks prep-tabs">
+        {weeks.map((week, index) => (
+          <button
+            key={week.week}
+            type="button"
+            className={`prep-tab${selected === index ? ' is-active' : ''}`}
+            onClick={() => setSelected(index)}
+          >
+            {week.week} · {Math.round(weekVolume(week))} км
+          </button>
+        ))}
+      </div>
+
+      {selectedWeek && (
+        <div className="scenario-editor">
+          <div className="scenario-editor-head">
+            <b>
+              Неделя {selectedWeek.week} · {PHASE_LABELS[selectedWeek.phase]}
+            </b>
+            <span>
+              {selectedWeek.startDate} — {selectedWeek.endDate}
+            </span>
+          </div>
+          <div className="scenario-days">
+            {DAYS.map((day) => {
+              const session = selectedWeek.sessions?.find(
+                (item) => item.day === day.key
+              );
+              return (
+                <div className="scenario-day" key={day.key}>
+                  <span className="scenario-day-name">{day.label}</span>
+                  <Dropdown
+                    value={session?.type ?? 'rest'}
+                    options={TYPE_OPTIONS}
+                    onChange={(event) => changeType(day.key, event.value)}
+                    className="scenario-type"
+                  />
+                  {session && session.type !== 'strength' && (
+                    <InputNumber
+                      value={session.km}
+                      onValueChange={(event) => setDayKm(day.key, event.value ?? null)}
+                      min={1}
+                      max={100}
+                      minFractionDigits={0}
+                      maxFractionDigits={1}
+                      suffix=" км"
+                      className="scenario-km"
+                    />
+                  )}
+                  {session?.type === 'quality' && (
+                    <Dropdown
+                      value={session.label ?? 'темп 20–30 мин'}
+                      options={QUALITY_OPTIONS}
+                      onChange={(event) =>
+                        setDayQuality(day.key, event.value)
+                      }
+                      className="scenario-quality"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="scenario-week-summary">
+            объём {Math.round(weekVolume(selectedWeek))} км · длинная{' '}
+            {Math.round(weekLong(selectedWeek))} км · качественных{' '}
+            {weekQuality(selectedWeek)}
+          </div>
+        </div>
+      )}
+
+      {paces && (
+        <div className="scenario-paces">
+          <div className="account-hint">
+            Темпы будущих тренировок, сек/км. Например, 330 = 5:30.
+          </div>
+          <div className="scenario-pace-grid">
+            {[
+              ['easy', 'Лёгкая'],
+              ['long', 'Длинная'],
+              ['tempo', 'Темп'],
+              ['intervals', 'Интервалы'],
+            ].map(([key, label]) => (
+              <label key={key} className="scenario-pace">
+                <span>{label}</span>
+                <InputNumber
+                  value={paces[key] ?? null}
+                  onValueChange={(event) => setPace(key, event.value ?? null)}
+                  min={180}
+                  max={900}
+                  step={5}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {result?.warnings?.length ? (
+        <ul className="scenario-warnings">
+          {result.warnings.map((warning) => (
+            <li key={warning}>{warning}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      {error && <div className="timeline-error">{error}</div>}
+
+      <div className="scenario-actions">
+        <Button
+          size="small"
+          outlined
+          onClick={() => setWeeks(cloneWeeks(modelWeeks))}
+        >
+          <AppIcon name="restart_alt" size={16} /> Сбросить к плану модели
+        </Button>
+        <Button
+          size="small"
+          text
+          disabled={busy}
+          onClick={() => void preview(weeks, paces)}
+        >
+          {busy ? 'Считаем…' : 'Пересчитать'}
+        </Button>
+      </div>
+    </section>
+  );
+}
