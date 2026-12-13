@@ -10660,3 +10660,61 @@ button.dash-bar-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Онбординг после импорта файла */
+.import-onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding: 0.6rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 168, 56, 0.28);
+  background: rgba(232, 168, 56, 0.05);
+}
+
+.import-onboarding-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #e8a838;
+  font-size: 0.8rem;
+}
+
+.import-forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.import-forecast-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.import-forecast-grid span {
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+
+.import-forecast-grid b {
+  font-size: 0.85rem;
+  color: #e7e9ee;
+}
+
+.import-forecast-grid em {
+  font-size: 0.62rem;
+  font-style: normal;
+  color: #8b93a7;
+}
+
+@media (max-width: 640px) {
+  .import-forecast-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

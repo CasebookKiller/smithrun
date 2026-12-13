@@ -215,6 +215,24 @@ export interface FormModelPrediction {
   calibrated: boolean;
 }
 
+export interface FormSummaryPrediction {
+  target: number;
+  seconds: number;
+  paceSecPerKm: number;
+  intervalPct: number | null;
+  calibrated: boolean;
+}
+
+export interface FormSummary {
+  ok: true;
+  predictions: FormSummaryPrediction[];
+  targets: Array<{ target: number; status: string; reason: string | null }>;
+  samples: number;
+  dataQuality: 'ok' | 'partial' | 'insufficient' | null;
+  lastRunDate: string | null;
+  daysSinceRun: number | null;
+}
+
 export interface FormModelData {
   hrMax: number;
   hrMaxSource: 'profile' | 'observed' | 'tanaka' | 'default';
@@ -1866,6 +1884,9 @@ export const api = {
       '/training/illness',
       { method: 'POST', body: JSON.stringify({ active, days }) }
     );
+  },
+  async trainingFormSummary() {
+    return request<FormSummary>('/training/form-summary');
   },
   async trainingFormModel() {
     return request<{ ok: true; model: FormModelData }>(

@@ -578,6 +578,8 @@ export default function App() {
         onOpenOwner={() => navigate('owner')}
         onLogout={logout}
         onHome={() => navigate('timeline')}
+        onOpenPrepare={() => navigate('prepare')}
+        onOpenTraining={() => navigate('training')}
       />
     );
   }

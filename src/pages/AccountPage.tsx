@@ -15,11 +15,13 @@ import {
   type Identity,
   type Role,
   type User,
+  type FormSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { learnPath, withBase } from '../lib/router';
+import { fmtTarget } from '../lib/format';
 
 interface Props {
   user: User;
@@ -27,6 +29,8 @@ interface Props {
   onOpenOwner: () => void;
   onLogout: () => void | Promise<void>;
   onHome: () => void;
+  onOpenPrepare: () => void;
+  onOpenTraining: () => void;
 }
 
 const ZEPP = 'zepp-direct';
@@ -64,6 +68,8 @@ export default function AccountPage({
   onOpenOwner,
   onLogout,
   onHome,
+  onOpenPrepare,
+  onOpenTraining,
 }: Props) {
   const isOwner = user.role === 'owner';
 
@@ -96,6 +102,7 @@ export default function AccountPage({
   const [importBusy, setImportBusy] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [importSummary, setImportSummary] = useState<FormSummary | null>(null);
 
   // Пароль
   const [curPass, setCurPass] = useState('');
@@ -266,6 +273,7 @@ export default function AccountPage({
     setImportBusy(true);
     setImportNotice(null);
     setImportError(null);
+    setImportSummary(null);
     try {
       if (file.size > 6 * 1024 * 1024) {
         setImportError('Файл больше 6 МБ.');
@@ -295,6 +303,9 @@ export default function AccountPage({
                 res.run.durationSec / 60
               )} мин.`
             : 'Файл импортирован.'
+        );
+        setImportSummary(
+          await api.trainingFormSummary().catch(() => null)
         );
       }
     } catch (err) {
@@ -780,6 +791,61 @@ export default function AccountPage({
             </div>
             {importNotice && <div className="account-hint">{importNotice}</div>}
             {importError && <div className="account-error">{importError}</div>}
+
+            {importSummary && (
+              <div className="import-onboarding">
+                <div className="import-onboarding-head">
+                  <AppIcon name="insights" size={18} />
+                  <b>Что дальше</b>
+                </div>
+                {importSummary.predictions.length > 0 ? (
+                  <>
+                    <div className="import-forecast-grid">
+                      {importSummary.predictions
+                        .filter((item) =>
+                          [5, 10, 21.1, 42.2].includes(item.target)
+                        )
+                        .map((item) => (
+                          <div key={item.target}>
+                            <span>{item.target} км</span>
+                            <b>{fmtTarget(item.seconds)}</b>
+                            {item.intervalPct != null && (
+                              <em>±{Math.round(item.intervalPct)}%</em>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                    <div className="account-hint">
+                      Текущая форма по загруженным пробежкам.
+                      {importSummary.dataQuality === 'insufficient'
+                        ? ' Данных пока мало — прогноз будет уточняться.'
+                        : ''}
+                    </div>
+                    <div className="account-actions">
+                      <Button onClick={onOpenPrepare}>
+                        <AppIcon name="flag" size={18} />
+                        <span>Построить план к старту</span>
+                      </Button>
+                      <Button text onClick={onOpenTraining}>
+                        <span>Открыть тренировки</span>
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="account-hint">
+                      Для прогноза пока мало данных. Добавьте ещё пробежки
+                      или загрузите файл с более длинной историей.
+                    </div>
+                    <div className="account-actions">
+                      <Button text onClick={onOpenTraining}>
+                        <span>Открыть тренировки</span>
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div></details>
 
