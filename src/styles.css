@@ -10488,3 +10488,9 @@ button.dash-bar-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.scenario-weeks .prep-tab:disabled,
+.scenario-weeks .prep-tab.is-past {
+  opacity: 0.4;
+  cursor: default;
+}

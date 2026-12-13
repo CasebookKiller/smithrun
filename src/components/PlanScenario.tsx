@@ -220,9 +220,12 @@ export default function PlanScenario() {
       .globalPlan()
       .then((res) => {
         const planWeeks = cloneWeeks(res.plan.weeks);
+        const today = new Date().toISOString().slice(0, 10);
+        const current = planWeeks.findIndex((week) => week.endDate >= today);
         setPlan(res.plan);
         setWeeks(planWeeks);
         setModelWeeks(cloneWeeks(planWeeks));
+        setSelected(current >= 0 ? current : 0);
       })
       .catch(() => setError('Не удалось загрузить план модели.'));
   }, []);
@@ -294,6 +297,7 @@ export default function PlanScenario() {
 
   const selectedWeek = weeks[selected];
   const raceDistance = plan?.mainRace.distanceKm ?? 0;
+  const today = new Date().toISOString().slice(0, 10);
 
   const changeType = (day: DayKey, type: string) => {
     if (type === 'rest') {
@@ -401,16 +405,21 @@ export default function PlanScenario() {
       <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
 
       <div className="scenario-weeks prep-tabs">
-        {weeks.map((week, index) => (
-          <button
-            key={week.week}
-            type="button"
-            className={`prep-tab${selected === index ? ' is-active' : ''}`}
-            onClick={() => setSelected(index)}
-          >
-            {week.week} · {Math.round(weekVolume(week))} км
-          </button>
-        ))}
+        {weeks.map((week, index) => {
+          const past = week.endDate < today;
+          return (
+            <button
+              key={week.week}
+              type="button"
+              disabled={past}
+              title={past ? 'Прошлая неделя — сценарий считает только будущее' : undefined}
+              className={`prep-tab${selected === index ? ' is-active' : ''}${past ? ' is-past' : ''}`}
+              onClick={() => setSelected(index)}
+            >
+              {week.week} · {Math.round(weekVolume(week))} км
+            </button>
+          );
+        })}
       </div>
 
       {selectedWeek && (
