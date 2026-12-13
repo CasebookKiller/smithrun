@@ -191,16 +191,21 @@ export default function App() {
       const anchor = (event.target as HTMLElement | null)?.closest('a');
       if (!anchor) return;
       const href = anchor.getAttribute('href');
-      if (!href || !href.startsWith('/')) return;
-      const path = stripBase(href);
+      if (!href) return;
+      // Старые hash-ссылки #/learn/... переводим в реальный путь и
+      // добавляем запись в историю, а не заменяем текущую.
+      const isHashLearn = href.startsWith('#/learn');
+      if (!href.startsWith('/') && !isHashLearn) return;
+      const path = isHashLearn ? href.slice(1) : stripBase(href);
       const isPublic =
         path === '/' ||
         path.startsWith('/learn') ||
         path.startsWith('/privacy') ||
         path.startsWith('/register');
       if (!isPublic) return;
+      const target = isHashLearn ? withBase(path) : href;
       event.preventDefault();
-      window.history.pushState({ from: window.location.href }, '', href);
+      window.history.pushState({ from: window.location.href }, '', target);
       window.dispatchEvent(new PopStateEvent('popstate'));
     };
     document.addEventListener('click', onClick);

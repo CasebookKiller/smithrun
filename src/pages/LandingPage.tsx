@@ -137,7 +137,7 @@ export default function LandingPage({
               {articles.map((article) => (
                 <a
                   className="landing-article"
-                  href={`#/learn/${article.slug}`}
+                  href={learnPath(article.slug)}
                   key={article.id}
                 >
                   {article.cover_url && (

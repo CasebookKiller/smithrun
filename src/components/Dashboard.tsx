@@ -24,6 +24,7 @@ import AppIcon from './AppIcon';
 import HrZonesCard from './HrZonesCard';
 import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
+import { learnPath } from '../lib/router';
 import LogoSpinner from './LogoSpinner';
 
 const PERIODS = [90, 182, 365];
@@ -720,7 +721,7 @@ export default function Dashboard({
                 <AppIcon name="wb_sunny" size={18} /> Оценка готовности
                 <a
                   className="dash-info-chip"
-                  href="#/learn/gotovnost-kak-schitaem"
+                  href={learnPath('gotovnost-kak-schitaem')}
                   title="Как считается оценка готовности"
                   aria-label="Как считается оценка готовности"
                 >

@@ -19,7 +19,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import SlideToConfirm from '../components/SlideToConfirm';
-import { withBase } from '../lib/router';
+import { learnPath, withBase } from '../lib/router';
 
 interface Props {
   user: User;
@@ -649,7 +649,7 @@ export default function AccountPage({
                 </Button>
                 <a
                   className="account-link"
-                  href="#/learn/intervals-icu-api-key"
+                  href={learnPath('intervals-icu-api-key')}
                 >
                   Как получить ключ
                 </a>
