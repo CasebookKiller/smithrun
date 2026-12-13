@@ -46,6 +46,24 @@ export async function enterFullscreen(): Promise<boolean> {
   }
 }
 
+export async function enterElementFullscreen(
+  element: HTMLElement
+): Promise<boolean> {
+  const el = element as FsElement;
+  try {
+    if (el.requestFullscreen) {
+      await el.requestFullscreen({ navigationUI: 'hide' });
+    } else if (el.webkitRequestFullscreen) {
+      await el.webkitRequestFullscreen();
+    } else {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function exitFullscreen(): Promise<void> {
   const doc = document as FsDocument;
   try {

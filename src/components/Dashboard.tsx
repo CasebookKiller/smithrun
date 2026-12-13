@@ -26,6 +26,13 @@ import { fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import { learnPath } from '../lib/router';
 import LogoSpinner from './LogoSpinner';
+import {
+  currentFullscreenElement,
+  enterElementFullscreen,
+  exitFullscreen,
+  fullscreenSupported,
+  onFullscreenChange,
+} from '../lib/fullscreen';
 
 const PERIODS = [90, 182, 365];
 
@@ -174,6 +181,9 @@ export default function Dashboard({
   // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
   const summaryCache = useRef(new Map<number, TrainingSummary>());
   const toast = useRef<Toast>(null);
+  const loadCardRef = useRef<HTMLElement | null>(null);
+  const [loadFullscreen, setLoadFullscreen] = useState(false);
+  const fsSupported = useMemo(() => fullscreenSupported(), []);
 
   const loadSummary = useCallback(async (period: number) => {
     const seq = ++requestSeq.current;
@@ -360,6 +370,23 @@ export default function Dashboard({
     1,
     ...(load?.series ?? []).flatMap((point) => [point.ctl, point.atl])
   );
+  useEffect(
+    () =>
+      onFullscreenChange(() =>
+        setLoadFullscreen(currentFullscreenElement() === loadCardRef.current)
+      ),
+    []
+  );
+
+  const toggleLoadFullscreen = async () => {
+    if (loadFullscreen) {
+      await exitFullscreen();
+    } else if (loadCardRef.current) {
+      await enterElementFullscreen(loadCardRef.current);
+    }
+    setLoadFullscreen(currentFullscreenElement() === loadCardRef.current);
+  };
+
   const loadPath = (key: 'ctl' | 'atl') => {
     const points = load?.series ?? [];
     if (points.length === 0) return '';
@@ -927,7 +954,7 @@ export default function Dashboard({
         )}
 
         {load?.current && (
-          <article className="dash-card dash-load">
+          <article className="dash-card dash-load" ref={loadCardRef}>
             <div className="dash-head">
               <span className="dash-title">
                 <AppIcon name="battery_charging_full" size={18} /> Нагрузка и
@@ -938,6 +965,25 @@ export default function Dashboard({
               >
                 {load.current.status.label}
               </span>
+              {fsSupported && (
+                <Button
+                  size="small"
+                  text
+                  rounded
+                  className="dash-load-fs"
+                  aria-label={
+                    loadFullscreen
+                      ? 'Выйти из полноэкранного графика'
+                      : 'Открыть график на весь экран'
+                  }
+                  onClick={() => void toggleLoadFullscreen()}
+                >
+                  <AppIcon
+                    name={loadFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+                    size={18}
+                  />
+                </Button>
+              )}
             </div>
             <div className="dash-load-stats">
               <div>
