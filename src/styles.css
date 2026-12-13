@@ -6991,6 +6991,19 @@ button.dash-bar-col {
   text-align: center;
 }
 
+@media (max-width: 760px) {
+  .knowledge-figure.knowledge-chart {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.3rem;
+  }
+
+  .knowledge-figure.knowledge-chart img {
+    width: auto;
+    min-width: 620px;
+  }
+}
+
 .knowledge-meta {
   font-size: 0.72rem;
   color: #8b93a7;

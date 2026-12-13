@@ -14,7 +14,8 @@
     "tokens": "node scripts/mjs/token-map.mjs --dir src,docs,scripts",
     "icons": "node scripts/build-icons.mjs",
     "seo": "node scripts/build-seo.mjs",
-    "prerender": "node scripts/prerender.mjs"
+    "prerender": "node scripts/prerender.mjs",
+    "charts": "node scripts/model-charts.mjs"
   },
   "dependencies": {
     "primeflex": "^4.0.0",

@@ -47,7 +47,10 @@ function markdownToHtml(body) {
       const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       if (image) {
         const caption = image[1] ? `<figcaption>${esc(image[1])}</figcaption>` : '';
-        return `<figure><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure>`;
+        const chartClass = image[2].includes('/charts/')
+          ? ' class="knowledge-figure knowledge-chart"'
+          : '';
+        return `<figure${chartClass}><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure>`;
       }
       const lines = text.split('\n').map((line) => line.trim());
       if (lines.every((line) => /^\d+\.\s/.test(line))) {

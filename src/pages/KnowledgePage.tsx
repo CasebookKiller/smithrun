@@ -79,8 +79,12 @@ function renderBody(body: string) {
     }
     const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {
+      const isChart = image[2].includes('/charts/');
       return (
-        <figure key={index} className="knowledge-figure">
+        <figure
+          key={index}
+          className={`knowledge-figure${isChart ? ' knowledge-chart' : ''}`}
+        >
           <img src={image[2]} alt={image[1]} loading="lazy" />
           {image[1] && <figcaption>{image[1]}</figcaption>}
         </figure>

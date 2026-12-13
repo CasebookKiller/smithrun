@@ -1,0 +1,289 @@
+// scripts/model-charts.mjs
+//
+// Статические SVG-графики для статей о том, как считается модель.
+// Запуск: node scripts/model-charts.mjs
+// Результат: public/charts/*.svg
+
+import { mkdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const OUT = fileURLToPath(new URL('../public/charts/', import.meta.url));
+
+const W = 760;
+const H = 380;
+const PAD = { top: 42, right: 26, bottom: 46, left: 62 };
+
+const C = {
+  text: '#e7e9ee',
+  muted: '#8b93a7',
+  grid: '#2a2f3a',
+  axis: '#3a4150',
+  gold: '#e8a838',
+  red: '#e0705a',
+  blue: '#6aa9e0',
+  green: '#7ec98f',
+};
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function frame(title, subtitle) {
+  return `<rect width="${W}" height="${H}" rx="14" fill="#14161b"/>
+<text x="${PAD.left}" y="26" fill="${C.text}" font-family="system-ui, sans-serif" font-size="15" font-weight="600">${esc(title)}</text>
+${
+  subtitle
+    ? `<text x="${PAD.left}" y="44" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11">${esc(subtitle)}</text>`
+    : ''
+}`;
+}
+
+function svg(body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">${body}</svg>\n`;
+}
+
+function fmtPace(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function fmtTime(sec) {
+  const total = Math.round(sec);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    : `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** Проекция Ригеля от 5 км: t = t5 * (d/5)^1.06. */
+const T5 = 23 * 60;
+const paceAt = (d) => (T5 * Math.pow(d / 5, 1.06)) / d;
+
+function chartPace() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 12;
+  const bottom = H - PAD.bottom;
+  const x = (d) => left + (d / 42.2) * (right - left);
+  const yMin = 260; // 4:20
+  const yMax = 345; // 5:45
+  const y = (pace) => bottom - ((yMax - pace) / (yMax - yMin)) * (bottom - top);
+
+  const ticks = [
+    [5, '5 км'],
+    [10, '10 км'],
+    [21.1, '21,1 км'],
+    [42.2, '42,2 км'],
+  ];
+  const paceTicks = [270, 290, 310, 330];
+
+  let grid = '';
+  for (const value of paceTicks) {
+    grid += `<line x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(value) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${fmtPace(value)}</text>`;
+  }
+  for (const [d, label] of ticks) {
+    grid += `<line x1="${x(d)}" y1="${top}" x2="${x(d)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(d)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${label}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${left}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">темп, мин/км</text>`;
+
+  // Основная кривая и полоса интервала.
+  const points = [];
+  const upper = [];
+  const lower = [];
+  for (let d = 3; d <= 42.2; d += 0.4) {
+    const pace = paceAt(d);
+    const band = 3 + (d / 42.2) * 5; // 3–8%: чем дальше, тем шире
+    points.push([x(d), y(pace)]);
+    upper.push([x(d), y(pace * (1 + band / 100))]);
+    lower.push([x(d), y(pace * (1 - band / 100))]);
+  }
+  const line = (list) =>
+    list.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+  const band = `<polygon points="${line(upper)} ${line([...lower].reverse())}" fill="${C.gold}" opacity="0.10"/>`;
+  const curve = `<polyline points="${line(points)}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>`;
+
+  // Точки-примеры с временем.
+  let dots = '';
+  for (const d of [5, 10, 21.1, 42.2]) {
+    const pace = paceAt(d);
+    dots += `<circle cx="${x(d)}" cy="${y(pace)}" r="4.5" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+    const seconds = T5 * Math.pow(d / 5, 1.06);
+    dots += `<text x="${x(d)}" y="${y(pace) - 12}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">${fmtTime(seconds)}</text>`;
+  }
+
+  return svg(
+    frame(
+      'От темпа на короткой дистанции к длинной',
+      'Пример: 5 км = 23:00. Кривая — не прямая: с ростом дистанции темп падает быстрее.'
+    ) +
+      grid +
+      band +
+      curve +
+      dots +
+      `<text x="${right}" y="${H - 14}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">заливка — примерный интервал прогноза</text>`
+  );
+}
+
+function chartLoad() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 16;
+  const bottom = H - PAD.bottom;
+  const weeks = 14;
+  const x = (i) => left + (i / (weeks - 1)) * (right - left);
+  const yMin = -25;
+  const yMax = 65;
+  const y = (value) => bottom - ((value - yMin) / (yMax - yMin)) * (bottom - top);
+
+  const ctl = [32, 33, 35, 37, 39, 42, 45, 48, 50, 53, 55, 54, 50, 45];
+  const atl = [30, 39, 34, 43, 37, 45, 40, 49, 44, 52, 48, 44, 41, 34];
+  const tsb = ctl.map((value, i) => value - atl[i]);
+
+  const line = (series, color, width = 2.2, dash = '') => {
+    const points = series
+      .map((value, i) => `${x(i).toFixed(1)},${y(value).toFixed(1)}`)
+      .join(' ');
+    return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  };
+
+  let grid = '';
+  for (const value of [0, 20, 40, 60]) {
+    grid += `<line x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(value) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${value}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${y(0)}" x2="${right}" y2="${y(0)}" stroke="${C.axis}" stroke-width="1.2"/>`;
+  // Тапер.
+  grid += `<rect x="${x(10)}" y="${top}" width="${right - x(10)}" height="${bottom - top}" fill="#ffffff" opacity="0.03"/>`;
+  grid += `<text x="${(x(10) + right) / 2}" y="${top + 14}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">подводка</text>`;
+  grid += `<text x="${x(13)}" y="${bottom - 8}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">старт</text>`;
+
+  return svg(
+    frame(
+      'Нагрузка, усталость и свежесть',
+      'CTL — накопленная нагрузка, ATL — усталость, TSB — разница: насколько вы свежи.'
+    ) +
+      grid +
+      line(ctl, C.gold, 2.6) +
+      line(atl, C.red, 2.0) +
+      line(tsb, C.blue, 1.8, '5 4') +
+      `<g font-family="system-ui, sans-serif" font-size="11">
+        <rect x="${left + 6}" y="${top + 4}" width="8" height="3" fill="${C.gold}"/><text x="${left + 20}" y="${top + 8}" fill="${C.muted}">CTL</text>
+        <rect x="${left + 66}" y="${top + 4}" width="8" height="3" fill="${C.red}"/><text x="${left + 80}" y="${top + 8}" fill="${C.muted}">ATL</text>
+        <rect x="${left + 120}" y="${top + 4}" width="8" height="3" fill="${C.blue}"/><text x="${left + 134}" y="${top + 8}" fill="${C.muted}">TSB</text>
+      </g>`
+  );
+}
+
+function chartGain() {
+  const left = PAD.left + 90;
+  const right = W - PAD.right - 30;
+  const top = PAD.top + 26;
+  const rowH = 52;
+  const maxPct = 10;
+  const x = (pct) => left + (pct / maxPct) * (right - left);
+
+  const rows = [
+    { label: 'Объём', value: 4.8, cap: 5, color: C.gold, note: '×0,12, не больше 5%' },
+    { label: 'Качество', value: 2.1, cap: 3, color: C.green, note: '×0,015, не больше 3%' },
+    { label: 'Длинные', value: 1.2, cap: 2, color: C.blue, note: '×0,02, не больше 2%' },
+  ];
+
+  let grid = '';
+  for (const pct of [0, 2, 4, 6, 8, 10]) {
+    grid += `<line x1="${x(pct)}" y1="${top - 12}" x2="${x(pct)}" y2="${top + rows.length * rowH + 8}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${x(pct)}" y="${top + rows.length * rowH + 26}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${pct}%</text>`;
+  }
+
+  let bars = '';
+  rows.forEach((row, i) => {
+    const yTop = top + i * rowH;
+    bars += `<text x="${left - 12}" y="${yTop + 22}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" text-anchor="end">${row.label}</text>`;
+    bars += `<rect x="${left}" y="${yTop + 8}" width="${x(row.value) - left}" height="20" rx="4" fill="${row.color}" opacity="0.9"/>`;
+    bars += `<text x="${x(row.value) + 8}" y="${yTop + 22}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="11">+${row.value.toFixed(1).replace('.', ',')}%</text>`;
+    bars += `<text x="${left}" y="${yTop + 44}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5">${row.note}</text>`;
+    bars += `<line x1="${x(row.cap)}" y1="${yTop + 6}" x2="${x(row.cap)}" y2="${yTop + 30}" stroke="${C.muted}" stroke-width="1" stroke-dasharray="2 3"/>`;
+  });
+
+  return svg(
+    frame(
+      'Из чего складывается проекция плана',
+      'Каждый вклад ограничен своим потолком, общий рост — не больше 10%.'
+    ) +
+      grid +
+      bars +
+      `<text x="${left}" y="${H - 18}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Итог: +8,1% к прогнозу</text>
+       <text x="${left + 170}" y="${H - 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11">потолок 10%</text>`
+  );
+}
+
+function chartInterval() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 18;
+  const bottom = H - PAD.bottom;
+  const x = (n) => left + ((n - 3) / (30 - 3)) * (right - left);
+  const y = (pct) => bottom - (pct / 13) * (bottom - top);
+
+  const points = [
+    [3, 12],
+    [5, 10],
+    [8, 8.2],
+    [12, 6.8],
+    [18, 5.6],
+    [24, 4.4],
+    [30, 3.5],
+  ];
+
+  let grid = '';
+  for (const pct of [0, 3, 6, 9, 12]) {
+    grid += `<line x1="${left}" y1="${y(pct)}" x2="${right}" y2="${y(pct)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(pct) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">±${pct}%</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  for (const n of [5, 10, 15, 20, 25, 30]) {
+    grid += `<text x="${x(n)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${n}</text>`;
+  }
+  grid += `<text x="${(left + right) / 2}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">результатов на дистанции</text>`;
+
+  const line = points
+    .map(([n, pct]) => `${x(n).toFixed(1)},${y(pct).toFixed(1)}`)
+    .join(' ');
+  const area = `${left},${bottom} ${line} ${right},${bottom}`;
+  let dots = '';
+  for (const [n, pct] of points) {
+    dots += `<circle cx="${x(n)}" cy="${y(pct)}" r="3.5" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+  }
+
+  return svg(
+    frame(
+      'Чем больше результатов, тем уже интервал',
+      'Ширина — разброс ошибок на похожих усилиях, а не обещание точности.'
+    ) +
+      grid +
+      `<polygon points="${area}" fill="${C.gold}" opacity="0.08"/>` +
+      `<polyline points="${line}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
+      dots +
+      `<text x="${right}" y="${top + 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">пример: 21 результат → ±6%</text>`
+  );
+}
+
+await mkdir(OUT, { recursive: true });
+const files = {
+  'model-pace-distance.svg': chartPace(),
+  'model-load.svg': chartLoad(),
+  'model-plan-gain.svg': chartGain(),
+  'model-interval.svg': chartInterval(),
+};
+for (const [name, content] of Object.entries(files)) {
+  await writeFile(`${OUT}${name}`, content, 'utf8');
+  console.log(`charts: ${name}`);
+}
