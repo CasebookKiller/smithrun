@@ -80,14 +80,23 @@ function renderBody(body: string) {
     const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {
       const isChart = image[2].includes('/charts/');
-      return (
+      const figure = (
         <figure
-          key={index}
+          key={isChart ? undefined : index}
           className={`knowledge-figure${isChart ? ' knowledge-chart' : ''}`}
         >
           <img src={image[2]} alt={image[1]} loading="lazy" />
           {image[1] && <figcaption>{image[1]}</figcaption>}
         </figure>
+      );
+      if (!isChart) return figure;
+      return (
+        <div key={index} className="knowledge-chart-wrap">
+          {figure}
+          <span className="knowledge-chart-hint">
+            ↔ график можно прокрутить вбок
+          </span>
+        </div>
       );
     }
     const rows = text
