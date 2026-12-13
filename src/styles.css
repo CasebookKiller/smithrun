@@ -7094,11 +7094,15 @@ button.dash-bar-col {
   border: 0;
 }
 
-/* Полосы вкладок на телефоне: подсказка, что они прокручиваются */
+/* Полосы вкладок на телефоне: затухание с той стороны, куда есть прокрутка */
 @media (max-width: 640px) {
   .prep-tabs,
   .owner-tabs {
     padding-right: 22px;
+  }
+
+  .prep-tabs.is-fade-right,
+  .owner-tabs.is-fade-right {
     -webkit-mask-image: linear-gradient(
       to right,
       #000 calc(100% - 22px),
@@ -7106,6 +7110,30 @@ button.dash-bar-col {
     );
     mask-image: linear-gradient(
       to right,
+      #000 calc(100% - 22px),
+      transparent
+    );
+  }
+
+  .prep-tabs.is-fade-left,
+  .owner-tabs.is-fade-left {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22px);
+    mask-image: linear-gradient(to right, transparent, #000 22px);
+  }
+
+  .prep-tabs.is-fade-left.is-fade-right,
+  .owner-tabs.is-fade-left.is-fade-right {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 22px,
+      #000 calc(100% - 22px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 22px,
       #000 calc(100% - 22px),
       transparent
     );

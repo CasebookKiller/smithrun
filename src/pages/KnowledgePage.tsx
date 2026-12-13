@@ -22,6 +22,18 @@ const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'event', label: 'События' },
 ];
 
+interface KnowledgeSeed {
+  entry?: KnowledgeItem;
+  items?: KnowledgeItem[];
+  listType?: KnowledgeType;
+}
+
+const SEED: KnowledgeSeed | null =
+  typeof window !== 'undefined'
+    ? ((window as unknown as { __SMITHRUN_SEED__?: KnowledgeSeed })
+        .__SMITHRUN_SEED__ ?? null)
+    : null;
+
 function renderInline(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, index) => {
@@ -156,11 +168,18 @@ export default function KnowledgePage({
   onLogin: () => void;
   onBack: () => void;
 }) {
-  const [tab, setTab] = useState<KnowledgeType>(initialTab ?? 'article');
-  const [items, setItems] = useState<KnowledgeItem[]>([]);
-  const [entry, setEntry] = useState<KnowledgeItem | null>(null);
+  const initialType = initialTab ?? 'article';
+  const seededEntry =
+    slug && SEED?.entry && SEED.entry.slug === slug ? SEED.entry : null;
+  const seededList =
+    !slug && SEED?.items && SEED.listType === initialType ? SEED.items : null;
+  const [tab, setTab] = useState<KnowledgeType>(initialType);
+  const [items, setItems] = useState<KnowledgeItem[]>(seededList ?? []);
+  const [entry, setEntry] = useState<KnowledgeItem | null>(seededEntry);
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    slug ? !seededEntry : !seededList
+  );
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -168,10 +187,15 @@ export default function KnowledgePage({
   }, [initialTab]);
 
   useEffect(() => {
-    setLoading(true);
     setError(false);
-    setEntry(null);
     if (slug) {
+      if (SEED?.entry && SEED.entry.slug === slug) {
+        setEntry(SEED.entry);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      setEntry(null);
       api
         .knowledgeEntry(slug)
         .then((res) => setEntry(res.item))
@@ -179,7 +203,14 @@ export default function KnowledgePage({
         .finally(() => setLoading(false));
       return;
     }
+    setEntry(null);
     const q = query.trim();
+    if (!q && SEED?.items && SEED.listType === tab) {
+      setItems(SEED.items);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     const timer = window.setTimeout(
       () => {
         api

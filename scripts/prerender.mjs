@@ -69,7 +69,14 @@ function urlFor(slug) {
   return `${base}/learn/${encodeURIComponent(slug)}`;
 }
 
-function withHead({ title, description, path, type = 'article', image, jsonLd, body }) {
+const knowledgeHeader = `<header class="landing-header">
+  <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="Смитран" src="${base}/logo-smithrun.svg" /></a>
+  <nav class="landing-nav"><a href="${base}/">На главную</a></nav>
+  <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
+</header>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>Смитран · знания</span><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+
+function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
   let html = template;
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   html = html.replace(
@@ -104,6 +111,13 @@ function withHead({ title, description, path, type = 'article', image, jsonLd, b
       `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`
   );
   html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  if (seed) {
+    const json = JSON.stringify(seed).replace(/</g, '\\u003c');
+    html = html.replace(
+      '</body>',
+      `<script>window.__SMITHRUN_SEED__=${json};</script>\n</body>`
+    );
+  }
   return html;
 }
 
@@ -139,7 +153,7 @@ try {
   process.exit(0);
 }
 
-const typeLabel = { article: 'Статья', term: 'Термин', event: 'Событие' };
+const typeLabel = { article: 'Статья', term: 'Термин', person: 'Личность', event: 'Событие' };
 
 // Обложка списка знаний
 const listCards = items
@@ -153,10 +167,10 @@ const listCards = items
   })
   .join('\n');
 
-const listBody = `<main class="knowledge-main">
+const listBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main">
   <div class="knowledge-head"><div><div class="landing-kicker">Знания</div><h1>Статьи и энциклопедия</h1></div></div>
   <div class="knowledge-grid">${listCards}</div>
-</main>`;
+</main>${knowledgeFooter}</div>`;
 
 await writePage(
   'learn',
@@ -197,12 +211,16 @@ for (const item of items) {
     .filter(Boolean)
     .join(' · ');
 
-  const articleBody = `<main class="knowledge-main"><article class="knowledge-entry">
+  const articleBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main"><article class="knowledge-entry">
+  <div class="knowledge-nav">
+    <a class="knowledge-back" href="${base}/learn"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:16px;">arrow_back</span> Назад</a>
+    <a class="knowledge-back is-muted" href="${base}/learn">Все материалы</a>
+  </div>
   <div class="knowledge-meta">${esc(meta)}</div>
   <h1>${esc(entry.title)}</h1>
   ${entry.excerpt ? `<div class="knowledge-excerpt">${esc(entry.excerpt)}</div>` : ''}
   <div class="knowledge-body">${bodyHtml}</div>
-</article></main>`;
+</article></main>${knowledgeFooter}</div>`;
 
   const breadcrumbs = {
     '@context': 'https://schema.org',
@@ -273,6 +291,7 @@ for (const item of items) {
       image: entry.cover_url,
       jsonLd,
       body: articleBody,
+      seed: { entry },
     })
   );
   pages += 1;

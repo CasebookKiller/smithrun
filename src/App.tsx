@@ -22,6 +22,7 @@ import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
 import { metrikaGoal } from './lib/metrica';
+import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 import LogoSpinner from './components/LogoSpinner';
 
 type View =
@@ -147,6 +148,10 @@ export default function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Смитран'
+  );
+  useScrollEdgeFade();
+  const hasSeed = Boolean(
+    (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
   );
 
   const loadConfig = useCallback(async () => {
@@ -368,7 +373,7 @@ export default function App() {
     setView(next);
   };
 
-  if (loading) {
+  if (loading && !(hasSeed && view === 'learn')) {
     return (
       <div className="app-center">
         <LogoSpinner variant="word" />
