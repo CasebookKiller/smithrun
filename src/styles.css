@@ -6989,6 +6989,89 @@ button.dash-bar-col {
   display: none;
 }
 
+.knowledge-chart-actions {
+  display: none;
+}
+
+.chart-open-btn {
+  display: none;
+  text-decoration: none;
+}
+
+/* Полноэкранный просмотр графика */
+.chart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0c0f;
+}
+
+.chart-overlay:fullscreen {
+  background: #0b0c0f;
+}
+
+.chart-overlay-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.chart-overlay-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.chart-overlay-stage.is-rotated {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  height: 100vw;
+  padding: 10px;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.chart-overlay-close {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 10px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 22, 27, 0.85);
+  color: #e7e9ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.chart-rotate-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #8b93a7;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
 .knowledge-figure img {
   width: 100%;
   border-radius: 14px;
@@ -7000,6 +7083,33 @@ button.dash-bar-col {
   font-size: 0.76rem;
   color: #8b93a7;
   text-align: center;
+}
+
+@media (max-width: 900px) {
+  .knowledge-chart-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+  }
+
+  .chart-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 168, 56, 0.35);
+    background: rgba(232, 168, 56, 0.09);
+    color: #e8a838;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  .chart-open-btn .app-icon {
+    color: #e8a838;
+  }
 }
 
 @media (max-width: 760px) {
@@ -7018,12 +7128,13 @@ button.dash-bar-col {
     min-width: 620px;
   }
 
-  .knowledge-chart-hint {
+  .knowledge-chart-actions .knowledge-chart-hint {
     display: block;
-    margin-top: 0.2rem;
+    flex: 1;
+    margin: 0;
     font-size: 0.68rem;
     color: #8b93a7;
-    text-align: center;
+    text-align: left;
   }
 }
 

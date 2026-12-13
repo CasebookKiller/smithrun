@@ -9,6 +9,7 @@ import {
   type KnowledgeType,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import ChartFigure from '../components/ChartFigure';
 import BrandLogo from '../components/BrandLogo';
 import { fmtDay } from '../lib/format';
 import { learnPath, withBase } from '../lib/router';
@@ -79,24 +80,21 @@ function renderBody(body: string) {
     }
     const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {
-      const isChart = image[2].includes('/charts/');
-      const figure = (
-        <figure
-          key={isChart ? undefined : index}
-          className={`knowledge-figure${isChart ? ' knowledge-chart' : ''}`}
-        >
+      if (image[2].includes('/charts/')) {
+        return (
+          <ChartFigure
+            key={index}
+            src={image[2]}
+            alt={image[1]}
+            caption={image[1] || undefined}
+          />
+        );
+      }
+      return (
+        <figure key={index} className="knowledge-figure">
           <img src={image[2]} alt={image[1]} loading="lazy" />
           {image[1] && <figcaption>{image[1]}</figcaption>}
         </figure>
-      );
-      if (!isChart) return figure;
-      return (
-        <div key={index} className="knowledge-chart-wrap">
-          {figure}
-          <span className="knowledge-chart-hint">
-            ↔ график можно прокрутить вбок
-          </span>
-        </div>
       );
     }
     const rows = text

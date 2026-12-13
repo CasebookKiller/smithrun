@@ -48,7 +48,7 @@ function markdownToHtml(body) {
       if (image) {
         const caption = image[1] ? `<figcaption>${esc(image[1])}</figcaption>` : '';
         if (image[2].includes('/charts/')) {
-          return `<div class="knowledge-chart-wrap"><figure class="knowledge-figure knowledge-chart"><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure><span class="knowledge-chart-hint">↔ график можно прокрутить вбок</span></div>`;
+          return `<div class="knowledge-chart-wrap"><figure class="knowledge-figure knowledge-chart"><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure><div class="knowledge-chart-actions"><span class="knowledge-chart-hint">↔ график можно прокрутить вбок</span><a class="chart-open-btn" href="${image[2]}" target="_blank" rel="noopener">На весь экран</a></div></div>`;
         }
         return `<figure><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure>`;
       }
