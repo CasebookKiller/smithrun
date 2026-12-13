@@ -51,6 +51,17 @@ const TYPE_LABELS: Record<string, string> = {
   race: 'старт',
 };
 
+interface WeekStats {
+  planned: number;
+  actual: number;
+  percent: number | null;
+  hasActual: boolean;
+  longPlanned: number;
+  longDone: number;
+  qualityPlanned: number;
+  qualityDone: number;
+}
+
 interface DayRow {
   day: string;
   date: string;
@@ -94,6 +105,10 @@ function sessionsFor(week: PlanWeek): PlanSession[] {
     });
   }
   return list;
+}
+
+function fmtNum(value: number): string {
+  return value.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 }
 
 function statusMark(status?: DayRow['status']): string {
@@ -169,6 +184,66 @@ export default function PlanBoard({
     ])
   );
 
+  const weekStats = useMemo(() => {
+    const map = new Map<number, WeekStats>();
+    for (const week of plan.weeks) {
+      const sessions = sessionsFor(week);
+      let actual = 0;
+      let longPlanned = 0;
+      let longDone = 0;
+      let qualityPlanned = 0;
+      let qualityDone = 0;
+      for (const session of sessions) {
+        actual += session.actualKm ?? 0;
+        const date = dateFor(week.startDate, session.day);
+        const savedWorkout = savedByKey.get(`${date}|${session.type}`);
+        const status = savedWorkout?.status ?? session.status;
+        if (session.type === 'long') {
+          longPlanned += 1;
+          if (
+            (session.actualKm ?? 0) >= (session.km ?? 0) * 0.7 ||
+            status === 'done'
+          ) {
+            longDone += 1;
+          }
+        }
+        if (session.type === 'quality') {
+          qualityPlanned += 1;
+          if (status === 'done') qualityDone += 1;
+        }
+      }
+      const planned =
+        week.km ??
+        sessions
+          .filter((session) => session.type !== 'strength')
+          .reduce((sum, session) => sum + (session.km ?? 0), 0);
+      const hasActual = sessions.some((session) => session.actualKm != null);
+      map.set(week.week, {
+        planned,
+        actual: Math.round(actual * 10) / 10,
+        percent:
+          planned > 0 && hasActual
+            ? Math.round((actual / planned) * 100)
+            : null,
+        hasActual,
+        longPlanned,
+        longDone,
+        qualityPlanned,
+        qualityDone,
+      });
+    }
+    return map;
+  }, [plan, saved]);
+
+  const maxWeekKm = useMemo(
+    () =>
+      Math.max(
+        1,
+        ...plan.weeks.map((week) => week.km ?? 0)
+      ),
+    [plan]
+  );
+
   const weekHasMissed = (week: (typeof plan.weeks)[number]) =>
     sessionsFor(week).some((session) => {
       const date = dateFor(week.startDate, session.day);
@@ -239,6 +314,41 @@ export default function PlanBoard({
           </button>
         </div>
       </div>
+      <div className="plan-overview" aria-label="План и факт по неделям">
+        <div className="plan-overview-head">
+          <span>План и факт по неделям</span>
+          <span className="plan-overview-legend">
+            <i className="is-plan" /> план
+            <i className="is-actual" /> факт
+          </span>
+        </div>
+        <div className="plan-overview-bars">
+          {plan.weeks.map((week) => {
+            const stats = weekStats.get(week.week);
+            const planH = ((week.km ?? 0) / maxWeekKm) * 100;
+            const actualH =
+              ((stats?.actual ?? 0) / maxWeekKm) * 100;
+            return (
+              <button
+                key={`ov-${week.startDate}`}
+                type="button"
+                className={`plan-overview-week${
+                  week.week === selectedWeek ? ' is-active' : ''
+                }`}
+                onClick={() => setSelectedWeek(week.week)}
+                title={`Неделя ${week.week}: план ${week.km} км${
+                  stats?.hasActual ? `, факт ${stats.actual} км` : ''
+                }`}
+              >
+                <span className="plan-overview-plan" style={{ height: `${planH}%` }} />
+                <span className="plan-overview-actual" style={{ height: `${actualH}%` }} />
+                {week.week % 4 === 0 && <em>{week.week}</em>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div
         className="plan-week-strip"
         role="tablist"
@@ -261,7 +371,25 @@ export default function PlanBoard({
             >
               <b>{week.week}</b>
               <em>{fmtShort(week.startDate)}</em>
-              <span>{week.km} км</span>
+              <span>
+                {weekStats.get(week.week)?.hasActual
+                  ? `${fmtNum(
+                      weekStats.get(week.week)?.actual ?? 0
+                    )} / ${week.km}`
+                  : `${week.km} км`}
+              </span>
+              {weekStats.get(week.week)?.percent != null && (
+                <i className="plan-week-chip-bar">
+                  <span
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        weekStats.get(week.week)?.percent ?? 0
+                      )}%`,
+                    }}
+                  />
+                </i>
+              )}
             </button>
           );
         })}
@@ -367,6 +495,7 @@ export default function PlanBoard({
         const isOpen = week.week === selectedWeek;
         if (!isOpen) return null;
         const isCurrent = current?.week === week.week;
+        const stats = weekStats.get(week.week);
         visibleWeeks += 1;
 
         return (
@@ -383,13 +512,35 @@ export default function PlanBoard({
                 {PHASE_LABELS[week.phase] ?? week.phase}
               </span>
               <span className="plan-week-km">
-                {hasActual ? `${Math.round(actual * 10) / 10} / ` : ''}
+                {hasActual ? `${fmtNum(actual)} / ` : ''}
                 {planned} км
               </span>
               {percent != null && (
                 <span className="plan-week-pct">{percent}%</span>
               )}
             </div>
+
+            {stats &&
+              (stats.longPlanned > 0 || stats.qualityPlanned > 0) && (
+                <div className="plan-week-metrics">
+                  {stats.longPlanned > 0 && (
+                    <span>
+                      длинная: {stats.longDone}/{stats.longPlanned}
+                    </span>
+                  )}
+                  {stats.qualityPlanned > 0 && (
+                    <span>
+                      качественные: {stats.qualityDone}/
+                      {stats.qualityPlanned}
+                    </span>
+                  )}
+                  {stats.hasActual && (
+                    <span>
+                      объём: {fmtNum(stats.actual)}/{stats.planned} км
+                    </span>
+                  )}
+                </div>
+              )}
 
             <div className="plan-week-days">
                 {days.map((day) => {

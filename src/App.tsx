@@ -24,6 +24,7 @@ import { pushPath, stripBase, withBase } from './lib/router';
 import { metrikaGoal } from './lib/metrica';
 import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 import LogoSpinner from './components/LogoSpinner';
+import EcgBackdrop from './components/EcgBackdrop';
 
 type View =
   | 'timeline'
@@ -386,7 +387,8 @@ export default function App() {
 
   if (loading && !(hasSeed && view === 'learn')) {
     return (
-      <div className="app-center">
+      <div className="app-center app-center--loading">
+        <EcgBackdrop />
         <LogoSpinner variant="word" />
       </div>
     );

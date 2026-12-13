@@ -408,6 +408,126 @@ body::before {
   margin-right: 0;
 }
 
+/* Загрузка: три кардиограммы на разной глубине */
+.app-center--loading {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-center--loading .logo-spinner {
+  position: relative;
+  z-index: 2;
+}
+
+.ecg-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.ecg-line {
+  position: absolute;
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ecg-line--far {
+  top: 17%;
+  left: 15%;
+  width: 70%;
+  height: 96px;
+  opacity: 0.13;
+  filter: blur(1.6px);
+}
+
+.ecg-line--far .ecg-base {
+  stroke-width: 1;
+}
+
+.ecg-line--far .ecg-pulse {
+  stroke-width: 1.4;
+}
+
+.ecg-line--mid {
+  top: 36%;
+  left: 3%;
+  width: 94%;
+  height: 132px;
+  opacity: 0.22;
+  filter: blur(0.7px);
+}
+
+.ecg-line--mid .ecg-base {
+  stroke-width: 1.4;
+}
+
+.ecg-line--mid .ecg-pulse {
+  stroke-width: 2;
+}
+
+.ecg-line--near {
+  top: 57%;
+  left: -9%;
+  width: 118%;
+  height: 186px;
+  opacity: 0.4;
+}
+
+.ecg-line--near .ecg-base {
+  stroke-width: 1.8;
+}
+
+.ecg-line--near .ecg-pulse {
+  stroke-width: 2.8;
+}
+
+.ecg-base {
+  stroke: rgba(232, 168, 56, 0.24);
+}
+
+.ecg-pulse {
+  stroke: #ffd27a;
+  animation-name: ecg-travel;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 6px rgba(232, 168, 56, 0.55));
+}
+
+@keyframes ecg-travel {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1440;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecg-pulse {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.35;
+  }
+}
+
 /* три квадратные точки — как период в знаке */
 .logo-dots {
   display: inline-flex;
@@ -10320,6 +10440,133 @@ button.dash-bar-col {
 
 .plan-week-chip.is-active > b {
   color: #f0d3a0;
+}
+
+.plan-week-chip-bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.plan-week-chip-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #e8a838;
+}
+
+.plan-overview {
+  margin: 0.2rem 0 0.55rem;
+  padding: 0.45rem 0.55rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.plan-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.plan-overview-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.66rem;
+}
+
+.plan-overview-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-left: 0.35rem;
+}
+
+.plan-overview-legend .is-plan {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.plan-overview-legend .is-actual {
+  background: #e8a838;
+}
+
+.plan-overview-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 78px;
+  margin-top: 0.35rem;
+  padding-bottom: 15px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.plan-overview-bars::-webkit-scrollbar {
+  display: none;
+}
+
+.plan-overview-week {
+  position: relative;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.plan-overview-plan,
+.plan-overview-actual {
+  position: absolute;
+  bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+
+.plan-overview-plan {
+  left: 1px;
+  right: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.plan-overview-actual {
+  left: 3px;
+  right: 3px;
+  background: #e8a838;
+}
+
+.plan-overview-week em {
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 9px;
+  color: #8b93a7;
+}
+
+.plan-overview-week.is-active {
+  background: rgba(232, 168, 56, 0.1);
+  border-radius: 4px;
+}
+
+.plan-week-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  padding: 0 0.7rem 0.5rem;
+  font-size: 0.68rem;
+  color: #8b93a7;
 }
 
 /* Навигация внутри материала знаний */
