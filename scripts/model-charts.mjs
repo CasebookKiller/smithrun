@@ -225,6 +225,72 @@ function chartGain() {
   );
 }
 
+function chartDurability() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 18;
+  const bottom = H - PAD.bottom;
+  const dMin = 0.6;
+  const dMax = 1.05;
+  const x = (d) => left + ((d - dMin) / (dMax - dMin)) * (right - left);
+  const tMin = 3 * 3600 + 10 * 60; // 3:10
+  const tMax = 6 * 3600; // 6:00
+  const y = (sec) => bottom - ((tMax - sec) / (tMax - tMin)) * (bottom - top);
+  // Нижняя граница: T = 42,2 км / (CS × durability), CS = 5:00/км.
+  const cs = 1000 / 300;
+  const timeAt = (d) => 42195 / (cs * d);
+
+  let grid = '';
+  for (const value of [3.5, 4, 4.5, 5, 5.5, 6]) {
+    const sec = value * 3600;
+    grid += `<line x1="${left}" y1="${y(sec)}" x2="${right}" y2="${y(sec)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(sec) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${Math.floor(value)}:${String(Math.round((value % 1) * 60)).padStart(2, '0')}</text>`;
+  }
+  for (const d of [0.6, 0.7, 0.8, 0.9, 1, 1.05]) {
+    grid += `<line x1="${x(d)}" y1="${top}" x2="${x(d)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(d)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${String(d).replace('.', ',')}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${(left + right) / 2}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">durability</text>`;
+
+  const points = [];
+  for (let d = dMin; d <= dMax + 0.001; d += 0.01) {
+    points.push(`${x(d).toFixed(1)},${y(timeAt(d)).toFixed(1)}`);
+  }
+  const area = `${left},${bottom} ${points.join(' ')} ${right},${bottom}`;
+
+  const short = (sec) => {
+    const h = Math.floor(sec / 3600);
+    const m = Math.round((sec % 3600) / 60);
+    return `${h}:${String(m).padStart(2, '0')}`;
+  };
+
+  let marks = '';
+  for (const d of [0.6, 0.8, 1, 1.05]) {
+    const px = x(d);
+    const py = y(timeAt(d));
+    marks += `<circle cx="${px}" cy="${py}" r="4" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+    const label = short(timeAt(d));
+    const anchor = d >= 1 ? 'end' : 'start';
+    const dx = d >= 1 ? -9 : 14;
+    const dy = d === 0.6 ? 13 : -9;
+    marks += `<text x="${px + dx}" y="${py + dy}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" text-anchor="${anchor}">${label}</text>`;
+  }
+
+  return svg(
+    frame(
+      'Durability задаёт предел марафона',
+      'Выше этой линии время уйти не может: быстрее предела не получится, даже в идеальной форме.'
+    ) +
+      grid +
+      `<polygon points="${area}" fill="${C.gold}" opacity="0.07"/>` +
+      `<polyline points="${points.join(' ')}" fill="none" stroke="${C.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
+      marks +
+      `<text x="${x(0.6) + 10}" y="${y(timeAt(0.6)) - 28}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10">мало длинных</text>` +
+      `<text x="${right}" y="${bottom - 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5" text-anchor="end">CS = 5:00/км, 42,2 км</text>`
+  );
+}
+
 function chartInterval() {
   const left = PAD.left;
   const right = W - PAD.right;
@@ -282,6 +348,7 @@ const files = {
   'model-load.svg': chartLoad(),
   'model-plan-gain.svg': chartGain(),
   'model-interval.svg': chartInterval(),
+  'model-durability.svg': chartDurability(),
 };
 for (const [name, content] of Object.entries(files)) {
   await writeFile(`${OUT}${name}`, content, 'utf8');
