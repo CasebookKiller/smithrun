@@ -20,6 +20,103 @@
       }
     </style>
     <link rel="preload" as="image" href="%BASE_URL%logo-smithrun.svg" />
+
+    <!--boot-splash-->
+    <style>
+      html:has(#boot-splash),
+      body:has(#boot-splash) {
+        overflow: hidden;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #12161f;
+        overflow: hidden;
+        opacity: 1;
+        transition: opacity 0.26s ease;
+      }
+      #boot-splash .boot-ecg {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      }
+      #boot-splash .boot-ecg-line {
+        position: absolute;
+        display: block;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #boot-splash .boot-ecg-line .base {
+        stroke: rgba(232, 168, 56, 0.24);
+      }
+      #boot-splash .boot-ecg-line .pulse {
+        stroke: #ffd27a;
+        animation: boot-ecg-travel linear infinite;
+        filter: drop-shadow(0 0 6px rgba(232, 168, 56, 0.55));
+      }
+      #boot-splash .boot-ecg-far {
+        top: 17%;
+        left: 15%;
+        width: 70%;
+        height: 96px;
+        opacity: 0.13;
+        filter: blur(1.6px);
+      }
+      #boot-splash .boot-ecg-far .base { stroke-width: 1; }
+      #boot-splash .boot-ecg-far .pulse { stroke-width: 1.4; animation-duration: 7s; }
+      #boot-splash .boot-ecg-mid {
+        top: 36%;
+        left: 3%;
+        width: 94%;
+        height: 132px;
+        opacity: 0.22;
+        filter: blur(0.7px);
+      }
+      #boot-splash .boot-ecg-mid .base { stroke-width: 1.4; }
+      #boot-splash .boot-ecg-mid .pulse { stroke-width: 2; animation-duration: 5s; }
+      #boot-splash .boot-ecg-near {
+        top: 57%;
+        left: -9%;
+        width: 118%;
+        height: 186px;
+        opacity: 0.4;
+      }
+      #boot-splash .boot-ecg-near .base { stroke-width: 1.8; }
+      #boot-splash .boot-ecg-near .pulse { stroke-width: 2.8; animation-duration: 3.6s; }
+      #boot-splash .boot-word {
+        position: relative;
+        z-index: 2;
+        display: inline-block;
+        width: 232px;
+        height: 51px;
+        background: linear-gradient(100deg, #8a6420 0%, #e8a838 32%, #ffe9b0 50%, #e8a838 68%, #8a6420 100%);
+        background-size: 260% 100%;
+        -webkit-mask: url('%BASE_URL%logo-smithrun.svg') center / contain no-repeat;
+        mask: url('%BASE_URL%logo-smithrun.svg') center / contain no-repeat;
+        animation: boot-logo-sweep 2.2s linear infinite;
+      }
+      @keyframes boot-logo-sweep {
+        from { background-position: 130% 0; }
+        to { background-position: -30% 0; }
+      }
+      @keyframes boot-ecg-travel {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: -1440; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash .boot-word { animation: none; background: #e8a838; }
+        #boot-splash .boot-ecg-line .pulse { animation: none; stroke-dasharray: none; opacity: 0.35; }
+      }
+    </style>
+    <!--/boot-splash-->
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
@@ -66,6 +163,13 @@
     <!-- /Yandex.Metrika counter -->
   </head>
   <body>
+    <!--boot-splash-->
+    <div id="boot-splash" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="boot-ecg-path" d="M0 90 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 h45 c12 -7 22 -7 32 0 h22 l10 14 l8 -52 l9 74 l8 -36 h16 c14 -12 28 -10 40 0 h26 H1440"/></defs></svg>
+      <div class="boot-ecg"><svg class="boot-ecg-line boot-ecg-far" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true"><use class="base" href="#boot-ecg-path"/><use class="pulse" href="#boot-ecg-path" stroke-dasharray="70 1360"/></svg><svg class="boot-ecg-line boot-ecg-mid" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true"><use class="base" href="#boot-ecg-path"/><use class="pulse" href="#boot-ecg-path" stroke-dasharray="120 1320"/></svg><svg class="boot-ecg-line boot-ecg-near" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true"><use class="base" href="#boot-ecg-path"/><use class="pulse" href="#boot-ecg-path" stroke-dasharray="190 1250"/></svg></div>
+      <span class="boot-word"></span>
+    </div>
+    <!--/boot-splash-->
     <noscript><div><img src="https://mc.yandex.ru/watch/115021141" style="position:absolute; left:-9999px" alt="" /></div></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

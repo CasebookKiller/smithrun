@@ -147,6 +147,12 @@ function withHead({ title, description, path, type = 'article', image, jsonLd, b
     `<link rel="canonical" href="${SITE}${path}" />\n` +
       `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`
   );
+  // Статический стартовый экран нужен только корневому index.html:
+  // он же обслуживает hash-маршруты приложения. На страницах знаний — нет.
+  if (path !== '/') {
+    html = html.replace(/<!--boot-splash-->[\s\S]*?<!--\/boot-splash-->\s*/g, '');
+  }
+
   // Функция вместо строки: иначе `$$` в тексте/JSON трактуется как
   // подстановка replace и схлопывается в один `$`.
   html = html.replace(

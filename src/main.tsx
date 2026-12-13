@@ -25,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
+
 // Telegram SDK грузим только внутри Mini App: вне Telegram скрипт
 // бесполезен и даёт ошибку MIME при блокировке telegram.org.
 if (
