@@ -1,22 +1,17 @@
 // src/components/CalibrationPanel.tsx
 //
-// Owner-only: достаточно ли данных для калибровки и ручные коэффициенты
-// проекции. По умолчанию коэффициенты выключены.
+// Owner-only: достаточно ли данных для общей модели и персональной
+// поправки. Ручных коэффициентов нет.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
-import { InputNumber } from 'primereact/inputnumber';
 import { InputSwitch } from 'primereact/inputswitch';
 
 import { api, type CalibrationData, type CalibrationSettings } from '../api';
 import AppIcon from './AppIcon';
 
 const DEFAULTS: CalibrationSettings = {
-  enabled: false,
-  volumeWeight: 0.12,
-  qualityWeight: 0.015,
-  longWeight: 0.02,
-  cap: 0.1,
+  personalEnabled: false,
 };
 
 export default function CalibrationPanel() {
@@ -41,20 +36,19 @@ export default function CalibrationPanel() {
     void load();
   }, [load]);
 
-  const update = (patch: Partial<CalibrationSettings>) => {
-    setSettings((prev) => ({ ...prev, ...patch }));
-    setNotice(null);
-  };
-
   const save = async () => {
     setBusy(true);
     setNotice(null);
     try {
       const res = await api.saveCalibration(settings);
       setSettings(res.settings);
-      setNotice('Сохранено. Пересоберите план, чтобы применить коэффициенты.');
+      setNotice(
+        settings.personalEnabled
+          ? 'Персональная поправка включена. Она начнёт применяться автоматически, когда данных хватит.'
+          : 'Персональная поправка выключена.'
+      );
     } catch {
-      setNotice('Не удалось сохранить коэффициенты.');
+      setNotice('Не удалось сохранить настройку.');
     } finally {
       setBusy(false);
     }
@@ -68,15 +62,14 @@ export default function CalibrationPanel() {
             <AppIcon name="science" size={20} /> Калибровка проекции
           </span>
         </div>
-        <div className="account-hint">
-          {error ?? 'Загружаем данные…'}
-        </div>
+        <div className="account-hint">{error ?? 'Загружаем данные…'}</div>
       </section>
     );
   }
 
   const req = data.requirements;
   const enough = data.enough;
+  const correctionAvailable = data.correction.available;
 
   return (
     <section className="account-card calibration">
@@ -99,7 +92,7 @@ export default function CalibrationPanel() {
           </b>
           <span>
             {enough
-              ? 'Но коэффициенты всё равно нужно проверять на новых стартах.'
+              ? 'Коэффициенты всё равно нужно проверять на новых стартах.'
               : 'Пока используется фиксированная проекция v2, не подогнанная под одного человека.'}
           </span>
         </div>
@@ -115,103 +108,42 @@ export default function CalibrationPanel() {
           <span>результатов стартов</span>
         </div>
         <div>
-          <b>{data.counts.activeUsers}</b>
-          <span>активных пользователей</span>
+          <b>{data.counts.personalRaces}</b>
+          <span>ваших стартов</span>
         </div>
         <div>
-          <b>{data.counts.runs}</b>
-          <span>пробежек в базе</span>
+          <b>{data.counts.personalRuns}</b>
+          <span>ваших пробежек</span>
         </div>
       </div>
 
       <div className="calibration-note">
-        Один пользователь — не эталон. Для общей модели нужны разные уровни,
-        объёмы и старты; персональная поправка должна ужиматься к общей.
+        Один пользователь — не эталон. Персональная поправка должна
+        ужиматься к общей модели; пока общей модели нет, она равна 0.
       </div>
 
       <div className="account-row">
-        <span className="account-label">Ручные коэффициенты</span>
+        <span className="account-label">Персональная поправка</span>
         <InputSwitch
-          checked={settings.enabled}
-          onChange={(event) => update({ enabled: event.value })}
+          checked={settings.personalEnabled}
+          onChange={(event) => {
+            setSettings({ personalEnabled: event.value });
+            setNotice(null);
+          }}
         />
       </div>
 
-      {settings.enabled ? (
-        <>
-          <div className="calibration-grid">
-            <label>
-              <span>Объём, %</span>
-              <InputNumber
-                value={Math.round(settings.volumeWeight * 1000) / 10}
-                onValueChange={(event) =>
-                  update({ volumeWeight: (event.value ?? 12) / 100 })
-                }
-                min={0}
-                max={20}
-                step={0.5}
-                suffix=" %"
-              />
-            </label>
-            <label>
-              <span>Качество, %</span>
-              <InputNumber
-                value={Math.round(settings.qualityWeight * 1000) / 10}
-                onValueChange={(event) =>
-                  update({ qualityWeight: (event.value ?? 1.5) / 100 })
-                }
-                min={0}
-                max={10}
-                step={0.5}
-                suffix=" %"
-              />
-            </label>
-            <label>
-              <span>Длинные, %</span>
-              <InputNumber
-                value={Math.round(settings.longWeight * 1000) / 10}
-                onValueChange={(event) =>
-                  update({ longWeight: (event.value ?? 2) / 100 })
-                }
-                min={0}
-                max={10}
-                step={0.5}
-                suffix=" %"
-              />
-            </label>
-            <label>
-              <span>Потолок, %</span>
-              <InputNumber
-                value={Math.round(settings.cap * 1000) / 10}
-                onValueChange={(event) =>
-                  update({ cap: (event.value ?? 10) / 100 })
-                }
-                min={1}
-                max={20}
-                step={0.5}
-                suffix=" %"
-              />
-            </label>
-          </div>
-          <div className="account-hint">
-            Включается только для ваших планов. Остальные пользователи
-            остаются на v2. После сохранения пересоберите план и обновите
-            readiness.
-          </div>
-        </>
-      ) : (
-        <div className="account-hint">
-          Выключено: план считается по фиксированной проекции v2. Включение
-          экспериментальных коэффициентов — только по вашему желанию.
-        </div>
-      )}
+      <div className="calibration-note">
+        {correctionAvailable
+          ? `Поправка доступна: ${data.correction.percent}%. Будет применяться к вашим планам.`
+          : `Сейчас поправка 0%. ${data.correction.reason}`}
+        <br />
+        Переключатель можно включить заранее — поправка начнёт работать
+        автоматически, когда данных станет достаточно.
+      </div>
 
       <div className="calibration-actions">
-        <Button
-          size="small"
-          onClick={() => void save()}
-          disabled={busy}
-        >
+        <Button size="small" onClick={() => void save()} disabled={busy}>
           <AppIcon name="save" size={16} />
           {busy ? 'Сохраняем…' : 'Сохранить'}
         </Button>
@@ -220,9 +152,7 @@ export default function CalibrationPanel() {
         </Button>
       </div>
 
-      {notice && (
-        <div className="account-hint">{notice}</div>
-      )}
+      {notice && <div className="account-hint">{notice}</div>}
       {error && <div className="timeline-error">{error}</div>}
     </section>
   );

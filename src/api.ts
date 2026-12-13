@@ -442,16 +442,13 @@ export interface ScenarioForecast {
 }
 
 export interface CalibrationSettings {
-  enabled: boolean;
-  volumeWeight: number;
-  qualityWeight: number;
-  longWeight: number;
-  cap: number;
+  personalEnabled: boolean;
 }
 
 export interface CalibrationData {
   ok: true;
   enough: boolean;
+  personalAvailable: boolean;
   requirements: { usersWithRaces: number; raceResults: number };
   counts: {
     users: number;
@@ -459,6 +456,13 @@ export interface CalibrationData {
     usersWithRaces: number;
     raceResults: number;
     runs: number;
+    personalRaces: number;
+    personalRuns: number;
+  };
+  correction: {
+    available: boolean;
+    percent: number;
+    reason: string;
   };
   settings: CalibrationSettings;
 }
