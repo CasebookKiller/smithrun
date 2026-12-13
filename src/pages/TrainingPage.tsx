@@ -529,7 +529,7 @@ export default function TrainingPage({
                 <AppIcon name="watch" size={36} />
                 <div>
                   {runsDeviceError
-                    ? 'Пробежек пока нет — подключи Zepp или Intervals.icu, и они появятся сами.'
+                    ? 'Пробежек пока нет — подключи Zepp/Intervals.icu или загрузи FIT/GPX/TCX в аккаунте.'
                     : 'Пробежек пока нет. Загляни позже или обнови список.'}
                 </div>
                 <Button size="small" onClick={onOpenAccount}>
@@ -724,7 +724,9 @@ export default function TrainingPage({
                     <span className="run-source">
                       {detail.summary.source === 'intervals'
                         ? 'Intervals.icu'
-                        : 'Zepp'}
+                        : detail.summary.source === 'file'
+                          ? 'Файл'
+                          : 'Zepp'}
                     </span>
                   </div>
                 )}
