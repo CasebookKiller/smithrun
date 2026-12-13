@@ -18,6 +18,7 @@
     "charts": "node scripts/model-charts.mjs"
   },
   "dependencies": {
+    "katex": "^0.19.1",
     "primeflex": "^4.0.0",
     "primeicons": "^8.0.0",
     "primereact": "^10.9.7",

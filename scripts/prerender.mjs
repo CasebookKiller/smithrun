@@ -7,6 +7,7 @@
 // Запуск: node scripts/prerender.mjs (после vite build и build-seo)
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import katex from 'katex';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +26,19 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
+function renderMath(tex, displayMode) {
+  try {
+    return katex.renderToString(String(tex).trim(), {
+      displayMode,
+      throwOnError: false,
+      strict: 'ignore',
+      output: 'htmlAndMathml',
+    });
+  } catch {
+    return esc(tex);
+  }
+}
+
 function inline(text) {
   let out = esc(text);
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -33,6 +47,7 @@ function inline(text) {
     /\[([^\]]+)\]\(([^)]+)\)/g,
     (_m, label, href) => `<a href="${href}">${label}</a>`
   );
+  out = out.replace(/\$([^$]+)\$/g, (_m, tex) => renderMath(tex, false));
   return out;
 }
 
@@ -44,6 +59,10 @@ function markdownToHtml(body) {
       if (!text) return '';
       if (text.startsWith('## ')) return `<h2>${inline(text.slice(3))}</h2>`;
       if (text.startsWith('# ')) return `<h2>${inline(text.slice(2))}</h2>`;
+      const blockMath = text.match(/^\$\$([\s\S]+?)\$\$$/);
+      if (blockMath) {
+        return `<div class="knowledge-math">${renderMath(blockMath[1], true)}</div>`;
+      }
       const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       if (image) {
         const caption = image[1] ? `<figcaption>${esc(image[1])}</figcaption>` : '';
@@ -113,12 +132,17 @@ function withHead({ title, description, path, type = 'article', image, jsonLd, b
     `<link rel="canonical" href="${SITE}${path}" />\n` +
       `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`
   );
-  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  // Функция вместо строки: иначе `$$` в тексте/JSON трактуется как
+  // подстановка replace и схлопывается в один `$`.
+  html = html.replace(
+    '<div id="root"></div>',
+    () => `<div id="root">${body}</div>`
+  );
   if (seed) {
     const json = JSON.stringify(seed).replace(/</g, '\\u003c');
     html = html.replace(
       '</body>',
-      `<script>window.__SMITHRUN_SEED__=${json};</script>\n</body>`
+      () => `<script>window.__SMITHRUN_SEED__=${json};</script>\n</body>`
     );
   }
   return html;

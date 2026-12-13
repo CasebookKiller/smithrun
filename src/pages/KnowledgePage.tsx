@@ -12,6 +12,7 @@ import AppIcon from '../components/AppIcon';
 import ChartFigure from '../components/ChartFigure';
 import BrandLogo from '../components/BrandLogo';
 import { fmtDay } from '../lib/format';
+import { renderMath } from '../lib/math';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import LogoSpinner from '../components/LogoSpinner';
@@ -36,8 +37,21 @@ const SEED: KnowledgeSeed | null =
     : null;
 
 function renderInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
+  const parts = text.split(
+    /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|\$[^$]+\$)/g
+  );
   return parts.map((part, index) => {
+    if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
+      return (
+        <span
+          key={index}
+          className="knowledge-math-inline"
+          dangerouslySetInnerHTML={{
+            __html: renderMath(part.slice(1, -1)),
+          }}
+        />
+      );
+    }
     if (part.startsWith('**') && part.endsWith('**')) {
       // Внутри жирного может быть ссылка или код — разбираем рекурсивно.
       return <strong key={index}>{renderInline(part.slice(2, -2))}</strong>;
@@ -77,6 +91,16 @@ function renderBody(body: string) {
     }
     if (text.startsWith('# ')) {
       return <h2 key={index}>{renderInline(text.slice(2))}</h2>;
+    }
+    const blockMath = text.match(/^\$\$([\s\S]+?)\$\$$/);
+    if (blockMath) {
+      return (
+        <div
+          key={index}
+          className="knowledge-math"
+          dangerouslySetInnerHTML={{ __html: renderMath(blockMath[1], true) }}
+        />
+      );
     }
     const image = text.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {

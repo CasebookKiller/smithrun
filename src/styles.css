@@ -7154,6 +7154,20 @@ button.dash-bar-col {
   min-width: 0;
 }
 
+.knowledge-math {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.15rem 0;
+}
+
+.knowledge-math .katex-display {
+  margin: 0.2rem 0;
+}
+
+.knowledge-math-inline {
+  white-space: nowrap;
+}
+
 .knowledge-body h2 {
   margin: 0.4rem 0 0;
   font-size: 1.15rem;
