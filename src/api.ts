@@ -491,6 +491,7 @@ export interface RaceForecast {
   status: string;
   actual_sec: number | null;
   error_pct: string | number | null;
+  forecast_at?: string | null;
   evaluated_at: string | null;
   race_name: string | null;
   priority: string;

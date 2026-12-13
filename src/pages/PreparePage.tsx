@@ -189,11 +189,11 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
+      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
     );
   } else if (data.plan) {
     lines.push(
-      `К старту через ${data.plan.weeksAvailable} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
+      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
     );
   }
   if (data.plan) {
@@ -499,7 +499,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#8ed08e';
     wrapCanvasText(
       ctx,
-      `К старту через ${plan.weeksAvailable} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
+      `К старту через ${plan.weeksAvailable} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
       innerLeft,
       planTop + 64,
       innerWidth,
@@ -769,7 +769,7 @@ function ReadinessBlock({
 
       {data.projection && (
         <div className="prep-projection-note">
-          {`К старту через ${data.projection.weeks} нед. при росте объёма до 7% в неделю (каждая 4-я — разгрузка 72%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
+          {`К старту через ${data.projection.weeks} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
         </div>
       )}
 
@@ -1309,8 +1309,13 @@ export default function PreparePage({
         {!isPast && (forecastsByRace[race.id]?.length ?? 0) > 0 && (
           <div className="prep-race-forecast">
             <span className="prep-race-forecast-label">
-              Прогноз до старта
+              Зафиксированный прогноз
             </span>
+            {forecastsByRace[race.id][0]?.forecast_at && (
+              <span className="prep-race-forecast-at">
+                {fmtShort(forecastsByRace[race.id][0].forecast_at)}
+              </span>
+            )}
             {forecastsByRace[race.id].map((forecast) => (
               <span
                 key={forecast.id}
@@ -1339,6 +1344,9 @@ export default function PreparePage({
                 )}
               </span>
             ))}
+            <span className="prep-race-forecast-hint">
+              Не пересчитывается — нужно для честной проверки после забега.
+            </span>
           </div>
         )}
 

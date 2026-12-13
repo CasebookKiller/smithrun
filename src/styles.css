@@ -10530,3 +10530,16 @@ button.dash-bar-col {
   color: #8b93a7;
   line-height: 1.4;
 }
+
+.prep-race-forecast-at {
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+
+.prep-race-forecast-hint {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
