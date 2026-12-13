@@ -413,6 +413,13 @@ body::before {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.26s ease;
+}
+
+.app-center--loading.is-leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .app-center--loading .logo-spinner {

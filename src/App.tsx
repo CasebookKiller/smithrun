@@ -133,8 +133,10 @@ function focusRaceFromHash(): string | null {
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  // Не показываем спиннер на один кадр: минимум 320 мс, иначе он «дёргается».
-  const [splashMin, setSplashMin] = useState(false);
+  // Стартовый экран: ждём шрифты и логотип, держим минимум и плавно убираем.
+  const [bootReady, setBootReady] = useState(false);
+  const [splashLeaving, setSplashLeaving] = useState(false);
+  const [splashGone, setSplashGone] = useState(false);
   // Проверка сессии не удалась из-за сети: токен не трогаем, даём повторить.
   const [connectError, setConnectError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
@@ -178,9 +180,28 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSplashMin(true), 320);
+    const started = performance.now();
+    const logoReady = new Promise<void>((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve();
+      image.onerror = () => resolve();
+      image.src = withBase('/logo-smithrun.svg');
+    });
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    let timer = 0;
+    void Promise.all([logoReady, fontsReady]).then(() => {
+      const wait = Math.max(0, 900 - (performance.now() - started));
+      timer = window.setTimeout(() => setBootReady(true), wait);
+    });
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (loading || !bootReady || splashGone) return;
+    setSplashLeaving(true);
+    const timer = window.setTimeout(() => setSplashGone(true), 260);
+    return () => window.clearTimeout(timer);
+  }, [loading, bootReady, splashGone]);
 
   useEffect(() => {
     void loadConfig();
@@ -392,9 +413,15 @@ export default function App() {
     setView(next);
   };
 
-  if ((loading || !splashMin) && !(hasSeed && view === 'learn')) {
+  const showSplash =
+    !splashGone && !(hasSeed && view === 'learn');
+  if (showSplash) {
     return (
-      <div className="app-center app-center--loading">
+      <div
+        className={`app-center app-center--loading${
+          splashLeaving ? ' is-leaving' : ''
+        }`}
+      >
         <EcgBackdrop />
         <LogoSpinner variant="word" />
       </div>
