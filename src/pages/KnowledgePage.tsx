@@ -12,7 +12,7 @@ import AppIcon from '../components/AppIcon';
 import ChartFigure from '../components/ChartFigure';
 import BrandLogo from '../components/BrandLogo';
 import { fmtDay } from '../lib/format';
-import { renderMath } from '../lib/math';
+import { mathToPlain, renderMath } from '../lib/math';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import LogoSpinner from '../components/LogoSpinner';
@@ -269,7 +269,7 @@ export default function KnowledgePage({
     ? `${entry.title} — ${brand}`
     : `Статьи и энциклопедия — ${brand}`;
   const seoDescription =
-    entry?.excerpt ??
+    mathToPlain(entry?.excerpt ?? '') ||
     'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.';
 
   const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -329,7 +329,7 @@ export default function KnowledgePage({
           '@context': 'https://schema.org',
           '@type': 'Person',
           name: entry.title,
-          description: entry.excerpt ?? undefined,
+          description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
           url: `${base}${seoPath}`,
         },
       ];
@@ -341,7 +341,7 @@ export default function KnowledgePage({
           '@context': 'https://schema.org',
           '@type': 'DefinedTerm',
           name: entry.title,
-          description: entry.excerpt ?? undefined,
+          description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
           inDefinedTermSet: {
             '@type': 'DefinedTermSet',
             name: 'Энциклопедия бега',
@@ -357,7 +357,7 @@ export default function KnowledgePage({
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: entry.title,
-        description: entry.excerpt ?? undefined,
+        description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
         datePublished: entry.published_at ?? undefined,
         dateModified: entry.updated_at ?? undefined,
         inLanguage: 'ru',
@@ -447,7 +447,7 @@ export default function KnowledgePage({
               </div>
               <h1>{entry.title}</h1>
               {entry.excerpt && (
-                <div className="knowledge-excerpt">{entry.excerpt}</div>
+                <div className="knowledge-excerpt">{renderInline(entry.excerpt)}</div>
               )}
               <div className="knowledge-body">{renderBody(entry.body ?? '')}</div>
               {!authenticated && (
@@ -547,7 +547,7 @@ export default function KnowledgePage({
                             : 'событие'}
                     </span>
                     <b>{item.title}</b>
-                    {item.excerpt && <span>{item.excerpt}</span>}
+                    {item.excerpt && <span>{renderInline(item.excerpt)}</span>}
                   </a>
                 ))}
               </div>

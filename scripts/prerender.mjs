@@ -39,6 +39,21 @@ function renderMath(tex, displayMode) {
   }
 }
 
+function mathToPlain(text) {
+  return String(text).replace(/\$([^$]+)\$/g, (_m, tex) =>
+    String(tex)
+      .replace(/\\(?:mathrm|text)\{([^}]*)\}/g, '$1')
+      .replace(/\\times/g, '×')
+      .replace(/\\cdot/g, '·')
+      .replace(/\\approx/g, '≈')
+      .replace(/\\ge/g, '≥')
+      .replace(/\\le/g, '≤')
+      .replace(/[{}\\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
 function inline(text) {
   let out = esc(text);
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -189,7 +204,7 @@ const listCards = items
     return `<a class="knowledge-card" href="${href}">
   <span class="knowledge-card-type">${typeLabel[item.type] ?? ''}</span>
   <b>${esc(item.title)}</b>
-  ${item.excerpt ? `<span>${esc(item.excerpt)}</span>` : ''}
+  ${item.excerpt ? `<span>${inline(item.excerpt)}</span>` : ''}
 </a>`;
   })
   .join('\n');
@@ -245,7 +260,7 @@ for (const item of items) {
   </div>
   <div class="knowledge-meta">${esc(meta)}</div>
   <h1>${esc(entry.title)}</h1>
-  ${entry.excerpt ? `<div class="knowledge-excerpt">${esc(entry.excerpt)}</div>` : ''}
+  ${entry.excerpt ? `<div class="knowledge-excerpt">${inline(entry.excerpt)}</div>` : ''}
   <div class="knowledge-body">${bodyHtml}</div>
 </article></main>${knowledgeFooter}</div>`;
 
@@ -267,7 +282,7 @@ for (const item of items) {
             '@context': 'https://schema.org',
             '@type': 'DefinedTerm',
             name: entry.title,
-            description: entry.excerpt ?? undefined,
+            description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
             inDefinedTermSet: {
               '@type': 'DefinedTermSet',
               name: 'Энциклопедия бега',
@@ -283,7 +298,7 @@ for (const item of items) {
               '@context': 'https://schema.org',
               '@type': 'Person',
               name: entry.title,
-              description: entry.excerpt ?? undefined,
+              description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
               url: `${SITE}${path}`,
             },
           ]
@@ -293,7 +308,7 @@ for (const item of items) {
               '@context': 'https://schema.org',
               '@type': 'Article',
               headline: entry.title,
-              description: entry.excerpt ?? undefined,
+              description: entry.excerpt ? mathToPlain(entry.excerpt) : undefined,
               datePublished: entry.published_at ?? undefined,
               dateModified: entry.updated_at ?? undefined,
               inLanguage: 'ru',
@@ -312,7 +327,7 @@ for (const item of items) {
     `learn/${entry.slug}`,
     withHead({
       title: `${entry.title} — Смитран`,
-      description: entry.excerpt ?? 'Материал о беге и подготовке.',
+      description: entry.excerpt ? mathToPlain(entry.excerpt) : 'Материал о беге и подготовке.',
       path,
       type: entry.type === 'person' ? 'profile' : 'article',
       image: entry.cover_url,

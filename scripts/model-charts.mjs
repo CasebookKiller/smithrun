@@ -133,6 +133,64 @@ function chartPace() {
   );
 }
 
+function chartCriticalSpeed() {
+  const left = PAD.left;
+  const right = W - PAD.right;
+  const top = PAD.top + 18;
+  const bottom = H - PAD.bottom;
+  const dMax = 42.2;
+  const x = (km) => left + ((km - 0.5) / (dMax - 0.5)) * (right - left);
+  const vMin = 3.5;
+  const vMax = 5.5;
+  const y = (speed) => bottom - ((speed - vMin) / (vMax - vMin)) * (bottom - top);
+  const cs = 4.0;
+  const dPrimeKm = 0.3;
+  const speedAt = (km) => (km * cs) / Math.max(0.05, km - dPrimeKm);
+
+  let grid = '';
+  for (const speed of [4, 4.5, 5, 5.5]) {
+    grid += `<line x1="${left}" y1="${y(speed)}" x2="${right}" y2="${y(speed)}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${y(speed) + 4}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">${speed.toFixed(1).replace('.', ',')}</text>`;
+  }
+  for (const km of [5, 10, 21, 42]) {
+    grid += `<line x1="${x(km)}" y1="${top}" x2="${x(km)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(km)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${km}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${(left + right) / 2}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">дистанция, км</text>`;
+
+  const points = [];
+  for (let km = 0.8; km <= dMax; km += 0.2) {
+    points.push(`${x(km).toFixed(1)},${y(speedAt(km)).toFixed(1)}`);
+  }
+
+  const asymptote = `<line x1="${left}" y1="${y(cs)}" x2="${right}" y2="${y(cs)}" stroke="${C.gold}" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>`;
+  let marks = `<text x="${x(30)}" y="${y(cs) - 8}" fill="${C.gold}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">CS = 4,0 м/с</text>`;
+  const distances = [
+    [5, '5 км'],
+    [10, '10 км'],
+    [21.1, '21,1 км'],
+    [42.2, '42,2 км'],
+  ];
+  for (const [km, label] of distances) {
+    const px = x(km);
+    const py = y(speedAt(km));
+    marks += `<circle cx="${px}" cy="${py}" r="4" fill="#14161b" stroke="${C.gold}" stroke-width="2"/>`;
+    marks += `<text x="${px}" y="${py - 10}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle" stroke="#14161b" stroke-width="3" paint-order="stroke">${label}</text>`;
+  }
+
+  return svg(
+    frame(
+      'Почему длинная дистанция упирается в CS',
+      'Скорость = CS + D′ / время. Чем длиннее дистанция, тем меньше вклад D′.'
+    ) +
+      grid +
+      asymptote +
+      `<polyline points="${points.join(' ')}" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round"/>` +
+      marks
+  );
+}
+
 function chartComposite() {
   const left = PAD.left;
   const right = W - PAD.right;
@@ -431,6 +489,7 @@ const files = {
   'model-interval.svg': chartInterval(),
   'model-durability.svg': chartDurability(),
   'model-composite.svg': chartComposite(),
+  'model-critical-speed.svg': chartCriticalSpeed(),
 };
 for (const [name, content] of Object.entries(files)) {
   await writeFile(`${OUT}${name}`, content, 'utf8');
