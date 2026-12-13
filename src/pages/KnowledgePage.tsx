@@ -1,6 +1,6 @@
 // src/pages/KnowledgePage.tsx
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Button } from 'primereact/button';
 
 import {
@@ -18,6 +18,7 @@ import LogoSpinner from '../components/LogoSpinner';
 const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'article', label: 'Статьи' },
   { key: 'term', label: 'Энциклопедия' },
+  { key: 'person', label: 'Личности' },
   { key: 'event', label: 'События' },
 ];
 
@@ -205,6 +206,24 @@ export default function KnowledgePage({
     entry?.excerpt ??
     'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.';
 
+  const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const from = (window.history.state as { from?: unknown } | null)?.from;
+    if (typeof from === 'string' && from) {
+      event.preventDefault();
+      window.history.back();
+    }
+  };
+
   const seoJsonLd = useMemo(() => {
     const base = 'https://smthrun.ru';
     const breadcrumbs = {
@@ -234,6 +253,18 @@ export default function KnowledgePage({
           name: 'Статьи и энциклопедия',
           url: `${base}/learn`,
           inLanguage: 'ru',
+        },
+      ];
+    }
+    if (entry.type === 'person') {
+      return [
+        breadcrumbs,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: entry.title,
+          description: entry.excerpt ?? undefined,
+          url: `${base}${seoPath}`,
         },
       ];
     }
@@ -281,7 +312,7 @@ export default function KnowledgePage({
     title: seoTitle,
     description: seoDescription,
     path: seoPath,
-    type: entry ? 'article' : 'website',
+    type: entry ? (entry.type === 'person' ? 'profile' : 'article') : 'website',
     image: entry?.cover_url ?? null,
     jsonLd: seoJsonLd,
   });
@@ -322,18 +353,8 @@ export default function KnowledgePage({
               <div className="knowledge-nav">
                 <a
                   className="knowledge-back"
-                  href={(() => {
-                    try {
-                      const prev = sessionStorage.getItem(
-                        'smithrun_learn_prev'
-                      );
-                      return prev && prev !== `/learn/${entry.slug}`
-                        ? prev
-                        : learnPath();
-                    } catch {
-                      return learnPath();
-                    }
-                  })()}
+                  href={learnPath()}
+                  onClick={goBack}
                 >
                   <AppIcon name="arrow_back" size={16} /> Назад
                 </a>
@@ -455,7 +476,9 @@ export default function KnowledgePage({
                         ? 'статья'
                         : item.type === 'term'
                           ? 'термин'
-                          : 'событие'}
+                          : item.type === 'person'
+                            ? 'личность'
+                            : 'событие'}
                     </span>
                     <b>{item.title}</b>
                     {item.excerpt && <span>{item.excerpt}</span>}

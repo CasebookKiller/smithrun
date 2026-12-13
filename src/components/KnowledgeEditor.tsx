@@ -1,6 +1,6 @@
 // src/components/KnowledgeEditor.tsx
 //
-// Owner-инструмент: статьи, термины и события для публичного раздела «Знания».
+// Owner-инструмент: статьи, термины, личности и события для раздела «Знания».
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -20,6 +20,7 @@ import { fmtDay } from '../lib/format';
 const TYPE_LABELS: Record<KnowledgeType, string> = {
   article: 'Статья',
   term: 'Термин',
+  person: 'Личность',
   event: 'Событие',
 };
 
@@ -233,7 +234,7 @@ export default function KnowledgeEditor() {
                 set('type', event.target.value as KnowledgeType)
               }
             >
-              {(['article', 'term', 'event'] as KnowledgeType[]).map((type) => (
+              {(['article', 'term', 'person', 'event'] as KnowledgeType[]).map((type) => (
                 <option value={type} key={type}>
                   {TYPE_LABELS[type]}
                 </option>

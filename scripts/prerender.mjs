@@ -231,26 +231,37 @@ for (const item of items) {
             url: `${SITE}${path}`,
           },
         ]
-      : [
-          breadcrumbs,
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: entry.title,
-            description: entry.excerpt ?? undefined,
-            datePublished: entry.published_at ?? undefined,
-            dateModified: entry.updated_at ?? undefined,
-            inLanguage: 'ru',
-            mainEntityOfPage: `${SITE}${path}`,
-            image: entry.cover_url ?? undefined,
-            author: { '@type': 'Organization', name: 'Смитран' },
-            publisher: {
-              '@type': 'Organization',
-              name: 'Смитран',
-              logo: `${SITE}/icons/icon-512.png`,
+      : entry.type === 'person'
+        ? [
+            breadcrumbs,
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              name: entry.title,
+              description: entry.excerpt ?? undefined,
+              url: `${SITE}${path}`,
             },
-          },
-        ];
+          ]
+        : [
+            breadcrumbs,
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: entry.title,
+              description: entry.excerpt ?? undefined,
+              datePublished: entry.published_at ?? undefined,
+              dateModified: entry.updated_at ?? undefined,
+              inLanguage: 'ru',
+              mainEntityOfPage: `${SITE}${path}`,
+              image: entry.cover_url ?? undefined,
+              author: { '@type': 'Organization', name: 'Смитран' },
+              publisher: {
+                '@type': 'Organization',
+                name: 'Смитран',
+                logo: `${SITE}/icons/icon-512.png`,
+              },
+            },
+          ];
 
   await writePage(
     `learn/${entry.slug}`,
@@ -258,7 +269,7 @@ for (const item of items) {
       title: `${entry.title} — Смитран`,
       description: entry.excerpt ?? 'Материал о беге и подготовке.',
       path,
-      type: 'article',
+      type: entry.type === 'person' ? 'profile' : 'article',
       image: entry.cover_url,
       jsonLd,
       body: articleBody,

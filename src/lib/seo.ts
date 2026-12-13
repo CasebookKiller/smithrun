@@ -12,7 +12,7 @@ interface SeoInput {
   description?: string | null;
   /** Путь без базы: '/learn/tsb' */
   path: string;
-  type?: 'website' | 'article';
+  type?: 'website' | 'article' | 'profile';
   image?: string | null;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }

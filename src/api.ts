@@ -10,7 +10,7 @@ export interface User {
   role: Role;
 }
 
-export type KnowledgeType = 'article' | 'term' | 'event';
+export type KnowledgeType = 'article' | 'term' | 'event' | 'person';
 export type KnowledgeStatus = 'draft' | 'published';
 
 export interface Announcement {

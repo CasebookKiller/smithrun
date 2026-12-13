@@ -36,7 +36,7 @@ export function learnPath(
 
 /** Переход по публичному пути без перезагрузки страницы. */
 export function pushPath(path: string): void {
-  window.history.pushState({}, '', withBase(path));
+  window.history.pushState({ from: window.location.href }, '', withBase(path));
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 

@@ -66,11 +66,11 @@ function learnSlugFromLocation(): string | null {
   return learnSlugFromHash();
 }
 
-function learnTypeFromLocation(): 'article' | 'term' | 'event' | null {
+function learnTypeFromLocation(): 'article' | 'term' | 'event' | 'person' | null {
   const path = stripBase(window.location.pathname);
   if (!path.startsWith('/learn')) return null;
   const type = new URLSearchParams(window.location.search).get('type');
-  if (type === 'article' || type === 'term' || type === 'event') return type;
+  if (type === 'article' || type === 'term' || type === 'event' || type === 'person') return type;
   return learnTypeFromHash();
 }
 
@@ -109,11 +109,11 @@ function waitForTelegram(maxMs = 2000): Promise<void> {
   });
 }
 
-function learnTypeFromHash(): 'article' | 'term' | 'event' | null {
+function learnTypeFromHash(): 'article' | 'term' | 'event' | 'person' | null {
   const match = window.location.hash.match(
-    /^#\/learn\?(?:[^#]*&)?type=(article|term|event)(?:&|$)/
+    /^#\/learn\?(?:[^#]*&)?type=(article|term|event|person)(?:&|$)/
   );
-  return (match?.[1] as 'article' | 'term' | 'event') ?? null;
+  return (match?.[1] as 'article' | 'term' | 'event' | 'person') ?? null;
 }
 
 function learnSlugFromHash(): string | null {
@@ -141,7 +141,7 @@ export default function App() {
   const [learnSlug, setLearnSlug] = useState<string | null>(
     learnSlugFromLocation
   );
-  const [learnType, setLearnType] = useState<'article' | 'term' | 'event' | null>(
+  const [learnType, setLearnType] = useState<'article' | 'term' | 'event' | 'person' | null>(
     learnTypeFromLocation
   );
   const [loginOpen, setLoginOpen] = useState(false);
@@ -195,7 +195,7 @@ export default function App() {
         path.startsWith('/register');
       if (!isPublic) return;
       event.preventDefault();
-      window.history.pushState({}, '', href);
+      window.history.pushState({ from: window.location.href }, '', href);
       window.dispatchEvent(new PopStateEvent('popstate'));
     };
     document.addEventListener('click', onClick);
@@ -208,7 +208,7 @@ export default function App() {
       if (window.location.hash.startsWith('#/learn')) {
         const hash = window.location.hash;
         const slugMatch = hash.match(/^#\/learn\/([^/?#]+)/);
-        const typeMatch = hash.match(/[?&]type=(article|term|event)/);
+        const typeMatch = hash.match(/[?&]type=(article|term|event|person)/);
         const path = slugMatch
           ? `/learn/${slugMatch[1]}`
           : typeMatch
@@ -361,7 +361,7 @@ export default function App() {
                       : '';
     // Путь сбрасываем на корень: иначе /learn/... перебивает хеш-маршрут
     // и приложение застревает на странице знаний.
-    window.history.pushState({}, '', `${withBase('/')}${hash}`);
+    window.history.pushState({ from: window.location.href }, '', `${withBase('/')}${hash}`);
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
     setLearnSlug(null);
     setLearnType(null);
