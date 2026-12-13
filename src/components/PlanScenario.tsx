@@ -6,7 +6,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
-import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 
 import {
@@ -113,6 +112,53 @@ function parsePace(text: string): number | null {
     : null;
 }
 
+function DiscreteSlider({
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  label,
+  display,
+  hint,
+  className,
+  ariaLabel,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+  label?: string;
+  display: string;
+  hint?: string;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const clamped = Math.min(max, Math.max(min, value));
+  const pct = ((clamped - min) / (max - min)) * 100;
+  return (
+    <label className={`scenario-slider${className ? ` ${className}` : ''}`}>
+      <span className="scenario-slider-head">
+        {label && <span>{label}</span>}
+        <b>{display}</b>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={clamped}
+        onChange={(event) => onChange(Number(event.target.value))}
+        style={{ '--fill': `${pct}%` } as React.CSSProperties}
+        aria-label={ariaLabel ?? label}
+        aria-valuetext={display}
+      />
+      {hint && <em>{hint}</em>}
+    </label>
+  );
+}
+
 function PaceInput({
   label,
   value,
@@ -122,41 +168,18 @@ function PaceInput({
   value: number;
   onChange: (seconds: number) => void;
 }) {
-  const [text, setText] = useState(() => formatPace(value));
-  const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (!focused) setText(formatPace(value));
-  }, [value, focused]);
-
-  const commit = () => {
-    const seconds = parsePace(text);
-    if (seconds != null) onChange(seconds);
-    else setText(formatPace(value));
-  };
-
   return (
-    <label className="scenario-pace">
-      <span>{label}</span>
-      <InputText
-        value={text}
-        inputMode="text"
-        onFocus={() => setFocused(true)}
-        onChange={(event) =>
-          setText(event.target.value.replace(/[^0-9:.,]/g, ''))
-        }
-        onBlur={() => {
-          setFocused(false);
-          commit();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            (event.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-      <em>{Math.round(value)} с/км</em>
-    </label>
+    <DiscreteSlider
+      label={label}
+      value={value}
+      min={180}
+      max={540}
+      step={10}
+      onChange={onChange}
+      display={formatPace(value)}
+      hint={`${Math.round(value)} с/км`}
+      className="scenario-pace"
+    />
   );
 }
 
@@ -165,6 +188,60 @@ function fmtDelta(seconds: number | null): string {
   const rounded = Math.round(seconds);
   if (rounded === 0) return '0';
   return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
+}
+
+function ScenarioForecastChart({ result }: { result: PlanScenarioResult | null }) {
+  const rows = useMemo(() => {
+    const items = [
+      { key: 'current', label: 'Сейчас', color: '#8b93a7', seconds: result?.current?.seconds },
+      { key: 'noPlan', label: 'Без плана', color: '#6aa9e0', seconds: result?.noPlan?.seconds },
+      { key: 'modelPlan', label: 'План модели', color: '#7ec98f', seconds: result?.modelPlan?.seconds },
+      { key: 'manual', label: 'Сценарий', color: '#e8a838', seconds: result?.manual?.seconds },
+    ].filter((item): item is typeof item & { seconds: number } => item.seconds != null);
+    if (items.length < 2) return null;
+    const values = items.map((item) => item.seconds);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return { items, min, max };
+  }, [result]);
+
+  if (!rows) return null;
+  const width = 640;
+  const rowH = 34;
+  const top = 16;
+  const left = 96;
+  const right = width - 74;
+  const height = top + rows.items.length * rowH + 22;
+  const pad = Math.max(45, (rows.max - rows.min) * 0.12);
+  const lo = rows.min - pad;
+  const hi = rows.max + pad;
+  const x = (seconds: number) => left + ((seconds - lo) / (hi - lo)) * (right - left);
+
+  return (
+    <div className="scenario-chart scenario-forecast-chart">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Сравнение прогнозов на дату старта">
+        <line x1={left} y1={top + rows.items.length * rowH - 12} x2={right} y2={top + rows.items.length * rowH - 12} stroke="rgba(255,255,255,0.1)" />
+        {rows.items.map((item, index) => {
+          const y = top + index * rowH + 10;
+          const cx = x(item.seconds);
+          return (
+            <g key={item.key}>
+              <text x={left - 10} y={y + 4} textAnchor="end" className="scenario-axis" fill="#c9cedb">
+                {item.label}
+              </text>
+              <line x1={left} y1={y} x2={right} y2={y} stroke="rgba(255,255,255,0.06)" />
+              <circle cx={cx} cy={y} r={5} fill={item.color} />
+              <text x={cx + 10} y={y + 4} className="scenario-axis" fill="#e7e9ee">
+                {fmtTarget(item.seconds)}
+              </text>
+            </g>
+          );
+        })}
+        <text x={left} y={height - 4} className="scenario-axis">← быстрее</text>
+        <text x={right} y={height - 4} textAnchor="end" className="scenario-axis">медленнее →</text>
+      </svg>
+    </div>
+  );
 }
 
 function ScenarioChart({
@@ -563,6 +640,8 @@ export default function PlanScenario() {
         </div>
       </div>
 
+      <ScenarioForecastChart result={result} />
+
       <div className="scenario-explain">
         <b>Почему план не быстрее «сейчас»</b>
         <span>
@@ -620,21 +699,33 @@ export default function PlanScenario() {
                     className="scenario-type"
                   />
                   {session && session.type !== 'strength' && (
-                    <InputNumber
-                      value={session.km}
-                      onValueChange={(event) => setDayKm(day.key, event.value ?? null)}
+                    <DiscreteSlider
+                      value={session.km ?? 1}
                       min={1}
-                      max={100}
-                      minFractionDigits={0}
-                      maxFractionDigits={1}
-                      suffix=" км"
+                      max={60}
+                      step={0.5}
+                      onChange={(value) => setDayKm(day.key, value)}
+                      display={`${(session.km ?? 1).toLocaleString('ru-RU', {
+                        maximumFractionDigits: 1,
+                      })} км`}
                       className="scenario-km"
+                      ariaLabel={`Километраж, ${day.label}`}
                     />
                   )}
                   {session?.type === 'quality' && (
                     <Dropdown
                       value={session.label ?? 'темп 20–30 мин'}
-                      options={QUALITY_OPTIONS}
+                      options={
+                        session.label &&
+                        !QUALITY_OPTIONS.some(
+                          (option) => option.value === session.label
+                        )
+                          ? [
+                              { value: session.label, label: session.label },
+                              ...QUALITY_OPTIONS,
+                            ]
+                          : QUALITY_OPTIONS
+                      }
                       onChange={(event) =>
                         setDayQuality(day.key, event.value)
                       }
