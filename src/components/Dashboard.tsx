@@ -350,8 +350,15 @@ function LoadPanel({
         >
           <AppIcon name="add" size={16} />
         </Button>
-        <Button size="small" text onClick={onReset}>
-          Сбросить
+        <Button
+          size="small"
+          text
+          rounded
+          aria-label="Сбросить масштаб"
+          title="Сбросить масштаб"
+          onClick={onReset}
+        >
+          <AppIcon name="restart_alt" size={16} />
         </Button>
       </div>
       <div className="dash-load-legend">
@@ -630,6 +637,18 @@ export default function Dashboard({
   const clamp = (value: number, min: number, max: number) =>
     Math.max(min, Math.min(max, value));
 
+  const lockLandscape = async () => {
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (value: string) => Promise<void>;
+      unlock?: () => void;
+    };
+    try {
+      await orientation.lock?.('landscape');
+    } catch {
+      /* iOS и часть браузеров не умеют блокировать ориентацию */
+    }
+  };
+
   const openLoadView = (index?: number) => {
     setViewStart(0);
     setViewSpan(1);
@@ -640,8 +659,10 @@ export default function Dashboard({
     chartGesture.current = null;
     if (window.matchMedia('(max-width: 760px)').matches) {
       setLoadOverlay(true);
-      window.setTimeout(() => {
-        if (overlayRef.current) void enterElementFullscreen(overlayRef.current);
+      window.setTimeout(async () => {
+        if (!overlayRef.current) return;
+        const entered = await enterElementFullscreen(overlayRef.current);
+        if (entered) await lockLandscape();
       }, 60);
     } else {
       setLoadDialog(true);
@@ -649,6 +670,14 @@ export default function Dashboard({
   };
 
   const closeLoadOverlay = async () => {
+    const orientation = screen.orientation as ScreenOrientation & {
+      unlock?: () => void;
+    };
+    try {
+      orientation.unlock?.();
+    } catch {
+      /* не поддерживается */
+    }
     await exitFullscreen();
     setLoadOverlay(false);
   };
@@ -1447,6 +1476,9 @@ export default function Dashboard({
               >
                 <AppIcon name="close" size={20} />
               </Button>
+            </div>
+            <div className="load-overlay-rotate">
+              Поверните телефон горизонтально — график станет шире
             </div>
             <LoadPanel
               load={load}

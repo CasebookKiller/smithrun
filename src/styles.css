@@ -5797,6 +5797,21 @@ button.dash-bar-col {
   max-height: 92vh;
 }
 
+.load-dialog .p-dialog-header {
+  padding: 0.6rem 0.9rem;
+}
+
+.load-dialog .p-dialog-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.load-dialog .p-dialog-header-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
 .load-dialog .p-dialog-content {
   background: #12161f;
   overflow: hidden;
@@ -5864,6 +5879,20 @@ button.dash-bar-col {
 
 .load-overlay .load-dialog-chart .dash-load-chart {
   height: 100%;
+}
+
+.load-overlay-rotate {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .load-overlay-rotate {
+    display: block;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #8b93a7;
+    flex: 0 0 auto;
+  }
 }
 
 .load-dialog-tools {
