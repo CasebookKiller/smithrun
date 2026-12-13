@@ -305,7 +305,6 @@ export default function PlanScenario() {
           setSavedAt(draft?.draft?.createdAt ?? null);
           if (draftPlan.paces) {
             setPaces(draftPlan.paces);
-            initRef.current = true;
           }
         } else {
           setWeeks(planWeeks);
