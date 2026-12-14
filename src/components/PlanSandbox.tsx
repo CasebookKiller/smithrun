@@ -218,19 +218,22 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
             {result.gainPct.toFixed(1).replace('.', ',')}%
           </div>
 
-          <div
-            className="sandbox-chart dash-bars"
-            aria-label="Объём по неделям"
-          >
-            {result.weeks.map((week, index) => (
-              <span
-                key={week.week}
-                className={`dash-bar-col${index === 0 ? ' is-current' : ''}`}
-                title={`Неделя ${week.week}: ${week.volumeKm} км`}
-              >
-                <span className="dash-bar-track">
+          <div className="plan-overview sandbox-plan-overview">
+            <div className="plan-overview-head">
+              <span>План по неделям</span>
+              <span className="sandbox-plan-peak">
+                пик {result.peakKm} км/нед · длинная {result.peakLongKm} км
+              </span>
+            </div>
+            <div className="plan-overview-bars">
+              {result.weeks.map((week) => (
+                <div
+                  className="plan-overview-week"
+                  key={week.week}
+                  title={`Неделя ${week.week}: ${week.volumeKm} км`}
+                >
                   <span
-                    className="dash-bar"
+                    className="plan-overview-plan"
                     style={{
                       height: `${Math.max(
                         2,
@@ -238,18 +241,10 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
                       )}%`,
                     }}
                   />
-                </span>
-                <span className="dash-bar-week">{week.week}</span>
-              </span>
-            ))}
-          </div>
-          <div className="sandbox-chart-summary">
-            <span>
-              Пик <b>{result.peakKm} км/нед</b>
-            </span>
-            <span>
-              Длинная <b>{result.peakLongKm} км</b>
-            </span>
+                  {week.week % 4 === 0 && <em>{week.week}</em>}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="sandbox-interval-note">
             Интервал ±{result.intervalPct}% — пример. В приложении он

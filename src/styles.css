@@ -12577,3 +12577,21 @@ button.dash-bar-col {
   color: #d7dbe4;
   font-weight: 500;
 }
+
+.sandbox-plan-overview {
+  margin: 0;
+}
+
+.sandbox-plan-overview .plan-overview-week {
+  flex: 1 1 0;
+  width: auto;
+}
+
+.sandbox-plan-peak {
+  color: #8b93a7;
+  font-size: 0.66rem;
+}
+
+.sandbox-plan-overview .plan-overview-bars {
+  gap: 3px;
+}
