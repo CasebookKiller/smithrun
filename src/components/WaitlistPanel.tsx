@@ -27,6 +27,7 @@ interface WaitlistItem {
   weekly_sessions?: string | null;
   help_message?: string | null;
   requested_at?: string | null;
+  invited_at?: string | null;
   created_at: string;
   test_notified_at: string | null;
   launch_notified_at: string | null;
@@ -49,6 +50,7 @@ export default function WaitlistPanel() {
   const [subject, setSubject] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -124,6 +126,29 @@ export default function WaitlistPanel() {
       .writeText(emails)
       .then(() => setNotice(`Скопировано адресов: ${emails ? emails.split('\n').length : 0}.`))
       .catch(() => setError('Не удалось скопировать.'));
+  };
+
+  const invite = async (email: string) => {
+    setInviting(email);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminInviteWaitlist(email);
+      if (res.alreadyInvited) {
+        setNotice(`Приглашение уже отправлялось на ${email}.`);
+      } else if (res.sent) {
+        setNotice(`Приглашение отправлено на ${email}.`);
+      } else {
+        setNotice(
+          `Приглашение создано для ${email}, но письмо не ушло — проверьте почту.`
+        );
+      }
+      await load();
+    } catch {
+      setError('Не удалось отправить приглашение.');
+    } finally {
+      setInviting(null);
+    }
   };
 
   return (
@@ -245,6 +270,9 @@ export default function WaitlistPanel() {
                   {item.requested_access && (
                     <i className="is-request">заявка</i>
                   )}
+                  {item.invited_at && (
+                    <i className="is-launch">приглашён</i>
+                  )}
                   {item.wants_test && <i className="is-test">тест</i>}
                   {item.wants_launch && <i className="is-launch">запуск</i>}
                   {item.unsubscribed_at && <i className="is-off">отписан</i>}
@@ -274,6 +302,23 @@ export default function WaitlistPanel() {
                   {item.help_message && (
                     <span>«{item.help_message}»</span>
                   )}
+                </div>
+              )}
+              {item.requested_access && !item.invited_at && (
+                <div className="waitlist-request-action">
+                  <Button
+                    size="small"
+                    text
+                    disabled={inviting === item.email}
+                    onClick={() => void invite(item.email)}
+                  >
+                    <AppIcon name="person_add" size={15} />
+                    <span>
+                      {inviting === item.email
+                        ? 'Отправляем…'
+                        : 'Пригласить'}
+                    </span>
+                  </Button>
                 </div>
               )}
             </div>

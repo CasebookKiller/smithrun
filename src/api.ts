@@ -1679,6 +1679,17 @@ export const api = {
       method: 'POST',
     });
   },
+  async adminInviteWaitlist(email: string) {
+    return request<{
+      ok: true;
+      inviteId?: string;
+      sent?: boolean;
+      alreadyInvited?: boolean;
+    }>('/admin/waitlist/invite', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
   async adminTestAccess() {
     return request<{ ok: true; open: boolean }>('/admin/test-access');
   },
@@ -1726,6 +1737,7 @@ export const api = {
         weekly_sessions?: string | null;
         help_message?: string | null;
         requested_at?: string | null;
+        invited_at?: string | null;
         created_at: string;
         test_notified_at: string | null;
         launch_notified_at: string | null;

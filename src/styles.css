@@ -11916,3 +11916,9 @@ button.dash-bar-col {
   color: #d7dbe4;
   font-size: 0.74rem;
 }
+
+.waitlist-request-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.1rem;
+}
