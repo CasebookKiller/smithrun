@@ -1087,6 +1087,7 @@ export default function OwnerPanel({
               setEmailSent(false);
             }}
             header="Отправить приглашение"
+            className="invite-email-dialog mobile-compact-dialog"
             style={{ width: '380px', maxWidth: '94vw' }}
             modal
           >

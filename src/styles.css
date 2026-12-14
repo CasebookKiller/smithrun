@@ -12990,3 +12990,11 @@ button.dash-bar-col {
     max-width: 92vw !important;
   }
 }
+
+/* Отправка приглашения на мобильном — компактная карточка */
+@media (max-width: 768px) {
+  .p-dialog.mobile-compact-dialog.invite-email-dialog {
+    width: 380px !important;
+    max-width: 94vw !important;
+  }
+}
