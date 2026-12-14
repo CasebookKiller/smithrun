@@ -12141,3 +12141,177 @@ button.dash-bar-col {
     grid-template-columns: 1fr;
   }
 }
+
+/* Пример прогноза на лендинге */
+.forecast-example-lead {
+  margin: 0 0 0.8rem;
+  max-width: 720px;
+  color: #aeb5c4;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.forecast-example-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(23, 28, 38, 0.85);
+}
+
+.forecast-example-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.forecast-example-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.1);
+  border: 1px solid rgba(232, 168, 56, 0.25);
+}
+
+.forecast-example-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.forecast-example-who b {
+  color: #e7e9ee;
+  font-size: 0.86rem;
+}
+
+.forecast-example-who span {
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+
+.forecast-example-tag {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.12);
+  font-size: 0.65rem;
+  white-space: nowrap;
+}
+
+.forecast-example-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.forecast-example-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.forecast-example-grid span {
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.forecast-example-grid b {
+  font-size: 1.05rem;
+  color: #e8a838;
+  line-height: 1.2;
+}
+
+.forecast-example-grid em {
+  font-style: normal;
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+
+.forecast-example-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.forecast-example-why {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.forecast-example-why b {
+  font-size: 0.78rem;
+  color: #e7e9ee;
+}
+
+.forecast-example-why ul {
+  margin: 0;
+  padding-left: 1rem;
+  color: #aeb5c4;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.forecast-example-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.45rem 0.55rem 0.35rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.forecast-example-mini > span {
+  color: #8b93a7;
+  font-size: 0.68rem;
+}
+
+.forecast-example-mini svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.forecast-mini-axis {
+  fill: #8b93a7;
+  font-size: 9px;
+}
+
+.forecast-example-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.forecast-example-actions > span {
+  flex: 1;
+  min-width: 220px;
+  color: #8b93a7;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .forecast-example-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .forecast-example-bottom {
+    grid-template-columns: 1fr;
+  }
+}
