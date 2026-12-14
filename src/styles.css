@@ -11739,3 +11739,122 @@ button.dash-bar-col {
     grid-template-columns: 1fr;
   }
 }
+
+/* Анкета тестировщика */
+.survey {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.survey-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e8a838;
+}
+
+.survey-why {
+  padding: 0.55rem 0.65rem;
+  border-left: 2px solid #e8a838;
+  border-radius: 0 8px 8px 0;
+  background: rgba(232, 168, 56, 0.07);
+  color: #aeb5c4;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.survey-why b {
+  color: #e8a838;
+  font-weight: 600;
+}
+
+.survey-intro {
+  margin: 0;
+  color: #aeb5c4;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.survey-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.survey-field .p-dropdown,
+.survey-field .p-inputtext {
+  width: 100%;
+}
+
+.survey-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+}
+
+.survey-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #d7dbe4;
+  cursor: pointer;
+}
+
+.survey-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.2rem;
+}
+
+.survey-error {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(224, 90, 90, 0.12);
+  color: #e0907a;
+  font-size: 0.8rem;
+}
+
+.survey-state {
+  margin-left: auto;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8b93a7;
+}
+
+.survey-state.is-on {
+  color: #8ed08e;
+  background: rgba(126, 201, 143, 0.12);
+}
+
+.survey-list {
+  max-height: 360px;
+  overflow-y: auto;
+  margin-top: 0.3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.survey-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.survey-row-email {
+  font-size: 0.74rem;
+  color: #d7dbe4;
+}
+
+.survey-row-answer {
+  font-size: 0.7rem;
+  color: #8b93a7;
+  line-height: 1.4;
+}

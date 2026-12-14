@@ -29,6 +29,7 @@ import CalendarPanel from './CalendarPanel';
 import CommentsPanel from './CommentsPanel';
 import KnowledgeEditor from './KnowledgeEditor';
 import WaitlistPanel from './WaitlistPanel';
+import SurveyAdminCard from './SurveyAdminCard';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
@@ -668,6 +669,8 @@ export default function OwnerPanel({
           </section>
 
           <FullscreenCard />
+
+          <SurveyAdminCard />
 
           <section className="account-card">
             <div className="account-card-head">

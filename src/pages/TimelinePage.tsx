@@ -2,14 +2,16 @@
 //
 // Главная: дашборд формы, ближайшего старта и текущей недели плана.
 
+import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import type { User } from '../api';
+import { api, type User } from '../api';
 import AppIcon from '../components/AppIcon';
 import AnnouncementBell from '../components/AnnouncementBell';
 import BrandLogo from '../components/BrandLogo';
 import Dashboard from '../components/Dashboard';
 import KnowledgeCard from '../components/KnowledgeCard';
+import TesterSurveyDialog from '../components/TesterSurveyDialog';
 
 interface Props {
   user: User;
@@ -32,6 +34,21 @@ export default function TimelinePage({
   onOpenPlan,
   onOpenNotes,
 }: Props) {
+  const [surveyOpen, setSurveyOpen] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .accountSurvey()
+      .then((res) => {
+        if (alive && res.enabled && !res.completed) setSurveyOpen(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [user.id]);
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Дневник</h1>
@@ -81,6 +98,10 @@ export default function TimelinePage({
         />
         <KnowledgeCard />
       </main>
+      <TesterSurveyDialog
+        open={surveyOpen}
+        onClose={() => setSurveyOpen(false)}
+      />
     </div>
   );
 }

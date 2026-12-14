@@ -1934,6 +1934,54 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ active, days }) }
     );
   },
+  async accountSurvey() {
+    return request<{
+      ok: true;
+      enabled: boolean;
+      completed: boolean;
+      survey: Record<string, unknown> | null;
+    }>('/account/survey');
+  },
+  async saveTesterSurvey(input: {
+    skipped?: boolean;
+    watchBrand?: string;
+    watchModel?: string;
+    experience?: string;
+    raceDistances?: string[];
+    weeklySessions?: string;
+    goal?: string;
+  }) {
+    return request<{ ok: true }>('/account/survey', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async adminTesterSurvey() {
+    return request<{
+      ok: true;
+      enabled: boolean;
+      total: number;
+      skipped: number;
+      items: Array<{
+        email: string;
+        display_name: string | null;
+        watch_brand: string | null;
+        watch_model: string | null;
+        experience: string | null;
+        race_distances: string[] | null;
+        weekly_sessions: string | null;
+        goal: string | null;
+        skipped: boolean;
+        updated_at: string;
+      }>;
+    }>('/admin/tester-survey');
+  },
+  async adminSetTesterSurvey(enabled: boolean) {
+    return request<{ ok: true; enabled: boolean }>('/admin/tester-survey', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    });
+  },
   async waitlistChallenge() {
     return request<{ ok: true; id: string; question: string }>(
       '/waitlist/challenge'
