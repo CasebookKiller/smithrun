@@ -3,7 +3,7 @@
 // Короткая анкета тестировщика: часы, опыт, старты, частота тренировок.
 // Можно пропустить; сохраняется в профиль.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
 import { Dialog } from 'primereact/dialog';
@@ -17,6 +17,13 @@ interface Props {
   open: boolean;
   onClose: () => void;
   preview?: boolean;
+  prefill?: {
+    watch_brand?: string | null;
+    watch_model?: string | null;
+    experience?: string | null;
+    race_distances?: string[] | null;
+    weekly_sessions?: string | null;
+  } | null;
 }
 
 const WATCH_OPTIONS = [
@@ -55,6 +62,7 @@ export default function TesterSurveyDialog({
   open,
   onClose,
   preview = false,
+  prefill = null,
 }: Props) {
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
@@ -64,6 +72,23 @@ export default function TesterSurveyDialog({
   const [goal, setGoal] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasPrefill = Boolean(
+    !preview &&
+      prefill &&
+      (prefill.watch_brand ||
+        prefill.experience ||
+        prefill.weekly_sessions)
+  );
+
+  useEffect(() => {
+    if (!open || preview) return;
+    setWatchBrand(prefill?.watch_brand || 'garmin');
+    setWatchModel(prefill?.watch_model ?? '');
+    setExperience(prefill?.experience || '1-3');
+    setRaces(prefill?.race_distances ?? []);
+    setWeekly(prefill?.weekly_sessions || '3-4');
+    setError(null);
+  }, [open, preview, prefill]);
 
   const toggleRace = (value: string, checked: boolean) => {
     if (value === 'none') {
@@ -119,6 +144,12 @@ export default function TesterSurveyDialog({
           опыт. Ответы видит только команда «Смитран», они не используются
           для рекламы. Можно пропустить.
         </div>
+        {hasPrefill && (
+          <div className="survey-prefill-note">
+            <b>Данные из заявки уже подставлены.</b> Проверьте их и
+            поправьте, если что-то изменилось.
+          </div>
+        )}
 
         <label className="survey-field">
           <span>Часы</span>

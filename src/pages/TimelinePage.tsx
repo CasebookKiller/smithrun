@@ -35,13 +35,19 @@ export default function TimelinePage({
   onOpenNotes,
 }: Props) {
   const [surveyOpen, setSurveyOpen] = useState(false);
+  const [surveyPrefill, setSurveyPrefill] = useState<
+    Awaited<ReturnType<typeof api.accountSurvey>>['prefill'] | null
+  >(null);
 
   useEffect(() => {
     let alive = true;
     api
       .accountSurvey()
       .then((res) => {
-        if (alive && res.enabled && !res.completed) setSurveyOpen(true);
+        if (alive && res.enabled && !res.completed) {
+          setSurveyPrefill(res.prefill);
+          setSurveyOpen(true);
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -100,6 +106,7 @@ export default function TimelinePage({
       </main>
       <TesterSurveyDialog
         open={surveyOpen}
+        prefill={surveyPrefill}
         onClose={() => setSurveyOpen(false)}
       />
     </div>

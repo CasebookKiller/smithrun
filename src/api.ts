@@ -1986,6 +1986,14 @@ export const api = {
       enabled: boolean;
       completed: boolean;
       survey: Record<string, unknown> | null;
+      prefill: {
+        watch_brand?: string | null;
+        watch_model?: string | null;
+        experience?: string | null;
+        race_distances?: string[] | null;
+        weekly_sessions?: string | null;
+        help_message?: string | null;
+      } | null;
     }>('/account/survey');
   },
   async saveTesterSurvey(input: {

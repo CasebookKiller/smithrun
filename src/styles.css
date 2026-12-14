@@ -11922,3 +11922,16 @@ button.dash-bar-col {
   justify-content: flex-end;
   margin-top: 0.1rem;
 }
+
+.survey-prefill-note {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(126, 201, 143, 0.1);
+  color: #a9d8b6;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.survey-prefill-note b {
+  color: #8ed08e;
+}
