@@ -188,8 +188,8 @@ export default function LandingPage({
         setRequestEmail(email);
         setWaitlistNotice(
           res.alreadyRequested
-            ? 'Заявка уже была отправлена ранее. Мы напишем на этот email.'
-            : 'Заявка отправлена. Если подходите под текущую волну — пришлём приглашение.'
+            ? 'Анкета уже была отправлена ранее. Мы напишем на этот email.'
+            : 'Анкета отправлена. Если подходите под текущую волну — пришлём приглашение.'
         );
       } else {
         await api.waitlistSubscribe({
@@ -257,8 +257,8 @@ export default function LandingPage({
   const primaryCta =
     testAccessOpen
       ? requestSent
-        ? 'Заявка отправлена'
-        : 'Получить доступ'
+        ? 'Анкета отправлена'
+        : 'Участвовать в раннем доступе'
       : 'Получить ранний доступ';
 
   return (
@@ -314,7 +314,7 @@ export default function LandingPage({
               </button>
               <span className="landing-hero-note">
                 {testAccessOpen
-                  ? 'Бесплатно на время теста · без карты'
+                  ? 'Бесплатно · тестовая волна'
                   : 'Напишем один раз, когда откроем доступ'}
               </span>
             </div>
@@ -420,7 +420,7 @@ export default function LandingPage({
         }}
         header={
           <div className="waitlist-dialog-head">
-            <span>{testAccessOpen ? 'Получить доступ' : 'Уведомления'}</span>
+            <span>{testAccessOpen ? 'Анкета для раннего доступа' : 'Уведомления'}</span>
             <img
               src={withBase('/logo-smithrun.svg')}
               alt={brand}
@@ -435,7 +435,7 @@ export default function LandingPage({
           <div className="landing-waitlist">
             <p>
               {waitlistNotice ??
-                `Вы уже отправляли заявку${
+                `Вы уже отправляли анкету${
                   requestEmail ? ` на ${requestEmail}` : ''
                 }. Мы напишем, если подходите под текущую волну тестирования.`}
             </p>
@@ -449,7 +449,7 @@ export default function LandingPage({
         <div className="landing-waitlist">
           <p>
             {testAccessOpen
-              ? 'Оставьте заявку: расскажите о себе и чем можете помочь проекту. Если подходите — пришлём приглашение.'
+              ? 'Ранний доступ — тестовая волна. Расскажите о часах, опыте и стартах: так мы поймём, какие устройства проверять, и пришлём приглашение, если подходите.'
               : 'Напишем, когда откроем ранний доступ и когда приложение запустится. Без спама.'}
           </p>
           <label className="landing-waitlist-field">
@@ -577,7 +577,7 @@ export default function LandingPage({
           </div>
           <p className="landing-waitlist-privacy">
             {testAccessOpen
-              ? 'Email нужен для ответа по заявке. Данные видит только команда «Смитран».'
+              ? 'Email нужен для ответа по анкете. Данные видит только команда «Смитран».'
               : 'Email нужен только для этих писем. Отписаться можно в любом письме.'}
           </p>
           {waitlistNotice && (
@@ -594,7 +594,7 @@ export default function LandingPage({
               {waitlistBusy
                 ? 'Отправляем…'
                 : testAccessOpen
-                  ? 'Отправить заявку'
+                  ? 'Отправить анкету'
                   : 'Подписаться'}
             </Button>
             <Button

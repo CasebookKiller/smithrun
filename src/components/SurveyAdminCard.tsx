@@ -88,15 +88,16 @@ export default function SurveyAdminCard() {
     <section className="account-card">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="assignment" size={20} /> Анкета для раннего доступа
+          <AppIcon name="assignment" size={20} /> Анкета участника раннего доступа
         </span>
         <span className={`survey-state${enabled ? ' is-on' : ''}`}>
           {enabled ? 'показывается' : 'выключена'}
         </span>
       </div>
       <div className="account-hint">
-        При входе новый пользователь увидит 4 вопроса: часы, опыт, старты и
-        частоту тренировок. Можно пропустить.
+        Показывается новому пользователю при первом входе. Если он уже
+        оставлял анкету на лендинге, ответы подставятся по email. Можно
+        пропустить.
       </div>
       <div className="account-actions">
         <Button

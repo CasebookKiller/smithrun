@@ -268,7 +268,7 @@ export default function WaitlistPanel() {
                 <span className="waitlist-email">{item.email}</span>
                 <span className="waitlist-badges">
                   {item.requested_access && (
-                    <i className="is-request">заявка</i>
+                    <i className="is-request">анкета</i>
                   )}
                   {item.invited_at && (
                     <i className="is-launch">приглашён</i>

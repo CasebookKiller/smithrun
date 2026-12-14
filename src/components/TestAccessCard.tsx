@@ -77,9 +77,10 @@ export default function TestAccessCard() {
         </span>
       </div>
       <div className="account-hint">
-        Когда доступ открыт, на лендинге вместо подписки появляется заявка:
-        анкета, короткое сообщение и проверка «не робот». Заявки попадают в
-        «Подписчиков».
+        Главная цель раннего доступа — собрать анкеты по устройствам и
+        опыту, чтобы проверить импорт и прогноз. Когда доступ открыт, на
+        лендинге появляется анкета участника. Ответы попадают в
+        «Подписчиков» — оттуда можно пригласить.
       </div>
       {loading ? (
         <div className="account-hint">
@@ -88,7 +89,7 @@ export default function TestAccessCard() {
       ) : (
         <>
           <div className="account-row">
-            <span className="account-label">Заявок на доступ</span>
+            <span className="account-label">Анкет отправлено</span>
             <b>{requests}</b>
           </div>
           <div className="account-actions">
