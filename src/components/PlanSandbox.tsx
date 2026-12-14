@@ -8,6 +8,10 @@ import { Button } from 'primereact/button';
 
 import { api, type SandboxPlanResult } from '../api';
 import { computePlanSandbox } from '../lib/planSandbox';
+import {
+  PLAN_PHASE_COLORS,
+  PLAN_PHASE_LABELS,
+} from '../lib/phaseColors';
 import AppIcon from './AppIcon';
 
 const DISTANCES = [
@@ -233,17 +237,29 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
                   title={`Неделя ${week.week}: ${week.volumeKm} км`}
                 >
                   <span
-                    className="plan-overview-plan"
+                    className="plan-overview-plan is-phase"
                     style={{
                       height: `${Math.max(
                         2,
                         Math.round((week.volumeKm / maxKm) * 100)
                       )}%`,
+                      background:
+                        PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5',
                     }}
                   />
                   {week.week % 4 === 0 && <em>{week.week}</em>}
                 </div>
               ))}
+            </div>
+            <div className="sandbox-phase-legend">
+              {(['base', 'build', 'peak', 'taper', 'race'] as const).map(
+                (phase) => (
+                  <span key={phase}>
+                    <i style={{ background: PLAN_PHASE_COLORS[phase] }} />
+                    {PLAN_PHASE_LABELS[phase]}
+                  </span>
+                )
+              )}
             </div>
           </div>
           <div className="sandbox-interval-note">

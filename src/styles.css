@@ -12595,3 +12595,50 @@ button.dash-bar-col {
 .sandbox-plan-overview .plan-overview-bars {
   gap: 3px;
 }
+
+.plan-overview-plan.is-phase {
+  opacity: 0.7;
+}
+
+.sandbox-phase-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.65rem;
+  margin-top: 0.15rem;
+  font-size: 0.64rem;
+  color: #8b93a7;
+}
+
+.sandbox-phase-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.2rem;
+  border-radius: 2px;
+}
+
+.plan-overview-legend {
+  flex-wrap: wrap;
+  row-gap: 0.1rem;
+}
+
+.plan-overview-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.plan-overview-legend i.is-phase {
+  margin-left: 0.2rem;
+}
+
+.plan-overview-plan {
+  opacity: 0.45;
+}
+
+.plan-overview-actual {
+  left: 2px;
+  right: 2px;
+  background: linear-gradient(180deg, #ffd27a 0%, #e8a838 100%);
+  box-shadow: 0 0 6px rgba(232, 168, 56, 0.45);
+}

@@ -13,6 +13,10 @@ import type {
   SavedPlan,
 } from '../api';
 import { fmtShort } from '../lib/format';
+import {
+  PLAN_PHASE_COLORS,
+  PLAN_PHASE_LABELS,
+} from '../lib/phaseColors';
 import AppIcon from './AppIcon';
 
 const DAY_ORDER: string[] = [
@@ -318,8 +322,20 @@ export default function PlanBoard({
         <div className="plan-overview-head">
           <span>План и факт по неделям</span>
           <span className="plan-overview-legend">
-            <i className="is-plan" /> план
-            <i className="is-actual" /> факт
+            {(['base', 'build', 'peak', 'taper', 'race'] as const).map(
+              (phase) => (
+                <span key={phase}>
+                  <i
+                    className={`is-phase is-${phase}`}
+                    style={{ background: PLAN_PHASE_COLORS[phase] }}
+                  />
+                  {PLAN_PHASE_LABELS[phase]}
+                </span>
+              )
+            )}
+            <span>
+              <i className="is-actual" /> факт
+            </span>
           </span>
         </div>
         <div className="plan-overview-bars">
@@ -340,7 +356,14 @@ export default function PlanBoard({
                   stats?.hasActual ? `, факт ${stats.actual} км` : ''
                 }`}
               >
-                <span className="plan-overview-plan" style={{ height: `${planH}%` }} />
+                <span
+                  className="plan-overview-plan"
+                  style={{
+                    height: `${planH}%`,
+                    background:
+                      PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5',
+                  }}
+                />
                 <span className="plan-overview-actual" style={{ height: `${actualH}%` }} />
                 {week.week % 4 === 0 && <em>{week.week}</em>}
               </button>
