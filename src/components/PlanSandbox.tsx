@@ -255,7 +255,7 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
           <div className="sandbox-cta">
             <Button onClick={onCta}>
               <AppIcon name="flag" size={17} />
-              <span>Построить мой план</span>
+              <span>Получить свой план</span>
             </Button>
           </div>
         </div>

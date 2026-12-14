@@ -260,7 +260,7 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                   <div className="forecast-example-actions">
                     <Button onClick={onCta}>
                       <AppIcon name="insights" size={17} />
-                      <span>Построить мой прогноз</span>
+                      <span>Получить свой прогноз</span>
                     </Button>
                     <span>
                       Это пример, а не ваш результат. Ваш прогноз считается

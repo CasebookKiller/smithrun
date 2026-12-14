@@ -254,6 +254,13 @@ export default function LandingPage({
     ],
   });
 
+  const primaryCta =
+    testAccessOpen
+      ? requestSent
+        ? 'Заявка отправлена'
+        : 'Получить доступ'
+      : 'Получить ранний доступ';
+
   return (
     <div className="landing">
       <header className="landing-header">
@@ -279,38 +286,38 @@ export default function LandingPage({
             а не по ощущениям
           </h1>
           <p>
-            Прогноз темпа, план подготовки, выполнение и восстановление — в
-            одном месте. Без таблиц в блокноте и догадок «хватит ли объёма».
+            Прогноз на старт, персональный план и понятная неделя — по вашим
+            пробежкам из часов или файла. Без таблиц в блокноте и догадок
+            «хватит ли объёма».
           </p>
           <div className="landing-hero-actions">
             <div className="landing-auth-actions">
-              <Button onClick={onLogin}>
+              <Button onClick={openWaitlist}>
+                <AppIcon
+                  name={testAccessOpen ? 'rocket_launch' : 'notifications'}
+                  size={18}
+                />
+                <span>{primaryCta}</span>
+              </Button>
+              <Button severity="secondary" outlined onClick={onLogin}>
                 <AppIcon name="login" size={18} />
                 <span>Войти</span>
               </Button>
-              <Button severity="secondary" outlined onClick={onRegister}>
-                <AppIcon name="person_add" size={18} />
-                <span>Есть приглашение</span>
-              </Button>
             </div>
-            <button
-              type="button"
-              className="landing-subscribe"
-              onClick={openWaitlist}
-            >
-              <AppIcon name="notifications" size={17} />
-              <span>
+            <div className="landing-hero-secondary">
+              <button
+                type="button"
+                className="landing-hero-invite"
+                onClick={onRegister}
+              >
+                У меня есть приглашение
+              </button>
+              <span className="landing-hero-note">
                 {testAccessOpen
-                  ? requestSent
-                    ? 'Заявка отправлена'
-                    : 'Запросить тестовый доступ'
-                  : 'Уведомить о запуске'}
+                  ? 'Бесплатно на время теста · без карты'
+                  : 'Напишем один раз, когда откроем доступ'}
               </span>
-            </button>
-            <a className="landing-link" href={learnPath()}>
-              Читать статьи
-              <AppIcon name="arrow_forward" size={17} />
-            </a>
+            </div>
           </div>
         </section>
 
@@ -319,17 +326,17 @@ export default function LandingPage({
             {
               icon: 'query_stats',
               title: 'Форма и прогноз',
-              text: 'Модель учитывает свежесть, длинные, погоду и RPE — и показывает не одно число, а интервал.',
+              text: 'На что вы готовы сейчас и что ожидать к старту — с честным интервалом, а не одной цифрой.',
             },
             {
               icon: 'calendar_month',
-              title: 'План и факт',
-              text: 'Неделя-аккордеон: план, факт, перевыполнение и пропуски. Видно, где ты ушёл за план.',
+              title: 'План на неделю',
+              text: 'Что бежать сегодня, где длинная и когда разгрузка. План и факт рядом — видно отставание.',
             },
             {
               icon: 'battery_charging_full',
-              title: 'Нагрузка и сон',
-              text: 'Тренированность, усталость, форма и сон из часов. Предупреждение, когда пора разгрузиться.',
+              title: 'Восстановление',
+              text: 'Сон, пульс покоя и нагрузка из часов. Подскажем, когда сбавить, чтобы не перегореть.',
             },
           ].map((item) => (
             <article className="landing-feature" key={item.title}>
@@ -343,6 +350,28 @@ export default function LandingPage({
         <PlanSandbox onCta={openWaitlist} />
 
         <ForecastExample onCta={openWaitlist} />
+
+        <section className="landing-cta">
+          <div>
+            <h2>Узнайте свой прогноз и план</h2>
+            <p>
+              Загрузите пробежки из часов или файла — покажем форму, прогноз
+              к старту и что делать на этой неделе.
+            </p>
+          </div>
+          <div className="landing-cta-actions">
+            <Button onClick={openWaitlist}>
+              <AppIcon
+                name={testAccessOpen ? 'rocket_launch' : 'notifications'}
+                size={17}
+              />
+              <span>{primaryCta}</span>
+            </Button>
+            <Button text onClick={onLogin}>
+              Уже есть аккаунт? Войти
+            </Button>
+          </div>
+        </section>
 
         <section className="landing-section">
           <div className="landing-section-head">
@@ -380,28 +409,6 @@ export default function LandingPage({
           )}
         </section>
 
-        <section className="landing-cta">
-          <div>
-            <h2>Начни с одной пробежки</h2>
-            <p>
-              Подключи часы, получи первую оценку формы и план — без ручных
-              таблиц.
-            </p>
-          </div>
-          <div className="landing-cta-actions">
-            <Button onClick={onLogin}>Войти и начать</Button>
-            <Button severity="secondary" outlined onClick={openWaitlist}>
-              <AppIcon name="notifications" size={17} />
-              <span>
-                {testAccessOpen
-                  ? requestSent
-                    ? 'Заявка отправлена'
-                    : 'Запросить тестовый доступ'
-                  : 'Сообщить о запуске'}
-              </span>
-            </Button>
-          </div>
-        </section>
       </main>
 
       <Dialog

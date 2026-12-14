@@ -6906,6 +6906,34 @@ button.dash-bar-col {
   cursor: pointer;
 }
 
+.landing-hero-secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.landing-hero-invite {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.landing-hero-invite:hover {
+  color: #e8a838;
+}
+
+.landing-hero-note {
+  color: #8b93a7;
+  font-size: 0.75rem;
+}
+
 .landing-cta-actions {
   display: flex;
   flex-wrap: wrap;
@@ -8340,8 +8368,8 @@ button.dash-bar-col {
 
   .landing-auth-actions {
     display: grid;
-    /* «Войти» уже, «Есть приглашение» шире — чтобы текст влезал */
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    /* Главная кнопка шире, «Войти» уже — чтобы текст влезал */
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
     gap: 0.5rem;
     width: 100%;
   }
