@@ -20,6 +20,25 @@ const QUALITY_KIND_OPTIONS: Array<{ key: string; label: string }> = [
   { key: 'hills', label: 'Горки' },
 ];
 
+const DELOAD_PATTERN_OPTIONS: Array<{
+  value: AthleteSettings['deloadPattern'];
+  label: string;
+}> = [
+  { value: 'auto', label: 'Авто' },
+  { value: '2:1', label: '2:1' },
+  { value: '3:1', label: '3:1' },
+  { value: '4:1', label: '4:1' },
+];
+
+function deloadPatternHint(pattern: AthleteSettings['deloadPattern']): string {
+  if (pattern === 'auto') {
+    return '2:1 — низкая база или 3 дня; 4:1 — подготовленные с высоким объёмом и длинным циклом; иначе 3:1';
+  }
+  if (pattern === '2:1') return '2 рабочие недели + разгрузка — безопаснее при небольшой базе';
+  if (pattern === '4:1') return '4 рабочие недели + разгрузка — для подготовленных с высоким объёмом';
+  return '3 рабочие недели + разгрузка — стандартный цикл';
+}
+
 const DAY_LABELS: Record<DayKey, string> = {
   mon: 'Пн',
   tue: 'Вт',
@@ -245,6 +264,27 @@ export default function TrainingParams() {
         </div>
         <span className="param-hint">
           углеводы, жидкость и соль на длинных
+        </span>
+      </div>
+
+      <div className="param-row">
+        <span className="param-label">Разгрузки</span>
+        <div className="param-chips">
+          {DELOAD_PATTERN_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`prep-chip${
+                settings.deloadPattern === option.value ? ' is-active' : ''
+              }`}
+              onClick={() => update({ deloadPattern: option.value })}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <span className="param-hint">
+          {deloadPatternHint(settings.deloadPattern)}
         </span>
       </div>
 

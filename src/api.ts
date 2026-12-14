@@ -420,6 +420,7 @@ export interface AthleteSettings {
   strengthDays: DayKey[];
   minLongKm: number;
   nutritionEnabled: boolean;
+  deloadPattern: 'auto' | '2:1' | '3:1' | '4:1';
   planQualityTypes: string[];
   planMaxQuality: number;
   planStrength: boolean;
