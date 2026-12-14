@@ -11891,3 +11891,28 @@ button.dash-bar-col {
   color: #8b93a7;
   line-height: 1.4;
 }
+
+.owner-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.owner-logo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: #8b93a7;
+}
+
+.owner-logo-meta b {
+  color: #d7dbe4;
+  font-size: 0.74rem;
+}

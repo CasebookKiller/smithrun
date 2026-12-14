@@ -21,6 +21,7 @@ import {
   type Role,
 } from '../api';
 import AppIcon from './AppIcon';
+import BrandLogo from './BrandLogo';
 import FormV2Card from './FormV2Card';
 import PlanScenario from './PlanScenario';
 import CalibrationPanel from './CalibrationPanel';
@@ -627,6 +628,19 @@ export default function OwnerPanel({
             <div className="account-row">
               <span className="account-label">Текущее название</span>
               <b>{env === 'production' ? prodBrand : devBrand}</b>
+            </div>
+            <div className="account-subtitle">Логотип</div>
+            <div className="owner-logo-row">
+              <BrandLogo
+                label={env === 'production' ? prodBrand : devBrand}
+              />
+              <div className="owner-logo-meta">
+                <b>logo-smithrun.svg</b>
+                <span>
+                  Используется в шапке, на загрузке и в письмах
+                  (email-logo.png). Название и логотип меняются отдельно.
+                </span>
+              </div>
             </div>
             <Dropdown
               value={env}
