@@ -420,7 +420,7 @@ export default function LandingPage({
         }}
         header={
           <div className="waitlist-dialog-head">
-            <span>{testAccessOpen ? 'Анкета участника' : 'Уведомления'}</span>
+            <span>{testAccessOpen ? 'Ранний доступ' : 'Уведомления'}</span>
             <img
               src={withBase('/logo-smithrun.svg')}
               alt={brand}
