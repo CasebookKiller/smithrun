@@ -1557,7 +1557,7 @@ export default function Dashboard({
         visible={bodyOpen}
         onHide={() => setBodyOpen(false)}
         header="Замер тела"
-        className="body-dialog"
+        className="body-dialog mobile-compact-dialog"
         style={{ width: '360px', maxWidth: '92vw' }}
         modal
       >
