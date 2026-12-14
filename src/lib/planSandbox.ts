@@ -14,6 +14,7 @@ export interface SandboxInput {
 export interface SandboxWeek {
   week: number;
   volumeKm: number;
+  longKm?: number;
   phase: 'base' | 'build' | 'peak' | 'taper' | 'race';
 }
 
@@ -21,6 +22,7 @@ export interface SandboxResult {
   weeks: SandboxWeek[];
   currentSec: number;
   projectedSec: number;
+  intervalPct: number;
   gainPct: number;
   peakKm: number;
   peakLongKm: number;
@@ -28,7 +30,6 @@ export interface SandboxResult {
     volume: number;
     quality: number;
     long: number;
-    consistency: number;
   };
 }
 
@@ -53,57 +54,78 @@ export function computePlanSandbox(input: SandboxInput): SandboxResult {
   const distanceKm = Math.max(1, input.distanceKm);
   const weeksCount = Math.max(4, Math.min(30, Math.round(input.weeks)));
   const ceiling = ceilingFor(distanceKm);
-  const start = clamp(Math.round(input.weeklyKm / 5) * 5 || 5, 5, ceiling);
+  const start = clamp(input.weeklyKm, 5, ceiling);
   const taperWeeks = Math.min(
     weeksCount - 1,
     taperWeeksFor(distanceKm)
   );
-  const buildWeeks = Math.max(1, weeksCount - taperWeeks);
-  const peakWeek = Math.max(1, Math.floor(buildWeeks * 0.8));
+  const trainingWeeks = Math.max(1, weeksCount - taperWeeks - 1);
+  const baseWeeks = Math.max(1, Math.round(trainingWeeks * 0.45));
+  const peakWeeks = Math.min(
+    Math.max(1, trainingWeeks - baseWeeks),
+    Math.max(1, Math.round(trainingWeeks * 0.2))
+  );
+  const buildWeeks = Math.max(0, trainingWeeks - baseWeeks - peakWeeks);
 
-  const build: SandboxWeek[] = [];
-  let current = start;
-  for (let i = 1; i <= buildWeeks; i += 1) {
-    if (i > 1) {
-      current = Math.min(ceiling, current * 1.07);
-      if (i % 4 === 0) current *= 0.72;
+  const growthWeeks = Math.min(12, Math.max(1, trainingWeeks));
+  const idealPeak = start * Math.pow(1.07, growthWeeks);
+  const peakTarget = clamp(
+    Math.min(ceiling, Math.max(start * 1.6, idealPeak)),
+    start,
+    ceiling
+  );
+  const baseCap = Math.min(ceiling, start * 1.2);
+
+  let reference = start;
+  const weeks: SandboxWeek[] = [];
+  for (let i = 0; i < weeksCount; i += 1) {
+    let phase: SandboxWeek['phase'];
+    if (i === weeksCount - 1) phase = 'race';
+    else if (i >= weeksCount - 1 - taperWeeks) phase = 'taper';
+    else if (i >= trainingWeeks - peakWeeks) phase = 'peak';
+    else if (i < baseWeeks) phase = 'base';
+    else phase = 'build';
+
+    const deload =
+      (phase === 'base' || phase === 'build') && (i + 1) % 4 === 0;
+    let km: number;
+    if (phase === 'race') {
+      km = Math.max(5, reference * 0.4);
+    } else if (phase === 'taper') {
+      const index = i - (weeksCount - 1 - taperWeeks);
+      const factor = Math.max(0.5, 0.75 - index * 0.12);
+      km = reference * factor;
+    } else if (phase === 'peak') {
+      reference = Math.min(peakTarget, reference * 1.02);
+      km = reference;
+    } else if (deload) {
+      km = reference * 0.72;
+    } else if (phase === 'base') {
+      reference = i === 0 ? start : Math.min(baseCap, reference * 1.04);
+      km = reference;
+    } else {
+      reference = Math.min(peakTarget, reference * 1.07);
+      km = reference;
     }
-    build.push({
-      week: i,
-      volumeKm: Math.round(current),
-      phase: i > peakWeek ? 'peak' : i > buildWeeks * 0.35 ? 'build' : 'base',
+    weeks.push({
+      week: i + 1,
+      volumeKm: Math.round(km),
+      phase,
     });
   }
-  const peakKm = Math.max(...build.map((week) => week.volumeKm));
-  const peakLongBase = Math.min(
-    distanceKm * 0.95,
-    Math.max(input.longKm, start * 0.32) + buildWeeks * 0.7
+
+  const peakKm = Math.max(...weeks.map((week) => week.volumeKm));
+  const peakLongKm = Math.round(
+    Math.min(distanceKm, Math.max(input.longKm, distanceKm * 0.8))
   );
-  const peakLongKm = Math.round(Math.min(distanceKm, peakLongBase));
-
-  const taperFactors =
-    taperWeeks === 1
-      ? [0.4]
-      : taperWeeks === 2
-        ? [0.65, 0.4]
-        : [0.75, 0.55, 0.4];
-  const taper: SandboxWeek[] = taperFactors.map((factor, index) => ({
-    week: buildWeeks + index + 1,
-    volumeKm: Math.round(peakKm * factor),
-    phase: index === taperFactors.length - 1 ? 'race' : 'taper',
-  }));
-
-  const weeks = [...build, ...taper];
   const growth = start > 0 ? peakKm / start - 1 : 0;
   const volume = Math.max(0, Math.min(0.05, growth * 0.12));
-  const qualityPerWeek = distanceKm >= 18 ? 2 : 1;
-  const quality = Math.min(0.03, qualityPerWeek * 0.015);
+  const quality = Math.min(0.03, 2 * 0.015);
   const long = Math.min(
     0.02,
     (peakLongKm / Math.max(1, distanceKm * 0.8)) * 0.02
   );
-  const consistency = 0.01;
-  const total = Math.min(0.1, volume + quality + long + consistency);
+  const total = Math.min(0.1, volume + quality + long);
 
   const currentSec = Math.round(input.paceSecPerKm * distanceKm);
   const projectedSec = Math.round(currentSec * (1 - total));
@@ -112,6 +134,7 @@ export function computePlanSandbox(input: SandboxInput): SandboxResult {
     weeks,
     currentSec,
     projectedSec,
+    intervalPct: 6,
     gainPct: Math.round(total * 1000) / 10,
     peakKm,
     peakLongKm,
@@ -119,7 +142,6 @@ export function computePlanSandbox(input: SandboxInput): SandboxResult {
       volume: Math.round(volume * 1000) / 10,
       quality: Math.round(quality * 1000) / 10,
       long: Math.round(long * 1000) / 10,
-      consistency: Math.round(consistency * 1000) / 10,
     },
   };
 }

@@ -17,6 +17,14 @@ const DISTANCES = [
   { value: 42.2, label: '42,2 км' },
 ];
 
+const PHASE_LABELS: Record<string, string> = {
+  base: 'база',
+  build: 'объём',
+  peak: 'пик',
+  taper: 'тейпер',
+  race: 'старт',
+};
+
 const PHASE_COLORS: Record<string, string> = {
   base: '#4a6fa5',
   build: '#6b8e6b',
@@ -212,29 +220,28 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
         </div>
 
         <div className="sandbox-result">
-          <div className="sandbox-forecast-grid">
-            <div>
-              <span>Сейчас</span>
+          <div className="sandbox-race-head">
+            <b>{distanceKm.toLocaleString('ru-RU')} км</b>
+            <span>пример · {weeks} нед. до старта</span>
+          </div>
+          <div className="prep-race-forecast sandbox-race-forecast">
+            <span className="prep-race-forecast-label">Прогноз</span>
+            <span className="prep-race-forecast-at">пример</span>
+            <span className="prep-race-forecast-item">
+              <em>сейчас</em>
               <b>{fmtTime(result.currentSec)}</b>
-              <em>{fmtPace(paceSecPerKm)}/км</em>
-            </div>
-            <div className="is-main">
-              <span>К старту</span>
+              <span>±{result.intervalPct}%</span>
+            </span>
+            <span className="prep-race-forecast-item">
+              <em>с планом</em>
               <b>{fmtTime(result.projectedSec)}</b>
-              <em>
-                ±{result.intervalPct}% · +
-                {result.gainPct.toFixed(1).replace('.', ',')}% к форме
-              </em>
-              <small>
-                {fmtTime(
-                  result.projectedSec * (1 - result.intervalPct / 100)
-                )}
-                –{' '}
-                {fmtTime(
-                  result.projectedSec * (1 + result.intervalPct / 100)
-                )}
-              </small>
-            </div>
+              <span>±{result.intervalPct}%</span>
+            </span>
+          </div>
+          <div className="prep-projection-note sandbox-projection-note">
+            К старту через {weeks} нед. с учётом объёма, качества и длинных
+            (проекция до 10%) ожидается {fmtTime(result.projectedSec)} · −
+            {result.gainPct.toFixed(1).replace('.', ',')}%
           </div>
 
           <div className="sandbox-chart" aria-label="Объём по неделям">
@@ -297,22 +304,59 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
             </div>
           </div>
 
-          <div className="sandbox-breakdown">
-            <span>Пик <b>{result.peakKm} км/нед</b></span>
-            <span>Длинная <b>{result.peakLongKm} км</b></span>
-            <span>
-              Вклад:{' '}
-              <b>
-                объём {result.breakdown.volume.toFixed(1).replace('.', ',')}% ·
-                качество {result.breakdown.quality.toFixed(1).replace('.', ',')}% ·
-                длинные {result.breakdown.long.toFixed(1).replace('.', ',')}%
-              </b>
-            </span>
-            <span className="sandbox-interval-note">
-              Интервал ±{result.intervalPct}% — пример. В приложении он
-              считается по вашим прошлым ошибкам модели.
-            </span>
-          </div>
+          <details className="sandbox-details" open>
+            <summary>
+              <AppIcon name="monitoring" size={17} />
+              <span>Оценка формы</span>
+            </summary>
+            <div className="sandbox-details-body">
+              <div className="sandbox-summary-grid">
+                <span>Объём сейчас</span>
+                <strong>{weeklyKm} км/нед</strong>
+                <span>Длинная сейчас</span>
+                <strong>{longKm} км</strong>
+                <span>Недель до старта</span>
+                <strong>{weeks}</strong>
+                <span>Пик плана</span>
+                <strong>{result.peakKm} км/нед</strong>
+                <span>Длинная в плане</span>
+                <strong>{result.peakLongKm} км</strong>
+              </div>
+              <div className="sandbox-breakdown">
+                <span>
+                  Вклад:{' '}
+                  <b>
+                    объём {result.breakdown.volume.toFixed(1).replace('.', ',')}% ·
+                    качество {result.breakdown.quality.toFixed(1).replace('.', ',')}% ·
+                    длинные {result.breakdown.long.toFixed(1).replace('.', ',')}%
+                  </b>
+                </span>
+                <span className="sandbox-interval-note">
+                  Интервал ±{result.intervalPct}% — пример. В приложении он
+                  считается по вашим прошлым ошибкам модели.
+                </span>
+              </div>
+            </div>
+          </details>
+
+          <details className="sandbox-details">
+            <summary>
+              <AppIcon name="calendar_month" size={17} />
+              <span>План по неделям</span>
+            </summary>
+            <div className="sandbox-details-body sandbox-week-list">
+              {result.weeks.map((week) => (
+                <div className="sandbox-week-row" key={week.week}>
+                  <span>{week.week}</span>
+                  <em>{PHASE_LABELS[week.phase] ?? week.phase}</em>
+                  <b>{week.volumeKm} км</b>
+                  <small>
+                    {week.longKm ? `длинная ${week.longKm} км` : ''}
+                  </small>
+                </div>
+              ))}
+            </div>
+          </details>
 
           <div className="sandbox-cta">
             <Button onClick={onCta}>

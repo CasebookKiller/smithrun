@@ -246,6 +246,7 @@ export interface SandboxPlanResult {
     week: number;
     phase: string;
     volumeKm: number;
+    longKm?: number;
   }>;
 }
 
