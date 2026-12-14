@@ -965,7 +965,7 @@ export default function TrainingPage({
         visible={noteRun != null}
         onHide={() => setNoteFor(null)}
         header="Заметка к тренировке"
-        className="note-dialog"
+        className="note-dialog mobile-compact-dialog"
         style={{ width: '420px', maxWidth: '92vw' }}
         modal
       >
@@ -1011,7 +1011,7 @@ export default function TrainingPage({
         visible={nutritionFor != null}
         onHide={() => setNutritionFor(null)}
         header="Питание и вода"
-        className="nutrition-dialog"
+        className="nutrition-dialog mobile-compact-dialog"
         style={{ width: '420px', maxWidth: '92vw' }}
         modal
       >
