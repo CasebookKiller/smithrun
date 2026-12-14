@@ -12666,6 +12666,12 @@ button.dash-bar-col {
 
 .plan-overview-legend i.is-phase {
   margin-left: 0.2rem;
+  opacity: 0.45;
+}
+
+.plan-overview-legend i.is-actual {
+  background: linear-gradient(180deg, #ffd27a 0%, #e8a838 100%);
+  box-shadow: 0 0 5px rgba(232, 168, 56, 0.45);
 }
 
 .plan-overview-plan {
