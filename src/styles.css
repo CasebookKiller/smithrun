@@ -6912,6 +6912,25 @@ button.dash-bar-col {
   gap: 0.5rem;
 }
 
+.waitlist-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.waitlist-dialog-logo {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+.waitlist-dialog-head span {
+  color: #e8a838;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .landing-waitlist {
   display: flex;
   flex-direction: column;

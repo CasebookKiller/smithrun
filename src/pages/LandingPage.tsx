@@ -233,7 +233,16 @@ export default function LandingPage({
       <Dialog
         visible={waitlistOpen}
         onHide={() => setWaitlistOpen(false)}
-        header="Уведомления о «Смитран»"
+        header={
+          <div className="waitlist-dialog-head">
+            <img
+              src={withBase('/logo-smithrun.svg')}
+              alt={brand}
+              className="waitlist-dialog-logo"
+            />
+            <span>Уведомления</span>
+          </div>
+        }
         style={{ width: '440px', maxWidth: '94vw' }}
         modal
       >
