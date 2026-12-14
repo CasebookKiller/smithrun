@@ -892,7 +892,7 @@ export default function TrainingPage({
         visible={rpeRun != null}
         onHide={() => setRpeFor(null)}
         header="RPE — усилие тренировки"
-        className="rpe-dialog"
+        className="rpe-dialog mobile-compact-dialog"
         style={{ width: '360px', maxWidth: '92vw' }}
         modal
       >

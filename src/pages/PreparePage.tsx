@@ -1501,7 +1501,7 @@ export default function PreparePage({
           setFormError(null);
         }}
         header={editingId ? 'Правка старта' : 'Новый старт'}
-        className={isMobile ? 'race-dialog race-dialog--mobile' : 'race-dialog'}
+        className={`${isMobile ? 'race-dialog race-dialog--mobile' : 'race-dialog'} mobile-compact-dialog`}
         style={
           isMobile
             ? { width: '100vw', height: '100dvh', maxWidth: '100vw' }

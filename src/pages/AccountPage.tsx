@@ -1162,6 +1162,7 @@ export default function AccountPage({
         visible={deleteOpen}
         onHide={() => setDeleteOpen(false)}
         header="Удалить аккаунт?"
+        className="delete-account-dialog mobile-compact-dialog"
         style={{ width: '480px', maxWidth: '96vw' }}
         modal
       >
