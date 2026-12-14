@@ -3,7 +3,7 @@
 // Публичная песочница плана: меняешь вход — видишь кривую объёма и проекцию.
 // Считается локально по упрощённой формуле проекции плана v2.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { computePlanSandbox } from '../lib/planSandbox';
@@ -84,6 +84,14 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
   const [weeks, setWeeks] = useState(16);
   const [weeklyKm, setWeeklyKm] = useState(30);
   const [longKm, setLongKm] = useState(15);
+  const ceiling =
+    distanceKm >= 35 ? 65 : distanceKm >= 18 ? 55 : distanceKm >= 8 ? 40 : 28;
+  const longMax = Math.min(35, Math.max(5, Math.ceil(distanceKm)));
+
+  useEffect(() => {
+    setWeeklyKm((value) => Math.min(value, ceiling));
+    setLongKm((value) => Math.min(value, longMax));
+  }, [ceiling, longMax]);
 
   const result = useMemo(
     () =>
@@ -161,18 +169,18 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
           />
           <SandboxSlider
             label="Объём сейчас"
-            value={weeklyKm}
-            min={10}
-            max={80}
+            value={Math.min(weeklyKm, ceiling)}
+            min={Math.min(10, ceiling)}
+            max={ceiling}
             step={5}
             display={`${weeklyKm} км/нед`}
             onChange={setWeeklyKm}
           />
           <SandboxSlider
             label="Самая длинная сейчас"
-            value={longKm}
+            value={Math.min(longKm, longMax)}
             min={5}
-            max={35}
+            max={longMax}
             step={1}
             display={`${longKm} км`}
             onChange={setLongKm}
