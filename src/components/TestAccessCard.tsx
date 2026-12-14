@@ -32,8 +32,13 @@ export default function TestAccessCard() {
           ? waitlist.items.filter((item) => item.requested_access).length
           : 0
       );
-    } catch {
-      setError('Не удалось загрузить статус тестового доступа.');
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setError(
+        status === 401
+          ? 'Сессия истекла. Войдите заново.'
+          : 'Не удалось загрузить статус тестового доступа.'
+      );
     } finally {
       setLoading(false);
     }
@@ -49,8 +54,13 @@ export default function TestAccessCard() {
     try {
       const res = await api.adminSetTestAccess(!open);
       setOpen(res.open);
-    } catch {
-      setError('Не удалось переключить тестовый доступ.');
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setError(
+        status === 401
+          ? 'Сессия истекла. Войдите заново и повторите.'
+          : 'Не удалось переключить тестовый доступ.'
+      );
     } finally {
       setBusy(false);
     }
