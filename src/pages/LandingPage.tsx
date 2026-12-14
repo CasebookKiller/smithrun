@@ -47,6 +47,23 @@ const RACE_OPTIONS = [
   { value: 'none', label: 'Пока не бегал' },
 ];
 
+const REQUEST_COOKIE = 'smithrun_test_requested';
+const REQUEST_EMAIL_COOKIE = 'smithrun_test_email';
+
+function readCookie(name: string): string {
+  if (typeof document === 'undefined') return '';
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${name}=([^;]*)`)
+  );
+  return match?.[1] ? decodeURIComponent(match[1]) : '';
+}
+
+function writeCookie(name: string, value: string, days: number) {
+  document.cookie = `${name}=${encodeURIComponent(
+    value
+  )}; max-age=${days * 86400}; path=/; samesite=lax`;
+}
+
 export default function LandingPage({
   brand,
   testAccessOpen,
@@ -78,6 +95,21 @@ export default function LandingPage({
   const [races, setRaces] = useState<string[]>([]);
   const [weekly, setWeekly] = useState('3-4');
   const [helpMessage, setHelpMessage] = useState('');
+  const [requestSent, setRequestSent] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      readCookie(REQUEST_COOKIE) === '1' ||
+      window.localStorage.getItem(REQUEST_COOKIE) === '1'
+    );
+  });
+  const [requestEmail, setRequestEmail] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return (
+      readCookie(REQUEST_EMAIL_COOKIE) ||
+      window.localStorage.getItem(REQUEST_EMAIL_COOKIE) ||
+      ''
+    );
+  });
 
   const toggleRace = (value: string, checked: boolean) => {
     if (value === 'none') {
@@ -110,7 +142,7 @@ export default function LandingPage({
     setWaitlistNotice(null);
     setWaitlistError(null);
     setWaitlistOpen(true);
-    if (!challenge) void loadChallenge();
+    if (!challenge && !(testAccessOpen && requestSent)) void loadChallenge();
   };
 
   const subscribe = async () => {
@@ -131,7 +163,7 @@ export default function LandingPage({
     setWaitlistError(null);
     try {
       if (testAccessOpen) {
-        await api.testAccessRequest({
+        const res = await api.testAccessRequest({
           email,
           watchBrand,
           watchModel: watchModel.trim() || undefined,
@@ -142,8 +174,20 @@ export default function LandingPage({
           challengeId: challenge.id,
           answer: challengeAnswer,
         });
+        writeCookie(REQUEST_COOKIE, '1', 30);
+        writeCookie(REQUEST_EMAIL_COOKIE, email, 30);
+        try {
+          window.localStorage.setItem(REQUEST_COOKIE, '1');
+          window.localStorage.setItem(REQUEST_EMAIL_COOKIE, email);
+        } catch {
+          /* localStorage недоступен */
+        }
+        setRequestSent(true);
+        setRequestEmail(email);
         setWaitlistNotice(
-          'Заявка отправлена. Если подходите под текущую волну — пришлём приглашение.'
+          res.alreadyRequested
+            ? 'Заявка уже была отправлена ранее. Мы напишем на этот email.'
+            : 'Заявка отправлена. Если подходите под текущую волну — пришлём приглашение.'
         );
       } else {
         await api.waitlistSubscribe({
@@ -255,7 +299,9 @@ export default function LandingPage({
               <AppIcon name="notifications" size={17} />
               <span>
                 {testAccessOpen
-                  ? 'Запросить тестовый доступ'
+                  ? requestSent
+                    ? 'Заявка отправлена'
+                    : 'Запросить тестовый доступ'
                   : 'Уведомить о запуске'}
               </span>
             </button>
@@ -342,7 +388,9 @@ export default function LandingPage({
               <AppIcon name="notifications" size={17} />
               <span>
                 {testAccessOpen
-                  ? 'Запросить тестовый доступ'
+                  ? requestSent
+                    ? 'Заявка отправлена'
+                    : 'Запросить тестовый доступ'
                   : 'Сообщить о запуске'}
               </span>
             </Button>
@@ -370,6 +418,21 @@ export default function LandingPage({
         style={{ width: '440px', maxWidth: '94vw' }}
         modal
       >
+        {testAccessOpen && requestSent ? (
+          <div className="landing-waitlist">
+            <p>
+              {waitlistNotice ??
+                `Вы уже отправляли заявку${
+                  requestEmail ? ` на ${requestEmail}` : ''
+                }. Мы напишем, если подходите под текущую волну тестирования.`}
+            </p>
+            <div className="landing-waitlist-actions">
+              <Button text onClick={() => setWaitlistOpen(false)}>
+                Закрыть
+              </Button>
+            </div>
+          </div>
+        ) : (
         <div className="landing-waitlist">
           <p>
             {testAccessOpen
@@ -529,6 +592,7 @@ export default function LandingPage({
             </Button>
           </div>
         </div>
+        )}
       </Dialog>
 
       <footer className="landing-footer">

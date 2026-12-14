@@ -1710,7 +1710,7 @@ export const api = {
     challengeId: string;
     answer: string;
   }) {
-    return request<{ ok: true }>('/waitlist/request', {
+    return request<{ ok: true; alreadyRequested?: boolean }>('/waitlist/request', {
       method: 'POST',
       body: JSON.stringify(input),
     });
