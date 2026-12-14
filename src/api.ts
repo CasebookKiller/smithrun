@@ -1678,6 +1678,44 @@ export const api = {
       method: 'POST',
     });
   },
+  async adminWaitlist() {
+    return request<{
+      ok: true;
+      counts: {
+        total: string;
+        test: string;
+        launch: string;
+        unsubscribed: string;
+      };
+      items: Array<{
+        email: string;
+        wants_test: boolean;
+        wants_launch: boolean;
+        source: string | null;
+        created_at: string;
+        test_notified_at: string | null;
+        launch_notified_at: string | null;
+        unsubscribed_at: string | null;
+      }>;
+    }>('/admin/waitlist');
+  },
+  async adminWaitlistNotify(input: {
+    stage: 'test' | 'launch';
+    subject: string;
+    text: string;
+    dryRun?: boolean;
+  }) {
+    return request<{
+      ok: true;
+      dryRun?: boolean;
+      total?: number;
+      sent?: number;
+      failed?: number;
+    }>('/admin/waitlist/notify', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
   async adminInvites() {
     return request<{ ok: true; items: InviteView[]; registrationOpen: boolean }>(
       '/admin/invites'
@@ -1896,10 +1934,17 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ active, days }) }
     );
   },
+  async waitlistChallenge() {
+    return request<{ ok: true; id: string; question: string }>(
+      '/waitlist/challenge'
+    );
+  },
   async waitlistSubscribe(input: {
     email: string;
     wantsTest: boolean;
     wantsLaunch: boolean;
+    challengeId: string;
+    answer: string;
   }) {
     return request<{ ok: true }>('/waitlist', {
       method: 'POST',

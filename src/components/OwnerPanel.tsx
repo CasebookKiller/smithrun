@@ -28,6 +28,7 @@ import PublicationsPanel from './PublicationsPanel';
 import CalendarPanel from './CalendarPanel';
 import CommentsPanel from './CommentsPanel';
 import KnowledgeEditor from './KnowledgeEditor';
+import WaitlistPanel from './WaitlistPanel';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
@@ -320,6 +321,7 @@ export default function OwnerPanel({
     | 'ai'
     | 'sync'
     | 'invites'
+    | 'waitlist'
     | 'publish'
     | 'calendar'
     | 'comments'
@@ -341,6 +343,7 @@ export default function OwnerPanel({
     { key: 'ai', label: 'ИИ', icon: 'bolt' },
     { key: 'sync', label: 'Связь', icon: 'sync' },
     { key: 'invites', label: 'Приглашения', icon: 'qr_code_2' },
+    { key: 'waitlist', label: 'Подписчики', icon: 'mark_email_unread' },
     { key: 'publish', label: 'Публикации', icon: 'campaign' },
     { key: 'calendar', label: 'Календарь', icon: 'calendar_month' },
     { key: 'comments', label: 'Комментарии', icon: 'forum' },
@@ -1091,6 +1094,7 @@ export default function OwnerPanel({
         </section>
       )}
 
+      {tab === 'waitlist' && <WaitlistPanel />}
       {tab === 'publish' && <PublicationsPanel />}
       {tab === 'calendar' && <CalendarPanel />}
       {tab === 'comments' && <CommentsPanel />}

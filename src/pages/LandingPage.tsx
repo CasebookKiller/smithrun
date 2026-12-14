@@ -30,11 +30,32 @@ export default function LandingPage({
   const [waitlistBusy, setWaitlistBusy] = useState(false);
   const [waitlistNotice, setWaitlistNotice] = useState<string | null>(null);
   const [waitlistError, setWaitlistError] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<{
+    id: string;
+    question: string;
+  } | null>(null);
+  const [challengeAnswer, setChallengeAnswer] = useState('');
+  const [challengeLoading, setChallengeLoading] = useState(false);
+
+  const loadChallenge = async () => {
+    setChallengeLoading(true);
+    setChallenge(null);
+    setChallengeAnswer('');
+    try {
+      const res = await api.waitlistChallenge();
+      setChallenge({ id: res.id, question: res.question });
+    } catch {
+      setWaitlistError('Не удалось загрузить проверку. Обновите диалог.');
+    } finally {
+      setChallengeLoading(false);
+    }
+  };
 
   const openWaitlist = () => {
     setWaitlistNotice(null);
     setWaitlistError(null);
     setWaitlistOpen(true);
+    if (!challenge) void loadChallenge();
   };
 
   const subscribe = async () => {
@@ -47,19 +68,36 @@ export default function LandingPage({
       setWaitlistError('Выберите хотя бы одно уведомление.');
       return;
     }
+    if (!challenge || !challengeAnswer.trim()) {
+      setWaitlistError('Ответьте на проверку «не робот».');
+      return;
+    }
     setWaitlistBusy(true);
     setWaitlistError(null);
     try {
-      await api.waitlistSubscribe({ email, wantsTest, wantsLaunch });
+      await api.waitlistSubscribe({
+        email,
+        wantsTest,
+        wantsLaunch,
+        challengeId: challenge.id,
+        answer: challengeAnswer,
+      });
       setWaitlistNotice('Готово. Напишем на этот email.');
       setWaitlistEmail('');
+      setChallenge(null);
+      setChallengeAnswer('');
     } catch (err) {
       const code = (err as { message?: string }).message;
       setWaitlistError(
         code === 'too_many_requests'
           ? 'Слишком много попыток. Попробуйте позже.'
-          : 'Не удалось подписаться. Попробуйте ещё раз.'
+          : code === 'captcha_failed' || code === 'captcha_required'
+            ? 'Неверный ответ. Попробуйте ещё раз.'
+            : 'Не удалось подписаться. Попробуйте ещё раз.'
       );
+      if (code === 'captcha_failed' || code === 'captcha_required') {
+        void loadChallenge();
+      }
     } finally {
       setWaitlistBusy(false);
     }
@@ -232,15 +270,19 @@ export default function LandingPage({
 
       <Dialog
         visible={waitlistOpen}
-        onHide={() => setWaitlistOpen(false)}
+        onHide={() => {
+          setWaitlistOpen(false);
+          setChallenge(null);
+          setChallengeAnswer('');
+        }}
         header={
           <div className="waitlist-dialog-head">
+            <span>Уведомления</span>
             <img
               src={withBase('/logo-smithrun.svg')}
               alt={brand}
               className="waitlist-dialog-logo"
             />
-            <span>Уведомления</span>
           </div>
         }
         style={{ width: '440px', maxWidth: '94vw' }}
@@ -275,6 +317,40 @@ export default function LandingPage({
             />
             <span>Сообщить о запуске приложения</span>
           </label>
+          <div className="waitlist-captcha">
+            <span className="waitlist-captcha-label">
+              <AppIcon name="verified_user" size={16} />
+              Проверка «не робот»
+            </span>
+            {challengeLoading ? (
+              <span className="waitlist-captcha-question">Загружаем…</span>
+            ) : challenge ? (
+              <div className="waitlist-captcha-row">
+                <span className="waitlist-captcha-question">
+                  Сколько будет {challenge.question}?
+                </span>
+                <InputText
+                  value={challengeAnswer}
+                  onChange={(event) =>
+                    setChallengeAnswer(
+                      event.target.value.replace(/[^0-9-]/g, '')
+                    )
+                  }
+                  inputMode="numeric"
+                  aria-label="Ответ на проверку"
+                  className="waitlist-captcha-input"
+                />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="waitlist-captcha-retry"
+                onClick={() => void loadChallenge()}
+              >
+                Загрузить проверку заново
+              </button>
+            )}
+          </div>
           <p className="landing-waitlist-privacy">
             Email нужен только для этих писем. Отписаться можно в любом
             письме.

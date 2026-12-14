@@ -6919,7 +6919,7 @@ button.dash-bar-col {
 }
 
 .waitlist-dialog-logo {
-  height: 22px;
+  height: 28px;
   width: auto;
   display: block;
 }
@@ -6962,6 +6962,52 @@ button.dash-bar-col {
   gap: 0.45rem;
   font-size: 0.82rem;
   color: #d7dbe4;
+  cursor: pointer;
+}
+
+.waitlist-captcha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.06);
+}
+
+.waitlist-captcha-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  color: #e8a838;
+}
+
+.waitlist-captcha-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.waitlist-captcha-question {
+  font-size: 0.82rem;
+  color: #e7e9ee;
+}
+
+.waitlist-captcha-input {
+  width: 84px !important;
+  text-align: center;
+}
+
+.waitlist-captcha-retry {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -11539,4 +11585,157 @@ button.dash-bar-col {
 
 .data-note-actions {
   margin-top: 0.3rem;
+}
+
+/* Подписчики с лендинга */
+.waitlist-total {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.waitlist-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.5rem;
+}
+
+.waitlist-counts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.waitlist-counts span {
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.waitlist-counts b {
+  font-size: 1rem;
+  color: #e8a838;
+}
+
+.waitlist-notify {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.55rem;
+  padding: 0.6rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.waitlist-notify-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.waitlist-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.waitlist-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.waitlist-field .p-dropdown,
+.waitlist-field .p-inputtext,
+.waitlist-field .p-inputtextarea {
+  width: 100%;
+}
+
+.waitlist-field--wide {
+  grid-column: 1 / -1;
+}
+
+.waitlist-hint {
+  font-size: 0.68rem;
+  color: #8b93a7;
+  line-height: 1.4;
+}
+
+.waitlist-list {
+  max-height: 420px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.waitlist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.76rem;
+}
+
+.waitlist-row.is-off {
+  opacity: 0.45;
+}
+
+.waitlist-email {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d7dbe4;
+}
+
+.waitlist-badges {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.waitlist-badges i {
+  font-style: normal;
+  font-size: 0.62rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #aeb5c4;
+}
+
+.waitlist-badges i.is-test {
+  color: #e8a838;
+  background: rgba(232, 168, 56, 0.12);
+}
+
+.waitlist-badges i.is-launch {
+  color: #8ed08e;
+  background: rgba(126, 201, 143, 0.12);
+}
+
+.waitlist-badges i.is-off {
+  color: #e0907a;
+  background: rgba(224, 90, 90, 0.12);
+}
+
+.waitlist-date {
+  flex: 0 0 auto;
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+
+@media (max-width: 640px) {
+  .waitlist-form {
+    grid-template-columns: 1fr;
+  }
 }

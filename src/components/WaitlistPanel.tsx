@@ -1,0 +1,252 @@
+// src/components/WaitlistPanel.tsx
+//
+// Подписчики с лендинга: кто ждёт тест, кто запуск, рассылка писем.
+
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+import { Dropdown } from 'primereact/dropdown';
+import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
+
+import { api } from '../api';
+import AppIcon from './AppIcon';
+import LogoSpinner from './LogoSpinner';
+
+type Stage = 'test' | 'launch';
+
+interface WaitlistItem {
+  email: string;
+  wants_test: boolean;
+  wants_launch: boolean;
+  source: string | null;
+  created_at: string;
+  test_notified_at: string | null;
+  launch_notified_at: string | null;
+  unsubscribed_at: string | null;
+}
+
+export default function WaitlistPanel() {
+  const [items, setItems] = useState<WaitlistItem[]>([]);
+  const [counts, setCounts] = useState({
+    total: 0,
+    test: 0,
+    launch: 0,
+    unsubscribed: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [stage, setStage] = useState<Stage>('test');
+  const [subject, setSubject] = useState('');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.adminWaitlist();
+      setItems(res.items);
+      setCounts({
+        total: Number(res.counts.total ?? 0),
+        test: Number(res.counts.test ?? 0),
+        launch: Number(res.counts.launch ?? 0),
+        unsubscribed: Number(res.counts.unsubscribed ?? 0),
+      });
+    } catch {
+      setError('Не удалось загрузить подписчиков.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const notify = async (dryRun: boolean) => {
+    if (!subject.trim() || !text.trim()) {
+      setError('Заполните тему и текст письма.');
+      return;
+    }
+    if (!dryRun) {
+      const confirmed = window.confirm(
+        `Отправить письмо «${subject.trim()}» подписчикам (${
+          stage === 'test' ? 'тестовый доступ' : 'запуск'
+        })?`
+      );
+      if (!confirmed) return;
+    }
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminWaitlistNotify({
+        stage,
+        subject: subject.trim(),
+        text: text.trim(),
+        dryRun,
+      });
+      if (dryRun) {
+        setNotice(`Получателей: ${res.total ?? 0}.`);
+      } else {
+        setNotice(
+          `Отправлено: ${res.sent ?? 0}, ошибок: ${res.failed ?? 0}.`
+        );
+        await load();
+      }
+    } catch {
+      setError('Не удалось отправить письма.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyEmails = () => {
+    const emails = items
+      .filter(
+        (item) =>
+          !item.unsubscribed_at &&
+          (stage === 'test' ? item.wants_test : item.wants_launch)
+      )
+      .map((item) => item.email)
+      .join('\n');
+    void navigator.clipboard
+      .writeText(emails)
+      .then(() => setNotice(`Скопировано адресов: ${emails ? emails.split('\n').length : 0}.`))
+      .catch(() => setError('Не удалось скопировать.'));
+  };
+
+  return (
+    <section className="account-card">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="mark_email_unread" size={20} /> Подписчики
+        </span>
+        <span className="waitlist-total">{counts.total}</span>
+      </div>
+      <div className="account-hint">
+        Люди, которые оставили email на лендинге. Письма уходят только тем,
+        кто выбрал нужное уведомление и не отписался.
+      </div>
+
+      <div className="waitlist-counts">
+        <div>
+          <span>Ждут тест</span>
+          <b>{counts.test}</b>
+        </div>
+        <div>
+          <span>Ждут запуск</span>
+          <b>{counts.launch}</b>
+        </div>
+        <div>
+          <span>Отписались</span>
+          <b>{counts.unsubscribed}</b>
+        </div>
+      </div>
+
+      <div className="waitlist-notify">
+        <div className="waitlist-notify-head">
+          <b>Уведомление</b>
+          <Button size="small" text disabled={busy} onClick={() => void load()}>
+            <AppIcon name="refresh" size={16} />
+            <span>Обновить</span>
+          </Button>
+        </div>
+        <div className="waitlist-form">
+          <label className="waitlist-field">
+            <span>Кому</span>
+            <Dropdown
+              value={stage}
+              options={[
+                { value: 'test', label: 'Открытие тестового доступа' },
+                { value: 'launch', label: 'Запуск приложения' },
+              ]}
+              onChange={(event) => setStage(event.value as Stage)}
+            />
+          </label>
+          <label className="waitlist-field">
+            <span>Тема</span>
+            <InputText
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+              placeholder="Например: «Смитран» открывает тестовый доступ"
+            />
+          </label>
+          <label className="waitlist-field waitlist-field--wide">
+            <span>Текст письма</span>
+            <InputTextarea
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              rows={5}
+              autoResize
+              placeholder="Коротко: что открылось, что сделать, сколько это займёт."
+            />
+          </label>
+        </div>
+        <div className="account-actions">
+          <Button
+            size="small"
+            disabled={busy}
+            onClick={() => void notify(true)}
+          >
+            <AppIcon name="groups" size={16} />
+            <span>Проверить получателей</span>
+          </Button>
+          <Button
+            size="small"
+            outlined
+            disabled={busy}
+            onClick={() => void notify(false)}
+          >
+            <AppIcon name="send" size={16} />
+            <span>{busy ? 'Отправляем…' : 'Отправить письма'}</span>
+          </Button>
+          <Button size="small" text onClick={copyEmails}>
+            <AppIcon name="content_copy" size={16} />
+            <span>Скопировать email</span>
+          </Button>
+        </div>
+        <div className="waitlist-hint">
+          Письмо уходит с ссылкой отписки. Повторно тем же людям не
+          отправится: отметка хранится в базе.
+        </div>
+        {notice && <div className="account-hint">{notice}</div>}
+        {error && <div className="account-error">{error}</div>}
+      </div>
+
+      {loading ? (
+        <div className="account-hint">
+          <LogoSpinner /> Загружаем подписчиков…
+        </div>
+      ) : items.length === 0 ? (
+        <div className="account-hint">Пока никто не подписался.</div>
+      ) : (
+        <div className="waitlist-list">
+          {items.map((item) => (
+            <div
+              className={`waitlist-row${
+                item.unsubscribed_at ? ' is-off' : ''
+              }`}
+              key={item.email}
+            >
+              <span className="waitlist-email">{item.email}</span>
+              <span className="waitlist-badges">
+                {item.wants_test && <i className="is-test">тест</i>}
+                {item.wants_launch && <i className="is-launch">запуск</i>}
+                {item.unsubscribed_at && <i className="is-off">отписан</i>}
+              </span>
+              <span className="waitlist-date">
+                {new Date(item.created_at).toLocaleDateString('ru-RU', {
+                  day: 'numeric',
+                  month: 'short',
+                })}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
