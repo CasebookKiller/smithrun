@@ -5,6 +5,8 @@ import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
+import { Dropdown } from 'primereact/dropdown';
 
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -13,12 +15,46 @@ import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
 
+const WATCH_OPTIONS = [
+  { value: 'garmin', label: 'Garmin' },
+  { value: 'polar', label: 'Polar' },
+  { value: 'coros', label: 'COROS' },
+  { value: 'huami', label: 'Amazfit (Huami), приложение Zepp' },
+  { value: 'huawei', label: 'Huawei' },
+  { value: 'apple', label: 'Apple Watch' },
+  { value: 'phone', label: 'Только телефон' },
+  { value: 'other', label: 'Другие часы' },
+];
+
+const EXPERIENCE_OPTIONS = [
+  { value: 'lt1', label: 'Меньше года' },
+  { value: '1-3', label: '1–3 года' },
+  { value: '3plus', label: 'Больше 3 лет' },
+];
+
+const WEEKLY_OPTIONS = [
+  { value: '1-2', label: '1–2 тренировки' },
+  { value: '3-4', label: '3–4 тренировки' },
+  { value: '5plus', label: '5 и больше' },
+];
+
+const RACE_OPTIONS = [
+  { value: '5', label: '5 км' },
+  { value: '10', label: '10 км' },
+  { value: '21.1', label: '21,1 км' },
+  { value: '42.2', label: '42,2 км' },
+  { value: 'trail', label: 'Трейлы' },
+  { value: 'none', label: 'Пока не бегал' },
+];
+
 export default function LandingPage({
   brand,
+  testAccessOpen,
   onLogin,
   onRegister,
 }: {
   brand: string;
+  testAccessOpen: boolean;
   onLogin: () => void;
   onRegister: () => void;
 }) {
@@ -36,6 +72,25 @@ export default function LandingPage({
   } | null>(null);
   const [challengeAnswer, setChallengeAnswer] = useState('');
   const [challengeLoading, setChallengeLoading] = useState(false);
+  const [watchBrand, setWatchBrand] = useState('garmin');
+  const [watchModel, setWatchModel] = useState('');
+  const [experience, setExperience] = useState('1-3');
+  const [races, setRaces] = useState<string[]>([]);
+  const [weekly, setWeekly] = useState('3-4');
+  const [helpMessage, setHelpMessage] = useState('');
+
+  const toggleRace = (value: string, checked: boolean) => {
+    if (value === 'none') {
+      setRaces(checked ? ['none'] : []);
+      return;
+    }
+    setRaces((prev) => {
+      const next = prev.filter((item) => item !== 'none');
+      return checked
+        ? [...next.filter((item) => item !== value), value]
+        : next.filter((item) => item !== value);
+    });
+  };
 
   const loadChallenge = async () => {
     setChallengeLoading(true);
@@ -64,7 +119,7 @@ export default function LandingPage({
       setWaitlistError('Проверьте email.');
       return;
     }
-    if (!wantsTest && !wantsLaunch) {
+    if (!testAccessOpen && !wantsTest && !wantsLaunch) {
       setWaitlistError('Выберите хотя бы одно уведомление.');
       return;
     }
@@ -75,14 +130,31 @@ export default function LandingPage({
     setWaitlistBusy(true);
     setWaitlistError(null);
     try {
-      await api.waitlistSubscribe({
-        email,
-        wantsTest,
-        wantsLaunch,
-        challengeId: challenge.id,
-        answer: challengeAnswer,
-      });
-      setWaitlistNotice('Готово. Напишем на этот email.');
+      if (testAccessOpen) {
+        await api.testAccessRequest({
+          email,
+          watchBrand,
+          watchModel: watchModel.trim() || undefined,
+          experience,
+          raceDistances: races,
+          weeklySessions: weekly,
+          helpMessage: helpMessage.trim() || undefined,
+          challengeId: challenge.id,
+          answer: challengeAnswer,
+        });
+        setWaitlistNotice(
+          'Заявка отправлена. Если подходите под текущую волну — пришлём приглашение.'
+        );
+      } else {
+        await api.waitlistSubscribe({
+          email,
+          wantsTest,
+          wantsLaunch,
+          challengeId: challenge.id,
+          answer: challengeAnswer,
+        });
+        setWaitlistNotice('Готово. Напишем на этот email.');
+      }
       setWaitlistEmail('');
       setChallenge(null);
       setChallengeAnswer('');
@@ -93,7 +165,9 @@ export default function LandingPage({
           ? 'Слишком много попыток. Попробуйте позже.'
           : code === 'captcha_failed' || code === 'captcha_required'
             ? 'Неверный ответ. Попробуйте ещё раз.'
-            : 'Не удалось подписаться. Попробуйте ещё раз.'
+            : code === 'test_closed'
+              ? 'Тестовый доступ сейчас закрыт. Подпишитесь на уведомления.'
+              : 'Не удалось отправить. Попробуйте ещё раз.'
       );
       if (code === 'captcha_failed' || code === 'captcha_required') {
         void loadChallenge();
@@ -179,7 +253,11 @@ export default function LandingPage({
               onClick={openWaitlist}
             >
               <AppIcon name="notifications" size={17} />
-              <span>Уведомить о запуске</span>
+              <span>
+                {testAccessOpen
+                  ? 'Запросить тестовый доступ'
+                  : 'Уведомить о запуске'}
+              </span>
             </button>
             <a className="landing-link" href={learnPath()}>
               Читать статьи
@@ -262,7 +340,11 @@ export default function LandingPage({
             <Button onClick={onLogin}>Войти и начать</Button>
             <Button severity="secondary" outlined onClick={openWaitlist}>
               <AppIcon name="notifications" size={17} />
-              <span>Сообщить о запуске</span>
+              <span>
+                {testAccessOpen
+                  ? 'Запросить тестовый доступ'
+                  : 'Сообщить о запуске'}
+              </span>
             </Button>
           </div>
         </section>
@@ -277,7 +359,7 @@ export default function LandingPage({
         }}
         header={
           <div className="waitlist-dialog-head">
-            <span>Уведомления</span>
+            <span>{testAccessOpen ? 'Тестовый доступ' : 'Уведомления'}</span>
             <img
               src={withBase('/logo-smithrun.svg')}
               alt={brand}
@@ -290,8 +372,9 @@ export default function LandingPage({
       >
         <div className="landing-waitlist">
           <p>
-            Напишем, когда откроем тестовый доступ и когда приложение
-            запустится. Без спама.
+            {testAccessOpen
+              ? 'Оставьте заявку: расскажите о себе и чем можете помочь проекту. Если подходите — пришлём приглашение.'
+              : 'Напишем, когда откроем тестовый доступ и когда приложение запустится. Без спама.'}
           </p>
           <label className="landing-waitlist-field">
             <span>Email</span>
@@ -303,9 +386,72 @@ export default function LandingPage({
               autoComplete="email"
             />
           </label>
-          <label className="landing-waitlist-check">
-            <Checkbox
-              checked={wantsTest}
+          {testAccessOpen ? (
+            <>
+              <label className="landing-waitlist-field">
+                <span>Часы</span>
+                <Dropdown
+                  value={watchBrand}
+                  options={WATCH_OPTIONS}
+                  onChange={(event) => setWatchBrand(event.value)}
+                />
+              </label>
+              <label className="landing-waitlist-field">
+                <span>Модель (если знаете)</span>
+                <InputText
+                  value={watchModel}
+                  onChange={(event) => setWatchModel(event.target.value)}
+                  placeholder="Например, Forerunner 265"
+                />
+              </label>
+              <label className="landing-waitlist-field">
+                <span>Опыт в беге</span>
+                <Dropdown
+                  value={experience}
+                  options={EXPERIENCE_OPTIONS}
+                  onChange={(event) => setExperience(event.value)}
+                />
+              </label>
+              <div className="landing-waitlist-field">
+                <span>Старты</span>
+                <div className="survey-checks">
+                  {RACE_OPTIONS.map((option) => (
+                    <label key={option.value} className="survey-check">
+                      <Checkbox
+                        checked={races.includes(option.value)}
+                        onChange={(event) =>
+                          toggleRace(option.value, Boolean(event.checked))
+                        }
+                      />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <label className="landing-waitlist-field">
+                <span>Тренировок в неделю</span>
+                <Dropdown
+                  value={weekly}
+                  options={WEEKLY_OPTIONS}
+                  onChange={(event) => setWeekly(event.value)}
+                />
+              </label>
+              <label className="landing-waitlist-field">
+                <span>Чем можете помочь проекту</span>
+                <InputTextarea
+                  value={helpMessage}
+                  onChange={(event) => setHelpMessage(event.target.value)}
+                  rows={3}
+                  autoResize
+                  placeholder="Например: готов тестировать импорт с Polar, писать разборы, звать клуб"
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="landing-waitlist-check">
+                <Checkbox
+                  checked={wantsTest}
               onChange={(event) => setWantsTest(Boolean(event.checked))}
             />
             <span>Сообщить об открытии тестового доступа</span>
@@ -317,6 +463,8 @@ export default function LandingPage({
             />
             <span>Сообщить о запуске приложения</span>
           </label>
+            </>
+          )}
           <div className="waitlist-captcha">
             <span className="waitlist-captcha-label">
               <AppIcon name="verified_user" size={16} />
@@ -352,8 +500,9 @@ export default function LandingPage({
             )}
           </div>
           <p className="landing-waitlist-privacy">
-            Email нужен только для этих писем. Отписаться можно в любом
-            письме.
+            {testAccessOpen
+              ? 'Email нужен для ответа по заявке. Данные видит только команда «Смитран».'
+              : 'Email нужен только для этих писем. Отписаться можно в любом письме.'}
           </p>
           {waitlistNotice && (
             <div className="landing-waitlist-ok">{waitlistNotice}</div>
@@ -366,7 +515,11 @@ export default function LandingPage({
               onClick={() => void subscribe()}
               disabled={waitlistBusy}
             >
-              {waitlistBusy ? 'Сохраняем…' : 'Подписаться'}
+              {waitlistBusy
+                ? 'Отправляем…'
+                : testAccessOpen
+                  ? 'Отправить заявку'
+                  : 'Подписаться'}
             </Button>
             <Button
               text

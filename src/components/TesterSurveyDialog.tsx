@@ -16,6 +16,7 @@ import AppIcon from './AppIcon';
 interface Props {
   open: boolean;
   onClose: () => void;
+  preview?: boolean;
 }
 
 const WATCH_OPTIONS = [
@@ -50,7 +51,11 @@ const RACE_OPTIONS = [
   { value: 'none', label: 'Пока не бегал' },
 ];
 
-export default function TesterSurveyDialog({ open, onClose }: Props) {
+export default function TesterSurveyDialog({
+  open,
+  onClose,
+  preview = false,
+}: Props) {
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
   const [experience, setExperience] = useState('1-3');
@@ -180,13 +185,26 @@ export default function TesterSurveyDialog({ open, onClose }: Props) {
         {error && <div className="survey-error">{error}</div>}
 
         <div className="survey-actions">
-          <Button disabled={busy} onClick={() => void save(false)}>
-            <AppIcon name="check" size={17} />
-            <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
-          </Button>
-          <Button text disabled={busy} onClick={() => void save(true)}>
-            Пропустить
-          </Button>
+          {preview ? (
+            <>
+              <span className="survey-preview-note">
+                Так анкету увидят тестировщики при первом входе.
+              </span>
+              <Button text onClick={onClose}>
+                Закрыть
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button disabled={busy} onClick={() => void save(false)}>
+                <AppIcon name="check" size={17} />
+                <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
+              </Button>
+              <Button text disabled={busy} onClick={() => void save(true)}>
+                Пропустить
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </Dialog>

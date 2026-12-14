@@ -154,6 +154,7 @@ export default function App() {
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'Смитран'
   );
+  const [testAccessOpen, setTestAccessOpen] = useState(false);
   useScrollEdgeFade();
   const hasSeed = Boolean(
     (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
@@ -164,6 +165,7 @@ export default function App() {
       try {
         const cfg = await api.appConfig();
         setBrand(cfg.brandName);
+        setTestAccessOpen(cfg.testAccessOpen === true);
         document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
@@ -485,6 +487,7 @@ export default function App() {
         ) : (
           <LandingPage
             brand={brand}
+            testAccessOpen={testAccessOpen}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />

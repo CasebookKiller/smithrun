@@ -11858,3 +11858,36 @@ button.dash-bar-col {
   color: #8b93a7;
   line-height: 1.4;
 }
+
+.survey-preview-note {
+  flex: 1;
+  align-self: center;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.waitlist-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.waitlist-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.waitlist-badges i.is-request {
+  color: #e7e9ee;
+  background: rgba(232, 168, 56, 0.22);
+}
+
+.waitlist-request-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.15rem 0 0.1rem;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  line-height: 1.4;
+}

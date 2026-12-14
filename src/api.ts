@@ -69,6 +69,7 @@ export type Role = 'owner' | 'admin' | 'user';
 export interface AppConfig {
   ok: true;
   env: 'production' | 'development';
+  testAccessOpen?: boolean;
   brandName: string;
   publicAppUrl?: string;
 }
@@ -1678,6 +1679,31 @@ export const api = {
       method: 'POST',
     });
   },
+  async adminTestAccess() {
+    return request<{ ok: true; open: boolean }>('/admin/test-access');
+  },
+  async adminSetTestAccess(open: boolean) {
+    return request<{ ok: true; open: boolean }>('/admin/test-access', {
+      method: 'PUT',
+      body: JSON.stringify({ open }),
+    });
+  },
+  async testAccessRequest(input: {
+    email: string;
+    watchBrand: string;
+    watchModel?: string;
+    experience: string;
+    raceDistances: string[];
+    weeklySessions: string;
+    helpMessage?: string;
+    challengeId: string;
+    answer: string;
+  }) {
+    return request<{ ok: true }>('/waitlist/request', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
   async adminWaitlist() {
     return request<{
       ok: true;
@@ -1692,6 +1718,14 @@ export const api = {
         wants_test: boolean;
         wants_launch: boolean;
         source: string | null;
+        requested_access?: boolean;
+        watch_brand?: string | null;
+        watch_model?: string | null;
+        experience?: string | null;
+        race_distances?: string[] | null;
+        weekly_sessions?: string | null;
+        help_message?: string | null;
+        requested_at?: string | null;
         created_at: string;
         test_notified_at: string | null;
         launch_notified_at: string | null;

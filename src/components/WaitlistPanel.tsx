@@ -19,6 +19,14 @@ interface WaitlistItem {
   wants_test: boolean;
   wants_launch: boolean;
   source: string | null;
+  requested_access?: boolean;
+  watch_brand?: string | null;
+  watch_model?: string | null;
+  experience?: string | null;
+  race_distances?: string[] | null;
+  weekly_sessions?: string | null;
+  help_message?: string | null;
+  requested_at?: string | null;
   created_at: string;
   test_notified_at: string | null;
   launch_notified_at: string | null;
@@ -231,18 +239,43 @@ export default function WaitlistPanel() {
               }`}
               key={item.email}
             >
-              <span className="waitlist-email">{item.email}</span>
-              <span className="waitlist-badges">
-                {item.wants_test && <i className="is-test">тест</i>}
-                {item.wants_launch && <i className="is-launch">запуск</i>}
-                {item.unsubscribed_at && <i className="is-off">отписан</i>}
-              </span>
-              <span className="waitlist-date">
-                {new Date(item.created_at).toLocaleDateString('ru-RU', {
-                  day: 'numeric',
-                  month: 'short',
-                })}
-              </span>
+              <div className="waitlist-row-main">
+                <span className="waitlist-email">{item.email}</span>
+                <span className="waitlist-badges">
+                  {item.requested_access && (
+                    <i className="is-request">заявка</i>
+                  )}
+                  {item.wants_test && <i className="is-test">тест</i>}
+                  {item.wants_launch && <i className="is-launch">запуск</i>}
+                  {item.unsubscribed_at && <i className="is-off">отписан</i>}
+                </span>
+                <span className="waitlist-date">
+                  {new Date(item.created_at).toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
+                </span>
+              </div>
+              {item.requested_access && (
+                <div className="waitlist-request-details">
+                  {[
+                    item.watch_brand,
+                    item.watch_model,
+                    item.experience,
+                    item.race_distances?.length
+                      ? `старты: ${item.race_distances.join(', ')}`
+                      : null,
+                    item.weekly_sessions
+                      ? `тренировок: ${item.weekly_sessions}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  {item.help_message && (
+                    <span>«{item.help_message}»</span>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
