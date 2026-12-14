@@ -1896,6 +1896,16 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ active, days }) }
     );
   },
+  async waitlistSubscribe(input: {
+    email: string;
+    wantsTest: boolean;
+    wantsLaunch: boolean;
+  }) {
+    return request<{ ok: true }>('/waitlist', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
   async trainingFormSummary() {
     return request<FormSummary>('/training/form-summary');
   },

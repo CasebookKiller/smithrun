@@ -6893,6 +6893,86 @@ button.dash-bar-col {
   margin-top: 0.4rem;
 }
 
+.landing-subscribe {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.landing-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.landing-waitlist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.landing-waitlist p {
+  margin: 0;
+  color: #aeb5c4;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.landing-waitlist-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.landing-waitlist-field .p-inputtext {
+  width: 100%;
+}
+
+.landing-waitlist-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: #d7dbe4;
+  cursor: pointer;
+}
+
+.landing-waitlist-privacy {
+  font-size: 0.72rem !important;
+  color: #8b93a7 !important;
+}
+
+.landing-waitlist-ok {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(126, 201, 143, 0.12);
+  color: #8ed08e;
+  font-size: 0.8rem;
+}
+
+.landing-waitlist-error {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(224, 90, 90, 0.12);
+  color: #e0907a;
+  font-size: 0.8rem;
+}
+
+.landing-waitlist-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .landing-link {
   display: inline-flex;
   align-items: center;

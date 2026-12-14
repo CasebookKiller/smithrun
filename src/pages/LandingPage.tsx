@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Checkbox } from 'primereact/checkbox';
+import { Dialog } from 'primereact/dialog';
+import { InputText } from 'primereact/inputtext';
 
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -20,6 +23,47 @@ export default function LandingPage({
   onRegister: () => void;
 }) {
   const [articles, setArticles] = useState<KnowledgeItem[]>([]);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [wantsTest, setWantsTest] = useState(true);
+  const [wantsLaunch, setWantsLaunch] = useState(true);
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+  const [waitlistNotice, setWaitlistNotice] = useState<string | null>(null);
+  const [waitlistError, setWaitlistError] = useState<string | null>(null);
+
+  const openWaitlist = () => {
+    setWaitlistNotice(null);
+    setWaitlistError(null);
+    setWaitlistOpen(true);
+  };
+
+  const subscribe = async () => {
+    const email = waitlistEmail.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setWaitlistError('Проверьте email.');
+      return;
+    }
+    if (!wantsTest && !wantsLaunch) {
+      setWaitlistError('Выберите хотя бы одно уведомление.');
+      return;
+    }
+    setWaitlistBusy(true);
+    setWaitlistError(null);
+    try {
+      await api.waitlistSubscribe({ email, wantsTest, wantsLaunch });
+      setWaitlistNotice('Готово. Напишем на этот email.');
+      setWaitlistEmail('');
+    } catch (err) {
+      const code = (err as { message?: string }).message;
+      setWaitlistError(
+        code === 'too_many_requests'
+          ? 'Слишком много попыток. Попробуйте позже.'
+          : 'Не удалось подписаться. Попробуйте ещё раз.'
+      );
+    } finally {
+      setWaitlistBusy(false);
+    }
+  };
 
   useEffect(() => {
     api
@@ -91,6 +135,14 @@ export default function LandingPage({
                 <span>Есть приглашение</span>
               </Button>
             </div>
+            <button
+              type="button"
+              className="landing-subscribe"
+              onClick={openWaitlist}
+            >
+              <AppIcon name="notifications" size={17} />
+              <span>Уведомить о запуске</span>
+            </button>
             <a className="landing-link" href={learnPath()}>
               Читать статьи
               <AppIcon name="arrow_forward" size={17} />
@@ -168,9 +220,78 @@ export default function LandingPage({
               таблиц.
             </p>
           </div>
-          <Button onClick={onLogin}>Войти и начать</Button>
+          <div className="landing-cta-actions">
+            <Button onClick={onLogin}>Войти и начать</Button>
+            <Button severity="secondary" outlined onClick={openWaitlist}>
+              <AppIcon name="notifications" size={17} />
+              <span>Сообщить о запуске</span>
+            </Button>
+          </div>
         </section>
       </main>
+
+      <Dialog
+        visible={waitlistOpen}
+        onHide={() => setWaitlistOpen(false)}
+        header="Уведомления о «Смитран»"
+        style={{ width: '440px', maxWidth: '94vw' }}
+        modal
+      >
+        <div className="landing-waitlist">
+          <p>
+            Напишем, когда откроем тестовый доступ и когда приложение
+            запустится. Без спама.
+          </p>
+          <label className="landing-waitlist-field">
+            <span>Email</span>
+            <InputText
+              value={waitlistEmail}
+              onChange={(event) => setWaitlistEmail(event.target.value)}
+              placeholder="you@example.com"
+              inputMode="email"
+              autoComplete="email"
+            />
+          </label>
+          <label className="landing-waitlist-check">
+            <Checkbox
+              checked={wantsTest}
+              onChange={(event) => setWantsTest(Boolean(event.checked))}
+            />
+            <span>Сообщить об открытии тестового доступа</span>
+          </label>
+          <label className="landing-waitlist-check">
+            <Checkbox
+              checked={wantsLaunch}
+              onChange={(event) => setWantsLaunch(Boolean(event.checked))}
+            />
+            <span>Сообщить о запуске приложения</span>
+          </label>
+          <p className="landing-waitlist-privacy">
+            Email нужен только для этих писем. Отписаться можно в любом
+            письме.
+          </p>
+          {waitlistNotice && (
+            <div className="landing-waitlist-ok">{waitlistNotice}</div>
+          )}
+          {waitlistError && (
+            <div className="landing-waitlist-error">{waitlistError}</div>
+          )}
+          <div className="landing-waitlist-actions">
+            <Button
+              onClick={() => void subscribe()}
+              disabled={waitlistBusy}
+            >
+              {waitlistBusy ? 'Сохраняем…' : 'Подписаться'}
+            </Button>
+            <Button
+              text
+              onClick={() => setWaitlistOpen(false)}
+            >
+              Закрыть
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
       <footer className="landing-footer">
         <span>
