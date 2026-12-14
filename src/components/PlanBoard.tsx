@@ -41,7 +41,7 @@ const DAY_LABELS: Record<string, string> = {
 
 const PHASE_LABELS: Record<string, string> = {
   base: 'база',
-  build: 'объём',
+  build: 'развитие',
   peak: 'пик',
   taper: 'тейпер',
   race: 'старт',

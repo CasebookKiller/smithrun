@@ -10,7 +10,7 @@ import { fmtShort } from '../lib/format';
 
 const PHASE_LABELS: Record<TrainingPlan['weeks'][number]['phase'], string> = {
   base: 'база',
-  build: 'объём',
+  build: 'развитие',
   peak: 'пик',
   taper: 'тейпер',
   race: 'старт',

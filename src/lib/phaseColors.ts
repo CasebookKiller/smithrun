@@ -12,7 +12,7 @@ export const PLAN_PHASE_COLORS: Record<string, string> = {
 
 export const PLAN_PHASE_LABELS: Record<string, string> = {
   base: 'база',
-  build: 'объём',
+  build: 'развитие',
   peak: 'пик',
   taper: 'тейпер',
   race: 'старт',
