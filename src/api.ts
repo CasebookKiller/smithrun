@@ -2470,7 +2470,7 @@ export const api = {
     );
   },
   async appConfig() {
-    return request<AppConfig>('/app-config');
+    return request<AppConfig>('/app-config', { cache: 'no-store' });
   },
   async changePassword(currentPassword: string, newPassword: string) {
     return request<{ ok: true }>('/auth/password', {
