@@ -12998,3 +12998,11 @@ button.dash-bar-col {
     max-width: 94vw !important;
   }
 }
+
+/* Календарь дня на мобильном — компактная карточка */
+@media (max-width: 768px) {
+  .p-dialog.mobile-compact-dialog.cal-dialog {
+    width: 560px !important;
+    max-width: 96vw !important;
+  }
+}

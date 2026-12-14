@@ -439,7 +439,7 @@ export default function CalendarPanel() {
               })
             : ''
         }
-        className="cal-dialog"
+        className="cal-dialog mobile-compact-dialog"
         style={{ width: '560px', maxWidth: '96vw' }}
         modal
       >
