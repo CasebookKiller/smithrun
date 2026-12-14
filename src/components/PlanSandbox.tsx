@@ -127,8 +127,9 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
       </div>
       <p className="sandbox-lead">
         Меняйте объём, длинную и срок до старта — увидите, как меняется
-        недельная нагрузка и проекция времени. Это демо по формуле проекции
-        плана, без ваших личных пробежек.
+        недельная нагрузка и проекция времени.{' '}
+        <b>Это не ваш персональный план.</b> Персональный план строится в
+        приложении по вашим пробежкам, настройкам и датам стартов.
       </p>
 
       <div className="sandbox-grid">
@@ -273,7 +274,7 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
           <div className="sandbox-cta">
             <Button onClick={onCta}>
               <AppIcon name="flag" size={17} />
-              <span>Хочу такой план</span>
+              <span>Построить мой план</span>
             </Button>
           </div>
         </div>
