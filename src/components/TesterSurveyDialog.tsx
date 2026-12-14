@@ -219,7 +219,7 @@ export default function TesterSurveyDialog({
           {preview ? (
             <>
               <span className="survey-preview-note">
-                Так анкету увидят тестировщики при первом входе.
+                Так анкету увидят пользователи при первом входе.
               </span>
               <Button text onClick={onClose}>
                 Закрыть

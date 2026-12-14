@@ -1,6 +1,6 @@
 // src/components/WaitlistPanel.tsx
 //
-// Подписчики с лендинга: кто ждёт тест, кто запуск, рассылка писем.
+// Подписчики с лендинга: кто ждёт ранний доступ, кто запуск, рассылка писем.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -83,7 +83,7 @@ export default function WaitlistPanel() {
     if (!dryRun) {
       const confirmed = window.confirm(
         `Отправить письмо «${subject.trim()}» подписчикам (${
-          stage === 'test' ? 'тестовый доступ' : 'запуск'
+          stage === 'test' ? 'ранний доступ' : 'запуск'
         })?`
       );
       if (!confirmed) return;
@@ -166,7 +166,7 @@ export default function WaitlistPanel() {
 
       <div className="waitlist-counts">
         <div>
-          <span>Ждут тест</span>
+          <span>Ждут доступ</span>
           <b>{counts.test}</b>
         </div>
         <div>
@@ -193,7 +193,7 @@ export default function WaitlistPanel() {
             <Dropdown
               value={stage}
               options={[
-                { value: 'test', label: 'Открытие тестового доступа' },
+                { value: 'test', label: 'Открытие раннего доступа' },
                 { value: 'launch', label: 'Запуск приложения' },
               ]}
               onChange={(event) => setStage(event.value as Stage)}
@@ -204,7 +204,7 @@ export default function WaitlistPanel() {
             <InputText
               value={subject}
               onChange={(event) => setSubject(event.target.value)}
-              placeholder="Например: «Смитран» открывает тестовый доступ"
+              placeholder="Например: «Смитран» открывает ранний доступ"
             />
           </label>
           <label className="waitlist-field waitlist-field--wide">
@@ -273,7 +273,7 @@ export default function WaitlistPanel() {
                   {item.invited_at && (
                     <i className="is-launch">приглашён</i>
                   )}
-                  {item.wants_test && <i className="is-test">тест</i>}
+                  {item.wants_test && <i className="is-test">доступ</i>}
                   {item.wants_launch && <i className="is-launch">запуск</i>}
                   {item.unsubscribed_at && <i className="is-off">отписан</i>}
                 </span>

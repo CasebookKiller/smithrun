@@ -212,7 +212,7 @@ export default function LandingPage({
           : code === 'captcha_failed' || code === 'captcha_required'
             ? 'Неверный ответ. Попробуйте ещё раз.'
             : code === 'test_closed'
-              ? 'Тестовый доступ сейчас закрыт. Подпишитесь на уведомления.'
+              ? 'Ранний доступ сейчас закрыт. Подпишитесь на уведомления.'
               : 'Не удалось отправить. Попробуйте ещё раз.'
       );
       if (code === 'captcha_failed' || code === 'captcha_required') {
@@ -420,7 +420,7 @@ export default function LandingPage({
         }}
         header={
           <div className="waitlist-dialog-head">
-            <span>{testAccessOpen ? 'Тестовый доступ' : 'Уведомления'}</span>
+            <span>{testAccessOpen ? 'Ранний доступ' : 'Уведомления'}</span>
             <img
               src={withBase('/logo-smithrun.svg')}
               alt={brand}
@@ -450,7 +450,7 @@ export default function LandingPage({
           <p>
             {testAccessOpen
               ? 'Оставьте заявку: расскажите о себе и чем можете помочь проекту. Если подходите — пришлём приглашение.'
-              : 'Напишем, когда откроем тестовый доступ и когда приложение запустится. Без спама.'}
+              : 'Напишем, когда откроем ранний доступ и когда приложение запустится. Без спама.'}
           </p>
           <label className="landing-waitlist-field">
             <span>Email</span>
@@ -530,7 +530,7 @@ export default function LandingPage({
                   checked={wantsTest}
               onChange={(event) => setWantsTest(Boolean(event.checked))}
             />
-            <span>Сообщить об открытии тестового доступа</span>
+            <span>Сообщить об открытии раннего доступа</span>
           </label>
           <label className="landing-waitlist-check">
             <Checkbox

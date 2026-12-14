@@ -88,7 +88,7 @@ export default function SurveyAdminCard() {
     <section className="account-card">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="assignment" size={20} /> Анкета для тестового доступа
+          <AppIcon name="assignment" size={20} /> Анкета для раннего доступа
         </span>
         <span className={`survey-state${enabled ? ' is-on' : ''}`}>
           {enabled ? 'показывается' : 'выключена'}

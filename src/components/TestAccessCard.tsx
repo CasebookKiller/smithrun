@@ -1,6 +1,6 @@
 // src/components/TestAccessCard.tsx
 //
-// Свитчер тестового доступа и предпросмотр анкеты.
+// Свитчер раннего доступа и предпросмотр анкеты.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -37,7 +37,7 @@ export default function TestAccessCard() {
       setError(
         status === 401
           ? 'Сессия истекла. Войдите заново.'
-          : 'Не удалось загрузить статус тестового доступа.'
+          : 'Не удалось загрузить статус раннего доступа.'
       );
     } finally {
       setLoading(false);
@@ -59,7 +59,7 @@ export default function TestAccessCard() {
       setError(
         status === 401
           ? 'Сессия истекла. Войдите заново и повторите.'
-          : 'Не удалось переключить тестовый доступ.'
+          : 'Не удалось переключить ранний доступ.'
       );
     } finally {
       setBusy(false);
@@ -70,7 +70,7 @@ export default function TestAccessCard() {
     <section className="account-card">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="key" size={20} /> Тестовый доступ
+          <AppIcon name="key" size={20} /> Ранний доступ
         </span>
         <span className={`survey-state${open ? ' is-on' : ''}`}>
           {open ? 'открыт' : 'закрыт'}
@@ -98,8 +98,8 @@ export default function TestAccessCard() {
                 {busy
                   ? 'Сохраняем…'
                   : open
-                    ? 'Закрыть тестовый доступ'
-                    : 'Открыть тестовый доступ'}
+                    ? 'Закрыть ранний доступ'
+                    : 'Открыть ранний доступ'}
               </span>
             </Button>
             <Button
