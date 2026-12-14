@@ -11,6 +11,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
+import PlanSandbox from '../components/PlanSandbox';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
@@ -337,6 +338,8 @@ export default function LandingPage({
             </article>
           ))}
         </section>
+
+        <PlanSandbox onCta={openWaitlist} />
 
         <section className="landing-section">
           <div className="landing-section-head">
