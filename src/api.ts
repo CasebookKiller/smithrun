@@ -2534,6 +2534,28 @@ export const api = {
   async adminSettings() {
     return request<AdminSettings>('/admin/settings');
   },
+  async adminWeeklySummaryPreview() {
+    return request<{
+      ok: true;
+      subject: string;
+      text: string;
+      html: string;
+      summary: {
+        weekLabel: string;
+        km: number;
+        planKm: number | null;
+        completionPct: number | null;
+      };
+    }>('/admin/weekly-summary/preview');
+  },
+  async adminSendWeeklySummary() {
+    return request<{
+      ok: true;
+      sent: boolean;
+      to: string;
+      subject: string;
+    }>('/admin/weekly-summary/send', { method: 'POST' });
+  },
   async adminAiUsage() {
     return request<{
       ok: true;
