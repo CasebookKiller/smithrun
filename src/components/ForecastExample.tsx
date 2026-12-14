@@ -28,7 +28,6 @@ interface ExampleData {
   projection: string;
   warning?: string;
   advice: string[];
-  weeks: Array<{ week: number; phase: string; km: number; long: number }>;
 }
 
 const EXAMPLES: ExampleData[] = [
@@ -67,14 +66,6 @@ const EXAMPLES: ExampleData[] = [
       'Длинные от 26 до 32 км делай спокойно, с питанием и гидратацией.',
       'Через 8 недель проверь цель по контрольному старту на 10–21 км.',
     ],
-    weeks: [
-      { week: 1, phase: 'база', km: 55, long: 25.7 },
-      { week: 5, phase: 'база', km: 59, long: 25.9 },
-      { week: 10, phase: 'объём', km: 63, long: 29.3 },
-      { week: 15, phase: 'пик', km: 65, long: 33.8 },
-      { week: 18, phase: 'тейпер', km: 45, long: 27 },
-      { week: 20, phase: 'старт', km: 26, long: 42.2 },
-    ],
   },
   {
     key: 'half',
@@ -103,13 +94,6 @@ const EXAMPLES: ExampleData[] = [
       'Держи 45–55 км/нед без резких скачков.',
       'Одна пороговая работа в неделю — в целевом темпе полумарафона.',
       'Длинные 18–21 км делай в спокойном темпе.',
-    ],
-    weeks: [
-      { week: 1, phase: 'база', km: 47, long: 16.2 },
-      { week: 4, phase: 'база', km: 51, long: 17.1 },
-      { week: 8, phase: 'объём', km: 54, long: 18.4 },
-      { week: 11, phase: 'пик', km: 55, long: 19 },
-      { week: 12, phase: 'старт', km: 21, long: 21.1 },
     ],
   },
   {
@@ -140,13 +124,6 @@ const EXAMPLES: ExampleData[] = [
       'Добавь одну работу в целевом темпе 4:48–5:00/км.',
       'Лёгкие держи по 5:50–6:20/км, без ускорений.',
       'За 2 недели до старта убери лишний объём, оставь свежесть.',
-    ],
-    weeks: [
-      { week: 1, phase: 'база', km: 38, long: 11.2 },
-      { week: 3, phase: 'база', km: 40, long: 11.8 },
-      { week: 5, phase: 'объём', km: 42, long: 12.6 },
-      { week: 7, phase: 'пик', km: 44, long: 14 },
-      { week: 8, phase: 'старт', km: 10, long: 10 },
     ],
   },
 ];
@@ -285,22 +262,6 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                     ))}
                   </ul>
 
-                  <details className="forecast-example-weeks">
-                    <summary>
-                      <AppIcon name="calendar_month" size={16} />
-                      <span>План по неделям</span>
-                    </summary>
-                    <div className="forecast-example-week-list">
-                      {data.weeks.map((week) => (
-                        <div key={week.week}>
-                          <span>{week.week}</span>
-                          <em>{week.phase}</em>
-                          <b>{week.km} км</b>
-                          <small>длинная {week.long} км</small>
-                        </div>
-                      ))}
-                    </div>
-                  </details>
 
                   <div className="forecast-example-actions">
                     <Button onClick={onCta}>
