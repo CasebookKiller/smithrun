@@ -1625,7 +1625,7 @@ export default function Dashboard({
         visible={morningOpen}
         onHide={() => setMorningOpen(false)}
         header="Оценка готовности"
-        className="morning-dialog"
+        className="morning-dialog mobile-compact-dialog"
         style={{ width: '360px', maxWidth: '92vw' }}
         modal
       >

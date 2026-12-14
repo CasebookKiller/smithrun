@@ -12972,3 +12972,21 @@ button.dash-bar-col {
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* Ещё компактные карточки на мобильном: импорт файла, вход в Zepp, оценка готовности */
+@media (max-width: 768px) {
+  .p-dialog.mobile-compact-dialog.import-dialog {
+    width: 480px !important;
+    max-width: 94vw !important;
+  }
+
+  .p-dialog.mobile-compact-dialog.zepp-login-dialog {
+    width: 420px !important;
+    max-width: 94vw !important;
+  }
+
+  .p-dialog.mobile-compact-dialog.morning-dialog {
+    width: 360px !important;
+    max-width: 92vw !important;
+  }
+}

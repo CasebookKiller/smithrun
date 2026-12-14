@@ -1039,6 +1039,7 @@ export default function AccountPage({
         visible={importDialog}
         onHide={() => setImportDialog(false)}
         header="Файл импортирован"
+        className="import-dialog mobile-compact-dialog"
         style={{ width: '480px', maxWidth: '94vw' }}
         modal
       >
@@ -1217,6 +1218,7 @@ export default function AccountPage({
         visible={zeppLoginOpen}
         onHide={() => setZeppLoginOpen(false)}
         header="Вход в Zepp"
+        className="zepp-login-dialog mobile-compact-dialog"
         style={{ width: '420px', maxWidth: '96vw' }}
         modal
       >
