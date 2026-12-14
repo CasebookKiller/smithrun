@@ -428,6 +428,11 @@ export default function LandingPage({
             />
           </div>
         }
+        className={
+          testAccessOpen
+            ? 'waitlist-dialog'
+            : 'waitlist-dialog waitlist-dialog--compact'
+        }
         style={{ width: '440px', maxWidth: '94vw' }}
         modal
       >

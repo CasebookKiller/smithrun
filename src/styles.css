@@ -12887,3 +12887,36 @@ button.dash-bar-col {
     padding: 1rem 1.1rem calc(1.15rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* Исключение: подписка на уведомления на мобильном — карточка по центру */
+@media (max-width: 768px) {
+  .p-dialog-mask:has(.waitlist-dialog--compact) {
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .p-dialog.waitlist-dialog--compact {
+    position: relative !important;
+    inset: auto !important;
+    width: 440px !important;
+    max-width: 94vw !important;
+    height: auto !important;
+    max-height: calc(100dvh - 2rem) !important;
+    margin: 0 !important;
+    border: 1px solid #424b57 !important;
+    border-radius: 6px !important;
+    box-shadow: 0px 11px 15px -7px rgba(0, 0, 0, 0.2),
+      0px 24px 38px 3px rgba(0, 0, 0, 0.14),
+      0px 9px 46px 8px rgba(0, 0, 0, 0.12) !important;
+    overflow: hidden !important;
+  }
+
+  .p-dialog.waitlist-dialog--compact .p-dialog-content {
+    flex: 0 1 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
