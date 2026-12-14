@@ -12559,3 +12559,21 @@ button.dash-bar-col {
 .forecast-example-readiness .forecast-example-actions {
   margin-top: 0.2rem;
 }
+
+.sandbox-chart.dash-bars {
+  height: 86px;
+  padding-top: 0.1rem;
+}
+
+.sandbox-chart-summary {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.sandbox-chart-summary b {
+  color: #d7dbe4;
+  font-weight: 500;
+}

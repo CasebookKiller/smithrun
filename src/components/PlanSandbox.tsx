@@ -17,22 +17,6 @@ const DISTANCES = [
   { value: 42.2, label: '42,2 км' },
 ];
 
-const PHASE_LABELS: Record<string, string> = {
-  base: 'база',
-  build: 'объём',
-  peak: 'пик',
-  taper: 'тейпер',
-  race: 'старт',
-};
-
-const PHASE_COLORS: Record<string, string> = {
-  base: '#4a6fa5',
-  build: '#6b8e6b',
-  peak: '#e8a838',
-  taper: '#8b93a7',
-  race: '#d9534f',
-};
-
 function fmtPace(sec: number): string {
   const total = Math.round(sec);
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
@@ -137,16 +121,6 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
   const result = remoteResult ?? localResult;
 
   const maxKm = Math.max(1, ...result.weeks.map((week) => week.volumeKm));
-  const chartW = 640;
-  const chartH = 190;
-  const left = 30;
-  const bottom = 150;
-  const chartAreaH = 112;
-  const step =
-    result.weeks.length > 0
-      ? (chartW - left - 10) / result.weeks.length
-      : chartW;
-  const barW = Math.max(4, Math.min(22, step * 0.62));
 
   return (
     <section className="landing-section sandbox" id="sandbox">
@@ -244,119 +218,43 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
             {result.gainPct.toFixed(1).replace('.', ',')}%
           </div>
 
-          <div className="sandbox-chart" aria-label="Объём по неделям">
-            <svg viewBox={`0 0 ${chartW} ${chartH}`} role="img">
-              <line
-                x1={left}
-                y1={bottom}
-                x2={chartW - 10}
-                y2={bottom}
-                stroke="rgba(255,255,255,0.14)"
-              />
-              <line
-                x1={left}
-                y1={bottom - chartAreaH}
-                x2={left}
-                y2={bottom}
-                stroke="rgba(255,255,255,0.14)"
-              />
-              <text x={left - 6} y={bottom - chartAreaH + 4} textAnchor="end" className="sandbox-axis">
-                {maxKm}
-              </text>
-              <text x={left - 6} y={bottom + 4} textAnchor="end" className="sandbox-axis">
-                0
-              </text>
-              {result.weeks.map((week, index) => {
-                const h = (week.volumeKm / maxKm) * chartAreaH;
-                const x = left + step * index + (step - barW) / 2;
-                return (
-                  <g key={week.week}>
-                    <rect
-                      x={x}
-                      y={bottom - h}
-                      width={barW}
-                      height={Math.max(1, h)}
-                      rx={2}
-                      fill={PHASE_COLORS[week.phase] ?? '#4a6fa5'}
-                      opacity={0.85}
-                    />
-                    {(index === 0 ||
-                      index === result.weeks.length - 1 ||
-                      week.week % 4 === 0) && (
-                      <text
-                        x={x + barW / 2}
-                        y={bottom + 15}
-                        textAnchor="middle"
-                        className="sandbox-axis"
-                      >
-                        {week.week}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="sandbox-legend">
-              <span><i style={{ background: PHASE_COLORS.base }} /> база</span>
-              <span><i style={{ background: PHASE_COLORS.build }} /> объём</span>
-              <span><i style={{ background: PHASE_COLORS.peak }} /> пик</span>
-              <span><i style={{ background: PHASE_COLORS.taper }} /> тейпер</span>
-            </div>
+          <div
+            className="sandbox-chart dash-bars"
+            aria-label="Объём по неделям"
+          >
+            {result.weeks.map((week, index) => (
+              <span
+                key={week.week}
+                className={`dash-bar-col${index === 0 ? ' is-current' : ''}`}
+                title={`Неделя ${week.week}: ${week.volumeKm} км`}
+              >
+                <span className="dash-bar-track">
+                  <span
+                    className="dash-bar"
+                    style={{
+                      height: `${Math.max(
+                        2,
+                        Math.round((week.volumeKm / maxKm) * 100)
+                      )}%`,
+                    }}
+                  />
+                </span>
+                <span className="dash-bar-week">{week.week}</span>
+              </span>
+            ))}
           </div>
-
-          <details className="sandbox-details" open>
-            <summary>
-              <AppIcon name="monitoring" size={17} />
-              <span>Оценка формы</span>
-            </summary>
-            <div className="sandbox-details-body">
-              <div className="sandbox-summary-grid">
-                <span>Объём сейчас</span>
-                <strong>{weeklyKm} км/нед</strong>
-                <span>Длинная сейчас</span>
-                <strong>{longKm} км</strong>
-                <span>Недель до старта</span>
-                <strong>{weeks}</strong>
-                <span>Пик плана</span>
-                <strong>{result.peakKm} км/нед</strong>
-                <span>Длинная в плане</span>
-                <strong>{result.peakLongKm} км</strong>
-              </div>
-              <div className="sandbox-breakdown">
-                <span>
-                  Вклад:{' '}
-                  <b>
-                    объём {result.breakdown.volume.toFixed(1).replace('.', ',')}% ·
-                    качество {result.breakdown.quality.toFixed(1).replace('.', ',')}% ·
-                    длинные {result.breakdown.long.toFixed(1).replace('.', ',')}%
-                  </b>
-                </span>
-                <span className="sandbox-interval-note">
-                  Интервал ±{result.intervalPct}% — пример. В приложении он
-                  считается по вашим прошлым ошибкам модели.
-                </span>
-              </div>
-            </div>
-          </details>
-
-          <details className="sandbox-details">
-            <summary>
-              <AppIcon name="calendar_month" size={17} />
-              <span>План по неделям</span>
-            </summary>
-            <div className="sandbox-details-body sandbox-week-list">
-              {result.weeks.map((week) => (
-                <div className="sandbox-week-row" key={week.week}>
-                  <span>{week.week}</span>
-                  <em>{PHASE_LABELS[week.phase] ?? week.phase}</em>
-                  <b>{week.volumeKm} км</b>
-                  <small>
-                    {week.longKm ? `длинная ${week.longKm} км` : ''}
-                  </small>
-                </div>
-              ))}
-            </div>
-          </details>
+          <div className="sandbox-chart-summary">
+            <span>
+              Пик <b>{result.peakKm} км/нед</b>
+            </span>
+            <span>
+              Длинная <b>{result.peakLongKm} км</b>
+            </span>
+          </div>
+          <div className="sandbox-interval-note">
+            Интервал ±{result.intervalPct}% — пример. В приложении он
+            считается по вашим прошлым ошибкам модели.
+          </div>
 
           <div className="sandbox-cta">
             <Button onClick={onCta}>
