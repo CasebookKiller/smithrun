@@ -202,24 +202,9 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
             <b>{distanceKm.toLocaleString('ru-RU')} км</b>
             <span>пример · {weeks} нед. до старта</span>
           </div>
-          <div className="prep-race-forecast sandbox-race-forecast">
-            <span className="prep-race-forecast-label">Прогноз</span>
-            <span className="prep-race-forecast-at">пример</span>
-            <span className="prep-race-forecast-item">
-              <em>сейчас</em>
-              <b>{fmtTime(result.currentSec)}</b>
-              <span>±{result.intervalPct}%</span>
-            </span>
-            <span className="prep-race-forecast-item">
-              <em>с планом</em>
-              <b>{fmtTime(result.projectedSec)}</b>
-              <span>±{result.intervalPct}%</span>
-            </span>
-          </div>
-          <div className="prep-projection-note sandbox-projection-note">
-            К старту через {weeks} нед. с учётом объёма, качества и длинных
-            (проекция до 10%) ожидается {fmtTime(result.projectedSec)} · −
-            {result.gainPct.toFixed(1).replace('.', ',')}%
+          <div className="sandbox-expected">
+            <span>Ожидается к старту</span>
+            <b>{fmtTime(result.projectedSec)}</b>
           </div>
 
           <div className="plan-overview sandbox-plan-overview">

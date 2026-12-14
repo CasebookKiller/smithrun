@@ -12736,3 +12736,22 @@ button.dash-bar-col {
     grid-template-columns: 1fr;
   }
 }
+
+.sandbox-expected {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.08);
+  font-size: 0.78rem;
+  color: #aeb5c4;
+}
+
+.sandbox-expected b {
+  color: #e8a838;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
