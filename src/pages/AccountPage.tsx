@@ -601,24 +601,34 @@ export default function AccountPage({
               </div>
             </>
           ) : (
-            <div className="account-empty">
-              <AppIcon name="watch_off" size={32} />
-              <div>Zepp не привязан</div>
-              <Button
-                onClick={() => {
-                  setZeppError(null);
-                  setZeppLoginOpen(true);
-                }}
-              >
-                <AppIcon name="login" size={18} />
-                <span>Войти в Zepp</span>
-              </Button>
-              {isOwner && (
-                <Button severity="secondary" text onClick={openForm}>
-                  <AppIcon name="key" size={18} />
-                  <span>Вставить токен вручную</span>
+            <div className="account-device">
+              <div className="account-card-head account-device-head">
+                <span className="account-title">
+                  <AppIcon name="watch_off" size={20} /> Zepp не привязан
+                </span>
+              </div>
+              <p className="account-text">
+                Войдите в аккаунт Zepp — тренировки подтянутся автоматически.
+                Или подключите Intervals.icu или загрузите файл FIT / GPX /
+                TCX ниже.
+              </p>
+              <div className="account-actions">
+                <Button
+                  onClick={() => {
+                    setZeppError(null);
+                    setZeppLoginOpen(true);
+                  }}
+                >
+                  <AppIcon name="login" size={18} />
+                  <span>Войти в Zepp</span>
                 </Button>
-              )}
+                {isOwner && (
+                  <Button severity="secondary" text onClick={openForm}>
+                    <AppIcon name="key" size={18} />
+                    <span>Вставить токен вручную</span>
+                  </Button>
+                )}
+              </div>
             </div>
           )}
 
