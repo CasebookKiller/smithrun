@@ -233,6 +233,22 @@ export interface FormSummaryCheck {
   hint: string;
 }
 
+export interface SandboxPlanResult {
+  ok: true;
+  currentSec: number;
+  projectedSec: number;
+  gainPct: number;
+  intervalPct: number;
+  peakKm: number;
+  peakLongKm: number;
+  breakdown: { volume: number; quality: number; long: number };
+  weeks: Array<{
+    week: number;
+    phase: string;
+    volumeKm: number;
+  }>;
+}
+
 export interface FormSummary {
   ok: true;
   predictions: FormSummaryPrediction[];
@@ -2049,6 +2065,18 @@ export const api = {
     answer: string;
   }) {
     return request<{ ok: true }>('/waitlist', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async sandboxPlan(input: {
+    distanceKm: number;
+    paceSecPerKm: number;
+    weeks: number;
+    weeklyKm: number;
+    longKm: number;
+  }) {
+    return request<SandboxPlanResult>('/sandbox/plan', {
       method: 'POST',
       body: JSON.stringify(input),
     });

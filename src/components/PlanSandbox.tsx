@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 
+import { api, type SandboxPlanResult } from '../api';
 import { computePlanSandbox } from '../lib/planSandbox';
 import AppIcon from './AppIcon';
 
@@ -93,7 +94,7 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
     setLongKm((value) => Math.min(value, longMax));
   }, [ceiling, longMax]);
 
-  const result = useMemo(
+  const localResult = useMemo(
     () =>
       computePlanSandbox({
         distanceKm,
@@ -104,6 +105,28 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
       }),
     [distanceKm, paceSecPerKm, weeks, weeklyKm, longKm]
   );
+  const [remoteResult, setRemoteResult] = useState<SandboxPlanResult | null>(
+    null
+  );
+
+  useEffect(() => {
+    let alive = true;
+    setRemoteResult(null);
+    const timer = window.setTimeout(() => {
+      api
+        .sandboxPlan({ distanceKm, paceSecPerKm, weeks, weeklyKm, longKm })
+        .then((res) => {
+          if (alive) setRemoteResult(res);
+        })
+        .catch(() => undefined);
+    }, 120);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [distanceKm, paceSecPerKm, weeks, weeklyKm, longKm]);
+
+  const result = remoteResult ?? localResult;
 
   const maxKm = Math.max(1, ...result.weeks.map((week) => week.volumeKm));
   const chartW = 640;
@@ -189,13 +212,29 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
         </div>
 
         <div className="sandbox-result">
-          <div className="sandbox-forecast">
-            <span>Прогноз к старту</span>
-            <b>{fmtTime(result.projectedSec)}</b>
-            <em>
-              сейчас {fmtTime(result.currentSec)} · проекция +
-              {result.gainPct.toFixed(1).replace('.', ',')}%
-            </em>
+          <div className="sandbox-forecast-grid">
+            <div>
+              <span>Сейчас</span>
+              <b>{fmtTime(result.currentSec)}</b>
+              <em>{fmtPace(paceSecPerKm)}/км</em>
+            </div>
+            <div className="is-main">
+              <span>К старту</span>
+              <b>{fmtTime(result.projectedSec)}</b>
+              <em>
+                ±{result.intervalPct}% · +
+                {result.gainPct.toFixed(1).replace('.', ',')}% к форме
+              </em>
+              <small>
+                {fmtTime(
+                  result.projectedSec * (1 - result.intervalPct / 100)
+                )}
+                –{' '}
+                {fmtTime(
+                  result.projectedSec * (1 + result.intervalPct / 100)
+                )}
+              </small>
+            </div>
           </div>
 
           <div className="sandbox-chart" aria-label="Объём по неделям">
@@ -268,6 +307,10 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
                 качество {result.breakdown.quality.toFixed(1).replace('.', ',')}% ·
                 длинные {result.breakdown.long.toFixed(1).replace('.', ',')}%
               </b>
+            </span>
+            <span className="sandbox-interval-note">
+              Интервал ±{result.intervalPct}% — пример. В приложении он
+              считается по вашим прошлым ошибкам модели.
             </span>
           </div>
 
