@@ -13006,3 +13006,11 @@ button.dash-bar-col {
     max-width: 96vw !important;
   }
 }
+
+/* Изменить продукт на мобильном — компактная карточка */
+@media (max-width: 768px) {
+  .p-dialog.mobile-compact-dialog.nutrition-edit-entry-dialog {
+    width: 480px !important;
+    max-width: 94vw !important;
+  }
+}

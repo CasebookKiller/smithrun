@@ -847,6 +847,7 @@ export default function OwnerDaily() {
         visible={editEntry != null}
         onHide={() => setEditEntry(null)}
         header="Изменить продукт"
+        className="nutrition-edit-entry-dialog mobile-compact-dialog"
         style={{ width: '480px', maxWidth: '96vw' }}
         modal
       >
