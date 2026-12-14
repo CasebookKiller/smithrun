@@ -191,29 +191,23 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
         <div className="forecast-example-main">
           <div className="forecast-example-card">
             <div className="prep-readiness forecast-example-readiness">
-              <details className="prep-readiness-fold" open>
-                <summary className="prep-readiness-head">
-                  <div className={`prep-score prep-score--${data.level}`}>
-                    {data.score}
-                  </div>
-                  <div className="prep-readiness-text">
-                    <strong>{data.verdict}</strong>
-                    <span>
-                      {data.levelLabel} · текущая оценка {data.current} при
-                      цели {data.target}
-                    </span>
-                    <span className="readiness-role is-main">
-                      {data.role}
-                    </span>
-                  </div>
-                  <AppIcon
-                    name="expand_more"
-                    size={18}
-                    className="prep-chevron"
-                  />
-                </summary>
+              <div className="prep-readiness-head">
+                <div className={`prep-score prep-score--${data.level}`}>
+                  {data.score}
+                </div>
+                <div className="prep-readiness-text">
+                  <strong>{data.verdict}</strong>
+                  <span>
+                    {data.levelLabel} · текущая оценка {data.current} при
+                    цели {data.target}
+                  </span>
+                  <span className="readiness-role is-main">
+                    {data.role}
+                  </span>
+                </div>
+              </div>
 
-                <div className="prep-readiness-body">
+              <div className="prep-readiness-body">
                   <div className="prep-score-bar">
                     <span style={{ width: `${data.score}%` }} />
                   </div>
@@ -273,8 +267,7 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                       по вашим пробежкам и стартам.
                     </span>
                   </div>
-                </div>
-              </details>
+              </div>
             </div>
           </div>
         </div>

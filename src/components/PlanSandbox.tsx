@@ -131,7 +131,7 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
       <div className="landing-section-head">
         <div>
           <div className="landing-kicker">Песочница</div>
-          <h2>Поиграй с планом</h2>
+          <h2>Посмотрите, как меняется план</h2>
         </div>
       </div>
       <p className="sandbox-lead">
