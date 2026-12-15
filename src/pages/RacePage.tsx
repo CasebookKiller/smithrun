@@ -494,14 +494,14 @@ export default function RacePage({ onBack }: Props) {
 
   return (
     <div className="timeline">
-      <h1 className="sr-only">Старт</h1>
+      <h1 className="sr-only">Штурман</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
         <div className="brand">
-          <AppIcon name="flag" size={22} />
-          <span>Старт</span>
+          <AppIcon name="explore" size={22} />
+          <span>Штурман</span>
         </div>
         <div className="header-spacer" />
         {session && session.status === 'active' && (
