@@ -32,6 +32,7 @@ import KnowledgeEditor from './KnowledgeEditor';
 import WaitlistPanel from './WaitlistPanel';
 import SurveyAdminCard from './SurveyAdminCard';
 import TestAccessCard from './TestAccessCard';
+import GarminAccessCard from './GarminAccessCard';
 import WeeklySummaryCard from './WeeklySummaryCard';
 import FullscreenCard from './FullscreenCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -1126,6 +1127,7 @@ export default function OwnerPanel({
       {tab === 'content' && <KnowledgeEditor />}
 
       {tab === 'people' && (
+        <>
         <section className="account-card">
           <div className="account-card-head">
             <span className="account-title">
@@ -1184,6 +1186,8 @@ export default function OwnerPanel({
             </div>
           )}
         </section>
+        <GarminAccessCard users={adminUsers} />
+        </>
       )}
 
       {tab === 'ai' && (

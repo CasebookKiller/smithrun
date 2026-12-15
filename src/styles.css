@@ -13097,3 +13097,24 @@ button.dash-bar-col {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* Доступ к Garmin в кабинете владельца */
+.garmin-access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.garmin-access-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #e6e8ef;
+  cursor: pointer;
+}
+
+.garmin-access-user input {
+  accent-color: #e8a838;
+}

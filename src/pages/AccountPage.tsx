@@ -37,6 +37,7 @@ interface Props {
 
 const ZEPP = 'zepp-direct';
 const ICU = 'intervals-icu';
+const GARMIN = 'garmin';
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -102,6 +103,17 @@ export default function AccountPage({
   const [icuBusy, setIcuBusy] = useState(false);
   const [icuError, setIcuError] = useState<string | null>(null);
   const [icuNotice, setIcuNotice] = useState<string | null>(null);
+
+  // Garmin Connect по email/паролю (только для открытых владельцем).
+  const [garminAvailable, setGarminAvailable] = useState(false);
+  const [garminOpen, setGarminOpen] = useState(false);
+  const [garminEmail, setGarminEmail] = useState('');
+  const [garminPassword, setGarminPassword] = useState('');
+  const [garminCode, setGarminCode] = useState('');
+  const [garminMfaMethod, setGarminMfaMethod] = useState<string | null>(null);
+  const [garminBusy, setGarminBusy] = useState(false);
+  const [garminError, setGarminError] = useState<string | null>(null);
+  const [garminNotice, setGarminNotice] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -143,6 +155,7 @@ export default function AccountPage({
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
   const icu = devices.find((d) => d.provider === ICU) ?? null;
+  const garmin = devices.find((d) => d.provider === GARMIN) ?? null;
 
   const load = useCallback(async () => {
     setError(null);
@@ -151,7 +164,10 @@ export default function AccountPage({
       api.identities(),
       api.profile(),
     ]);
-    if (acc.status === 'fulfilled') setDevices(acc.value.devices);
+    if (acc.status === 'fulfilled') {
+      setDevices(acc.value.devices);
+      setGarminAvailable(acc.value.garminAvailable === true);
+    }
     if (ids.status === 'fulfilled') setIdentities(ids.value.items);
     if (prof.status === 'fulfilled') setProfile(prof.value.profile);
     if (
@@ -375,6 +391,108 @@ export default function AccountPage({
       setIcuError('Не удалось отвязать Intervals.icu');
     } finally {
       setIcuBusy(false);
+    }
+  };
+
+  const garminErrorMessage = (err: unknown): string => {
+    const raw = err as {
+      message?: string;
+      payload?: { error?: string };
+    };
+    const code = raw.payload?.error ?? raw.message ?? '';
+    const map: Record<string, string> = {
+      garmin_not_available: 'Garmin-подключение пока недоступно для вашего аккаунта.',
+      garmin_login_failed:
+        'Не удалось войти в Garmin Connect. Проверьте email и пароль.',
+      garmin_mfa_invalid: 'Неверный код подтверждения.',
+      garmin_mfa_expired: 'Время на код истекло — попробуйте подключить заново.',
+      garmin_rate_limited:
+        'Garmin временно ограничил вход. Попробуйте немного позже.',
+      garmin_unreachable: 'Garmin Connect не отвечает. Попробуйте позже.',
+      email_and_password_required: 'Укажите email и пароль Garmin Connect.',
+      code_required: 'Введите код подтверждения.',
+    };
+    return map[code] ?? 'Не удалось подключить Garmin Connect.';
+  };
+
+  const openGarmin = () => {
+    setGarminError(null);
+    setGarminCode('');
+    setGarminMfaMethod(null);
+    if (garmin && typeof garmin.meta?.email === 'string') {
+      setGarminEmail(garmin.meta.email);
+    }
+    setGarminOpen(true);
+  };
+
+  const closeGarmin = () => {
+    setGarminOpen(false);
+    setGarminPassword('');
+    setGarminCode('');
+    setGarminMfaMethod(null);
+    setGarminError(null);
+  };
+
+  const connectGarmin = async () => {
+    if (!garminEmail.trim() || !garminPassword) return;
+    setGarminBusy(true);
+    setGarminError(null);
+    try {
+      const res = await api.garminLogin(
+        garminEmail.trim(),
+        garminPassword
+      );
+      if (res.mfaRequired) {
+        setGarminMfaMethod(res.method ?? 'email');
+        setGarminNotice('Garmin запросил код подтверждения');
+        return;
+      }
+      setGarminPassword('');
+      setGarminCode('');
+      setGarminMfaMethod(null);
+      setGarminOpen(false);
+      setGarminNotice(null);
+      await load();
+      setNotice('Garmin подключён — тренировки синхронизируются в фоне');
+    } catch (err) {
+      setGarminError(garminErrorMessage(err));
+    } finally {
+      setGarminBusy(false);
+    }
+  };
+
+  const confirmGarminMfa = async () => {
+    if (!garminCode.trim()) return;
+    setGarminBusy(true);
+    setGarminError(null);
+    try {
+      await api.garminMfa(garminCode.trim());
+      setGarminPassword('');
+      setGarminCode('');
+      setGarminMfaMethod(null);
+      setGarminOpen(false);
+      await load();
+      setNotice('Garmin подключён — тренировки синхронизируются в фоне');
+    } catch (err) {
+      setGarminError(garminErrorMessage(err));
+    } finally {
+      setGarminBusy(false);
+    }
+  };
+
+  const unlinkGarmin = async () => {
+    if (!window.confirm('Отвязать Garmin Connect?')) return;
+    setGarminBusy(true);
+    setGarminError(null);
+    setGarminNotice(null);
+    try {
+      await api.unlinkDevice(GARMIN);
+      await load();
+      setNotice('Garmin отвязан');
+    } catch {
+      setGarminError('Не удалось отвязать Garmin');
+    } finally {
+      setGarminBusy(false);
     }
   };
 
@@ -810,6 +928,86 @@ export default function AccountPage({
                 </Button>
               </div>
             </div>
+          )}
+
+          {(garminAvailable || garmin) && (
+            <>
+              <div className="account-divider" />
+              {garmin ? (
+                <div className="account-device">
+                  <div className="account-row">
+                    <span className="account-label">Garmin Connect</span>
+                    <b>
+                      {typeof garmin.meta?.email === 'string' &&
+                      garmin.meta.email
+                        ? garmin.meta.email
+                        : 'подключён'}
+                    </b>
+                  </div>
+                  <div className="account-row">
+                    <span className="account-label">Привязан</span>
+                    <span>
+                      {new Date(garmin.createdAt).toLocaleString('ru-RU')}
+                    </span>
+                  </div>
+                  <p className="account-text">
+                    Неофициальное подключение по email и паролю. Пароль не
+                    хранится, синхронизация идёт по токенам Garmin.
+                  </p>
+                  {garminNotice && (
+                    <div className="account-hint">{garminNotice}</div>
+                  )}
+                  {garminError && (
+                    <div className="account-error">{garminError}</div>
+                  )}
+                  <div className="account-actions">
+                    {garminAvailable && (
+                      <Button
+                        severity="secondary"
+                        outlined
+                        onClick={openGarmin}
+                        disabled={garminBusy}
+                      >
+                        <AppIcon name="login" size={18} />
+                        <span>Переподключить Garmin</span>
+                      </Button>
+                    )}
+                    <Button
+                      severity="danger"
+                      outlined
+                      onClick={() => void unlinkGarmin()}
+                      disabled={garminBusy}
+                    >
+                      <AppIcon name="link_off" size={18} />
+                      <span>Отвязать</span>
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="account-device">
+                  <div className="account-card-head account-device-head">
+                    <span className="account-title">
+                      <AppIcon name="watch" size={20} /> Garmin Connect
+                    </span>
+                  </div>
+                  <p className="account-text">
+                    Подключение по email и паролю Garmin Connect. Сервис
+                    входит сам и дальше синхронизирует тренировки по токенам;
+                    пароль не сохраняется. Функция пока доступна тестовым
+                    пользователям.
+                  </p>
+                  {garminError && (
+                    <div className="account-error">{garminError}</div>
+                  )}
+                  <div className="account-actions">
+                    <Button onClick={openGarmin} disabled={garminBusy}>
+                      <AppIcon name="link" size={18} />
+                      <span>Подключить Garmin</span>
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           <div className="account-divider" />
@@ -1274,6 +1472,121 @@ export default function AccountPage({
               Отмена
             </Button>
           </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        visible={garminOpen}
+        onHide={closeGarmin}
+        header="Подключение Garmin"
+        className="garmin-login-dialog mobile-compact-dialog"
+        style={{ width: '440px', maxWidth: '96vw' }}
+        modal
+      >
+        <div className="account-form">
+          {garminMfaMethod ? (
+            <>
+              <div className="account-hint">
+                Garmin попросил подтвердить вход. Введите код, который пришёл
+                ({garminMfaMethod === 'email' ? 'на почту' : 'в SMS или приложение'}).
+              </div>
+              {garminNotice && (
+                <div className="account-hint">{garminNotice}</div>
+              )}
+              <InputText
+                value={garminCode}
+                onChange={(e) => setGarminCode(e.target.value)}
+                placeholder="Код подтверждения"
+                aria-label="Код подтверждения Garmin"
+                autoComplete="one-time-code"
+                className="w-full"
+              />
+              {garminError && (
+                <div className="timeline-error" style={{ fontSize: '0.78rem' }}>
+                  {garminError}
+                </div>
+              )}
+              <div className="account-form-actions">
+                <Button
+                  onClick={() => void confirmGarminMfa()}
+                  disabled={garminBusy || !garminCode.trim()}
+                >
+                  <AppIcon name="check" size={18} />
+                  <span>{garminBusy ? 'Проверяем…' : 'Подтвердить'}</span>
+                </Button>
+                <Button
+                  severity="secondary"
+                  text
+                  onClick={() => {
+                    setGarminMfaMethod(null);
+                    setGarminCode('');
+                    setGarminError(null);
+                  }}
+                  disabled={garminBusy}
+                >
+                  Назад
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="account-hint">
+                Чтобы синхронизировать тренировки Garmin, введите email и пароль
+                от аккаунта Garmin Connect. Мы войдём сами, дальше доступ
+                работает по токенам Garmin. Пароль не сохраняем и не передаём
+                третьим лицам. Отключить можно в любой момент — сохранённый
+                доступ сразу удаляется.
+              </div>
+              <InputText
+                value={garminEmail}
+                onChange={(e) => setGarminEmail(e.target.value)}
+                placeholder="Email Garmin Connect"
+                aria-label="Email Garmin Connect"
+                autoComplete="username"
+                className="w-full"
+              />
+              <label className="sr-only" htmlFor="account-garmin-password">
+                Пароль Garmin Connect
+              </label>
+              <Password
+                inputId="account-garmin-password"
+                value={garminPassword}
+                onChange={(e) => setGarminPassword(e.target.value)}
+                placeholder="Пароль Garmin Connect"
+                feedback={false}
+                toggleMask
+                autoComplete="current-password"
+                className="w-full"
+                inputClassName="w-full"
+              />
+              {garminError && (
+                <div className="timeline-error" style={{ fontSize: '0.78rem' }}>
+                  {garminError}
+                </div>
+              )}
+              <div className="account-form-actions">
+                <Button
+                  onClick={() => void connectGarmin()}
+                  disabled={
+                    garminBusy ||
+                    !garminEmail.trim() ||
+                    !garminPassword
+                  }
+                >
+                  <AppIcon name="login" size={18} />
+                  <span>{garminBusy ? 'Входим…' : 'Подключить Garmin'}</span>
+                </Button>
+                <Button
+                  severity="secondary"
+                  text
+                  onClick={closeGarmin}
+                  disabled={garminBusy}
+                >
+                  Отмена
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       </Dialog>
     </div>

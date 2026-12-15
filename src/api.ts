@@ -90,6 +90,16 @@ export interface AdminUser {
   last_login_at: string | null;
 }
 
+export interface AdminGarminUser extends AdminUser {
+  allowed: boolean;
+}
+
+export interface AdminGarminAccess {
+  ok: true;
+  enabled: boolean;
+  items: AdminGarminUser[];
+}
+
 export interface AdminSettings {
   ok: true;
   activeEnv: 'production' | 'development';
@@ -2420,7 +2430,12 @@ export const api = {
     return request<{ ok: true; items: Tag[] }>('/tags');
   },
   async account() {
-    return request<{ ok: true; user: User; devices: Device[] }>('/account');
+    return request<{
+      ok: true;
+      user: User;
+      devices: Device[];
+      garminAvailable?: boolean;
+    }>('/account');
   },
   async profile() {
     return request<{ ok: true; profile: AthleteProfile }>('/account/profile');
@@ -2454,6 +2469,26 @@ export const api = {
       {
         method: 'POST',
         body: JSON.stringify({ apiKey, athleteId: athleteId ?? '' }),
+      }
+    );
+  },
+  async garminLogin(email: string, password: string) {
+    return request<{
+      ok: true;
+      mfaRequired: boolean;
+      method?: string;
+      device?: Device | null;
+    }>('/account/devices/garmin/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  },
+  async garminMfa(code: string) {
+    return request<{ ok: true; device: Device | null }>(
+      '/account/devices/garmin/mfa',
+      {
+        method: 'POST',
+        body: JSON.stringify({ code }),
       }
     );
   },
@@ -2609,6 +2644,21 @@ export const api = {
       error?: string;
       generatedAt?: string;
     }>('/admin/cloud');
+  },
+  async adminGarminAccess() {
+    return request<AdminGarminAccess>('/admin/garmin-access');
+  },
+  async adminSaveGarminAccess(payload: {
+    enabled: boolean;
+    userIds: string[];
+  }) {
+    return request<{ ok: true; enabled: boolean; userIds: string[] }>(
+      '/admin/garmin-access',
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }
+    );
   },
   async adminSaveSettings(payload: {
     activeEnv?: 'production' | 'development';
