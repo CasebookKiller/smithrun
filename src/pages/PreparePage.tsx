@@ -176,6 +176,28 @@ function readinessFileName(data: Readiness): string {
   return `gotovnost-${data.plannedRace?.date ?? todayIso()}`;
 }
 
+function readinessWarnings(data: Readiness): {
+  warnings: string[];
+  advice: string[];
+} {
+  const warnings = [...(data.warnings ?? [])];
+  const advice: string[] = [];
+  for (const item of data.advice) {
+    const slower = item.indexOf('медленнее цели на');
+    if (item.trim().startsWith('Прогноз') && slower !== -1) {
+      const tail = item
+        .slice(slower + 'медленнее цели на'.length)
+        .trim()
+        .replace(/\.+$/, '');
+      const text = `Прогноз медленнее цели на ${tail}.`;
+      if (!warnings.includes(text)) warnings.push(text);
+    } else {
+      advice.push(item);
+    }
+  }
+  return { warnings, advice };
+}
+
 function readinessText(data: Readiness, brand: string): string {
   const header = data.plannedRace
     ? `${data.plannedRace.name ?? 'Старт'} — ${fmtDay(data.plannedRace.date)}`
@@ -214,8 +236,16 @@ function readinessText(data: Readiness, brand: string): string {
       lines.push('', 'Ограничения:', ...data.plan.warnings.map((w) => `• ${w}`));
     }
   }
-  if (data.advice.length > 0) {
-    lines.push('', 'Рекомендации:', ...data.advice.map((item) => `• ${item}`));
+  const normalized = readinessWarnings(data);
+  if (normalized.warnings.length > 0) {
+    lines.push('', ...normalized.warnings);
+  }
+  if (normalized.advice.length > 0) {
+    lines.push(
+      '',
+      'Рекомендации:',
+      ...normalized.advice.map((item) => `• ${item}`)
+    );
   }
   lines.push('', `Рассчитано ${new Date().toLocaleDateString('ru-RU')}`);
   return lines.join('\n');
@@ -457,14 +487,15 @@ function renderReadinessCard(
   }
 
   const plan = data.plan;
+  const normalized = readinessWarnings(data);
 
   let ay = sy + 40;
-  if (data.advice.length > 0) {
+  if (normalized.advice.length > 0) {
     ctx.font = font(600, 36);
     ctx.fillStyle = '#e8a838';
     ctx.fillText('Рекомендации', innerLeft, ay);
     ay += 52;
-    for (const item of data.advice.slice(0, plan ? 3 : 4)) {
+    for (const item of normalized.advice.slice(0, plan ? 3 : 4)) {
       ctx.beginPath();
       ctx.arc(innerLeft + 12, ay - 8, 7, 0, Math.PI * 2);
       ctx.fillStyle = accent;
@@ -672,6 +703,8 @@ function ReadinessBlock({
     }
   };
 
+  const normalized = readinessWarnings(data);
+
   return (
     <div className="prep-readiness">
       <details className="prep-readiness-fold" open={autoOpenPlan}>
@@ -785,11 +818,17 @@ function ReadinessBlock({
         </div>
       )}
 
-      {data.advice.length > 0 && (
+      {normalized.warnings.map((warning) => (
+        <div className="prep-warning-note" key={warning}>
+          {warning}
+        </div>
+      ))}
+
+      {normalized.advice.length > 0 && (
         <>
           <div className="prep-subtitle">Рекомендации</div>
           <ul className="prep-advice">
-            {data.advice.map((item) => (
+            {normalized.advice.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>

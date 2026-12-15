@@ -923,6 +923,7 @@ export interface Readiness {
   level: 'ready' | 'almost' | 'low';
   verdict: string;
   advice: string[];
+  warnings?: string[];
   completedRaces: {
     count: number;
     recent: CompletedRace[];
