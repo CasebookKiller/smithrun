@@ -219,11 +219,11 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
+      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
     );
   } else if (data.plan) {
     lines.push(
-      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
+      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
     );
   }
   if (data.plan) {
@@ -538,7 +538,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#8ed08e';
     wrapCanvasText(
       ctx,
-      `К старту через ${plan.weeksAvailable} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
+      `К старту через ${plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
       innerLeft,
       planTop + 64,
       innerWidth,
@@ -817,7 +817,7 @@ function ReadinessBlock({
 
       {data.projection && (
         <div className="prep-projection-note">
-          {`К старту через ${data.projection.weeks} нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
+          {`К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
         </div>
       )}
 

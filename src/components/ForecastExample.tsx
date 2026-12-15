@@ -247,7 +247,7 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
 
                   <div className="prep-projection-note">
                     К старту через {data.weeks} нед. с учётом объёма,
-                    качества и длинных (проекция до 10%) ожидается{' '}
+                    качества, длинных и длительности подготовки (проекция до 10%) ожидается{' '}
                     {data.projected} · −{data.improvementPct}%
                   </div>
 
