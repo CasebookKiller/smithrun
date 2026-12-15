@@ -10,7 +10,7 @@ export default function MedicalWarning({
   acknowledgedAt = null,
   checked = false,
   onCheckedChange,
-  title = 'Медицинские показатели',
+  title = 'Медицинское предупреждение',
 }: {
   acknowledgedAt?: string | null;
   checked?: boolean;
