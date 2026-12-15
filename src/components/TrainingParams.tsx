@@ -29,6 +29,14 @@ const QUALITY_KIND_OPTIONS: Array<{ key: string; label: string }> = [
   { key: 'hills', label: 'Горки' },
 ];
 
+const PERIODIZATION_OPTIONS: Array<{
+  value: AthleteSettings['periodization'];
+  label: string;
+}> = [
+  { value: 'linear', label: 'Линейная' },
+  { value: 'block', label: 'Блочная' },
+];
+
 const DELOAD_PATTERN_OPTIONS: Array<{
   value: AthleteSettings['deloadPattern'];
   label: string;
@@ -361,6 +369,29 @@ export default function TrainingParams() {
           {medicalAck?.acknowledged && medicalAck.ackAt
             ? ` · предупреждение: ознакомлен ${formatMedicalAck(medicalAck.ackAt)}`
             : ''}
+        </span>
+      </div>
+
+      <div className="param-row">
+        <span className="param-label">Периодизация</span>
+        <div className="param-chips">
+          {PERIODIZATION_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`prep-chip${
+                settings.periodization === option.value ? ' is-active' : ''
+              }`}
+              onClick={() => update({ periodization: option.value })}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <span className="param-hint">
+          {settings.periodization === 'block'
+            ? 'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
+            : 'База → развитие → пик → тейпер; классическая последовательная подготовка'}
         </span>
       </div>
 
