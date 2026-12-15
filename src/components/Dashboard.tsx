@@ -1094,7 +1094,7 @@ export default function Dashboard({
               <Button
                 size="small"
                 text
-                onClick={onOpenPlan}
+                onClick={() => onOpenPrepare(nextRace.id)}
               >
                 Открыть
               </Button>
