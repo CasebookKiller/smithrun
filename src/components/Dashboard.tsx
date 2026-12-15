@@ -1007,7 +1007,6 @@ export default function Dashboard({
               <AppIcon name="trending_up" size={18} /> Сводка за период
             </span>
             <div className="prep-period" title="Меняет только сводку, не оценку формы">
-              <span className="dash-period-hint">окно</span>
               {PERIODS.map((period) => (
                 <button
                   key={period}

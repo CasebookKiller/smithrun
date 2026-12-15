@@ -2346,6 +2346,25 @@ body::before {
   flex-wrap: wrap;
 }
 
+.dash-form .dash-head {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dash-form .dash-head .prep-period {
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+
+.dash-form .dash-title {
+  white-space: nowrap;
+}
+
+.dash .prep-chip {
+  white-space: nowrap;
+}
+
 .dash-title {
   display: inline-flex;
   align-items: center;
@@ -8009,7 +8028,12 @@ button.dash-bar-col {
   /* Главная: плотные переключатели и ссылки — удобные цели нажатия */
   .dash .prep-chip {
     min-height: 44px;
-    padding-inline: 0.75rem;
+    padding-inline: 0.4rem;
+    font-size: 0.68rem;
+  }
+
+  .dash-form .dash-title {
+    font-size: 0.84rem;
   }
 
   .dash .dash-info-chip {
