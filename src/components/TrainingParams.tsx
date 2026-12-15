@@ -34,6 +34,7 @@ const DELOAD_PATTERN_OPTIONS: Array<{
   label: string;
 }> = [
   { value: 'auto', label: 'Авто' },
+  { value: '1:1', label: '1:1' },
   { value: '2:1', label: '2:1' },
   { value: '3:1', label: '3:1' },
   { value: '4:1', label: '4:1' },
@@ -41,8 +42,9 @@ const DELOAD_PATTERN_OPTIONS: Array<{
 
 function deloadPatternHint(pattern: AthleteSettings['deloadPattern']): string {
   if (pattern === 'auto') {
-    return '2:1 — низкая база или 3 дня; 4:1 — подготовленные с высоким объёмом и длинным циклом; иначе 3:1';
+    return '1:1 — очень низкая база; 2:1 — небольшая база или 3 дня; 4:1 — подготовленные с высоким объёмом; иначе 3:1';
   }
+  if (pattern === '1:1') return '1 рабочая неделя + разгрузка — для очень низкой базы и возвращения';
   if (pattern === '2:1') return '2 рабочие недели + разгрузка — безопаснее при небольшой базе';
   if (pattern === '4:1') return '4 рабочие недели + разгрузка — для подготовленных с высоким объёмом';
   return '3 рабочие недели + разгрузка — стандартный цикл';

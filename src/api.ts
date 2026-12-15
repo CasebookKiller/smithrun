@@ -421,7 +421,7 @@ export interface AthleteSettings {
   minLongKm: number;
   nutritionEnabled: boolean;
   advancedMode: boolean;
-  deloadPattern: 'auto' | '2:1' | '3:1' | '4:1';
+  deloadPattern: 'auto' | '1:1' | '2:1' | '3:1' | '4:1';
   planQualityTypes: string[];
   planMaxQuality: number;
   planStrength: boolean;
