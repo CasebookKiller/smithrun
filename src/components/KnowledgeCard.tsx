@@ -11,7 +11,7 @@ export default function KnowledgeCard() {
     <section className="knowledge-card">
       <div className="knowledge-card-head">
         <AppIcon name="menu_book" size={18} />
-        <b>Знания</b>
+        <h2 className="knowledge-card-title">Знания</h2>
         <span className="knowledge-card-note">
           методика, термины, разборы
         </span>

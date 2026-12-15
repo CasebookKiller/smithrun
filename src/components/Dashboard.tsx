@@ -1003,9 +1003,7 @@ export default function Dashboard({
       <div className="dash-grid">
         <article className="dash-card dash-form">
           <div className="dash-head">
-            <span className="dash-title">
-              <AppIcon name="trending_up" size={18} /> Сводка за период
-            </span>
+            <h2 className="dash-title"><AppIcon name="trending_up" size={18} /> Сводка за период</h2>
             <div className="prep-period" title="Меняет только сводку, не оценку формы">
               {PERIODS.map((period) => (
                 <button
@@ -1123,9 +1121,7 @@ export default function Dashboard({
         {progression?.next && (
           <article className="dash-card dash-level">
             <div className="dash-head">
-              <span className="dash-title">
-                <AppIcon name="military_tech" size={18} /> Следующий уровень
-              </span>
+              <h2 className="dash-title"><AppIcon name="military_tech" size={18} /> Следующий уровень</h2>
               <span className="dash-level-target">
                 {progression.next.label}
               </span>
@@ -1166,9 +1162,7 @@ export default function Dashboard({
         {progression && !progression.next && (
           <article className="dash-card dash-level">
             <div className="dash-head">
-              <span className="dash-title">
-                <AppIcon name="military_tech" size={18} /> Лестница уровней
-              </span>
+              <h2 className="dash-title"><AppIcon name="military_tech" size={18} /> Лестница уровней</h2>
             </div>
             <div className="dash-level-note">
               Пройдены все уровни до 100 км.
@@ -1178,9 +1172,7 @@ export default function Dashboard({
 
         <article className="dash-card dash-next">
           <div className="dash-head">
-            <span className="dash-title">
-              <AppIcon name="flag" size={18} /> Ближайший старт
-            </span>
+            <h2 className="dash-title"><AppIcon name="flag" size={18} /> Ближайший старт</h2>
           </div>
           {nextRace ? (
             <>
@@ -1236,9 +1228,7 @@ export default function Dashboard({
 
         <article className="dash-card dash-week">
           <div className="dash-head">
-            <span className="dash-title">
-              <AppIcon name="calendar_month" size={18} /> Текущая неделя
-            </span>
+            <h2 className="dash-title"><AppIcon name="calendar_month" size={18} /> Текущая неделя</h2>
           </div>
           {globalPlan && currentWeek ? (
             <>
@@ -1279,8 +1269,7 @@ export default function Dashboard({
         {morning && (
           <article className="dash-card dash-morning">
             <div className="dash-head">
-              <span className="dash-title">
-                <AppIcon name="wb_sunny" size={18} /> Оценка готовности
+              <h2 className="dash-title"><AppIcon name="wb_sunny" size={18} /> Оценка готовности
                 <a
                   className="dash-info-chip"
                   href={learnPath('gotovnost-kak-schitaem')}
@@ -1288,8 +1277,7 @@ export default function Dashboard({
                   aria-label="Как считается оценка готовности"
                 >
                   ?
-                </a>
-              </span>
+                </a></h2>
               {morning.readiness.status && (
                 <span
                   className={`load-status is-${morning.readiness.status.key}`}
@@ -1343,9 +1331,7 @@ export default function Dashboard({
         {summary && (
           <article className="dash-card dash-metrics">
             <div className="dash-head">
-              <span className="dash-title">
-                <AppIcon name="monitoring" size={18} /> Метрики
-              </span>
+              <h2 className="dash-title"><AppIcon name="monitoring" size={18} /> Метрики</h2>
               <div className="dash-head-actions">
                 <span className="dash-period-hint">{days} дн.</span>
                 <Button
@@ -1491,10 +1477,8 @@ export default function Dashboard({
         {load?.current && (
           <article className="dash-card dash-load">
             <div className="dash-head">
-              <span className="dash-title">
-                <AppIcon name="battery_charging_full" size={18} /> Нагрузка и
-                восстановление
-              </span>
+              <h2 className="dash-title"><AppIcon name="battery_charging_full" size={18} /> Нагрузка и
+                восстановление</h2>
               <span
                 className={`load-status is-${load.current.status.key}`}
               >
@@ -1648,9 +1632,7 @@ export default function Dashboard({
 
         <article className="dash-card dash-notes">
           <div className="dash-head">
-            <span className="dash-title">
-              <AppIcon name="edit_note" size={18} /> Записи и заметки
-            </span>
+            <h2 className="dash-title"><AppIcon name="edit_note" size={18} /> Записи и заметки</h2>
           </div>
           <div className="dash-note-stats">
             <span className="dash-note-total">

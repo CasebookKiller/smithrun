@@ -91,8 +91,7 @@ export default function HrZonesCard({
   return (
     <article className="dash-card dash-zones">
       <div className="dash-head">
-        <span className="dash-title">
-          <AppIcon name="favorite" size={18} /> Пульсовые зоны
+        <h2 className="dash-title"><AppIcon name="favorite" size={18} /> Пульсовые зоны
           <a
             className="dash-info-chip"
             href={withBase('/learn/pulsovye-zony-tanaka-karvonen')}
@@ -100,8 +99,7 @@ export default function HrZonesCard({
             aria-label="Как считаются пульсовые зоны"
           >
             ?
-          </a>
-        </span>
+          </a></h2>
         <div className="dash-zones-head">
           <span className="dash-zones-summary">
             {!periods && periodDays ? `за ${periodDays} дн. · ` : ''}

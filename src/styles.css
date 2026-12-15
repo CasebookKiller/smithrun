@@ -2369,8 +2369,10 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: inherit;
 }
 
 .dash-stats {
@@ -10620,7 +10622,10 @@ button.dash-bar-col {
   font-size: 0.86rem;
 }
 
-.knowledge-card-head > b {
+.knowledge-card-head > b,
+.knowledge-card-title {
+  margin: 0;
+  font-size: inherit;
   font-weight: 600;
 }
 
