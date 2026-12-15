@@ -185,12 +185,15 @@ function readinessWarnings(data: Readiness): {
   for (const item of data.advice) {
     const slower = item.indexOf('медленнее цели на');
     if (item.trim().startsWith('Прогноз') && slower !== -1) {
-      const tail = item
-        .slice(slower + 'медленнее цели на'.length)
-        .trim()
-        .replace(/\.+$/, '');
-      const text = `Прогноз медленнее цели на ${tail}.`;
-      if (!warnings.includes(text)) warnings.push(text);
+      if (data.targetTimeSec != null) {
+        const compareSec =
+          data.projection?.projectedSec ?? data.predictedSec;
+        const gap = compareSec - data.targetTimeSec;
+        if (gap > 0) {
+          const text = `Прогноз медленнее цели на ${fmtTarget(gap)}.`;
+          if (!warnings.includes(text)) warnings.push(text);
+        }
+      }
     } else {
       advice.push(item);
     }
