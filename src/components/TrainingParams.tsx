@@ -222,7 +222,7 @@ export default function TrainingParams() {
   };
 
   const selectOrdinary = () => {
-    update({ advancedMode: false });
+    update({ advancedMode: false, peakLimitKm: null });
     setMedicalAckPending(false);
   };
 
@@ -372,30 +372,33 @@ export default function TrainingParams() {
         </span>
       </div>
 
-      <div className="param-row">
-        <span className="param-label">Потолок объёма</span>
-        <InputNumber
-          value={settings.peakLimitKm}
-          onValueChange={(e) =>
-            update({
-              peakLimitKm: e.value == null ? null : Number(e.value),
-            })
-          }
-          allowEmpty
-          min={5}
-          max={300}
-          maxFractionDigits={1}
-          suffix=" км/нед"
-          placeholder="Авто"
-          locale="ru-RU"
-          useGrouping={false}
-          inputClassName="prep-number-sm"
-        />
-        <span className="param-hint">
-          пусто — автоматически по профилю и режиму; значение только снижает
-          верхнюю границу, текущий объём не срезается
-        </span>
-      </div>
+      {settings.advancedMode && (
+        <div className="param-row">
+          <span className="param-label">Потолок объёма</span>
+          <InputNumber
+            value={settings.peakLimitKm}
+            onValueChange={(e) =>
+              update({
+                peakLimitKm: e.value == null ? null : Number(e.value),
+              })
+            }
+            allowEmpty
+            min={5}
+            max={300}
+            maxFractionDigits={1}
+            suffix=" км/нед"
+            placeholder="Авто"
+            locale="ru-RU"
+            useGrouping={false}
+            inputClassName="prep-number-sm"
+          />
+          <span className="param-hint">
+            только для подготовленного режима: пусто — автоматически по
+            профилю и личному максимуму; значение только снижает верхнюю
+            границу, текущий объём не срезается
+          </span>
+        </div>
+      )}
 
       <div className="param-row">
         <span className="param-label">Периодизация</span>
