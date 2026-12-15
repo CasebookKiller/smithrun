@@ -6,17 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
-import { Dialog } from 'primereact/dialog';
 
 import {
   api,
   type AthleteSettings,
   type CatalogItem,
   type DayKey,
-  type MedicalAckInfo,
 } from '../api';
-import MedicalWarning from './MedicalWarning';
-import { formatMedicalAck } from '../lib/medicalWarning';
 import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
 import AppIcon from './AppIcon';
 
@@ -77,16 +73,11 @@ export default function TrainingParams({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
-  const [medicalAck, setMedicalAck] = useState<MedicalAckInfo | null>(null);
-  const [medicalAckPending, setMedicalAckPending] = useState(false);
-  const [warningOpen, setWarningOpen] = useState(false);
-  const [warningChecked, setWarningChecked] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await api.trainingSettings();
       setSettings(res.settings);
-      setMedicalAck(res.medicalAck ?? null);
     } catch {
       setNotice('Не удалось загрузить параметры');
     }
@@ -212,18 +203,11 @@ export default function TrainingParams({
     try {
       const res = await api.saveTrainingSettings({
         ...settings,
-        ...(medicalAckPending ? { medicalAck: true } : {}),
       });
       setSettings(res.settings);
-      setMedicalAck(res.medicalAck ?? medicalAck);
-      setMedicalAckPending(false);
       setNotice('Сохранено');
-    } catch (err) {
-      setNotice(
-        (err as { message?: string }).message === 'medical_ack_required'
-          ? 'Нужно подтвердить медицинское предупреждение'
-          : 'Не удалось сохранить'
-      );
+    } catch {
+      setNotice('Не удалось сохранить');
     } finally {
       setSaving(false);
     }
@@ -231,25 +215,10 @@ export default function TrainingParams({
 
   const selectOrdinary = () => {
     update({ advancedMode: false, peakLimitKm: null });
-    setMedicalAckPending(false);
   };
 
   const selectPrepared = () => {
-    if (!settings || settings.advancedMode) return;
-    if (medicalAck?.acknowledged || medicalAckPending) {
-      update({ advancedMode: true });
-      return;
-    }
-    setWarningChecked(false);
-    setWarningOpen(true);
-  };
-
-  const confirmPrepared = () => {
-    if (!warningChecked) return;
     update({ advancedMode: true });
-    setMedicalAckPending(true);
-    setWarningOpen(false);
-    setNotice(null);
   };
 
   if (!settings) {
@@ -374,9 +343,6 @@ export default function TrainingParams({
           {settings.advancedMode
             ? 'Расширенные потолки объёма и индивидуальный запас роста'
             : 'Базовые потоки и ограничения для любителей'}
-          {medicalAck?.acknowledged && medicalAck.ackAt
-            ? ` · предупреждение: ознакомлен ${formatMedicalAck(medicalAck.ackAt)}`
-            : ''}
         </span>
       </div>
 
@@ -706,38 +672,6 @@ export default function TrainingParams({
       )}
       </div>
 
-      <Dialog
-        visible={warningOpen}
-        onHide={() => setWarningOpen(false)}
-        header="Для подготовленных бегунов"
-        className="medical-warning-dialog mobile-compact-dialog"
-        style={{ width: '520px', maxWidth: '94vw' }}
-        modal
-      >
-        <div className="medical-warning-dialog-body">
-          <MedicalWarning
-            checked={warningChecked}
-            onCheckedChange={setWarningChecked}
-            title="Перед включением режима"
-          />
-          <div className="medical-warning-actions">
-            <Button
-              size="small"
-              disabled={!warningChecked}
-              onClick={confirmPrepared}
-            >
-              Подтвердить и включить
-            </Button>
-            <Button
-              size="small"
-              text
-              onClick={() => setWarningOpen(false)}
-            >
-              Отмена
-            </Button>
-          </div>
-        </div>
-      </Dialog>
     </section>
   );
 }
