@@ -1042,7 +1042,7 @@ export default function PreparePage({
       setFormError('Укажи дистанцию.');
       return;
     }
-    const needsMedicalAck = form.distance > 10;
+    const needsMedicalAck = form.distance >= 10;
     const alreadyAcked = medicalAck?.acknowledged === true;
     if (needsMedicalAck && !alreadyAcked && !form.medicalAck) {
       setFormError('Подтвердите ознакомление с медицинским предупреждением.');
@@ -1256,7 +1256,7 @@ export default function PreparePage({
                       />
                     </div>
     
-                    {form.distance != null && form.distance > 10 && (
+                    {form.distance != null && form.distance >= 10 && (
                       <MedicalWarning
                         acknowledgedAt={
                           medicalAck?.acknowledged ? medicalAck.ackAt : null

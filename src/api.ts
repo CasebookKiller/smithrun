@@ -421,6 +421,7 @@ export interface AthleteSettings {
   minLongKm: number;
   nutritionEnabled: boolean;
   advancedMode: boolean;
+  peakLimitKm: number | null;
   periodization: 'linear' | 'block';
   deloadPattern: 'auto' | '1:1' | '2:1' | '3:1' | '4:1';
   planQualityTypes: string[];
