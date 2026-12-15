@@ -10,7 +10,33 @@ import { api, type AdminUser } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
-export default function GarminAccessCard({ users }: { users: AdminUser[] }) {
+type AccessProvider = 'garmin' | 'coros';
+
+export default function GarminAccessCard({
+  users,
+  provider = 'garmin',
+}: {
+  users: AdminUser[];
+  provider?: AccessProvider;
+}) {
+  const meta =
+    provider === 'coros'
+      ? {
+          title: 'COROS (OAuth, экспериментально)',
+          hint: 'Официальный OAuth 2.0 через COROS MCP (без пароля). Запасной вход по логину/паролю реализован в API, но выключен и в интерфейсе не показывается. Доступ открывается только выбранным пользователям.',
+          switchLabel: 'Разрешить подключение COROS',
+          error: 'Не удалось загрузить доступ COROS',
+          saved: 'Доступ COROS сохранён',
+          saveError: 'Не удалось сохранить доступ COROS',
+        }
+      : {
+          title: 'Garmin Connect (логин и пароль)',
+          hint: 'Неофициальное подключение по email и паролю Garmin Connect. Пока доступно только выбранным пользователям. Пароль не сохраняется — в аккаунте остаются только токены Garmin.',
+          switchLabel: 'Разрешить Garmin по логину и паролю',
+          error: 'Не удалось загрузить доступ Garmin',
+          saved: 'Доступ Garmin сохранён',
+          saveError: 'Не удалось сохранить доступ Garmin',
+        };
   const [enabled, setEnabled] = useState(false);
   const [allowed, setAllowed] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -22,17 +48,17 @@ export default function GarminAccessCard({ users }: { users: AdminUser[] }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.adminGarminAccess();
+      const res = await api.adminProviderAccess(provider);
       setEnabled(res.enabled);
       setAllowed(
         new Set(res.items.filter((item) => item.allowed).map((item) => item.id))
       );
     } catch {
-      setError('Не удалось загрузить доступ Garmin');
+      setError(meta.error);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [provider]);
 
   useEffect(() => {
     void load();
@@ -53,13 +79,13 @@ export default function GarminAccessCard({ users }: { users: AdminUser[] }) {
     setError(null);
     setNotice(null);
     try {
-      await api.adminSaveGarminAccess({
+      await api.adminSaveProviderAccess(provider, {
         enabled,
         userIds: [...allowed],
       });
-      setNotice('Доступ Garmin сохранён');
+      setNotice(meta.saved);
     } catch {
-      setError('Не удалось сохранить доступ Garmin');
+      setError(meta.saveError);
     } finally {
       setBusy(false);
     }
@@ -69,17 +95,13 @@ export default function GarminAccessCard({ users }: { users: AdminUser[] }) {
     <section className="account-card">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="watch" size={20} /> Garmin Connect (логин и пароль)
+          <AppIcon name="watch" size={20} /> {meta.title}
         </span>
         <span className={`survey-state${enabled ? ' is-on' : ''}`}>
           {enabled ? 'включено' : 'выключено'}
         </span>
       </div>
-      <div className="account-hint">
-        Неофициальное подключение по email и паролю Garmin Connect. Пока
-        доступно только выбранным пользователям. Пароль не сохраняется — в
-        аккаунте остаются только токены Garmin.
-      </div>
+      <div className="account-hint">{meta.hint}</div>
       {loading ? (
         <div className="account-hint">
           <LogoSpinner /> Загружаем…
@@ -94,7 +116,7 @@ export default function GarminAccessCard({ users }: { users: AdminUser[] }) {
                 setEnabled(Boolean(e.value));
                 setNotice(null);
               }}
-              aria-label="Разрешить Garmin по логину и паролю"
+              aria-label={meta.switchLabel}
             />
           </div>
           <div className="account-subtitle">Кому разрешено</div>

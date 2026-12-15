@@ -38,6 +38,7 @@ interface Props {
 const ZEPP = 'zepp-direct';
 const ICU = 'intervals-icu';
 const GARMIN = 'garmin';
+const COROS = 'coros';
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -63,6 +64,26 @@ function ageFromBirthDate(value: string | null): number | null {
     age -= 1;
   }
   return age >= 0 && age <= 120 ? age : null;
+}
+
+const COROS_REGION_LABELS: Record<string, string> = {
+  eu: 'Европа',
+  us: 'США',
+  cn: 'Китай',
+};
+
+function corosErrorText(code: string): string {
+  const map: Record<string, string> = {
+    coros_not_available: 'Подключение COROS пока недоступно для вашего аккаунта.',
+    coros_oauth_failed: 'Не удалось подключить COROS. Попробуйте ещё раз.',
+    coros_reauth_required: 'Доступ COROS истёк — переподключите аккаунт.',
+    coros_rate_limited: 'COROS временно ограничил запросы. Попробуйте позже.',
+    coros_unreachable: 'COROS не отвечает. Попробуйте позже.',
+    coros_mcp_error: 'COROS вернул ошибку при обмене данными.',
+    coros_fallback_disabled: 'Запасной вход COROS сейчас выключен.',
+    coros_fallback_mfa_unsupported: 'COROS требует подтверждение входа — используйте OAuth-подключение.',
+  };
+  return map[code] ?? 'Не удалось подключить COROS.';
 }
 
 export default function AccountPage({
@@ -114,6 +135,11 @@ export default function AccountPage({
   const [garminBusy, setGarminBusy] = useState(false);
   const [garminError, setGarminError] = useState<string | null>(null);
   const [garminNotice, setGarminNotice] = useState<string | null>(null);
+  // COROS: официальный OAuth 2.0 через COROS MCP (только для открытых).
+  const [corosAvailable, setCorosAvailable] = useState(false);
+  const [corosRegion, setCorosRegion] = useState<'eu' | 'us' | 'cn'>('eu');
+  const [corosBusy, setCorosBusy] = useState(false);
+  const [corosError, setCorosError] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -156,6 +182,7 @@ export default function AccountPage({
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
   const icu = devices.find((d) => d.provider === ICU) ?? null;
   const garmin = devices.find((d) => d.provider === GARMIN) ?? null;
+  const coros = devices.find((d) => d.provider === COROS) ?? null;
 
   const load = useCallback(async () => {
     setError(null);
@@ -167,6 +194,7 @@ export default function AccountPage({
     if (acc.status === 'fulfilled') {
       setDevices(acc.value.devices);
       setGarminAvailable(acc.value.garminAvailable === true);
+      setCorosAvailable(acc.value.corosAvailable === true);
     }
     if (ids.status === 'fulfilled') setIdentities(ids.value.items);
     if (prof.status === 'fulfilled') setProfile(prof.value.profile);
@@ -198,6 +226,28 @@ export default function AccountPage({
     }, 150);
     return () => window.clearTimeout(timer);
   }, [focusImport]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const corosResult = params.get('coros');
+    const corosError = params.get('coros_error');
+    if (corosResult === 'connected') {
+      setNotice('COROS подключён — тренировки синхронизируются в фоне');
+    } else if (corosError) {
+      setError(corosErrorText(corosError));
+    }
+    if (corosResult || corosError) {
+      params.delete('coros');
+      params.delete('coros_error');
+      const qs = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const openForm = () => {
     setToken('');
@@ -493,6 +543,38 @@ export default function AccountPage({
       setGarminError('Не удалось отвязать Garmin');
     } finally {
       setGarminBusy(false);
+    }
+  };
+
+  const corosErrorMessage = (err: unknown): string => {
+    const raw = err as { message?: string; payload?: { error?: string } };
+    return corosErrorText(raw.payload?.error ?? raw.message ?? '');
+  };
+
+  const connectCoros = async () => {
+    setCorosBusy(true);
+    setCorosError(null);
+    try {
+      const res = await api.corosConnectStart(corosRegion);
+      window.location.assign(res.authorizeUrl);
+    } catch (err) {
+      setCorosError(corosErrorMessage(err));
+      setCorosBusy(false);
+    }
+  };
+
+  const unlinkCoros = async () => {
+    if (!window.confirm('Отвязать COROS?')) return;
+    setCorosBusy(true);
+    setCorosError(null);
+    try {
+      await api.unlinkDevice(COROS);
+      await load();
+      setNotice('COROS отвязан');
+    } catch {
+      setCorosError('Не удалось отвязать COROS');
+    } finally {
+      setCorosBusy(false);
     }
   };
 
@@ -1003,6 +1085,102 @@ export default function AccountPage({
                     <Button onClick={openGarmin} disabled={garminBusy}>
                       <AppIcon name="link" size={18} />
                       <span>Подключить Garmin</span>
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {(corosAvailable || coros) && (
+            <>
+              <div className="account-divider" />
+              {coros ? (
+                <div className="account-device">
+                  <div className="account-row">
+                    <span className="account-label">COROS</span>
+                    <b>
+                      {COROS_REGION_LABELS[
+                        typeof coros.meta?.region === 'string'
+                          ? coros.meta.region
+                          : 'eu'
+                      ] ?? 'подключён'}
+                    </b>
+                  </div>
+                  <div className="account-row">
+                    <span className="account-label">Привязан</span>
+                    <span>
+                      {new Date(coros.createdAt).toLocaleString('ru-RU')}
+                    </span>
+                  </div>
+                  <p className="account-text">
+                    Официальное подключение через COROS OAuth 2.0 (доступ через
+                    COROS MCP). Пароль COROS нам не передаётся.
+                  </p>
+                  {corosError && (
+                    <div className="account-error">{corosError}</div>
+                  )}
+                  <div className="account-actions">
+                    {corosAvailable && (
+                      <Button
+                        severity="secondary"
+                        outlined
+                        onClick={() => {
+                          setCorosError(null);
+                          void connectCoros();
+                        }}
+                        disabled={corosBusy}
+                      >
+                        <AppIcon name="login" size={18} />
+                        <span>Переподключить COROS</span>
+                      </Button>
+                    )}
+                    <Button
+                      severity="danger"
+                      outlined
+                      onClick={() => void unlinkCoros()}
+                      disabled={corosBusy}
+                    >
+                      <AppIcon name="link_off" size={18} />
+                      <span>Отвязать</span>
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="account-device">
+                  <div className="account-card-head account-device-head">
+                    <span className="account-title">
+                      <AppIcon name="watch" size={20} /> COROS
+                    </span>
+                  </div>
+                  <p className="account-text">
+                    Официальное подключение через COROS OAuth 2.0 (COROS MCP):
+                    вы войдёте на сайте COROS и разрешите доступ к тренировкам
+                    и здоровью. Пароль COROS в «Смитран» не передаётся.
+                    Функция пока доступна тестовым пользователям.
+                  </p>
+                  {corosError && (
+                    <div className="account-error">{corosError}</div>
+                  )}
+                  <div className="account-actions">
+                    <Dropdown
+                      value={corosRegion}
+                      options={[
+                        { label: 'Регион: Европа', value: 'eu' },
+                        { label: 'Регион: США', value: 'us' },
+                        { label: 'Регион: Китай', value: 'cn' },
+                      ]}
+                      onChange={(e) =>
+                        setCorosRegion(e.value as 'eu' | 'us' | 'cn')
+                      }
+                      className="prep-number-sm"
+                    />
+                    <Button
+                      onClick={() => void connectCoros()}
+                      disabled={corosBusy}
+                    >
+                      <AppIcon name="link" size={18} />
+                      <span>{corosBusy ? 'Переходим…' : 'Подключить COROS'}</span>
                     </Button>
                   </div>
                 </div>

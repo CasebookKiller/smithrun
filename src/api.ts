@@ -2435,6 +2435,7 @@ export const api = {
       user: User;
       devices: Device[];
       garminAvailable?: boolean;
+      corosAvailable?: boolean;
     }>('/account');
   },
   async profile() {
@@ -2491,6 +2492,16 @@ export const api = {
         body: JSON.stringify({ code }),
       }
     );
+  },
+  async corosConnectStart(region: 'eu' | 'us' | 'cn') {
+    return request<{
+      ok: true;
+      authorizeUrl: string;
+      region: 'eu' | 'us' | 'cn';
+    }>('/account/devices/coros/connect', {
+      method: 'POST',
+      body: JSON.stringify({ region }),
+    });
   },
   async unlinkDevice(provider: string) {
     return request<{ ok: true }>(
@@ -2654,6 +2665,21 @@ export const api = {
   }) {
     return request<{ ok: true; enabled: boolean; userIds: string[] }>(
       '/admin/garmin-access',
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+  async adminProviderAccess(provider: 'garmin' | 'coros') {
+    return request<AdminGarminAccess>(`/admin/${provider}-access`);
+  },
+  async adminSaveProviderAccess(
+    provider: 'garmin' | 'coros',
+    payload: { enabled: boolean; userIds: string[] }
+  ) {
+    return request<{ ok: true; enabled: boolean; userIds: string[] }>(
+      `/admin/${provider}-access`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
