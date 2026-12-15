@@ -33,6 +33,8 @@ import LogoSpinner from '../components/LogoSpinner';
 
 interface Props {
   isOwner: boolean;
+  focusCurrentWeek?: boolean;
+  onFocusCurrentWeekHandled?: () => void;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenImport: () => void;
@@ -131,6 +133,8 @@ function stridePace(secPer100m: number): string {
 
 export default function TrainingPage({
   isOwner,
+  focusCurrentWeek = false,
+  onFocusCurrentWeekHandled,
   onBack,
   onOpenAccount,
   onOpenImport,
@@ -439,6 +443,8 @@ export default function TrainingPage({
               isOwner={isOwner}
               onOpenPrepare={onOpenPrepare}
               onOpenRace={onOpenRace}
+              focusCurrentWeek={focusCurrentWeek}
+              onFocusCurrentWeekHandled={onFocusCurrentWeekHandled}
             />
             <KnowledgeCard />
           </>

@@ -28,6 +28,8 @@ interface ViewProps {
   isOwner: boolean;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
+  focusCurrentWeek?: boolean;
+  onFocusCurrentWeekHandled?: () => void;
 }
 
 /** Что стоит за короткой формулировкой качественной тренировки. */
@@ -153,6 +155,8 @@ export function GlobalPlanView({
   isOwner,
   onOpenPrepare,
   onOpenRace,
+  focusCurrentWeek = false,
+  onFocusCurrentWeekHandled,
 }: ViewProps) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [loading, setLoading] = useState(true);
@@ -556,6 +560,8 @@ export function GlobalPlanView({
                   saved={saved}
                   today={today}
                   readiness={morning}
+                  focusCurrentWeek={focusCurrentWeek}
+                  onFocusCurrentWeekHandled={onFocusCurrentWeekHandled}
                   onStatus={(workoutId, status) =>
                     void setWorkoutStatus(workoutId, status)
                   }

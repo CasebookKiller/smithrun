@@ -128,6 +128,8 @@ export default function PlanBoard({
   saved,
   today,
   readiness,
+  focusCurrentWeek = false,
+  onFocusCurrentWeekHandled,
   onStatus,
   onReadinessAction,
 }: {
@@ -135,6 +137,8 @@ export default function PlanBoard({
   saved: SavedPlan | null;
   today: string;
   readiness: MorningReadiness | null;
+  focusCurrentWeek?: boolean;
+  onFocusCurrentWeekHandled?: () => void;
   onStatus: (
     workoutId: string,
     status: 'planned' | 'done' | 'missed'
@@ -180,6 +184,24 @@ export default function PlanBoard({
   useEffect(() => {
     if (current) setSelectedWeek(current.week);
   }, [current?.week]);
+
+  useEffect(() => {
+    if (!focusCurrentWeek) return;
+    if (!current) {
+      onFocusCurrentWeekHandled?.();
+      return;
+    }
+    if (selectedWeek !== current.week) {
+      setSelectedWeek(current.week);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const el = document.querySelector('.plan-week-block.is-current');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      onFocusCurrentWeekHandled?.();
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [focusCurrentWeek, current?.week, selectedWeek]);
 
   const savedByKey = new Map(
     (saved?.workouts ?? []).map((workout) => [

@@ -140,6 +140,7 @@ export default function App() {
   const [focusRaceId, setFocusRaceId] = useState<string | null>(
     focusRaceFromHash
   );
+  const [focusTrainingCurrentWeek, setFocusTrainingCurrentWeek] = useState(false);
   // Переход из онбординга: сразу открыть форму нового старта.
   const [prepareAutoCreate, setPrepareAutoCreate] = useState(false);
   // Переход из «Данных для прогноза»: раскрыть «Устройства» в аккаунте.
@@ -372,6 +373,7 @@ export default function App() {
   const navigate = (next: View, raceId?: string) => {
     if (next !== 'prepare') setPrepareAutoCreate(false);
     if (next !== 'account') setAccountFocusImport(false);
+    if (next !== 'training') setFocusTrainingCurrentWeek(false);
     if (next === 'register') {
       pushPath('/register');
       setView('register');
@@ -549,6 +551,8 @@ export default function App() {
     return (
       <TrainingPage
         isOwner={user?.role === 'owner'}
+        focusCurrentWeek={focusTrainingCurrentWeek}
+        onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenImport={() => {
@@ -634,7 +638,10 @@ export default function App() {
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
       onOpenTraining={() => navigate('training')}
-      onOpenPlan={() => navigate('training')}
+      onOpenPlan={() => {
+        setFocusTrainingCurrentWeek(true);
+        navigate('training');
+      }}
       onOpenNotes={() => navigate('notes')}
     />
   );
