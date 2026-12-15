@@ -2436,6 +2436,10 @@ export const api = {
       devices: Device[];
       garminAvailable?: boolean;
       corosAvailable?: boolean;
+      polarAvailable?: boolean;
+      polarConfigured?: boolean;
+      suuntoAvailable?: boolean;
+      suuntoConfigured?: boolean;
     }>('/account');
   },
   async profile() {
@@ -2502,6 +2506,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ region }),
     });
+  },
+  async polarConnectStart() {
+    return request<{ ok: true; authorizeUrl: string }>(
+      '/account/devices/polar/connect',
+      { method: 'POST', body: JSON.stringify({}) }
+    );
+  },
+  async suuntoConnectStart() {
+    return request<{ ok: true; authorizeUrl: string }>(
+      '/account/devices/suunto/connect',
+      { method: 'POST', body: JSON.stringify({}) }
+    );
   },
   async unlinkDevice(provider: string) {
     return request<{ ok: true }>(
@@ -2671,11 +2687,11 @@ export const api = {
       }
     );
   },
-  async adminProviderAccess(provider: 'garmin' | 'coros') {
+  async adminProviderAccess(provider: 'garmin' | 'coros' | 'polar' | 'suunto') {
     return request<AdminGarminAccess>(`/admin/${provider}-access`);
   },
   async adminSaveProviderAccess(
-    provider: 'garmin' | 'coros',
+    provider: 'garmin' | 'coros' | 'polar' | 'suunto',
     payload: { enabled: boolean; userIds: string[] }
   ) {
     return request<{ ok: true; enabled: boolean; userIds: string[] }>(

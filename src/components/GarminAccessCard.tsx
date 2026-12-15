@@ -10,7 +10,7 @@ import { api, type AdminUser } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
-type AccessProvider = 'garmin' | 'coros';
+type AccessProvider = 'garmin' | 'coros' | 'polar' | 'suunto';
 
 export default function GarminAccessCard({
   users,
@@ -29,14 +29,32 @@ export default function GarminAccessCard({
           saved: 'Доступ COROS сохранён',
           saveError: 'Не удалось сохранить доступ COROS',
         }
-      : {
-          title: 'Garmin Connect (логин и пароль)',
-          hint: 'Неофициальное подключение по email и паролю Garmin Connect. Пока доступно только выбранным пользователям. Пароль не сохраняется — в аккаунте остаются только токены Garmin.',
-          switchLabel: 'Разрешить Garmin по логину и паролю',
-          error: 'Не удалось загрузить доступ Garmin',
-          saved: 'Доступ Garmin сохранён',
-          saveError: 'Не удалось сохранить доступ Garmin',
-        };
+      : provider === 'polar'
+        ? {
+            title: 'Polar AccessLink (OAuth, экспериментально)',
+            hint: 'Официальный OAuth 2.0 Polar AccessLink. Нужны POLAR_CLIENT_ID и POLAR_CLIENT_SECRET на сервере. Доступ открывается только выбранным пользователям.',
+            switchLabel: 'Разрешить подключение Polar',
+            error: 'Не удалось загрузить доступ Polar',
+            saved: 'Доступ Polar сохранён',
+            saveError: 'Не удалось сохранить доступ Polar',
+          }
+        : provider === 'suunto'
+          ? {
+              title: 'Suunto API (OAuth, экспериментально)',
+              hint: 'Официальный OAuth 2.0 Suunto API. Нужны SUUNTO_CLIENT_ID, SUUNTO_CLIENT_SECRET и SUUNTO_SUBSCRIPTION_KEY на сервере (доступ выдаёт apizone.suunto.com). Доступ открывается только выбранным пользователям.',
+              switchLabel: 'Разрешить подключение Suunto',
+              error: 'Не удалось загрузить доступ Suunto',
+              saved: 'Доступ Suunto сохранён',
+              saveError: 'Не удалось сохранить доступ Suunto',
+            }
+          : {
+              title: 'Garmin Connect (логин и пароль)',
+              hint: 'Неофициальное подключение по email и паролю Garmin Connect. Пока доступно только выбранным пользователям. Пароль не сохраняется — в аккаунте остаются только токены Garmin.',
+              switchLabel: 'Разрешить Garmin по логину и паролю',
+              error: 'Не удалось загрузить доступ Garmin',
+              saved: 'Доступ Garmin сохранён',
+              saveError: 'Не удалось сохранить доступ Garmin',
+            };
   const [enabled, setEnabled] = useState(false);
   const [allowed, setAllowed] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);

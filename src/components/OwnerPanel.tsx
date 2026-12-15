@@ -1188,6 +1188,8 @@ export default function OwnerPanel({
         </section>
         <GarminAccessCard users={adminUsers} />
         <GarminAccessCard provider="coros" users={adminUsers} />
+        <GarminAccessCard provider="polar" users={adminUsers} />
+        <GarminAccessCard provider="suunto" users={adminUsers} />
         </>
       )}
 

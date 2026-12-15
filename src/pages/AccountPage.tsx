@@ -39,6 +39,8 @@ const ZEPP = 'zepp-direct';
 const ICU = 'intervals-icu';
 const GARMIN = 'garmin';
 const COROS = 'coros';
+const POLAR = 'polar';
+const SUUNTO = 'suunto';
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -84,6 +86,19 @@ function corosErrorText(code: string): string {
     coros_fallback_mfa_unsupported: 'COROS требует подтверждение входа — используйте OAuth-подключение.',
   };
   return map[code] ?? 'Не удалось подключить COROS.';
+}
+
+function providerErrorText(provider: string, code: string): string {
+  const label = provider === 'polar' ? 'Polar' : provider === 'suunto' ? 'Suunto' : provider;
+  const map: Record<string, string> = {
+    [`${provider}_not_available`]: `Подключение ${label} пока недоступно для вашего аккаунта.`,
+    [`${provider}_not_configured`]: `Подключение ${label} не настроено на сервере (нужны ключи ${provider.toUpperCase()} в .env).`,
+    [`${provider}_reauth_required`]: `Доступ ${label} истёк — переподключите аккаунт.`,
+    [`${provider}_rate_limited`]: `${label} временно ограничил запросы. Попробуйте позже.`,
+    [`${provider}_unreachable`]: `${label} не отвечает. Попробуйте позже.`,
+    [`${provider}_oauth_failed`]: `Не удалось подключить ${label}. Попробуйте ещё раз.`,
+  };
+  return map[code] ?? `Не удалось подключить ${label}.`;
 }
 
 export default function AccountPage({
@@ -140,6 +155,15 @@ export default function AccountPage({
   const [corosRegion, setCorosRegion] = useState<'eu' | 'us' | 'cn'>('eu');
   const [corosBusy, setCorosBusy] = useState(false);
   const [corosError, setCorosError] = useState<string | null>(null);
+  // Polar AccessLink и Suunto API (официальный OAuth, только открытым).
+  const [polarAvailable, setPolarAvailable] = useState(false);
+  const [polarConfigured, setPolarConfigured] = useState(false);
+  const [polarBusy, setPolarBusy] = useState(false);
+  const [polarError, setPolarError] = useState<string | null>(null);
+  const [suuntoAvailable, setSuuntoAvailable] = useState(false);
+  const [suuntoConfigured, setSuuntoConfigured] = useState(false);
+  const [suuntoBusy, setSuuntoBusy] = useState(false);
+  const [suuntoError, setSuuntoError] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -183,6 +207,8 @@ export default function AccountPage({
   const icu = devices.find((d) => d.provider === ICU) ?? null;
   const garmin = devices.find((d) => d.provider === GARMIN) ?? null;
   const coros = devices.find((d) => d.provider === COROS) ?? null;
+  const polar = devices.find((d) => d.provider === POLAR) ?? null;
+  const suunto = devices.find((d) => d.provider === SUUNTO) ?? null;
 
   const load = useCallback(async () => {
     setError(null);
@@ -195,6 +221,10 @@ export default function AccountPage({
       setDevices(acc.value.devices);
       setGarminAvailable(acc.value.garminAvailable === true);
       setCorosAvailable(acc.value.corosAvailable === true);
+      setPolarAvailable(acc.value.polarAvailable === true);
+      setPolarConfigured(acc.value.polarConfigured === true);
+      setSuuntoAvailable(acc.value.suuntoAvailable === true);
+      setSuuntoConfigured(acc.value.suuntoConfigured === true);
     }
     if (ids.status === 'fulfilled') setIdentities(ids.value.items);
     if (prof.status === 'fulfilled') setProfile(prof.value.profile);
@@ -229,16 +259,32 @@ export default function AccountPage({
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const corosResult = params.get('coros');
-    const corosError = params.get('coros_error');
-    if (corosResult === 'connected') {
-      setNotice('COROS подключён — тренировки синхронизируются в фоне');
-    } else if (corosError) {
-      setError(corosErrorText(corosError));
+    const pairs: Array<[string, string, string]> = [
+      ['coros', 'COROS', ''],
+      ['polar', 'Polar', 'polar'],
+      ['suunto', 'Suunto', 'suunto'],
+    ];
+    let changed = false;
+    for (const [key, label, errorPrefix] of pairs) {
+      const result = params.get(key);
+      const errorCode = params.get(errorPrefix ? `${errorPrefix}_error` : `${key}_error`);
+      if (result === 'connected') {
+        setNotice(`${label} подключён — тренировки синхронизируются в фоне`);
+        changed = true;
+      } else if (errorCode) {
+        setError(
+          key === 'coros'
+            ? corosErrorText(errorCode)
+            : providerErrorText(key, errorCode)
+        );
+        changed = true;
+      }
+      if (result || errorCode) {
+        params.delete(key);
+        params.delete(errorPrefix ? `${errorPrefix}_error` : `${key}_error`);
+      }
     }
-    if (corosResult || corosError) {
-      params.delete('coros');
-      params.delete('coros_error');
+    if (changed) {
       const qs = params.toString();
       window.history.replaceState(
         null,
@@ -575,6 +621,44 @@ export default function AccountPage({
       setCorosError('Не удалось отвязать COROS');
     } finally {
       setCorosBusy(false);
+    }
+  };
+
+  const connectOAuthProvider = async (
+    kind: 'polar' | 'suunto'
+  ) => {
+    const setBusy = kind === 'polar' ? setPolarBusy : setSuuntoBusy;
+    const setErr = kind === 'polar' ? setPolarError : setSuuntoError;
+    setBusy(true);
+    setErr(null);
+    try {
+      const res =
+        kind === 'polar'
+          ? await api.polarConnectStart()
+          : await api.suuntoConnectStart();
+      window.location.assign(res.authorizeUrl);
+    } catch (err) {
+      const raw = err as { message?: string; payload?: { error?: string } };
+      setErr(providerErrorText(kind, raw.payload?.error ?? raw.message ?? ''));
+      setBusy(false);
+    }
+  };
+
+  const unlinkOAuthProvider = async (kind: 'polar' | 'suunto') => {
+    const label = kind === 'polar' ? 'Polar' : 'Suunto';
+    const setBusy = kind === 'polar' ? setPolarBusy : setSuuntoBusy;
+    const setErr = kind === 'polar' ? setPolarError : setSuuntoError;
+    if (!window.confirm(`Отвязать ${label}?`)) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await api.unlinkDevice(kind);
+      await load();
+      setNotice(`${label} отвязан`);
+    } catch {
+      setErr(`Не удалось отвязать ${label}`);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -1187,6 +1271,109 @@ export default function AccountPage({
               )}
             </>
           )}
+
+          {[
+            {
+              key: 'polar' as const,
+              label: 'Polar',
+              description:
+                'Официальное подключение через Polar AccessLink (OAuth 2.0): упражнения, сон и Nightly Recharge. Пароль Polar нам не передаётся.',
+              configuredHint:
+                'Подключение Polar не настроено на сервере: нужны POLAR_CLIENT_ID и POLAR_CLIENT_SECRET.',
+              available: polarAvailable,
+              configured: polarConfigured,
+              device: polar,
+              busy: polarBusy,
+              error: polarError,
+            },
+            {
+              key: 'suunto' as const,
+              label: 'Suunto',
+              description:
+                'Официальное подключение через Suunto API (OAuth 2.0): беговые тренировки, сон и recovery. Пароль Suunto нам не передаётся.',
+              configuredHint:
+                'Подключение Suunto не настроено на сервере: нужны SUUNTO_CLIENT_ID, SUUNTO_CLIENT_SECRET и SUUNTO_SUBSCRIPTION_KEY.',
+              available: suuntoAvailable,
+              configured: suuntoConfigured,
+              device: suunto,
+              busy: suuntoBusy,
+              error: suuntoError,
+            },
+          ]
+            .filter((item) => item.available || item.device)
+            .map((item) => (
+              <div key={item.key}>
+                <div className="account-divider" />
+                {item.device ? (
+                  <div className="account-device">
+                    <div className="account-row">
+                      <span className="account-label">{item.label}</span>
+                      <b>подключён</b>
+                    </div>
+                    <div className="account-row">
+                      <span className="account-label">Привязан</span>
+                      <span>
+                        {new Date(item.device.createdAt).toLocaleString('ru-RU')}
+                      </span>
+                    </div>
+                    <p className="account-text">{item.description}</p>
+                    {item.error && (
+                      <div className="account-error">{item.error}</div>
+                    )}
+                    <div className="account-actions">
+                      {item.available && item.configured && (
+                        <Button
+                          severity="secondary"
+                          outlined
+                          onClick={() => void connectOAuthProvider(item.key)}
+                          disabled={item.busy}
+                        >
+                          <AppIcon name="login" size={18} />
+                          <span>Переподключить {item.label}</span>
+                        </Button>
+                      )}
+                      <Button
+                        severity="danger"
+                        outlined
+                        onClick={() => void unlinkOAuthProvider(item.key)}
+                        disabled={item.busy}
+                      >
+                        <AppIcon name="link_off" size={18} />
+                        <span>Отвязать</span>
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="account-device">
+                    <div className="account-card-head account-device-head">
+                      <span className="account-title">
+                        <AppIcon name="watch" size={20} /> {item.label}
+                      </span>
+                    </div>
+                    <p className="account-text">{item.description}</p>
+                    {!item.configured && (
+                      <div className="account-hint">{item.configuredHint}</div>
+                    )}
+                    {item.error && (
+                      <div className="account-error">{item.error}</div>
+                    )}
+                    <div className="account-actions">
+                      <Button
+                        onClick={() => void connectOAuthProvider(item.key)}
+                        disabled={item.busy || !item.configured}
+                      >
+                        <AppIcon name="link" size={18} />
+                        <span>
+                          {item.busy
+                            ? 'Переходим…'
+                            : `Подключить ${item.label}`}
+                        </span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
 
           <div className="account-divider" />
           <div className="account-device">
