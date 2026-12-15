@@ -8005,6 +8005,38 @@ button.dash-bar-col {
   .p-button-sm {
     min-height: 44px;
   }
+
+  /* Главная: плотные переключатели и ссылки — удобные цели нажатия */
+  .dash .prep-chip {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+
+  .dash .dash-info-chip {
+    position: relative;
+  }
+
+  .dash .dash-info-chip::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  .dash .dash-zones-switch button {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+
+  .dash .dash-zone-source-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.15rem;
+  }
+
+  .knowledge-card-links a {
+    min-height: 44px;
+  }
 }
 
 /* На узком экране имя пользователя уступает место действиям */
@@ -10593,7 +10625,7 @@ button.dash-bar-col {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.35rem 0.65rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
