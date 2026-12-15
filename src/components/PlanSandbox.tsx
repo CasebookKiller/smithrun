@@ -36,6 +36,20 @@ function fmtTime(sec: number): string {
     : `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function fmtTargetTime(sec: number): string {
+  const total = Math.max(0, Math.round(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const parts: string[] = [];
+  if (h > 0) parts.push(`${h} ч.`);
+  if (m > 0 || h > 0) {
+    parts.push(`${String(m).padStart(h > 0 ? 2 : 1, '0')} мин.`);
+  }
+  if (s > 0) parts.push(`${String(s).padStart(2, '0')} сек.`);
+  return parts.join(' ') || '0 мин.';
+}
+
 function SandboxSlider({
   label,
   value,
@@ -200,11 +214,14 @@ export default function PlanSandbox({ onCta }: { onCta: () => void }) {
         <div className="sandbox-result">
           <div className="sandbox-race-head">
             <b>{distanceKm.toLocaleString('ru-RU')} км</b>
-            <span>пример · {weeks} нед. до старта</span>
+            <span>пример</span>
           </div>
-          <div className="sandbox-expected">
-            <span>Ожидается к старту</span>
-            <b>{fmtTime(result.projectedSec)}</b>
+          <div className="prep-plan-head landing-plan-summary">
+            <span>До забега — {result.weeks.length} нед.</span>
+            <span className="prep-plan-projected">
+              {fmtTargetTime(result.projectedSec)} · −
+              {result.gainPct.toFixed(1)}%
+            </span>
           </div>
 
           <div className="plan-overview sandbox-plan-overview">

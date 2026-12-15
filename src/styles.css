@@ -13083,3 +13083,11 @@ button.dash-bar-col {
     max-width: 94vw !important;
   }
 }
+
+.landing-plan-summary {
+  cursor: default;
+  margin: 0.1rem 0;
+  padding: 0.42rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}

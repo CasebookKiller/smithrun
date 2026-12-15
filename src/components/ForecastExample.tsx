@@ -25,7 +25,9 @@ interface ExampleData {
   dataLevel: 'ok' | 'partial' | 'insufficient';
   missing: Array<{ label: string; hint: string }>;
   metrics: Array<[string, string]>;
-  projection: string;
+  weeks: number;
+  projected: string;
+  improvementPct: string;
   warning?: string;
   advice: string[];
 }
@@ -57,10 +59,10 @@ const EXAMPLES: ExampleData[] = [
       ['Регулярность', '5,6 дн/нед'],
       ['Пробежек за 56 дней', '45'],
     ],
-    projection:
-      'К старту через 20 нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается 3 ч. 45 мин. 30 сек. · −2.8%',
-    warning:
-      'Прогноз 3 ч. 45 мин. 30 сек. медленнее цели на 5 мин. 30 сек.',
+    weeks: 20,
+    projected: '3 ч. 45 мин. 30 сек.',
+    improvementPct: '2.8',
+    warning: 'Прогноз медленнее цели на 5 мин. 30 сек.',
     advice: [
       'Держи объём 50–65 км/нед и одну качественную тренировку в неделю.',
       'Длинные от 26 до 32 км делай спокойно, с питанием и гидратацией.',
@@ -88,8 +90,9 @@ const EXAMPLES: ExampleData[] = [
       ['Регулярность', '5,2 дн/нед'],
       ['Пробежек за 56 дней', '41'],
     ],
-    projection:
-      'К старту через 12 нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается 1 ч. 47 мин. 20 сек. · −4.3%',
+    weeks: 12,
+    projected: '1 ч. 47 мин. 20 сек.',
+    improvementPct: '4.3',
     advice: [
       'Держи 45–55 км/нед без резких скачков.',
       'Одна пороговая работа в неделю — в целевом темпе полумарафона.',
@@ -117,9 +120,10 @@ const EXAMPLES: ExampleData[] = [
       ['Регулярность', '4,9 дн/нед'],
       ['Пробежек за 56 дней', '36'],
     ],
-    projection:
-      'К старту через 8 нед. с учётом объёма, качества и длинных (проекция до 10%) ожидается 48:30 · −2.4%',
-    warning: 'Прогноз 48:30 медленнее цели на 30 сек.',
+    weeks: 8,
+    projected: '48:30',
+    improvementPct: '2.4',
+    warning: 'Прогноз медленнее цели на 30 сек.',
     advice: [
       'Добавь одну работу в целевом темпе 4:48–5:00/км.',
       'Лёгкие держи по 5:50–6:20/км, без ускорений.',
@@ -241,8 +245,11 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                     ))}
                   </div>
 
-                  <div className="prep-projection-note">
-                    {data.projection}
+                  <div className="prep-plan-head landing-plan-summary">
+                    <span>До забега — {data.weeks} нед.</span>
+                    <span className="prep-plan-projected">
+                      {data.projected} · −{data.improvementPct}%
+                    </span>
                   </div>
 
                   {data.warning && (
