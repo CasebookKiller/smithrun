@@ -10019,15 +10019,6 @@ button.dash-bar-col {
   color: #8b93a7;
 }
 
-.dash-zones-period {
-  gap: 0.25rem;
-}
-
-.dash-zones-period .prep-chip {
-  padding: 0.1rem 0.45rem;
-  font-size: 0.7rem;
-}
-
 .dash-zones-table-wrap {
   overflow-x: auto;
   margin: 0 -0.15rem;
