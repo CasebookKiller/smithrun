@@ -67,30 +67,60 @@ export default function TimelinePage({
           {user.displayName ?? user.username ?? user.email}
         </span>
         <AnnouncementBell showBell={false} />
-        <Button rounded text aria-label="Записи" onClick={onOpenNotes}>
+        <Button
+          rounded
+          text
+          aria-label="Записи и заметки"
+          title="Записи и заметки"
+          className="header-nav-btn"
+          onClick={onOpenNotes}
+        >
           <AppIcon name="edit_note" size={20} />
+          <span className="header-nav-label">Записи</span>
         </Button>
         <Button
           rounded
           text
-          aria-label="Тренировки"
+          aria-label="Тренировки и план"
+          title="Тренировки и план"
+          className="header-nav-btn"
           onClick={onOpenTraining}
         >
           <AppIcon name="sprint" size={20} />
+          <span className="header-nav-label">Тренировки</span>
         </Button>
         <Button
           rounded
           text
-          aria-label="Забеги"
+          aria-label="Забеги: старты и результаты"
+          title="Забеги: старты и результаты"
+          className="header-nav-btn"
           onClick={() => onOpenPrepare()}
         >
           <AppIcon name="emoji_events" size={20} />
+          <span className="header-nav-label">Забеги</span>
         </Button>
-        <Button rounded text aria-label="Забег" onClick={onOpenRace}>
+        <Button
+          rounded
+          text
+          aria-label="Секундомер забега"
+          title="Секундомер забега"
+          className="header-nav-btn"
+          onClick={onOpenRace}
+        >
           <AppIcon name="timer" size={20} />
+          <span className="header-nav-label">Секундомер</span>
         </Button>
-        <Button rounded text aria-label="Аккаунт" onClick={onOpenAccount}>
+        <Button
+          rounded
+          text
+          aria-label="Аккаунт и устройства"
+          title="Аккаунт и устройства"
+          className="header-nav-btn"
+          onClick={onOpenAccount}
+        >
           <AppIcon name="manage_accounts" size={20} />
+          <span className="header-nav-label">Аккаунт</span>
         </Button>
       </header>
 
