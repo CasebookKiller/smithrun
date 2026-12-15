@@ -4767,6 +4767,12 @@ body:has(.p-dialog-mask) {
   color: #8b93a7;
 }
 
+.param-unit {
+  font-size: 0.75rem;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+
 .prep-run-nutrition-btn {
   display: inline-flex;
   align-items: center;

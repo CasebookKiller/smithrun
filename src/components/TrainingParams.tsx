@@ -386,12 +386,12 @@ export default function TrainingParams() {
             min={5}
             max={300}
             maxFractionDigits={1}
-            suffix=" км/нед"
             placeholder="Авто"
             locale="ru-RU"
             useGrouping={false}
             inputClassName="prep-number-sm"
           />
+          <span className="param-unit">км/нед</span>
           <span className="param-hint">
             только для подготовленного режима: пусто — автоматически по
             профилю и личному максимуму; значение только снижает верхнюю
