@@ -132,6 +132,12 @@ export default function AccountPage({
     weightKg: null,
     maxHr: null,
     restingHr: null,
+    medicalAck: {
+      version: '',
+      ackVersion: null,
+      ackAt: null,
+      acknowledged: false,
+    },
   });
   const [profileBusy, setProfileBusy] = useState(false);
 

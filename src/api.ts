@@ -420,6 +420,7 @@ export interface AthleteSettings {
   strengthDays: DayKey[];
   minLongKm: number;
   nutritionEnabled: boolean;
+  advancedMode: boolean;
   deloadPattern: 'auto' | '2:1' | '3:1' | '4:1';
   planQualityTypes: string[];
   planMaxQuality: number;
@@ -549,6 +550,8 @@ export interface PlannedRace {
   /** Последний сохранённый анализ готовности. */
   readiness: Readiness | null;
   readiness_at: string | null;
+  medical_ack_version?: string | null;
+  medical_ack_at?: string | null;
   projection_stale?: boolean;
   /** Последний сгенерированный план подготовки. */
   training_plan: TrainingPlan | null;
@@ -581,6 +584,7 @@ export interface PlannedRaceInput {
   priority?: 'A' | 'B' | 'C';
   planRole?: 'auto' | 'main' | 'checkpoint' | 'training';
   notes?: string | null;
+  medicalAck?: boolean;
 }
 
 export interface RaceResult {
@@ -930,6 +934,13 @@ export interface Readiness {
   saved?: boolean;
 }
 
+export interface MedicalAckInfo {
+  version: string;
+  ackVersion: string | null;
+  ackAt: string | null;
+  acknowledged: boolean;
+}
+
 export interface AthleteProfile {
   sex: 'male' | 'female' | 'other' | null;
   age: number | null;
@@ -937,6 +948,7 @@ export interface AthleteProfile {
   weightKg: number | null;
   maxHr: number | null;
   restingHr: number | null;
+  medicalAck: MedicalAckInfo;
 }
 
 export interface Device {
@@ -2234,9 +2246,11 @@ export const api = {
     }>(`/training/summary?days=${days}`);
   },
   async trainingSettings() {
-    return request<{ ok: true; settings: AthleteSettings }>(
-      '/training/settings'
-    );
+    return request<{
+      ok: true;
+      settings: AthleteSettings;
+      medicalAck: MedicalAckInfo;
+    }>('/training/settings');
   },
   async globalPlan() {
     return request<{ ok: true; plan: GlobalPlan }>(
@@ -2332,11 +2346,17 @@ export const api = {
       { method: 'PATCH', body: JSON.stringify({ status }) }
     );
   },
-  async saveTrainingSettings(settings: AthleteSettings) {
-    return request<{ ok: true; settings: AthleteSettings }>(
-      '/training/settings',
-      { method: 'PUT', body: JSON.stringify(settings) }
-    );
+  async saveTrainingSettings(
+    settings: AthleteSettings & { medicalAck?: boolean }
+  ) {
+    return request<{
+      ok: true;
+      settings: AthleteSettings;
+      medicalAck: MedicalAckInfo;
+    }>('/training/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    });
   },
   async trainingReadiness(input: {
     distanceKm?: number;

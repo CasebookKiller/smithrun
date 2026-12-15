@@ -13014,3 +13014,72 @@ button.dash-bar-col {
     max-width: 94vw !important;
   }
 }
+
+/* Медицинское предупреждение */
+.medical-warning-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  font-size: 0.78rem;
+  color: #aeb5c4;
+}
+
+.medical-warning-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #e8a838;
+  font-size: 0.8rem;
+}
+
+.medical-warning-text {
+  margin: 0;
+  color: #d7dbe4;
+  line-height: 1.45;
+}
+
+.medical-warning-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: #e7e9ee;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.medical-warning-check input {
+  margin-top: 0.15rem;
+  accent-color: #e8a838;
+}
+
+.medical-warning-ack {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #8ed08e;
+  font-size: 0.75rem;
+}
+
+.medical-warning-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.medical-warning-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .p-dialog.mobile-compact-dialog.medical-warning-dialog {
+    width: 520px !important;
+    max-width: 94vw !important;
+  }
+}

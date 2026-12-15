@@ -12,6 +12,7 @@ import { InputText } from 'primereact/inputtext';
 
 import {
   api,
+  type MedicalAckInfo,
   type PlannedRace,
   type RaceForecast,
   type Readiness,
@@ -23,6 +24,7 @@ import TrainingPlanBlock from '../components/TrainingPlanBlock';
 import KnowledgeCard from '../components/KnowledgeCard';
 import TimeField from '../components/TimeField';
 import SlideToConfirm from '../components/SlideToConfirm';
+import MedicalWarning from '../components/MedicalWarning';
 import { useIsMobile } from '../lib/useIsMobile';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
@@ -49,6 +51,7 @@ interface FormState {
   priority: Priority;
   planRole: 'auto' | 'main' | 'checkpoint' | 'training';
   notes: string;
+  medicalAck: boolean;
 }
 
 function raceRole(race: PlannedRace): 'main' | 'checkpoint' | 'training' {
@@ -618,6 +621,7 @@ function newForm(): FormState {
     priority: 'B',
     planRole: 'checkpoint',
     notes: '',
+    medicalAck: false,
   };
 }
 
@@ -865,6 +869,7 @@ export default function PreparePage({
   const [form, setForm] = useState<FormState>(newForm);
   const [formError, setFormError] = useState<string | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
+  const [medicalAck, setMedicalAck] = useState<MedicalAckInfo | null>(null);
 
   const [readiness, setReadiness] = useState<Record<string, ReadinessState>>(
     {}
@@ -913,6 +918,19 @@ export default function PreparePage({
   useEffect(() => {
     void loadPlanned();
   }, [loadPlanned]);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .profile()
+      .then((res) => {
+        if (alive) setMedicalAck(res.profile.medicalAck ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const { upcoming, past } = useMemo(() => {
     const today = todayIso();
@@ -967,6 +985,7 @@ export default function PreparePage({
             ? 'training'
             : 'checkpoint',
       notes: race.notes ?? '',
+      medicalAck: false,
     });
     setFormError(null);
     setFormOpen(true);
@@ -979,6 +998,12 @@ export default function PreparePage({
     }
     if (!form.distance || form.distance <= 0) {
       setFormError('Укажи дистанцию.');
+      return;
+    }
+    const needsMedicalAck = form.distance > 10;
+    const alreadyAcked = medicalAck?.acknowledged === true;
+    if (needsMedicalAck && !alreadyAcked && !form.medicalAck) {
+      setFormError('Подтвердите ознакомление с медицинским предупреждением.');
       return;
     }
     const targetSec =
@@ -995,6 +1020,7 @@ export default function PreparePage({
         priority: form.priority,
         planRole: form.planRole,
         notes: form.notes.trim() || null,
+        ...(needsMedicalAck && !alreadyAcked ? { medicalAck: true } : {}),
       };
       if (editingId) {
         await api.plannedRaceUpdate(editingId, payload);
@@ -1006,11 +1032,19 @@ export default function PreparePage({
       } else {
         await api.plannedRaceCreate(payload);
       }
+      if (needsMedicalAck && !alreadyAcked) {
+        const prof = await api.profile().catch(() => null);
+        if (prof) setMedicalAck(prof.profile.medicalAck ?? null);
+      }
       setFormOpen(false);
       setEditingId(null);
       await loadPlanned();
-    } catch {
-      setFormError('Не удалось сохранить старт.');
+    } catch (err) {
+      setFormError(
+        (err as { message?: string }).message === 'medical_ack_required'
+          ? 'Подтвердите ознакомление с медицинским предупреждением.'
+          : 'Не удалось сохранить старт.'
+      );
     } finally {
       setSaveBusy(false);
     }
@@ -1179,6 +1213,19 @@ export default function PreparePage({
                         className="prep-priority-select"
                       />
                     </div>
+    
+                    {form.distance != null && form.distance > 10 && (
+                      <MedicalWarning
+                        acknowledgedAt={
+                          medicalAck?.acknowledged ? medicalAck.ackAt : null
+                        }
+                        checked={form.medicalAck}
+                        onCheckedChange={(checked) => {
+                          setForm({ ...form, medicalAck: checked });
+                          if (checked && formError) setFormError(null);
+                        }}
+                      />
+                    )}
     
                     <div className="prep-form-row prep-form-target">
                       <span className="prep-form-label">Цель:</span>
