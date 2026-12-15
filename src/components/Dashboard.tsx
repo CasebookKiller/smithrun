@@ -42,7 +42,73 @@ import {
 
 const PERIODS = [90, 182, 365];
 
+// Кэш главной живёт в модуле, а не внутри компонента: при возврате с другого
+// экрана данные показываются сразу, а свежесть обновляется в фоне.
+const CACHE_FRESH_MS = 60_000;
+const CACHE_MAX_AGE_MS = 30 * 60_000;
+
+interface MorningState {
+  checkin: MorningCheckin | null;
+  readiness: MorningReadiness;
+}
+
+interface SummaryCacheEntry {
+  at: number;
+  summary: TrainingSummary;
+}
+
+interface MetaCacheEntry {
+  at: number;
+  planned: PlannedRace[];
+  globalPlan: GlobalPlan | null;
+  progression: Progression | null;
+  load: TrainingLoad | null;
+  sleep: SleepSummary | null;
+  morning: MorningState | null;
+  entryStats: EntryStat[];
+  entryTotal: number;
+  latestEntry: {
+    kind: string;
+    title: string | null;
+    occurred_at: string;
+  } | null;
+}
+
+const summaryCaches = new Map<string, Map<number, SummaryCacheEntry>>();
+const metaCaches = new Map<string, MetaCacheEntry>();
+
+function summaryCacheFor(userId: string): Map<number, SummaryCacheEntry> {
+  let cache = summaryCaches.get(userId);
+  if (!cache) {
+    cache = new Map<number, SummaryCacheEntry>();
+    summaryCaches.set(userId, cache);
+  }
+  return cache;
+}
+
+function getCachedSummary(
+  userId: string,
+  period: number
+): SummaryCacheEntry | null {
+  const entry = summaryCaches.get(userId)?.get(period);
+  if (!entry || Date.now() - entry.at > CACHE_MAX_AGE_MS) return null;
+  return entry;
+}
+
+function getCachedMeta(userId: string): MetaCacheEntry | null {
+  const entry = metaCaches.get(userId);
+  if (!entry || Date.now() - entry.at > CACHE_MAX_AGE_MS) return null;
+  return entry;
+}
+
+function updateCachedMorning(userId: string, morning: MorningState): void {
+  const current = metaCaches.get(userId);
+  if (!current) return;
+  metaCaches.set(userId, { ...current, at: Date.now(), morning });
+}
+
 interface Props {
+  userId: string;
   onOpenPrepare: (raceId?: string) => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
@@ -380,6 +446,7 @@ function LoadPanel({
 }
 
 export default function Dashboard({
+  userId,
   onOpenPrepare,
   onOpenRace,
   onOpenPlan,
@@ -387,16 +454,29 @@ export default function Dashboard({
   onOpenAccount,
 }: Props) {
   const [days, setDays] = useState(getSummaryDays);
-  const [summary, setSummary] = useState<TrainingSummary | null>(null);
-  const [planned, setPlanned] = useState<PlannedRace[]>([]);
-  const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
-  const [progression, setProgression] = useState<Progression | null>(null);
-  const [load, setLoad] = useState<TrainingLoad | null>(null);
-  const [sleep, setSleep] = useState<SleepSummary | null>(null);
-  const [morning, setMorning] = useState<{
-    checkin: MorningCheckin | null;
-    readiness: MorningReadiness;
-  } | null>(null);
+  const initialSummary = getCachedSummary(userId, getSummaryDays());
+  const initialMeta = getCachedMeta(userId);
+  const [summary, setSummary] = useState<TrainingSummary | null>(
+    initialSummary?.summary ?? null
+  );
+  const [planned, setPlanned] = useState<PlannedRace[]>(
+    () => initialMeta?.planned ?? []
+  );
+  const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(
+    () => initialMeta?.globalPlan ?? null
+  );
+  const [progression, setProgression] = useState<Progression | null>(
+    () => initialMeta?.progression ?? null
+  );
+  const [load, setLoad] = useState<TrainingLoad | null>(
+    () => initialMeta?.load ?? null
+  );
+  const [sleep, setSleep] = useState<SleepSummary | null>(
+    () => initialMeta?.sleep ?? null
+  );
+  const [morning, setMorning] = useState<MorningState | null>(
+    () => initialMeta?.morning ?? null
+  );
   const [morningOpen, setMorningOpen] = useState(false);
   const [morningBusy, setMorningBusy] = useState(false);
   const [morningForm, setMorningForm] = useState({
@@ -405,14 +485,18 @@ export default function Dashboard({
     soreness: 0,
     mood: 0,
   });
-  const [entryStats, setEntryStats] = useState<EntryStat[]>([]);
-  const [entryTotal, setEntryTotal] = useState(0);
+  const [entryStats, setEntryStats] = useState<EntryStat[]>(
+    () => initialMeta?.entryStats ?? []
+  );
+  const [entryTotal, setEntryTotal] = useState(
+    () => initialMeta?.entryTotal ?? 0
+  );
   const [latestEntry, setLatestEntry] = useState<{
     kind: string;
     title: string | null;
     occurred_at: string;
-  } | null>(null);
-  const [loading, setLoading] = useState(true);
+  } | null>(() => initialMeta?.latestEntry ?? null);
+  const [loading, setLoading] = useState(!initialSummary);
   const [error, setError] = useState<string | null>(null);
   // Ошибка про устройство: предлагаем не «Повторить», а открыть аккаунт.
   const [errorNeedsDevice, setErrorNeedsDevice] = useState(false);
@@ -424,8 +508,6 @@ export default function Dashboard({
   const [bodyError, setBodyError] = useState<string | null>(null);
   // Номер последнего запроса: ответы на старые периоды игнорируются.
   const requestSeq = useRef(0);
-  // Готовая сводка по периодам: при возврате показываем сразу, без ожидания.
-  const summaryCache = useRef(new Map<number, TrainingSummary>());
   const toast = useRef<Toast>(null);
   const [loadDialog, setLoadDialog] = useState(false);
   const [loadOverlay, setLoadOverlay] = useState(false);
@@ -445,39 +527,64 @@ export default function Dashboard({
     center: number;
   }>(null);
 
-  const loadSummary = useCallback(async (period: number) => {
-    const seq = ++requestSeq.current;
-    const cached = summaryCache.current.get(period);
-    if (cached) setSummary(cached);
-    setLoading(true);
-    setError(null);
-    try {
-      const sum = await api.trainingSummary(period);
-      if (seq !== requestSeq.current) return;
-      summaryCache.current.set(period, sum.summary);
-      setSummary(sum.summary);
-    } catch (err) {
-      if (seq !== requestSeq.current) return;
-      const code = (err as Error).message;
-      const needsDevice =
-        code === 'zepp_not_linked' ||
-        code === 'zepp_not_configured' ||
-        code === 'zepp_meta_incomplete';
-      setErrorNeedsDevice(needsDevice);
-      setError(
-        needsDevice
-          ? 'Подключи устройство в аккаунте — Zepp или Intervals.icu: появится форма и динамика.'
-          : code === 'no_history'
-            ? 'В устройстве пока нет пробежек за выбранный период.'
-            : 'Не удалось загрузить сводку.'
-      );
-    } finally {
-      if (seq === requestSeq.current) setLoading(false);
-    }
-  }, []);
+  const loadSummary = useCallback(
+    async (period: number, force = false) => {
+      const cache = summaryCacheFor(userId);
+      const now = Date.now();
+      const cached = getCachedSummary(userId, period);
+      if (cached && !force && now - cached.at < CACHE_FRESH_MS) {
+        setSummary(cached.summary);
+        setError(null);
+        setLoading(false);
+        return;
+      }
+      const seq = ++requestSeq.current;
+      if (cached) setSummary(cached.summary);
+      setLoading(true);
+      setError(null);
+      try {
+        const sum = await api.trainingSummary(period);
+        if (seq !== requestSeq.current) return;
+        cache.set(period, { at: Date.now(), summary: sum.summary });
+        setSummary(sum.summary);
+      } catch (err) {
+        if (seq !== requestSeq.current) return;
+        const code = (err as Error).message;
+        const needsDevice =
+          code === 'zepp_not_linked' ||
+          code === 'zepp_not_configured' ||
+          code === 'zepp_meta_incomplete';
+        setErrorNeedsDevice(needsDevice);
+        setError(
+          needsDevice
+            ? 'Подключи устройство в аккаунте — Zepp или Intervals.icu: появится форма и динамика.'
+            : code === 'no_history'
+              ? 'В устройстве пока нет пробежек за выбранный период.'
+              : 'Не удалось загрузить сводку.'
+        );
+      } finally {
+        if (seq === requestSeq.current) setLoading(false);
+      }
+    },
+    [userId]
+  );
 
-  // Старты, общий план и записи от периода не зависят — грузим один раз.
+  // Старты, общий план и записи от периода не зависят — грузим один раз
+  // и кэшируем, чтобы при возврате на главную не ждать заново.
   const loadMeta = useCallback(async () => {
+    const cached = getCachedMeta(userId);
+    if (cached && Date.now() - cached.at < CACHE_FRESH_MS) {
+      setLoad(cached.load);
+      setSleep(cached.sleep);
+      setMorning(cached.morning);
+      setProgression(cached.progression);
+      setPlanned(cached.planned);
+      setGlobalPlan(cached.globalPlan);
+      setEntryStats(cached.entryStats);
+      setEntryTotal(cached.entryTotal);
+      setLatestEntry(cached.latestEntry);
+      return;
+    }
     const [races, plan, stats, progressionRes, loadRes, sleepRes, morningRes] =
       await Promise.all([
         api.plannedRaces().catch(() => null),
@@ -488,24 +595,38 @@ export default function Dashboard({
         api.trainingSleep(14).catch(() => null),
         api.trainingMorning().catch(() => null),
       ]);
-    if (loadRes) setLoad(loadRes);
-    if (sleepRes) setSleep(sleepRes);
-    if (morningRes) setMorning(morningRes);
-    if (progressionRes) {
-      setProgression({
-        current: progressionRes.current,
-        next: progressionRes.next,
-        levels: progressionRes.levels,
-      });
-    }
-    if (races) setPlanned(races.items);
-    if (plan) setGlobalPlan(plan.plan);
-    if (stats) {
-      setEntryStats(stats.items ?? []);
-      setEntryTotal(stats.total ?? 0);
-      setLatestEntry(stats.latest ?? null);
-    }
-  }, []);
+    const previous = getCachedMeta(userId);
+    const next: MetaCacheEntry = {
+      at: Date.now(),
+      planned: races ? races.items : (previous?.planned ?? []),
+      globalPlan: plan ? plan.plan : (previous?.globalPlan ?? null),
+      progression: progressionRes
+        ? {
+            current: progressionRes.current,
+            next: progressionRes.next,
+            levels: progressionRes.levels,
+          }
+        : (previous?.progression ?? null),
+      load: loadRes ?? previous?.load ?? null,
+      sleep: sleepRes ?? previous?.sleep ?? null,
+      morning: morningRes
+        ? { checkin: morningRes.checkin, readiness: morningRes.readiness }
+        : (previous?.morning ?? null),
+      entryStats: stats ? (stats.items ?? []) : (previous?.entryStats ?? []),
+      entryTotal: stats ? (stats.total ?? 0) : (previous?.entryTotal ?? 0),
+      latestEntry: stats ? (stats.latest ?? null) : (previous?.latestEntry ?? null),
+    };
+    metaCaches.set(userId, next);
+    setLoad(next.load);
+    setSleep(next.sleep);
+    setMorning(next.morning);
+    setProgression(next.progression);
+    setPlanned(next.planned);
+    setGlobalPlan(next.globalPlan);
+    setEntryStats(next.entryStats);
+    setEntryTotal(next.entryTotal);
+    setLatestEntry(next.latestEntry);
+  }, [userId]);
 
   useEffect(() => {
     saveSummaryDays(days);
@@ -587,7 +708,12 @@ export default function Dashboard({
         mood,
         note: null,
       });
-      setMorning(res);
+      const nextMorning: MorningState = {
+        checkin: res.checkin,
+        readiness: res.readiness,
+      };
+      setMorning(nextMorning);
+      updateCachedMorning(userId, nextMorning);
       setMorningOpen(false);
     } finally {
       setMorningBusy(false);
@@ -599,7 +725,7 @@ export default function Dashboard({
     setBodyError(null);
     try {
       await api.syncBodyFromZepp();
-      await loadSummary(days);
+      await loadSummary(days, true);
       setBodyOpen(false);
     } catch {
       setBodyError('Zepp не ответил — попробуй позже.');
@@ -833,7 +959,7 @@ export default function Dashboard({
       setBodyOpen(false);
       setBodyWeight('');
       setBodyResting('');
-      await loadSummary(days);
+      await loadSummary(days, true);
     } catch {
       setBodyError('Не удалось сохранить замер.');
     } finally {
@@ -861,7 +987,7 @@ export default function Dashboard({
             size="small"
             onClick={() => {
               if (errorNeedsDevice) onOpenAccount();
-              else void loadSummary(days);
+              else void loadSummary(days, true);
             }}
           >
             <AppIcon name={errorNeedsDevice ? 'link' : 'refresh'} size={16} />

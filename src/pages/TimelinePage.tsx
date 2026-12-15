@@ -126,6 +126,7 @@ export default function TimelinePage({
 
       <main className="timeline-main">
         <Dashboard
+          userId={user.id}
           onOpenPrepare={onOpenPrepare}
           onOpenRace={onOpenRace}
           onOpenPlan={onOpenPlan}
