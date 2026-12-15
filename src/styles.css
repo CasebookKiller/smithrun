@@ -5307,8 +5307,8 @@ body:has(.p-dialog-mask) {
 }
 
 .dash-bar-week {
-  font-size: 0.5rem;
-  line-height: 1;
+  font-size: 0.6875rem;
+  line-height: 1.1;
   text-align: center;
   color: #8b93a7;
   font-variant-numeric: tabular-nums;
