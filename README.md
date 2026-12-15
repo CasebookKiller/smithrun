@@ -15,7 +15,7 @@ npm run dev          # http://localhost:5173
 API берётся из `public/config.js` (меняется без пересборки):
 
 ```js
-window.__SMTH_CONFIG__ = { apiBase: 'https://192-144-14-181.sslip.io' };
+window.__SMTH_CONFIG__ = { apiBase: 'https://api.smthrun.ru' };
 ```
 
 Для локальной разработки можно указать `http://127.0.0.1:8100`.
