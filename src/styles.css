@@ -955,6 +955,18 @@ body::before {
   justify-content: space-between;
 }
 
+.race-assistant-intro {
+  border-color: rgba(232, 168, 56, 0.22);
+  background: rgba(232, 168, 56, 0.05);
+}
+
+.race-assistant-intro-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #aeb6c8;
+}
+
 .account-title {
   display: inline-flex;
   align-items: center;

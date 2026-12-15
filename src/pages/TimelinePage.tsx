@@ -103,13 +103,13 @@ export default function TimelinePage({
         <Button
           rounded
           text
-          aria-label="Живой режим: помощник на забеге"
-          title="Живой режим: помощник на забеге"
+          aria-label="Старт: штурман на дистанции"
+          title="Старт: штурман на дистанции"
           className="header-nav-btn"
           onClick={onOpenRace}
         >
           <AppIcon name="timer" size={20} />
-          <span className="header-nav-label">Живой режим</span>
+          <span className="header-nav-label">Старт</span>
         </Button>
         <Button
           rounded

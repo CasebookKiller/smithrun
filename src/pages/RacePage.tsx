@@ -494,14 +494,14 @@ export default function RacePage({ onBack }: Props) {
 
   return (
     <div className="timeline">
-      <h1 className="sr-only">Живой режим</h1>
+      <h1 className="sr-only">Старт</h1>
       <header className="timeline-header">
         <Button rounded text aria-label="Назад" onClick={onBack}>
           <AppIcon name="arrow_back" size={20} />
         </Button>
         <div className="brand">
-          <AppIcon name="directions_run" size={22} />
-          <span>Живой режим</span>
+          <AppIcon name="flag" size={22} />
+          <span>Старт</span>
         </div>
         <div className="header-spacer" />
         {session && session.status === 'active' && (
@@ -527,6 +527,18 @@ export default function RacePage({ onBack }: Props) {
       </header>
 
       <main className="timeline-main">
+        <section className="account-card race-assistant-intro">
+          <div className="account-title">
+            <AppIcon name="explore" size={18} /> Штурман — помощник на дистанции
+          </div>
+          <p className="race-assistant-intro-text">
+            Помогает во время забега, даже когда GPS глушат: фиксируй
+            отметки на километрах вручную, а Штурман считает темп, прогноз
+            финиша и показывает, где ты по графику. Кнопка «Спросить ИИ»
+            (удерживай 2 секунды) ответит по темпу, пульсу и последним
+            километрам.
+          </p>
+        </section>
         {error && <div className="timeline-error">{error}</div>}
 
         {!session ? (
