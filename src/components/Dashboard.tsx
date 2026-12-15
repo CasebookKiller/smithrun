@@ -1298,21 +1298,27 @@ export default function Dashboard({
                       : 'только данные: сон, пульс и нагрузка'}
                   </span>
                   {morning.readiness.sleepScore != null && (
-                    <span>сон {morning.readiness.sleepScore}</span>
+                    <span>
+                      сон {morning.readiness.sleepScore} из 100
+                    </span>
                   )}
                   {morning.readiness.tsbScore != null && (
-                    <span>нагрузка {morning.readiness.tsbScore}</span>
+                    <span>
+                      нагрузка {morning.readiness.tsbScore} из 100
+                    </span>
                   )}
                   {morning.readiness.rhrDelta != null && (
                     <span>
                       пульс покоя{' '}
                       {morning.readiness.rhrDelta > 0 ? '+' : ''}
-                      {fmtNum(morning.readiness.rhrDelta)}
+                      {fmtNum(morning.readiness.rhrDelta)} к обычному
                     </span>
                   )}
                 </div>
                 <Button size="small" text onClick={openMorning}>
-                  {morning.readiness.hasCheckin ? 'Изменить' : 'Дополнить'}
+                  {morning.readiness.hasCheckin
+                    ? 'Изменить самочувствие'
+                    : 'Добавить самочувствие'}
                 </Button>
               </div>
             ) : (
@@ -1738,8 +1744,8 @@ export default function Dashboard({
       >
         <div className="morning-dialog-body">
           <div className="prep-hint">
-            Оцени по шкале 1–5. Если не заполнишь — останется оценка по сну и
-            пульсу.
+            Оцени по шкале 1–5. Если не заполнишь — останется оценка по сну,
+            пульсу и нагрузке.
           </div>
           {[
             {
