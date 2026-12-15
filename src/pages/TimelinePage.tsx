@@ -108,7 +108,7 @@ export default function TimelinePage({
           className="header-nav-btn"
           onClick={onOpenRace}
         >
-          <AppIcon name="timer" size={20} />
+          <AppIcon name="explore" size={20} />
           <span className="header-nav-label">Штурман</span>
         </Button>
         <Button
