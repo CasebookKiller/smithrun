@@ -245,13 +245,6 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                     ))}
                   </div>
 
-                  <div className="prep-plan-head landing-plan-summary">
-                    <span>До забега — {data.weeks} нед.</span>
-                    <span className="prep-plan-projected">
-                      {data.projected} · −{data.improvementPct}%
-                    </span>
-                  </div>
-
                   {data.warning && (
                     <div className="prep-warning-note">{data.warning}</div>
                   )}
@@ -262,6 +255,13 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+
+                  <div className="prep-plan-head landing-plan-summary">
+                    <span>До забега — {data.weeks} нед.</span>
+                    <span className="prep-plan-projected">
+                      {data.projected} · −{data.improvementPct}%
+                    </span>
+                  </div>
 
 
                   <div className="forecast-example-actions">
