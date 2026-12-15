@@ -68,7 +68,11 @@ const DAY_LABELS: Record<DayKey, string> = {
   sun: 'Вс',
 };
 
-export default function TrainingParams() {
+export default function TrainingParams({
+  isOwner = false,
+}: {
+  isOwner?: boolean;
+}) {
   const [settings, setSettings] = useState<AthleteSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -93,11 +97,15 @@ export default function TrainingParams() {
   }, [load]);
 
   useEffect(() => {
+    if (!isOwner) {
+      setCatalog([]);
+      return;
+    }
     api
       .workoutCatalog()
       .then((res) => setCatalog(res.items))
       .catch(() => setCatalog([]));
-  }, []);
+  }, [isOwner]);
 
   const update = (patch: Partial<AthleteSettings>) => {
     setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
@@ -566,60 +574,62 @@ export default function TrainingParams() {
         </div>
       </div>
 
-      <details className="param-catalog">
-        <summary className="param-catalog-summary">
-          <AppIcon name="list" size={16} />
-          <span>Каталог упражнений</span>
-          <span className="param-catalog-note">
-            {catalog.length === 0
-              ? 'пусто — синхронизируй Prana'
-              : `${visibleCategoryCount} из ${catalogCategories.length} категорий`}
-          </span>
-        </summary>
+      {isOwner && (
+        <details className="param-catalog">
+          <summary className="param-catalog-summary">
+            <AppIcon name="list" size={16} />
+            <span>Каталог упражнений</span>
+            <span className="param-catalog-note">
+              {catalog.length === 0
+                ? 'пусто — синхронизируй Prana'
+                : `${visibleCategoryCount} из ${catalogCategories.length} категорий`}
+            </span>
+          </summary>
 
-        <div className="param-catalog-body">
-          <span className="param-hint">
-            Галочки включают и выключают каталоги в пикере «Выбрать из
-            каталога» в «Силовых». Настройка сохраняется в аккаунте —
-            работает на всех устройствах.
-          </span>
+          <div className="param-catalog-body">
+            <span className="param-hint">
+              Галочки включают и выключают каталоги в пикере «Выбрать из
+              каталога» в «Силовых». Настройка сохраняется в аккаунте —
+              работает на всех устройствах.
+            </span>
 
-          <div className="param-catalog-list">
-            {catalogCategories.map(([category, count]) => {
-              const visible = !hidden.has(category);
-              return (
-                <label key={category} className="param-catalog-check">
-                  <input
-                    type="checkbox"
-                    checked={visible}
-                    onChange={() => toggleCategory(category)}
-                  />
-                  <span className="param-catalog-name">
-                    {CATALOG_CATEGORY_LABELS[category] ?? category}
-                  </span>
-                  <span className="param-catalog-count">{count}</span>
-                </label>
-              );
-            })}
-            {catalogCategories.length === 0 && (
-              <span className="param-hint">Каталог пуст.</span>
-            )}
+            <div className="param-catalog-list">
+              {catalogCategories.map(([category, count]) => {
+                const visible = !hidden.has(category);
+                return (
+                  <label key={category} className="param-catalog-check">
+                    <input
+                      type="checkbox"
+                      checked={visible}
+                      onChange={() => toggleCategory(category)}
+                    />
+                    <span className="param-catalog-name">
+                      {CATALOG_CATEGORY_LABELS[category] ?? category}
+                    </span>
+                    <span className="param-catalog-count">{count}</span>
+                  </label>
+                );
+              })}
+              {catalogCategories.length === 0 && (
+                <span className="param-hint">Каталог пуст.</span>
+              )}
+            </div>
+
+            <div className="param-catalog-actions">
+              <button
+                type="button"
+                className="prep-chip"
+                onClick={showAllCategories}
+              >
+                Показывать все
+              </button>
+              <button type="button" className="prep-chip" onClick={onlySmithrun}>
+                Только Кузницу
+              </button>
+            </div>
           </div>
-
-          <div className="param-catalog-actions">
-            <button
-              type="button"
-              className="prep-chip"
-              onClick={showAllCategories}
-            >
-              Показывать все
-            </button>
-            <button type="button" className="prep-chip" onClick={onlySmithrun}>
-              Только Кузницу
-            </button>
-          </div>
-        </div>
-      </details>
+        </details>
+      )}
 
       <details className="param-catalog">
         <summary className="param-catalog-summary">

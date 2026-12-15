@@ -446,7 +446,7 @@ export default function TrainingPage({
 
         {tab === 'daily' && isOwner && <OwnerDaily />}
 
-        {tab === 'settings' && <TrainingParams />}
+        {tab === 'settings' && <TrainingParams isOwner={isOwner} />}
 
         {tab === 'strength' && isOwner && <StrengthPanel />}
 
