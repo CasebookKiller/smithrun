@@ -4,7 +4,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
-import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
 
 import {
@@ -73,11 +72,13 @@ export default function TrainingParams({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await api.trainingSettings();
       setSettings(res.settings);
+      setMoreOpen(res.settings.advancedMode);
     } catch {
       setNotice('Не удалось загрузить параметры');
     }
@@ -215,10 +216,12 @@ export default function TrainingParams({
 
   const selectOrdinary = () => {
     update({ advancedMode: false, peakLimitKm: null });
+    setMoreOpen(false);
   };
 
   const selectPrepared = () => {
     update({ advancedMode: true });
+    setMoreOpen(true);
   };
 
   if (!settings) {
@@ -232,446 +235,476 @@ export default function TrainingParams({
           <AppIcon name="tune" size={18} /> Параметры тренировок
         </span>
         <span className="prep-params-note">
-          расписание атлета — для всех планов
+          основное — для всех планов
         </span>
       </div>
 
       <div className="prep-params-body">
+        <div className="param-section">
+          <div className="param-section-title">Расписание</div>
+          <div className="param-row">
+            <span className="param-label">Дни</span>
+            <div className="param-chips">
+              {ALL_DAYS.map((day) => (
+                <button
+                  key={day}
+                  type="button"
+                  className={`prep-chip${settings.trainingDays.includes(day) ? ' is-active' : ''}`}
+                  onClick={() => toggleTrainingDay(day)}
+                >
+                  {DAY_LABELS[day]}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      <div className="param-row">
-        <span className="param-label">Дни</span>
-        <div className="param-chips">
-          {ALL_DAYS.map((day) => (
-            <button
-              key={day}
-              type="button"
-              className={`prep-chip${settings.trainingDays.includes(day) ? ' is-active' : ''}`}
-              onClick={() => toggleTrainingDay(day)}
-            >
-              {DAY_LABELS[day]}
-            </button>
-          ))}
-        </div>
-      </div>
+          <div className="param-row">
+            <span className="param-label">Длинная</span>
+            <div className="param-chips">
+              {ALL_DAYS.map((day) => (
+                <button
+                  key={day}
+                  type="button"
+                  className={`prep-chip${settings.longDay === day ? ' is-active' : ''}`}
+                  aria-pressed={settings.longDay === day}
+                  onClick={() => setLongDay(day)}
+                >
+                  {DAY_LABELS[day]}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      <div className="param-row">
-        <span className="param-label">Длинная</span>
-        <Dropdown
-          value={settings.longDay}
-          options={settings.trainingDays.map((day) => ({
-            label: DAY_LABELS[day],
-            value: day,
-          }))}
-          onChange={(e) => setLongDay(e.value as DayKey)}
-          className="param-select"
-        />
-        <span className="param-label">Мин. длинная</span>
-        <InputNumber
-          value={settings.minLongKm}
-          onValueChange={(e) => update({ minLongKm: e.value ?? 0 })}
-          allowEmpty
-          min={0}
-          max={100}
-          maxFractionDigits={1}
-          suffix=" км"
-          locale="ru-RU"
-          useGrouping={false}
-          inputClassName="prep-number-sm"
-        />
-      </div>
+          <div className="param-row">
+            <span className="param-label">Мин. длинная</span>
+            <InputNumber
+              value={settings.minLongKm}
+              onValueChange={(e) => update({ minLongKm: e.value ?? 0 })}
+              allowEmpty
+              min={0}
+              max={100}
+              maxFractionDigits={1}
+              suffix=" км"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+        </div>
 
-      <div className="param-row">
-        <span className="param-label">Питание и вода</span>
-        <div className="param-chips">
-          <button
-            type="button"
-            className={`prep-chip${
-              settings.nutritionEnabled ? ' is-active' : ''
-            }`}
-            onClick={() =>
-              update({ nutritionEnabled: !settings.nutritionEnabled })
-            }
-          >
-            {settings.nutritionEnabled ? 'Учитывать' : 'Не учитывать'}
-          </button>
+        <div className="param-section">
+          <div className="param-section-title">Режим подготовки</div>
+          <div className="param-row">
+            <div className="param-chips">
+              <button
+                type="button"
+                className={`prep-chip${!settings.advancedMode ? ' is-active' : ''}`}
+                onClick={selectOrdinary}
+              >
+                Обычный
+              </button>
+              <button
+                type="button"
+                className={`prep-chip${settings.advancedMode ? ' is-active' : ''}`}
+                onClick={selectPrepared}
+              >
+                Подготовленный
+              </button>
+            </div>
+            <span className="param-hint">
+              {settings.advancedMode
+                ? 'Расширенные потолки объёма и индивидуальный запас роста'
+                : 'Базовые потоки и ограничения для любителей'}
+            </span>
+          </div>
         </div>
-        <span className="param-hint">
-          углеводы, жидкость и соль на длинных
-        </span>
-      </div>
 
-      <div className="param-row">
-        <span className="param-label">Разгрузки</span>
-        <div className="param-chips">
-          {DELOAD_PATTERN_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`prep-chip${
-                settings.deloadPattern === option.value ? ' is-active' : ''
-              }`}
-              onClick={() => update({ deloadPattern: option.value })}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-        <span className="param-hint">
-          {deloadPatternHint(settings.deloadPattern)}
-        </span>
-      </div>
-
-      <div className="param-row">
-        <span className="param-label">Режим</span>
-        <div className="param-chips">
-          <button
-            type="button"
-            className={`prep-chip${!settings.advancedMode ? ' is-active' : ''}`}
-            onClick={selectOrdinary}
-          >
-            Обычный
-          </button>
-          <button
-            type="button"
-            className={`prep-chip${settings.advancedMode ? ' is-active' : ''}`}
-            onClick={selectPrepared}
-          >
-            Подготовленный
-          </button>
-        </div>
-        <span className="param-hint">
-          {settings.advancedMode
-            ? 'Расширенные потолки объёма и индивидуальный запас роста'
-            : 'Базовые потоки и ограничения для любителей'}
-        </span>
-      </div>
-
-      {settings.advancedMode && (
-        <div className="param-row">
-          <span className="param-label">Потолок объёма</span>
-          <InputNumber
-            value={settings.peakLimitKm}
-            onValueChange={(e) =>
-              update({
-                peakLimitKm: e.value == null ? null : Number(e.value),
-              })
-            }
-            allowEmpty
-            min={5}
-            max={300}
-            maxFractionDigits={1}
-            placeholder="Авто"
-            locale="ru-RU"
-            useGrouping={false}
-            inputClassName="prep-number-sm"
-          />
-          <span className="param-unit">км/нед</span>
-          <span className="param-hint">
-            только для подготовленного режима: пусто — автоматически по
-            профилю и личному максимуму; значение только снижает верхнюю
-            границу, текущий объём не срезается
-          </span>
-        </div>
-      )}
-
-      <div className="param-row">
-        <span className="param-label">Периодизация</span>
-        <div className="param-chips">
-          {PERIODIZATION_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`prep-chip${
-                settings.periodization === option.value ? ' is-active' : ''
-              }`}
-              onClick={() => update({ periodization: option.value })}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-        <span className="param-hint">
-          {settings.periodization === 'block'
-            ? 'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
-            : 'База → развитие → пик → тейпер; классическая последовательная подготовка'}
-        </span>
-      </div>
-
-      <div className="param-row">
-        <span className="param-label">Качественные</span>
-        <div className="param-chips">
-          {[
-            ['intervals', 'Интервалы'],
-            ['tempo', 'Темповые'],
-            ['fartlek', 'Фартлек'],
-            ['progression', 'Прогрессии'],
-            ['hills', 'Горки'],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`prep-chip${
-                settings.planQualityTypes.includes(key) ? ' is-active' : ''
-              }`}
-              onClick={() =>
-                update({
-                  planQualityTypes: settings.planQualityTypes.includes(key)
-                    ? settings.planQualityTypes.filter((item) => item !== key)
-                    : [...settings.planQualityTypes, key],
-                })
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="param-label">В неделю, всего</span>
-        <div className="param-chips">
-          {[0, 1, 2].map((count) => (
-            <button
-              key={count}
-              type="button"
-              className={`prep-chip${
-                settings.planMaxQuality === count ? ' is-active' : ''
-              }`}
-              onClick={() => update({ planMaxQuality: count })}
-            >
-              {count}
-            </button>
-          ))}
-        </div>
-        <span className="param-hint">
-          {settings.planMaxQuality === 0
-            ? 'без качественных тренировок'
-            : settings.planMaxQuality === 1
-              ? 'одна качественная в неделю'
-              : settings.planQualityTypes.length >= 2
-                ? `две в неделю: ${settings.planQualityTypes
-                    .slice(0, 2)
-                    .map((key) =>
-                      key === 'tempo'
-                        ? 'темповая'
-                        : key === 'fartlek'
-                          ? 'фартлек'
-                          : key === 'progression'
-                            ? 'прогрессия'
-                            : key === 'hills'
-                              ? 'горки'
-                              : 'интервальная'
-                    )
-                    .join(' + ')}`
-                : settings.planQualityTypes[0] === 'tempo'
-                  ? 'две темповые в неделю'
-                  : settings.planQualityTypes[0] === 'intervals'
-                    ? 'две интервальные в неделю'
-                    : settings.planQualityTypes[0] === 'fartlek'
-                      ? 'два фартлека в неделю'
-                      : settings.planQualityTypes[0] === 'progression'
-                        ? 'две прогрессии в неделю'
-                        : settings.planQualityTypes[0] === 'hills'
-                          ? 'две горки в неделю'
-                          : 'две качественные в неделю'}
-        </span>
-      </div>
-
-      <div className="param-row">
-        <span className="param-label">Силовые</span>
-        <div className="param-chips">
-          <button
-            type="button"
-            className={`prep-chip${
-              settings.planStrength ? ' is-active' : ''
-            }`}
-            onClick={() => update({ planStrength: !settings.planStrength })}
-          >
-            {settings.planStrength ? 'Включены' : 'Выключены'}
-          </button>
-        </div>
-        <span className="param-hint">СБУ и голеностоп в плане</span>
-      </div>
-
-      <div className="param-row">
-        <span className="param-label">В день</span>
-        <div className="param-chips">
-          {[1, 2].map((count) => (
-            <button
-              key={count}
-              type="button"
-              className={`prep-chip${settings.sessionsPerDay === count ? ' is-active' : ''}`}
-              onClick={() => update({ sessionsPerDay: count as 1 | 2 })}
-            >
-              {count}
-            </button>
-          ))}
-        </div>
-        <span className="param-label">Время</span>
-        <div className="param-chips">
-          {[
-            ['morning', 'Утро'],
-            ['evening', 'Вечер'],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`prep-chip${settings.sessionTimes.includes(value as 'morning' | 'evening') ? ' is-active' : ''}`}
-              onClick={() =>
-                toggleSessionTime(value as 'morning' | 'evening')
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="param-row">
-        <span className="param-label">Силовые</span>
-        <div className="param-chips">
-          {ALL_DAYS.map((day) => (
-            <button
-              key={day}
-              type="button"
-              className={`prep-chip${settings.strengthDays.includes(day) ? ' is-active' : ''}`}
-              onClick={() => toggleStrengthDay(day)}
-            >
-              {DAY_LABELS[day]}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {isOwner && (
-        <details className="param-catalog">
-          <summary className="param-catalog-summary">
-            <AppIcon name="list" size={16} />
-            <span>Каталог упражнений</span>
-            <span className="param-catalog-note">
-              {catalog.length === 0
-                ? 'пусто — синхронизируй Prana'
-                : `${visibleCategoryCount} из ${catalogCategories.length} категорий`}
+        <details
+          className="param-more"
+          open={moreOpen}
+          onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+        >
+          <summary className="param-more-summary">
+            <AppIcon name="tune" size={16} />
+            <span>Дополнительные настройки</span>
+            <span className="param-more-note">
+              потолок объёма, разгрузки, периодизация, качественные
             </span>
           </summary>
 
-          <div className="param-catalog-body">
-            <span className="param-hint">
-              Галочки включают и выключают каталоги в пикере «Выбрать из
-              каталога» в «Силовых». Настройка сохраняется в аккаунте —
-              работает на всех устройствах.
-            </span>
+          <div className="param-more-body">
+            {settings.advancedMode && (
+              <div className="param-row">
+                <span className="param-label">Потолок объёма</span>
+                <InputNumber
+                  value={settings.peakLimitKm}
+                  onValueChange={(e) =>
+                    update({
+                      peakLimitKm: e.value == null ? null : Number(e.value),
+                    })
+                  }
+                  allowEmpty
+                  min={5}
+                  max={300}
+                  maxFractionDigits={1}
+                  placeholder="Авто"
+                  locale="ru-RU"
+                  useGrouping={false}
+                  inputClassName="prep-number-sm"
+                />
+                <span className="param-unit">км/нед</span>
+                <span className="param-hint">
+                  только для подготовленного режима: пусто — автоматически по
+                  профилю и личному максимуму; значение только снижает верхнюю
+                  границу, текущий объём не срезается
+                </span>
+              </div>
+            )}
 
-            <div className="param-catalog-list">
-              {catalogCategories.map(([category, count]) => {
-                const visible = !hidden.has(category);
-                return (
-                  <label key={category} className="param-catalog-check">
-                    <input
-                      type="checkbox"
-                      checked={visible}
-                      onChange={() => toggleCategory(category)}
-                    />
-                    <span className="param-catalog-name">
-                      {CATALOG_CATEGORY_LABELS[category] ?? category}
-                    </span>
-                    <span className="param-catalog-count">{count}</span>
-                  </label>
-                );
-              })}
-              {catalogCategories.length === 0 && (
-                <span className="param-hint">Каталог пуст.</span>
-              )}
+            <div className="param-row">
+              <span className="param-label">Разгрузки</span>
+              <div className="param-chips">
+                {DELOAD_PATTERN_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`prep-chip${
+                      settings.deloadPattern === option.value ? ' is-active' : ''
+                    }`}
+                    onClick={() => update({ deloadPattern: option.value })}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <span className="param-hint">
+                {deloadPatternHint(settings.deloadPattern)}
+              </span>
             </div>
 
-            <div className="param-catalog-actions">
-              <button
-                type="button"
-                className="prep-chip"
-                onClick={showAllCategories}
-              >
-                Показывать все
-              </button>
-              <button type="button" className="prep-chip" onClick={onlySmithrun}>
-                Только Кузницу
-              </button>
+            <div className="param-row">
+              <span className="param-label">Периодизация</span>
+              <div className="param-chips">
+                {PERIODIZATION_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`prep-chip${
+                      settings.periodization === option.value ? ' is-active' : ''
+                    }`}
+                    onClick={() => update({ periodization: option.value })}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <span className="param-hint">
+                {settings.periodization === 'block'
+                  ? 'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
+                  : 'База → развитие → пик → тейпер; классическая последовательная подготовка'}
+              </span>
+            </div>
+
+            <div className="param-row">
+              <span className="param-label">Качественные</span>
+              <div className="param-chips">
+                {[
+                  ['intervals', 'Интервалы'],
+                  ['tempo', 'Темповые'],
+                  ['fartlek', 'Фартлек'],
+                  ['progression', 'Прогрессии'],
+                  ['hills', 'Горки'],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`prep-chip${
+                      settings.planQualityTypes.includes(key) ? ' is-active' : ''
+                    }`}
+                    onClick={() =>
+                      update({
+                        planQualityTypes: settings.planQualityTypes.includes(key)
+                          ? settings.planQualityTypes.filter((item) => item !== key)
+                          : [...settings.planQualityTypes, key],
+                      })
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span className="param-label">В неделю, всего</span>
+              <div className="param-chips">
+                {[0, 1, 2].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    className={`prep-chip${
+                      settings.planMaxQuality === count ? ' is-active' : ''
+                    }`}
+                    onClick={() => update({ planMaxQuality: count })}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+              <span className="param-hint">
+                {settings.planMaxQuality === 0
+                  ? 'без качественных тренировок'
+                  : settings.planMaxQuality === 1
+                    ? 'одна качественная в неделю'
+                    : settings.planQualityTypes.length >= 2
+                      ? `две в неделю: ${settings.planQualityTypes
+                          .slice(0, 2)
+                          .map((key) =>
+                            key === 'tempo'
+                              ? 'темповая'
+                              : key === 'fartlek'
+                                ? 'фартлек'
+                                : key === 'progression'
+                                  ? 'прогрессия'
+                                  : key === 'hills'
+                                    ? 'горки'
+                                    : 'интервальная'
+                          )
+                          .join(' + ')}`
+                      : settings.planQualityTypes[0] === 'tempo'
+                        ? 'две темповые в неделю'
+                        : settings.planQualityTypes[0] === 'intervals'
+                          ? 'две интервальные в неделю'
+                          : settings.planQualityTypes[0] === 'fartlek'
+                            ? 'два фартлека в неделю'
+                            : settings.planQualityTypes[0] === 'progression'
+                              ? 'две прогрессии в неделю'
+                              : settings.planQualityTypes[0] === 'hills'
+                                ? 'две горки в неделю'
+                                : 'две качественные в неделю'}
+              </span>
+            </div>
+
+            <div className="param-row">
+              <span className="param-label">В день</span>
+              <div className="param-chips">
+                {[1, 2].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    className={`prep-chip${settings.sessionsPerDay === count ? ' is-active' : ''}`}
+                    onClick={() => update({ sessionsPerDay: count as 1 | 2 })}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+              <span className="param-label">Время</span>
+              <div className="param-chips">
+                {[
+                  ['morning', 'Утро'],
+                  ['evening', 'Вечер'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`prep-chip${settings.sessionTimes.includes(value as 'morning' | 'evening') ? ' is-active' : ''}`}
+                    onClick={() =>
+                      toggleSessionTime(value as 'morning' | 'evening')
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </details>
-      )}
 
-      <details className="param-catalog">
-        <summary className="param-catalog-summary">
-          <AppIcon name="speed" size={16} />
-          <span>Автодетект тренировок</span>
-          <span className="param-catalog-note">
-            {(settings.stridesDetection ? 1 : 0) +
-              settings.autoQualityKinds.length}{' '}
-            включено
-          </span>
-        </summary>
+        {isOwner && (
+          <div className="param-section param-section-owner">
+            <div className="param-section-title">Только для владельца</div>
 
-        <div className="param-catalog-body">
-          <span className="param-hint">
-            Какие качественные тренировки искать и предлагать. Подтверждение
-            всё равно остаётся за тобой в деталях пробежки. «Другое» — только
-            вручную.
-          </span>
+            <div className="param-row">
+              <span className="param-label">Силовые в плане</span>
+              <div className="param-chips">
+                <button
+                  type="button"
+                  className={`prep-chip${
+                    settings.planStrength ? ' is-active' : ''
+                  }`}
+                  onClick={() => update({ planStrength: !settings.planStrength })}
+                >
+                  {settings.planStrength ? 'Включены' : 'Выключены'}
+                </button>
+              </div>
+              <span className="param-hint">СБУ и голеностоп в плане</span>
+            </div>
 
-          <div className="param-catalog-list">
-            <label className="param-catalog-check">
-              <input
-                type="checkbox"
-                checked={settings.stridesDetection}
-                onChange={(e) =>
-                  update({ stridesDetection: e.target.checked })
-                }
-              />
-              <span className="param-catalog-name">Ускорения</span>
-            </label>
-            {QUALITY_KIND_OPTIONS.map((option) => (
-              <label key={option.key} className="param-catalog-check">
-                <input
-                  type="checkbox"
-                  checked={settings.autoQualityKinds.includes(option.key)}
-                  onChange={(e) =>
-                    update({
-                      autoQualityKinds: e.target.checked
-                        ? [
-                            ...new Set([
-                              ...settings.autoQualityKinds,
-                              option.key,
-                            ]),
-                          ]
-                        : settings.autoQualityKinds.filter(
-                            (item) => item !== option.key
-                          ),
-                    })
+            <div className="param-row">
+              <span className="param-label">Дни силовых</span>
+              <div className="param-chips">
+                {ALL_DAYS.map((day) => (
+                  <button
+                    key={day}
+                    type="button"
+                    className={`prep-chip${settings.strengthDays.includes(day) ? ' is-active' : ''}`}
+                    onClick={() => toggleStrengthDay(day)}
+                  >
+                    {DAY_LABELS[day]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="param-row">
+              <span className="param-label">Питание и вода</span>
+              <div className="param-chips">
+                <button
+                  type="button"
+                  className={`prep-chip${
+                    settings.nutritionEnabled ? ' is-active' : ''
+                  }`}
+                  onClick={() =>
+                    update({ nutritionEnabled: !settings.nutritionEnabled })
                   }
-                />
-                <span className="param-catalog-name">{option.label}</span>
-              </label>
-            ))}
+                >
+                  {settings.nutritionEnabled ? 'Учитывать' : 'Не учитывать'}
+                </button>
+              </div>
+              <span className="param-hint">
+                углеводы, жидкость и соль на длинных
+              </span>
+            </div>
+
+            <details className="param-catalog">
+              <summary className="param-catalog-summary">
+                <AppIcon name="speed" size={16} />
+                <span>Автодетект тренировок</span>
+                <span className="param-catalog-note">
+                  {(settings.stridesDetection ? 1 : 0) +
+                    settings.autoQualityKinds.length}{' '}
+                  включено
+                </span>
+              </summary>
+
+              <div className="param-catalog-body">
+                <span className="param-hint">
+                  Какие качественные тренировки искать и предлагать. Подтверждение
+                  всё равно остаётся за тобой в деталях пробежки. «Другое» — только
+                  вручную.
+                </span>
+
+                <div className="param-catalog-list">
+                  <label className="param-catalog-check">
+                    <input
+                      type="checkbox"
+                      checked={settings.stridesDetection}
+                      onChange={(e) =>
+                        update({ stridesDetection: e.target.checked })
+                      }
+                    />
+                    <span className="param-catalog-name">Ускорения</span>
+                  </label>
+                  {QUALITY_KIND_OPTIONS.map((option) => (
+                    <label key={option.key} className="param-catalog-check">
+                      <input
+                        type="checkbox"
+                        checked={settings.autoQualityKinds.includes(option.key)}
+                        onChange={(e) =>
+                          update({
+                            autoQualityKinds: e.target.checked
+                              ? [
+                                  ...new Set([
+                                    ...settings.autoQualityKinds,
+                                    option.key,
+                                  ]),
+                                ]
+                              : settings.autoQualityKinds.filter(
+                                  (item) => item !== option.key
+                                ),
+                          })
+                        }
+                      />
+                      <span className="param-catalog-name">{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </details>
+
+            <details className="param-catalog">
+              <summary className="param-catalog-summary">
+                <AppIcon name="list" size={16} />
+                <span>Каталог упражнений</span>
+                <span className="param-catalog-note">
+                  {catalog.length === 0
+                    ? 'пусто — синхронизируй Prana'
+                    : `${visibleCategoryCount} из ${catalogCategories.length} категорий`}
+                </span>
+              </summary>
+
+              <div className="param-catalog-body">
+                <span className="param-hint">
+                  Галочки включают и выключают каталоги в пикере «Выбрать из
+                  каталога» в «Силовых». Настройка сохраняется в аккаунте —
+                  работает на всех устройствах.
+                </span>
+
+                <div className="param-catalog-list">
+                  {catalogCategories.map(([category, count]) => {
+                    const visible = !hidden.has(category);
+                    return (
+                      <label key={category} className="param-catalog-check">
+                        <input
+                          type="checkbox"
+                          checked={visible}
+                          onChange={() => toggleCategory(category)}
+                        />
+                        <span className="param-catalog-name">
+                          {CATALOG_CATEGORY_LABELS[category] ?? category}
+                        </span>
+                        <span className="param-catalog-count">{count}</span>
+                      </label>
+                    );
+                  })}
+                  {catalogCategories.length === 0 && (
+                    <span className="param-hint">Каталог пуст.</span>
+                  )}
+                </div>
+
+                <div className="param-catalog-actions">
+                  <button
+                    type="button"
+                    className="prep-chip"
+                    onClick={showAllCategories}
+                  >
+                    Показывать все
+                  </button>
+                  <button type="button" className="prep-chip" onClick={onlySmithrun}>
+                    Только Кузницу
+                  </button>
+                </div>
+              </div>
+            </details>
           </div>
-        </div>
-      </details>
+        )}
 
-      <div className="prep-params-actions">
-        <Button size="small" disabled={saving} onClick={() => void save()}>
-          {saving ? 'Сохраняем…' : 'Сохранить'}
-        </Button>
+        <div className="prep-params-actions">
+          <Button size="small" disabled={saving} onClick={() => void save()}>
+            {saving ? 'Сохраняем…' : 'Сохранить'}
+          </Button>
+        </div>
+
+        {notice && (
+          <div className={notice === 'Сохранено' ? 'prep-params-ok' : 'prep-error'}>
+            {notice}
+          </div>
+        )}
+        {notice === 'Сохранено' && (
+          <div className="param-hint">
+            Сохранённый план сам не меняется — обнови его кнопкой
+            «Перестроить по настройкам» во вкладке «План».
+          </div>
+        )}
       </div>
-
-      {notice && (
-        <div className={notice === 'Сохранено' ? 'prep-params-ok' : 'prep-error'}>
-          {notice}
-        </div>
-      )}
-      {notice === 'Сохранено' && (
-        <div className="param-hint">
-          Сохранённый план сам не меняется — обнови его кнопкой
-          «Перестроить по настройкам» во вкладке «План».
-        </div>
-      )}
-      </div>
-
     </section>
   );
 }
