@@ -1190,13 +1190,16 @@ export default function PreparePage({
 
   const raceForm = (
     <div className="prep-form">
-                    <InputText
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Название старта"
-                      maxLength={120}
-                      className="w-full"
-                    />
+                    <label className="prep-form-field">
+                      <span className="prep-form-label">Название старта</span>
+                      <InputText
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Например, Московский марафон"
+                        maxLength={120}
+                        className="w-full"
+                      />
+                    </label>
                     <div className="prep-form-date">
                       <span className="prep-form-label">Дата старта</span>
                       <input
@@ -1262,33 +1265,36 @@ export default function PreparePage({
                           />
                         )}
                       </div>
-                      <Dropdown
-                        value={form.planRole}
-                        options={[
-                          { label: 'Авто — по приоритету', value: 'auto' },
-                          { label: 'A — главный', value: 'main' },
-                          { label: 'B — контрольный', value: 'checkpoint' },
-                          { label: 'C — проходной', value: 'training' },
-                        ]}
-                        onChange={(e) => {
-                          const planRole = e.value as FormState['planRole'];
-                          if (planRole === 'auto') {
-                            setForm({ ...form, planRole });
-                            return;
-                          }
-                          setForm({
-                            ...form,
-                            planRole,
-                            priority:
-                              planRole === 'main'
-                                ? 'A'
-                                : planRole === 'checkpoint'
-                                  ? 'B'
-                                  : 'C',
-                          });
-                        }}
-                        className="prep-priority-select"
-                      />
+                      <label className="prep-role-field">
+                        <span className="prep-form-label">Роль в плане</span>
+                        <Dropdown
+                          value={form.planRole}
+                          options={[
+                            { label: 'Авто — по приоритету', value: 'auto' },
+                            { label: 'A — главный', value: 'main' },
+                            { label: 'B — контрольный', value: 'checkpoint' },
+                            { label: 'C — проходной', value: 'training' },
+                          ]}
+                          onChange={(e) => {
+                            const planRole = e.value as FormState['planRole'];
+                            if (planRole === 'auto') {
+                              setForm({ ...form, planRole });
+                              return;
+                            }
+                            setForm({
+                              ...form,
+                              planRole,
+                              priority:
+                                planRole === 'main'
+                                  ? 'A'
+                                  : planRole === 'checkpoint'
+                                    ? 'B'
+                                    : 'C',
+                            });
+                          }}
+                          className="prep-priority-select"
+                        />
+                      </label>
                     </div>
     
                     {form.distance != null && form.distance >= 10 && (

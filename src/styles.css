@@ -13571,3 +13571,49 @@ button.dash-bar-col {
     padding: 0.6rem 0.15rem 0.3rem;
   }
 }
+
+/* Форма старта: поля с подписями и удобные цели на телефоне */
+.prep-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.prep-role-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1 1 160px;
+  min-width: 150px;
+}
+
+.prep-role-field .p-dropdown {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .p-dialog .p-dialog-header-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .prep-form .prep-chip {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.65rem;
+  }
+
+  .prep-form .time-field__input {
+    min-height: 44px;
+  }
+
+  .prep-form .prep-form-date input {
+    min-height: 44px;
+  }
+
+  .prep-form .p-inputtext,
+  .prep-form .p-inputnumber-input,
+  .prep-form .p-dropdown {
+    min-height: 44px;
+  }
+}
