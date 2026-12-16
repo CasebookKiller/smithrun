@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, type FormSummary } from '../api';
+import { api, type Device, type FormSummary } from '../api';
 import AppIcon from './AppIcon';
 
 interface Props {
@@ -19,8 +19,35 @@ const QUALITY_LABEL: Record<string, string> = {
   insufficient: 'Мало',
 };
 
+const PROVIDER_LABELS: Record<string, string> = {
+  'zepp-direct': 'Zepp',
+  'intervals-icu': 'Intervals.icu',
+  garmin: 'Garmin',
+  coros: 'COROS',
+  polar: 'Polar',
+  suunto: 'Suunto',
+};
+
+function connectedDeviceNames(devices: Device[]): string[] {
+  return devices
+    .map((device) => {
+      const meta = (device.meta ?? {}) as {
+        deviceModel?: unknown;
+        deviceName?: unknown;
+      };
+      if (device.provider === 'zepp-direct') {
+        return String(
+          meta.deviceModel || meta.deviceName || device.label || 'Zepp'
+        );
+      }
+      return device.label || PROVIDER_LABELS[device.provider] || device.provider;
+    })
+    .filter((name) => Boolean(name && name.trim()));
+}
+
 export default function ForecastDataNote({ onOpenAccount }: Props) {
   const [summary, setSummary] = useState<FormSummary | null>(null);
+  const [devices, setDevices] = useState<Device[]>([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -29,6 +56,12 @@ export default function ForecastDataNote({ onOpenAccount }: Props) {
       .trainingFormSummary()
       .then((res) => {
         if (alive) setSummary(res);
+      })
+      .catch(() => undefined);
+    api
+      .account()
+      .then((res) => {
+        if (alive) setDevices(res.devices ?? []);
       })
       .catch(() => undefined);
     return () => {
@@ -41,6 +74,8 @@ export default function ForecastDataNote({ onOpenAccount }: Props) {
   const missing = checks.filter((check) => !check.ok);
   const okCount = checks.length - missing.length;
   if (checks.length === 0 || missing.length === 0) return null;
+
+  const deviceNames = connectedDeviceNames(devices);
 
   return (
     <div className={`data-note${open ? ' is-open' : ''}`}>
@@ -63,6 +98,14 @@ export default function ForecastDataNote({ onOpenAccount }: Props) {
 
       {open && (
         <div className="data-note-body">
+          {deviceNames.length > 0 && (
+            <div className="data-note-connected">
+              <AppIcon name="watch" size={16} />
+              <span>
+                Подключено: <b>{deviceNames.join(', ')}</b>
+              </span>
+            </div>
+          )}
           <ul className="data-needs">
             {missing.slice(0, 5).map((check) => (
               <li key={check.key}>

@@ -11628,6 +11628,7 @@ button.dash-bar-col {
   align-items: center;
   gap: 0.4rem;
   width: 100%;
+  min-height: 44px;
   padding: 0.5rem 0.65rem;
   border: 0;
   background: none;
@@ -11672,6 +11673,22 @@ button.dash-bar-col {
 
 .data-note-body {
   padding: 0 0.65rem 0.6rem;
+}
+
+.data-note-connected {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(232, 168, 56, 0.08);
+  color: #d7dbe4;
+  font-size: 0.75rem;
+}
+
+.data-note-connected .app-icon {
+  color: #e8a838;
 }
 
 .data-needs {
