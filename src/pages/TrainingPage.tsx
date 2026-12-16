@@ -643,7 +643,7 @@ export default function TrainingPage({
                     >
                       <AppIcon
                         name={notes[run.trackId] ? 'edit_note' : 'add_comment'}
-                        size={15}
+                        size={18}
                       />
                     </button>
                     </div>

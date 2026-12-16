@@ -13223,3 +13223,49 @@ button.dash-bar-col {
 .garmin-access-user input {
   accent-color: #e8a838;
 }
+
+/* «Тренировки → Пробежки»: удобные цели нажатия на телефоне */
+@media (max-width: 760px) {
+  .prep-run-block {
+    padding: 0.55rem 0;
+  }
+
+  .prep-run--clickable {
+    min-height: 44px;
+    padding: 0.25rem 0;
+  }
+
+  .prep-run-rpe-value {
+    min-width: 56px;
+    min-height: 44px;
+    padding: 0 0.65rem;
+  }
+
+  .prep-run-meta {
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.45rem;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .prep-run-note-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+  }
+
+  .prep-run-nutrition-btn {
+    min-height: 44px;
+    padding-inline: 0.6rem;
+  }
+
+  .prep-run-meta .prep-run-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
