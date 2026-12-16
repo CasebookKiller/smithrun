@@ -13392,4 +13392,67 @@ button.dash-bar-col {
   .param-section {
     padding: 0.65rem;
   }
+
+  .rpe-why summary {
+    min-height: 44px;
+  }
+}
+
+/* Компактное пояснение RPE на вкладке «Пробежки» */
+.rpe-compact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.06);
+  border: 1px solid rgba(232, 168, 56, 0.16);
+}
+
+.rpe-compact-text {
+  flex: 1;
+  min-width: 160px;
+  font-size: 0.75rem;
+  color: #c3c8d4;
+  line-height: 1.35;
+}
+
+.rpe-why {
+  font-size: 0.72rem;
+  color: #e8a838;
+}
+
+.rpe-why[open] {
+  flex-basis: 100%;
+}
+
+.rpe-why summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.rpe-why summary::-webkit-details-marker {
+  display: none;
+}
+
+.rpe-why-body {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 0.35rem;
+  color: #aeb5c4;
+}
+
+.rpe-why-body p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }

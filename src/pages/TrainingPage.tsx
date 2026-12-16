@@ -459,46 +459,39 @@ export default function TrainingPage({
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">
           <ForecastDataNote onOpenAccount={onOpenImport} />
-          {ratedCount < 5 && runs.length > 0 && (
-            <div className="prep-panel-head prep-panel-head--hint">
-              <span
-                className="rpe-counter"
-                title="RPE помогает модели отличать усилие от лёгкого бега"
-              >
-                RPE {ratedCount}/5
-              </span>
-              <span className="prep-hint">
-                Отметь усилие у нескольких пробежек — модель точнее поймёт темп.
-              </span>
-            </div>
-          )}
           <div className="prep-panel-body">
             {runs.length > 0 && (
-            <div className="rpe-info">
-              <div className="rpe-info-head">
-                <AppIcon name="insights" size={16} />
-                <span>Что даёт RPE</span>
+              <div className="rpe-compact">
+                <span
+                  className="rpe-counter"
+                  title="RPE помогает модели отличать усилие от лёгкого бега"
+                >
+                  RPE {ratedCount}/5
+                </span>
+                <span className="rpe-compact-text">
+                  {ratedCount < 5
+                    ? 'Оцени усилие у 5 пробежек — модель точнее поймёт темп и зоны.'
+                    : 'Оценок достаточно — модель учитывает усилие.'}
+                </span>
+                <details className="rpe-why">
+                  <summary>Зачем RPE?</summary>
+                  <div className="rpe-why-body">
+                    <p>
+                      Пульс не отличает усилие от жары, горок и усталости —
+                      RPE показывает, насколько тяжело было на самом деле.
+                    </p>
+                    <p>
+                      С RPE модель калибрует зоны и точнее прогнозирует темп.
+                      Без оценки пробежка считается лёгкой по умолчанию.
+                    </p>
+                  </div>
+                </details>
               </div>
-              <ul>
-                <li>
-                  Пульс не отличает усилие от жары, горок и усталости — RPE
-                  уточняет, какой это был бег.
-                </li>
-                <li>
-                  С RPE модель калибрует зоны и точнее прогнозирует темп на
-                  дистанциях.
-                </li>
-                <li>
-                  Без RPE пробежка считается лёгкой по умолчанию: прогноз менее
-                  точный, зоны остаются универсальными.
-                </li>
-              </ul>
-            </div>
             )}
 
             <div className="prep-toolbar">
               <span className="prep-hint">
-                Нажми на пробежку — пульс, темп и сплиты. Цифры 1–10 — RPE.
+                Нажми на пробежку — пульс, темп и сплиты.
               </span>
               <Button
                 size="small"
@@ -510,16 +503,6 @@ export default function TrainingPage({
                 <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
               </Button>
             </div>
-
-            {runs.length > 0 && ratedCount < 5 && (
-              <div className="rpe-nudge">
-                <AppIcon name="bolt" size={16} />
-                <span>
-                  Оценок RPE: {ratedCount} из 5. Поставь несколько — модель
-                  точнее отличит усилие от лёгкого бега.
-                </span>
-              </div>
-            )}
 
             {runsError && (
               <div className="prep-hint">
