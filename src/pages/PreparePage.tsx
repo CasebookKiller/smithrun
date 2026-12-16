@@ -23,6 +23,7 @@ import PastRaces from '../components/PastRaces';
 import TrainingPlanBlock from '../components/TrainingPlanBlock';
 import KnowledgeCard from '../components/KnowledgeCard';
 import TimeField from '../components/TimeField';
+import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import MedicalWarning from '../components/MedicalWarning';
 import { useIsMobile } from '../lib/useIsMobile';
@@ -1202,11 +1203,10 @@ export default function PreparePage({
                     </label>
                     <div className="prep-form-date">
                       <span className="prep-form-label">Дата старта</span>
-                      <input
-                        type="date"
-                        className="editor-datetime"
+                      <DateField
                         value={form.date}
-                        onChange={(e) => setForm({ ...form, date: e.target.value })}
+                        onChange={(date) => setForm({ ...form, date })}
+                        placeholder="Выберите дату"
                       />
                     </div>
     

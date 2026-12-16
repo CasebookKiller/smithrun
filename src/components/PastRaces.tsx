@@ -21,6 +21,7 @@ import {
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
 import TimeField from './TimeField';
+import DateField from './DateField';
 import TimeOfDayField from './TimeOfDayField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -400,11 +401,10 @@ export default function PastRaces() {
                 />
                 <div className="prep-form-date">
                   <span className="prep-form-label">Дата забега</span>
-                  <input
-                    type="date"
-                    className="editor-datetime"
+                  <DateField
                     value={form.date}
-                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                    onChange={(date) => setForm({ ...form, date })}
+                    placeholder="Выберите дату"
                   />
                 </div>
     
