@@ -106,6 +106,7 @@ interface Props {
   max?: string;
   placeholder?: string;
   className?: string;
+  ariaLabel?: string;
 }
 
 export default function DateField({
@@ -115,6 +116,7 @@ export default function DateField({
   max,
   placeholder = 'Выберите дату',
   className = '',
+  ariaLabel,
 }: Props) {
   const today = todayIso();
   const initial = parseIso(value) ?? parseIso(today)!;
@@ -168,6 +170,7 @@ export default function DateField({
         onClick={openPicker}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={ariaLabel}
       >
         <AppIcon name="calendar_month" size={18} />
         <span>{display}</span>

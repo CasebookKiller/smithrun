@@ -13788,3 +13788,13 @@ button.dash-bar-col {
     font-size: 0.86rem;
   }
 }
+
+/* Дата в замере тела и в профиле */
+.body-field .date-field {
+  width: 100%;
+}
+
+.account-user-row .date-field {
+  width: auto;
+  min-width: 170px;
+}

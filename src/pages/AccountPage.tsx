@@ -19,9 +19,10 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
+import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { learnPath, withBase } from '../lib/router';
-import { fmtTarget } from '../lib/format';
+import { fmtTarget, todayIso } from '../lib/format';
 
 interface Props {
   user: User;
@@ -1443,17 +1444,17 @@ export default function AccountPage({
           </div>
           <div className="account-row account-user-row">
             <span className="account-label">Дата рождения</span>
-            <InputText
-              type="date"
+            <DateField
               value={profile.birthDate ?? ''}
-              aria-label="Дата рождения"
-              onChange={(e) =>
+              min="1900-01-01"
+              max={todayIso()}
+              ariaLabel="Дата рождения"
+              onChange={(birthDate) =>
                 setProfile({
                   ...profile,
-                  birthDate: e.target.value || null,
+                  birthDate: birthDate || null,
                 })
               }
-              className="prep-number-sm"
             />
           </div>
           <div className="account-row account-user-row">

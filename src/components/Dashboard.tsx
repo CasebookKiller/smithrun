@@ -30,6 +30,7 @@ import {
   type TrainingLoadPoint,
 } from '../api';
 import AppIcon from './AppIcon';
+import DateField from './DateField';
 import HrZonesCard from './HrZonesCard';
 import { fmtDay, fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
@@ -1703,15 +1704,15 @@ export default function Dashboard({
             Можно добавить прошлую дату — например, 1 января, чтобы увидеть
             изменение за год.
           </div>
-          <label className="body-field">
+          <div className="body-field">
             <span>Дата</span>
-            <InputText
-              type="date"
+            <DateField
               value={bodyDate}
               max={todayIso()}
-              onChange={(event) => setBodyDate(event.target.value)}
+              ariaLabel="Дата замера"
+              onChange={setBodyDate}
             />
-          </label>
+          </div>
           <label className="body-field">
             <span>Вес, кг</span>
             <InputText
