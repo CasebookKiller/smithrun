@@ -26,6 +26,10 @@ const DAY_LABELS: Record<string, string> = {
   sun: 'Вс',
 };
 
+function fmtPct(value: number): string {
+  return String(value).replace('.', ',');
+}
+
 export default function TrainingPlanBlock({
   plan,
   autoOpen = false,
@@ -42,9 +46,9 @@ export default function TrainingPlanBlock({
   return (
     <details className="prep-plan" ref={ref}>
       <summary className="prep-plan-head">
-        <span>До забега — {plan.weeksAvailable} нед.</span>
+        <span>План на {plan.weeksAvailable} нед.</span>
         <span className="prep-plan-projected">
-          {plan.projectedLabel} · −{plan.improvementPct}%
+          к старту {plan.projectedLabel} (−{fmtPct(plan.improvementPct)}%)
         </span>
         <AppIcon name="expand_more" size={18} className="prep-plan-chevron" />
       </summary>

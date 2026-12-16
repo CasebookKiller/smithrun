@@ -61,7 +61,7 @@ const EXAMPLES: ExampleData[] = [
     ],
     weeks: 20,
     projected: '3 ч. 45 мин. 30 сек.',
-    improvementPct: '2.8',
+    improvementPct: '2,8',
     warning: 'Прогноз медленнее цели на 5 мин. 30 сек.',
     advice: [
       'Держи объём 50–65 км/нед и одну качественную тренировку в неделю.',
@@ -92,7 +92,7 @@ const EXAMPLES: ExampleData[] = [
     ],
     weeks: 12,
     projected: '1 ч. 47 мин. 20 сек.',
-    improvementPct: '4.3',
+    improvementPct: '4,3',
     advice: [
       'Держи 45–55 км/нед без резких скачков.',
       'Одна пороговая работа в неделю — в целевом темпе полумарафона.',
@@ -122,7 +122,7 @@ const EXAMPLES: ExampleData[] = [
     ],
     weeks: 8,
     projected: '48:30',
-    improvementPct: '2.4',
+    improvementPct: '2,4',
     warning: 'Прогноз медленнее цели на 30 сек.',
     advice: [
       'Добавь одну работу в целевом темпе 4:48–5:00/км.',
@@ -201,10 +201,7 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                 </div>
                 <div className="prep-readiness-text">
                   <strong>{data.verdict}</strong>
-                  <span>
-                    {data.levelLabel} · текущая оценка {data.current} при
-                    цели {data.target}
-                  </span>
+                  <span>{data.levelLabel}</span>
                   <span className="readiness-role is-main">
                     {data.role}
                   </span>
@@ -214,6 +211,22 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
               <div className="prep-readiness-body">
                   <div className="prep-score-bar">
                     <span style={{ width: `${data.score}%` }} />
+                  </div>
+
+                  <div className="readiness-key">
+                    <div className="readiness-key-item">
+                      <span>Сейчас</span>
+                      <b>{data.current}</b>
+                    </div>
+                    <div className="readiness-key-item">
+                      <span>Цель</span>
+                      <b>{data.target}</b>
+                    </div>
+                    <div className="readiness-key-item is-projection">
+                      <span>К старту</span>
+                      <b>{data.projected}</b>
+                      <em>−{data.improvementPct}%</em>
+                    </div>
                   </div>
 
                   <div
@@ -246,9 +259,8 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                   </div>
 
                   <div className="prep-projection-note">
-                    К старту через {data.weeks} нед. с учётом объёма,
-                    качества, длинных и длительности подготовки (проекция до 10%) ожидается{' '}
-                    {data.projected} · −{data.improvementPct}%
+                    Через {data.weeks} нед. с учётом объёма, качества,
+                    длинных и длительности подготовки (до 10%).
                   </div>
 
                   {data.warning && (
@@ -263,9 +275,9 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
                   </ul>
 
                   <div className="prep-plan-head landing-plan-summary">
-                    <span>До забега — {data.weeks} нед.</span>
+                    <span>План на {data.weeks} нед.</span>
                     <span className="prep-plan-projected">
-                      {data.projected} · −{data.improvementPct}%
+                      к старту {data.projected} (−{data.improvementPct}%)
                     </span>
                   </div>
 

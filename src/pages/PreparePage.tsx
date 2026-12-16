@@ -136,6 +136,10 @@ function km(value: number): string {
   return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1).replace('.', ',')} км`;
 }
 
+function fmtPct(value: number | string): string {
+  return String(value).replace('.', ',');
+}
+
 function todayIso(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -219,11 +223,11 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`
+      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${fmtPct(data.projection.improvementPct)}%`
     );
   } else if (data.plan) {
     lines.push(
-      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${data.plan.improvementPct}%`
+      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${fmtPct(data.plan.improvementPct)}%`
     );
   }
   if (data.plan) {
@@ -715,10 +719,7 @@ function ReadinessBlock({
         <div className={`prep-score prep-score--${data.level}`}>{data.score}</div>
         <div className="prep-readiness-text">
           <strong>{data.verdict}</strong>
-          <span>
-            {LEVEL_LABELS[data.level]} · текущая оценка {data.predictedLabel}
-            {data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}
-          </span>
+          <span>{LEVEL_LABELS[data.level]}</span>
           <span
             className={`readiness-role${
               data.isMainRace ? ' is-main' : ''
@@ -737,6 +738,38 @@ function ReadinessBlock({
         <div className="prep-readiness-body">
           <div className="prep-score-bar">
         <span style={{ width: `${data.score}%` }} />
+      </div>
+
+      <div className="readiness-key">
+        <div className="readiness-key-item">
+          <span>Сейчас</span>
+          <b>{data.predictedLabel}</b>
+        </div>
+        {data.targetTimeSec != null && (
+          <div className="readiness-key-item">
+            <span>Цель</span>
+            <b>{data.targetLabel}</b>
+          </div>
+        )}
+        {(data.projection || data.plan) && (
+          <div className="readiness-key-item is-projection">
+            <span>К старту</span>
+            <b>
+              {data.projection
+                ? data.projection.projectedLabel
+                : data.plan?.projectedLabel}
+            </b>
+            <em>
+              −
+              {fmtPct(
+                data.projection
+                  ? data.projection.improvementPct
+                  : data.plan?.improvementPct ?? 0
+              )}
+              %
+            </em>
+          </div>
+        )}
       </div>
 
       {data.dataQuality && (() => {
@@ -776,7 +809,8 @@ function ReadinessBlock({
                 {missing.map((check) => (
                   <li key={check.key}>
                     <span>
-                      {check.label}: {check.have}/{check.need}
+                      {check.label.replace(/(\d+)\.(\d+)/g, '$1,$2')}:{' '}
+                      {check.have}/{check.need}
                     </span>
                     <em>{check.hint}</em>
                   </li>
@@ -817,7 +851,8 @@ function ReadinessBlock({
 
       {data.projection && (
         <div className="prep-projection-note">
-          {`К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${data.projection.improvementPct}%`}
+          Через {data.projection.weeks} нед. с учётом объёма, качества,
+          длинных и длительности подготовки (до 10%).
         </div>
       )}
 

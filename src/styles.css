@@ -2037,9 +2037,67 @@ body::before {
 
 /* План подготовки к старту */
 .prep-projection-note {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   line-height: 1.4;
+  color: #8b93a7;
+}
+
+/* Ключевые цифры оценки: сейчас / цель / к старту */
+.readiness-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.readiness-key-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.readiness-key-item span {
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.readiness-key-item b {
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: #e7e9ee;
+  font-variant-numeric: tabular-nums;
+}
+
+.readiness-key-item em {
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 600;
   color: #8ed08e;
+}
+
+.readiness-key-item.is-projection {
+  border-color: rgba(142, 208, 142, 0.25);
+  background: rgba(142, 208, 142, 0.06);
+}
+
+.readiness-key-item.is-projection b {
+  color: #8ed08e;
+}
+
+@media (max-width: 480px) {
+  .readiness-key {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .readiness-key-item.is-projection {
+    grid-column: 1 / -1;
+  }
 }
 
 .prep-plan {
@@ -2050,13 +2108,20 @@ body::before {
 
 .prep-plan-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.2rem 0.5rem;
   cursor: pointer;
   list-style: none;
   font-size: 0.85rem;
   font-weight: 600;
   color: #e8a838;
+}
+
+.prep-plan-head .prep-plan-projected {
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
 .prep-plan-head::-webkit-details-marker {
@@ -5026,9 +5091,14 @@ body:has(.p-dialog-mask) {
 
 .readiness-data-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.15rem 0.35rem;
   color: #e7e9ee;
+}
+
+.readiness-data-head b {
+  white-space: nowrap;
 }
 
 .readiness-data-head span {
