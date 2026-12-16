@@ -95,8 +95,9 @@
         position: relative;
         z-index: 2;
         display: inline-block;
-        width: 232px;
-        height: 51px;
+        width: min(78vw, 320px);
+        height: auto;
+        aspect-ratio: 320 / 82;
         background: linear-gradient(100deg, #8a6420 0%, #e8a838 32%, #ffe9b0 50%, #e8a838 68%, #8a6420 100%);
         background-size: 260% 100%;
         -webkit-mask: url('%BASE_URL%logo-smithrun.svg') center / contain no-repeat;

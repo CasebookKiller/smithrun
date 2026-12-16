@@ -421,8 +421,9 @@ body::before {
 }
 
 .logo-spinner--word {
-  width: 232px;
-  height: 51px;
+  width: min(78vw, 320px);
+  height: auto;
+  aspect-ratio: 320 / 82;
   animation-duration: 2.2s;
 }
 
