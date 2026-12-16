@@ -392,13 +392,16 @@ export default function PastRaces() {
 
   const renderForm = () => (
     <div className="prep-form">
-                <InputText
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Название забега"
-                  maxLength={120}
-                  className="w-full"
-                />
+                <label className="prep-form-field">
+                  <span className="prep-form-label">Название забега</span>
+                  <InputText
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Например, Московский марафон"
+                    maxLength={120}
+                    className="w-full"
+                  />
+                </label>
                 <div className="prep-form-date">
                   <span className="prep-form-label">Дата забега</span>
                   <DateField
@@ -478,7 +481,7 @@ export default function PastRaces() {
                 </div>
     
                 <div className="prep-form-row prep-form-target">
-                  <span className="prep-form-label">Время:</span>
+                  <span className="prep-form-label">Время результата:</span>
                   <TimeField
                     value={form.hours}
                     max={23}
@@ -629,8 +632,7 @@ export default function PastRaces() {
             <div className="prep-toolbar">
               <span className="prep-hint">
                 {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
-                с устройством {summary.zepp} · таймер{' '}
-                {summary.timer} · ручных {summary.manual} · без устройства{' '}
+                с устройства {summary.zepp} · без устройства{' '}
                 {summary.withoutZepp}
                 {filteredItems.length !== items.length
                   ? ` · показано ${filteredItems.length}`
