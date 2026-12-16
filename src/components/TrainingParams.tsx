@@ -293,7 +293,7 @@ export default function TrainingParams({
         </div>
 
         <div className="param-section">
-          <div className="param-section-title">Режим подготовки</div>
+          <div className="param-section-title">Опыт</div>
           <div className="param-row">
             <div className="param-chips">
               <button
