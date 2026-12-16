@@ -222,6 +222,10 @@ body::before {
 }
 
 @media (min-width: 1000px) {
+  .timeline-header .brand-logo {
+    height: 38px;
+  }
+
   .timeline-header .header-nav-btn {
     width: auto;
     padding-inline: 0.65rem;
