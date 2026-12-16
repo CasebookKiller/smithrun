@@ -319,6 +319,89 @@ export default function TrainingParams({
           </div>
         </div>
 
+        <div className="param-section">
+          <div className="param-section-title">Качественные тренировки</div>
+            <div className="param-row">
+              <span className="param-label">Какие</span>
+              <div className="param-chips">
+                {[
+                  ['intervals', 'Интервалы'],
+                  ['tempo', 'Темповые'],
+                  ['fartlek', 'Фартлек'],
+                  ['progression', 'Прогрессии'],
+                  ['hills', 'Горки'],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`prep-chip${
+                      settings.planQualityTypes.includes(key) ? ' is-active' : ''
+                    }`}
+                    onClick={() =>
+                      update({
+                        planQualityTypes: settings.planQualityTypes.includes(key)
+                          ? settings.planQualityTypes.filter((item) => item !== key)
+                          : [...settings.planQualityTypes, key],
+                      })
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="param-row">
+                            <span className="param-label">Сколько в неделю</span>
+              <div className="param-chips">
+                {[0, 1, 2].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    className={`prep-chip${
+                      settings.planMaxQuality === count ? ' is-active' : ''
+                    }`}
+                    onClick={() => update({ planMaxQuality: count })}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+              <span className="param-hint">
+                {settings.planMaxQuality === 0
+                  ? 'без качественных тренировок'
+                  : settings.planMaxQuality === 1
+                    ? 'одна качественная в неделю'
+                    : settings.planQualityTypes.length >= 2
+                      ? `две в неделю: ${settings.planQualityTypes
+                          .slice(0, 2)
+                          .map((key) =>
+                            key === 'tempo'
+                              ? 'темповая'
+                              : key === 'fartlek'
+                                ? 'фартлек'
+                                : key === 'progression'
+                                  ? 'прогрессия'
+                                  : key === 'hills'
+                                    ? 'горки'
+                                    : 'интервальная'
+                          )
+                          .join(' + ')}`
+                      : settings.planQualityTypes[0] === 'tempo'
+                        ? 'две темповые в неделю'
+                        : settings.planQualityTypes[0] === 'intervals'
+                          ? 'две интервальные в неделю'
+                          : settings.planQualityTypes[0] === 'fartlek'
+                            ? 'два фартлека в неделю'
+                            : settings.planQualityTypes[0] === 'progression'
+                              ? 'две прогрессии в неделю'
+                              : settings.planQualityTypes[0] === 'hills'
+                                ? 'две горки в неделю'
+                                : 'две качественные в неделю'}
+              </span>
+            </div>
+        </div>
+
         <details
           className="param-more"
           open={moreOpen}
@@ -328,7 +411,7 @@ export default function TrainingParams({
             <AppIcon name="tune" size={16} />
             <span>Дополнительные настройки</span>
             <span className="param-more-note">
-              потолок объёма, разгрузки, периодизация, качественные
+              потолок объёма, разгрузки, периодизация
             </span>
           </summary>
 
@@ -402,83 +485,6 @@ export default function TrainingParams({
                 {settings.periodization === 'block'
                   ? 'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
                   : 'База → развитие → пик → тейпер; классическая последовательная подготовка'}
-              </span>
-            </div>
-
-            <div className="param-row">
-              <span className="param-label">Качественные</span>
-              <div className="param-chips">
-                {[
-                  ['intervals', 'Интервалы'],
-                  ['tempo', 'Темповые'],
-                  ['fartlek', 'Фартлек'],
-                  ['progression', 'Прогрессии'],
-                  ['hills', 'Горки'],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`prep-chip${
-                      settings.planQualityTypes.includes(key) ? ' is-active' : ''
-                    }`}
-                    onClick={() =>
-                      update({
-                        planQualityTypes: settings.planQualityTypes.includes(key)
-                          ? settings.planQualityTypes.filter((item) => item !== key)
-                          : [...settings.planQualityTypes, key],
-                      })
-                    }
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <span className="param-label">В неделю, всего</span>
-              <div className="param-chips">
-                {[0, 1, 2].map((count) => (
-                  <button
-                    key={count}
-                    type="button"
-                    className={`prep-chip${
-                      settings.planMaxQuality === count ? ' is-active' : ''
-                    }`}
-                    onClick={() => update({ planMaxQuality: count })}
-                  >
-                    {count}
-                  </button>
-                ))}
-              </div>
-              <span className="param-hint">
-                {settings.planMaxQuality === 0
-                  ? 'без качественных тренировок'
-                  : settings.planMaxQuality === 1
-                    ? 'одна качественная в неделю'
-                    : settings.planQualityTypes.length >= 2
-                      ? `две в неделю: ${settings.planQualityTypes
-                          .slice(0, 2)
-                          .map((key) =>
-                            key === 'tempo'
-                              ? 'темповая'
-                              : key === 'fartlek'
-                                ? 'фартлек'
-                                : key === 'progression'
-                                  ? 'прогрессия'
-                                  : key === 'hills'
-                                    ? 'горки'
-                                    : 'интервальная'
-                          )
-                          .join(' + ')}`
-                      : settings.planQualityTypes[0] === 'tempo'
-                        ? 'две темповые в неделю'
-                        : settings.planQualityTypes[0] === 'intervals'
-                          ? 'две интервальные в неделю'
-                          : settings.planQualityTypes[0] === 'fartlek'
-                            ? 'два фартлека в неделю'
-                            : settings.planQualityTypes[0] === 'progression'
-                              ? 'две прогрессии в неделю'
-                              : settings.planQualityTypes[0] === 'hills'
-                                ? 'две горки в неделю'
-                                : 'две качественные в неделю'}
               </span>
             </div>
 
