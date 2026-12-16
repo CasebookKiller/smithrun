@@ -1018,9 +1018,11 @@ export default function Dashboard({
                   key={period}
                   type="button"
                   className={`prep-chip${days === period ? ' is-active' : ''}`}
+                  aria-label={`Период: ${period} дн.`}
+                  title={`Период: ${period} дн.`}
                   onClick={() => setDays(period)}
                 >
-                  {period} дн.
+                  {period}
                 </button>
               ))}
             </div>

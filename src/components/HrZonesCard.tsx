@@ -120,9 +120,11 @@ export default function HrZonesCard({
                   className={`prep-chip${
                     periodDays === period ? ' is-active' : ''
                   }`}
+                  aria-label={`Период: ${period} дн.`}
+                  title={`Период: ${period} дн.`}
                   onClick={() => onPeriodChange(period)}
                 >
-                  {period} дн.
+                  {period}
                 </button>
               ))}
             </div>
