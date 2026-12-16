@@ -1,9 +1,9 @@
 // src/components/LogoSpinner.tsx
 //
 // Загрузка в стиле логотипа.
-//   word — стартовый экран приложения: словесный знак, по которому бежит свет;
-//   dots — подгрузка данных: три квадратные точки (как период в знаке) пульсируют;
-//   mark / inline — знак с переливанием, если понадобится в карточках.
+//   word — стартовый экран приложения: словесный знак #15, по которому бежит свет;
+//   dots — подгрузка данных: три золотые точки пульсируют;
+//   mark / inline — знак «S-маршрут» (#111) с переливанием, если понадобится в карточках.
 // Форма знака берётся из SVG через CSS-маску, цвет один — золото.
 
 import { withBase } from '../lib/router';
@@ -26,7 +26,7 @@ export default function LogoSpinner({ variant = 'dots', label = 'Загрузк�
     );
   }
 
-  const src = withBase(variant === 'word' ? '/logo-smithrun.svg' : '/favicon.svg');
+  const src = withBase(variant === 'word' ? '/logo-smithrun.svg' : '/logo-mark.svg');
   const mask = `url("${src}")`;
 
   return (

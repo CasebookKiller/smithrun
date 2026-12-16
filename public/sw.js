@@ -3,12 +3,15 @@
 // Service worker: оболочка приложения и офлайн-запуск. API и данные Zepp
 // не кэшируются — только статика приложения.
 
-const CACHE = 'smithrun-v1';
+const CACHE = 'smithrun-v2';
 const SHELL = [
   './',
   './index.html',
   './config.js',
   './manifest.webmanifest',
+  './logo-smithrun.svg',
+  './logo-mark.svg',
+  './favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

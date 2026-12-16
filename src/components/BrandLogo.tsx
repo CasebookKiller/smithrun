@@ -1,9 +1,9 @@
 // src/components/BrandLogo.tsx
 //
-// Словесный знак «smthrun» (латиница, умышленно без i и точки). Название
+// Словесный знак smith.run (#15: smth контуром, run заливкой). Название
 // бренда не хардкодим: оно приходит в label и уходит в alt.
 // compact — в шапке приложения на узких экранах показываем только знак
-// «m + точка» (favicon.svg), чтобы кнопки помещались в одну строку.
+// «S-маршрут» (#111, logo-mark.svg), чтобы кнопки помещались в одну строку.
 
 import { withBase } from '../lib/router';
 
@@ -14,7 +14,7 @@ interface Props {
 
 export default function BrandLogo({ label, compact = false }: Props) {
   const word = withBase('/logo-smithrun.svg');
-  const mark = withBase('/favicon.svg');
+  const mark = withBase('/logo-mark.svg');
 
   if (compact) {
     return (
