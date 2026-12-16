@@ -146,6 +146,7 @@ export default function TrainingPage({
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [runsError, setRunsError] = useState<string | null>(null);  // Ошибка «нет устройства» — показываем не текст, а действие.
   const [runsDeviceError, setRunsDeviceError] = useState(false);
+  const [rpeWhyOpen, setRpeWhyOpen] = useState(false);
 
   const [loadingRuns, setLoadingRuns] = useState(false);
 
@@ -462,20 +463,34 @@ export default function TrainingPage({
           <div className="prep-panel-body">
             {runs.length > 0 && (
               <div className="rpe-compact">
-                <span
-                  className="rpe-counter"
-                  title="RPE помогает модели отличать усилие от лёгкого бега"
-                >
-                  RPE {ratedCount}/5
-                </span>
-                <span className="rpe-compact-text">
-                  {ratedCount < 5
-                    ? 'Оцени усилие у 5 пробежек — модель точнее поймёт темп и зоны.'
-                    : 'Оценок достаточно — модель учитывает усилие.'}
-                </span>
-                <details className="rpe-why">
-                  <summary>Зачем RPE?</summary>
-                  <div className="rpe-why-body">
+                <div className="rpe-compact-row">
+                  <span
+                    className="rpe-counter"
+                    title="RPE помогает модели отличать усилие от лёгкого бега"
+                  >
+                    RPE {Math.min(ratedCount, 5)}/5
+                  </span>
+                  <span className="rpe-compact-text">
+                    {ratedCount < 5
+                      ? 'Оцени усилие у 5 пробежек — модель точнее поймёт темп и зоны.'
+                      : 'Оценок достаточно — модель учитывает усилие.'}
+                  </span>
+                  <button
+                    type="button"
+                    className="rpe-why-toggle"
+                    aria-expanded={rpeWhyOpen}
+                    aria-controls="rpe-why-body"
+                    onClick={() => setRpeWhyOpen((value) => !value)}
+                  >
+                    <span>Зачем RPE?</span>
+                    <AppIcon
+                      name={rpeWhyOpen ? 'expand_less' : 'expand_more'}
+                      size={18}
+                    />
+                  </button>
+                </div>
+                {rpeWhyOpen && (
+                  <div className="rpe-why-body" id="rpe-why-body">
                     <p>
                       Пульс не отличает усилие от жары, горок и усталости —
                       RPE показывает, насколько тяжело было на самом деле.
@@ -485,7 +500,7 @@ export default function TrainingPage({
                       Без оценки пробежка считается лёгкой по умолчанию.
                     </p>
                   </div>
-                </details>
+                )}
               </div>
             )}
 

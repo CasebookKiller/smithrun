@@ -1374,6 +1374,12 @@ body::before {
   display: none;
 }
 
+.prep-panel-title {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
 .prep-panel-count {
   margin-left: auto;
   font-size: 0.75rem;
@@ -13393,7 +13399,7 @@ button.dash-bar-col {
     padding: 0.65rem;
   }
 
-  .rpe-why summary {
+  .rpe-why-toggle {
     min-height: 44px;
   }
 }
@@ -13401,13 +13407,19 @@ button.dash-bar-col {
 /* Компактное пояснение RPE на вкладке «Пробежки» */
 .rpe-compact {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.5rem;
+  flex-direction: column;
+  gap: 0.35rem;
   padding: 0.45rem 0.6rem;
   border-radius: 10px;
   background: rgba(232, 168, 56, 0.06);
   border: 1px solid rgba(232, 168, 56, 0.16);
+}
+
+.rpe-compact-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
 }
 
 .rpe-compact-text {
@@ -13418,36 +13430,31 @@ button.dash-bar-col {
   line-height: 1.35;
 }
 
-.rpe-why {
-  font-size: 0.72rem;
-  color: #e8a838;
-}
-
-.rpe-why[open] {
-  flex-basis: 100%;
-}
-
-.rpe-why summary {
+.rpe-why-toggle {
   display: inline-flex;
   align-items: center;
+  gap: 0.15rem;
   min-height: 32px;
+  padding: 0 0.15rem;
+  border: 0;
+  background: none;
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.72rem;
   cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 2px;
   white-space: nowrap;
 }
 
-.rpe-why summary::-webkit-details-marker {
-  display: none;
+.rpe-why-toggle:hover {
+  color: #f2c063;
 }
 
 .rpe-why-body {
-  flex-basis: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   padding-top: 0.35rem;
+  border-top: 1px solid rgba(232, 168, 56, 0.16);
   color: #aeb5c4;
 }
 

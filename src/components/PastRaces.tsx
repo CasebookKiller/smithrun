@@ -619,7 +619,7 @@ export default function PastRaces() {
     <section className="prep-panel">
       <div className="prep-panel-head">
         <AppIcon name="emoji_events" size={18} />
-        <span>Прошедшие забеги</span>
+        <h2 className="prep-panel-title">Прошедшие забеги</h2>
         <span className="prep-panel-count">{items.length}</span>
       </div>
 

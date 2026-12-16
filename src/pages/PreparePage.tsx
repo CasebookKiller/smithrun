@@ -1550,7 +1550,7 @@ export default function PreparePage({
         <section className="prep-panel">
           <div className="prep-panel-head">
             <AppIcon name="flag" size={18} />
-            <span>Планируемые старты</span>
+            <h2 className="prep-panel-title">Планируемые старты</h2>
             <span className="prep-panel-count">
               {plannedLoading ? '…' : upcoming.length}
             </span>
