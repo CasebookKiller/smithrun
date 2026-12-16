@@ -13798,3 +13798,22 @@ button.dash-bar-col {
   width: auto;
   min-width: 170px;
 }
+
+/* Аккаунт: сворачиваемые разделы — удобная зона нажатия */
+.account-fold .account-card-head,
+.account-profile-head {
+  min-height: 44px;
+  padding: 0.45rem 0;
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .account-card .p-inputtext,
+  .account-card .p-dropdown {
+    min-height: 44px;
+  }
+
+  .account-card .p-inputtext {
+    font-size: 16px;
+  }
+}
