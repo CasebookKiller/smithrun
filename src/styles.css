@@ -13817,3 +13817,79 @@ button.dash-bar-col {
     font-size: 16px;
   }
 }
+
+/* Лендинг, вход и регистрация: подписи и удобные цели нажатия на телефоне */
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+
+.register-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+@media (max-width: 760px) {
+  .landing-brand {
+    min-height: 44px;
+  }
+
+  .landing-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .landing-login {
+    min-height: 44px;
+    padding-inline: 0.9rem;
+  }
+
+  .landing-hero-invite {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .sandbox-segments button {
+    min-height: 44px;
+    padding-inline: 0.8rem;
+  }
+
+  .forecast-example-tabs button {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+
+  .forecast-example-guide a,
+  .landing-section-head a,
+  .landing-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .login-dialog-close {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  .login-forgot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .register-link {
+    min-height: 44px;
+    padding-inline: 0.35rem;
+  }
+}

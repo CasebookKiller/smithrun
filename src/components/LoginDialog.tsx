@@ -129,13 +129,16 @@ export default function LoginDialog({
               </>
             ) : (
               <>
-                <InputText
-                  value={forgotLogin}
-                  onChange={(event) => setForgotLogin(event.target.value)}
-                  placeholder="email или логин"
-                  autoComplete="username"
-                  className="w-full"
-                />
+                <label className="login-field">
+                  <span>Email или логин</span>
+                  <InputText
+                    value={forgotLogin}
+                    onChange={(event) => setForgotLogin(event.target.value)}
+                    placeholder="email или логин"
+                    autoComplete="username"
+                    className="w-full"
+                  />
+                </label>
                 <Button
                   type="submit"
                   className="w-full login-submit"
@@ -157,23 +160,29 @@ export default function LoginDialog({
         ) : (
           <>
             <div className="login-dialog-hint">Вход в личный кабинет</div>
-            <InputText
-              value={login}
-              onChange={(event) => setLogin(event.target.value)}
-              placeholder="email или логин"
-              autoComplete="username"
-              className="w-full"
-            />
-            <Password
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="пароль"
-              feedback={false}
-              toggleMask
-              className="w-full login-password"
-              inputClassName="w-full"
-              autoComplete="current-password"
-            />
+            <label className="login-field">
+              <span>Email или логин</span>
+              <InputText
+                value={login}
+                onChange={(event) => setLogin(event.target.value)}
+                placeholder="email или логин"
+                autoComplete="username"
+                className="w-full"
+              />
+            </label>
+            <label className="login-field">
+              <span>Пароль</span>
+              <Password
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="пароль"
+                feedback={false}
+                toggleMask
+                className="w-full login-password"
+                inputClassName="w-full"
+                autoComplete="current-password"
+              />
+            </label>
             {error && <div className="login-error">{error}</div>}
             <Button
               type="submit"
