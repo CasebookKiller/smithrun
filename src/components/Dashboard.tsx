@@ -724,11 +724,19 @@ export default function Dashboard({
     setBodyBusy(true);
     setBodyError(null);
     try {
-      await api.syncBodyFromZepp();
+      const res = await api.syncBodyFromDevices();
       await loadSummary(days, true);
+      if ((res.synced ?? 0) === 0) {
+        setBodyError(
+          'Подключённые устройства не передали вес или пульс покоя. Введи вручную или проверь устройство в аккаунте.'
+        );
+        return;
+      }
       setBodyOpen(false);
     } catch {
-      setBodyError('Zepp не ответил — попробуй позже.');
+      setBodyError(
+        'Не удалось обновить данные из устройств. Проверь подключение в аккаунте и попробуй ещё раз.'
+      );
     } finally {
       setBodyBusy(false);
     }
@@ -1712,9 +1720,10 @@ export default function Dashboard({
               size="small"
               text
               disabled={bodyBusy}
+              title="Вес и пульс покоя из подключённых устройств — если провайдер их передаёт"
               onClick={() => void syncBody()}
             >
-              Из Zepp
+              Из устройств
             </Button>
             <Button
               size="small"

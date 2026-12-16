@@ -2179,8 +2179,8 @@ export const api = {
       { method: 'PUT', body: JSON.stringify(payload) }
     );
   },
-  async syncBodyFromZepp() {
-    return request<{ ok: true; from: string; to: string }>(
+  async syncBodyFromDevices() {
+    return request<{ ok: true; from: string; to: string; synced?: number }>(
       '/training/body/sync',
       { method: 'POST' }
     );
