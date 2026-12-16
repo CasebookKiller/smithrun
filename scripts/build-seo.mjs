@@ -47,7 +47,7 @@ if (isMirror) {
     { loc: `${SITE}/privacy`, priority: '0.3', changefreq: 'yearly' },
     ...items.map((item) => ({
       loc: `${SITE}/learn/${item.slug}`,
-      lastmod: (item.published_at ?? item.updated_at ?? '').slice(0, 10),
+      lastmod: (item.updated_at ?? item.published_at ?? '').slice(0, 10),
       priority: item.type === 'article' ? '0.7' : '0.6',
       changefreq: 'monthly',
     })),

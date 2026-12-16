@@ -501,6 +501,7 @@ export default function App() {
           onLogin={(next) => {
             setUser(next);
             setLoginOpen(false);
+            metrikaGoal('login');
           }}
         />
       </>
