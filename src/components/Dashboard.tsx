@@ -1648,27 +1648,41 @@ export default function Dashboard({
           <div className="dash-head">
             <h2 className="dash-title"><AppIcon name="edit_note" size={18} /> Записи и заметки</h2>
           </div>
-          <div className="dash-note-stats">
-            <span className="dash-note-total">
-              <b>{entryTotal}</b>
-              <span>всего</span>
-            </span>
-            {entryStats.map((stat) => (
-              <span className="dash-note-stat" key={stat.kind}>
-                <b>{stat.count}</b>
-                <span>{kindLabel(stat.kind, stat.count)}</span>
+          {entryTotal === 0 ? (
+            <div className="dash-empty-inline dash-notes-empty">
+              <span>
+                Пока нет записей. Здесь появятся заметки, тренировки и разборы.
               </span>
-            ))}
-          </div>
-          {latestEntry && (
-            <div className="dash-latest">
-              Последнее: <b>{latestEntry.title || kindLabel(latestEntry.kind)}</b>{' '}
-              · {fmtShort(latestEntry.occurred_at)}
+              <Button size="small" text onClick={onOpenNotes}>
+                Добавить запись
+              </Button>
             </div>
+          ) : (
+            <>
+              <div className="dash-note-stats">
+                <span className="dash-note-total">
+                  <b>{entryTotal}</b>
+                  <span>всего</span>
+                </span>
+                {entryStats.map((stat) => (
+                  <span className="dash-note-stat" key={stat.kind}>
+                    <b>{stat.count}</b>
+                    <span>{kindLabel(stat.kind, stat.count)}</span>
+                  </span>
+                ))}
+              </div>
+              {latestEntry && (
+                <div className="dash-latest">
+                  Последнее:{' '}
+                  <b>{latestEntry.title || kindLabel(latestEntry.kind)}</b> ·{' '}
+                  {fmtShort(latestEntry.occurred_at)}
+                </div>
+              )}
+              <Button size="small" text onClick={onOpenNotes}>
+                Открыть
+              </Button>
+            </>
           )}
-          <Button size="small" text onClick={onOpenNotes}>
-            Открыть
-          </Button>
         </article>
       </div>
 

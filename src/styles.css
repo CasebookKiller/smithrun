@@ -2791,6 +2791,18 @@ body::before {
   grid-column: 1 / -1;
 }
 
+.dash-notes-empty {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.dash-notes-empty .p-button {
+  padding-left: 0;
+}
+
 .dash-note-stats {
   display: flex;
   flex-wrap: wrap;
