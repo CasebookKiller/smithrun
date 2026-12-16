@@ -1557,15 +1557,32 @@ export default function PreparePage({
           </div>
 
           <div className="prep-panel-body">
-            <div className="prep-toolbar">
-              <span className="prep-hint">
-                {upcoming.length === 0
-                  ? 'Нет предстоящих стартов'
-                  : `${upcoming.length} впереди`}
-              </span>
-            </div>
-
-            {upcoming.map((race) => renderRace(race, false))}
+            {plannedLoading ? (
+              <div className="prep-toolbar">
+                <span className="prep-hint">Загружаем…</span>
+              </div>
+            ) : upcoming.length === 0 ? (
+              <div className="empty-state empty-state--inline prep-empty-race">
+                <AppIcon name="flag" size={32} />
+                <div>
+                  Пока нет планируемых стартов. Добавь старт — под него
+                  построятся прогноз и план подготовки.
+                </div>
+                <Button size="small" onClick={openCreate}>
+                  <AppIcon name="add" size={16} />
+                  <span>Добавить старт</span>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="prep-toolbar">
+                  <span className="prep-hint">
+                    {upcoming.length} впереди
+                  </span>
+                </div>
+                {upcoming.map((race) => renderRace(race, false))}
+              </>
+            )}
             {past.length > 0 && (
               <>
                 <div className="prep-subtitle">Прошедшие</div>

@@ -624,61 +624,65 @@ export default function PastRaces() {
       </div>
 
       <div className="prep-panel-body">
-        <div className="prep-toolbar">
-          <span className="prep-hint">
-            {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
-            с устройством {summary.zepp} · таймер{' '}
-            {summary.timer} · ручных {summary.manual} · без устройства{' '}
-            {summary.withoutZepp}
-            {filteredItems.length !== items.length
-              ? ` · показано ${filteredItems.length}`
-              : ''}
-          </span>
-          <div className="prep-toolbar-actions">
-            {summary.manual > 0 && (
-              <Button
-                size="small"
-                text
-                disabled={suggestBusy}
-                onClick={() => void findSuggestions()}
-              >
-                <AppIcon name="search" size={16} />
-                <span>
-                  {suggestBusy ? 'Ищем…' : 'Найти похожие'}
-                </span>
-              </Button>
-            )}
-          </div>
-        </div>
+        {items.length > 0 && (
+          <>
+            <div className="prep-toolbar">
+              <span className="prep-hint">
+                {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
+                с устройством {summary.zepp} · таймер{' '}
+                {summary.timer} · ручных {summary.manual} · без устройства{' '}
+                {summary.withoutZepp}
+                {filteredItems.length !== items.length
+                  ? ` · показано ${filteredItems.length}`
+                  : ''}
+              </span>
+              <div className="prep-toolbar-actions">
+                {summary.manual > 0 && (
+                  <Button
+                    size="small"
+                    text
+                    disabled={suggestBusy}
+                    onClick={() => void findSuggestions()}
+                  >
+                    <AppIcon name="search" size={16} />
+                    <span>
+                      {suggestBusy ? 'Ищем…' : 'Найти похожие'}
+                    </span>
+                  </Button>
+                )}
+              </div>
+            </div>
 
-        <div className="prep-filters">
-          <InputText
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по названию или заметке"
-            className="prep-filter-search"
-          />
-          <div className="prep-chips">
-            {[
-              { key: 'all', label: 'Все' },
-              { key: 'without', label: 'Без устройства' },
-              { key: 'rated', label: 'С оценкой' },
-            ].map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                className={`prep-chip${
-                  listFilter === chip.key ? ' is-active' : ''
-                }`}
-                onClick={() =>
-                  setListFilter(chip.key as 'all' | 'without' | 'rated')
-                }
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        </div>
+            <div className="prep-filters">
+              <InputText
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Поиск по названию или заметке"
+                className="prep-filter-search"
+              />
+              <div className="prep-chips">
+                {[
+                  { key: 'all', label: 'Все' },
+                  { key: 'without', label: 'Без устройства' },
+                  { key: 'rated', label: 'С оценкой' },
+                ].map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    className={`prep-chip${
+                      listFilter === chip.key ? ' is-active' : ''
+                    }`}
+                    onClick={() =>
+                      setListFilter(chip.key as 'all' | 'without' | 'rated')
+                    }
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         {bests.length > 0 && (
           <div className="prep-bests">
@@ -713,9 +717,16 @@ export default function PastRaces() {
         {loading ? (
           <div className="prep-hint"><LogoSpinner />Загружаем…</div>
         ) : items.length === 0 ? (
-          <div className="prep-hint">
-            Пока пусто. Добавь марафоны, полумарафоны и другие старты —
-            они помогут оценке готовности.
+          <div className="empty-state empty-state--inline prep-empty-race">
+            <AppIcon name="emoji_events" size={32} />
+            <div>
+              Пока нет прошедших забегов. Добавь результат — он поможет
+              оценке готовности и прогнозу.
+            </div>
+            <Button size="small" onClick={openCreate}>
+              <AppIcon name="add" size={16} />
+              <span>Добавить забег</span>
+            </Button>
           </div>
         ) : (
           filteredItems.map((item) => {

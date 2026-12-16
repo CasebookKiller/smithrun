@@ -13456,3 +13456,41 @@ button.dash-bar-col {
   font-size: 0.72rem;
   line-height: 1.4;
 }
+
+/* «Забеги»: удобные цели нажатия на телефоне */
+@media (max-width: 760px) {
+  .prep-result-rating {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .prep-run-star {
+    width: 44px;
+    height: 44px;
+  }
+
+  .prep-result-actions .p-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .prep-filters .prep-chip {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.7rem;
+  }
+
+  .prep-filter-search {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .prep-plan-head {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .prep-empty-race {
+    padding: 0.6rem 0.15rem 0.3rem;
+  }
+}
