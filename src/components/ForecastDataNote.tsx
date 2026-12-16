@@ -98,14 +98,6 @@ export default function ForecastDataNote({ onOpenAccount }: Props) {
 
       {open && (
         <div className="data-note-body">
-          {deviceNames.length > 0 && (
-            <div className="data-note-connected">
-              <AppIcon name="watch" size={16} />
-              <span>
-                Подключено: <b>{deviceNames.join(', ')}</b>
-              </span>
-            </div>
-          )}
           <ul className="data-needs">
             {missing.slice(0, 5).map((check) => (
               <li key={check.key}>
@@ -117,9 +109,17 @@ export default function ForecastDataNote({ onOpenAccount }: Props) {
             ))}
           </ul>
           <div className="data-note-actions">
+            {deviceNames.length > 0 && (
+              <div className="data-note-connected">
+                <AppIcon name="watch" size={16} />
+                <span>
+                  Подключено: <b>{deviceNames.join(', ')}</b>
+                </span>
+              </div>
+            )}
             <Button size="small" text onClick={onOpenAccount}>
               <AppIcon name="upload_file" size={16} />
-              <span>Загрузить файл</span>
+              <span>Загрузить пробежку из файла</span>
             </Button>
           </div>
         </div>
