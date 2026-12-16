@@ -215,7 +215,7 @@ export default function TrainingParams({
   };
 
   const selectOrdinary = () => {
-    update({ advancedMode: false, peakLimitKm: null });
+    update({ advancedMode: false });
     setMoreOpen(false);
   };
 
