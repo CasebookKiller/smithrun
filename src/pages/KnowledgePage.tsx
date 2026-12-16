@@ -184,7 +184,12 @@ function renderBody(body: string) {
         </ul>
       );
     }
-    return <p key={index}>{renderInline(text)}</p>;
+    const related = text.startsWith('**Связанные термины:**');
+    return (
+      <p key={index} className={related ? 'knowledge-related' : undefined}>
+        {renderInline(text)}
+      </p>
+    );
   });
 }
 
