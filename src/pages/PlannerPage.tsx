@@ -4,7 +4,7 @@
 // информацией и недельные развороты плана с полями для рукописных отметок.
 // Открывается по #/print/planner, PDF собирается из A4-страниц.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import QRCode from 'qrcode';
 
@@ -180,6 +180,9 @@ export default function PlannerPage({
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
+  const [previewScale, setPreviewScale] = useState(1);
+  const [qrRef, setQrRef] = useState('');
+  const pagesWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -238,6 +241,48 @@ export default function PlannerPage({
     };
   }, []);
 
+  useEffect(() => {
+    if (loading || error) return;
+    const el = pagesWrapRef.current;
+    if (!el) return;
+    const update = () => {
+      const width = el.clientWidth;
+      setPreviewScale(Math.min(1, Math.max(0.3, (width - 12) / 794)));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [loading, error]);
+
+  useEffect(() => {
+    const link = referral?.link;
+    if (!link) {
+      setQrRef('');
+      return;
+    }
+    let alive = true;
+    QRCode.toDataURL(link, {
+      margin: 1,
+      width: 360,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#141922', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (alive) setQrRef(url);
+      })
+      .catch(() => {
+        if (alive) setQrRef('');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [referral?.link]);
+
   const plan = readiness?.plan ?? null;
   const mainRace = globalPlan?.mainRace ?? null;
   const weeks: ReportWeek[] = useMemo(() => {
@@ -257,7 +302,7 @@ export default function PlannerPage({
     for (let i = 0; i < weeks.length; i += 2) pairs.push(weeks.slice(i, i + 2));
     return pairs;
   }, [weeks]);
-  const totalPages = 1 + 2 + weekPairs.length + 1;
+  const totalPages = 1 + 2 + weekPairs.length + 2;
   const logoSrc = withBase('/logo-smithrun.png');
   const generatedLabel = new Date().toLocaleDateString('ru-RU', {
     day: 'numeric',
@@ -446,7 +491,7 @@ export default function PlannerPage({
     );
   };
 
-  let pageNo = 0;
+  let pageNo = 1;
   const nextPage = () => {
     pageNo += 1;
     return pageNo;
@@ -466,7 +511,10 @@ export default function PlannerPage({
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
-          <Button disabled={pdfBusy} onClick={() => void savePdf()}>
+          <Button
+            disabled={pdfBusy || !qrApp || (referral != null && !qrRef)}
+            onClick={() => void savePdf()}
+          >
             <AppIcon name="download" size={16} />
             {pdfBusy
               ? `Сохраняем PDF…${pdfProgress ? ` ${pdfProgress}` : ''}`
@@ -475,7 +523,15 @@ export default function PlannerPage({
         </div>
       </div>
 
-      <div className="planner-pages">
+      <div className="planner-pages-wrap" ref={pagesWrapRef}>
+        <div
+          className="planner-pages"
+          style={
+            pdfBusy
+              ? undefined
+              : ({ zoom: previewScale } as React.CSSProperties)
+          }
+        >
         {/* 1. Обложка дневника */}
         <div className="pdf-page planner-page planner-cover-page">
           <div className="planner-cover-inner">
@@ -839,6 +895,71 @@ export default function PlannerPage({
             </p>
           </div>
           {renderFooter(nextPage())}
+        </div>
+
+        {/* 6. Последняя страница: тёмная, ссылки и QR как в отчёте */}
+        <div className="pdf-page pdf-share-page planner-share-page">
+          <div className="pdf-page-header">
+            <img src={logoSrc} alt="smith.run" />
+            <span>
+              {brand} · дневник v{DIARY_VERSION}
+            </span>
+          </div>
+          <div className="pdf-page-body pdf-share-body">
+            <h2 className="pdf-h2">
+              Открыть в {brand} и пригласить друга
+            </h2>
+            <p className="report-lead">
+              Дневник можно распечатать или заполнять на планшете.
+              QR-коды ведут в приложение и на регистрацию по персональному
+              коду.
+            </p>
+            <div className="pdf-share-cards">
+              <div className="pdf-share-card-dark">
+                <h3>Открыть в {brand}</h3>
+                <div className="pdf-share-qr-box">
+                  {qrApp ? (
+                    <img src={qrApp} alt="QR-код: открыть приложение" />
+                  ) : null}
+                </div>
+                <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
+                <p>Наведи камеру телефона — приложение откроется сразу.</p>
+              </div>
+              {referral && (
+                <div className="pdf-share-card-dark">
+                  <h3>Пригласить друга</h3>
+                  <div className="pdf-share-qr-box">
+                    {qrRef ? (
+                      <img src={qrRef} alt="QR-код: пригласить друга" />
+                    ) : null}
+                  </div>
+                  <div className="pdf-share-code">
+                    Код приглашения
+                    <b>{referral.code}</b>
+                  </div>
+                  <a href={referral.link}>{referral.link}</a>
+                  <p>
+                    Друг отсканирует QR или введёт код при регистрации.
+                    {referral.invitedCount > 0
+                      ? ` Уже пришло по коду: ${referral.invitedCount}.`
+                      : ''}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="pdf-share-note">
+              <b>
+                {brand} · {APP_URL.replace('https://', '')}
+              </b>
+              <span>
+                Беговой дневник — часть персонального отчёта о подготовке.
+                Сохраните PDF и поделитесь им: QR открывает приложение, а код
+                приглашает друзей.
+              </span>
+            </div>
+          </div>
+          {renderFooter(nextPage())}
+        </div>
         </div>
       </div>
     </div>
