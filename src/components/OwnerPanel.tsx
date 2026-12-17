@@ -150,6 +150,13 @@ function initialOwnerTab(): OwnerTab {
   return 'overview';
 }
 
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 function fmtDay(iso: string | null): string {
   if (!iso) return '';
   const date = new Date(iso);
@@ -1403,10 +1410,15 @@ export default function OwnerPanel({
               .filter(Boolean)
               .join(' · ');
             return (
-              <div key={user.id} className="account-row account-user-row">
-                <div className="account-user-main">
-                  <span className="account-label">{label}</span>
-                  {meta && <span className="account-user-meta">{meta}</span>}
+              <div key={user.id} className="owner-user-row">
+                <div className="owner-user-main">
+                  <span className="owner-user-avatar" aria-hidden="true">
+                    {initials(label)}
+                  </span>
+                  <div className="owner-user-text">
+                    <span className="owner-user-name">{label}</span>
+                    {meta && <span className="owner-user-meta">{meta}</span>}
+                  </div>
                 </div>
                 <Dropdown
                   value={user.role}
