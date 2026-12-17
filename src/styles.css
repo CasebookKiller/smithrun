@@ -14414,7 +14414,13 @@ button.dash-bar-col {
 }
 
 .report-plan-legend i.is-actual {
-  background: #e8a838;
+  background: #ffc24b;
+}
+
+.report-plan-legend i.is-race-frame {
+  background: transparent;
+  border: 1.5px solid #e8a838;
+  box-sizing: border-box;
 }
 
 .report-chart svg {
@@ -14499,6 +14505,74 @@ button.dash-bar-col {
 .report-race-tag.priority-A {
   border-color: #e8a838;
   color: #8a5a0d;
+}
+
+.report-race-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  margin: 8px 0 10px;
+}
+
+.report-race-block {
+  border: 1px solid #e2e5eb;
+  border-left: 3px solid #9fb4ff;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: #faf9f6;
+  break-inside: avoid;
+}
+
+.report-race-block.priority-A {
+  border-left-color: #e8a838;
+  background: #fdf8ee;
+}
+
+.report-race-block.priority-C {
+  border-left-color: #b9c0cf;
+}
+
+.report-race-block-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.report-race-block-top b {
+  font-size: 10px;
+  color: #141922;
+}
+
+.report-race-priority {
+  font-size: 8px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: #eef1f7;
+  color: #3d4554;
+}
+
+.report-race-priority.priority-A {
+  background: rgba(232, 168, 56, 0.2);
+  color: #8a5a0d;
+}
+
+.report-race-priority.priority-B {
+  background: rgba(159, 180, 255, 0.25);
+  color: #43578f;
+}
+
+.report-race-block-meta {
+  font-size: 9px;
+  color: #3d4554;
+  margin-top: 2px;
+}
+
+.report-race-block-week {
+  font-size: 8.3px;
+  color: #6c7484;
+  margin-top: 2px;
 }
 
 .report-warnings {

@@ -157,6 +157,7 @@ const RACE_PRIORITY_COLORS: Record<string, string> = {
 };
 
 function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
+  const today = todayIso();
   const items = useMemo(
     () =>
       weeks.map((week) => {
@@ -202,9 +203,10 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
           hasActual,
           raceKm,
           racePriority,
+          isFuture: week.startDate > today,
         };
       }),
-    [weeks]
+    [weeks, today]
   );
   if (items.length === 0) return null;
   const W = 760;
@@ -243,6 +245,10 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
             <i className="is-actual" />
             факт
           </span>
+          <span>
+            <i className="is-race-frame" />
+            старт
+          </span>
         </span>
       </figcaption>
       <svg
@@ -271,18 +277,6 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
             : null;
           return (
             <g key={item.week}>
-              {frameColor && frameH > 0 && (
-                <rect
-                  x={cx - planW / 2 - 1.5}
-                  y={baselineY - frameH - 1}
-                  width={planW + 3}
-                  height={frameH}
-                  rx="2"
-                  fill="none"
-                  stroke={frameColor}
-                  strokeWidth="1.8"
-                />
-              )}
               <rect
                 x={planX}
                 y={baselineY - planH}
@@ -290,7 +284,7 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
                 height={Math.max(1, planH)}
                 rx="2"
                 fill={PLAN_PHASE_COLORS[item.phase] ?? '#4a6fa5'}
-                opacity="0.88"
+                opacity={item.isFuture ? 0.28 : 0.55}
               />
               {item.hasActual && item.actualKm > 0 && (
                 <rect
@@ -299,7 +293,19 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
                   width={actualW}
                   height={Math.max(1, actualH)}
                   rx="1.5"
-                  fill="#e8a838"
+                  fill="#ffc24b"
+                />
+              )}
+              {frameColor && frameH > 0 && (
+                <rect
+                  x={cx - planW / 2 - 1.6}
+                  y={baselineY - frameH - 1}
+                  width={planW + 3.2}
+                  height={frameH}
+                  rx="2.5"
+                  fill="none"
+                  stroke={frameColor}
+                  strokeWidth="2.2"
                 />
               )}
               {(item.week % 4 === 0 || index === items.length - 1) && (
@@ -318,6 +324,61 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
         })}
       </svg>
     </figure>
+  );
+}
+
+function RaceBlocks({
+  races,
+  weeks,
+  mainRaceId,
+}: {
+  races: GlobalPlanRace[];
+  weeks: ReportWeek[];
+  mainRaceId: string | null;
+}) {
+  if (races.length === 0) return null;
+  return (
+    <div className="report-race-blocks">
+      {races.map((race) => {
+        const week = weeks.find(
+          (item) =>
+            race.date >= item.startDate && race.date <= item.endDate
+        );
+        const isMain = race.id === mainRaceId;
+        const role = isMain
+          ? 'главный старт'
+          : race.priority === 'C'
+            ? 'проходной старт'
+            : 'контрольный старт';
+        return (
+          <div
+            className={`report-race-block priority-${race.priority}${
+              isMain ? ' is-main' : ''
+            }`}
+            key={`race-block-${race.id}`}
+          >
+            <div className="report-race-block-top">
+              <b>{race.name ?? 'Старт'}</b>
+              <span
+                className={`report-race-priority priority-${race.priority}`}
+              >
+                {race.priority}
+              </span>
+            </div>
+            <div className="report-race-block-meta">
+              {fmtDay(race.date)} · {km(race.distanceKm)} · {role}
+            </div>
+            {week && (
+              <div className="report-race-block-week">
+                Неделя {week.week} ·{' '}
+                {PHASE_LABELS[week.phase] ?? week.phase} · {week.km} км ·
+                длинная {week.longKm} км
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -1157,19 +1218,11 @@ export default function ReportPage({
                         />
                       </div>
 
-                      {races.length > 0 && (
-                        <div className="report-races">
-                          {races.map((race) => (
-                            <span
-                              key={race.id}
-                              className={`report-race-tag priority-${race.priority}`}
-                            >
-                              {race.name ?? 'Старт'} · {fmtShort(race.date)} ·{' '}
-                              {km(race.distanceKm)} · {race.priority}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <RaceBlocks
+                        races={races}
+                        weeks={weeks}
+                        mainRaceId={mainRace?.id ?? null}
+                      />
 
                       {warnings.length > 0 && (
                         <div className="report-warnings">
@@ -1747,19 +1800,11 @@ export default function ReportPage({
             />
           </div>
 
-          {races.length > 0 && (
-            <div className="report-races">
-              {races.map((race) => (
-                <span
-                  key={race.id}
-                  className={`report-race-tag priority-${race.priority}`}
-                >
-                  {race.name ?? 'Старт'} · {fmtShort(race.date)} ·{' '}
-                  {km(race.distanceKm)} · {race.priority}
-                </span>
-              ))}
-            </div>
-          )}
+          <RaceBlocks
+            races={races}
+            weeks={weeks}
+            mainRaceId={mainRace?.id ?? null}
+          />
 
           {warnings.length > 0 && (
             <div className="report-warnings">
