@@ -39,6 +39,8 @@ const CARD_BACKGROUNDS = [
   { id: 'night', label: 'Ночной город', src: '/cards/bg-night.svg' },
   { id: 'forest', label: 'Лес', src: '/cards/bg-forest.svg' },
   { id: 'track', label: 'Стадион', src: '/cards/bg-track.svg' },
+  { id: 'sea', label: 'Море', src: '/cards/bg-sea.svg' },
+  { id: 'dubai', label: 'Дубай', src: '/cards/bg-dubai.svg' },
 ];
 const DEFAULT_BG = CARD_BACKGROUNDS[0].id;
 

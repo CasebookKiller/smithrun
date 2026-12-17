@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070e1a"/>
+      <stop offset="0.4" stop-color="#14243a"/>
+      <stop offset="0.56" stop-color="#3d4a5c"/>
+      <stop offset="0.65" stop-color="#d98a4a"/>
+      <stop offset="0.72" stop-color="#1c3248"/>
+      <stop offset="1" stop-color="#08131f"/>
+    </linearGradient>
+    <radialGradient id="seaSunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe0a3" stop-opacity="0.95"/>
+      <stop offset="0.28" stop-color="#f0a955" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#e8a838" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seaWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#234058"/>
+      <stop offset="0.35" stop-color="#13283c"/>
+      <stop offset="1" stop-color="#07111b"/>
+    </linearGradient>
+    <linearGradient id="seaSand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2632"/>
+      <stop offset="1" stop-color="#090f16"/>
+    </linearGradient>
+    <linearGradient id="seaReflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3b46a" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#e8a838" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="seaVig" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#03060a" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#seaSky)"/>
+
+  <g fill="#ffffff" opacity="0.5">
+    <circle cx="120" cy="140" r="1.8"/>
+    <circle cx="300" cy="90" r="1.4"/>
+    <circle cx="520" cy="170" r="2"/>
+    <circle cx="720" cy="100" r="1.6"/>
+    <circle cx="910" cy="190" r="1.9"/>
+    <circle cx="820" cy="70" r="1.3"/>
+  </g>
+
+  <!-- солнце у горизонта -->
+  <circle cx="540" cy="1220" r="520" fill="url(#seaSunGlow)"/>
+  <circle cx="540" cy="1210" r="150" fill="#ffd391" opacity="0.92"/>
+  <circle cx="540" cy="1210" r="110" fill="#ffe3b5" opacity="0.5"/>
+
+  <!-- облака -->
+  <g fill="#1c2a3b" opacity="0.55">
+    <path d="M0 930 C140 880 260 900 380 940 C500 980 640 930 780 900 C900 876 1000 900 1080 930 L1080 980 C900 950 760 990 600 990 C420 990 240 960 0 990 Z"/>
+    <path d="M0 1060 C180 1020 300 1040 450 1060 C620 1082 780 1040 1080 1054 L1080 1088 L0 1092 Z" opacity="0.7"/>
+  </g>
+
+  <!-- море -->
+  <rect x="0" y="1100" width="1080" height="560" fill="url(#seaWater)"/>
+  <path d="M0 1100 L1080 1100" stroke="#e8a838" stroke-width="4" opacity="0.35"/>
+  <ellipse cx="540" cy="1110" rx="260" ry="130" fill="url(#seaReflect)"/>
+
+  <!-- волны -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M0 1240 C120 1218 240 1262 360 1240 C480 1218 600 1260 720 1240 C840 1220 960 1256 1080 1236" stroke="#9fb4c9" stroke-width="4" opacity="0.16"/>
+    <path d="M0 1330 C140 1306 260 1350 400 1328 C540 1306 660 1348 800 1328 C920 1310 1000 1338 1080 1324" stroke="#9fb4c9" stroke-width="5" opacity="0.14"/>
+    <path d="M0 1440 C120 1414 260 1458 420 1436 C560 1416 700 1454 860 1434 C960 1422 1020 1438 1080 1428" stroke="#e8a838" stroke-width="4" opacity="0.12"/>
+    <path d="M0 1570 C150 1544 300 1588 480 1566 C640 1546 800 1580 1080 1554" stroke="#9fb4c9" stroke-width="6" opacity="0.1"/>
+  </g>
+
+  <!-- берег и дорожка -->
+  <path d="M0 1660 C220 1620 420 1650 640 1630 C820 1614 960 1624 1080 1608 L1080 1920 L0 1920 Z" fill="url(#seaSand)"/>
+  <path d="M0 1680 C230 1644 430 1674 650 1652 C830 1634 960 1644 1080 1630" fill="none" stroke="#e8d7b8" stroke-width="5" opacity="0.32" stroke-linecap="round"/>
+  <path d="M0 1730 C250 1696 480 1730 720 1704 C900 1684 1000 1690 1080 1682" fill="none" stroke="#e8a838" stroke-width="3" opacity="0.18"/>
+
+  <!-- бегун на берегу -->
+  <g transform="translate(250 1600)" fill="#080d13" opacity="0.92">
+    <circle cx="0" cy="-58" r="12"/>
+    <path d="M-7 -44 C-2 -48 8 -46 12 -40 L21 -6 L7 -4 L0 -22 L-18 2 L-30 -3 L-12 -30 Z"/>
+    <path d="M6 -10 L30 22 L20 30 L-4 4 Z"/>
+    <path d="M-12 -30 L-34 -14 L-28 -4 L-4 -22 Z"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#seaVig)"/>
+</svg>

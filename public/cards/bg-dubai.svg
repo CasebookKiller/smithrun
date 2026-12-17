@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="dubaiSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060a12"/>
+      <stop offset="0.45" stop-color="#101a2b"/>
+      <stop offset="0.7" stop-color="#2a2c38"/>
+      <stop offset="0.78" stop-color="#5a4032"/>
+      <stop offset="1" stop-color="#080d15"/>
+    </linearGradient>
+    <radialGradient id="dubaiHaze" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e8a838" stop-opacity="0.24"/>
+      <stop offset="0.55" stop-color="#e8a838" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="towerDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2a3c"/>
+      <stop offset="1" stop-color="#0a1019"/>
+    </linearGradient>
+    <linearGradient id="towerDark2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#162233"/>
+      <stop offset="1" stop-color="#080d15"/>
+    </linearGradient>
+    <linearGradient id="dubaiWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#162638"/>
+      <stop offset="1" stop-color="#060b12"/>
+    </linearGradient>
+    <radialGradient id="dubaiVig" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#030508" stop-opacity="0.72"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#dubaiSky)"/>
+
+  <g fill="#ffffff" opacity="0.55">
+    <circle cx="100" cy="150" r="1.8"/>
+    <circle cx="260" cy="80" r="1.4"/>
+    <circle cx="430" cy="180" r="2"/>
+    <circle cx="640" cy="110" r="1.6"/>
+    <circle cx="840" cy="200" r="2"/>
+    <circle cx="980" cy="90" r="1.5"/>
+    <circle cx="720" cy="50" r="1.2"/>
+  </g>
+
+  <!-- луна -->
+  <circle cx="880" cy="330" r="60" fill="#f5d9a3" opacity="0.18"/>
+  <circle cx="880" cy="330" r="34" fill="#f7e3bd" opacity="0.85"/>
+  <circle cx="894" cy="320" r="32" fill="#0a1019" opacity="0.95"/>
+
+  <ellipse cx="540" cy="1300" rx="560" ry="360" fill="url(#dubaiHaze)"/>
+
+  <!-- дальние башни -->
+  <g fill="#111c2b">
+    <rect x="0" y="980" width="88" height="360"/>
+    <rect x="70" y="900" width="70" height="440"/>
+    <rect x="132" y="1020" width="80" height="320"/>
+    <rect x="200" y="840" width="64" height="500"/>
+    <rect x="256" y="960" width="76" height="380"/>
+    <rect x="760" y="900" width="72" height="440"/>
+    <rect x="824" y="1000" width="84" height="340"/>
+    <rect x="900" y="880" width="68" height="460"/>
+    <rect x="960" y="1000" width="120" height="340"/>
+  </g>
+
+  <!-- Бурдж-Халифа в центре -->
+  <g fill="url(#towerDark)">
+    <path d="M540 470 L556 760 L580 760 L580 950 L600 950 L600 1130 L620 1130 L620 1360 L460 1360 L460 1130 L480 1130 L480 950 L500 950 L500 760 L524 760 Z"/>
+    <path d="M540 470 L548 600 L532 600 Z"/>
+    <rect x="540" y="360" width="4" height="120"/>
+    <path d="M460 1240 L620 1240 L620 1360 L460 1360 Z" fill="#0b121c"/>
+  </g>
+
+  <!-- соседние небоскрёбы -->
+  <g fill="url(#towerDark2)">
+    <!-- слева -->
+    <path d="M330 860 L350 800 L370 860 L370 1360 L330 1360 Z"/>
+    <rect x="372" y="920" width="56" height="440"/>
+    <path d="M430 1010 L452 940 L474 1010 L474 1360 L430 1360 Z"/>
+    <rect x="292" y="1030" width="42" height="330"/>
+    <!-- справа -->
+    <path d="M700 880 L724 810 L748 880 L748 1360 L700 1360 Z"/>
+    <rect x="642" y="960" width="60" height="400"/>
+    <path d="M752 990 L776 920 L800 990 L800 1360 L752 1360 Z"/>
+    <rect x="802" y="1060" width="52" height="300"/>
+    <!-- шпили -->
+    <rect x="348" y="750" width="4" height="60"/>
+    <rect x="722" y="760" width="4" height="60"/>
+    <rect x="776" y="870" width="3" height="56"/>
+  </g>
+
+  <!-- огни в окнах -->
+  <g fill="#e8a838">
+    <g opacity="0.75">
+      <rect x="342" y="880" width="6" height="10"/><rect x="354" y="910" width="6" height="10"/>
+      <rect x="342" y="950" width="6" height="10"/><rect x="386" y="940" width="6" height="10"/>
+      <rect x="402" y="990" width="6" height="10"/><rect x="386" y="1040" width="6" height="10"/>
+      <rect x="446" y="1020" width="5" height="9"/><rect x="458" y="1070" width="5" height="9"/>
+      <rect x="446" y="1120" width="5" height="9"/><rect x="306" y="1050" width="5" height="9"/>
+      <rect x="322" y="1100" width="5" height="9"/><rect x="306" y="1160" width="5" height="9"/>
+      <rect x="540" y="790" width="4" height="8"/><rect x="548" y="840" width="4" height="8"/>
+      <rect x="540" y="900" width="4" height="8"/><rect x="554" y="960" width="4" height="8"/>
+      <rect x="540" y="1020" width="4" height="8"/><rect x="560" y="1080" width="4" height="8"/>
+      <rect x="540" y="1140" width="4" height="8"/><rect x="566" y="1200" width="4" height="8"/>
+      <rect x="482" y="980" width="5" height="9"/><rect x="588" y="1020" width="5" height="9"/>
+      <rect x="482" y="1090" width="5" height="9"/><rect x="588" y="1130" width="5" height="9"/>
+      <rect x="664" y="980" width="6" height="10"/><rect x="680" y="1030" width="6" height="10"/>
+      <rect x="664" y="1080" width="6" height="10"/><rect x="680" y="1140" width="6" height="10"/>
+      <rect x="712" y="900" width="6" height="10"/><rect x="728" y="950" width="6" height="10"/>
+      <rect x="712" y="1010" width="6" height="10"/><rect x="732" y="1060" width="6" height="10"/>
+      <rect x="760" y="1010" width="5" height="9"/><rect x="778" y="1060" width="5" height="9"/>
+      <rect x="760" y="1110" width="5" height="9"/><rect x="818" y="1080" width="5" height="9"/>
+      <rect x="834" y="1130" width="5" height="9"/><rect x="818" y="1180" width="5" height="9"/>
+      <rect x="920" y="920" width="6" height="10"/><rect x="938" y="970" width="6" height="10"/>
+      <rect x="920" y="1020" width="6" height="10"/><rect x="938" y="1080" width="6" height="10"/>
+    </g>
+    <g opacity="0.4">
+      <rect x="20" y="1020" width="5" height="8"/><rect x="50" y="1070" width="5" height="8"/>
+      <rect x="20" y="1120" width="5" height="8"/><rect x="90" y="950" width="5" height="8"/>
+      <rect x="112" y="1010" width="5" height="8"/><rect x="90" y="1060" width="5" height="8"/>
+      <rect x="160" y="1080" width="5" height="8"/><rect x="180" y="1130" width="5" height="8"/>
+      <rect x="222" y="900" width="5" height="8"/><rect x="242" y="960" width="5" height="8"/>
+      <rect x="280" y="1010" width="5" height="8"/><rect x="300" y="1060" width="5" height="8"/>
+      <rect x="790" y="960" width="5" height="8"/><rect x="806" y="1010" width="5" height="8"/>
+      <rect x="1000" y="1040" width="5" height="8"/><rect x="1030" y="1100" width="5" height="8"/>
+    </g>
+  </g>
+
+  <!-- фонтан / вода и отражения -->
+  <rect x="0" y="1360" width="1080" height="560" fill="url(#dubaiWater)"/>
+  <path d="M0 1360 L1080 1360" stroke="#e8a838" stroke-width="3" opacity="0.25"/>
+  <g opacity="0.35">
+    <rect x="430" y="1400" width="220" height="7" rx="3.5" fill="#e8a838"/>
+    <rect x="470" y="1450" width="140" height="6" rx="3" fill="#f3b46a"/>
+    <rect x="400" y="1505" width="280" height="7" rx="3.5" fill="#c97a45"/>
+    <rect x="480" y="1565" width="120" height="5" rx="2.5" fill="#e8a838"/>
+    <rect x="420" y="1620" width="240" height="6" rx="3" fill="#8f5b40" opacity="0.7"/>
+  </g>
+  <g fill="none" stroke="#9fb4c9" stroke-width="3" opacity="0.12" stroke-linecap="round">
+    <path d="M0 1440 C140 1420 280 1460 420 1440 C580 1418 740 1456 1080 1432"/>
+    <path d="M0 1560 C160 1538 320 1578 500 1558 C660 1540 820 1570 1080 1550"/>
+    <path d="M0 1700 C180 1676 360 1716 560 1696 C720 1680 880 1704 1080 1688"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#dubaiVig)"/>
+</svg>
