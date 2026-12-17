@@ -3640,6 +3640,19 @@ body::before {
   cursor: not-allowed;
 }
 
+.share-card-file {
+  display: none;
+}
+
+.share-card-group--wide {
+  flex: 1 1 100%;
+}
+
+.share-card-title-input {
+  width: 100%;
+  font-size: 0.84rem;
+}
+
 .share-card-preview {
   display: flex;
   justify-content: center;

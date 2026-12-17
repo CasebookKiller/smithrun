@@ -5,9 +5,17 @@
 // Первый заход: два шаблона — «Цифры» и «График» (пульс/скорость/высота
 // или сплиты по км, если есть секундные данные).
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+import { InputText } from 'primereact/inputtext';
 
 import type { TrainingRunDetail } from '../api';
 import { shortKm } from '../lib/format';
@@ -16,6 +24,13 @@ import AppIcon from './AppIcon';
 
 type CardFormat = 'story' | 'square';
 type CardTemplate = 'stats' | 'chart';
+type ChartMetric = 'hr' | 'pace' | 'elevation';
+
+const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
+  { id: 'hr', label: 'Пульс' },
+  { id: 'pace', label: 'Темп' },
+  { id: 'elevation', label: 'Набор высоты' },
+];
 
 const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
   story: { w: 1080, h: 1920 },
@@ -38,13 +53,16 @@ const EFFORT_LABELS: Record<string, string> = {
 
 interface LineChartData {
   kind: 'line';
+  metric: ChartMetric;
   label: string;
   unit: string;
   values: (number | null)[];
   min: number;
   max: number;
-  avg: number;
   color: string;
+  /** Быстрее (меньше сек/км) — выше на графике. */
+  invertY: boolean;
+  info: string;
 }
 
 interface SplitsChartData {
@@ -151,43 +169,37 @@ function validCount(values: (number | null)[] | undefined): number {
   return count;
 }
 
-function buildChart(run: TrainingRunDetail): ChartData | null {
+function paceValuesFromSpeed(
+  speedKmh: (number | null)[]
+): (number | null)[] {
+  return speedKmh.map((value) => {
+    if (value == null || !Number.isFinite(value) || value <= 0.5) return null;
+    return 3600 / value;
+  });
+}
+
+function availableChartMetrics(run: TrainingRunDetail): ChartMetric[] {
+  const detail = run.detail;
+  if (!detail) return [];
+  const metrics: ChartMetric[] = [];
+  if (validCount(detail.hr) >= 2) metrics.push('hr');
+  if (validCount(paceValuesFromSpeed(detail.speedKmh)) >= 2) {
+    metrics.push('pace');
+  }
+  if (validCount(detail.elevationM) >= 2) metrics.push('elevation');
+  return metrics;
+}
+
+function buildLineChart(
+  run: TrainingRunDetail,
+  metric: ChartMetric
+): LineChartData | null {
   const detail = run.detail;
   if (!detail) return null;
 
-  const candidates: Array<{
-    label: string;
-    unit: string;
-    color: string;
-    values: (number | null)[];
-    digits: number;
-  }> = [
-    {
-      label: 'Пульс',
-      unit: 'уд/мин',
-      color: '#e05a5a',
-      values: detail.hr,
-      digits: 0,
-    },
-    {
-      label: 'Скорость',
-      unit: 'км/ч',
-      color: GOLD,
-      values: detail.speedKmh,
-      digits: 1,
-    },
-    {
-      label: 'Высота',
-      unit: 'м',
-      color: '#6c7cff',
-      values: detail.elevationM,
-      digits: 0,
-    },
-  ];
-
-  for (const candidate of candidates) {
-    if (validCount(candidate.values) < 2) continue;
-    const nums = candidate.values.filter(
+  if (metric === 'hr') {
+    if (validCount(detail.hr) < 2) return null;
+    const nums = detail.hr.filter(
       (v): v is number => v != null && Number.isFinite(v)
     );
     const min = Math.min(...nums);
@@ -195,17 +207,81 @@ function buildChart(run: TrainingRunDetail): ChartData | null {
     const avg = nums.reduce((sum, v) => sum + v, 0) / nums.length;
     return {
       kind: 'line',
-      label: candidate.label,
-      unit: candidate.unit,
-      values: candidate.values,
+      metric,
+      label: 'Пульс',
+      unit: 'уд/мин',
+      values: detail.hr,
       min,
       max,
-      avg,
-      color: candidate.color,
+      color: '#e05a5a',
+      invertY: false,
+      info: `ср. ${Math.round(avg)} · ${Math.round(min)}–${Math.round(max)} уд/мин`,
     };
   }
 
-  if (detail.splits && detail.splits.length >= 2) {
+  if (metric === 'pace') {
+    const values = paceValuesFromSpeed(detail.speedKmh);
+    if (validCount(values) < 2) return null;
+    const nums = values.filter(
+      (v): v is number => v != null && Number.isFinite(v)
+    );
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const avg =
+      run.summary.paceSecPerKm != null
+        ? run.summary.paceSecPerKm
+        : nums.reduce((sum, v) => sum + v, 0) / nums.length;
+    return {
+      kind: 'line',
+      metric,
+      label: 'Темп',
+      unit: '/км',
+      values,
+      min,
+      max,
+      color: GOLD,
+      invertY: true,
+      info: `ср. ${fmtPace(avg)} · ${fmtPace(min)}–${fmtPace(max)} /км`,
+    };
+  }
+
+  if (metric === 'elevation') {
+    if (validCount(detail.elevationM) < 2) return null;
+    let prev: number | null = null;
+    let gain = 0;
+    const values = detail.elevationM.map((value) => {
+      if (value == null || !Number.isFinite(value)) return null;
+      if (prev != null && value > prev) gain += value - prev;
+      prev = value;
+      return gain;
+    });
+    if (validCount(values) < 2) return null;
+    return {
+      kind: 'line',
+      metric,
+      label: 'Набор высоты',
+      unit: 'м',
+      values,
+      min: 0,
+      max: gain,
+      color: '#6c7cff',
+      invertY: false,
+      info: `итого +${Math.round(gain)} м`,
+    };
+  }
+  return null;
+}
+
+function buildChart(
+  run: TrainingRunDetail,
+  metric: ChartMetric | null
+): ChartData | null {
+  if (metric) {
+    const line = buildLineChart(run, metric);
+    if (line) return line;
+  }
+  const detail = run.detail;
+  if (detail && detail.splits && detail.splits.length >= 2) {
     return {
       kind: 'splits',
       label: 'Сплиты по км',
@@ -260,31 +336,53 @@ function statsFor(run: TrainingRunDetail): Array<{
 function drawBackground(
   ctx: CanvasRenderingContext2D,
   W: number,
-  H: number
+  H: number,
+  photo: HTMLImageElement | null
 ): void {
-  ctx.fillStyle = BG;
-  ctx.fillRect(0, 0, W, H);
+  if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
+    // Фото пробежки на фоне: заполняем кадр по центру и затемняем,
+    // чтобы цифры и логотип читались на любом снимке.
+    const scale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const dw = photo.naturalWidth * scale;
+    const dh = photo.naturalHeight * scale;
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh);
 
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, 'rgba(38, 50, 70, 0.72)');
-  g.addColorStop(0.5, 'rgba(18, 22, 31, 0.18)');
-  g.addColorStop(1, 'rgba(8, 10, 15, 0.86)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(10, 13, 19, 0.48)';
+    ctx.fillRect(0, 0, W, H);
+    const fade = ctx.createLinearGradient(0, 0, 0, H);
+    fade.addColorStop(0, 'rgba(10, 13, 19, 0.72)');
+    fade.addColorStop(0.34, 'rgba(10, 13, 19, 0.2)');
+    fade.addColorStop(0.56, 'rgba(10, 13, 19, 0.3)');
+    fade.addColorStop(1, 'rgba(8, 10, 15, 0.92)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
 
-  const glow = ctx.createRadialGradient(
-    W * 0.86,
-    H * 0.07,
-    0,
-    W * 0.86,
-    H * 0.07,
-    W * 0.75
-  );
-  glow.addColorStop(0, 'rgba(232, 168, 56, 0.22)');
-  glow.addColorStop(0.45, 'rgba(232, 168, 56, 0.05)');
-  glow.addColorStop(1, 'rgba(232, 168, 56, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(38, 50, 70, 0.72)');
+    g.addColorStop(0.5, 'rgba(18, 22, 31, 0.18)');
+    g.addColorStop(1, 'rgba(8, 10, 15, 0.86)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(
+      W * 0.86,
+      H * 0.07,
+      0,
+      W * 0.86,
+      H * 0.07,
+      W * 0.75
+    );
+    glow.addColorStop(0, 'rgba(232, 168, 56, 0.22)');
+    glow.addColorStop(0.45, 'rgba(232, 168, 56, 0.05)');
+    glow.addColorStop(1, 'rgba(232, 168, 56, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
   ctx.lineWidth = 2;
@@ -324,10 +422,10 @@ function drawChartPanel(
   h: number,
   compact: boolean
 ): void {
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.fillStyle = 'rgba(12, 16, 23, 0.52)';
   roundRect(ctx, x, y, w, h, 26);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.lineWidth = 2;
   roundRect(ctx, x, y, w, h, 26);
   ctx.stroke();
@@ -341,20 +439,11 @@ function drawChartPanel(
   setFont(ctx, 600, labelSize);
   ctx.fillText(chart.label.toUpperCase(), x + padX, y + padTop + labelSize);
 
-  let rightInfo = '';
-  if (chart.kind === 'line') {
-    const digits = chart.max - chart.min < 5 ? 1 : 0;
-    const fmt = (v: number) =>
-      digits > 0
-        ? v.toFixed(1).replace('.', ',')
-        : String(Math.round(v));
-    rightInfo = `ср. ${fmt(chart.avg)} · ${fmt(chart.min)}–${fmt(chart.max)} ${chart.unit}`;
-  }
-  if (rightInfo) {
+  if (chart.kind === 'line' && chart.info) {
     ctx.textAlign = 'right';
     ctx.fillStyle = MUTED;
     setFont(ctx, 500, labelSize - 2);
-    ctx.fillText(rightInfo, x + w - padX, y + padTop + labelSize);
+    ctx.fillText(chart.info, x + w - padX, y + padTop + labelSize);
     ctx.textAlign = 'left';
   }
 
@@ -387,9 +476,12 @@ function drawChartPanel(
     for (let i = 0; i < total; i += step) {
       const value = chart.values[i];
       if (value == null || !Number.isFinite(value)) continue;
+      const ratio = chart.invertY
+        ? (hi - value) / (hi - lo)
+        : (value - lo) / (hi - lo);
       points.push({
         x: plotX + (i / (total - 1)) * plotW,
-        y: plotBottom - ((value - lo) / (hi - lo)) * plotH,
+        y: plotBottom - ratio * plotH,
       });
     }
     if (points.length < 2) return;
@@ -483,12 +575,21 @@ function drawFooter(
   ctx.textAlign = 'left';
 }
 
+function defaultCardTitle(run: TrainingRunDetail): string {
+  const summary = run.summary;
+  if (summary.name?.trim()) return summary.name.trim();
+  const effort = summary.effort ? EFFORT_LABELS[summary.effort] : null;
+  if (effort) return effort[0].toUpperCase() + effort.slice(1);
+  return 'Пробежка';
+}
+
 function drawHeader(
   ctx: CanvasRenderingContext2D,
   run: TrainingRunDetail,
   W: number,
   margin: number,
-  compact: boolean
+  compact: boolean,
+  title: string
 ): void {
   const summary = run.summary;
   const effort = summary.effort ? EFFORT_LABELS[summary.effort] : null;
@@ -496,11 +597,6 @@ function drawHeader(
   const kicker = effort
     ? `${date.toUpperCase()} · ${effort.toUpperCase()}`
     : date.toUpperCase();
-  const title = summary.name?.trim()
-    ? summary.name.trim()
-    : effort
-      ? effort[0].toUpperCase() + effort.slice(1)
-      : 'Пробежка';
 
   const y = compact ? 98 : 214;
   ctx.textAlign = 'left';
@@ -508,9 +604,15 @@ function drawHeader(
   setFont(ctx, 700, compact ? 26 : 32);
   ctx.fillText(truncate(ctx, kicker, W - margin * 2), margin, y);
 
-  ctx.fillStyle = WHITE;
-  setFont(ctx, 700, compact ? 44 : 56);
-  ctx.fillText(truncate(ctx, title, W - margin * 2), margin, y + (compact ? 64 : 82));
+  if (title) {
+    ctx.fillStyle = WHITE;
+    setFont(ctx, 700, compact ? 44 : 56);
+    ctx.fillText(
+      truncate(ctx, title, W - margin * 2),
+      margin,
+      y + (compact ? 64 : 82)
+    );
+  }
 }
 
 function drawHero(
@@ -654,7 +756,9 @@ function drawCard(
   format: CardFormat,
   template: CardTemplate,
   chart: ChartData | null,
-  logo: HTMLImageElement | null
+  logo: HTMLImageElement | null,
+  photo: HTMLImageElement | null,
+  title: string
 ): void {
   const dims = CARD_DIMS[format];
   const { w: W, h: H } = dims;
@@ -663,11 +767,11 @@ function drawCard(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  drawBackground(ctx, W, H);
+  drawBackground(ctx, W, H, photo);
   const compact = format === 'square';
   const margin = compact ? 72 : 84;
 
-  drawHeader(ctx, run, W, margin, compact);
+  drawHeader(ctx, run, W, margin, compact, title);
   drawHero(ctx, run, W, margin, compact);
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
@@ -710,12 +814,31 @@ export default function ShareCardDialog({
   run: TrainingRunDetail | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoUrlRef = useRef<string | null>(null);
   const [format, setFormat] = useState<CardFormat>('story');
   const [template, setTemplate] = useState<CardTemplate>('stats');
+  const [chartMetric, setChartMetric] = useState<ChartMetric>('hr');
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [bgMode, setBgMode] = useState<'dark' | 'photo'>('dark');
+  const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const chart = useMemo(() => (run ? buildChart(run) : null), [run]);
+  const defaultTitle = run ? defaultCardTitle(run) : '';
+  const cardTitle = (customTitle ?? defaultTitle).trim();
+
+  const lineMetrics = useMemo(
+    () => (run ? availableChartMetrics(run) : []),
+    [run]
+  );
+  const activeMetric: ChartMetric | null = lineMetrics.includes(chartMetric)
+    ? chartMetric
+    : (lineMetrics[0] ?? null);
+  const chart = useMemo(
+    () => (run ? buildChart(run, activeMetric) : null),
+    [run, activeMetric]
+  );
 
   useEffect(() => {
     if (!visible) return;
@@ -725,6 +848,7 @@ export default function ShareCardDialog({
   useEffect(() => {
     if (!visible || !run) return;
     let cancelled = false;
+    const activePhoto = bgMode === 'photo' ? photo : null;
     const paint = async () => {
       try {
         await document.fonts.ready;
@@ -738,17 +862,69 @@ export default function ShareCardDialog({
       }
       const logo = await loadLogo();
       if (cancelled || !canvasRef.current) return;
-      drawCard(canvasRef.current, run, format, template, chart, logo);
+      drawCard(
+        canvasRef.current,
+        run,
+        format,
+        template,
+        chart,
+        logo,
+        activePhoto,
+        cardTitle
+      );
     };
     void paint();
     return () => {
       cancelled = true;
     };
-  }, [visible, run, format, template, chart]);
+  }, [visible, run, format, template, chart, photo, bgMode, cardTitle]);
 
   useEffect(() => {
-    if (!visible) setNotice(null);
+    if (!visible) {
+      setNotice(null);
+      setBgMode('dark');
+      setPhoto(null);
+      setCustomTitle(null);
+      if (photoUrlRef.current) {
+        URL.revokeObjectURL(photoUrlRef.current);
+        photoUrlRef.current = null;
+      }
+    }
   }, [visible]);
+
+  useEffect(
+    () => () => {
+      if (photoUrlRef.current) {
+        URL.revokeObjectURL(photoUrlRef.current);
+        photoUrlRef.current = null;
+      }
+    },
+    []
+  );
+
+  const onPhotoChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setNotice('Нужен файл изображения (JPG или PNG).');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+      photoUrlRef.current = url;
+      setPhoto(img);
+      setBgMode('photo');
+      setNotice(null);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setNotice('Не удалось открыть фото — попробуй другой файл.');
+    };
+    img.src = url;
+  }, []);
 
   const fileStem = run
     ? `smthrun-${run.summary.date.slice(0, 10)}-${
@@ -834,6 +1010,17 @@ export default function ShareCardDialog({
     >
       <div className="share-card">
         <div className="share-card-controls">
+          <div className="share-card-group share-card-group--wide">
+            <span>Название на карточке</span>
+            <InputText
+              value={customTitle ?? defaultTitle}
+              maxLength={70}
+              placeholder={defaultTitle}
+              aria-label="Название на карточке"
+              className="share-card-title-input"
+              onChange={(event) => setCustomTitle(event.target.value)}
+            />
+          </div>
           <div className="share-card-group">
             <span>Формат</span>
             <div className="share-card-chips">
@@ -878,6 +1065,63 @@ export default function ShareCardDialog({
               </button>
             </div>
           </div>
+          {template === 'chart' && lineMetrics.length > 0 && (
+            <div className="share-card-group">
+              <span>На графике</span>
+              <div className="share-card-chips">
+                {CHART_METRICS.map((metric) => (
+                  <button
+                    key={metric.id}
+                    type="button"
+                    className={
+                      activeMetric === metric.id ? 'is-on' : undefined
+                    }
+                    disabled={!lineMetrics.includes(metric.id)}
+                    onClick={() => setChartMetric(metric.id)}
+                  >
+                    {metric.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="share-card-group">
+            <span>Фон</span>
+            <div className="share-card-chips">
+              <button
+                type="button"
+                className={bgMode === 'dark' ? 'is-on' : undefined}
+                onClick={() => setBgMode('dark')}
+              >
+                Тёмный
+              </button>
+              <button
+                type="button"
+                className={bgMode === 'photo' ? 'is-on' : undefined}
+                onClick={() => {
+                  if (photo) setBgMode('photo');
+                  else photoInputRef.current?.click();
+                }}
+              >
+                Фото
+              </button>
+              {photo && (
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                >
+                  Заменить
+                </button>
+              )}
+            </div>
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="share-card-file"
+              onChange={onPhotoChange}
+            />
+          </div>
         </div>
 
         <div className={`share-card-preview is-${format}`}>
@@ -912,6 +1156,9 @@ export default function ShareCardDialog({
         </div>
         <div className="prep-hint share-card-hint">
           Без QR и ссылки — добавим вместе с Telegram.
+          {bgMode === 'photo' && photo
+            ? ' Фото обрабатывается в браузере и никуда не загружается.'
+            : ''}
         </div>
       </div>
     </Dialog>
