@@ -4,7 +4,7 @@
 // выполнении плана. Открывается по #/print/report, печатается через
 // window.print() (сохранение в PDF средствами браузера).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import QRCode from 'qrcode';
 
@@ -399,6 +399,8 @@ export default function ReportPage({
   const [qrRef, setQrRef] = useState('');
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
+  const [pdfRender, setPdfRender] = useState(false);
+  const pdfRootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -528,59 +530,79 @@ export default function ReportPage({
     year: 'numeric',
   });
 
-  const saveReportPdf = async () => {
+  const saveReportPdf = () => {
     if (pdfBusy) return;
-    setPdfBusy(true);
     setPdfNotice(null);
-    try {
-      await document.fonts.ready;
-      const element = document.querySelector(
-        '.report-doc'
-      ) as HTMLElement | null;
-      if (!element) {
-        setPdfNotice('Отчёт ещё не готов.');
-        return;
-      }
-      const mod = (await import('html2pdf.js')) as unknown as {
-        default: () => {
-          set: (options: Record<string, unknown>) => {
-            from: (el: HTMLElement) => { save: () => Promise<void> };
-          };
-        };
-      };
-      const worker = mod.default().set({
-        margin: 0,
-        filename: `smthrun-report-${todayIso()}.pdf`,
-        image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-        },
-        jsPDF: {
+    setPdfBusy(true);
+    setPdfRender(true);
+  };
+
+  useEffect(() => {
+    if (!pdfRender) return;
+    let cancelled = false;
+    const run = async () => {
+      try {
+        await document.fonts.ready;
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        const root = pdfRootRef.current;
+        const pages = root
+          ? Array.from(root.querySelectorAll<HTMLElement>('.pdf-page'))
+          : [];
+        if (!root || pages.length === 0) {
+          throw new Error('pdf_pages_missing');
+        }
+        const [html2canvasMod, jspdfMod] = await Promise.all([
+          import('html2canvas'),
+          import('jspdf'),
+        ]);
+        const html2canvas = html2canvasMod.default;
+        const { jsPDF } = jspdfMod;
+        const pdf = new jsPDF({
           unit: 'mm',
           format: 'a4',
           orientation: 'portrait',
           compress: true,
-        },
-        pagebreak: {
-          mode: ['css', 'legacy'],
-          before: '.report-page-break',
-          after: '.report-cover',
-          avoid: '.report-table tr, .report-kpi, .report-invite-card',
-        },
-      });
-      await worker.from(element).save();
-    } catch {
-      setPdfNotice('Не удалось сохранить PDF автоматически — открываю печать.');
-      window.print();
-    } finally {
-      setPdfBusy(false);
-    }
-  };
+        });
+        for (let i = 0; i < pages.length; i += 1) {
+          if (cancelled) return;
+          const canvas = await html2canvas(pages[i], {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: 794,
+            height: 1123,
+            windowWidth: 794,
+            windowHeight: 1123,
+            scrollX: 0,
+            scrollY: 0,
+          });
+          const image = canvas.toDataURL('image/jpeg', 0.95);
+          if (i > 0) pdf.addPage();
+          pdf.addImage(image, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        }
+        pdf.save(`smthrun-report-${todayIso()}.pdf`);
+      } catch {
+        if (!cancelled) {
+          setPdfNotice(
+            'Не удалось сохранить PDF автоматически — открываю печать.'
+          );
+          window.print();
+        }
+      } finally {
+        if (!cancelled) {
+          setPdfRender(false);
+          setPdfBusy(false);
+        }
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [pdfRender]);
 
   if (loading) {
     return (
@@ -619,6 +641,734 @@ export default function ReportPage({
   const targetLabel =
     mainRace.targetTimeSec != null ? fmtTarget(mainRace.targetTimeSec) : '—';
 
+  type PdfPageSpec =
+    | { kind: 'cover' }
+    | { kind: 'analysis' }
+    | {
+        kind: 'plan-table';
+        rows: ReportWeek[];
+        continuation: boolean;
+      }
+    | {
+        kind: 'plan-days';
+        items: ReportWeek[];
+        continuation: boolean;
+      }
+    | { kind: 'forecast' }
+    | { kind: 'share' };
+
+  const buildPdfPages = () => {
+    const weekTableChunks: ReportWeek[][] = [];
+    if (weeks.length > 0) {
+      weekTableChunks.push(weeks.slice(0, 16));
+      for (let i = 16; i < weeks.length; i += 22) {
+        weekTableChunks.push(weeks.slice(i, i + 22));
+      }
+    }
+    const dayChunks: ReportWeek[][] = [];
+    for (let i = 0; i < weeks.length; i += 10) {
+      dayChunks.push(weeks.slice(i, i + 10));
+    }
+    const pdfPages: PdfPageSpec[] = [
+      { kind: 'cover' },
+      { kind: 'analysis' },
+      ...weekTableChunks.map((rows, index) => ({
+        kind: 'plan-table' as const,
+        rows,
+        continuation: index > 0,
+      })),
+      ...dayChunks.map((items, index) => ({
+        kind: 'plan-days' as const,
+        items,
+        continuation: index > 0,
+      })),
+      { kind: 'forecast' },
+      { kind: 'share' },
+    ];
+    const totalPages = pdfPages.length;
+    const logoSrc = withBase('/logo-smithrun.png');
+
+    const pageHeader = (label: string) => (
+      <div className="pdf-page-header">
+        <img src={logoSrc} alt="smith.run" />
+        <span>{label}</span>
+      </div>
+    );
+    const pageFooter = (pageNo: number) => (
+      <div className="pdf-page-footer">
+        <span>
+          {brand} · smthrun.ru · {generatedLabel}
+        </span>
+        <span>
+          {pageNo} / {totalPages}
+        </span>
+      </div>
+    );
+
+    return (
+      <div className="pdf-export-root" ref={pdfRootRef} aria-hidden="true">
+        {pdfPages.map((spec, index) => {
+          const pageNo = index + 1;
+          if (spec.kind === 'cover') {
+            return (
+              <div className="pdf-page pdf-cover" key={`pdf-${index}`}>
+                <div className="pdf-cover-inner">
+                  <div className="pdf-cover-top">
+                    <img
+                      className="pdf-cover-logo"
+                      src={logoSrc}
+                      alt="smith.run"
+                    />
+                    <div className="pdf-cover-date">
+                      <span>Отчёт о подготовке</span>
+                      <b>{generatedLabel}</b>
+                    </div>
+                  </div>
+
+                  <div className="pdf-cover-main">
+                    <span className="pdf-cover-kicker">
+                      Персональный отчёт
+                    </span>
+                    <h1>
+                      Анализ формы,
+                      <br />
+                      план подготовки
+                      <br />и прогноз
+                    </h1>
+                    <p className="pdf-cover-lead">
+                      {brand} · персональный разбор по вашим пробежкам, плану
+                      и модели прогноза.
+                    </p>
+
+                    <div className="pdf-cover-race">
+                      <div>
+                        <span>Главный старт</span>
+                        <b>{mainRace.name ?? 'Старт'}</b>
+                      </div>
+                      <div>
+                        <span>Дата</span>
+                        <b>{fmtDay(mainRace.date)}</b>
+                      </div>
+                      <div>
+                        <span>Дистанция</span>
+                        <b>{km(mainRace.distanceKm)}</b>
+                      </div>
+                      <div>
+                        <span>Цель</span>
+                        <b>{targetLabel}</b>
+                      </div>
+                    </div>
+
+                    <div className="pdf-cover-highlights">
+                      <div>
+                        <span>Текущий прогноз</span>
+                        <b>{predictedLabel}</b>
+                        <small>на {km(mainRace.distanceKm)} сейчас</small>
+                      </div>
+                      <div>
+                        <span>При выполнении плана</span>
+                        <b>{projectedLabel}</b>
+                        <small>
+                          {improvementPct != null
+                            ? `выигрыш ${fmtDelta(
+                                improvementSec
+                              )} · ${fmtPct(Math.abs(improvementPct))}%`
+                            : 'с учётом подготовки'}
+                        </small>
+                      </div>
+                      <div>
+                        <span>До старта</span>
+                        <b>{plan?.weeksAvailable ?? weeks.length} нед.</b>
+                        <small>
+                          {plan
+                            ? `пик ${plan.peakKm} км/нед · длинная ${plan.peakLongKm} км`
+                            : 'персональный план'}
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="pdf-cover-sections">
+                      <span>
+                        <b>1</b> Анализ формы: прогноз, объём, нагрузка, сон и
+                        выводы
+                      </span>
+                      <span>
+                        <b>2</b> План подготовки: все недели и каждый день
+                      </span>
+                      <span>
+                        <b>3</b> Прогноз при выполнении плана и риски
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pdf-cover-qrs">
+                    <div className="pdf-cover-qr-card">
+                      <div className="pdf-cover-qr-box">
+                        {qrApp ? <img src={qrApp} alt="QR" /> : null}
+                      </div>
+                      <div>
+                        <b>Открыть в приложении</b>
+                        <a href={APP_URL}>
+                          {APP_URL.replace('https://', '')}
+                        </a>
+                        <small>Наведи камеру телефона на QR-код</small>
+                      </div>
+                    </div>
+                    {referral && (
+                      <div className="pdf-cover-qr-card">
+                        <div className="pdf-cover-qr-box">
+                          {qrRef ? <img src={qrRef} alt="QR" /> : null}
+                        </div>
+                        <div>
+                          <b>Пригласить друга</b>
+                          <span className="pdf-cover-code">
+                            Код: {referral.code}
+                          </span>
+                          <small>{referral.link}</small>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="pdf-cover-footer">
+                    <span>
+                      {brand} · {APP_URL.replace('https://', '')}
+                    </span>
+                    <span>
+                      1 / {totalPages}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (spec.kind === 'analysis') {
+            return (
+              <div className="pdf-page" key={`pdf-${index}`}>
+                {pageHeader('Отчёт о подготовке')}
+                <div className="pdf-page-body">
+                  <h2 className="pdf-h2">1. Анализ формы</h2>
+                  <div className="report-kpi-grid">
+                    <KpiCard
+                      label="Оценка готовности"
+                      value={
+                        readiness?.score != null
+                          ? `${readiness.score}/100`
+                          : '—'
+                      }
+                      hint={
+                        readiness?.level
+                          ? LEVEL_LABELS[readiness.level]
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Объём"
+                      value={
+                        summary ? `${shortKm(summary.totalKm)} км` : '—'
+                      }
+                      hint={
+                        summary
+                          ? `за ${summary.days} дн. · ${fmtPct(
+                              Math.round(summary.weeklyKm * 10) / 10
+                            )} км/нед`
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Пробежек / регулярность"
+                      value={
+                        summary
+                          ? `${summary.runs} · ${fmtPct(
+                              summary.daysPerWeek
+                            )} дн/нед`
+                          : '—'
+                      }
+                      hint={
+                        summary
+                          ? `активных дней: ${summary.daysWithTraining}`
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Длинная"
+                      value={
+                        summary?.longest
+                          ? km(summary.longest.distanceKm)
+                          : '—'
+                      }
+                      hint={
+                        summary?.longest
+                          ? fmtDay(summary.longest.date)
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Средний темп"
+                      value={summary?.avgPaceLabel ?? '—'}
+                      hint={
+                        summary?.avgHr != null
+                          ? `средний пульс ${summary.avgHr} уд/мин`
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Пульсовые ориентиры"
+                      value={
+                        summary?.zones?.hrMax != null
+                          ? `HRmax ${summary.zones.hrMax}`
+                          : '—'
+                      }
+                      hint={
+                        summary?.zones?.restingHr != null
+                          ? `пульс покоя ${summary.zones.restingHr}`
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Нагрузка"
+                      value={
+                        loadCurrent
+                          ? `CTL ${Math.round(
+                              loadCurrent.ctl
+                            )} / ATL ${Math.round(loadCurrent.atl)}`
+                          : '—'
+                      }
+                      hint={
+                        loadCurrent
+                          ? `TSB ${Math.round(loadCurrent.tsb)} · ${
+                              loadCurrent.status?.label ?? ''
+                            }`
+                          : undefined
+                      }
+                    />
+                    <KpiCard
+                      label="Сон за 7 дней"
+                      value={
+                        sleepWeek
+                          ? fmtDurationMin(sleepWeek.avgDurationMin)
+                          : '—'
+                      }
+                      hint={
+                        sleepWeek
+                          ? [
+                              sleepWeek.avgScore != null
+                                ? `оценка ${Math.round(sleepWeek.avgScore)}`
+                                : null,
+                              sleepWeek.avgRestingHr != null
+                                ? `пульс покоя ${Math.round(
+                                    sleepWeek.avgRestingHr
+                                  )}`
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ') || undefined
+                          : 'нет данных сна'
+                      }
+                    />
+                    {formModel?.durability && (
+                      <KpiCard
+                        label="Выносливость"
+                        value={`CS ${formModel.durability.csMps.toFixed(
+                          2
+                        )} м/с`}
+                        hint={`D' ${Math.round(
+                          formModel.durability.dPrimeM
+                        )} м · длинных ${formModel.durability.longRuns}`}
+                      />
+                    )}
+                  </div>
+
+                  {weeklySummary.length > 0 && (
+                    <WeeklyVolumeChart weeks={weeklySummary} />
+                  )}
+
+                  {(readiness?.verdict || advice.length > 0) && (
+                    <div className="report-block">
+                      <h3>Что показывает форма</h3>
+                      {readiness?.verdict && (
+                        <p className="report-verdict">
+                          {readiness.verdict}
+                        </p>
+                      )}
+                      {advice.length > 0 && (
+                        <ul className="report-list">
+                          {advice.slice(0, 6).map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {checks.length > 0 && (
+                    <div className="report-block">
+                      <h3>Достаточность данных для модели</h3>
+                      <div className="report-checks">
+                        {checks.map((check) => (
+                          <div
+                            className={`report-check${
+                              check.ok ? ' is-ok' : ''
+                            }`}
+                            key={check.key}
+                          >
+                            <b>{check.ok ? '✓' : '•'}</b>
+                            <span>
+                              {check.label}: {check.have}/{check.need}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {formModel &&
+                    (formModel.detrainingPct > 0 ||
+                      formModel.penaltyPct > 0 ||
+                      formModel.illnessActive) && (
+                      <p className="report-note">
+                        Поправки модели:{' '}
+                        {[
+                          formModel.detrainingPct > 0
+                            ? `детренированность ${fmtPct(
+                                formModel.detrainingPct
+                              )}%`
+                            : null,
+                          formModel.penaltyPct > 0
+                            ? `штраф ${fmtPct(formModel.penaltyPct)}%`
+                            : null,
+                          formModel.illnessActive
+                            ? 'активна отметка о болезни'
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        .
+                      </p>
+                    )}
+                </div>
+                {pageFooter(pageNo)}
+              </div>
+            );
+          }
+
+          if (spec.kind === 'plan-table') {
+            return (
+              <div className="pdf-page" key={`pdf-${index}`}>
+                {pageHeader('2. План подготовки')}
+                <div className="pdf-page-body">
+                  <h2 className="pdf-h2">
+                    {spec.continuation
+                      ? '2. План подготовки · продолжение'
+                      : '2. План подготовки'}
+                  </h2>
+                  {!spec.continuation && (
+                    <>
+                      <div className="report-kpi-grid report-kpi-grid--compact">
+                        <KpiCard
+                          label="Недель до старта"
+                          value={`${plan?.weeksAvailable ?? weeks.length}`}
+                        />
+                        <KpiCard
+                          label="Пик объёма"
+                          value={plan ? `${plan.peakKm} км/нед` : '—'}
+                        />
+                        <KpiCard
+                          label="Пик длинной"
+                          value={plan ? `${plan.peakLongKm} км` : '—'}
+                        />
+                        <KpiCard
+                          label="Текущий объём"
+                          value={
+                            plan
+                              ? `${fmtPct(plan.currentWeeklyKm)} км/нед`
+                              : '—'
+                          }
+                        />
+                      </div>
+
+                      {races.length > 0 && (
+                        <div className="report-races">
+                          {races.map((race) => (
+                            <span
+                              key={race.id}
+                              className={`report-race-tag priority-${race.priority}`}
+                            >
+                              {race.name ?? 'Старт'} · {fmtShort(race.date)} ·{' '}
+                              {km(race.distanceKm)} · {race.priority}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {warnings.length > 0 && (
+                        <div className="report-warnings">
+                          <b>На что обратить внимание</b>
+                          <ul>
+                            {warnings.map((warning) => (
+                              <li key={warning}>{warning}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <h3>Недели плана</h3>
+                    </>
+                  )}
+                  <table className="report-table pdf-table">
+                    <thead>
+                      <tr>
+                        <th>№</th>
+                        <th>Даты</th>
+                        <th>Фаза</th>
+                        <th>Объём</th>
+                        <th>Длинная</th>
+                        <th>Качество и старты</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {spec.rows.map((week) => {
+                        const raceNames = (week.races ?? []).map(
+                          (race) =>
+                            `${race.name ?? 'Старт'} (${race.priority})`
+                        );
+                        const quality = week.quality
+                          ? [week.quality, ...raceNames].join(' · ')
+                          : raceNames.join(' · ');
+                        return (
+                          <tr
+                            key={`${week.week}-${week.startDate}`}
+                            className={
+                              week.isMainRace || week.phase === 'race'
+                                ? 'is-race'
+                                : week.week === weeks[currentIndex]?.week
+                                  ? 'is-current'
+                                  : undefined
+                            }
+                          >
+                            <td>{week.week}</td>
+                            <td>
+                              {fmtShort(week.startDate)} —{' '}
+                              {fmtShort(week.endDate)}
+                            </td>
+                            <td>{PHASE_LABELS[week.phase] ?? week.phase}</td>
+                            <td>{week.km} км</td>
+                            <td>{week.longKm} км</td>
+                            <td>{quality}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {pageFooter(pageNo)}
+              </div>
+            );
+          }
+
+          if (spec.kind === 'plan-days') {
+            return (
+              <div className="pdf-page" key={`pdf-${index}`}>
+                {pageHeader('2. План подготовки по дням')}
+                <div className="pdf-page-body">
+                  <h2 className="pdf-h2">
+                    {spec.continuation
+                      ? 'План по дням · продолжение'
+                      : 'План по дням: все недели'}
+                  </h2>
+                  <div className="report-upcoming-grid pdf-day-grid">
+                    {spec.items.map((week) => {
+                      const sessions = weekSessions(week).sort(
+                        (a, b) =>
+                          DAY_ORDER.indexOf(a.day) -
+                          DAY_ORDER.indexOf(b.day)
+                      );
+                      const isRace =
+                        week.isMainRace || week.phase === 'race';
+                      const isCurrent =
+                        week.week === weeks[currentIndex]?.week;
+                      return (
+                        <div
+                          className={`report-upcoming-week${
+                            isRace
+                              ? ' is-race'
+                              : isCurrent
+                                ? ' is-current'
+                                : ''
+                          }`}
+                          key={`pdf-days-${week.week}-${week.startDate}`}
+                        >
+                          <div className="report-upcoming-head">
+                            <b>Неделя {week.week}</b>
+                            <span>
+                              {fmtShort(week.startDate)} —{' '}
+                              {fmtShort(week.endDate)}
+                            </span>
+                          </div>
+                          <div className="report-upcoming-meta">
+                            {PHASE_LABELS[week.phase] ?? week.phase} ·{' '}
+                            {week.km} км · длинная {week.longKm} км
+                          </div>
+                          <ul>
+                            {sessions.map((session, sessionIndex) => (
+                              <li
+                                key={`${week.week}-${session.day}-${session.type}-${sessionIndex}`}
+                              >
+                                <b>{DAY_LABELS[session.day] ?? session.day}</b>
+                                <span>
+                                  {session.km != null
+                                    ? `${shortKm(session.km)} км`
+                                    : ''}
+                                  {session.km != null && session.label
+                                    ? ' · '
+                                    : ''}
+                                  {session.label ?? session.type}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {pageFooter(pageNo)}
+              </div>
+            );
+          }
+
+          if (spec.kind === 'forecast') {
+            return (
+              <div className="pdf-page" key={`pdf-${index}`}>
+                {pageHeader('3. Прогноз при выполнении плана')}
+                <div className="pdf-page-body">
+                  <h2 className="pdf-h2">
+                    3. Прогноз при выполнении плана
+                  </h2>
+                  <div className="report-forecast">
+                    <KpiCard
+                      label="Сейчас"
+                      value={predictedLabel}
+                      hint={`на ${km(mainRace.distanceKm)}`}
+                    />
+                    <div className="report-forecast-arrow">→</div>
+                    <KpiCard
+                      label="При выполнении плана"
+                      value={projectedLabel}
+                      hint={
+                        improvementPct != null
+                          ? `быстрее на ${fmtDelta(
+                              improvementSec
+                            )} · ${fmtPct(Math.abs(improvementPct))}%`
+                          : 'с учётом планового объёма'
+                      }
+                    />
+                    <div className="report-forecast-arrow">→</div>
+                    <KpiCard
+                      label="Цель на старте"
+                      value={targetLabel}
+                      hint={mainRace.name ?? undefined}
+                    />
+                  </div>
+
+                  {plan?.curve && plan.curve.length > 1 && (
+                    <ProjectionChart
+                      curve={plan.curve}
+                      currentSec={readiness?.predictedSec ?? null}
+                    />
+                  )}
+
+                  {assumptions.length > 0 && (
+                    <div className="report-block">
+                      <h3>Что учтено в прогнозе</h3>
+                      <ul className="report-list">
+                        {assumptions.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {warnings.length > 0 && (
+                    <div className="report-block">
+                      <h3>Риски и ограничения</h3>
+                      <ul className="report-list report-list--warn">
+                        {warnings.map((item) => (
+                          <li key={`pdf-risk-${item}`}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <p className="report-note">
+                    Прогноз вероятностный и предполагает регулярное выполнение
+                    плана.
+                    {projectionVersion
+                      ? ` Версия проекции: ${projectionVersion}.`
+                      : ''}
+                  </p>
+                </div>
+                {pageFooter(pageNo)}
+              </div>
+            );
+          }
+
+          return (
+            <div className="pdf-page" key={`pdf-${index}`}>
+              {pageHeader('Открыть в Смитране')}
+              <div className="pdf-page-body">
+                <h2 className="pdf-h2">
+                  Открыть в {brand} и пригласить друга
+                </h2>
+                <p className="report-lead">
+                  Отчёт можно сохранить и поделиться им. QR-коды ведут в
+                  приложение и на регистрацию по персональному коду.
+                </p>
+                <div className="report-invite-grid pdf-share-grid">
+                  <div className="report-invite-card pdf-share-card">
+                    <h3>Открыть в {brand}</h3>
+                    <div className="report-qr pdf-share-qr">
+                      {qrApp ? (
+                        <img src={qrApp} alt="QR-код: открыть приложение" />
+                      ) : null}
+                    </div>
+                    <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
+                    <p>
+                      Наведи камеру телефона — приложение откроется сразу.
+                    </p>
+                  </div>
+                  {referral && (
+                    <div className="report-invite-card pdf-share-card">
+                      <h3>Пригласить друга</h3>
+                      <div className="report-qr pdf-share-qr">
+                        {qrRef ? (
+                          <img
+                            src={qrRef}
+                            alt="QR-код: пригласить друга"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="report-ref-code">
+                        Код приглашения: <b>{referral.code}</b>
+                      </div>
+                      <a href={referral.link}>{referral.link}</a>
+                      <p>
+                        Друг отсканирует QR или введёт код при регистрации.
+                        {referral.invitedCount > 0
+                          ? ` Уже пришло по коду: ${referral.invitedCount}.`
+                          : ''}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              {pageFooter(pageNo)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <div className="report-shell">
       <div className="report-topbar">
@@ -630,7 +1380,10 @@ export default function ReportPage({
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
-          <Button disabled={pdfBusy} onClick={() => void saveReportPdf()}>
+          <Button
+            disabled={pdfBusy || !qrApp || (referral != null && !qrRef)}
+            onClick={saveReportPdf}
+          >
             <AppIcon name="download" size={16} />
             {pdfBusy ? 'Сохраняем PDF…' : 'Скачать PDF'}
           </Button>
@@ -1137,6 +1890,8 @@ export default function ReportPage({
           </footer>
         </section>
       </article>
+
+      {pdfRender && buildPdfPages()}
     </div>
   );
 }

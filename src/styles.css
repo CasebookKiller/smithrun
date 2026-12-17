@@ -14829,3 +14829,468 @@ button.dash-bar-col {
     text-decoration: none;
   }
 }
+
+/* Страницы PDF-отчёта (фиксированные A4 794×1123 px, рендер в canvas) */
+.pdf-export-root {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -100;
+  pointer-events: none;
+}
+
+.pdf-page {
+  width: 794px;
+  height: 1123px;
+  padding: 50px 48px 40px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #1b2028;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.pdf-page + .pdf-page {
+  margin-top: 16px;
+}
+
+.pdf-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 14px;
+  flex: 0 0 auto;
+}
+
+.pdf-page-header img {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+.pdf-page-header span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a8294;
+}
+
+.pdf-page-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pdf-page-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #e7e9ee;
+  padding-top: 8px;
+  margin-top: 10px;
+  font-size: 9px;
+  color: #7a8294;
+}
+
+.pdf-h2 {
+  font-size: 19px;
+  line-height: 1.15;
+  margin: 0 0 12px;
+  color: #141922;
+  border-bottom: 2px solid #e8a838;
+  padding-bottom: 5px;
+}
+
+.pdf-page h3 {
+  font-size: 12px;
+  margin: 10px 0 5px;
+  color: #141922;
+}
+
+.pdf-page .report-kpi {
+  padding: 7px 9px;
+}
+
+.pdf-page .report-kpi span {
+  font-size: 8px;
+}
+
+.pdf-page .report-kpi b {
+  font-size: 14px;
+}
+
+.pdf-page .report-kpi small {
+  font-size: 9px;
+}
+
+.pdf-page .report-kpi-grid {
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.pdf-page .report-chart {
+  margin: 10px 0 6px;
+}
+
+.pdf-page .report-chart figcaption {
+  font-size: 10px;
+}
+
+.pdf-page .report-block {
+  margin-top: 9px;
+}
+
+.pdf-page .report-block h3 {
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+
+.pdf-page .report-verdict {
+  font-size: 11px;
+}
+
+.pdf-page .report-list {
+  font-size: 10px;
+}
+
+.pdf-page .report-checks {
+  font-size: 9px;
+  gap: 3px 10px;
+}
+
+.pdf-page .report-table {
+  font-size: 9.3px;
+}
+
+.pdf-page .report-table th {
+  padding: 5px 5px;
+  font-size: 8px;
+}
+
+.pdf-page .report-table td {
+  padding: 4px 5px;
+  line-height: 1.3;
+}
+
+.pdf-page .report-warnings {
+  padding: 7px 9px;
+  margin: 7px 0 8px;
+  font-size: 9.5px;
+}
+
+.pdf-page .report-races {
+  margin: 5px 0 8px;
+}
+
+.pdf-page .report-race-tag {
+  font-size: 8.5px;
+  padding: 2px 7px;
+}
+
+.pdf-page .report-upcoming-grid {
+  gap: 7px;
+}
+
+.pdf-page .report-upcoming-week {
+  padding: 7px 8px;
+}
+
+.pdf-page .report-upcoming-head {
+  font-size: 9px;
+}
+
+.pdf-page .report-upcoming-meta {
+  font-size: 8px;
+  margin: 1px 0 4px;
+}
+
+.pdf-page .report-upcoming-week ul {
+  font-size: 8.5px;
+  gap: 1px;
+}
+
+.pdf-page .report-forecast {
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.pdf-page .report-note {
+  font-size: 9px;
+  margin-top: 8px;
+}
+
+/* Титульная страница PDF: тёмная, на всю A4 */
+.pdf-page.pdf-cover {
+  padding: 0;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 86% 6%, rgba(232, 168, 56, 0.3), rgba(232, 168, 56, 0) 46%),
+    linear-gradient(160deg, #182131 0%, #10141c 55%, #0b0f16 100%);
+}
+
+.pdf-cover-inner {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 46px 48px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pdf-cover-logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.pdf-cover-date {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: #aeb7c6;
+}
+
+.pdf-cover-date b {
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.pdf-cover-main {
+  margin-top: 52px;
+}
+
+.pdf-cover-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e8a838;
+  font-weight: 700;
+}
+
+.pdf-cover h1 {
+  font-size: 40px;
+  line-height: 1.06;
+  margin: 10px 0 14px;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+}
+
+.pdf-cover-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c3cbd9;
+  max-width: 560px;
+}
+
+.pdf-cover-race {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #e8a838;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pdf-cover-race span,
+.pdf-cover-highlights span {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #98a2b3;
+  margin-bottom: 3px;
+}
+
+.pdf-cover-race b {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.pdf-cover-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pdf-cover-highlights > div {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 12px;
+}
+
+.pdf-cover-highlights b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.pdf-cover-highlights small {
+  display: block;
+  font-size: 9.5px;
+  color: #b8c1d0;
+  margin-top: 3px;
+}
+
+.pdf-cover-sections {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  color: #d7dce5;
+}
+
+.pdf-cover-sections span {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.pdf-cover-sections b {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e8a838;
+  color: #10141c;
+  font-size: 10px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.pdf-cover-qrs {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.pdf-cover-qr-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #1b2028;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.pdf-cover-qr-box {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid #e2e5eb;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.pdf-cover-qr-box img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pdf-cover-qr-card b {
+  display: block;
+  font-size: 11px;
+  color: #141922;
+}
+
+.pdf-cover-qr-card a {
+  display: block;
+  font-size: 10px;
+  color: #a16f16;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 2px 0;
+}
+
+.pdf-cover-qr-card small {
+  display: block;
+  font-size: 8px;
+  color: #6c7484;
+  line-height: 1.25;
+  word-break: break-all;
+}
+
+.pdf-cover-code {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #141922;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.pdf-cover-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 9px;
+  color: #8f99aa;
+}
+
+.pdf-share-grid {
+  gap: 12px;
+}
+
+.pdf-share-card {
+  padding: 14px !important;
+  background: #faf9f6;
+}
+
+.pdf-share-card h3 {
+  font-size: 14px !important;
+  margin: 0 0 4px !important;
+}
+
+.pdf-share-qr {
+  width: 150px !important;
+  height: 150px !important;
+  padding: 6px !important;
+  margin: 4px 0;
+  align-self: center;
+}
+
+.pdf-share-card a {
+  font-size: 11px !important;
+}
+
+.pdf-share-card p {
+  font-size: 10px !important;
+}
+
+.pdf-share-card .report-ref-code {
+  font-size: 12px;
+}
+
+.pdf-share-card .report-ref-code b {
+  font-size: 16px;
+}
