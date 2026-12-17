@@ -250,8 +250,10 @@ function WeeklyVolumeChart({
 
 function ProjectionChart({
   curve,
+  currentSec,
 }: {
   curve: Array<{ week: number; date: string; projectedSec: number }>;
+  currentSec: number | null;
 }) {
   if (curve.length < 2) return null;
   const W = 760;
@@ -263,6 +265,7 @@ function ProjectionChart({
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const values = curve.map((point) => point.projectedSec);
+  if (currentSec != null) values.push(currentSec);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = max - min || 1;
@@ -274,12 +277,17 @@ function ProjectionChart({
     .map((point, index) => `${xOf(index).toFixed(1)},${yOf(point.projectedSec).toFixed(1)}`)
     .join(' ');
   const area = `${padL},${padT + plotH} ${line} ${W - padR},${padT + plotH}`;
-  const ticks = [0, 0.5, 1];
+  const ticks = [0, 0.33, 0.66, 1];
   const last = curve[curve.length - 1];
 
   return (
     <figure className="report-chart">
-      <figcaption>Прогноз по неделям плана</figcaption>
+      <figcaption>
+        Прогноз по неделям плана
+        {currentSec != null
+          ? ` · пунктир — текущий уровень (${fmtSec(currentSec)})`
+          : ''}
+      </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Прогноз по неделям">
         {ticks.map((ratio) => {
           const y = padT + plotH * ratio;
@@ -299,23 +307,39 @@ function ProjectionChart({
             </g>
           );
         })}
+        {currentSec != null && (
+          <line
+            x1={padL}
+            x2={W - padR}
+            y1={yOf(currentSec)}
+            y2={yOf(currentSec)}
+            stroke="#9aa3b5"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+        )}
         <polygon points={area} fill="rgba(232, 168, 56, 0.12)" />
         <polyline
           points={line}
           fill="none"
           stroke="#e8a838"
-          strokeWidth="2.5"
+          strokeWidth="2.2"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
-        <circle
-          cx={xOf(curve.length - 1)}
-          cy={yOf(last.projectedSec)}
-          r="4"
-          fill="#e8a838"
-          stroke="#ffffff"
-          strokeWidth="1.5"
-        />
+        {curve.map((point, index) =>
+          index % 4 === 0 || index === curve.length - 1 ? (
+            <circle
+              key={point.week}
+              cx={xOf(index)}
+              cy={yOf(point.projectedSec)}
+              r={index === curve.length - 1 ? 3.6 : 2.1}
+              fill={index === curve.length - 1 ? '#e8a838' : '#ffffff'}
+              stroke="#e8a838"
+              strokeWidth="1.4"
+            />
+          ) : null
+        )}
         {[0, Math.floor((curve.length - 1) / 2), curve.length - 1]
           .filter((value, index, arr) => arr.indexOf(value) === index)
           .map((index) => (
@@ -1038,7 +1062,10 @@ export default function ReportPage({
           </div>
 
           {plan?.curve && plan.curve.length > 1 && (
-            <ProjectionChart curve={plan.curve} />
+            <ProjectionChart
+              curve={plan.curve}
+              currentSec={readiness?.predictedSec ?? null}
+            />
           )}
 
           {assumptions.length > 0 && (
