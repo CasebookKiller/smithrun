@@ -22,7 +22,7 @@ import { shortKm } from '../lib/format';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
-type CardFormat = 'story' | 'square';
+type CardFormat = 'story' | 'portrait' | 'square' | 'landscape';
 type CardTemplate = 'stats' | 'chart';
 type ChartMetric = 'hr' | 'pace' | 'elevation';
 
@@ -46,8 +46,37 @@ const DEFAULT_BG = CARD_BACKGROUNDS[0].id;
 
 const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
   story: { w: 1080, h: 1920 },
+  portrait: { w: 1080, h: 1350 },
   square: { w: 1080, h: 1080 },
+  landscape: { w: 1080, h: 566 },
 };
+
+const CARD_FORMATS: Array<{
+  id: CardFormat;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'story',
+    label: 'Сторис 9:16',
+    hint: '1080×1920 — сторис Instagram, VK, Telegram, MAX',
+  },
+  {
+    id: 'portrait',
+    label: 'Пост 4:5',
+    hint: '1080×1350 — лента Instagram и VK',
+  },
+  {
+    id: 'square',
+    label: 'Лента 1:1',
+    hint: '1080×1080 — лента VK, MAX, Telegram',
+  },
+  {
+    id: 'landscape',
+    label: 'Пост 1.91:1',
+    hint: '1080×566 — пост и превью Telegram и VK',
+  },
+];
 
 const BG = '#12161f';
 const GOLD = '#e8a838';
@@ -345,7 +374,8 @@ function drawBackground(
   ctx: CanvasRenderingContext2D,
   W: number,
   H: number,
-  photo: HTMLImageElement | null
+  photo: HTMLImageElement | null,
+  minimalInfo: boolean
 ): void {
   if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
     // Фото пробежки на фоне: заполняем кадр по центру и затемняем,
@@ -357,13 +387,22 @@ function drawBackground(
     ctx.fillRect(0, 0, W, H);
     ctx.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh);
 
-    ctx.fillStyle = 'rgba(10, 13, 19, 0.48)';
+    ctx.fillStyle = minimalInfo
+      ? 'rgba(10, 13, 19, 0.18)'
+      : 'rgba(10, 13, 19, 0.48)';
     ctx.fillRect(0, 0, W, H);
     const fade = ctx.createLinearGradient(0, 0, 0, H);
-    fade.addColorStop(0, 'rgba(10, 13, 19, 0.72)');
-    fade.addColorStop(0.34, 'rgba(10, 13, 19, 0.2)');
-    fade.addColorStop(0.56, 'rgba(10, 13, 19, 0.3)');
-    fade.addColorStop(1, 'rgba(8, 10, 15, 0.92)');
+    if (minimalInfo) {
+      fade.addColorStop(0, 'rgba(10, 13, 19, 0.42)');
+      fade.addColorStop(0.18, 'rgba(10, 13, 19, 0.08)');
+      fade.addColorStop(0.62, 'rgba(10, 13, 19, 0.08)');
+      fade.addColorStop(1, 'rgba(8, 10, 15, 0.88)');
+    } else {
+      fade.addColorStop(0, 'rgba(10, 13, 19, 0.72)');
+      fade.addColorStop(0.34, 'rgba(10, 13, 19, 0.2)');
+      fade.addColorStop(0.56, 'rgba(10, 13, 19, 0.3)');
+      fade.addColorStop(1, 'rgba(8, 10, 15, 0.92)');
+    }
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, W, H);
   } else {
@@ -564,21 +603,27 @@ function drawFooter(
   H: number,
   margin: number,
   logo: HTMLImageElement | null,
-  compact: boolean
+  format: CardFormat
 ): void {
-  const logoH = compact ? 44 : 74;
-  const bottom = H - (compact ? 40 : 118);
-  const top = bottom - logoH;
+  const cfg =
+    format === 'story'
+      ? { logoH: 74, bottom: 118, font: 32 }
+      : format === 'portrait'
+        ? { logoH: 56, bottom: 66, font: 28 }
+        : format === 'landscape'
+          ? { logoH: 30, bottom: 26, font: 19 }
+          : { logoH: 44, bottom: 40, font: 24 };
+  const top = H - cfg.bottom - cfg.logoH;
   if (logo && logo.naturalWidth > 0) {
     const ratio = logo.naturalWidth / logo.naturalHeight;
-    const logoW = logoH * ratio;
-    ctx.drawImage(logo, margin, top, logoW, logoH);
+    const logoW = cfg.logoH * ratio;
+    ctx.drawImage(logo, margin, top, logoW, cfg.logoH);
   }
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = MUTED;
-  setFont(ctx, 500, compact ? 24 : 32);
-  ctx.fillText('smthrun.ru', W - margin, top + logoH / 2);
+  setFont(ctx, 500, cfg.font);
+  ctx.fillText('smthrun.ru', W - margin, top + cfg.logoH / 2);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 }
@@ -591,13 +636,72 @@ function defaultCardTitle(run: TrainingRunDetail): string {
   return 'Пробежка';
 }
 
-function drawHeader(
+type StackFormat = 'story' | 'portrait' | 'square';
+
+const HEADER_CFG: Record<
+  StackFormat,
+  { y: number; kicker: number; title: number; gap: number }
+> = {
+  story: { y: 214, kicker: 32, title: 56, gap: 82 },
+  portrait: { y: 150, kicker: 28, title: 48, gap: 72 },
+  square: { y: 98, kicker: 26, title: 44, gap: 64 },
+};
+
+const HERO_CFG: Record<
+  StackFormat,
+  {
+    baseline: number;
+    distance: number;
+    unit: number;
+    unitGap: number;
+    rowY: number;
+    duration: number;
+    pace: number;
+    widthPad: number;
+  }
+> = {
+  story: {
+    baseline: 748,
+    distance: 292,
+    unit: 86,
+    unitGap: 24,
+    rowY: 892,
+    duration: 104,
+    pace: 70,
+    widthPad: 170,
+  },
+  portrait: {
+    baseline: 548,
+    distance: 232,
+    unit: 72,
+    unitGap: 20,
+    rowY: 672,
+    duration: 86,
+    pace: 58,
+    widthPad: 140,
+  },
+  square: {
+    baseline: 414,
+    distance: 208,
+    unit: 62,
+    unitGap: 18,
+    rowY: 512,
+    duration: 76,
+    pace: 50,
+    widthPad: 120,
+  },
+};
+
+function drawKicker(
   ctx: CanvasRenderingContext2D,
   run: TrainingRunDetail,
   W: number,
   margin: number,
-  compact: boolean,
-  title: string
+  title: string,
+  y: number,
+  kickerSize: number,
+  titleSize: number,
+  gap: number
 ): void {
   const summary = run.summary;
   const effort = summary.effort ? EFFORT_LABELS[summary.effort] : null;
@@ -606,21 +710,42 @@ function drawHeader(
     ? `${date.toUpperCase()} · ${effort.toUpperCase()}`
     : date.toUpperCase();
 
-  const y = compact ? 98 : 214;
   ctx.textAlign = 'left';
   ctx.fillStyle = GOLD;
-  setFont(ctx, 700, compact ? 26 : 32);
+  setFont(ctx, 700, kickerSize);
   ctx.fillText(truncate(ctx, kicker, W - margin * 2), margin, y);
 
   if (title) {
     ctx.fillStyle = WHITE;
-    setFont(ctx, 700, compact ? 44 : 56);
+    setFont(ctx, 700, titleSize);
     ctx.fillText(
       truncate(ctx, title, W - margin * 2),
       margin,
-      y + (compact ? 64 : 82)
+      y + gap
     );
   }
+}
+
+function drawHeader(
+  ctx: CanvasRenderingContext2D,
+  run: TrainingRunDetail,
+  W: number,
+  margin: number,
+  format: StackFormat,
+  title: string
+): void {
+  const cfg = HEADER_CFG[format];
+  drawKicker(
+    ctx,
+    run,
+    W,
+    margin,
+    title,
+    cfg.y,
+    cfg.kicker,
+    cfg.title,
+    cfg.gap
+  );
 }
 
 function drawHero(
@@ -628,7 +753,15 @@ function drawHero(
   run: TrainingRunDetail,
   W: number,
   margin: number,
-  compact: boolean
+  format: StackFormat,
+  custom?: {
+    baseline?: number;
+    distance?: number;
+    unit?: number;
+    rowY?: number;
+    duration?: number;
+    pace?: number;
+  }
 ): void {
   const summary = run.summary;
   const distance = shortKm(summary.distanceKm);
@@ -640,34 +773,36 @@ function drawHero(
         ? summary.durationSec / summary.distanceKm
         : null;
   const pace = fmtPace(paceSec);
+  const cfg = { ...HERO_CFG[format], ...(custom ?? {}) };
 
-  const baseline = compact ? 414 : 748;
-  let distanceSize = compact ? 208 : 292;
-  setFont(ctx, 800, distanceSize);
-  const maxDistanceWidth = W - margin * 2 - (compact ? 120 : 170);
+  setFont(ctx, 800, cfg.distance);
+  const maxDistanceWidth = W - margin * 2 - cfg.widthPad;
   while (
     ctx.measureText(distance).width > maxDistanceWidth &&
-    distanceSize > 110
+    cfg.distance > 100
   ) {
-    distanceSize -= 8;
-    setFont(ctx, 800, distanceSize);
+    cfg.distance -= 8;
+    setFont(ctx, 800, cfg.distance);
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = WHITE;
-  ctx.fillText(distance, margin, baseline);
+  ctx.fillText(distance, margin, cfg.baseline);
   const distanceWidth = ctx.measureText(distance).width;
   ctx.fillStyle = MUTED;
-  setFont(ctx, 700, compact ? 62 : 86);
-  ctx.fillText('км', margin + distanceWidth + (compact ? 18 : 24), baseline);
+  setFont(ctx, 700, cfg.unit);
+  ctx.fillText(
+    'км',
+    margin + distanceWidth + cfg.unitGap,
+    cfg.baseline
+  );
 
-  const rowY = compact ? 512 : 892;
   ctx.fillStyle = WHITE;
-  setFont(ctx, 700, compact ? 76 : 104);
-  ctx.fillText(duration, margin, rowY);
+  setFont(ctx, 700, cfg.duration);
+  ctx.fillText(duration, margin, cfg.rowY);
   ctx.textAlign = 'right';
   ctx.fillStyle = GOLD;
-  setFont(ctx, 700, compact ? 50 : 70);
-  ctx.fillText(paceSec != null ? `${pace} /км` : '—', W - margin, rowY);
+  setFont(ctx, 700, cfg.pace);
+  ctx.fillText(paceSec != null ? `${pace} /км` : '—', W - margin, cfg.rowY);
   ctx.textAlign = 'left';
 }
 
@@ -676,32 +811,26 @@ function drawStatsLayout(
   run: TrainingRunDetail,
   W: number,
   margin: number,
-  compact: boolean
+  format: StackFormat
 ): void {
   const items = statsFor(run);
   if (items.length === 0) return;
-  if (compact) {
-    const colX = [margin, W / 2];
-    const rowY = [646, 812];
-    const sizes = { label: 22, value: 56, unit: 28 };
-    items.slice(0, 4).forEach((item, index) => {
-      const col = index % 2;
-      const row = Math.floor(index / 2);
-      drawStat(
-        ctx,
-        item.label,
-        item.value,
-        item.unit,
-        colX[col],
-        rowY[row],
-        sizes
-      );
-    });
-    return;
-  }
+  const cfg =
+    format === 'square'
+      ? {
+          rowY: [646, 812],
+          sizes: { label: 22, value: 56, unit: 28 },
+        }
+      : format === 'portrait'
+        ? {
+            rowY: [820, 1020],
+            sizes: { label: 25, value: 64, unit: 31 },
+          }
+        : {
+            rowY: [1040, 1290],
+            sizes: { label: 28, value: 78, unit: 38 },
+          };
   const colX = [margin, W / 2];
-  const rowY = [1040, 1290];
-  const sizes = { label: 28, value: 78, unit: 38 };
   items.slice(0, 4).forEach((item, index) => {
     const col = index % 2;
     const row = Math.floor(index / 2);
@@ -711,8 +840,8 @@ function drawStatsLayout(
       item.value,
       item.unit,
       colX[col],
-      rowY[row],
-      sizes
+      cfg.rowY[row],
+      cfg.sizes
     );
   });
 }
@@ -723,28 +852,43 @@ function drawChartLayout(
   chart: ChartData,
   W: number,
   margin: number,
-  compact: boolean
+  format: StackFormat
 ): void {
-  const panelY = compact ? 596 : 990;
-  const panelH = compact ? 224 : 400;
+  const cfg =
+    format === 'square'
+      ? {
+          panelY: 596,
+          panelH: 224,
+          labelY: 872,
+          sizes: { label: 20, value: 46, unit: 24 },
+        }
+      : format === 'portrait'
+        ? {
+            panelY: 780,
+            panelH: 270,
+            labelY: 1110,
+            sizes: { label: 21, value: 48, unit: 26 },
+          }
+        : {
+            panelY: 990,
+            panelH: 400,
+            labelY: 1468,
+            sizes: { label: 25, value: 62, unit: 30 },
+          };
   drawChartPanel(
     ctx,
     chart,
     margin,
-    panelY,
+    cfg.panelY,
     W - margin * 2,
-    panelH,
-    compact
+    cfg.panelH,
+    format !== 'story'
   );
 
-  const items = statsFor(run).slice(0, compact ? 3 : 3);
+  const items = statsFor(run).slice(0, 3);
   if (items.length === 0) return;
   const innerW = W - margin * 2;
   const colW = innerW / items.length;
-  const labelY = compact ? 872 : 1468;
-  const sizes = compact
-    ? { label: 20, value: 46, unit: 24 }
-    : { label: 25, value: 62, unit: 30 };
   items.forEach((item, index) => {
     drawStat(
       ctx,
@@ -752,10 +896,261 @@ function drawChartLayout(
       item.value,
       item.unit,
       margin + colW * index,
-      labelY,
-      sizes
+      cfg.labelY,
+      cfg.sizes
     );
   });
+}
+
+function drawCompactStatsLine(
+  ctx: CanvasRenderingContext2D,
+  run: TrainingRunDetail,
+  W: number,
+  margin: number,
+  y: number,
+  fontSize: number,
+  maxWidth?: number
+): void {
+  const items = statsFor(run)
+    .slice(0, 3)
+    .map(
+      (item) =>
+        `${item.label.toLowerCase()} ${item.value}${
+          item.unit ? ` ${item.unit}` : ''
+        }`
+    );
+  if (items.length === 0) return;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 500, fontSize);
+  ctx.fillText(
+    truncate(ctx, items.join(' · '), maxWidth ?? W - margin * 2),
+    margin,
+    y
+  );
+}
+
+function drawMinimalStack(
+  ctx: CanvasRenderingContext2D,
+  run: TrainingRunDetail,
+  format: StackFormat,
+  template: CardTemplate,
+  chart: ChartData | null,
+  W: number,
+  H: number,
+  margin: number,
+  title: string
+): void {
+  const cfg =
+    format === 'story'
+      ? {
+          headerY: 200,
+          kicker: 26,
+          title: 44,
+          gap: 62,
+          baseline: 1510,
+          distance: 220,
+          unit: 66,
+          rowY: 1610,
+          duration: 78,
+          pace: 52,
+          statsY: 1684,
+          statsFont: 26,
+          panelY: 1030,
+          panelH: 210,
+        }
+      : format === 'portrait'
+        ? {
+            headerY: 140,
+            kicker: 24,
+            title: 40,
+            gap: 56,
+            baseline: 1060,
+            distance: 176,
+            unit: 54,
+            rowY: 1150,
+            duration: 64,
+            pace: 42,
+            statsY: 1208,
+            statsFont: 22,
+            panelY: 700,
+            panelH: 190,
+          }
+        : {
+            headerY: 90,
+            kicker: 22,
+            title: 36,
+            gap: 50,
+            baseline: 820,
+            distance: 156,
+            unit: 46,
+            rowY: 900,
+            duration: 56,
+            pace: 38,
+            statsY: 952,
+            statsFont: 20,
+            panelY: 350,
+            panelH: 170,
+          };
+
+  drawKicker(
+    ctx,
+    run,
+    W,
+    margin,
+    title,
+    cfg.headerY,
+    cfg.kicker,
+    cfg.title,
+    cfg.gap
+  );
+  drawHero(ctx, run, W, margin, format, {
+    baseline: cfg.baseline,
+    distance: cfg.distance,
+    unit: cfg.unit,
+    rowY: cfg.rowY,
+    duration: cfg.duration,
+    pace: cfg.pace,
+  });
+  if (template === 'chart' && chart) {
+    drawChartPanel(
+      ctx,
+      chart,
+      margin,
+      cfg.panelY,
+      W - margin * 2,
+      cfg.panelH,
+      true
+    );
+  } else {
+    drawCompactStatsLine(
+      ctx,
+      run,
+      W,
+      margin,
+      cfg.statsY,
+      cfg.statsFont
+    );
+  }
+}
+
+function drawLandscape(
+  ctx: CanvasRenderingContext2D,
+  run: TrainingRunDetail,
+  template: CardTemplate,
+  chart: ChartData | null,
+  W: number,
+  H: number,
+  title: string,
+  minimalInfo: boolean
+): void {
+  const margin = 56;
+  const rightX = 590;
+  const leftW = minimalInfo ? W - margin * 2 : 520;
+
+  // Шапка слева.
+  const summary = run.summary;
+  const effort = summary.effort ? EFFORT_LABELS[summary.effort] : null;
+  const date = fmtDateLong(summary.date);
+  const kicker = effort
+    ? `${date.toUpperCase()} · ${effort.toUpperCase()}`
+    : date.toUpperCase();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = GOLD;
+  setFont(ctx, 700, 21);
+  ctx.fillText(truncate(ctx, kicker, leftW), margin, 76);
+  if (title) {
+    ctx.fillStyle = WHITE;
+    setFont(ctx, 700, 38);
+    ctx.fillText(truncate(ctx, title, leftW), margin, 130);
+  }
+
+  // Левая колонка: дистанция, время, темп.
+  const distance = shortKm(summary.distanceKm);
+  const duration = fmtDuration(summary.durationSec);
+  const paceSec =
+    summary.paceSecPerKm != null
+      ? summary.paceSecPerKm
+      : summary.distanceKm > 0
+        ? summary.durationSec / summary.distanceKm
+        : null;
+  const pace = fmtPace(paceSec);
+  const baseline = 332;
+  let distanceSize = 150;
+  setFont(ctx, 800, distanceSize);
+  const maxDistanceWidth = leftW - 86;
+  while (
+    ctx.measureText(distance).width > maxDistanceWidth &&
+    distanceSize > 70
+  ) {
+    distanceSize -= 6;
+    setFont(ctx, 800, distanceSize);
+  }
+  ctx.fillStyle = WHITE;
+  ctx.fillText(distance, margin, baseline);
+  const distanceWidth = ctx.measureText(distance).width;
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 700, 42);
+  ctx.fillText('км', margin + distanceWidth + 12, baseline);
+
+  const rowY = 424;
+  ctx.fillStyle = WHITE;
+  setFont(ctx, 700, 58);
+  ctx.fillText(duration, margin, rowY);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = GOLD;
+  setFont(ctx, 700, 36);
+  ctx.fillText(
+    paceSec != null ? `${pace} /км` : '—',
+    margin + leftW,
+    rowY
+  );
+  ctx.textAlign = 'left';
+
+  // Вертикальный разделитель.
+  if (!minimalInfo) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(556, 96);
+    ctx.lineTo(556, H - 96);
+    ctx.stroke();
+  }
+
+  // Правая колонка: график или сетка показателей.
+  if (!minimalInfo) {
+    const rightW = W - rightX - margin;
+    if (template === 'chart' && chart) {
+      drawChartPanel(ctx, chart, rightX, 92, rightW, 318, true);
+      drawCompactStatsLine(
+        ctx,
+        run,
+        W,
+        rightX,
+        H - 66,
+        19,
+        rightW
+      );
+    } else {
+      const items = statsFor(run).slice(0, 4);
+      const colX = [rightX, rightX + rightW / 2];
+      const rowY = [170, 312];
+      const sizes = { label: 17, value: 42, unit: 20 };
+      items.forEach((item, index) => {
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+        drawStat(
+          ctx,
+          item.label,
+          item.value,
+          item.unit,
+          colX[col],
+          rowY[row],
+          sizes
+        );
+      });
+    }
+  }
 }
 
 function drawCard(
@@ -766,7 +1161,8 @@ function drawCard(
   chart: ChartData | null,
   logo: HTMLImageElement | null,
   photo: HTMLImageElement | null,
-  title: string
+  title: string,
+  minimalInfo: boolean
 ): void {
   const dims = CARD_DIMS[format];
   const { w: W, h: H } = dims;
@@ -775,28 +1171,50 @@ function drawCard(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  drawBackground(ctx, W, H, photo);
-  const compact = format === 'square';
-  const margin = compact ? 72 : 84;
+  drawBackground(ctx, W, H, photo, minimalInfo);
 
-  drawHeader(ctx, run, W, margin, compact, title);
-  drawHero(ctx, run, W, margin, compact);
+  if (format === 'landscape') {
+    drawLandscape(ctx, run, template, chart, W, H, title, minimalInfo);
+    drawFooter(ctx, W, H, 56, logo, format);
+    return;
+  }
+
+  const margin = format === 'story' ? 84 : format === 'portrait' ? 76 : 72;
+  if (minimalInfo) {
+    drawMinimalStack(
+      ctx,
+      run,
+      format,
+      template,
+      chart,
+      W,
+      H,
+      margin,
+      title
+    );
+    drawFooter(ctx, W, H, margin, logo, format);
+    return;
+  }
+
+  drawHeader(ctx, run, W, margin, format, title);
+  drawHero(ctx, run, W, margin, format);
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.lineWidth = 2;
-  const dividerY = compact ? 576 : 960;
+  const dividerY =
+    format === 'square' ? 576 : format === 'portrait' ? 745 : 960;
   ctx.beginPath();
   ctx.moveTo(margin, dividerY);
   ctx.lineTo(W - margin, dividerY);
   ctx.stroke();
 
   if (template === 'chart' && chart) {
-    drawChartLayout(ctx, run, chart, W, margin, compact);
+    drawChartLayout(ctx, run, chart, W, margin, format);
   } else {
-    drawStatsLayout(ctx, run, W, margin, compact);
+    drawStatsLayout(ctx, run, W, margin, format);
   }
 
-  drawFooter(ctx, W, H, margin, logo, compact);
+  drawFooter(ctx, W, H, margin, logo, format);
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -834,6 +1252,7 @@ export default function ShareCardDialog({
   const [chartMetric, setChartMetric] = useState<ChartMetric>('hr');
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
+  const [minimalInfo, setMinimalInfo] = useState(false);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -907,14 +1326,24 @@ export default function ShareCardDialog({
         chart,
         logo,
         bgImage,
-        cardTitle
+        cardTitle,
+        minimalInfo
       );
     };
     void paint();
     return () => {
       cancelled = true;
     };
-  }, [visible, run, format, template, chart, background, cardTitle]);
+  }, [
+    visible,
+    run,
+    format,
+    template,
+    chart,
+    background,
+    cardTitle,
+    minimalInfo,
+  ]);
 
   useEffect(() => {
     if (!visible) {
@@ -963,10 +1392,14 @@ export default function ShareCardDialog({
     img.src = url;
   }, []);
 
+  const formatSlug: Record<CardFormat, string> = {
+    story: 'stories',
+    portrait: 'post-4x5',
+    square: 'post-1x1',
+    landscape: 'post-1.91x1',
+  };
   const fileStem = run
-    ? `smthrun-${run.summary.date.slice(0, 10)}-${
-        format === 'story' ? 'stories' : 'square'
-      }`
+    ? `smthrun-${run.summary.date.slice(0, 10)}-${formatSlug[format]}`
     : 'smthrun-card';
 
   const toBlob = useCallback(async (): Promise<Blob | null> => {
@@ -1058,24 +1491,24 @@ export default function ShareCardDialog({
               onChange={(event) => setCustomTitle(event.target.value)}
             />
           </div>
-          <div className="share-card-group">
+          <div className="share-card-group share-card-group--wide">
             <span>Формат</span>
             <div className="share-card-chips">
-              <button
-                type="button"
-                className={format === 'story' ? 'is-on' : undefined}
-                onClick={() => setFormat('story')}
-              >
-                Сторис 9:16
-              </button>
-              <button
-                type="button"
-                className={format === 'square' ? 'is-on' : undefined}
-                onClick={() => setFormat('square')}
-              >
-                Лента 1:1
-              </button>
+              {CARD_FORMATS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={format === item.id ? 'is-on' : undefined}
+                  title={item.hint}
+                  onClick={() => setFormat(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
+            <small className="share-card-format-hint">
+              {CARD_FORMATS.find((item) => item.id === format)?.hint}
+            </small>
           </div>
           <div className="share-card-group">
             <span>Шаблон</span>
@@ -1099,6 +1532,26 @@ export default function ShareCardDialog({
                 onClick={() => setTemplate('chart')}
               >
                 График
+              </button>
+            </div>
+          </div>
+          <div className="share-card-group">
+            <span>Компоновка</span>
+            <div className="share-card-chips">
+              <button
+                type="button"
+                className={!minimalInfo ? 'is-on' : undefined}
+                onClick={() => setMinimalInfo(false)}
+              >
+                Обычная
+              </button>
+              <button
+                type="button"
+                className={minimalInfo ? 'is-on' : undefined}
+                title="Меньше цифр и графика — фото на фоне видно лучше"
+                onClick={() => setMinimalInfo(true)}
+              >
+                Фото крупнее
               </button>
             </div>
           </div>

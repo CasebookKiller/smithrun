@@ -3648,6 +3648,12 @@ body::before {
   flex: 1 1 100%;
 }
 
+.share-card-format-hint {
+  font-size: 0.62rem;
+  color: #8b93a7;
+  line-height: 1.25;
+}
+
 .share-card-title-input {
   width: 100%;
   font-size: 0.84rem;
@@ -3732,6 +3738,14 @@ body::before {
 
 .share-card-preview.is-square canvas {
   max-height: min(44vh, 480px);
+}
+
+.share-card-preview.is-portrait canvas {
+  max-height: min(50vh, 560px);
+}
+
+.share-card-preview.is-landscape canvas {
+  max-height: min(30vh, 320px);
 }
 
 .share-card-actions {
