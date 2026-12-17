@@ -47,6 +47,22 @@ const PHASE_LABELS: Record<string, string> = {
   race: 'старт',
 };
 
+const PRIORITY_COLORS: Record<string, string> = {
+  A: '#e8a838',
+  B: '#9fb4ff',
+  C: '#8b93a7',
+};
+
+/** Цвет рамки старта на диаграмме: приоритет самого важного старта недели. */
+function racePriorityColor(races: GlobalPlan['weeks'][number]['races']): string | null {
+  if (!races || races.length === 0) return null;
+  const order = ['A', 'B', 'C'];
+  const best = [...races].sort(
+    (a, b) => order.indexOf(a.priority) - order.indexOf(b.priority)
+  )[0];
+  return PRIORITY_COLORS[best?.priority ?? 'C'] ?? PRIORITY_COLORS.C;
+}
+
 const TYPE_LABELS: Record<string, string> = {
   long: 'длинная',
   quality: 'качество',
@@ -366,6 +382,7 @@ export default function PlanBoard({
             const planH = ((week.km ?? 0) / maxWeekKm) * 100;
             const actualH =
               ((stats?.actual ?? 0) / maxWeekKm) * 100;
+            const raceColor = racePriorityColor(week.races);
             return (
               <button
                 key={`ov-${week.startDate}`}
@@ -376,6 +393,15 @@ export default function PlanBoard({
                 onClick={() => setSelectedWeek(week.week)}
                 title={`Неделя ${week.week}: план ${week.km} км${
                   stats?.hasActual ? `, факт ${stats.actual} км` : ''
+                }${
+                  week.races && week.races.length > 0
+                    ? `, старт: ${week.races
+                        .map(
+                          (race) =>
+                            `${race.name ?? 'забег'} (${race.priority})`
+                        )
+                        .join(', ')}`
+                    : ''
                 }`}
               >
                 <span
@@ -387,6 +413,16 @@ export default function PlanBoard({
                   }}
                 />
                 <span className="plan-overview-actual" style={{ height: `${actualH}%` }} />
+                {raceColor && (
+                  <span
+                    className="plan-overview-race"
+                    aria-hidden="true"
+                    style={{
+                      height: `${Math.max(planH, 6)}%`,
+                      borderColor: raceColor,
+                    }}
+                  />
+                )}
                 {week.week % 4 === 0 && <em>{week.week}</em>}
               </button>
             );

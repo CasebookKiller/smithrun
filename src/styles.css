@@ -10943,6 +10943,18 @@ button.dash-bar-col {
   background: #e8a838;
 }
 
+.plan-overview-race {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid #8b93a7;
+  border-radius: 3px;
+  box-sizing: border-box;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
 .plan-overview-week em {
   position: absolute;
   left: 50%;
