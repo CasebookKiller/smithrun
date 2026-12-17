@@ -1,0 +1,1420 @@
+// src/components/PeriodCardDialog.tsx
+//
+// Карточка итогов периода (неделя / месяц) для соцсетей: объём и факт
+// против плана, столбики по дням или неделям, календарь-хитмап, факты.
+// Owner-only; рисуем на canvas в форматах карточки пробежки.
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
+import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
+import { InputText } from 'primereact/inputtext';
+
+import { api, type PeriodRecap } from '../api';
+import { shortKm, todayIso } from '../lib/format';
+import { withBase } from '../lib/router';
+import AppIcon from './AppIcon';
+import {
+  CARD_BACKGROUNDS,
+  CARD_DIMS,
+  CARD_FORMATS,
+  DEFAULT_BG,
+  type CardFormat,
+} from './ShareCardDialog';
+
+type MonthView = 'weeks' | 'calendar';
+
+const BG = '#12161f';
+const GOLD = '#e8a838';
+const WHITE = '#ffffff';
+const MUTED = '#8b93a7';
+
+const DATIVE_MONTHS = [
+  'январю',
+  'февралю',
+  'марту',
+  'апрелю',
+  'маю',
+  'июню',
+  'июлю',
+  'августу',
+  'сентябрю',
+  'октябрю',
+  'ноябрю',
+  'декабрю',
+];
+
+const PHASE_LABELS: Record<string, string> = {
+  base: 'база',
+  build: 'развитие',
+  peak: 'пик',
+  taper: 'тейпер',
+  race: 'старт',
+};
+
+const WEEKDAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function fmtDuration(sec: number | null): string {
+  if (sec == null || !Number.isFinite(sec)) return '—';
+  const total = Math.max(0, Math.round(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+}
+
+function fmtPace(sec: number | null): string {
+  if (sec == null || !Number.isFinite(sec) || sec <= 0) return '—';
+  const total = Math.round(sec);
+  return `${Math.floor(total / 60)}:${pad2(total % 60)}`;
+}
+
+function rgba(hex: string, alpha: number): string {
+  const raw = hex.replace('#', '');
+  const n = parseInt(raw, 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number
+): void {
+  const r = Math.min(radius, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function setFont(
+  ctx: CanvasRenderingContext2D,
+  weight: number,
+  size: number
+): void {
+  ctx.font = `${weight} ${size}px Inter, system-ui, -apple-system, 'Segoe UI', sans-serif`;
+}
+
+function truncate(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let out = text;
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) {
+    out = out.slice(0, -1);
+  }
+  return `${out.trimEnd()}…`;
+}
+
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  const cached = imageCache.get(src);
+  if (cached) return cached;
+  const promise = new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  imageCache.set(src, promise);
+  return promise;
+}
+
+function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function shiftMonth(iso: string, delta: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+function pluralRuns(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'пробежка';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return 'пробежки';
+  }
+  return 'пробежек';
+}
+
+function prevMonthTo(start: string): string {
+  const month = Number(start.slice(5, 7));
+  const index = (((month - 2) % 12) + 12) % 12;
+  return `к ${DATIVE_MONTHS[index]}`;
+}
+
+function buildSubline(recap: PeriodRecap): string {
+  const parts: string[] = [];
+  if (recap.period === 'week') {
+    if (recap.planKm != null) {
+      parts.push(`план ${shortKm(recap.planKm)} км`);
+      if (recap.completionPct != null) parts.push(`${recap.completionPct}%`);
+    } else if (recap.runs > 0) {
+      parts.push(`${recap.runs} ${pluralRuns(recap.runs)}`);
+    }
+  } else {
+    if (recap.deltaPct != null) {
+      const abs = Math.abs(recap.deltaPct);
+      parts.push(
+        `${recap.deltaPct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}% ${prevMonthTo(recap.start)}`
+      );
+    }
+    if (recap.completionPct != null) {
+      parts.push(`план ${recap.completionPct}%`);
+    }
+    if (parts.length === 0 && recap.runs > 0) {
+      parts.push(`${recap.runs} ${pluralRuns(recap.runs)}`);
+    }
+  }
+  if (parts.length === 0) return recap.runs === 0 ? 'Нет пробежек' : '';
+  return parts.join(' · ');
+}
+
+interface Fact {
+  label: string;
+  value: string;
+  unit: string;
+}
+
+function buildFacts(recap: PeriodRecap): Fact[] {
+  const facts: Fact[] = [
+    { label: 'Пробежек', value: String(recap.runs), unit: '' },
+  ];
+  if (recap.longestKm != null) {
+    facts.push({
+      label: 'Длинная',
+      value: shortKm(recap.longestKm),
+      unit: 'км',
+    });
+  }
+  if (recap.period === 'month' && recap.bestWeekKm != null) {
+    facts.push({
+      label: 'Лучшая неделя',
+      value: shortKm(recap.bestWeekKm),
+      unit: 'км',
+    });
+  }
+  if (recap.qualityPlan > 0) {
+    facts.push({
+      label: 'Качественных',
+      value: `${recap.qualityDone}/${recap.qualityPlan}`,
+      unit: 'из плана',
+    });
+  } else if (recap.qualityRuns > 0) {
+    facts.push({
+      label: 'Качественных',
+      value: String(recap.qualityRuns),
+      unit: '',
+    });
+  }
+  if (facts.length < 4 && recap.elevationGain > 0) {
+    facts.push({
+      label: 'Набор высоты',
+      value: String(recap.elevationGain),
+      unit: 'м',
+    });
+  }
+  return facts.slice(0, 4);
+}
+
+function panelInfo(recap: PeriodRecap): string {
+  let text = `активных ${recap.activeDays} из ${recap.daysTotal}`;
+  if (recap.avgHr != null) text += ` · пульс ${recap.avgHr}`;
+  return text;
+}
+
+function drawBackground(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  photo: HTMLImageElement | null,
+  minimalInfo: boolean
+): void {
+  if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
+    const scale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const dw = photo.naturalWidth * scale;
+    const dh = photo.naturalHeight * scale;
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.fillStyle = minimalInfo
+      ? 'rgba(10, 13, 19, 0.18)'
+      : 'rgba(10, 13, 19, 0.48)';
+    ctx.fillRect(0, 0, W, H);
+    const fade = ctx.createLinearGradient(0, 0, 0, H);
+    if (minimalInfo) {
+      fade.addColorStop(0, 'rgba(10, 13, 19, 0.42)');
+      fade.addColorStop(0.18, 'rgba(10, 13, 19, 0.08)');
+      fade.addColorStop(0.62, 'rgba(10, 13, 19, 0.08)');
+      fade.addColorStop(1, 'rgba(8, 10, 15, 0.88)');
+    } else {
+      fade.addColorStop(0, 'rgba(10, 13, 19, 0.72)');
+      fade.addColorStop(0.34, 'rgba(10, 13, 19, 0.2)');
+      fade.addColorStop(0.56, 'rgba(10, 13, 19, 0.3)');
+      fade.addColorStop(1, 'rgba(8, 10, 15, 0.92)');
+    }
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(38, 50, 70, 0.72)');
+    g.addColorStop(0.5, 'rgba(18, 22, 31, 0.18)');
+    g.addColorStop(1, 'rgba(8, 10, 15, 0.86)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(
+      W * 0.86,
+      H * 0.07,
+      0,
+      W * 0.86,
+      H * 0.07,
+      W * 0.75
+    );
+    glow.addColorStop(0, 'rgba(232, 168, 56, 0.22)');
+    glow.addColorStop(0.45, 'rgba(232, 168, 56, 0.05)');
+    glow.addColorStop(1, 'rgba(232, 168, 56, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+}
+
+function drawFooter(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  margin: number,
+  logo: HTMLImageElement | null,
+  format: CardFormat
+): void {
+  const cfg =
+    format === 'story'
+      ? { logoH: 74, bottom: 118, font: 32 }
+      : format === 'portrait'
+        ? { logoH: 56, bottom: 66, font: 28 }
+        : format === 'landscape'
+          ? { logoH: 30, bottom: 26, font: 19 }
+          : { logoH: 44, bottom: 40, font: 24 };
+  const top = H - cfg.bottom - cfg.logoH;
+  if (logo && logo.naturalWidth > 0) {
+    const ratio = logo.naturalWidth / logo.naturalHeight;
+    ctx.drawImage(logo, margin, top, cfg.logoH * ratio, cfg.logoH);
+  }
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 500, cfg.font);
+  ctx.fillText('smthrun.ru', W - margin, top + cfg.logoH / 2);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+}
+
+function drawKicker(
+  ctx: CanvasRenderingContext2D,
+  recap: PeriodRecap,
+  W: number,
+  margin: number,
+  title: string,
+  y: number,
+  kickerSize: number,
+  titleSize: number,
+  gap: number
+): void {
+  const phase =
+    recap.period === 'week' && recap.phase
+      ? PHASE_LABELS[recap.phase] ?? recap.phase
+      : null;
+  const kicker = `${
+    recap.period === 'week' ? 'НЕДЕЛЯ' : 'МЕСЯЦ'
+  }${phase ? ` · ${phase}` : ''}`.toUpperCase();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = GOLD;
+  setFont(ctx, 700, kickerSize);
+  ctx.fillText(truncate(ctx, kicker, W - margin * 2), margin, y);
+  if (title) {
+    ctx.fillStyle = WHITE;
+    setFont(ctx, 700, titleSize);
+    ctx.fillText(truncate(ctx, title, W - margin * 2), margin, y + gap);
+  }
+}
+
+function drawHero(
+  ctx: CanvasRenderingContext2D,
+  recap: PeriodRecap,
+  W: number,
+  margin: number,
+  cfg: {
+    baseline: number;
+    distance: number;
+    unit: number;
+    unitGap: number;
+    sublineY: number;
+    subline: number;
+    rowY: number;
+    duration: number;
+    pace: number;
+    widthPad: number;
+  }
+): void {
+  const distance = shortKm(recap.km);
+  setFont(ctx, 800, cfg.distance);
+  const maxDistW = W - margin * 2 - cfg.widthPad;
+  while (
+    ctx.measureText(distance).width > maxDistW &&
+    cfg.distance > 90
+  ) {
+    cfg.distance -= 8;
+    setFont(ctx, 800, cfg.distance);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = WHITE;
+  ctx.fillText(distance, margin, cfg.baseline);
+  const distW = ctx.measureText(distance).width;
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 700, cfg.unit);
+  ctx.fillText('км', margin + distW + cfg.unitGap, cfg.baseline);
+
+  const subline = buildSubline(recap);
+  if (subline) {
+    ctx.fillStyle = GOLD;
+    setFont(ctx, 600, cfg.subline);
+    ctx.fillText(
+      truncate(ctx, subline, W - margin * 2),
+      margin,
+      cfg.sublineY
+    );
+  }
+
+  ctx.fillStyle = WHITE;
+  setFont(ctx, 700, cfg.duration);
+  ctx.fillText(fmtDuration(recap.seconds), margin, cfg.rowY);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = GOLD;
+  setFont(ctx, 700, cfg.pace);
+  ctx.fillText(
+    recap.avgPaceSec != null ? `${fmtPace(recap.avgPaceSec)} /км` : '—',
+    W - margin,
+    cfg.rowY
+  );
+  ctx.textAlign = 'left';
+}
+
+function drawPanelFrame(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  rightInfo: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): { plotX: number; plotW: number; top: number; bottom: number; labelSize: number } {
+  ctx.fillStyle = 'rgba(12, 16, 23, 0.52)';
+  roundRect(ctx, x, y, w, h, 26);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x, y, w, h, 26);
+  ctx.stroke();
+
+  const padX = compact ? 24 : 34;
+  const padTop = compact ? 16 : 26;
+  const labelSize = compact ? 20 : 28;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 600, labelSize);
+  const labelText = label.toUpperCase();
+  ctx.fillText(labelText, x + padX, y + padTop + labelSize);
+  const labelW = ctx.measureText(labelText).width;
+  if (rightInfo) {
+    ctx.textAlign = 'right';
+    setFont(ctx, 500, labelSize - 2);
+    ctx.fillText(
+      truncate(ctx, rightInfo, Math.max(40, w - padX * 2 - labelW - 18)),
+      x + w - padX,
+      y + padTop + labelSize
+    );
+    ctx.textAlign = 'left';
+  }
+  const plotX = x + padX;
+  const plotW = w - padX * 2;
+  const top = y + (compact ? 16 + labelSize + 22 : padTop + labelSize + 40);
+  const bottom = y + h - (compact ? 16 : 28);
+  return { plotX, plotW, top, bottom, labelSize };
+}
+
+function drawBarsPanel(
+  ctx: CanvasRenderingContext2D,
+  data: Array<{ label: string; actualKm: number; planKm: number }>,
+  header: string,
+  rightInfo: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): void {
+  const frame = drawPanelFrame(ctx, header, rightInfo, x, y, w, h, compact);
+  if (data.length === 0) return;
+  const labelFont = compact ? 17 : 22;
+  const labelY = frame.bottom;
+  const plotBottom = labelY - (compact ? 22 : 30);
+  const plotTop = frame.top;
+  const plotH = Math.max(10, plotBottom - plotTop);
+  const maxVal = Math.max(
+    1,
+    ...data.map((item) => Math.max(item.actualKm, item.planKm))
+  );
+  const slot = frame.plotW / data.length;
+  const hasPlan = data.some((item) => item.planKm > 0);
+  const planW = Math.min(compact ? 26 : 40, slot * 0.46);
+  const actualW = hasPlan
+    ? Math.min(compact ? 16 : 24, slot * 0.26)
+    : Math.min(compact ? 30 : 44, slot * 0.44);
+
+  data.forEach((item, index) => {
+    const cx = frame.plotX + slot * (index + 0.5);
+    if (hasPlan && item.planKm > 0) {
+      const barH = (item.planKm / maxVal) * plotH;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+      roundRect(ctx, cx - planW / 2, plotBottom - barH, planW, barH, 5);
+      ctx.fill();
+    }
+    if (item.actualKm > 0) {
+      const barH = (item.actualKm / maxVal) * plotH;
+      ctx.fillStyle = GOLD;
+      roundRect(
+        ctx,
+        cx - actualW / 2,
+        plotBottom - barH,
+        actualW,
+        barH,
+        Math.min(5, actualW / 2)
+      );
+      ctx.fill();
+    }
+    ctx.fillStyle = MUTED;
+    setFont(ctx, 500, labelFont);
+    ctx.textAlign = 'center';
+    ctx.fillText(item.label, cx, labelY);
+  });
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(frame.plotX, plotBottom);
+  ctx.lineTo(frame.plotX + frame.plotW, plotBottom);
+  ctx.stroke();
+  ctx.textAlign = 'left';
+}
+
+function drawCalendarPanel(
+  ctx: CanvasRenderingContext2D,
+  recap: PeriodRecap,
+  rightInfo: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): void {
+  const frame = drawPanelFrame(
+    ctx,
+    'Календарь по дням',
+    rightInfo,
+    x,
+    y,
+    w,
+    h,
+    compact
+  );
+  const headerH = compact ? 20 : 28;
+  const weekdayFont = compact ? 15 : 19;
+  const areaW = frame.plotW;
+  const cellW = areaW / 7;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 600, weekdayFont);
+  WEEKDAY_LABELS.forEach((label, index) => {
+    ctx.fillText(
+      label,
+      frame.plotX + cellW * (index + 0.5),
+      frame.top + weekdayFont
+    );
+  });
+
+  const gridTop = frame.top + headerH;
+  const offset =
+    (new Date(`${recap.start}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const rows = Math.max(1, Math.ceil((offset + recap.daysTotal) / 7));
+  const gridH = Math.max(1, frame.bottom - gridTop);
+  const cellH = gridH / rows;
+  const gap = Math.min(6, Math.max(2, Math.min(cellW, cellH) * 0.12));
+  const maxKm = Math.max(1, ...recap.daily.map((day) => day.actualKm));
+
+  recap.daily.forEach((day, index) => {
+    const gridIndex = offset + index;
+    const col = gridIndex % 7;
+    const row = Math.floor(gridIndex / 7);
+    const cw = cellW - gap * 2;
+    const ch = cellH - gap * 2;
+    const cx = frame.plotX + col * cellW + gap;
+    const cy = gridTop + row * cellH + gap;
+    const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
+    if (day.actualKm > 0) {
+      ctx.fillStyle = rgba(GOLD, 0.24 + ratio * 0.72);
+      roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
+      ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
+      ctx.fill();
+    }
+    const dayNum = Number(day.date.slice(8, 10));
+    ctx.fillStyle =
+      day.actualKm > 0
+        ? ratio > 0.45
+          ? '#10141c'
+          : WHITE
+        : MUTED;
+    setFont(ctx, day.actualKm > 0 ? 700 : 500, Math.min(compact ? 22 : 30, Math.min(cw, ch) * 0.38));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(dayNum), cx + cw / 2, cy + ch / 2);
+    ctx.textBaseline = 'alphabetic';
+  });
+  ctx.textAlign = 'left';
+}
+
+function drawStat(
+  ctx: CanvasRenderingContext2D,
+  fact: Fact,
+  x: number,
+  y: number,
+  sizes: { label: number; value: number; unit: number }
+): void {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 600, sizes.label);
+  ctx.fillText(fact.label.toUpperCase(), x, y);
+  ctx.fillStyle = WHITE;
+  setFont(ctx, 700, sizes.value);
+  ctx.fillText(fact.value, x, y + sizes.value * 1.12);
+  if (fact.unit) {
+    const valueW = ctx.measureText(fact.value).width;
+    ctx.fillStyle = MUTED;
+    setFont(ctx, 600, sizes.unit);
+    ctx.fillText(
+      fact.unit,
+      x + valueW + sizes.unit * 0.35,
+      y + sizes.value * 1.12
+    );
+  }
+}
+
+function drawFacts(
+  ctx: CanvasRenderingContext2D,
+  facts: Fact[],
+  W: number,
+  margin: number,
+  format: CardFormat
+): void {
+  if (facts.length === 0) return;
+  const cfg =
+    format === 'story'
+      ? {
+          rowY: [1454, 1586],
+          sizes: { label: 24, value: 56, unit: 26 },
+        }
+      : format === 'portrait'
+        ? {
+            rowY: [1042, 1138],
+            sizes: { label: 20, value: 44, unit: 22 },
+          }
+        : {
+            rowY: [826, 914],
+            sizes: { label: 18, value: 38, unit: 20 },
+          };
+  const colX = [margin, W / 2];
+  facts.slice(0, 4).forEach((fact, index) => {
+    const col = index % 2;
+    const row = Math.floor(index / 2);
+    drawStat(ctx, fact, colX[col], cfg.rowY[row], cfg.sizes);
+  });
+}
+
+function drawPeriodPanel(
+  ctx: CanvasRenderingContext2D,
+  recap: PeriodRecap,
+  monthView: MonthView,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): void {
+  const info = panelInfo(recap);
+  if (recap.period === 'week') {
+    const data = recap.daily.map((day, index) => ({
+      label: WEEKDAY_LABELS[index] ?? '',
+      actualKm: day.actualKm,
+      planKm: day.planKm,
+    }));
+    drawBarsPanel(
+      ctx,
+      data,
+      'План и факт по дням',
+      info,
+      x,
+      y,
+      w,
+      h,
+      compact
+    );
+    return;
+  }
+  if (monthView === 'calendar') {
+    drawCalendarPanel(ctx, recap, info, x, y, w, h, compact);
+    return;
+  }
+  const data = recap.weeks.map((week) => ({
+    label: week.label,
+    actualKm: week.actualKm,
+    planKm: week.planKm,
+  }));
+  drawBarsPanel(ctx, data, 'По неделям', info, x, y, w, h, compact);
+}
+
+function drawPeriodCard(
+  canvas: HTMLCanvasElement,
+  recap: PeriodRecap,
+  format: CardFormat,
+  monthView: MonthView,
+  logo: HTMLImageElement | null,
+  photo: HTMLImageElement | null,
+  title: string,
+  minimalInfo: boolean
+): void {
+  const dims = CARD_DIMS[format];
+  const { w: W, h: H } = dims;
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  drawBackground(ctx, W, H, photo, minimalInfo);
+  const facts = buildFacts(recap);
+
+  if (format === 'landscape') {
+    const margin = 56;
+    const rightX = 590;
+    const leftW = minimalInfo ? W - margin * 2 : 520;
+    drawKicker(ctx, recap, leftW + margin * 2, margin, title, 72, 21, 36, 52);
+    drawHero(ctx, recap, margin + leftW, margin, {
+      baseline: 306,
+      distance: 136,
+      unit: 40,
+      unitGap: 12,
+      sublineY: 362,
+      subline: 27,
+      rowY: 430,
+      duration: 50,
+      pace: 32,
+      widthPad: 70,
+    });
+    if (!minimalInfo) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(556, 84);
+      ctx.lineTo(556, H - 96);
+      ctx.stroke();
+      const rightW = W - rightX - margin;
+      drawPeriodPanel(ctx, recap, monthView, rightX, 82, rightW, 332, true);
+      const line = facts
+        .slice(0, 3)
+        .map(
+          (fact) =>
+            `${fact.label.toLowerCase()} ${fact.value}${
+              fact.unit ? ` ${fact.unit}` : ''
+            }`
+        )
+        .join(' · ');
+      if (line) {
+        ctx.fillStyle = MUTED;
+        setFont(ctx, 500, 19);
+        ctx.textAlign = 'left';
+        ctx.fillText(truncate(ctx, line, rightW), rightX, H - 92);
+      }
+    }
+    drawFooter(ctx, W, H, margin, logo, format);
+    return;
+  }
+
+  const margin = format === 'story' ? 84 : format === 'portrait' ? 76 : 72;
+
+  if (minimalInfo) {
+    const cfg =
+      format === 'story'
+        ? {
+            kickerY: 200,
+            kicker: 26,
+            title: 44,
+            gap: 62,
+            baseline: 1470,
+            distance: 220,
+            unit: 66,
+            unitGap: 22,
+            sublineY: 1554,
+            subline: 44,
+            rowY: 1640,
+            duration: 76,
+            pace: 50,
+            widthPad: 120,
+          }
+        : format === 'portrait'
+          ? {
+              kickerY: 140,
+              kicker: 24,
+              title: 40,
+              gap: 56,
+              baseline: 1030,
+              distance: 176,
+              unit: 54,
+              unitGap: 18,
+              sublineY: 1104,
+              subline: 36,
+              rowY: 1180,
+              duration: 58,
+              pace: 38,
+              widthPad: 100,
+            }
+          : {
+              kickerY: 90,
+              kicker: 22,
+              title: 36,
+              gap: 50,
+              baseline: 810,
+              distance: 156,
+              unit: 46,
+              unitGap: 16,
+              sublineY: 874,
+              subline: 30,
+              rowY: 940,
+              duration: 48,
+              pace: 34,
+              widthPad: 90,
+            };
+    drawKicker(
+      ctx,
+      recap,
+      W,
+      margin,
+      title,
+      cfg.kickerY,
+      cfg.kicker,
+      cfg.title,
+      cfg.gap
+    );
+    drawHero(ctx, recap, W, margin, {
+      baseline: cfg.baseline,
+      distance: cfg.distance,
+      unit: cfg.unit,
+      unitGap: cfg.unitGap,
+      sublineY: cfg.sublineY,
+      subline: cfg.subline,
+      rowY: cfg.rowY,
+      duration: cfg.duration,
+      pace: cfg.pace,
+      widthPad: cfg.widthPad,
+    });
+    drawFooter(ctx, W, H, margin, logo, format);
+    return;
+  }
+
+  if (format === 'story') {
+    drawKicker(ctx, recap, W, margin, title, 214, 32, 56, 82);
+    drawHero(ctx, recap, W, margin, {
+      baseline: 690,
+      distance: 270,
+      unit: 82,
+      unitGap: 24,
+      sublineY: 776,
+      subline: 50,
+      rowY: 874,
+      duration: 92,
+      pace: 62,
+      widthPad: 170,
+    });
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(margin, 948);
+    ctx.lineTo(W - margin, 948);
+    ctx.stroke();
+    drawPeriodPanel(ctx, recap, monthView, margin, 990, W - margin * 2, 410, false);
+  } else if (format === 'portrait') {
+    drawKicker(ctx, recap, W, margin, title, 150, 28, 48, 72);
+    drawHero(ctx, recap, W, margin, {
+      baseline: 500,
+      distance: 210,
+      unit: 64,
+      unitGap: 20,
+      sublineY: 568,
+      subline: 40,
+      rowY: 650,
+      duration: 74,
+      pace: 50,
+      widthPad: 140,
+    });
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(margin, 710);
+    ctx.lineTo(W - margin, 710);
+    ctx.stroke();
+    drawPeriodPanel(ctx, recap, monthView, margin, 748, W - margin * 2, 250, true);
+  } else {
+    drawKicker(ctx, recap, W, margin, title, 98, 26, 44, 64);
+    drawHero(ctx, recap, W, margin, {
+      baseline: 352,
+      distance: 180,
+      unit: 54,
+      unitGap: 18,
+      sublineY: 414,
+      subline: 34,
+      rowY: 488,
+      duration: 62,
+      pace: 42,
+      widthPad: 120,
+    });
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(margin, 538);
+    ctx.lineTo(W - margin, 538);
+    ctx.stroke();
+    drawPeriodPanel(ctx, recap, monthView, margin, 570, W - margin * 2, 210, true);
+  }
+
+  drawFacts(ctx, facts, W, margin, format);
+  drawFooter(ctx, W, H, margin, logo, format);
+}
+
+export default function PeriodCardDialog({
+  visible,
+  onHide,
+}: {
+  visible: boolean;
+  onHide: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoUrlRef = useRef<string | null>(null);
+  const [period, setPeriod] = useState<'week' | 'month'>('week');
+  const [monthView, setMonthView] = useState<MonthView>('weeks');
+  const [anchor, setAnchor] = useState(todayIso());
+  const [recap, setRecap] = useState<PeriodRecap | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [format, setFormat] = useState<CardFormat>('story');
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
+  const [minimalInfo, setMinimalInfo] = useState(false);
+  const [customTitle, setCustomTitle] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const defaultTitle = recap?.label ?? '';
+  const cardTitle = (customTitle ?? defaultTitle).trim();
+  const background = useMemo(() => {
+    if (bgChoice === 'dark') {
+      return {
+        src: null as string | null,
+        photo: null as HTMLImageElement | null,
+      };
+    }
+    if (bgChoice === 'custom') {
+      return { src: null as string | null, photo };
+    }
+    const preset =
+      CARD_BACKGROUNDS.find((item) => item.id === bgChoice) ??
+      CARD_BACKGROUNDS[0];
+    return {
+      src: withBase(preset.src) as string | null,
+      photo: null as HTMLImageElement | null,
+    };
+  }, [bgChoice, photo]);
+
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setCustomTitle(null);
+    api
+      .trainingRecap(period, anchor)
+      .then((res) => {
+        if (cancelled) return;
+        setRecap(res.recap);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError('Не удалось загрузить итоги периода.');
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, period, anchor]);
+
+  useEffect(() => {
+    if (!visible) return;
+    for (const item of CARD_BACKGROUNDS) {
+      void loadImage(withBase(item.src));
+    }
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) {
+      setNotice(null);
+      setBgChoice(DEFAULT_BG);
+      setPhoto(null);
+      setCustomTitle(null);
+      if (photoUrlRef.current) {
+        URL.revokeObjectURL(photoUrlRef.current);
+        photoUrlRef.current = null;
+      }
+    }
+  }, [visible]);
+
+  useEffect(
+    () => () => {
+      if (photoUrlRef.current) {
+        URL.revokeObjectURL(photoUrlRef.current);
+        photoUrlRef.current = null;
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!visible || !recap) return;
+    let cancelled = false;
+    const paint = async () => {
+      try {
+        await document.fonts.ready;
+        await Promise.all(
+          [500, 600, 700, 800].map((weight) =>
+            document.fonts.load(`${weight} 64px Inter`).catch(() => null)
+          )
+        );
+      } catch {
+        // Шрифт не критичен — отрисуем системным.
+      }
+      const logo = await loadImage(withBase('/logo-smithrun.svg'));
+      const bgImage =
+        background.photo ??
+        (background.src ? await loadImage(background.src) : null);
+      if (cancelled || !canvasRef.current) return;
+      drawPeriodCard(
+        canvasRef.current,
+        recap,
+        format,
+        monthView,
+        logo,
+        bgImage,
+        cardTitle,
+        minimalInfo
+      );
+    };
+    void paint();
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, recap, format, monthView, background, cardTitle, minimalInfo]);
+
+  const onPhotoChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setNotice('Нужен файл изображения (JPG или PNG).');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+      photoUrlRef.current = url;
+      setPhoto(img);
+      setBgChoice('custom');
+      setNotice(null);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setNotice('Не удалось открыть фото — попробуй другой файл.');
+    };
+    img.src = url;
+  }, []);
+
+  const formatSlug: Record<CardFormat, string> = {
+    story: 'stories',
+    portrait: 'post-4x5',
+    square: 'post-1x1',
+    landscape: 'post-1.91x1',
+  };
+  const fileStem = recap
+    ? `smthrun-recap-${recap.period}-${recap.start}-${formatSlug[format]}`
+    : `smthrun-recap-${period}-${formatSlug[format]}`;
+
+  const toBlob = useCallback(async (): Promise<Blob | null> => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  }, []);
+
+  const download = useCallback(async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const blob = await toBlob();
+      if (!blob) {
+        setNotice('Не удалось подготовить карточку.');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${fileStem}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } finally {
+      setBusy(false);
+    }
+  }, [fileStem, toBlob]);
+
+  const share = useCallback(async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const blob = await toBlob();
+      if (!blob) {
+        setNotice('Не удалось подготовить карточку.');
+        return;
+      }
+      const file = new File([blob], `${fileStem}.png`, { type: 'image/png' });
+      const nav = navigator as Navigator & {
+        canShare?: (data: ShareData) => boolean;
+      };
+      if (
+        typeof navigator.share === 'function' &&
+        typeof nav.canShare === 'function' &&
+        nav.canShare({ files: [file] })
+      ) {
+        await navigator.share({ files: [file] });
+      } else {
+        await download();
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setNotice('Не удалось открыть меню «Поделиться» — карточка скачана.');
+        await download();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }, [download, fileStem, toBlob]);
+
+  const canShare =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof (navigator as Navigator & { canShare?: unknown }).canShare ===
+      'function';
+
+  const goPrev = () =>
+    setAnchor((prev) =>
+      period === 'week' ? addDays(prev, -7) : shiftMonth(prev, -1)
+    );
+  const goNext = () =>
+    setAnchor((prev) =>
+      period === 'week' ? addDays(prev, 7) : shiftMonth(prev, 1)
+    );
+
+  return (
+    <Dialog
+      visible={visible}
+      onHide={onHide}
+      header="Итоги периода"
+      className="share-card-dialog period-card-dialog mobile-compact-dialog"
+      style={{ width: '470px', maxWidth: '96vw' }}
+      modal
+      dismissableMask
+    >
+      <div className="share-card">
+        <div className="period-card-nav">
+          <Button
+            size="small"
+            text
+            aria-label="Предыдущий период"
+            disabled={loading}
+            onClick={goPrev}
+          >
+            <AppIcon name="chevron_left" size={20} />
+          </Button>
+          <span className="period-card-nav-label">
+            {recap?.label ?? (loading ? 'Загружаем…' : '—')}
+          </span>
+          <Button
+            size="small"
+            text
+            aria-label="Следующий период"
+            disabled={loading}
+            onClick={goNext}
+          >
+            <AppIcon name="chevron_right" size={20} />
+          </Button>
+          <Button
+            size="small"
+            text
+            disabled={loading}
+            onClick={() => setAnchor(todayIso())}
+          >
+            Сейчас
+          </Button>
+        </div>
+
+        <div className="share-card-controls">
+          <div className="share-card-group share-card-group--wide">
+            <span>Период</span>
+            <div className="share-card-chips">
+              <button
+                type="button"
+                className={period === 'week' ? 'is-on' : undefined}
+                onClick={() => setPeriod('week')}
+              >
+                Неделя
+              </button>
+              <button
+                type="button"
+                className={period === 'month' ? 'is-on' : undefined}
+                onClick={() => setPeriod('month')}
+              >
+                Месяц
+              </button>
+              {period === 'month' && (
+                <>
+                  <button
+                    type="button"
+                    className={monthView === 'weeks' ? 'is-on' : undefined}
+                    onClick={() => setMonthView('weeks')}
+                  >
+                    Столбики по неделям
+                  </button>
+                  <button
+                    type="button"
+                    className={monthView === 'calendar' ? 'is-on' : undefined}
+                    onClick={() => setMonthView('calendar')}
+                  >
+                    Календарь
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="share-card-group share-card-group--wide">
+            <span>Заголовок на карточке</span>
+            <InputText
+              value={customTitle ?? defaultTitle}
+              maxLength={70}
+              placeholder={defaultTitle}
+              aria-label="Заголовок на карточке"
+              className="share-card-title-input"
+              onChange={(event) => setCustomTitle(event.target.value)}
+            />
+          </div>
+          <div className="share-card-group share-card-group--wide">
+            <span>Формат</span>
+            <div className="share-card-chips">
+              {CARD_FORMATS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={format === item.id ? 'is-on' : undefined}
+                  title={item.hint}
+                  onClick={() => setFormat(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <small className="share-card-format-hint">
+              {CARD_FORMATS.find((item) => item.id === format)?.hint}
+            </small>
+          </div>
+          <div className="share-card-group">
+            <span>Компоновка</span>
+            <div className="share-card-chips">
+              <button
+                type="button"
+                className={!minimalInfo ? 'is-on' : undefined}
+                onClick={() => setMinimalInfo(false)}
+              >
+                Обычная
+              </button>
+              <button
+                type="button"
+                className={minimalInfo ? 'is-on' : undefined}
+                title="Меньше цифр и графика — фон или фото видно лучше"
+                onClick={() => setMinimalInfo(true)}
+              >
+                Фото крупнее
+              </button>
+            </div>
+          </div>
+          <div className="share-card-group share-card-group--wide">
+            <span>Фон</span>
+            <div className="share-card-bgs">
+              {CARD_BACKGROUNDS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`share-card-bg${
+                    bgChoice === item.id ? ' is-on' : ''
+                  }`}
+                  title={item.label}
+                  onClick={() => setBgChoice(item.id)}
+                >
+                  <img
+                    src={withBase(item.src)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`share-card-bg is-dark${
+                  bgChoice === 'dark' ? ' is-on' : ''
+                }`}
+                title="Тёмный фон"
+                onClick={() => setBgChoice('dark')}
+              >
+                <i aria-hidden="true" />
+                <span>Тёмный</span>
+              </button>
+              {photo && (
+                <button
+                  type="button"
+                  className={`share-card-bg${
+                    bgChoice === 'custom' ? ' is-on' : ''
+                  }`}
+                  title="Своё фото"
+                  onClick={() => setBgChoice('custom')}
+                >
+                  <img src={photo.src} alt="" />
+                  <span>Своё</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="share-card-bg is-add"
+                title={photo ? 'Заменить фото' : 'Загрузить своё фото'}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <i aria-hidden="true">
+                  <AppIcon name="add_photo_alternate" size={20} />
+                </i>
+                <span>{photo ? 'Заменить' : 'Своё фото'}</span>
+              </button>
+            </div>
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="share-card-file"
+              onChange={onPhotoChange}
+            />
+          </div>
+        </div>
+
+        {error && <div className="prep-hint">{error}</div>}
+        {loading && !recap && (
+          <div className="prep-hint">Загружаем итоги…</div>
+        )}
+        <div className={`share-card-preview is-${format}`}>
+          <canvas ref={canvasRef} aria-label="Предпросмотр карточки итогов" />
+        </div>
+
+        {notice && <div className="prep-hint">{notice}</div>}
+
+        <div className="share-card-actions">
+          <Button
+            size="small"
+            disabled={busy || loading || !recap}
+            onClick={() => void download()}
+          >
+            <AppIcon name="download" size={16} />
+            Скачать PNG
+          </Button>
+          {canShare && (
+            <Button
+              size="small"
+              text
+              disabled={busy || loading || !recap}
+              onClick={() => void share()}
+            >
+              <AppIcon name="share" size={16} />
+              Поделиться
+            </Button>
+          )}
+          <Button size="small" text onClick={onHide}>
+            Закрыть
+          </Button>
+        </div>
+        <div className="prep-hint share-card-hint">
+          Итоги считаются по сохранённым пробежкам и активному плану.
+        </div>
+      </div>
+    </Dialog>
+  );
+}

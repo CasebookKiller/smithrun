@@ -20,6 +20,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import RunQualityAsk from '../components/RunQualityAsk';
 import ShareCardDialog from '../components/ShareCardDialog';
+import PeriodCardDialog from '../components/PeriodCardDialog';
 import AnnouncementBell from '../components/AnnouncementBell';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
@@ -189,6 +190,7 @@ export default function TrainingPage({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const [periodCardOpen, setPeriodCardOpen] = useState(false);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
   const rpeRun = rpeFor
@@ -511,6 +513,16 @@ export default function TrainingPage({
               <span className="prep-hint">
                 Нажми на пробежку — пульс, темп и сплиты.
               </span>
+              {isOwner && (
+                <Button
+                  size="small"
+                  text
+                  onClick={() => setPeriodCardOpen(true)}
+                >
+                  <AppIcon name="calendar_month" size={16} />
+                  <span>Итоги периода</span>
+                </Button>
+              )}
               <Button
                 size="small"
                 text
@@ -1124,6 +1136,13 @@ export default function TrainingPage({
         onHide={() => setCardOpen(false)}
         run={detail}
       />
+
+      {isOwner && (
+        <PeriodCardDialog
+          visible={periodCardOpen}
+          onHide={() => setPeriodCardOpen(false)}
+        />
+      )}
     </div>
   );
 }

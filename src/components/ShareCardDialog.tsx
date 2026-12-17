@@ -22,7 +22,7 @@ import { shortKm } from '../lib/format';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
-type CardFormat = 'story' | 'portrait' | 'square' | 'landscape';
+export type CardFormat = 'story' | 'portrait' | 'square' | 'landscape';
 type CardTemplate = 'stats' | 'chart' | 'track';
 type ChartMetric = 'hr' | 'pace' | 'elevation';
 
@@ -33,7 +33,7 @@ const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
 ];
 
 /** Фирменные фоны карточки. Первый — по умолчанию. */
-const CARD_BACKGROUNDS = [
+export const CARD_BACKGROUNDS = [
   { id: 'dawn', label: 'Рассвет', src: '/cards/bg-dawn.svg' },
   { id: 'sunset', label: 'Закат', src: '/cards/bg-sunset.svg' },
   { id: 'night', label: 'Ночной город', src: '/cards/bg-night.svg' },
@@ -42,16 +42,16 @@ const CARD_BACKGROUNDS = [
   { id: 'sea', label: 'Море', src: '/cards/bg-sea.svg' },
   { id: 'dubai', label: 'Дубай', src: '/cards/bg-dubai.svg' },
 ];
-const DEFAULT_BG = CARD_BACKGROUNDS[0].id;
+export const DEFAULT_BG = CARD_BACKGROUNDS[0].id;
 
-const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
+export const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
   story: { w: 1080, h: 1920 },
   portrait: { w: 1080, h: 1350 },
   square: { w: 1080, h: 1080 },
   landscape: { w: 1080, h: 566 },
 };
 
-const CARD_FORMATS: Array<{
+export const CARD_FORMATS: Array<{
   id: CardFormat;
   label: string;
   hint: string;

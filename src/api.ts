@@ -207,6 +207,53 @@ export interface TrainingRunDetail {
   error?: string;
 }
 
+export interface PeriodRecapDay {
+  date: string;
+  actualKm: number;
+  planKm: number;
+}
+
+export interface PeriodRecapWeek {
+  start: string;
+  end: string;
+  label: string;
+  actualKm: number;
+  planKm: number;
+}
+
+export interface PeriodRecap {
+  period: 'week' | 'month';
+  start: string;
+  end: string;
+  label: string;
+  phase: string | null;
+  km: number;
+  seconds: number;
+  runs: number;
+  activeDays: number;
+  daysTotal: number;
+  avgPaceSec: number | null;
+  avgHr: number | null;
+  elevationGain: number;
+  longestKm: number | null;
+  longestDate: string | null;
+  bestWeekKm: number | null;
+  bestWeekLabel: string | null;
+  qualityRuns: number;
+  planKm: number | null;
+  completionPct: number | null;
+  sessionsDone: number;
+  sessionsPlan: number;
+  qualityDone: number;
+  qualityPlan: number;
+  longDone: number;
+  longPlan: number;
+  prevKm: number | null;
+  deltaPct: number | null;
+  daily: PeriodRecapDay[];
+  weeks: PeriodRecapWeek[];
+}
+
 export interface FormModelCheck {
   key: string;
   label: string;
@@ -2149,6 +2196,13 @@ export const api = {
   async trainingRunDetail(trackId: string) {
     return request<TrainingRunDetail & { ok: true }>(
       `/training/runs/${encodeURIComponent(trackId)}/detail`
+    );
+  },
+  async trainingRecap(period: 'week' | 'month', anchor?: string) {
+    const query = new URLSearchParams({ period });
+    if (anchor) query.set('anchor', anchor);
+    return request<{ ok: true; recap: PeriodRecap }>(
+      `/training/recap?${query.toString()}`
     );
   },
   async trainingSync() {
