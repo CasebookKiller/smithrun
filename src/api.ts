@@ -200,6 +200,7 @@ export interface TrainingRunDetail {
     speedKmh: (number | null)[];
     elevationM: (number | null)[];
     cadence: (number | null)[];
+    latlng?: Array<[number, number] | null>;
     splits: Array<{ km: number; durationSec: number }>;
   } | null;
   cached: boolean;

@@ -23,7 +23,7 @@ import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
 type CardFormat = 'story' | 'portrait' | 'square' | 'landscape';
-type CardTemplate = 'stats' | 'chart';
+type CardTemplate = 'stats' | 'chart' | 'track';
 type ChartMetric = 'hr' | 'pace' | 'elevation';
 
 const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
@@ -328,6 +328,59 @@ function buildChart(
   return null;
 }
 
+interface TrackShape {
+  /** Нормализованные точки: x слева направо, y сверху вниз. */
+  points: Array<{ x: number; y: number }>;
+  /** Отношение ширины трека к высоте с поправкой на широту. */
+  aspect: number;
+}
+
+function normalizeTrack(
+  latlng: Array<[number, number] | null> | undefined
+): TrackShape | null {
+  if (!latlng || latlng.length < 2) return null;
+  const pts: Array<[number, number]> = [];
+  for (const point of latlng) {
+    if (
+      Array.isArray(point) &&
+      point.length >= 2 &&
+      Number.isFinite(point[0]) &&
+      Number.isFinite(point[1]) &&
+      Math.abs(point[0]) <= 90 &&
+      Math.abs(point[1]) <= 180
+    ) {
+      pts.push([point[0], point[1]]);
+    }
+  }
+  if (pts.length < 2) return null;
+
+  const meanLat = pts.reduce((sum, p) => sum + p[0], 0) / pts.length;
+  const cos = Math.max(0.05, Math.cos((meanLat * Math.PI) / 180));
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const proj = pts.map(([lat, lon]) => {
+    const x = lon * cos;
+    const y = lat;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    return [x, y] as [number, number];
+  });
+  const dx = maxX - minX;
+  const dy = maxY - minY;
+  if (dx < 1e-7 && dy < 1e-7) return null;
+
+  const points = proj.map(([x, y]) => ({
+    x: dx > 1e-7 ? (x - minX) / dx : 0.5,
+    y: dy > 1e-7 ? (maxY - y) / dy : 0.5,
+  }));
+  const aspect = dx > 1e-7 && dy > 1e-7 ? dx / dy : dx > 1e-7 ? 12 : 0.12;
+  return { points, aspect };
+}
+
 function statsFor(run: TrainingRunDetail): Array<{
   label: string;
   value: string;
@@ -595,6 +648,123 @@ function drawChartPanel(
     plotBottom + (compact ? 0 : 2)
   );
   ctx.textAlign = 'left';
+}
+
+function drawTrackShape(
+  ctx: CanvasRenderingContext2D,
+  track: TrackShape,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): void {
+  const aspect = Math.max(0.06, Math.min(16, track.aspect));
+  let drawW = w;
+  let drawH = drawW / aspect;
+  if (drawH > h) {
+    drawH = h;
+    drawW = drawH * aspect;
+  }
+  const ox = x + (w - drawW) / 2;
+  const oy = y + (h - drawH) / 2;
+  const lineWidth = Math.max(5, Math.min(13, Math.min(w, h) / 55));
+
+  // Прореживаем длинный трек для плавности отрисовки.
+  const step = Math.max(1, Math.ceil(track.points.length / 700));
+  const pts: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < track.points.length; i += step) {
+    const p = track.points[i];
+    pts.push({ x: ox + p.x * drawW, y: oy + p.y * drawH });
+  }
+  const lastPoint = track.points[track.points.length - 1];
+  const lastOut = { x: ox + lastPoint.x * drawW, y: oy + lastPoint.y * drawH };
+  if (
+    pts.length === 0 ||
+    pts[pts.length - 1].x !== lastOut.x ||
+    pts[pts.length - 1].y !== lastOut.y
+  ) {
+    pts.push(lastOut);
+  }
+  if (pts.length < 2) return;
+
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i += 1) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+  };
+
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  // Светлое свечение и тёмная подложка — трек читается на фото и на тёмном фоне.
+  ctx.strokeStyle = 'rgba(232, 168, 56, 0.22)';
+  ctx.lineWidth = lineWidth * 2.8;
+  trace();
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(6, 9, 14, 0.58)';
+  ctx.lineWidth = lineWidth + 8;
+  trace();
+  ctx.stroke();
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = lineWidth;
+  trace();
+  ctx.stroke();
+
+  // Точка старта и финиша.
+  const start = pts[0];
+  const end = pts[pts.length - 1];
+  ctx.beginPath();
+  ctx.arc(start.x, start.y, lineWidth * 0.95, 0, Math.PI * 2);
+  ctx.fillStyle = '#f5f1e8';
+  ctx.fill();
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = Math.max(2, lineWidth * 0.32);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, lineWidth * 1.15, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(12, 16, 23, 0.65)';
+  ctx.lineWidth = Math.max(2, lineWidth * 0.28);
+  ctx.stroke();
+}
+
+function drawTrackPanel(
+  ctx: CanvasRenderingContext2D,
+  track: TrackShape,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): void {
+  ctx.fillStyle = 'rgba(12, 16, 23, 0.52)';
+  roundRect(ctx, x, y, w, h, 26);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x, y, w, h, 26);
+  ctx.stroke();
+
+  const padX = compact ? 26 : 34;
+  const padTop = compact ? 18 : 26;
+  const labelSize = compact ? 22 : 28;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = MUTED;
+  setFont(ctx, 600, labelSize);
+  ctx.fillText('ТРЕК', x + padX, y + padTop + labelSize);
+
+  const areaTop = y + (compact ? 54 : 96);
+  const areaBottom = y + h - (compact ? 20 : 34);
+  drawTrackShape(
+    ctx,
+    track,
+    x + padX,
+    areaTop,
+    w - padX * 2,
+    Math.max(1, areaBottom - areaTop)
+  );
 }
 
 function drawFooter(
@@ -902,6 +1072,62 @@ function drawChartLayout(
   });
 }
 
+function drawTrackLayout(
+  ctx: CanvasRenderingContext2D,
+  run: TrainingRunDetail,
+  track: TrackShape,
+  W: number,
+  margin: number,
+  format: StackFormat
+): void {
+  const cfg =
+    format === 'square'
+      ? {
+          panelY: 596,
+          panelH: 224,
+          labelY: 872,
+          sizes: { label: 20, value: 46, unit: 24 },
+        }
+      : format === 'portrait'
+        ? {
+            panelY: 780,
+            panelH: 270,
+            labelY: 1110,
+            sizes: { label: 21, value: 48, unit: 26 },
+          }
+        : {
+            panelY: 990,
+            panelH: 400,
+            labelY: 1468,
+            sizes: { label: 25, value: 62, unit: 30 },
+          };
+  drawTrackPanel(
+    ctx,
+    track,
+    margin,
+    cfg.panelY,
+    W - margin * 2,
+    cfg.panelH,
+    format !== 'story'
+  );
+
+  const items = statsFor(run).slice(0, 3);
+  if (items.length === 0) return;
+  const innerW = W - margin * 2;
+  const colW = innerW / items.length;
+  items.forEach((item, index) => {
+    drawStat(
+      ctx,
+      item.label,
+      item.value,
+      item.unit,
+      margin + colW * index,
+      cfg.labelY,
+      cfg.sizes
+    );
+  });
+}
+
 function drawCompactStatsLine(
   ctx: CanvasRenderingContext2D,
   run: TrainingRunDetail,
@@ -936,6 +1162,7 @@ function drawMinimalStack(
   format: StackFormat,
   template: CardTemplate,
   chart: ChartData | null,
+  track: TrackShape | null,
   W: number,
   H: number,
   margin: number,
@@ -958,6 +1185,8 @@ function drawMinimalStack(
           statsFont: 26,
           panelY: 1030,
           panelH: 210,
+          trackY: 330,
+          trackH: 930,
         }
       : format === 'portrait'
         ? {
@@ -975,6 +1204,8 @@ function drawMinimalStack(
             statsFont: 22,
             panelY: 700,
             panelH: 190,
+            trackY: 255,
+            trackH: 600,
           }
         : {
             headerY: 90,
@@ -991,6 +1222,8 @@ function drawMinimalStack(
             statsFont: 20,
             panelY: 350,
             panelH: 170,
+            trackY: 200,
+            trackH: 440,
           };
 
   drawKicker(
@@ -1023,6 +1256,16 @@ function drawMinimalStack(
       true
     );
   } else {
+    if (template === 'track' && track) {
+      drawTrackShape(
+        ctx,
+        track,
+        margin,
+        cfg.trackY,
+        W - margin * 2,
+        cfg.trackH
+      );
+    }
     drawCompactStatsLine(
       ctx,
       run,
@@ -1039,6 +1282,7 @@ function drawLandscape(
   run: TrainingRunDetail,
   template: CardTemplate,
   chart: ChartData | null,
+  track: TrackShape | null,
   W: number,
   H: number,
   title: string,
@@ -1046,7 +1290,8 @@ function drawLandscape(
 ): void {
   const margin = 56;
   const rightX = 590;
-  const leftW = minimalInfo ? W - margin * 2 : 520;
+  const hasTrack = template === 'track' && track != null;
+  const leftW = minimalInfo && !hasTrack ? W - margin * 2 : 520;
 
   // Шапка слева.
   const summary = run.summary;
@@ -1117,11 +1362,22 @@ function drawLandscape(
     ctx.stroke();
   }
 
-  // Правая колонка: график или сетка показателей.
+  // Правая колонка: график, трек или сетка показателей.
   if (!minimalInfo) {
     const rightW = W - rightX - margin;
     if (template === 'chart' && chart) {
       drawChartPanel(ctx, chart, rightX, 92, rightW, 318, true);
+      drawCompactStatsLine(
+        ctx,
+        run,
+        W,
+        rightX,
+        H - 66,
+        19,
+        rightW
+      );
+    } else if (hasTrack && track) {
+      drawTrackPanel(ctx, track, rightX, 92, rightW, 318, true);
       drawCompactStatsLine(
         ctx,
         run,
@@ -1150,6 +1406,10 @@ function drawLandscape(
         );
       });
     }
+  } else if (hasTrack && track) {
+    // Минимум инфографики + трек: линия поверх фона справа, без карты.
+    const rightW = W - rightX - margin;
+    drawTrackShape(ctx, track, rightX, 96, rightW, H - 176);
   }
 }
 
@@ -1159,6 +1419,7 @@ function drawCard(
   format: CardFormat,
   template: CardTemplate,
   chart: ChartData | null,
+  track: TrackShape | null,
   logo: HTMLImageElement | null,
   photo: HTMLImageElement | null,
   title: string,
@@ -1174,7 +1435,17 @@ function drawCard(
   drawBackground(ctx, W, H, photo, minimalInfo);
 
   if (format === 'landscape') {
-    drawLandscape(ctx, run, template, chart, W, H, title, minimalInfo);
+    drawLandscape(
+      ctx,
+      run,
+      template,
+      chart,
+      track,
+      W,
+      H,
+      title,
+      minimalInfo
+    );
     drawFooter(ctx, W, H, 56, logo, format);
     return;
   }
@@ -1187,6 +1458,7 @@ function drawCard(
       format,
       template,
       chart,
+      track,
       W,
       H,
       margin,
@@ -1210,6 +1482,8 @@ function drawCard(
 
   if (template === 'chart' && chart) {
     drawChartLayout(ctx, run, chart, W, margin, format);
+  } else if (template === 'track' && track) {
+    drawTrackLayout(ctx, run, track, W, margin, format);
   } else {
     drawStatsLayout(ctx, run, W, margin, format);
   }
@@ -1286,11 +1560,16 @@ export default function ShareCardDialog({
     () => (run ? buildChart(run, activeMetric) : null),
     [run, activeMetric]
   );
+  const track = useMemo(
+    () => (run ? normalizeTrack(run.detail?.latlng) : null),
+    [run]
+  );
 
   useEffect(() => {
     if (!visible) return;
     if (template === 'chart' && !chart) setTemplate('stats');
-  }, [visible, template, chart]);
+    if (template === 'track' && !track) setTemplate('stats');
+  }, [visible, template, chart, track]);
 
   useEffect(() => {
     if (!visible) return;
@@ -1324,6 +1603,7 @@ export default function ShareCardDialog({
         format,
         template,
         chart,
+        track,
         logo,
         bgImage,
         cardTitle,
@@ -1340,6 +1620,7 @@ export default function ShareCardDialog({
     format,
     template,
     chart,
+    track,
     background,
     cardTitle,
     minimalInfo,
@@ -1533,6 +1814,19 @@ export default function ShareCardDialog({
               >
                 График
               </button>
+              <button
+                type="button"
+                className={template === 'track' ? 'is-on' : undefined}
+                disabled={!track}
+                title={
+                  track
+                    ? 'Только линия GPS-трека, без карты и координат'
+                    : 'В данных пробежки нет GPS-трека'
+                }
+                onClick={() => setTemplate('track')}
+              >
+                Трек
+              </button>
             </div>
           </div>
           <div className="share-card-group">
@@ -1675,6 +1969,9 @@ export default function ShareCardDialog({
         </div>
         <div className="prep-hint share-card-hint">
           Без QR и ссылки — добавим вместе с Telegram.
+          {template === 'track'
+            ? ' Трек рисуется только линией — без карты, улиц и координат.'
+            : ''}
           {bgChoice === 'custom' && photo
             ? ' Фото обрабатывается в браузере и никуда не загружается.'
             : ''}
