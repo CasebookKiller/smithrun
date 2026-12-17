@@ -247,7 +247,7 @@ function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
           </span>
           <span>
             <i className="is-race-frame" />
-            старт
+            рамка старта
           </span>
         </span>
       </figcaption>
@@ -372,7 +372,7 @@ function RaceBlocks({
               <div className="report-race-block-week">
                 Неделя {week.week} ·{' '}
                 {PHASE_LABELS[week.phase] ?? week.phase} · {week.km} км ·
-                длинная {week.longKm} км
+                длинная {shortKm(week.longKm)} км
               </div>
             )}
           </div>
