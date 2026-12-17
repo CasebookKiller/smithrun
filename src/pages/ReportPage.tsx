@@ -24,6 +24,10 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import {
+  PLAN_PHASE_COLORS,
+  PLAN_PHASE_LABELS,
+} from '../lib/phaseColors';
 import { withBase } from '../lib/router';
 import {
   fmtDay,
@@ -146,98 +150,167 @@ function weekSessions(week: ReportWeek): PlanSession[] {
   return list;
 }
 
-function WeeklyVolumeChart({
-  weeks,
-}: {
-  weeks: Array<{ weekStart: string; km: number; runs: number }>;
-}) {
+const RACE_PRIORITY_COLORS: Record<string, string> = {
+  A: '#e8a838',
+  B: '#9fb4ff',
+  C: '#8b93a7',
+};
+
+function PlanActualWeeksChart({ weeks }: { weeks: ReportWeek[] }) {
   const items = useMemo(
     () =>
-      [...(Array.isArray(weeks) ? weeks : [])]
-        .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
-        .slice(-12),
+      weeks.map((week) => {
+        const sessions = weekSessions(week);
+        const planKm =
+          week.km ??
+          sessions.reduce(
+            (sum, session) =>
+              sum +
+              (session.type === 'strength' ? 0 : Number(session.km) || 0),
+            0
+          );
+        const actualKm =
+          Math.round(
+            sessions.reduce(
+              (sum, session) => sum + (session.actualKm ?? 0),
+              0
+            ) * 10
+          ) / 10;
+        const hasActual = sessions.some(
+          (session) => session.actualKm != null
+        );
+        const order = ['A', 'B', 'C'];
+        const race = [...(week.races ?? [])].sort(
+          (a, b) =>
+            order.indexOf(a.priority) - order.indexOf(b.priority)
+        )[0];
+        const raceKm = race
+          ? Number(race.distanceKm) || 0
+          : week.isMainRace || week.phase === 'race'
+            ? week.longKm
+            : 0;
+        const racePriority = race
+          ? race.priority
+          : week.isMainRace || week.phase === 'race'
+            ? 'A'
+            : null;
+        return {
+          week: week.week,
+          phase: week.phase,
+          planKm,
+          actualKm,
+          hasActual,
+          raceKm,
+          racePriority,
+        };
+      }),
     [weeks]
   );
   if (items.length === 0) return null;
   const W = 760;
-  const H = 170;
-  const padL = 34;
-  const padR = 8;
-  const padT = 18;
+  const H = 195;
+  const padX = 8;
+  const padT = 12;
   const padB = 28;
-  const plotW = W - padL - padR;
+  const plotW = W - padX * 2;
   const plotH = H - padT - padB;
-  const maxKm = Math.max(1, ...items.map((item) => item.km));
+  const maxVal = Math.max(
+    1,
+    ...items.map((item) => Math.max(item.planKm, item.actualKm))
+  );
+  const maxPlanKm = Math.max(1, ...items.map((item) => item.planKm));
   const slot = plotW / items.length;
-  const barW = Math.min(36, slot * 0.55);
-  const labelEvery = slot < 38 ? 2 : 1;
+  const planW = Math.min(18, slot * 0.74);
+  const actualW = Math.min(11, slot * 0.42);
+  const baselineY = padT + plotH;
 
   return (
-    <figure className="report-chart">
-      <figcaption>Объём по неделям, км</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Объём по неделям">
-        {[0.5, 1].map((ratio) => (
-          <g key={ratio}>
-            <line
-              x1={padL}
-              x2={W - padR}
-              y1={padT + plotH * (1 - ratio)}
-              y2={padT + plotH * (1 - ratio)}
-              stroke="#e6e8ed"
-            />
-            <text
-              x={padL - 6}
-              y={padT + plotH * (1 - ratio) + 3}
-              textAnchor="end"
-              fontSize="9"
-              fill="#7a8294"
+    <figure className="report-chart report-plan-chart">
+      <figcaption className="report-plan-caption">
+        <span>План и факт по неделям, км</span>
+        <span className="report-plan-legend">
+          {(
+            Object.keys(PLAN_PHASE_LABELS) as Array<
+              keyof typeof PLAN_PHASE_LABELS
             >
-              {Math.round(maxKm * ratio)}
-            </text>
-          </g>
-        ))}
+          ).map((phase) => (
+            <span key={phase}>
+              <i style={{ background: PLAN_PHASE_COLORS[phase] }} />
+              {PLAN_PHASE_LABELS[phase]}
+            </span>
+          ))}
+          <span>
+            <i className="is-actual" />
+            факт
+          </span>
+        </span>
+      </figcaption>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="План и факт по неделям"
+      >
         <line
-          x1={padL}
-          x2={W - padR}
-          y1={padT + plotH}
-          y2={padT + plotH}
+          x1={padX}
+          x2={W - padX}
+          y1={baselineY}
+          y2={baselineY}
           stroke="#c9ced8"
         />
         {items.map((item, index) => {
-          const height = (item.km / maxKm) * plotH;
-          const x = padL + slot * index + (slot - barW) / 2;
-          const y = padT + plotH - height;
-          const showLabel = index % labelEvery === 0 || index === items.length - 1;
+          const cx = padX + slot * (index + 0.5);
+          const planH = (item.planKm / maxVal) * plotH;
+          const actualH = item.hasActual
+            ? (item.actualKm / maxVal) * plotH
+            : 0;
+          const planX = cx - planW / 2;
+          const frameH =
+            item.raceKm > 0 ? (item.raceKm / maxPlanKm) * plotH : 0;
+          const frameColor = item.racePriority
+            ? RACE_PRIORITY_COLORS[item.racePriority] ?? '#8b93a7'
+            : null;
           return (
-            <g key={item.weekStart}>
+            <g key={item.week}>
+              {frameColor && frameH > 0 && (
+                <rect
+                  x={cx - planW / 2 - 1.5}
+                  y={baselineY - frameH - 1}
+                  width={planW + 3}
+                  height={frameH}
+                  rx="2"
+                  fill="none"
+                  stroke={frameColor}
+                  strokeWidth="1.8"
+                />
+              )}
               <rect
-                x={x}
-                y={y}
-                width={barW}
-                height={Math.max(1, height)}
-                rx="3"
-                fill="#e8a838"
+                x={planX}
+                y={baselineY - planH}
+                width={planW}
+                height={Math.max(1, planH)}
+                rx="2"
+                fill={PLAN_PHASE_COLORS[item.phase] ?? '#4a6fa5'}
+                opacity="0.88"
               />
-              {slot >= 26 && item.km > 0 && (
+              {item.hasActual && item.actualKm > 0 && (
+                <rect
+                  x={cx - actualW / 2}
+                  y={baselineY - actualH}
+                  width={actualW}
+                  height={Math.max(1, actualH)}
+                  rx="1.5"
+                  fill="#e8a838"
+                />
+              )}
+              {(item.week % 4 === 0 || index === items.length - 1) && (
                 <text
-                  x={x + barW / 2}
-                  y={Math.max(10, y - 4)}
+                  x={cx}
+                  y={H - 8}
                   textAnchor="middle"
                   fontSize="8.5"
-                  fill="#1b2028"
-                >
-                  {shortKm(item.km)}
-                </text>
-              )}
-              {showLabel && (
-                <text
-                  x={x + barW / 2}
-                  y={H - 9}
-                  textAnchor="middle"
-                  fontSize="9"
                   fill="#7a8294"
                 >
-                  {item.weekStart.slice(8, 10)}.{item.weekStart.slice(5, 7)}
+                  {item.week}
                 </text>
               )}
             </g>
@@ -502,7 +575,6 @@ export default function ReportPage({
   }, [weeks, today]);
 
   const summary = trainingSummary ?? readiness?.summary ?? null;
-  const weeklySummary = summary?.weekly ?? [];
   const loadCurrent = load?.current ?? null;
   const sleepWeek = sleep?.week ?? null;
   const checks: FormModelCheck[] =
@@ -979,9 +1051,7 @@ export default function ReportPage({
                     )}
                   </div>
 
-                  {weeklySummary.length > 0 && (
-                    <WeeklyVolumeChart weeks={weeklySummary} />
-                  )}
+                  <PlanActualWeeksChart weeks={weeks} />
 
                   {(readiness?.verdict || advice.length > 0) && (
                     <div className="report-block">
@@ -1585,9 +1655,7 @@ export default function ReportPage({
             )}
           </div>
 
-          {weeklySummary.length > 0 && (
-            <WeeklyVolumeChart weeks={weeklySummary} />
-          )}
+          <PlanActualWeeksChart weeks={weeks} />
 
           {(readiness?.verdict || advice.length > 0) && (
             <div className="report-block">

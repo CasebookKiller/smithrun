@@ -14382,6 +14382,41 @@ button.dash-bar-col {
   margin-bottom: 4px;
 }
 
+.report-plan-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.report-plan-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 7.5pt;
+  font-weight: 400;
+  color: #7a8294;
+}
+
+.report-plan-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-plan-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.report-plan-legend i.is-actual {
+  background: #e8a838;
+}
+
 .report-chart svg {
   display: block;
   width: 100%;
