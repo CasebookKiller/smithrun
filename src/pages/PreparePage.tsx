@@ -1264,6 +1264,11 @@ export default function PreparePage({
                             Другое
                           </button>
                         </div>
+                        {ultraProfilesEnabled && (
+                          <span className="prep-hint">
+                            50 и 100 км — экспериментальные ультра-профили.
+                          </span>
+                        )}
                         {form.customDistance && (
                           <InputNumber
                             value={form.distance}
