@@ -513,7 +513,11 @@ function drawBarsPanel(
 ): void {
   const frame = drawPanelFrame(ctx, header, rightInfo, x, y, w, h, compact);
   if (data.length === 0) return;
-  const labelFont = compact ? 17 : 22;
+  const slot = frame.plotW / data.length;
+  const labelFont = Math.max(
+    11,
+    Math.min(compact ? 17 : 22, slot * 0.42)
+  );
   const labelY = frame.bottom;
   const plotBottom = labelY - (compact ? 22 : 30);
   const plotTop = frame.top;
@@ -522,7 +526,6 @@ function drawBarsPanel(
     1,
     ...data.map((item) => Math.max(item.actualKm, item.planKm))
   );
-  const slot = frame.plotW / data.length;
   const hasPlan = data.some((item) => item.planKm > 0);
   const planW = Math.min(compact ? 26 : 40, slot * 0.46);
   const actualW = hasPlan
