@@ -20,6 +20,7 @@ import {
   type SleepSummary,
   type TrainingLoad,
   type TrainingPlan,
+  type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import { withBase } from '../lib/router';
@@ -112,7 +113,7 @@ function WeeklyVolumeChart({
 }) {
   const items = useMemo(
     () =>
-      [...weeks]
+      [...(Array.isArray(weeks) ? weeks : [])]
         .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
         .slice(-12),
     [weeks]
@@ -321,6 +322,8 @@ export default function ReportPage({
 }) {
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [trainingSummary, setTrainingSummary] =
+    useState<TrainingSummary | null>(null);
   const [load, setLoad] = useState<TrainingLoad | null>(null);
   const [sleep, setSleep] = useState<SleepSummary | null>(null);
   const [formModel, setFormModel] = useState<FormModelData | null>(null);
@@ -339,11 +342,12 @@ export default function ReportPage({
       try {
         const gpRes = await api.globalPlan();
         const main = gpRes.plan.mainRace;
-        const [rdRes, loadRes, sleepRes, formRes, refRes] =
+        const [rdRes, summaryRes, loadRes, sleepRes, formRes, refRes] =
           await Promise.all([
             api
               .trainingReadiness({ plannedRaceId: main.id })
               .catch(() => null),
+            api.trainingSummary(90).catch(() => null),
             api.trainingLoad(90).catch(() => null),
             api.trainingSleep(30).catch(() => null),
             api.trainingFormModel().catch(() => null),
@@ -352,6 +356,7 @@ export default function ReportPage({
         if (!alive) return;
         setGlobalPlan(gpRes.plan);
         setReadiness(rdRes?.readiness ?? null);
+        setTrainingSummary(summaryRes?.summary ?? null);
         setLoad(loadRes);
         setSleep(sleepRes);
         setFormModel(formRes?.model ?? null);
@@ -429,7 +434,8 @@ export default function ReportPage({
   }, [weeks, today]);
   const upcomingWeeks = weeks.slice(currentIndex, currentIndex + 4);
 
-  const summary = readiness?.summary ?? null;
+  const summary = trainingSummary ?? readiness?.summary ?? null;
+  const weeklySummary = summary?.weekly ?? [];
   const loadCurrent = load?.current ?? null;
   const sleepWeek = sleep?.week ?? null;
   const checks: FormModelCheck[] =
@@ -705,8 +711,8 @@ export default function ReportPage({
             )}
           </div>
 
-          {summary && summary.weekly.length > 0 && (
-            <WeeklyVolumeChart weeks={summary.weekly} />
+          {weeklySummary.length > 0 && (
+            <WeeklyVolumeChart weeks={weeklySummary} />
           )}
 
           {(readiness?.verdict || advice.length > 0) && (
@@ -934,7 +940,7 @@ export default function ReportPage({
             />
           </div>
 
-          {plan && plan.curve.length > 1 && (
+          {plan?.curve && plan.curve.length > 1 && (
             <ProjectionChart curve={plan.curve} />
           )}
 
