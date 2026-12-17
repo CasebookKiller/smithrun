@@ -574,7 +574,7 @@ export default function ReportPage({
             logging: false,
             width: 794,
             height: 1123,
-            windowWidth: 794,
+            windowWidth: 1280,
             windowHeight: 1123,
             scrollX: 0,
             scrollY: 0,
@@ -660,9 +660,9 @@ export default function ReportPage({
   const buildPdfPages = () => {
     const weekTableChunks: ReportWeek[][] = [];
     if (weeks.length > 0) {
-      weekTableChunks.push(weeks.slice(0, 16));
-      for (let i = 16; i < weeks.length; i += 22) {
-        weekTableChunks.push(weeks.slice(i, i + 22));
+      weekTableChunks.push(weeks.slice(0, 22));
+      for (let i = 22; i < weeks.length; i += 30) {
+        weekTableChunks.push(weeks.slice(i, i + 30));
       }
     }
     const dayChunks: ReportWeek[][] = [];
