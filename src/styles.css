@@ -14111,3 +14111,627 @@ button.dash-bar-col {
     padding-inline: 0.35rem;
   }
 }
+
+/* PDF-отчёт: анализ формы, план и прогноз */
+.plan-report-entry {
+  margin: 0.55rem 0 0.2rem;
+}
+
+.report-shell {
+  min-height: 100vh;
+  background: #0f131b;
+  padding: 20px 16px 48px;
+}
+
+.report-topbar {
+  max-width: 210mm;
+  margin: 0 auto 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.report-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.report-screen-hint {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.report-loading {
+  max-width: 210mm;
+  margin: 40px auto;
+  color: #c8cedb;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+  background: #161c26;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.report-doc {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #1b2028;
+  padding: 16mm 14mm;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.report-cover-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.report-logo {
+  height: 34px;
+  width: auto;
+}
+
+.report-cover-date {
+  text-align: right;
+  font-size: 9pt;
+  color: #6c7484;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report-cover-date b {
+  color: #1b2028;
+}
+
+.report-cover h1 {
+  font-size: 23pt;
+  line-height: 1.12;
+  margin: 22px 0 8px;
+  color: #141922;
+  letter-spacing: -0.01em;
+}
+
+.report-lead {
+  margin: 0 0 18px;
+  color: #555e6f;
+  font-size: 10.5pt;
+}
+
+.report-race-card {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  border: 1px solid #e2e5eb;
+  border-left: 4px solid #e8a838;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.report-race-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 8px;
+}
+
+.report-race-card span {
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7a8294;
+}
+
+.report-race-card b {
+  font-size: 11pt;
+  color: #141922;
+}
+
+.report-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.report-kpi {
+  border: 1px solid #e2e5eb;
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #faf9f6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  break-inside: avoid;
+}
+
+.report-kpi span {
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7a8294;
+}
+
+.report-kpi b {
+  font-size: 16pt;
+  line-height: 1.15;
+  color: #141922;
+}
+
+.report-kpi small {
+  font-size: 8.5pt;
+  color: #5b6475;
+}
+
+.report-highlights .report-kpi b {
+  font-size: 17pt;
+}
+
+.report-cover-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e7e9ee;
+  padding-top: 12px;
+}
+
+.report-qr {
+  width: 34mm;
+  height: 34mm;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  padding: 4px;
+  background: #ffffff;
+  break-inside: avoid;
+  flex: 0 0 auto;
+}
+
+.report-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.report-qr--small {
+  width: 22mm;
+  height: 22mm;
+}
+
+.report-cover-qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9.5pt;
+  color: #555e6f;
+}
+
+.report-cover-qr-text b {
+  color: #141922;
+  font-size: 11pt;
+}
+
+.report-cover-qr-text a,
+.report-invite-card a {
+  color: #a16f16;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.report-section {
+  margin-top: 22px;
+}
+
+.report-section h2 {
+  font-size: 15pt;
+  margin: 0 0 12px;
+  color: #141922;
+  border-bottom: 2px solid #e8a838;
+  padding-bottom: 5px;
+}
+
+.report-section h3 {
+  font-size: 11pt;
+  margin: 16px 0 7px;
+  color: #141922;
+}
+
+.report-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.report-kpi-grid .report-kpi {
+  padding: 7px 9px;
+}
+
+.report-kpi-grid .report-kpi b {
+  font-size: 12pt;
+}
+
+.report-kpi-grid--compact {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.report-chart {
+  margin: 14px 0 8px;
+  break-inside: avoid;
+}
+
+.report-chart figcaption {
+  font-size: 9pt;
+  font-weight: 600;
+  color: #3d4554;
+  margin-bottom: 4px;
+}
+
+.report-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.report-block {
+  margin-top: 12px;
+  break-inside: avoid;
+}
+
+.report-verdict {
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: #141922;
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #3d4554;
+}
+
+.report-list li {
+  margin-bottom: 3px;
+}
+
+.report-list--warn li::marker {
+  color: #c47b10;
+}
+
+.report-checks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 12px;
+}
+
+.report-check {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 8.5pt;
+  color: #3d4554;
+}
+
+.report-check b {
+  color: #b07a18;
+}
+
+.report-check.is-ok b {
+  color: #3f8a4b;
+}
+
+.report-check small {
+  color: #7a8294;
+}
+
+.report-note {
+  font-size: 8.5pt;
+  color: #6c7484;
+  margin: 10px 0 0;
+}
+
+.report-races {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 10px;
+}
+
+.report-race-tag {
+  font-size: 8pt;
+  border: 1px solid #e2e5eb;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: #3d4554;
+  background: #faf9f6;
+}
+
+.report-race-tag.priority-A {
+  border-color: #e8a838;
+  color: #8a5a0d;
+}
+
+.report-warnings {
+  border: 1px solid #eed8ad;
+  background: #fdf8ee;
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin: 8px 0 12px;
+  font-size: 9pt;
+  color: #5d4a25;
+  break-inside: avoid;
+}
+
+.report-warnings b {
+  display: block;
+  margin-bottom: 4px;
+  color: #7d5a1d;
+}
+
+.report-warnings ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.3pt;
+}
+
+.report-table th {
+  text-align: left;
+  font-size: 7.3pt;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6c7484;
+  background: #f5f3ee;
+  padding: 5px 6px;
+  border-bottom: 1px solid #dfe2e8;
+}
+
+.report-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #eceef2;
+  vertical-align: top;
+  color: #2b3140;
+}
+
+.report-table tr.is-current td {
+  background: #fdf7ea;
+}
+
+.report-table tr.is-race td {
+  background: #f8efe0;
+  font-weight: 600;
+}
+
+.report-upcoming {
+  margin-top: 16px;
+}
+
+.report-upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.report-upcoming-week {
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+  break-inside: avoid;
+  background: #faf9f6;
+}
+
+.report-upcoming-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9pt;
+  color: #141922;
+}
+
+.report-upcoming-head span {
+  color: #6c7484;
+  font-weight: 400;
+}
+
+.report-upcoming-meta {
+  font-size: 8pt;
+  color: #7a8294;
+  margin: 2px 0 5px;
+}
+
+.report-upcoming-week ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 8.5pt;
+}
+
+.report-upcoming-week li {
+  display: flex;
+  gap: 6px;
+}
+
+.report-upcoming-week li b {
+  min-width: 18px;
+  color: #8a5a0d;
+}
+
+.report-forecast {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.report-forecast .report-kpi {
+  flex: 1;
+}
+
+.report-forecast-arrow {
+  display: flex;
+  align-items: center;
+  color: #c7922a;
+  font-size: 16pt;
+}
+
+.report-invite-section {
+  margin-top: 24px;
+  border-top: 1px solid #e2e5eb;
+  padding-top: 12px;
+}
+
+.report-invite-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.report-invite-card {
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  background: #faf9f6;
+  break-inside: avoid;
+}
+
+.report-invite-card h3 {
+  margin: 0;
+  font-size: 10.5pt;
+}
+
+.report-invite-card p {
+  margin: 0;
+  font-size: 8.5pt;
+  color: #6c7484;
+}
+
+.report-ref-code {
+  font-size: 10pt;
+  color: #3d4554;
+}
+
+.report-ref-code b {
+  font-size: 13pt;
+  letter-spacing: 0.06em;
+  color: #141922;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 8pt;
+  color: #7a8294;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #e7e9ee;
+}
+
+@media (max-width: 860px) {
+  .report-doc {
+    width: 100%;
+    padding: 22px 16px;
+  }
+
+  .report-kpi-grid,
+  .report-highlights {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .report-race-card {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .report-invite-grid,
+  .report-upcoming-grid,
+  .report-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .report-forecast {
+    flex-direction: column;
+  }
+
+  .report-forecast-arrow {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 11mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .report-shell {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .report-topbar,
+  .report-screen-hint {
+    display: none !important;
+  }
+
+  .report-doc {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .report-cover {
+    break-after: page;
+  }
+
+  .report-page-break {
+    break-before: page;
+  }
+
+  .report-section {
+    margin-top: 0;
+  }
+
+  .report-table tr,
+  .report-kpi,
+  .report-invite-card,
+  .report-upcoming-week {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

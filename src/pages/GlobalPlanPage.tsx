@@ -398,6 +398,21 @@ export function GlobalPlanView({
               )}
               {notice && <div className="prep-params-ok">{notice}</div>}
 
+              {isOwner && (
+                <div className="plan-report-entry">
+                  <Button
+                    size="small"
+                    outlined
+                    onClick={() => {
+                      window.location.hash = '#/print/report';
+                    }}
+                  >
+                    <AppIcon name="article" size={17} />
+                    PDF-отчёт: форма, план и прогноз
+                  </Button>
+                </div>
+              )}
+
               <div className="prep-stats">
                 <div className="prep-stat">
                   <span className="prep-stat-value">

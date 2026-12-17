@@ -17,6 +17,7 @@ import LandingPage from './pages/LandingPage';
 import ResetPage from './pages/ResetPage';
 import KnowledgePage from './pages/KnowledgePage';
 import PrivacyPage from './pages/PrivacyPage';
+import ReportPage from './pages/ReportPage';
 import LoginDialog from './components/LoginDialog';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
@@ -37,7 +38,8 @@ type View =
   | 'learn'
   | 'privacy'
   | 'register'
-  | 'reset';
+  | 'reset'
+  | 'report';
 
 function registerInviteFromHash(): string {
   const match = window.location.hash.match(
@@ -75,6 +77,7 @@ function learnTypeFromLocation(): 'article' | 'term' | 'event' | 'person' | null
 }
 
 function viewFromHash(): View {
+  if (window.location.hash.startsWith('#/print/report')) return 'report';
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
   if (window.location.hash === '#/account') return 'account';
@@ -528,6 +531,15 @@ export default function App() {
         authenticated={true}
         onLogin={() => undefined}
         onBack={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'report') {
+    return (
+      <ReportPage
+        brand={brand}
+        onBack={() => navigate('training')}
       />
     );
   }

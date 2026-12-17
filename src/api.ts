@@ -10,6 +10,15 @@ export interface User {
   role: Role;
 }
 
+export interface ReferralInfo {
+  code: string;
+  link: string;
+  maxUses: number | null;
+  usedCount: number;
+  expiresAt: string | null;
+  invitedCount: number;
+}
+
 export type KnowledgeType = 'article' | 'term' | 'event' | 'person';
 export type KnowledgeStatus = 'draft' | 'published';
 
@@ -2452,6 +2461,9 @@ export const api = {
   },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');
+  },
+  async referral() {
+    return request<{ ok: true; referral: ReferralInfo }>('/auth/referral');
   },
   async logout() {
     return request<{ ok: true }>('/auth/logout', { method: 'POST' });

@@ -1,0 +1,1012 @@
+// src/pages/ReportPage.tsx
+//
+// Печатный PDF-отчёт: анализ формы, план подготовки и прогноз при
+// выполнении плана. Открывается по #/print/report, печатается через
+// window.print() (сохранение в PDF средствами браузера).
+
+import { useEffect, useMemo, useState } from 'react';
+import { Button } from 'primereact/button';
+import QRCode from 'qrcode';
+
+import {
+  api,
+  type FormModelCheck,
+  type FormModelData,
+  type GlobalPlan,
+  type GlobalPlanRace,
+  type PlanWeek,
+  type Readiness,
+  type ReferralInfo,
+  type SleepSummary,
+  type TrainingLoad,
+  type TrainingPlan,
+} from '../api';
+import AppIcon from '../components/AppIcon';
+import { withBase } from '../lib/router';
+import {
+  fmtDay,
+  fmtSec,
+  fmtShort,
+  fmtTarget,
+  km,
+  shortKm,
+  todayIso,
+} from '../lib/format';
+
+const APP_URL = 'https://smthrun.ru';
+
+const PHASE_LABELS: Record<string, string> = {
+  base: 'база',
+  build: 'развитие',
+  peak: 'пик',
+  taper: 'тейпер',
+  race: 'старт',
+};
+
+const DAY_LABELS: Record<string, string> = {
+  mon: 'Пн',
+  tue: 'Вт',
+  wed: 'Ср',
+  thu: 'Чт',
+  fri: 'Пт',
+  sat: 'Сб',
+  sun: 'Вс',
+};
+
+const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+const LEVEL_LABELS: Record<Readiness['level'], string> = {
+  ready: 'высокая готовность',
+  almost: 'почти готов',
+  low: 'низкая готовность',
+};
+
+type ReportWeek = PlanWeek & {
+  races?: GlobalPlanRace[];
+  isMainRace?: boolean;
+};
+
+function fmtPct(value: number | string): string {
+  return String(value).replace('.', ',');
+}
+
+function fmtDurationMin(min: number | null | undefined): string {
+  if (min == null || !Number.isFinite(min)) return '—';
+  const total = Math.round(min);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h <= 0) return `${m} мин`;
+  return `${h} ч ${String(m).padStart(2, '0')} мин`;
+}
+
+function fmtDelta(sec: number | null | undefined): string {
+  if (sec == null || !Number.isFinite(sec)) return '—';
+  const s = Math.abs(Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  if (h > 0) return `${h} ч ${String(m).padStart(2, '0')} мин`;
+  if (m > 0) return `${m} мин${ss > 0 ? ` ${ss} сек` : ''}`;
+  return `${ss} сек`;
+}
+
+function dateLong(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function uniqueStrings(items: string[]): string[] {
+  return [...new Set(items.filter((item) => item && item.trim()))];
+}
+
+function WeeklyVolumeChart({
+  weeks,
+}: {
+  weeks: Array<{ weekStart: string; km: number; runs: number }>;
+}) {
+  const items = useMemo(
+    () =>
+      [...weeks]
+        .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+        .slice(-12),
+    [weeks]
+  );
+  if (items.length === 0) return null;
+  const W = 760;
+  const H = 170;
+  const padL = 34;
+  const padR = 8;
+  const padT = 18;
+  const padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxKm = Math.max(1, ...items.map((item) => item.km));
+  const slot = plotW / items.length;
+  const barW = Math.min(36, slot * 0.55);
+  const labelEvery = slot < 38 ? 2 : 1;
+
+  return (
+    <figure className="report-chart">
+      <figcaption>Объём по неделям, км</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Объём по неделям">
+        {[0.5, 1].map((ratio) => (
+          <g key={ratio}>
+            <line
+              x1={padL}
+              x2={W - padR}
+              y1={padT + plotH * (1 - ratio)}
+              y2={padT + plotH * (1 - ratio)}
+              stroke="#e6e8ed"
+            />
+            <text
+              x={padL - 6}
+              y={padT + plotH * (1 - ratio) + 3}
+              textAnchor="end"
+              fontSize="9"
+              fill="#7a8294"
+            >
+              {Math.round(maxKm * ratio)}
+            </text>
+          </g>
+        ))}
+        <line
+          x1={padL}
+          x2={W - padR}
+          y1={padT + plotH}
+          y2={padT + plotH}
+          stroke="#c9ced8"
+        />
+        {items.map((item, index) => {
+          const height = (item.km / maxKm) * plotH;
+          const x = padL + slot * index + (slot - barW) / 2;
+          const y = padT + plotH - height;
+          const showLabel = index % labelEvery === 0 || index === items.length - 1;
+          return (
+            <g key={item.weekStart}>
+              <rect
+                x={x}
+                y={y}
+                width={barW}
+                height={Math.max(1, height)}
+                rx="3"
+                fill="#e8a838"
+              />
+              {slot >= 26 && item.km > 0 && (
+                <text
+                  x={x + barW / 2}
+                  y={Math.max(10, y - 4)}
+                  textAnchor="middle"
+                  fontSize="8.5"
+                  fill="#1b2028"
+                >
+                  {shortKm(item.km)}
+                </text>
+              )}
+              {showLabel && (
+                <text
+                  x={x + barW / 2}
+                  y={H - 9}
+                  textAnchor="middle"
+                  fontSize="9"
+                  fill="#7a8294"
+                >
+                  {item.weekStart.slice(8, 10)}.{item.weekStart.slice(5, 7)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  );
+}
+
+function ProjectionChart({
+  curve,
+}: {
+  curve: Array<{ week: number; date: string; projectedSec: number }>;
+}) {
+  if (curve.length < 2) return null;
+  const W = 760;
+  const H = 180;
+  const padL = 52;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const values = curve.map((point) => point.projectedSec);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const xOf = (index: number) =>
+    padL + (index / (curve.length - 1)) * plotW;
+  const yOf = (value: number) =>
+    padT + ((max - value) / range) * plotH;
+  const line = curve
+    .map((point, index) => `${xOf(index).toFixed(1)},${yOf(point.projectedSec).toFixed(1)}`)
+    .join(' ');
+  const area = `${padL},${padT + plotH} ${line} ${W - padR},${padT + plotH}`;
+  const ticks = [0, 0.5, 1];
+  const last = curve[curve.length - 1];
+
+  return (
+    <figure className="report-chart">
+      <figcaption>Прогноз по неделям плана</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Прогноз по неделям">
+        {ticks.map((ratio) => {
+          const y = padT + plotH * ratio;
+          const value = max - range * ratio;
+          return (
+            <g key={ratio}>
+              <line x1={padL} x2={W - padR} y1={y} y2={y} stroke="#e6e8ed" />
+              <text
+                x={padL - 6}
+                y={y + 3}
+                textAnchor="end"
+                fontSize="9"
+                fill="#7a8294"
+              >
+                {fmtSec(value)}
+              </text>
+            </g>
+          );
+        })}
+        <polygon points={area} fill="rgba(232, 168, 56, 0.12)" />
+        <polyline
+          points={line}
+          fill="none"
+          stroke="#e8a838"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <circle
+          cx={xOf(curve.length - 1)}
+          cy={yOf(last.projectedSec)}
+          r="4"
+          fill="#e8a838"
+          stroke="#ffffff"
+          strokeWidth="1.5"
+        />
+        {[0, Math.floor((curve.length - 1) / 2), curve.length - 1]
+          .filter((value, index, arr) => arr.indexOf(value) === index)
+          .map((index) => (
+            <text
+              key={index}
+              x={xOf(index)}
+              y={H - 9}
+              textAnchor={index === 0 ? 'start' : index === curve.length - 1 ? 'end' : 'middle'}
+              fontSize="9"
+              fill="#7a8294"
+            >
+              нед. {curve[index].week}
+            </text>
+          ))}
+      </svg>
+    </figure>
+  );
+}
+
+function KpiCard({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
+  return (
+    <div className="report-kpi">
+      <span>{label}</span>
+      <b>{value}</b>
+      {hint && <small>{hint}</small>}
+    </div>
+  );
+}
+
+export default function ReportPage({
+  brand,
+  onBack,
+}: {
+  brand: string;
+  onBack: () => void;
+}) {
+  const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
+  const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [load, setLoad] = useState<TrainingLoad | null>(null);
+  const [sleep, setSleep] = useState<SleepSummary | null>(null);
+  const [formModel, setFormModel] = useState<FormModelData | null>(null);
+  const [referral, setReferral] = useState<ReferralInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const [qrApp, setQrApp] = useState('');
+  const [qrRef, setQrRef] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        const gpRes = await api.globalPlan();
+        const main = gpRes.plan.mainRace;
+        const [rdRes, loadRes, sleepRes, formRes, refRes] =
+          await Promise.all([
+            api
+              .trainingReadiness({ plannedRaceId: main.id })
+              .catch(() => null),
+            api.trainingLoad(90).catch(() => null),
+            api.trainingSleep(30).catch(() => null),
+            api.trainingFormModel().catch(() => null),
+            api.referral().catch(() => null),
+          ]);
+        if (!alive) return;
+        setGlobalPlan(gpRes.plan);
+        setReadiness(rdRes?.readiness ?? null);
+        setLoad(loadRes);
+        setSleep(sleepRes);
+        setFormModel(formRes?.model ?? null);
+        setReferral(refRes?.referral ?? null);
+      } catch {
+        if (alive) {
+          setError('Не удалось построить отчёт. Нужны главный старт и история пробежек.');
+        }
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [retryTick]);
+
+  useEffect(() => {
+    let alive = true;
+    QRCode.toString(APP_URL, {
+      type: 'svg',
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f131b', light: '#ffffff' },
+    })
+      .then((svg) => {
+        if (alive) setQrApp(svg);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const link = referral?.link;
+    if (!link) {
+      setQrRef('');
+      return;
+    }
+    let alive = true;
+    QRCode.toString(link, {
+      type: 'svg',
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f131b', light: '#ffffff' },
+    })
+      .then((svg) => {
+        if (alive) setQrRef(svg);
+      })
+      .catch(() => {
+        if (alive) setQrRef('');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [referral?.link]);
+
+  const plan = readiness?.plan ?? null;
+  const mainRace = globalPlan?.mainRace ?? null;
+  const today = todayIso();
+  const weeks: ReportWeek[] = useMemo(() => {
+    if (globalPlan) return globalPlan.weeks;
+    return (plan?.weeks ?? []).map((week) => ({
+      ...week,
+      races: [],
+      isMainRace: week.phase === 'race',
+    }));
+  }, [globalPlan, plan]);
+  const currentIndex = useMemo(() => {
+    const index = weeks.findIndex(
+      (week) => today >= week.startDate && today <= week.endDate
+    );
+    return index >= 0 ? index : 0;
+  }, [weeks, today]);
+  const upcomingWeeks = weeks.slice(currentIndex, currentIndex + 4);
+
+  const summary = readiness?.summary ?? null;
+  const loadCurrent = load?.current ?? null;
+  const sleepWeek = sleep?.week ?? null;
+  const checks: FormModelCheck[] =
+    formModel?.dataQuality?.checks ?? readiness?.dataQuality?.checks ?? [];
+  const projection = readiness?.projection ?? null;
+  const predictedLabel = readiness?.predictedLabel ?? '—';
+  const projectedLabel =
+    projection?.projectedLabel ?? plan?.projectedLabel ?? '—';
+  const improvementSec =
+    projection?.improvementSec ?? plan?.improvementSec ?? null;
+  const improvementPct =
+    projection?.improvementPct ?? plan?.improvementPct ?? null;
+  const projectionVersion =
+    projection?.version ?? plan?.projectionVersion ?? null;
+  const warnings = uniqueStrings([
+    ...(readiness?.warnings ?? []),
+    ...(plan?.warnings ?? []),
+  ]);
+  const advice = uniqueStrings(readiness?.advice ?? []);
+  const assumptions = uniqueStrings(plan?.assumptions ?? []);
+  const races = globalPlan?.races ?? [];
+  const generatedLabel = new Date().toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  if (loading) {
+    return (
+      <div className="report-shell">
+        <div className="report-topbar">
+          <Button text onClick={onBack}>
+            <AppIcon name="arrow_back" size={18} />
+            Назад
+          </Button>
+        </div>
+        <div className="report-loading">Собираем отчёт…</div>
+      </div>
+    );
+  }
+
+  if (error || !globalPlan || !mainRace) {
+    return (
+      <div className="report-shell">
+        <div className="report-topbar">
+          <Button text onClick={onBack}>
+            <AppIcon name="arrow_back" size={18} />
+            Назад
+          </Button>
+        </div>
+        <div className="report-loading">
+          <p>{error ?? 'Нет данных для отчёта.'}</p>
+          <Button size="small" onClick={() => setRetryTick((v) => v + 1)}>
+            <AppIcon name="refresh" size={16} />
+            Повторить
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const targetLabel =
+    mainRace.targetTimeSec != null ? fmtTarget(mainRace.targetTimeSec) : '—';
+
+  return (
+    <div className="report-shell">
+      <div className="report-topbar">
+        <Button text onClick={onBack}>
+          <AppIcon name="arrow_back" size={18} />
+          Назад
+        </Button>
+        <div className="report-topbar-actions">
+          <span className="report-screen-hint">PDF — через «Сохранить как PDF»</span>
+          <Button onClick={() => window.print()}>
+            <AppIcon name="download" size={16} />
+            Скачать PDF
+          </Button>
+        </div>
+      </div>
+
+      <article className="report-doc">
+        <header className="report-cover">
+          <div className="report-cover-top">
+            <img
+              className="report-logo"
+              src={withBase('/logo-smithrun.svg')}
+              alt="smith.run"
+            />
+            <div className="report-cover-date">
+              <span>Отчёт о подготовке</span>
+              <b>{generatedLabel}</b>
+            </div>
+          </div>
+          <h1>Анализ формы, план подготовки и прогноз</h1>
+          <p className="report-lead">
+            {brand} · персональный разбор по вашим пробежкам, плану и модели
+            прогноза.
+          </p>
+
+          <div className="report-race-card">
+            <div>
+              <span>Главный старт</span>
+              <b>{mainRace.name ?? 'Старт'}</b>
+            </div>
+            <div>
+              <span>Дата</span>
+              <b>{fmtDay(mainRace.date)}</b>
+            </div>
+            <div>
+              <span>Дистанция</span>
+              <b>{km(mainRace.distanceKm)}</b>
+            </div>
+            <div>
+              <span>Цель</span>
+              <b>{targetLabel}</b>
+            </div>
+          </div>
+
+          <div className="report-highlights">
+            <KpiCard
+              label="Текущий прогноз"
+              value={predictedLabel}
+              hint={`на ${km(mainRace.distanceKm)} сейчас`}
+            />
+            <KpiCard
+              label="Прогноз при выполнении плана"
+              value={projectedLabel}
+              hint={
+                improvementPct != null
+                  ? `выигрыш ${fmtDelta(improvementSec)} · ${fmtPct(
+                      Math.abs(improvementPct)
+                    )}%`
+                  : 'с учётом подготовки'
+              }
+            />
+            <KpiCard
+              label="До старта"
+              value={`${plan?.weeksAvailable ?? weeks.length} нед.`}
+              hint={
+                plan
+                  ? `пик ${plan.peakKm} км/нед · длинная ${plan.peakLongKm} км`
+                  : undefined
+              }
+            />
+          </div>
+
+          <div className="report-cover-qr">
+            <div className="report-qr report-qr--small">
+              {qrApp ? (
+                <div dangerouslySetInnerHTML={{ __html: qrApp }} />
+              ) : null}
+            </div>
+            <div className="report-cover-qr-text">
+              <b>Открыть в приложении</b>
+              <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
+              <span>Наведи камеру телефона на QR-код</span>
+            </div>
+          </div>
+        </header>
+
+        <section className="report-section">
+          <h2>1. Анализ формы</h2>
+          <div className="report-kpi-grid">
+            <KpiCard
+              label="Оценка готовности"
+              value={readiness?.score != null ? `${readiness.score}/100` : '—'}
+              hint={
+                readiness?.level ? LEVEL_LABELS[readiness.level] : undefined
+              }
+            />
+            <KpiCard
+              label="Объём"
+              value={
+                summary ? `${shortKm(summary.totalKm)} км` : '—'
+              }
+              hint={
+                summary
+                  ? `за ${summary.days} дн. · ${fmtPct(
+                      Math.round(summary.weeklyKm * 10) / 10
+                    )} км/нед`
+                  : undefined
+              }
+            />
+            <KpiCard
+              label="Пробежек / регулярность"
+              value={
+                summary
+                  ? `${summary.runs} · ${fmtPct(summary.daysPerWeek)} дн/нед`
+                  : '—'
+              }
+              hint={summary ? `активных дней: ${summary.daysWithTraining}` : undefined}
+            />
+            <KpiCard
+              label="Длинная"
+              value={
+                summary?.longest ? km(summary.longest.distanceKm) : '—'
+              }
+              hint={
+                summary?.longest
+                  ? `${fmtDay(summary.longest.date)}`
+                  : undefined
+              }
+            />
+            <KpiCard
+              label="Средний темп"
+              value={summary?.avgPaceLabel ?? '—'}
+              hint={
+                summary?.avgHr != null
+                  ? `средний пульс ${summary.avgHr} уд/мин`
+                  : undefined
+              }
+            />
+            <KpiCard
+              label="Пульсовые ориентиры"
+              value={
+                summary?.zones?.hrMax != null
+                  ? `HRmax ${summary.zones.hrMax}`
+                  : '—'
+              }
+              hint={
+                summary?.zones?.restingHr != null
+                  ? `пульс покоя ${summary.zones.restingHr}`
+                  : undefined
+              }
+            />
+            <KpiCard
+              label="Нагрузка"
+              value={
+                loadCurrent
+                  ? `CTL ${Math.round(loadCurrent.ctl)} / ATL ${Math.round(
+                      loadCurrent.atl
+                    )}`
+                  : '—'
+              }
+              hint={
+                loadCurrent
+                  ? `TSB ${Math.round(loadCurrent.tsb)} · ${
+                      loadCurrent.status?.label ?? ''
+                    }`
+                  : undefined
+              }
+            />
+            <KpiCard
+              label="Сон за 7 дней"
+              value={
+                sleepWeek
+                  ? fmtDurationMin(sleepWeek.avgDurationMin)
+                  : '—'
+              }
+              hint={
+                sleepWeek
+                  ? [
+                      sleepWeek.avgScore != null
+                        ? `оценка ${Math.round(sleepWeek.avgScore)}`
+                        : null,
+                      sleepWeek.avgRestingHr != null
+                        ? `пульс покоя ${Math.round(sleepWeek.avgRestingHr)}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || undefined
+                  : 'нет данных сна'
+              }
+            />
+            {formModel?.durability && (
+              <KpiCard
+                label="Выносливость"
+                value={`CS ${formModel.durability.csMps.toFixed(2)} м/с`}
+                hint={`D' ${Math.round(
+                  formModel.durability.dPrimeM
+                )} м · длинных ${formModel.durability.longRuns}`}
+              />
+            )}
+          </div>
+
+          {summary && summary.weekly.length > 0 && (
+            <WeeklyVolumeChart weeks={summary.weekly} />
+          )}
+
+          {(readiness?.verdict || advice.length > 0) && (
+            <div className="report-block">
+              <h3>Что показывает форма</h3>
+              {readiness?.verdict && (
+                <p className="report-verdict">{readiness.verdict}</p>
+              )}
+              {advice.length > 0 && (
+                <ul className="report-list">
+                  {advice.slice(0, 6).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {checks.length > 0 && (
+            <div className="report-block">
+              <h3>Достаточность данных для модели</h3>
+              <div className="report-checks">
+                {checks.map((check) => (
+                  <div
+                    className={`report-check${check.ok ? ' is-ok' : ''}`}
+                    key={check.key}
+                  >
+                    <b>{check.ok ? '✓' : '•'}</b>
+                    <span>
+                      {check.label}: {check.have}/{check.need}
+                    </span>
+                    {check.hint && <small>{check.hint}</small>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {formModel &&
+            (formModel.detrainingPct > 0 ||
+              formModel.penaltyPct > 0 ||
+              formModel.illnessActive) && (
+              <p className="report-note">
+                Поправки модели:{' '}
+                {[
+                  formModel.detrainingPct > 0
+                    ? `детренированность ${fmtPct(formModel.detrainingPct)}%`
+                    : null,
+                  formModel.penaltyPct > 0
+                    ? `штраф ${fmtPct(formModel.penaltyPct)}%`
+                    : null,
+                  formModel.illnessActive ? 'активна отметка о болезни' : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                .
+              </p>
+            )}
+        </section>
+
+        <section className="report-section report-page-break">
+          <h2>2. План подготовки</h2>
+          <div className="report-kpi-grid report-kpi-grid--compact">
+            <KpiCard
+              label="Недель до старта"
+              value={`${plan?.weeksAvailable ?? weeks.length}`}
+            />
+            <KpiCard
+              label="Пик объёма"
+              value={plan ? `${plan.peakKm} км/нед` : '—'}
+            />
+            <KpiCard
+              label="Пик длинной"
+              value={plan ? `${plan.peakLongKm} км` : '—'}
+            />
+            <KpiCard
+              label="Текущий объём"
+              value={plan ? `${fmtPct(plan.currentWeeklyKm)} км/нед` : '—'}
+            />
+          </div>
+
+          {races.length > 0 && (
+            <div className="report-races">
+              {races.map((race) => (
+                <span
+                  key={race.id}
+                  className={`report-race-tag priority-${race.priority}`}
+                >
+                  {race.name ?? 'Старт'} · {fmtShort(race.date)} ·{' '}
+                  {km(race.distanceKm)} · {race.priority}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {warnings.length > 0 && (
+            <div className="report-warnings">
+              <b>На что обратить внимание</b>
+              <ul>
+                {warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <h3>Недели плана</h3>
+          <table className="report-table">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Даты</th>
+                <th>Фаза</th>
+                <th>Объём</th>
+                <th>Длинная</th>
+                <th>Качество и старты</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((week) => {
+                const raceNames = (week.races ?? []).map(
+                  (race) => `${race.name ?? 'Старт'} (${race.priority})`
+                );
+                const quality = week.quality
+                  ? [week.quality, ...raceNames].join(' · ')
+                  : raceNames.join(' · ');
+                return (
+                  <tr
+                    key={`${week.week}-${week.startDate}`}
+                    className={
+                      week.isMainRace || week.phase === 'race'
+                        ? 'is-race'
+                        : week.week === weeks[currentIndex]?.week
+                          ? 'is-current'
+                          : undefined
+                    }
+                  >
+                    <td>{week.week}</td>
+                    <td>
+                      {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
+                    </td>
+                    <td>{PHASE_LABELS[week.phase] ?? week.phase}</td>
+                    <td>{week.km} км</td>
+                    <td>{week.longKm} км</td>
+                    <td>{quality}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {upcomingWeeks.length > 0 && (
+            <div className="report-upcoming">
+              <h3>Ближайшие недели по дням</h3>
+              <div className="report-upcoming-grid">
+                {upcomingWeeks.map((week) => {
+                  const sessions = [...(week.sessions ?? [])].sort(
+                    (a, b) =>
+                      DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)
+                  );
+                  return (
+                    <div
+                      className="report-upcoming-week"
+                      key={`up-${week.startDate}`}
+                    >
+                      <div className="report-upcoming-head">
+                        <b>Неделя {week.week}</b>
+                        <span>
+                          {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
+                        </span>
+                      </div>
+                      <div className="report-upcoming-meta">
+                        {PHASE_LABELS[week.phase] ?? week.phase} · {week.km} км
+                        · длинная {week.longKm} км
+                      </div>
+                      <ul>
+                        {sessions.map((session, index) => (
+                          <li key={`${week.week}-${session.day}-${index}`}>
+                            <b>{DAY_LABELS[session.day] ?? session.day}</b>
+                            <span>
+                              {session.km != null
+                                ? `${shortKm(session.km)} км`
+                                : ''}
+                              {session.km != null && session.label
+                                ? ' · '
+                                : ''}
+                              {session.label ?? session.type}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="report-section report-page-break">
+          <h2>3. Прогноз при выполнении плана</h2>
+          <div className="report-forecast">
+            <KpiCard
+              label="Сейчас"
+              value={predictedLabel}
+              hint={`на ${km(mainRace.distanceKm)}`}
+            />
+            <div className="report-forecast-arrow">→</div>
+            <KpiCard
+              label="При выполнении плана"
+              value={projectedLabel}
+              hint={
+                improvementPct != null
+                  ? `быстрее на ${fmtDelta(improvementSec)} · ${fmtPct(
+                      Math.abs(improvementPct)
+                    )}%`
+                  : 'с учётом планового объёма'
+              }
+            />
+            <div className="report-forecast-arrow">→</div>
+            <KpiCard
+              label="Цель на старте"
+              value={targetLabel}
+              hint={mainRace.name ?? undefined}
+            />
+          </div>
+
+          {plan && plan.curve.length > 1 && (
+            <ProjectionChart curve={plan.curve} />
+          )}
+
+          {assumptions.length > 0 && (
+            <div className="report-block">
+              <h3>Что учтено в прогнозе</h3>
+              <ul className="report-list">
+                {assumptions.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {warnings.length > 0 && (
+            <div className="report-block">
+              <h3>Риски и ограничения</h3>
+              <ul className="report-list report-list--warn">
+                {warnings.map((item) => (
+                  <li key={`risk-${item}`}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <p className="report-note">
+            Прогноз вероятностный и предполагает регулярное выполнение плана.
+            {projectionVersion ? ` Версия проекции: ${projectionVersion}.` : ''}
+          </p>
+        </section>
+
+        <section className="report-section report-invite-section">
+          <div className="report-invite-grid">
+            <div className="report-invite-card">
+              <h3>Открыть в {brand}</h3>
+              <div className="report-qr">
+                {qrApp ? (
+                  <div dangerouslySetInnerHTML={{ __html: qrApp }} />
+                ) : null}
+              </div>
+              <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
+              <p>Наведи камеру телефона — приложение откроется сразу.</p>
+            </div>
+            {referral && (
+              <div className="report-invite-card">
+                <h3>Пригласить друга</h3>
+                <div className="report-qr">
+                  {qrRef ? (
+                    <div dangerouslySetInnerHTML={{ __html: qrRef }} />
+                  ) : null}
+                </div>
+                <div className="report-ref-code">
+                  Код приглашения: <b>{referral.code}</b>
+                </div>
+                <a href={referral.link}>{referral.link}</a>
+                <p>
+                  Друг отсканирует QR или введёт код при регистрации.
+                  {referral.invitedCount > 0
+                    ? ` Уже пришло по коду: ${referral.invitedCount}.`
+                    : ''}
+                </p>
+              </div>
+            )}
+          </div>
+          <footer className="report-footer">
+            <span>
+              {brand} · {APP_URL.replace('https://', '')}
+            </span>
+            <span>Сформировано {generatedLabel}</span>
+          </footer>
+        </section>
+      </article>
+    </div>
+  );
+}
