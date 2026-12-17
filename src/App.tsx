@@ -18,6 +18,11 @@ import LandingPage from './pages/LandingPage';
 import ResetPage from './pages/ResetPage';
 import KnowledgePage from './pages/KnowledgePage';
 import PrivacyPage from './pages/PrivacyPage';
+import {
+  OfferPage,
+  RequisitesPage,
+  TariffsPage,
+} from './pages/LegalPages';
 import ReportPage from './pages/ReportPage';
 import PlannerPage from './pages/PlannerPage';
 import LoginDialog from './components/LoginDialog';
@@ -40,6 +45,9 @@ type View =
   | 'year'
   | 'learn'
   | 'privacy'
+  | 'tariffs'
+  | 'offer'
+  | 'requisites'
   | 'register'
   | 'reset'
   | 'report'
@@ -62,6 +70,9 @@ function viewFromLocation(): View {
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
+  if (path === '/tariffs') return 'tariffs';
+  if (path === '/offer') return 'offer';
+  if (path === '/requisites') return 'requisites';
   return viewFromHash();
 }
 
@@ -253,6 +264,9 @@ export default function App() {
         path === '/' ||
         path.startsWith('/learn') ||
         path.startsWith('/privacy') ||
+        path === '/tariffs' ||
+        path === '/offer' ||
+        path === '/requisites' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -497,6 +511,12 @@ export default function App() {
           />
         ) : view === 'privacy' ? (
           <PrivacyPage brand={brand} />
+        ) : view === 'tariffs' ? (
+          <TariffsPage />
+        ) : view === 'offer' ? (
+          <OfferPage />
+        ) : view === 'requisites' ? (
+          <RequisitesPage />
         ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
@@ -537,6 +557,18 @@ export default function App() {
 
   if (view === 'privacy') {
     return <PrivacyPage brand={brand} />;
+  }
+
+  if (view === 'tariffs') {
+    return <TariffsPage />;
+  }
+
+  if (view === 'offer') {
+    return <OfferPage />;
+  }
+
+  if (view === 'requisites') {
+    return <RequisitesPage />;
   }
 
   if (view === 'learn') {

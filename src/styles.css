@@ -5083,6 +5083,125 @@ body::before {
   }
 }
 
+/* Публичные страницы тарифов, оферты и реквизитов */
+.tariffs-page .tariffs-lead {
+  margin: 0.4rem 0 0.8rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #c7cedd;
+}
+
+.tariff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 0.9rem 0 1.2rem;
+}
+
+.tariff-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(23, 28, 38, 0.85);
+}
+
+.tariff-card.is-featured {
+  border-color: rgba(232, 168, 56, 0.45);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 168, 56, 0.16), transparent 55%),
+    rgba(23, 28, 38, 0.9);
+}
+
+.tariff-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #f2f4f8;
+}
+
+.tariff-eyebrow,
+.tariff-badge {
+  align-self: flex-start;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.07);
+  color: #a9b0c0;
+}
+
+.tariff-badge {
+  background: rgba(232, 168, 56, 0.16);
+  color: #f1c675;
+}
+
+.tariff-price {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #e8a838;
+}
+
+.tariff-price small {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #b9c0d0;
+}
+
+.tariff-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #9aa3b5;
+}
+
+.tariff-card ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #c7cedd;
+}
+
+.legal-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.legal-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.85rem;
+}
+
+.legal-row span {
+  color: #9aa3b5;
+}
+
+.legal-row b {
+  color: #f2f4f8;
+}
+
+@media (max-width: 760px) {
+  .tariff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Токен синхронизации */
 .sync-token {
   display: flex;

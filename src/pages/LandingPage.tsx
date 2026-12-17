@@ -268,6 +268,7 @@ export default function LandingPage({
           <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
+          <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
         </nav>
@@ -617,6 +618,9 @@ export default function LandingPage({
         <span>
           {brand} · беговой журнал
         </span>
+        <a href={withBase('/tariffs')}>Тарифы</a>
+        <a href={withBase('/offer')}>Оферта</a>
+        <a href={withBase('/requisites')}>Реквизиты</a>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>

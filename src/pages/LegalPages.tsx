@@ -1,0 +1,250 @@
+// src/pages/LegalPages.tsx
+//
+// Публичные страницы для ЮKassa и пользователей: тарифы, оферта, реквизиты.
+// Данные продавца и цены лежат в src/content/legal.json и используются также
+// генератором статических страниц (scripts/prerender.mjs).
+
+import type { ReactNode } from 'react';
+
+import legal from '../content/legal.json';
+import AppIcon from '../components/AppIcon';
+import BrandLogo from '../components/BrandLogo';
+import { useSeo } from '../lib/seo';
+import { withBase } from '../lib/router';
+
+const seller = legal.seller;
+const prices = legal.prices;
+
+function LegalShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="knowledge-page legal-page">
+      <header className="landing-header">
+        <a className="landing-brand" href={withBase('/')}>
+          <BrandLogo label="СмитРан" />
+        </a>
+        <nav className="landing-nav">
+          <a href={withBase('/tariffs')}>Тарифы</a>
+          <a href={withBase('/offer')}>Оферта</a>
+          <a href={withBase('/requisites')}>Реквизиты</a>
+        </nav>
+        <a className="landing-login" href={withBase('/#/')}>
+          <AppIcon name="login" size={17} />
+          <span>Войти</span>
+        </a>
+      </header>
+      <main className="knowledge-main">{children}</main>
+      <footer className="landing-footer">
+        <span>СмитРан · беговой сервис</span>
+        <a href={withBase('/tariffs')}>Тарифы</a>
+        <a href={withBase('/offer')}>Оферта</a>
+        <a href={withBase('/requisites')}>Реквизиты</a>
+        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
+      </footer>
+    </div>
+  );
+}
+
+export function TariffsPage() {
+  useSeo({
+    title: 'Тарифы — СмитРан',
+    description:
+      'Тарифы СмитРан: бесплатный доступ «Старт», подписка «СмитРан Про» 149 ₽ в месяц или 1 490 ₽ в год, тариф «Основатель» 3 900 ₽ и пакет ИИ-действий.',
+    path: '/tariffs',
+  });
+
+  return (
+    <LegalShell>
+      <article className="knowledge-entry tariffs-page">
+        <div className="landing-kicker">Тарифы</div>
+        <h1>Тарифы СмитРан</h1>
+        <div className="knowledge-meta">
+          действуют с {seller.offerDate}
+        </div>
+        <p className="tariffs-lead">
+          Бесплатный дневник, синхронизация с часами и базовый прогноз — для
+          всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую
+          аналитику и готовые документы.
+        </p>
+
+        <div className="tariff-grid">
+          <section className="tariff-card">
+            <span className="tariff-eyebrow">Бесплатно</span>
+            <h2>Старт</h2>
+            <div className="tariff-price">0 ₽</div>
+            <p className="tariff-note">Навсегда</p>
+            <ul>
+              <li>синхронизация с часами и сервисами (Zepp, Intervals, Garmin, COROS, Polar, Suunto);</li>
+              <li>дневник, пробежки, базовая сводка;</li>
+              <li>базовый прогноз и оценка готовности;</li>
+              <li>результаты стартов, база знаний, итоги года;</li>
+              <li>карточки пробежек с логотипом.</li>
+            </ul>
+          </section>
+
+          <section className="tariff-card is-featured">
+            <span className="tariff-badge">Подписка</span>
+            <h2>СмитРан Про</h2>
+            <div className="tariff-price">
+              {prices.month} ₽ <small>/ мес</small>
+            </div>
+            <p className="tariff-note">
+              или {prices.year} ₽ в год — выгоднее на 2 месяца
+            </p>
+            <ul>
+              <li>снятие лимитов планов, дополнительные старты и промежуточные B/C;</li>
+              <li>ИИ-тренер: разбор пробежек и рекомендации ({prices.aiMonthlyActions} действий в месяц);</li>
+              <li>глубокая аналитика: усилия, отрезки, пульсовые зоны, GAP, динамика формы;</li>
+              <li>PDF-отчёт и беговой дневник;</li>
+              <li>карточки без логотипа и личный API/MCP-доступ;</li>
+              <li>силовые и питание, ультра-профили и продвинутый план.</li>
+            </ul>
+          </section>
+
+          <section className="tariff-card">
+            <span className="tariff-eyebrow">Навсегда</span>
+            <h2>Основатель</h2>
+            <div className="tariff-price">{prices.founder} ₽</div>
+            <p className="tariff-note">
+              один раз, ограниченное количество мест ({prices.founderSeats})
+            </p>
+            <ul>
+              <li>всё из «СмитРан Про» на всё время работы сервиса;</li>
+              <li>все будущие платные функции — без доплат;</li>
+              <li>приоритетное рассмотрение предложений.</li>
+            </ul>
+          </section>
+        </div>
+
+        <h2>Бесплатные планы</h2>
+        <ul>
+          <li><b>5 км</b> — без ограничений;</li>
+          <li><b>1 активный план</b> на полумарафон или марафон;</li>
+          <li>если длинного плана нет — <b>до 3 активных планов на 10 км</b>;</li>
+          <li>активный план — старт ещё не прошёл, план не удалён; после старта или удаления слот освобождается;</li>
+          <li>бесплатный план включает только главный старт, без промежуточных B/C.</li>
+        </ul>
+
+        <h2>ИИ-действия</h2>
+        <p>
+          В подписку «СмитРан Про» входит {prices.aiMonthlyActions} действий
+          ИИ в месяц. Дополнительный пакет — {prices.aiPackActions} действий
+          за {prices.aiPackPrice} ₽.
+        </p>
+
+        <h2>Пробный период и оплата</h2>
+        <p>
+          Пробный период «СмитРан Про» — {prices.trialDays} дней с сохранением
+          карты. По окончании пробного периода подписка продлевается
+          автоматически по выбранному тарифу; отменить можно в любой момент в
+          личном кабинете до окончания пробного или оплаченного периода.
+        </p>
+        <p>
+          Оплата проходит через сервис ЮKassa банковскими картами, через СБП и
+          другими доступными способами. Данные карты вводятся на стороне
+          ЮKassa и в «СмитРан» не передаются.
+        </p>
+
+        <h2>Как получить доступ</h2>
+        <p>
+          Услуга цифровая. После успешной оплаты подписка активируется
+          автоматически в личном кабинете на сайте <a href={seller.site}>{seller.site.replace('https://', '')}</a> в течение нескольких минут. Дополнительная доставка не требуется.
+        </p>
+
+        <h2>После окончания подписки</h2>
+        <p>
+          Все созданные планы, пробежки и данные остаются доступными. Новые
+          планы сверх бесплатных лимитов не создаются, платные функции
+          отключаются; ничего не удаляется.
+        </p>
+
+        <h2>Контакты и документы</h2>
+        <p>
+          Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a>. Документы: <a href={withBase('/offer')}>публичная оферта</a>, <a href={withBase('/requisites')}>реквизиты</a>, <a href={withBase('/privacy')}>политика конфиденциальности</a>.
+        </p>
+      </article>
+    </LegalShell>
+  );
+}
+
+export function OfferPage() {
+  useSeo({
+    title: 'Публичная оферта — СмитРан',
+    description:
+      'Публичная оферта СмитРан: предмет договора, тарифы и цены, порядок оплаты, момент оказания услуг, возвраты и реквизиты исполнителя.',
+    path: '/offer',
+  });
+
+  return (
+    <LegalShell>
+      <article className="knowledge-entry">
+        <h1>Публичная оферта</h1>
+        <div className="knowledge-meta">
+          действует с {seller.offerDate}
+        </div>
+        <div className="knowledge-body">
+          {legal.offer.map((section) => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              {section.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+              {section.list.length > 0 && (
+                <ul>
+                  {section.list.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </article>
+    </LegalShell>
+  );
+}
+
+export function RequisitesPage() {
+  useSeo({
+    title: 'Реквизиты — СмитРан',
+    description:
+      'Реквизиты исполнителя сервиса СмитРан: Кузнецов Алексей Васильевич, самозанятый, ИНН 771872173102, контакты и описание услуг.',
+    path: '/requisites',
+  });
+
+  return (
+    <LegalShell>
+      <article className="knowledge-entry">
+        <h1>Реквизиты</h1>
+        <div className="knowledge-meta">
+          действуют с {seller.offerDate}
+        </div>
+        <div className="knowledge-body">
+          <h2>Исполнитель</h2>
+          <div className="legal-rows">
+            {legal.requisites.rows.map((row) => (
+              <div className="legal-row" key={row.label}>
+                <span>{row.label}</span>
+                <b>{row.value}</b>
+              </div>
+            ))}
+          </div>
+
+          <h2>Услуги и тарифы</h2>
+          <ul>
+            {legal.requisites.services.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h2>Документы</h2>
+          <p>
+            <a href={withBase('/offer')}>Публичная оферта</a> · <a href={withBase('/tariffs')}>Тарифы</a> · <a href={withBase('/privacy')}>Политика конфиденциальности</a>
+          </p>
+          <p>
+            Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a> · юридические вопросы: <a href={`mailto:${seller.email}`}>{seller.email}</a>
+          </p>
+        </div>
+      </article>
+    </LegalShell>
+  );
+}
