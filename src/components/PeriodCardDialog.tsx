@@ -693,7 +693,9 @@ function drawCalendarPanel(
         : frame.plotX + col * cellW + gap;
     const cy =
       singleRowCell != null
-        ? gridTop + (gridH - (singleRowCell - gap * 2)) / 2
+        ? frameless
+          ? gridTop + gap
+          : gridTop + (gridH - (singleRowCell - gap * 2)) / 2
         : gridTop + row * cellH + gap;
     const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
     if (day.actualKm > 0) {
@@ -779,7 +781,11 @@ function drawWeeksHeatmapPanel(
   const gridW = cell * cols + gap * (cols - 1);
   const gridH = cell * 7 + gap * 6;
   const ox = frame.plotX + Math.max(0, (frame.plotW - gridW) / 2);
-  const oy = gridTop + Math.max(0, (gridHeight - gridH) / 2);
+  // В режиме без подложки прижимаем хитмэп к подписям сверху —
+  // заголовок и сетка читаются вместе, а фото остаётся открытым снизу.
+  const oy = frameless
+    ? gridTop
+    : gridTop + Math.max(0, (gridHeight - gridH) / 2);
 
   // Дни периода.
   recap.daily.forEach((day) => {
