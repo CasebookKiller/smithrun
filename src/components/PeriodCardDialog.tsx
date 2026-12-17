@@ -958,6 +958,7 @@ export default function PeriodCardDialog({
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [repaintTick, setRepaintTick] = useState(0);
 
   const defaultTitle = recap?.label ?? '';
   const cardTitle = (customTitle ?? defaultTitle).trim();
@@ -1008,6 +1009,24 @@ export default function PeriodCardDialog({
     for (const item of CARD_BACKGROUNDS) {
       void loadImage(withBase(item.src));
     }
+  }, [visible]);
+
+  // Мобильные браузеры могут очищать canvas при уходе в фон. При возврате
+  // в браузер перерисовываем карточку из состояния диалога.
+  useEffect(() => {
+    if (!visible) return;
+    const bump = () => setRepaintTick((value) => value + 1);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') bump();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', bump);
+    window.addEventListener('focus', bump);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', bump);
+      window.removeEventListener('focus', bump);
+    };
   }, [visible]);
 
   useEffect(() => {
@@ -1067,7 +1086,16 @@ export default function PeriodCardDialog({
     return () => {
       cancelled = true;
     };
-  }, [visible, recap, format, monthView, background, cardTitle, minimalInfo]);
+  }, [
+    visible,
+    recap,
+    format,
+    monthView,
+    background,
+    cardTitle,
+    minimalInfo,
+    repaintTick,
+  ]);
 
   const onPhotoChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
