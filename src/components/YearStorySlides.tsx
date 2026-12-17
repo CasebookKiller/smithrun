@@ -548,8 +548,11 @@ export default function YearStorySlides({ recap }: Props) {
         logging: false,
         width,
         height,
-        windowWidth: width,
-        windowHeight: height,
+        // Важно: реальные размеры окна, а не слайда — иначе vw-единицы и
+        // медиазапросы в клоне html2canvas пересчитываются под ширину слайда
+        // и слайд выходит уменьшенным.
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight,
         scrollX: 0,
         scrollY: 0,
         onclone: (doc) => {
