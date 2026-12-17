@@ -1,0 +1,677 @@
+// src/components/YearStorySlides.tsx
+//
+// Свайп-слайды «Итоги года» в формате сторис (9:16): листаются свайпом,
+// стрелками и клавиатурой, текущий слайд сохраняется в PNG 1080×1920.
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Button } from 'primereact/button';
+
+import type { YearRecap } from '../api';
+import AppIcon from './AppIcon';
+import { fmtSec, fmtShort } from '../lib/format';
+
+interface Props {
+  recap: YearRecap;
+}
+
+const PERSONA_ICONS: Record<string, string> = {
+  ultra: 'military_tech',
+  marathoner: 'emoji_events',
+  half: 'emoji_events',
+  iron: 'bolt',
+  speedster: 'sprint',
+  km_eater: 'directions_run',
+  comeback: 'trending_up',
+  morning: 'wb_sunny',
+  steady: 'directions_run',
+  rest: 'directions_run',
+};
+
+const WEEKDAY_FULL: Record<string, string> = {
+  Пн: 'Понедельник',
+  Вт: 'Вторник',
+  Ср: 'Среда',
+  Чт: 'Четверг',
+  Пт: 'Пятница',
+  Сб: 'Суббота',
+  Вс: 'Воскресенье',
+};
+
+const TIME_TITLES: Record<string, string> = {
+  morning: 'Утро',
+  day: 'День',
+  evening: 'Вечер',
+  night: 'Ночь',
+};
+
+function fmtKmBig(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  const [whole, frac] = (
+    Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+  ).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return frac ? `${grouped},${frac}` : grouped;
+}
+
+function fmtKm(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(1).replace('.', ',');
+}
+
+function fmtLongDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0 мин';
+  const total = Math.round(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  if (h > 0) return `${h} ч ${String(m).padStart(2, '0')} мин`;
+  return `${m} мин`;
+}
+
+function fmtPace(sec: number | null): string {
+  if (sec == null || !Number.isFinite(sec) || sec <= 0) return '—';
+  const total = Math.round(sec);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function fmtNumber(value: number): string {
+  return Math.round(value).toLocaleString('ru-RU');
+}
+
+function fmtDelta(pct: number): string {
+  const abs = Math.abs(pct);
+  return `${pct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}%`;
+}
+
+function SlideShell({
+  recap,
+  theme,
+  children,
+}: {
+  recap: YearRecap;
+  theme: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div className="ys-slide-top">
+        <span className="ys-slide-brand">smthrun</span>
+        <span className="ys-slide-year">{recap.year}</span>
+      </div>
+      <div className="ys-slide-body">{children}</div>
+      <div className="ys-slide-foot">
+        <span>Итоги {recap.year}</span>
+        <span>smthrun.ru</span>
+      </div>
+      <span className={`ys-glow ys-glow-${theme}`} aria-hidden="true" />
+    </>
+  );
+}
+
+export default function YearStorySlides({ recap }: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<Array<HTMLElement | null>>([]);
+  const [active, setActive] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const maxMonthKm = useMemo(
+    () => Math.max(...recap.months.map((month) => month.km), 0),
+    [recap.months]
+  );
+
+  const slides = useMemo(() => {
+    if (recap.runs === 0) {
+      return [
+        {
+          key: 'empty',
+          theme: 'empty',
+          label: 'Год тишины',
+          node: (
+            <SlideShell recap={recap} theme="empty">
+              <span className="ys-eyebrow">Беговой год</span>
+              <div className="ys-big">
+                0 <small>км</small>
+              </div>
+              <h2 className="ys-title">{recap.persona.title}</h2>
+              <p className="ys-text">
+                В {recap.year} году пробежек не было. В следующем году всё
+                впереди — подключите часы или импортируйте тренировки.
+              </p>
+            </SlideShell>
+          ),
+        },
+      ];
+    }
+
+    const list: Array<{
+      key: string;
+      theme: string;
+      label: string;
+      node: ReactNode;
+    }> = [];
+
+    // 1. Обложка
+    list.push({
+      key: 'cover',
+      theme: 'cover',
+      label: 'Обложка',
+      node: (
+        <SlideShell recap={recap} theme="cover">
+          <span className="ys-eyebrow">Беговой год</span>
+          <div className="ys-big ys-big-xl">
+            {fmtKmBig(recap.km)} <small>км</small>
+          </div>
+          <p className="ys-text ys-text-strong">
+            {recap.runs} пробежек · {fmtLongDuration(recap.seconds)}
+          </p>
+          <p className="ys-text ys-text-muted">
+            {recap.activeDays} дней с бегом из {recap.daysTotal}
+          </p>
+        </SlideShell>
+      ),
+    });
+
+    // 2. Тип года
+    list.push({
+      key: 'persona',
+      theme: 'persona',
+      label: 'Тип года',
+      node: (
+        <SlideShell recap={recap} theme="persona">
+          <span className="ys-eyebrow">Тип года</span>
+          <span className="ys-persona-icon">
+            <AppIcon
+              name={PERSONA_ICONS[recap.persona.key] ?? 'directions_run'}
+              size={44}
+            />
+          </span>
+          <h2 className="ys-title ys-title-lg">{recap.persona.title}</h2>
+          <p className="ys-text">{recap.persona.subtitle}</p>
+          <div className="ys-chip-row">
+            <span className="ys-chip">{recap.runs} пробежек</span>
+            <span className="ys-chip">{fmtKm(recap.km)} км</span>
+          </div>
+        </SlideShell>
+      ),
+    });
+
+    // 3. Объём по месяцам
+    list.push({
+      key: 'months',
+      theme: 'months',
+      label: 'По месяцам',
+      node: (
+        <SlideShell recap={recap} theme="months">
+          <span className="ys-eyebrow">По месяцам</span>
+          <h2 className="ys-title">{fmtKmBig(recap.km)} км</h2>
+          <div className="ys-months">
+            {recap.months.map((month) => {
+              const pct =
+                maxMonthKm > 0 ? (month.km / maxMonthKm) * 100 : 0;
+              const isBest = maxMonthKm > 0 && month.km === maxMonthKm;
+              return (
+                <div
+                  className={`ys-month${isBest ? ' is-best' : ''}`}
+                  key={month.month}
+                >
+                  <span className="ys-month-track">
+                    <span
+                      className="ys-month-bar"
+                      style={{
+                        height: month.km > 0 ? `${Math.max(pct, 4)}%` : '0%',
+                      }}
+                    />
+                  </span>
+                  <span className="ys-month-label">{month.label}</span>
+                </div>
+              );
+            })}
+          </div>
+          {recap.bestMonth && (
+            <p className="ys-text ys-text-muted">
+              Лучший месяц — {recap.bestMonth.label},{' '}
+              {fmtKm(recap.bestMonth.km)} км
+            </p>
+          )}
+        </SlideShell>
+      ),
+    });
+
+    // 4. Ритм года
+    list.push({
+      key: 'rhythm',
+      theme: 'rhythm',
+      label: 'Ритм',
+      node: (
+        <SlideShell recap={recap} theme="rhythm">
+          <span className="ys-eyebrow">Ритм года</span>
+          <h2 className="ys-title">{recap.activeDays} дней с бегом</h2>
+          <p className="ys-text ys-text-muted">
+            {recap.activeDays > 0
+              ? `Примерно каждый ${Math.max(
+                  1,
+                  Math.round(recap.daysTotal / recap.activeDays)
+                )}-й день года`
+              : ''}
+          </p>
+          <div className="ys-grid">
+            <div className="ys-cell">
+              <span>Пробежек</span>
+              <b>{recap.runs}</b>
+            </div>
+            <div className="ys-cell">
+              <span>Качественных</span>
+              <b>{recap.qualityRuns}</b>
+            </div>
+            {recap.favoriteWeekday && (
+              <div className="ys-cell">
+                <span>Любимый день</span>
+                <b>
+                  {WEEKDAY_FULL[recap.favoriteWeekday.label] ??
+                    recap.favoriteWeekday.label}
+                </b>
+              </div>
+            )}
+            {recap.timeOfDay && (
+              <div className="ys-cell">
+                <span>Любимое время</span>
+                <b>
+                  {TIME_TITLES[recap.timeOfDay.key] ?? recap.timeOfDay.label}
+                </b>
+              </div>
+            )}
+          </div>
+        </SlideShell>
+      ),
+    });
+
+    // 5. Рекорды
+    list.push({
+      key: 'records',
+      theme: 'records',
+      label: 'Рекорды',
+      node: (
+        <SlideShell recap={recap} theme="records">
+          <span className="ys-eyebrow">Рекорды</span>
+          <h2 className="ys-title">Личные вершины</h2>
+          <div className="ys-rows">
+            {recap.longest && (
+              <div className="ys-row">
+                <span>Самая длинная пробежка</span>
+                <b>{fmtKm(recap.longest.km)} км</b>
+                <small>
+                  {[
+                    recap.longest.date ? fmtShort(recap.longest.date) : null,
+                    recap.longest.durationSec
+                      ? fmtSec(recap.longest.durationSec)
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              </div>
+            )}
+            {recap.bestWeek && (
+              <div className="ys-row">
+                <span>Лучшая неделя</span>
+                <b>{fmtKm(recap.bestWeek.km)} км</b>
+                <small>
+                  {fmtShort(recap.bestWeek.start)} —{' '}
+                  {fmtShort(recap.bestWeek.end)}
+                </small>
+              </div>
+            )}
+            {recap.streak && recap.streak.days > 1 && (
+              <div className="ys-row">
+                <span>Серия дней подряд</span>
+                <b>{recap.streak.days} дн.</b>
+                <small>
+                  {fmtShort(recap.streak.start)} — {fmtShort(recap.streak.end)}
+                </small>
+              </div>
+            )}
+          </div>
+        </SlideShell>
+      ),
+    });
+
+    // 6. Скорость и сердце
+    list.push({
+      key: 'speed',
+      theme: 'speed',
+      label: 'Темп и пульс',
+      node: (
+        <SlideShell recap={recap} theme="speed">
+          <span className="ys-eyebrow">Скорость и сердце</span>
+          <div className="ys-big">
+            {fmtPace(recap.avgPaceSec)} <small>/км</small>
+          </div>
+          <p className="ys-text ys-text-muted">средний темп</p>
+          <div className="ys-grid">
+            <div className="ys-cell">
+              <span>Средний пульс</span>
+              <b>
+                {recap.avgHr != null ? `${recap.avgHr} уд/мин` : '—'}
+              </b>
+            </div>
+            <div className="ys-cell">
+              <span>Время в беге</span>
+              <b>{fmtLongDuration(recap.seconds)}</b>
+            </div>
+            <div className="ys-cell">
+              <span>Набор высоты</span>
+              <b>{fmtNumber(recap.elevationGain)} м</b>
+            </div>
+            <div className="ys-cell">
+              <span>Стартов</span>
+              <b>{recap.races.length}</b>
+            </div>
+          </div>
+        </SlideShell>
+      ),
+    });
+
+    // 7. Старты года (если были)
+    if (recap.races.length > 0) {
+      list.push({
+        key: 'races',
+        theme: 'races',
+        label: 'Старты',
+        node: (
+          <SlideShell recap={recap} theme="races">
+            <span className="ys-eyebrow">Старты года</span>
+            <h2 className="ys-title">
+              {recap.races.length}{' '}
+              {recap.races.length === 1 ? 'старт' : 'старта'}
+            </h2>
+            <div className="ys-races">
+              {recap.races.slice(0, 5).map((race) => (
+                <div
+                  className="ys-race"
+                  key={`${race.date}-${race.name ?? ''}-${race.distanceKm}`}
+                >
+                  <div className="ys-race-main">
+                    <b>{race.name ?? 'Старт'}</b>
+                    <small>
+                      {fmtShort(race.date)} · {fmtKm(race.distanceKm)} км
+                    </small>
+                  </div>
+                  <div className="ys-race-result">
+                    <b>{fmtSec(race.timeSec)}</b>
+                    {race.paceSec != null && (
+                      <small>{fmtPace(race.paceSec)} /км</small>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {recap.races.length > 5 && (
+                <span className="ys-text ys-text-muted">
+                  и ещё {recap.races.length - 5} стартов
+                </span>
+              )}
+            </div>
+          </SlideShell>
+        ),
+      });
+    }
+
+    // Финальный слайд
+    list.push({
+      key: 'final',
+      theme: 'final',
+      label: 'Итог',
+      node: (
+        <SlideShell recap={recap} theme="final">
+          {recap.prevYearKm != null && recap.deltaPct != null ? (
+            <>
+              <span className="ys-eyebrow">К прошлому году</span>
+              <div className="ys-big ys-big-xl">
+                {fmtDelta(recap.deltaPct)}
+              </div>
+              <p className="ys-text ys-text-strong">
+                {fmtKm(recap.prevYearKm)} км в {recap.year - 1} году →{' '}
+                {fmtKm(recap.km)} км в {recap.year}
+              </p>
+              <p className="ys-text ys-text-muted">
+                {recap.deltaPct > 0
+                  ? 'Объём вырос — база стала прочнее.'
+                  : recap.deltaPct < 0
+                    ? 'Год на восстановление — тоже часть плана.'
+                    : 'Объём остался на уровне прошлого года.'}
+              </p>
+            </>
+          ) : (
+            <>
+              <span className="ys-eyebrow">Следующая глава</span>
+              <h2 className="ys-title ys-title-lg">{recap.year + 1}</h2>
+              <p className="ys-text">
+                {fmtKmBig(recap.km)} км позади. Впереди — новые километры,
+                старты и личные вершины.
+              </p>
+            </>
+          )}
+          <div className="ys-final-mark">
+            <AppIcon name="emoji_events" size={26} />
+            <span>Беговой год в СмитРан</span>
+          </div>
+        </SlideShell>
+      ),
+    });
+
+    return list;
+  }, [recap, maxMonthKm]);
+
+  const scrollToSlide = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const container = scrollRef.current;
+      const el = slideRefs.current[index];
+      if (!container || !el) return;
+      const left =
+        el.offsetLeft -
+        container.offsetLeft -
+        (container.clientWidth - el.clientWidth) / 2;
+      container.scrollTo({ left: Math.max(0, left), behavior });
+    },
+    []
+  );
+
+  const go = useCallback(
+    (delta: number) => {
+      const next = Math.max(0, Math.min(slides.length - 1, active + delta));
+      setActive(next);
+      scrollToSlide(next);
+    },
+    [active, slides.length, scrollToSlide]
+  );
+
+  const onScroll = useCallback(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const center =
+      container.scrollLeft +
+      container.clientWidth / 2 -
+      container.offsetLeft;
+    let nearest = 0;
+    let best = Number.POSITIVE_INFINITY;
+    slideRefs.current.forEach((el, index) => {
+      if (!el) return;
+      const elCenter = el.offsetLeft + el.clientWidth / 2;
+      const dist = Math.abs(elCenter - center);
+      if (dist < best) {
+        best = dist;
+        nearest = index;
+      }
+    });
+    setActive(nearest);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        go(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [go]);
+
+  const saveCurrent = async () => {
+    const el = slideRefs.current[active];
+    if (!el) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await document.fonts.ready;
+      const html2canvas = (await import('html2canvas')).default;
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
+      const scale = Math.max(2, 1080 / width);
+      const canvas = await html2canvas(el, {
+        scale,
+        backgroundColor: '#12161f',
+        useCORS: true,
+        logging: false,
+        width,
+        height,
+        windowWidth: width,
+        windowHeight: height,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: (doc) => {
+          const container = doc.querySelector<HTMLElement>(
+            '.year-story-scroll'
+          );
+          if (container) container.scrollLeft = 0;
+        },
+      });
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/png')
+      );
+      if (!blob) throw new Error('no_blob');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `smthrun-itogi-${recap.year}-${String(active + 1).padStart(
+        2,
+        '0'
+      )}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      canvas.width = 0;
+      canvas.height = 0;
+      setNotice('Слайд сохранён в загрузки');
+    } catch {
+      setError('Не удалось сохранить слайд');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="year-story">
+      <div className="year-story-bar">
+        <div className="year-story-progress" aria-hidden="true">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.key}
+              type="button"
+              className={`year-story-seg${
+                index < active ? ' is-done' : ''
+              }${index === active ? ' is-active' : ''}`}
+              tabIndex={-1}
+              onClick={() => {
+                setActive(index);
+                scrollToSlide(index);
+              }}
+            />
+          ))}
+        </div>
+        <span className="year-story-counter">
+          {active + 1} / {slides.length}
+        </span>
+      </div>
+
+      <div className="year-story-stage">
+        <button
+          type="button"
+          className="year-story-arrow is-prev"
+          aria-label="Предыдущий слайд"
+          disabled={active === 0}
+          onClick={() => go(-1)}
+        >
+          <AppIcon name="chevron_left" size={24} />
+        </button>
+        <div
+          className="year-story-scroll"
+          ref={scrollRef}
+          onScroll={onScroll}
+          aria-label="Слайды итогов года"
+        >
+          {slides.map((slide, index) => (
+            <section
+              key={slide.key}
+              ref={(el) => {
+                slideRefs.current[index] = el;
+              }}
+              className={`year-slide ys-slide-${slide.theme}`}
+              aria-roledescription="slide"
+              aria-label={`${index + 1} из ${slides.length}: ${slide.label}`}
+            >
+              {slide.node}
+            </section>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="year-story-arrow is-next"
+          aria-label="Следующий слайд"
+          disabled={active === slides.length - 1}
+          onClick={() => go(1)}
+        >
+          <AppIcon name="chevron_right" size={24} />
+        </button>
+      </div>
+
+      <div className="year-story-dots" aria-hidden="true">
+        {slides.map((slide, index) => (
+          <span
+            key={slide.key}
+            className={`year-story-dot${index === active ? ' is-active' : ''}`}
+          />
+        ))}
+      </div>
+
+      <div className="year-story-actions">
+        <Button disabled={saving} onClick={() => void saveCurrent()}>
+          <AppIcon name="download" size={17} />
+          <span>{saving ? 'Сохраняем…' : 'Сохранить слайд'}</span>
+        </Button>
+        <span className="year-story-hint">
+          Листай свайпом, стрелками или клавишами ← →
+        </span>
+      </div>
+      {(notice || error) && (
+        <div className={error ? 'year-story-msg is-error' : 'year-story-msg'}>
+          {error ?? notice}
+        </div>
+      )}
+    </div>
+  );
+}

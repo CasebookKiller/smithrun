@@ -386,7 +386,7 @@ export default function App() {
     };
   }, [retryTick]);
 
-  const navigate = (next: View, raceId?: string) => {
+  const navigate = (next: View, raceId?: string, year?: number) => {
     if (next !== 'prepare') setPrepareAutoCreate(false);
     if (next !== 'account') setAccountFocusImport(false);
     if (next !== 'training') setFocusTrainingCurrentWeek(false);
@@ -422,7 +422,7 @@ export default function App() {
                     : next === 'methodology'
                       ? '#/methodology'
                       : next === 'year'
-                        ? `#/year/${new Date().getFullYear()}`
+                        ? `#/year/${year ?? new Date().getFullYear()}`
                         : '';
     // Путь сбрасываем на корень: иначе /learn/... перебивает хеш-маршрут
     // и приложение застревает на странице знаний.
@@ -685,6 +685,7 @@ export default function App() {
           navigate('prepare');
         }}
         onOpenTraining={() => navigate('training')}
+        onOpenYear={() => navigate('year')}
         focusImport={accountFocusImport}
       />
     );
@@ -703,7 +704,7 @@ export default function App() {
         navigate('training');
       }}
       onOpenNotes={() => navigate('notes')}
-      onOpenYear={() => navigate('year')}
+      onOpenYear={(year) => navigate('year', undefined, year)}
     />
   );
 }

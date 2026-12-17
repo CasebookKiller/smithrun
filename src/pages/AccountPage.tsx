@@ -32,6 +32,7 @@ interface Props {
   onHome: () => void;
   onOpenPrepare: () => void;
   onOpenTraining: () => void;
+  onOpenYear: () => void;
   /** Открыть раздел «Устройства» при переходе из «Данных для прогноза». */
   focusImport?: boolean;
 }
@@ -110,6 +111,7 @@ export default function AccountPage({
   onHome,
   onOpenPrepare,
   onOpenTraining,
+  onOpenYear,
   focusImport = false,
 }: Props) {
   const isOwner = user.role === 'owner';
@@ -739,6 +741,22 @@ export default function AccountPage({
           <div className="account-row">
             <span className="account-label">Роль</span>
             <b>{ROLE_LABELS[user.role]}</b>
+          </div>
+        </section>
+
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="emoji_events" size={20} /> Итоги года
+            </span>
+            <Button size="small" text onClick={onOpenYear}>
+              <span>Открыть</span>
+              <AppIcon name="chevron_right" size={18} />
+            </Button>
+          </div>
+          <div className="account-hint">
+            Свайп-слайды года: километры, рекорды, старты и тип года. Слайды
+            можно сохранить в PNG.
           </div>
         </section>
 

@@ -22,7 +22,7 @@ interface Props {
   onOpenTraining: () => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
-  onOpenYear: () => void;
+  onOpenYear: (year: number) => void;
 }
 
 export default function TimelinePage({
@@ -40,6 +40,33 @@ export default function TimelinePage({
   const [surveyPrefill, setSurveyPrefill] = useState<
     Awaited<ReturnType<typeof api.accountSurvey>>['prefill'] | null
   >(null);
+  // Баннер «Итоги года» живёт только в декабре и январе: в январе
+  // показываем итоги прошлого года. Его можно закрыть крестиком.
+  const now = new Date();
+  const bannerYear =
+    now.getMonth() === 11
+      ? now.getFullYear()
+      : now.getMonth() === 0
+        ? now.getFullYear() - 1
+        : null;
+  const [dismissedYear, setDismissedYear] = useState<number | null>(() => {
+    try {
+      const raw = localStorage.getItem('smithrun_year_banner_dismissed');
+      return raw ? Number(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const showYearBanner = bannerYear != null && dismissedYear !== bannerYear;
+  const dismissYearBanner = () => {
+    if (bannerYear == null) return;
+    setDismissedYear(bannerYear);
+    try {
+      localStorage.setItem('smithrun_year_banner_dismissed', String(bannerYear));
+    } catch {
+      // localStorage может быть недоступен — не критично.
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -127,20 +154,33 @@ export default function TimelinePage({
       </header>
 
       <main className="timeline-main">
-        <button
-          type="button"
-          className="year-recap-banner"
-          onClick={onOpenYear}
-        >
-          <span className="year-recap-banner-icon">
-            <AppIcon name="emoji_events" size={22} />
-          </span>
-          <span className="year-recap-banner-text">
-            <b>Итоги {new Date().getFullYear()} года</b>
-            <span>Километры, рекорды, старты и тип года</span>
-          </span>
-          <AppIcon name="chevron_right" size={20} />
-        </button>
+        {showYearBanner && bannerYear != null && (
+          <div className="year-recap-banner">
+            <button
+              type="button"
+              className="year-recap-banner-main"
+              onClick={() => onOpenYear(bannerYear)}
+            >
+              <span className="year-recap-banner-icon">
+                <AppIcon name="emoji_events" size={22} />
+              </span>
+              <span className="year-recap-banner-text">
+                <b>Итоги {bannerYear} года</b>
+                <span>Свайп-слайды: километры, рекорды, старты и тип года</span>
+              </span>
+              <AppIcon name="chevron_right" size={20} />
+            </button>
+            <button
+              type="button"
+              className="year-recap-banner-close"
+              aria-label="Скрыть баннер «Итоги года»"
+              title="Скрыть"
+              onClick={dismissYearBanner}
+            >
+              <AppIcon name="close" size={18} />
+            </button>
+          </div>
+        )}
         <Dashboard
           userId={user.id}
           onOpenPrepare={onOpenPrepare}
