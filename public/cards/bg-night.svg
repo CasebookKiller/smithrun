@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset="0.5" stop-color="#111a27"/>
+      <stop offset="1" stop-color="#182131"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe2a8" stop-opacity="1"/>
+      <stop offset="0.2" stop-color="#f0b256" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#e8a838" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#212c3c"/>
+      <stop offset="1" stop-color="#0b1119"/>
+    </linearGradient>
+    <linearGradient id="wet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8a838" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vig2" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04060a" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#nightSky)"/>
+
+  <g fill="#ffffff" opacity="0.55">
+    <circle cx="120" cy="170" r="2"/>
+    <circle cx="280" cy="90" r="1.5"/>
+    <circle cx="470" cy="150" r="2.1"/>
+    <circle cx="700" cy="105" r="1.7"/>
+    <circle cx="900" cy="200" r="2"/>
+    <circle cx="820" cy="80" r="1.4"/>
+    <circle cx="360" cy="260" r="1.5"/>
+  </g>
+
+  <!-- дальний город -->
+  <g fill="#0c131d">
+    <rect x="0" y="760" width="130" height="330"/>
+    <rect x="120" y="690" width="110" height="400"/>
+    <rect x="225" y="790" width="90" height="300"/>
+    <rect x="310" y="640" width="120" height="450"/>
+    <rect x="425" y="740" width="100" height="350"/>
+    <rect x="520" y="700" width="90" height="390"/>
+    <rect x="605" y="780" width="130" height="310"/>
+    <rect x="730" y="660" width="110" height="430"/>
+    <rect x="835" y="730" width="100" height="360"/>
+    <rect x="930" y="680" width="150" height="410"/>
+  </g>
+  <g fill="#e8a838" opacity="0.55">
+    <rect x="150" y="760" width="10" height="16"/>
+    <rect x="190" y="820" width="10" height="16"/>
+    <rect x="345" y="700" width="10" height="16"/>
+    <rect x="385" y="780" width="10" height="16"/>
+    <rect x="560" y="760" width="10" height="16"/>
+    <rect x="760" y="720" width="10" height="16"/>
+    <rect x="800" y="800" width="10" height="16"/>
+    <rect x="970" y="750" width="10" height="16"/>
+    <rect x="1015" y="830" width="10" height="16"/>
+    <rect x="250" y="850" width="10" height="16"/>
+    <rect x="630" y="840" width="10" height="16"/>
+    <rect x="870" y="800" width="10" height="16"/>
+  </g>
+
+  <!-- фонари -->
+  <g>
+    <circle cx="140" cy="1050" r="210" fill="url(#lamp)"/>
+    <circle cx="140" cy="1050" r="22" fill="#ffe6b8"/>
+    <rect x="136" y="1050" width="8" height="470" fill="#0a1018"/>
+
+    <circle cx="940" cy="1110" r="220" fill="url(#lamp)"/>
+    <circle cx="940" cy="1110" r="22" fill="#ffe6b8"/>
+    <rect x="936" y="1110" width="8" height="440" fill="#0a1018"/>
+
+    <circle cx="360" cy="1170" r="140" fill="url(#lamp)" opacity="0.8"/>
+    <circle cx="360" cy="1170" r="15" fill="#ffe6b8"/>
+    <rect x="357" y="1170" width="6" height="360" fill="#0a1018"/>
+
+    <circle cx="720" cy="1200" r="150" fill="url(#lamp)" opacity="0.8"/>
+    <circle cx="720" cy="1200" r="15" fill="#ffe6b8"/>
+    <rect x="717" y="1200" width="6" height="340" fill="#0a1018"/>
+  </g>
+
+  <!-- мост и дорога -->
+  <path d="M0 1500 L1080 1390 L1080 1920 L0 1920 Z" fill="url(#road)"/>
+  <path d="M0 1500 L1080 1390" stroke="#2b374a" stroke-width="10"/>
+  <path d="M490 1320 L590 1320 L880 1920 L200 1920 Z" fill="#131d2a" opacity="0.85"/>
+  <path d="M0 1920 L410 1370" stroke="#e8a838" stroke-width="5" opacity="0.35" stroke-dasharray="46 44"/>
+  <path d="M1080 1920 L670 1370" stroke="#e8a838" stroke-width="5" opacity="0.35" stroke-dasharray="46 44"/>
+  <path d="M470 1430 L320 1920 M610 1430 L760 1920" stroke="#263347" stroke-width="6"/>
+
+  <!-- отражения на мокром асфальте -->
+  <ellipse cx="140" cy="1740" rx="130" ry="260" fill="url(#wet)"/>
+  <ellipse cx="940" cy="1780" rx="150" ry="240" fill="url(#wet)"/>
+  <ellipse cx="540" cy="1880" rx="300" ry="120" fill="url(#wet)" opacity="0.6"/>
+
+  <!-- бегун вдали -->
+  <g transform="translate(540 1488)" fill="#060a10" opacity="0.95">
+    <circle cx="0" cy="-56" r="12"/>
+    <path d="M-7 -43 C-2 -47 8 -45 12 -39 L21 -6 L7 -4 L0 -21 L-18 2 L-30 -3 L-12 -29 Z"/>
+    <path d="M6 -10 L30 22 L20 30 L-4 4 Z"/>
+    <path d="M-12 -29 L-34 -13 L-28 -3 L-4 -21 Z"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#vig2)"/>
+</svg>

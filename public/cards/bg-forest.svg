@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="forestSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1214"/>
+      <stop offset="0.42" stop-color="#172a28"/>
+      <stop offset="0.62" stop-color="#49513a"/>
+      <stop offset="1" stop-color="#0d1413"/>
+    </linearGradient>
+    <radialGradient id="sunbeam" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe0a0" stop-opacity="0.9"/>
+      <stop offset="0.3" stop-color="#e8a838" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d7a75f" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#d7a75f" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#d7a75f" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vig3" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#030605" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#forestSky)"/>
+
+  <!-- солнце и лучи -->
+  <circle cx="540" cy="980" r="470" fill="url(#sunbeam)"/>
+  <circle cx="540" cy="980" r="120" fill="#ffdda0" opacity="0.75"/>
+  <g fill="#ffd58a" opacity="0.1">
+    <path d="M500 860 L40 530 L150 450 L560 820 Z"/>
+    <path d="M580 860 L1040 520 L950 440 L520 820 Z"/>
+    <path d="M520 900 L180 1920 L420 1920 L560 930 Z"/>
+    <path d="M560 900 L900 1920 L680 1920 L520 930 Z"/>
+  </g>
+
+  <!-- дальние ели -->
+  <g fill="#11201e" opacity="0.75">
+    <path d="M80 1300 L170 880 L260 1300 Z"/>
+    <path d="M180 1340 L280 960 L380 1340 Z"/>
+    <path d="M760 1320 L860 930 L960 1320 Z"/>
+    <path d="M900 1340 L1000 900 L1100 1340 Z"/>
+  </g>
+
+  <!-- туман -->
+  <rect x="0" y="1120" width="1080" height="260" fill="url(#mist)"/>
+
+  <!-- ближние ели по краям -->
+  <g fill="#0a1412">
+    <path d="M0 420 L0 1920 L260 1920 L150 1650 L240 1680 L120 1400 L210 1430 L90 1130 L190 1160 L70 860 L170 890 L50 600 L150 630 L0 330 Z"/>
+    <path d="M1080 360 L1080 1920 L820 1920 L930 1630 L840 1660 L960 1380 L870 1410 L990 1110 L890 1140 L1010 850 L910 880 L1030 590 L930 620 L1080 300 Z"/>
+  </g>
+
+  <!-- тропа -->
+  <path d="M430 1300 C450 1480 380 1680 220 1920 L860 1920 C700 1680 630 1480 650 1300 Z" fill="#121b18"/>
+  <path d="M500 1370 C510 1520 470 1700 380 1920 L640 1920 C580 1700 560 1520 570 1370 Z" fill="#1a2520" opacity="0.9"/>
+  <path d="M0 1920 C220 1760 360 1710 540 1710 C720 1710 860 1760 1080 1920 Z" fill="#080e0c" opacity="0.85"/>
+
+  <!-- бегун вдали -->
+  <g transform="translate(540 1470)" fill="#070b0a" opacity="0.95">
+    <circle cx="0" cy="-56" r="12"/>
+    <path d="M-7 -43 C-2 -47 8 -45 12 -39 L21 -6 L7 -4 L0 -21 L-18 2 L-30 -3 L-12 -29 Z"/>
+    <path d="M6 -10 L30 22 L20 30 L-4 4 Z"/>
+    <path d="M-12 -29 L-34 -13 L-28 -3 L-4 -21 Z"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#vig3)"/>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="trackSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070b13"/>
+      <stop offset="0.45" stop-color="#121a2a"/>
+      <stop offset="0.62" stop-color="#2a2a30"/>
+      <stop offset="1" stop-color="#0d0f14"/>
+    </linearGradient>
+    <radialGradient id="flood" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff0cc" stop-opacity="1"/>
+      <stop offset="0.18" stop-color="#f2b65c" stop-opacity="0.8"/>
+      <stop offset="0.5" stop-color="#e8a838" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trackRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d2424"/>
+      <stop offset="0.5" stop-color="#6e3330"/>
+      <stop offset="1" stop-color="#2a1b1d"/>
+    </linearGradient>
+    <linearGradient id="infield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2c26"/>
+      <stop offset="1" stop-color="#101813"/>
+    </linearGradient>
+    <radialGradient id="vig4" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#030508" stop-opacity="0.72"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#trackSky)"/>
+
+  <g fill="#ffffff" opacity="0.45">
+    <circle cx="130" cy="120" r="1.8"/>
+    <circle cx="330" cy="80" r="1.4"/>
+    <circle cx="560" cy="140" r="2"/>
+    <circle cx="780" cy="90" r="1.6"/>
+    <circle cx="960" cy="170" r="1.9"/>
+  </g>
+
+  <!-- прожекторы -->
+  <g>
+    <circle cx="130" cy="560" r="420" fill="url(#flood)"/>
+    <circle cx="950" cy="560" r="420" fill="url(#flood)"/>
+    <rect x="126" y="560" width="8" height="540" fill="#0a0e15"/>
+    <rect x="946" y="560" width="8" height="540" fill="#0a0e15"/>
+    <circle cx="130" cy="560" r="26" fill="#fff0cc"/>
+    <circle cx="950" cy="560" r="26" fill="#fff0cc"/>
+  </g>
+
+  <!-- трибуны -->
+  <path d="M0 1130 L1080 1130 L1080 1190 L0 1190 Z" fill="#0c121c"/>
+  <path d="M0 1080 L1080 1080 L1080 1130 L0 1130 Z" fill="#101825" opacity="0.8"/>
+  <g fill="#e8a838" opacity="0.35">
+    <rect x="120" y="1105" width="60" height="6"/>
+    <rect x="300" y="1105" width="80" height="6"/>
+    <rect x="700" y="1105" width="70" height="6"/>
+    <rect x="880" y="1105" width="60" height="6"/>
+  </g>
+
+  <!-- поле внутри -->
+  <ellipse cx="540" cy="1430" rx="480" ry="300" fill="url(#infield)"/>
+
+  <!-- беговые дорожки -->
+  <path d="M0 1920 C120 1560 380 1320 540 1320 C700 1320 960 1560 1080 1920 L0 1920 Z" fill="url(#trackRed)"/>
+  <g fill="none" stroke="#f0d9c0" stroke-linecap="round">
+    <path d="M150 1920 C250 1620 430 1430 540 1430 C650 1430 830 1620 930 1920" stroke-width="5" opacity="0.35"/>
+    <path d="M290 1920 C365 1680 470 1540 540 1540 C610 1540 715 1680 790 1920" stroke-width="5" opacity="0.28"/>
+    <path d="M430 1920 C475 1740 520 1650 540 1650 C560 1650 605 1740 650 1920" stroke-width="5" opacity="0.22"/>
+  </g>
+  <g fill="#e8a838" opacity="0.42">
+    <path d="M100 1920 C220 1600 396 1350 540 1350 C684 1350 860 1600 980 1920 L940 1920 C828 1624 664 1390 540 1390 C416 1390 252 1624 140 1920 Z"/>
+  </g>
+
+  <!-- отблески прожекторов на дорожке -->
+  <ellipse cx="300" cy="1760" rx="230" ry="90" fill="#e8a838" opacity="0.08"/>
+  <ellipse cx="780" cy="1760" rx="230" ry="90" fill="#e8a838" opacity="0.08"/>
+
+  <!-- бегун вдали -->
+  <g transform="translate(540 1410)" fill="#0a0c0f" opacity="0.95">
+    <circle cx="0" cy="-48" r="10"/>
+    <path d="M-6 -37 C-2 -40 7 -39 10 -34 L18 -5 L6 -3 L0 -18 L-15 2 L-26 -2 L-10 -25 Z"/>
+    <path d="M5 -8 L26 19 L17 26 L-3 4 Z"/>
+    <path d="M-10 -25 L-29 -11 L-24 -2 L-3 -18 Z"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#vig4)"/>
+</svg>

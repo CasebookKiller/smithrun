@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#141d2d"/>
+      <stop offset="0.38" stop-color="#3d3f55"/>
+      <stop offset="0.62" stop-color="#b36e48"/>
+      <stop offset="0.78" stop-color="#d98a4a"/>
+      <stop offset="1" stop-color="#17222c"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd08a" stop-opacity="0.95"/>
+      <stop offset="0.32" stop-color="#f0a955" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c07c4c" stop-opacity="0.55"/>
+      <stop offset="0.25" stop-color="#3a3a46" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#0f1720"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2b3d"/>
+      <stop offset="1" stop-color="#141d29"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131c28"/>
+      <stop offset="1" stop-color="#0c1119"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05070b" stop-opacity="0.65"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <!-- звёзды -->
+  <g fill="#ffffff" opacity="0.5">
+    <circle cx="140" cy="160" r="2"/>
+    <circle cx="320" cy="110" r="1.6"/>
+    <circle cx="510" cy="190" r="2.2"/>
+    <circle cx="760" cy="120" r="1.8"/>
+    <circle cx="930" cy="230" r="2"/>
+    <circle cx="650" cy="80" r="1.4"/>
+    <circle cx="220" cy="300" r="1.5"/>
+    <circle cx="860" cy="340" r="1.6"/>
+  </g>
+
+  <!-- солнце -->
+  <circle cx="360" cy="1080" r="460" fill="url(#sunGlow)"/>
+  <circle cx="360" cy="1080" r="150" fill="#ffd391" opacity="0.9"/>
+  <circle cx="360" cy="1080" r="132" fill="#ffe0ad" opacity="0.55"/>
+
+  <!-- дальние горы -->
+  <path d="M0 1180 L170 1085 L310 1150 L470 1030 L640 1140 L820 1050 L1080 1160 L1080 1330 L0 1330 Z" fill="url(#hill1)" opacity="0.92"/>
+  <path d="M0 1240 L230 1160 L420 1225 L610 1145 L800 1215 L1080 1150 L1080 1370 L0 1370 Z" fill="#182432" opacity="0.95"/>
+
+  <!-- река и отражение -->
+  <rect x="0" y="1300" width="1080" height="360" fill="url(#water)"/>
+  <g opacity="0.5">
+    <rect x="210" y="1340" width="300" height="8" rx="4" fill="#f3b46a"/>
+    <rect x="250" y="1385" width="220" height="7" rx="3.5" fill="#e8a838"/>
+    <rect x="180" y="1440" width="360" height="8" rx="4" fill="#d98a4a"/>
+    <rect x="290" y="1500" width="140" height="6" rx="3" fill="#f3b46a"/>
+    <rect x="150" y="1560" width="420" height="7" rx="3.5" fill="#c97a45" opacity="0.7"/>
+  </g>
+
+  <!-- набережная и дорожка -->
+  <path d="M0 1650 L1080 1590 L1080 1920 L0 1920 Z" fill="url(#hill2)"/>
+  <path d="M0 1700 C240 1660 420 1720 640 1680 C820 1648 960 1636 1080 1640 L1080 1740 C900 1734 780 1760 610 1780 C400 1805 200 1790 0 1810 Z" fill="#1c2733" opacity="0.9"/>
+  <path d="M0 1810 C260 1785 520 1830 760 1800 C900 1782 1000 1775 1080 1780" fill="none" stroke="#e8a838" stroke-width="4" opacity="0.32" stroke-linecap="round"/>
+
+  <!-- силуэт бегуна вдали -->
+  <g transform="translate(690 1552)" fill="#0a0f16" opacity="0.92">
+    <circle cx="0" cy="-58" r="12"/>
+    <path d="M-7 -44 C-2 -48 8 -46 12 -40 L21 -6 L7 -4 L0 -22 L-18 2 L-30 -3 L-12 -30 Z"/>
+    <path d="M6 -10 L30 22 L20 30 L-4 4 Z"/>
+    <path d="M-12 -30 L-34 -14 L-28 -4 L-4 -22 Z"/>
+  </g>
+
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>

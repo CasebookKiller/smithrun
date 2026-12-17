@@ -3653,6 +3653,67 @@ body::before {
   font-size: 0.84rem;
 }
 
+.share-card-bgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.share-card-bg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  width: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8b93a7;
+  font-size: 0.58rem;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.share-card-bg img,
+.share-card-bg i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 70px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.share-card-bg i {
+  font-style: normal;
+}
+
+.share-card-bg.is-dark i {
+  background: linear-gradient(160deg, #26324a, #0d1118 70%);
+}
+
+.share-card-bg.is-add i {
+  background: rgba(255, 255, 255, 0.03);
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #c8cedb;
+}
+
+.share-card-bg.is-on img,
+.share-card-bg.is-on i {
+  border-color: #e8a838;
+  border-style: solid;
+}
+
+.share-card-bg.is-on span {
+  color: #f3d8a5;
+}
+
 .share-card-preview {
   display: flex;
   justify-content: center;

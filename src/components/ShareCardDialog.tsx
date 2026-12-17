@@ -32,6 +32,15 @@ const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
   { id: 'elevation', label: 'Высота' },
 ];
 
+/** Фирменные фоны карточки. Первый — по умолчанию. */
+const CARD_BACKGROUNDS = [
+  { id: 'dawn', label: 'Рассвет', src: '/cards/bg-dawn.svg' },
+  { id: 'night', label: 'Ночной город', src: '/cards/bg-night.svg' },
+  { id: 'forest', label: 'Лес', src: '/cards/bg-forest.svg' },
+  { id: 'track', label: 'Стадион', src: '/cards/bg-track.svg' },
+];
+const DEFAULT_BG = CARD_BACKGROUNDS[0].id;
+
 const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
   story: { w: 1080, h: 1920 },
   square: { w: 1080, h: 1080 },
@@ -787,17 +796,22 @@ function drawCard(
   drawFooter(ctx, W, H, margin, logo, compact);
 }
 
-let logoPromise: Promise<HTMLImageElement | null> | null = null;
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  const cached = imageCache.get(src);
+  if (cached) return cached;
+  const promise = new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  imageCache.set(src, promise);
+  return promise;
+}
+
 function loadLogo(): Promise<HTMLImageElement | null> {
-  if (!logoPromise) {
-    logoPromise = new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = withBase('/logo-smithrun.svg');
-    });
-  }
-  return logoPromise;
+  return loadImage(withBase('/logo-smithrun.svg'));
 }
 
 export default function ShareCardDialog({
@@ -816,13 +830,28 @@ export default function ShareCardDialog({
   const [template, setTemplate] = useState<CardTemplate>('stats');
   const [chartMetric, setChartMetric] = useState<ChartMetric>('hr');
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
-  const [bgMode, setBgMode] = useState<'dark' | 'photo'>('dark');
+  const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const defaultTitle = run ? defaultCardTitle(run) : '';
   const cardTitle = (customTitle ?? defaultTitle).trim();
+  const background = useMemo(() => {
+    if (bgChoice === 'dark') {
+      return { src: null as string | null, photo: null as HTMLImageElement | null };
+    }
+    if (bgChoice === 'custom') {
+      return { src: null as string | null, photo };
+    }
+    const preset =
+      CARD_BACKGROUNDS.find((item) => item.id === bgChoice) ??
+      CARD_BACKGROUNDS[0];
+    return {
+      src: withBase(preset.src) as string | null,
+      photo: null as HTMLImageElement | null,
+    };
+  }, [bgChoice, photo]);
 
   const lineMetrics = useMemo(
     () => (run ? availableChartMetrics(run) : []),
@@ -842,9 +871,15 @@ export default function ShareCardDialog({
   }, [visible, template, chart]);
 
   useEffect(() => {
+    if (!visible) return;
+    for (const item of CARD_BACKGROUNDS) {
+      void loadImage(withBase(item.src));
+    }
+  }, [visible]);
+
+  useEffect(() => {
     if (!visible || !run) return;
     let cancelled = false;
-    const activePhoto = bgMode === 'photo' ? photo : null;
     const paint = async () => {
       try {
         await document.fonts.ready;
@@ -857,6 +892,9 @@ export default function ShareCardDialog({
         // Шрифт не критичен — отрисуем системным.
       }
       const logo = await loadLogo();
+      const bgImage =
+        background.photo ??
+        (background.src ? await loadImage(background.src) : null);
       if (cancelled || !canvasRef.current) return;
       drawCard(
         canvasRef.current,
@@ -865,7 +903,7 @@ export default function ShareCardDialog({
         template,
         chart,
         logo,
-        activePhoto,
+        bgImage,
         cardTitle
       );
     };
@@ -873,12 +911,12 @@ export default function ShareCardDialog({
     return () => {
       cancelled = true;
     };
-  }, [visible, run, format, template, chart, photo, bgMode, cardTitle]);
+  }, [visible, run, format, template, chart, background, cardTitle]);
 
   useEffect(() => {
     if (!visible) {
       setNotice(null);
-      setBgMode('dark');
+      setBgChoice(DEFAULT_BG);
       setPhoto(null);
       setCustomTitle(null);
       if (photoUrlRef.current) {
@@ -912,7 +950,7 @@ export default function ShareCardDialog({
       if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
       photoUrlRef.current = url;
       setPhoto(img);
-      setBgMode('photo');
+      setBgChoice('custom');
       setNotice(null);
     };
     img.onerror = () => {
@@ -1081,34 +1119,63 @@ export default function ShareCardDialog({
               </div>
             </div>
           )}
-          <div className="share-card-group">
+          <div className="share-card-group share-card-group--wide">
             <span>Фон</span>
-            <div className="share-card-chips">
+            <div className="share-card-bgs">
+              {CARD_BACKGROUNDS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`share-card-bg${
+                    bgChoice === item.id ? ' is-on' : ''
+                  }`}
+                  title={item.label}
+                  onClick={() => setBgChoice(item.id)}
+                >
+                  <img
+                    src={withBase(item.src)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>{item.label}</span>
+                </button>
+              ))}
               <button
                 type="button"
-                className={bgMode === 'dark' ? 'is-on' : undefined}
-                onClick={() => setBgMode('dark')}
+                className={`share-card-bg is-dark${
+                  bgChoice === 'dark' ? ' is-on' : ''
+                }`}
+                title="Тёмный фон"
+                onClick={() => setBgChoice('dark')}
               >
-                Тёмный
-              </button>
-              <button
-                type="button"
-                className={bgMode === 'photo' ? 'is-on' : undefined}
-                onClick={() => {
-                  if (photo) setBgMode('photo');
-                  else photoInputRef.current?.click();
-                }}
-              >
-                Фото
+                <i aria-hidden="true" />
+                <span>Тёмный</span>
               </button>
               {photo && (
                 <button
                   type="button"
-                  onClick={() => photoInputRef.current?.click()}
+                  className={`share-card-bg${
+                    bgChoice === 'custom' ? ' is-on' : ''
+                  }`}
+                  title="Своё фото"
+                  onClick={() => setBgChoice('custom')}
                 >
-                  Заменить
+                  <img src={photo.src} alt="" />
+                  <span>Своё</span>
                 </button>
               )}
+              <button
+                type="button"
+                className="share-card-bg is-add"
+                title={photo ? 'Заменить фото' : 'Загрузить своё фото'}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <i aria-hidden="true">
+                  <AppIcon name="add_photo_alternate" size={20} />
+                </i>
+                <span>{photo ? 'Заменить' : 'Своё фото'}</span>
+              </button>
             </div>
             <input
               ref={photoInputRef}
@@ -1152,7 +1219,7 @@ export default function ShareCardDialog({
         </div>
         <div className="prep-hint share-card-hint">
           Без QR и ссылки — добавим вместе с Telegram.
-          {bgMode === 'photo' && photo
+          {bgChoice === 'custom' && photo
             ? ' Фото обрабатывается в браузере и никуда не загружается.'
             : ''}
         </div>
