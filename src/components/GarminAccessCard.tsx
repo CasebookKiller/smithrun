@@ -56,6 +56,7 @@ export default function GarminAccessCard({
               saveError: 'Не удалось сохранить доступ Garmin',
             };
   const [enabled, setEnabled] = useState(false);
+  const [configured, setConfigured] = useState(true);
   const [allowed, setAllowed] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -68,6 +69,7 @@ export default function GarminAccessCard({
     try {
       const res = await api.adminProviderAccess(provider);
       setEnabled(res.enabled);
+      setConfigured(res.configured !== false);
       setAllowed(
         new Set(res.items.filter((item) => item.allowed).map((item) => item.id))
       );
@@ -120,6 +122,13 @@ export default function GarminAccessCard({
         </span>
       </div>
       <div className="account-hint">{meta.hint}</div>
+      {!loading && !configured && (
+        <div className="account-error">
+          На сервере не заданы ключи доступа для{' '}
+          {provider === 'polar' ? 'Polar' : provider === 'suunto' ? 'Suunto' : provider} —
+          подключение не заработает, пока их не добавить в .env.
+        </div>
+      )}
       {loading ? (
         <div className="account-hint">
           <LogoSpinner /> Загружаем…

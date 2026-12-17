@@ -14,6 +14,7 @@ import QRCode from 'qrcode';
 import {
   api,
   type AdminCloud,
+  type AdminReferrals,
   type AdminSystem,
   type AdminUser,
   type AiUsageRow,
@@ -139,6 +140,9 @@ export default function OwnerPanel({
   const [invites, setInvites] = useState<InviteView[]>([]);
   const [invitesOpen, setInvitesOpen] = useState(false);
   const [invitesBusy, setInvitesBusy] = useState(false);
+  const [referrals, setReferrals] = useState<AdminReferrals | null>(null);
+  const [referralsBusy, setReferralsBusy] = useState(false);
+  const [referralsError, setReferralsError] = useState<string | null>(null);
   const [inviteMaxUses, setInviteMaxUses] = useState('1');
   const [inviteDays, setInviteDays] = useState('30');
   const [inviteEvent, setInviteEvent] = useState('');
@@ -409,6 +413,23 @@ export default function OwnerPanel({
   useEffect(() => {
     if (tab === 'invites') void loadInvites();
   }, [tab, loadInvites]);
+
+  const loadReferrals = useCallback(async () => {
+    setReferralsBusy(true);
+    setReferralsError(null);
+    try {
+      const res = await api.adminReferrals();
+      setReferrals(res);
+    } catch {
+      setReferralsError('Не удалось загрузить реферальные коды');
+    } finally {
+      setReferralsBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'people') void loadReferrals();
+  }, [tab, loadReferrals]);
 
   useEffect(() => {
     if (!createdInvite?.token) {
@@ -1185,6 +1206,144 @@ export default function OwnerPanel({
               </Button>
             </div>
           )}
+        </section>
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="qr_code_2" size={20} /> Реферальные коды
+            </span>
+          </div>
+          <div className="account-hint">
+            Персональные коды из отчёта и дневника. Человек регистрируется по
+            ссылке или коду и привязывается к автору.
+          </div>
+          {referrals && (
+            <>
+              <div className="account-row">
+                <span className="account-label">Пользователей всего</span>
+                <b>{referrals.totals.users}</b>
+              </div>
+              <div className="account-row">
+                <span className="account-label">
+                  Пришло по реферальным кодам
+                </span>
+                <b>{referrals.totals.referred}</b>
+              </div>
+              <div className="account-row">
+                <span className="account-label">
+                  Приглашено по кодам всего
+                </span>
+                <b>{referrals.totals.invited}</b>
+              </div>
+            </>
+          )}
+          <div className="account-actions">
+            <Button
+              size="small"
+              text
+              disabled={referralsBusy}
+              onClick={() => void loadReferrals()}
+            >
+              <AppIcon name="refresh" size={16} />
+              <span>{referralsBusy ? 'Обновляем…' : 'Обновить'}</span>
+            </Button>
+          </div>
+          {referralsError && (
+            <div className="account-error">{referralsError}</div>
+          )}
+          {referrals &&
+            (() => {
+              const rows = referrals.items.filter(
+                (item) => item.referral || item.referredBy
+              );
+              if (rows.length === 0) {
+                return (
+                  <div className="account-hint">
+                    Пока никто не получил реферальный код.
+                  </div>
+                );
+              }
+              return (
+                <div className="invite-list">
+                  {rows.map((item) => {
+                    const ref = item.referral;
+                    const label =
+                      item.displayName ??
+                      item.username ??
+                      item.email ??
+                      item.id;
+                    const expired =
+                      ref?.expiresAt != null &&
+                      new Date(ref.expiresAt).getTime() <= Date.now();
+                    return (
+                      <div className="invite-row" key={item.id}>
+                        <div className="invite-row-main">
+                          <b>{label}</b>
+                          <span>
+                            {[
+                              item.username ? `@${item.username}` : null,
+                              item.email,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                          {ref && (
+                            <span>
+                              код: <b>{ref.code ?? `…${ref.hint}`}</b> ·
+                              использовано {ref.usedCount}
+                              {ref.maxUses == null
+                                ? ' (без лимита)'
+                                : ` из ${ref.maxUses}`}{' '}
+                              · приглашено {ref.invitedCount}
+                              {!ref.usable
+                                ? ref.revokedAt
+                                  ? ' · отозван'
+                                  : expired
+                                    ? ' · истёк'
+                                    : ' · не действует'
+                                : ''}
+                            </span>
+                          )}
+                          {item.referredBy && (
+                            <span>
+                              пришёл по коду:{' '}
+                              {item.referredBy.displayName ??
+                                item.referredBy.username ??
+                                item.referredBy.email ??
+                                '—'}
+                            </span>
+                          )}
+                        </div>
+                        <div className="invite-row-actions">
+                          {ref?.code && (
+                            <Button
+                              size="small"
+                              text
+                              onClick={() => {
+                                const link = `${appBase}/#/register?invite=${encodeURIComponent(
+                                  ref.code ?? ''
+                                )}`;
+                                void navigator.clipboard
+                                  .writeText(link)
+                                  .then(() =>
+                                    setNotice('Ссылка скопирована')
+                                  )
+                                  .catch(() =>
+                                    setError('Не удалось скопировать')
+                                  );
+                              }}
+                            >
+                              <AppIcon name="link" size={16} />
+                              <span>Ссылка</span>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
         </section>
         <GarminAccessCard users={adminUsers} />
         <GarminAccessCard provider="coros" users={adminUsers} />

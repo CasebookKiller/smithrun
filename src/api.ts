@@ -106,7 +106,47 @@ export interface AdminGarminUser extends AdminUser {
 export interface AdminGarminAccess {
   ok: true;
   enabled: boolean;
+  configured?: boolean;
   items: AdminGarminUser[];
+}
+
+export interface AdminReferralToken {
+  code: string | null;
+  hint: string;
+  maxUses: number | null;
+  usedCount: number;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  usable: boolean;
+  invitedCount: number;
+}
+
+export interface AdminReferralUser {
+  id: string;
+  username: string | null;
+  displayName: string | null;
+  email: string | null;
+  role: Role;
+  createdAt: string;
+  referral: AdminReferralToken | null;
+  referredBy: {
+    id: string;
+    username: string | null;
+    displayName: string | null;
+    email: string | null;
+  } | null;
+}
+
+export interface AdminReferrals {
+  ok: true;
+  totals: {
+    users: number;
+    referred: number;
+    referralOwners: number;
+    invited: number;
+  };
+  items: AdminReferralUser[];
 }
 
 export interface AdminSettings {
@@ -2766,6 +2806,9 @@ export const api = {
         body: JSON.stringify(payload),
       }
     );
+  },
+  async adminReferrals() {
+    return request<AdminReferrals>('/admin/referrals');
   },
   async adminProviderAccess(provider: 'garmin' | 'coros' | 'polar' | 'suunto') {
     return request<AdminGarminAccess>(`/admin/${provider}-access`);
