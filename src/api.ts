@@ -213,6 +213,8 @@ export interface PeriodRecapDay {
   planKm: number;
 }
 
+export type RecapPeriod = 'week' | 'month' | 'quarter' | 'half' | 'year';
+
 export interface PeriodRecapWeek {
   start: string;
   end: string;
@@ -221,8 +223,16 @@ export interface PeriodRecapWeek {
   planKm: number;
 }
 
+export interface PeriodRecapMonth {
+  start: string;
+  end: string;
+  label: string;
+  actualKm: number;
+  planKm: number;
+}
+
 export interface PeriodRecap {
-  period: 'week' | 'month';
+  period: RecapPeriod;
   start: string;
   end: string;
   label: string;
@@ -239,6 +249,8 @@ export interface PeriodRecap {
   longestDate: string | null;
   bestWeekKm: number | null;
   bestWeekLabel: string | null;
+  bestMonthKm: number | null;
+  bestMonthLabel: string | null;
   qualityRuns: number;
   planKm: number | null;
   completionPct: number | null;
@@ -252,6 +264,7 @@ export interface PeriodRecap {
   deltaPct: number | null;
   daily: PeriodRecapDay[];
   weeks: PeriodRecapWeek[];
+  months: PeriodRecapMonth[];
 }
 
 export interface FormModelCheck {
@@ -2198,7 +2211,7 @@ export const api = {
       `/training/runs/${encodeURIComponent(trackId)}/detail`
     );
   },
-  async trainingRecap(period: 'week' | 'month', anchor?: string) {
+  async trainingRecap(period: RecapPeriod, anchor?: string) {
     const query = new URLSearchParams({ period });
     if (anchor) query.set('anchor', anchor);
     return request<{ ok: true; recap: PeriodRecap }>(

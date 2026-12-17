@@ -16,7 +16,7 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type PeriodRecap } from '../api';
+import { api, type PeriodRecap, type RecapPeriod } from '../api';
 import { shortKm, todayIso } from '../lib/format';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
@@ -184,10 +184,18 @@ function buildSubline(recap: PeriodRecap): string {
       parts.push(`${recap.runs} ${pluralRuns(recap.runs)}`);
     }
   } else {
+    const prevPhrase =
+      recap.period === 'month'
+        ? prevMonthTo(recap.start)
+        : recap.period === 'quarter'
+          ? 'к прошлому кварталу'
+          : recap.period === 'half'
+            ? 'к прошлому полугодию'
+            : 'к прошлому году';
     if (recap.deltaPct != null) {
       const abs = Math.abs(recap.deltaPct);
       parts.push(
-        `${recap.deltaPct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}% ${prevMonthTo(recap.start)}`
+        `${recap.deltaPct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}% ${prevPhrase}`
       );
     }
     if (recap.completionPct != null) {
@@ -222,6 +230,13 @@ function buildFacts(recap: PeriodRecap): Fact[] {
     facts.push({
       label: 'Лучшая неделя',
       value: shortKm(recap.bestWeekKm),
+      unit: 'км',
+    });
+  }
+  if (recap.bestMonthKm != null) {
+    facts.push({
+      label: 'Лучший месяц',
+      value: shortKm(recap.bestMonthKm),
       unit: 'км',
     });
   }
@@ -355,13 +370,20 @@ function drawKicker(
   titleSize: number,
   gap: number
 ): void {
+  const periodKicker: Record<RecapPeriod, string> = {
+    week: 'НЕДЕЛЯ',
+    month: 'МЕСЯЦ',
+    quarter: 'КВАРТАЛ',
+    half: 'ПОЛГОДИЕ',
+    year: 'ГОД',
+  };
   const phase =
     recap.period === 'week' && recap.phase
       ? PHASE_LABELS[recap.phase] ?? recap.phase
       : null;
-  const kicker = `${
-    recap.period === 'week' ? 'НЕДЕЛЯ' : 'МЕСЯЦ'
-  }${phase ? ` · ${phase}` : ''}`.toUpperCase();
+  const kicker = `${periodKicker[recap.period] ?? 'ПЕРИОД'}${
+    phase ? ` · ${phase}` : ''
+  }`.toUpperCase();
   ctx.textAlign = 'left';
   ctx.fillStyle = GOLD;
   setFont(ctx, 700, kickerSize);
@@ -711,12 +733,21 @@ function drawPeriodPanel(
     drawCalendarPanel(ctx, recap, info, x, y, w, h, compact);
     return;
   }
-  const data = recap.weeks.map((week) => ({
-    label: week.label,
-    actualKm: week.actualKm,
-    planKm: week.planKm,
+  if (recap.period === 'month') {
+    const data = recap.weeks.map((week) => ({
+      label: week.label,
+      actualKm: week.actualKm,
+      planKm: week.planKm,
+    }));
+    drawBarsPanel(ctx, data, 'По неделям', info, x, y, w, h, compact);
+    return;
+  }
+  const data = recap.months.map((month) => ({
+    label: month.label,
+    actualKm: month.actualKm,
+    planKm: month.planKm,
   }));
-  drawBarsPanel(ctx, data, 'По неделям', info, x, y, w, h, compact);
+  drawBarsPanel(ctx, data, 'По месяцам', info, x, y, w, h, compact);
 }
 
 function drawPeriodCard(
@@ -945,7 +976,7 @@ export default function PeriodCardDialog({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoUrlRef = useRef<string | null>(null);
-  const [period, setPeriod] = useState<'week' | 'month'>('week');
+  const [period, setPeriod] = useState<RecapPeriod>('week');
   const [monthView, setMonthView] = useState<MonthView>('weeks');
   const [anchor, setAnchor] = useState(todayIso());
   const [recap, setRecap] = useState<PeriodRecap | null>(null);
@@ -1197,14 +1228,15 @@ export default function PeriodCardDialog({
     typeof (navigator as Navigator & { canShare?: unknown }).canShare ===
       'function';
 
-  const goPrev = () =>
-    setAnchor((prev) =>
-      period === 'week' ? addDays(prev, -7) : shiftMonth(prev, -1)
-    );
-  const goNext = () =>
-    setAnchor((prev) =>
-      period === 'week' ? addDays(prev, 7) : shiftMonth(prev, 1)
-    );
+  const shiftPeriod = (iso: string, direction: 1 | -1): string => {
+    if (period === 'week') return addDays(iso, 7 * direction);
+    if (period === 'month') return shiftMonth(iso, direction);
+    if (period === 'quarter') return shiftMonth(iso, 3 * direction);
+    if (period === 'half') return shiftMonth(iso, 6 * direction);
+    return shiftMonth(iso, 12 * direction);
+  };
+  const goPrev = () => setAnchor((prev) => shiftPeriod(prev, -1));
+  const goNext = () => setAnchor((prev) => shiftPeriod(prev, 1));
 
   return (
     <Dialog
@@ -1266,6 +1298,27 @@ export default function PeriodCardDialog({
                 onClick={() => setPeriod('month')}
               >
                 Месяц
+              </button>
+              <button
+                type="button"
+                className={period === 'quarter' ? 'is-on' : undefined}
+                onClick={() => setPeriod('quarter')}
+              >
+                Квартал
+              </button>
+              <button
+                type="button"
+                className={period === 'half' ? 'is-on' : undefined}
+                onClick={() => setPeriod('half')}
+              >
+                Полгода
+              </button>
+              <button
+                type="button"
+                className={period === 'year' ? 'is-on' : undefined}
+                onClick={() => setPeriod('year')}
+              >
+                Год
               </button>
               {period === 'month' && (
                 <>
