@@ -21,7 +21,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
-import { DIARY_VERSION, REPORT_VERSION, savePagesAsPdf } from '../lib/pdfExport';
+import { DIARY_VERSION, savePagesAsPdf } from '../lib/pdfExport';
 import { withBase } from '../lib/router';
 import {
   fmtDay,
@@ -360,7 +360,7 @@ export default function PlannerPage({
       );
       await savePagesAsPdf(
         pages,
-        `smthrun-diary-v${DIARY_VERSION}-${todayIso()}.pdf`,
+        `smthrun-diary-${todayIso()}.pdf`,
         (done, total) => setPdfProgress(`${done} / ${total}`)
       );
     } catch (err) {
@@ -506,7 +506,7 @@ export default function PlannerPage({
         </Button>
         <div className="report-topbar-actions">
           <a className="report-variant-link" href="#/print/report">
-            Отчёт v{REPORT_VERSION}
+            Отчёт
           </a>
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
@@ -539,7 +539,6 @@ export default function PlannerPage({
               <img className="planner-logo" src={logoSrc} alt="smith.run" />
               <div className="planner-cover-date">
                 <span>Беговой дневник</span>
-                <b>Версия {DIARY_VERSION}</b>
                 <small>{generatedLabel}</small>
               </div>
             </div>
@@ -618,7 +617,7 @@ export default function PlannerPage({
                 </span>
               </div>
               <span className="planner-cover-page-no">
-                1 / {totalPages}
+                дневник v{DIARY_VERSION} · 1 / {totalPages}
               </span>
             </div>
           </div>
@@ -629,7 +628,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${DIARY_VERSION}`}
+            right="дневник"
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Общая информация</h2>
@@ -774,7 +773,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${DIARY_VERSION}`}
+            right="дневник"
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Старты и заметки</h2>
@@ -846,7 +845,7 @@ export default function PlannerPage({
               <PlannerHeader
                 brand={brand}
                 logoSrc={logoSrc}
-                right={`дневник v${DIARY_VERSION}`}
+                right="дневник"
               />
               <div className="pdf-page-body planner-body">
                 <div className="planner-weeks-title">
@@ -877,7 +876,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${DIARY_VERSION}`}
+            right="дневник"
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Заметки и выводы</h2>
@@ -902,7 +901,7 @@ export default function PlannerPage({
           <div className="pdf-page-header">
             <img src={logoSrc} alt="smith.run" />
             <span>
-              {brand} · дневник v{DIARY_VERSION}
+              {brand} · дневник
             </span>
           </div>
           <div className="pdf-page-body pdf-share-body">

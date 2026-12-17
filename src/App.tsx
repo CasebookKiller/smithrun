@@ -542,12 +542,25 @@ export default function App() {
     return (
       <ReportPage
         brand={brand}
+        isOwner={user?.role === 'owner'}
         onBack={() => navigate('training')}
       />
     );
   }
 
   if (view === 'planner') {
+    if (user?.role !== 'owner') {
+      return (
+        <div className="app-center">
+          <div className="dash-card dash-empty">
+            <span>Беговой дневник доступен только владельцу.</span>
+            <Button size="small" onClick={() => navigate('timeline')}>
+              На главную
+            </Button>
+          </div>
+        </div>
+      );
+    }
     return (
       <PlannerPage
         brand={brand}

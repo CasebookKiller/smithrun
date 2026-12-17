@@ -29,11 +29,7 @@ import {
   PLAN_PHASE_LABELS,
 } from '../lib/phaseColors';
 import { withBase } from '../lib/router';
-import {
-  DIARY_VERSION,
-  REPORT_VERSION,
-  savePagesAsPdf,
-} from '../lib/pdfExport';
+import { REPORT_VERSION, savePagesAsPdf } from '../lib/pdfExport';
 import {
   fmtDay,
   fmtSec,
@@ -518,9 +514,11 @@ function KpiCard({
 
 export default function ReportPage({
   brand,
+  isOwner,
   onBack,
 }: {
   brand: string;
+  isOwner: boolean;
   onBack: () => void;
 }) {
   const [globalPlan, setGlobalPlan] = useState<GlobalPlan | null>(null);
@@ -691,10 +689,7 @@ export default function ReportPage({
         if (!root || pages.length === 0) {
           throw new Error('pdf_pages_missing');
         }
-        await savePagesAsPdf(
-          pages,
-          `smthrun-report-v${REPORT_VERSION}-${todayIso()}.pdf`
-        );
+        await savePagesAsPdf(pages, `smthrun-report-${todayIso()}.pdf`);
       } catch {
         if (!cancelled) {
           setPdfNotice(
@@ -831,7 +826,7 @@ export default function ReportPage({
                       alt="smith.run"
                     />
                     <div className="pdf-cover-date">
-                      <span>Отчёт о подготовке · версия {REPORT_VERSION}</span>
+                      <span>Отчёт о подготовке</span>
                       <b>{generatedLabel}</b>
                     </div>
                   </div>
@@ -942,7 +937,8 @@ export default function ReportPage({
                   </div>
                   <div className="pdf-cover-footer">
                     <span>
-                      {brand} · {APP_URL.replace('https://', '')}
+                      {brand} · {APP_URL.replace('https://', '')} · отчёт v
+                      {REPORT_VERSION}
                     </span>
                     <span>
                       1 / {totalPages}
@@ -1489,9 +1485,11 @@ export default function ReportPage({
           Назад
         </Button>
         <div className="report-topbar-actions">
-          <a className="report-variant-link" href="#/print/planner">
-            Дневник v{DIARY_VERSION}
-          </a>
+          {isOwner && (
+            <a className="report-variant-link" href="#/print/planner">
+              Дневник
+            </a>
+          )}
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
@@ -1514,7 +1512,7 @@ export default function ReportPage({
               alt="smith.run"
             />
             <div className="report-cover-date">
-              <span>Отчёт о подготовке · версия {REPORT_VERSION}</span>
+              <span>Отчёт о подготовке</span>
               <b>{generatedLabel}</b>
             </div>
           </div>
