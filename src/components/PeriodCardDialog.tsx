@@ -863,7 +863,11 @@ function drawPeriodPanel(
     );
     return;
   }
-  if (recap.period === 'month') {
+  if (
+    recap.period === 'month' ||
+    recap.period === 'quarter' ||
+    recap.period === 'half'
+  ) {
     const data = recap.weeks.map((week) => ({
       label: week.label,
       actualKm: week.actualKm,
@@ -1462,9 +1466,9 @@ export default function PeriodCardDialog({
               >
                 {period === 'week'
                   ? 'Столбики по дням'
-                  : period === 'month'
-                    ? 'Столбики по неделям'
-                    : 'Столбики по месяцам'}
+                  : period === 'year'
+                    ? 'Столбики по месяцам'
+                    : 'Столбики по неделям'}
               </button>
               <button
                 type="button"
