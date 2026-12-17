@@ -194,11 +194,11 @@ export default function LocalSubscriptionCard({
             </div>
           ) : state.plan === 'pro' ? (
             <div className="account-hint">
-              Подписка активна до {fmtDate(state.currentPeriodEnd)}.
+              Подписка активна до {fmtDate(state.currentPeriodEnd)}
               {state.cancelAtPeriodEnd
-                ? ' Автопродление отключено.'
+                ? '. Автопродление отключено.'
                 : state.autoRenew
-                  ? ' Автопродление включено.'
+                  ? '. Автопродление включено.'
                   : ''}
             </div>
           ) : (
