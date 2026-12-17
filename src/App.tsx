@@ -13,6 +13,7 @@ import TrainingPage from './pages/TrainingPage';
 import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
+import YearRecapPage from './pages/YearRecapPage';
 import LandingPage from './pages/LandingPage';
 import ResetPage from './pages/ResetPage';
 import KnowledgePage from './pages/KnowledgePage';
@@ -36,6 +37,7 @@ type View =
   | 'notes'
   | 'owner'
   | 'methodology'
+  | 'year'
   | 'learn'
   | 'privacy'
   | 'register'
@@ -70,6 +72,13 @@ function learnSlugFromLocation(): string | null {
   return learnSlugFromHash();
 }
 
+function yearFromHash(): number | undefined {
+  const match = window.location.hash.match(/^#\/year\/(\d{4})/);
+  if (!match?.[1]) return undefined;
+  const value = Number(match[1]);
+  return Number.isFinite(value) ? value : undefined;
+}
+
 function learnTypeFromLocation(): 'article' | 'term' | 'event' | 'person' | null {
   const path = stripBase(window.location.pathname);
   if (!path.startsWith('/learn')) return null;
@@ -89,6 +98,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/training') return 'training';
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
+  if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
   if (window.location.hash.startsWith('#/owner')) return 'owner';
   if (window.location.hash === '#/methodology') return 'methodology';
   if (window.location.hash.startsWith('#/learn')) return 'learn';
@@ -411,7 +421,9 @@ export default function App() {
                     ? '#/owner'
                     : next === 'methodology'
                       ? '#/methodology'
-                      : '';
+                      : next === 'year'
+                        ? `#/year/${new Date().getFullYear()}`
+                        : '';
     // Путь сбрасываем на корень: иначе /learn/... перебивает хеш-маршрут
     // и приложение застревает на странице знаний.
     window.history.pushState({ from: window.location.href }, '', `${withBase('/')}${hash}`);
@@ -573,6 +585,16 @@ export default function App() {
     return <RacePage onBack={() => navigate('timeline')} />;
   }
 
+  if (view === 'year') {
+    return (
+      <YearRecapPage
+        year={yearFromHash()}
+        onBack={() => navigate('timeline')}
+        onHome={() => navigate('timeline')}
+      />
+    );
+  }
+
   if (view === 'plan') {
     return (
       <GlobalPlanPage
@@ -681,6 +703,7 @@ export default function App() {
         navigate('training');
       }}
       onOpenNotes={() => navigate('notes')}
+      onOpenYear={() => navigate('year')}
     />
   );
 }

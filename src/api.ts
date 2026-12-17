@@ -342,6 +342,58 @@ export interface PeriodRecap {
   months: PeriodRecapMonth[];
 }
 
+export interface YearRecapPersona {
+  key: string;
+  title: string;
+  subtitle: string;
+}
+
+export interface YearRecap {
+  year: number;
+  start: string;
+  end: string;
+  km: number;
+  runs: number;
+  seconds: number;
+  activeDays: number;
+  daysTotal: number;
+  avgPaceSec: number | null;
+  avgHr: number | null;
+  elevationGain: number;
+  qualityRuns: number;
+  planKm: number | null;
+  completionPct: number | null;
+  longest: {
+    km: number;
+    date: string | null;
+    name: string | null;
+    durationSec: number | null;
+    elevationGain: number | null;
+  } | null;
+  bestWeek: { km: number; start: string; end: string } | null;
+  bestMonth: { km: number; label: string } | null;
+  streak: { days: number; start: string; end: string } | null;
+  favoriteWeekday: { label: string; days: number } | null;
+  timeOfDay: { key: string; label: string; share: number } | null;
+  months: Array<{
+    month: number;
+    label: string;
+    km: number;
+    runs: number;
+    planKm: number;
+  }>;
+  races: Array<{
+    date: string;
+    name: string | null;
+    distanceKm: number;
+    timeSec: number;
+    paceSec: number | null;
+  }>;
+  prevYearKm: number | null;
+  deltaPct: number | null;
+  persona: YearRecapPersona;
+}
+
 export interface FormModelCheck {
   key: string;
   label: string;
@@ -2291,6 +2343,12 @@ export const api = {
     if (anchor) query.set('anchor', anchor);
     return request<{ ok: true; recap: PeriodRecap }>(
       `/training/recap?${query.toString()}`
+    );
+  },
+  async trainingYearRecap(year?: number) {
+    const query = year ? `?year=${year}` : '';
+    return request<{ ok: true; recap: YearRecap }>(
+      `/training/year-recap${query}`
     );
   },
   async trainingSync() {

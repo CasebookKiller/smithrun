@@ -22,6 +22,7 @@ interface Props {
   onOpenTraining: () => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
+  onOpenYear: () => void;
 }
 
 export default function TimelinePage({
@@ -33,6 +34,7 @@ export default function TimelinePage({
   onOpenTraining,
   onOpenPlan,
   onOpenNotes,
+  onOpenYear,
 }: Props) {
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [surveyPrefill, setSurveyPrefill] = useState<
@@ -125,6 +127,20 @@ export default function TimelinePage({
       </header>
 
       <main className="timeline-main">
+        <button
+          type="button"
+          className="year-recap-banner"
+          onClick={onOpenYear}
+        >
+          <span className="year-recap-banner-icon">
+            <AppIcon name="emoji_events" size={22} />
+          </span>
+          <span className="year-recap-banner-text">
+            <b>Итоги {new Date().getFullYear()} года</b>
+            <span>Километры, рекорды, старты и тип года</span>
+          </span>
+          <AppIcon name="chevron_right" size={20} />
+        </button>
         <Dashboard
           userId={user.id}
           onOpenPrepare={onOpenPrepare}

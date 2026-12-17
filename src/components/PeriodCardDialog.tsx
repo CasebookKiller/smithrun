@@ -1195,16 +1195,20 @@ function drawPeriodCard(
 export default function PeriodCardDialog({
   visible,
   onHide,
+  initialPeriod = 'week',
+  initialAnchor,
 }: {
   visible: boolean;
   onHide: () => void;
+  initialPeriod?: RecapPeriod;
+  initialAnchor?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoUrlRef = useRef<string | null>(null);
-  const [period, setPeriod] = useState<RecapPeriod>('week');
+  const [period, setPeriod] = useState<RecapPeriod>(initialPeriod);
   const [view, setView] = useState<PeriodView>('bars');
-  const [anchor, setAnchor] = useState(todayIso());
+  const [anchor, setAnchor] = useState(initialAnchor ?? todayIso());
   const [recap, setRecap] = useState<PeriodRecap | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
