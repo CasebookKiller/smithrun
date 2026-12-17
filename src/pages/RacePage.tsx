@@ -462,8 +462,15 @@ export default function RacePage({ onBack }: Props) {
     try {
       const res = await api.raceAnalyze(session.id);
       setAnalysis(res.analysis);
-    } catch {
-      setError('ИИ недоступен — показан расчётный прогноз');
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'pro_required'
+          ? 'ИИ-анализ доступен в «СмитРан Про».'
+          : code === 'ai_limit_reached'
+            ? 'Лимит ИИ-действий исчерпан — купите пакет в Аккаунте.'
+            : 'ИИ недоступен — показан расчётный прогноз'
+      );
     } finally {
       setAiBusy(false);
     }

@@ -12,6 +12,7 @@ import { InputText } from 'primereact/inputtext';
 
 import {
   api,
+  type BillingState,
   type MedicalAckInfo,
   type PlannedRace,
   type RaceForecast,
@@ -32,6 +33,7 @@ import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 interface Props {
   brand: string;
   ultraProfilesEnabled?: boolean;
+  proPlansEnabled?: boolean;
   focusRaceId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
@@ -937,6 +939,7 @@ function ReadinessBlock({
 export default function PreparePage({
   brand,
   ultraProfilesEnabled = false,
+  proPlansEnabled = false,
   focusRaceId,
   onBack,
   onOpenAccount,
@@ -964,7 +967,55 @@ export default function PreparePage({
   const isMobile = useIsMobile(900);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [tab, setTab] = useState<'starts' | 'results'>('starts');
-  useBodyScrollLock(formOpen);
+  const [billingAccess, setBillingAccess] = useState<BillingState | null>(
+    null
+  );
+  const [accessLoading, setAccessLoading] = useState(proPlansEnabled);
+  const [paywall, setPaywall] = useState<{
+    error: string;
+    reason: string;
+  } | null>(null);
+  useBodyScrollLock(formOpen || paywall != null);
+
+  useEffect(() => {
+    if (!proPlansEnabled) {
+      setBillingAccess(null);
+      setAccessLoading(false);
+      return;
+    }
+    let alive = true;
+    setAccessLoading(true);
+    api
+      .billingMe()
+      .then((res) => {
+        if (alive) setBillingAccess(res);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (alive) setAccessLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [proPlansEnabled]);
+
+  const isProAccess =
+    !proPlansEnabled || billingAccess?.isPro === true;
+
+  const paywallText = (reason: string): string => {
+    switch (reason) {
+      case 'intermediate_starts':
+        return 'Промежуточные B/C-старты и несколько активных планов доступны в «СмитРан Про». В бесплатном «Старте» — только главный старт.';
+      case 'long_limit':
+        return 'В бесплатном «Старте» можно вести только один активный план на полумарафон или марафон. Для второго длинного плана нужен «СмитРан Про».';
+      case 'mixed_limit':
+        return 'В бесплатном «Старте» — один длинный план (полумарафон или марафон) ИЛИ до трёх планов на 10 км. Сейчас уже есть другой активный план — для нескольких планов нужен «СмитРан Про».';
+      case 'mid_limit':
+        return 'В бесплатном «Старте» доступно до трёх активных планов на 10 км. Четвёртый и дальнейшие планы — в «СмитРан Про».';
+      default:
+        return 'Этот сценарий доступен в «СмитРан Про». Оформите подписку в Аккаунте, чтобы снять лимиты бесплатного тарифа.';
+    }
+  };
 
   const loadPlanned = useCallback(async () => {
     setPlannedLoading(true);
@@ -1040,7 +1091,12 @@ export default function PreparePage({
 
   const openCreate = () => {
     setEditingId(null);
-    setForm(newForm());
+    const base = newForm();
+    if (proPlansEnabled && billingAccess && !billingAccess.isPro) {
+      base.priority = 'A';
+      base.planRole = 'main';
+    }
+    setForm(base);
     setFormError(null);
     setFormOpen(true);
   };
@@ -1048,10 +1104,17 @@ export default function PreparePage({
   // Из онбординга: если стартов ещё нет, сразу открываем форму.
   const autoCreateDone = useRef(false);
   useEffect(() => {
-    if (!autoCreate || plannedLoading || autoCreateDone.current) return;
+    if (
+      !autoCreate ||
+      plannedLoading ||
+      accessLoading ||
+      autoCreateDone.current
+    ) {
+      return;
+    }
     autoCreateDone.current = true;
     if (planned.length === 0) openCreate();
-  }, [autoCreate, plannedLoading, planned.length]);
+  }, [autoCreate, plannedLoading, accessLoading, planned.length]);
 
   const openEdit = (race: PlannedRace) => {
     const target = race.target_time_sec ?? 0;
@@ -1136,13 +1199,21 @@ export default function PreparePage({
       setEditingId(null);
       await loadPlanned();
     } catch (err) {
-      setFormError(
-        (err as { message?: string }).message === 'medical_ack_required'
-          ? 'Подтвердите ознакомление с медицинским предупреждением.'
-          : (err as { message?: string }).message === 'ultra_disabled'
-            ? 'Ультра-дистанции (больше 42,2 км) — экспериментальный профиль, он пока выключен.'
-            : 'Не удалось сохранить старт.'
-      );
+      const code = (err as { message?: string }).message ?? '';
+      const reason =
+        (err as { payload?: { reason?: string } }).payload?.reason ?? '';
+      if (code === 'plan_limit_reached' || code === 'pro_required') {
+        setPaywall({ error: code, reason });
+        setFormError(null);
+      } else {
+        setFormError(
+          code === 'medical_ack_required'
+            ? 'Подтвердите ознакомление с медицинским предупреждением.'
+            : code === 'ultra_disabled'
+              ? 'Ультра-дистанции (больше 42,2 км) — экспериментальный профиль, он пока выключен.'
+              : 'Не удалось сохранить старт.'
+        );
+      }
     } finally {
       setSaveBusy(false);
     }
@@ -1613,6 +1684,23 @@ export default function PreparePage({
 
         {tab === 'starts' && (
         <>
+        {proPlansEnabled && billingAccess && !isProAccess && (
+          <div className="prep-panel billing-start-hint">
+            <div className="prep-panel-body">
+              <div className="prep-hint">
+                Тариф «Старт»: 5 км без лимита, один активный план на
+                полумарафон или марафон, до трёх планов на 10 км.
+                Промежуточные B/C и дополнительные планы — в «СмитРан Про».
+              </div>
+              <div className="account-actions">
+                <Button size="small" text onClick={onOpenAccount}>
+                  <AppIcon name="military_tech" size={16} />
+                  <span>СмитРан Про</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
         <section className="prep-panel">
           <div className="prep-panel-head">
             <AppIcon name="flag" size={18} />
@@ -1664,6 +1752,35 @@ export default function PreparePage({
 
         <KnowledgeCard />
       </main>
+
+      <Dialog
+        visible={paywall != null}
+        onHide={() => setPaywall(null)}
+        header="Нужен «СмитРан Про»"
+        className="mobile-compact-dialog"
+        style={{ width: '440px', maxWidth: '94vw' }}
+        modal
+        footer={
+          <div className="account-actions">
+            <Button text onClick={() => setPaywall(null)}>
+              Отмена
+            </Button>
+            <Button
+              onClick={() => {
+                setPaywall(null);
+                onOpenAccount();
+              }}
+            >
+              <AppIcon name="military_tech" size={16} />
+              <span>Открыть Аккаунт</span>
+            </Button>
+          </div>
+        }
+      >
+        <div className="account-hint">
+          {paywall ? paywallText(paywall.reason) : ''}
+        </div>
+      </Dialog>
 
       <Dialog
         visible={formOpen}

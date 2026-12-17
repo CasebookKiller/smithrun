@@ -677,6 +677,7 @@ export default function App() {
       <PreparePage
         brand={brand}
         ultraProfilesEnabled={ultraProfilesEnabled}
+        proPlansEnabled={proPlansEnabled}
         focusRaceId={focusRaceId}
         autoCreate={prepareAutoCreate}
         onBack={() => navigate('timeline')}
