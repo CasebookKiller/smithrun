@@ -3577,6 +3577,101 @@ body::before {
   color: #8b93a7;
 }
 
+.run-detail-share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.run-detail-share .prep-hint {
+  margin: 0;
+}
+
+/* Карточка пробежки для соцсетей */
+.share-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.share-card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.share-card-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.share-card-group > span {
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.share-card-chips {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.share-card-chips button {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #c8cedb;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.share-card-chips button.is-on {
+  border-color: rgba(232, 168, 56, 0.65);
+  background: rgba(232, 168, 56, 0.14);
+  color: #f3d8a5;
+}
+
+.share-card-chips button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.share-card-preview {
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0;
+}
+
+.share-card-preview canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(56vh, 640px);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.share-card-preview.is-square canvas {
+  max-height: min(44vh, 480px);
+}
+
+.share-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.share-card-hint {
+  margin: 0;
+  text-align: center;
+}
+
 .run-chart {
   display: flex;
   flex-direction: column;

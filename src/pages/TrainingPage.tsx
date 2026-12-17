@@ -19,6 +19,7 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import RunQualityAsk from '../components/RunQualityAsk';
+import ShareCardDialog from '../components/ShareCardDialog';
 import AnnouncementBell from '../components/AnnouncementBell';
 import BrandHome from '../components/BrandHome';
 import { GlobalPlanView } from './GlobalPlanPage';
@@ -187,6 +188,7 @@ export default function TrainingPage({
   const [detail, setDetail] = useState<TrainingRunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
   const rpeRun = rpeFor
@@ -383,6 +385,7 @@ export default function TrainingPage({
     setDetailFor(null);
     setDetail(null);
     setDetailError(null);
+    setCardOpen(false);
   };
 
   return (
@@ -667,7 +670,7 @@ export default function TrainingPage({
       </main>
 
       <Dialog
-        visible={detailFor != null}
+        visible={detailFor != null && !cardOpen}
         onHide={closeDetail}
         header={
           detail
@@ -683,6 +686,20 @@ export default function TrainingPage({
         {detailError && <div className="prep-hint">{detailError}</div>}
         {detail && (
           <div className="run-detail">
+            {isOwner && (
+              <div className="run-detail-share">
+                <Button
+                  size="small"
+                  onClick={() => setCardOpen(true)}
+                >
+                  <AppIcon name="share" size={16} />
+                  Карточка для соцсетей
+                </Button>
+                <span className="prep-hint">
+                  Сторис и лента из данных пробежки
+                </span>
+              </div>
+            )}
             <div className="run-detail-stats">
               <div>
                 <b>{km(detail.summary.distanceKm)}</b>
@@ -1101,6 +1118,12 @@ export default function TrainingPage({
           </div>
         </div>
       </Dialog>
+
+      <ShareCardDialog
+        visible={cardOpen && detail != null}
+        onHide={() => setCardOpen(false)}
+        run={detail}
+      />
     </div>
   );
 }
