@@ -3,7 +3,7 @@
 // Настройки владельца: бренд, диагностика сервера, расходы Cloud.ru,
 // роли пользователей и расход токенов ИИ (с деньгами по периодам).
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
@@ -43,6 +43,76 @@ interface Props {
   onConfigChanged: () => void;
   onOpenMethodology: () => void;
 }
+
+type OwnerTab =
+  | 'overview'
+  | 'app'
+  | 'form'
+  | 'scenario'
+  | 'calibration'
+  | 'server'
+  | 'people'
+  | 'ai'
+  | 'sync'
+  | 'invites'
+  | 'waitlist'
+  | 'publish'
+  | 'calendar'
+  | 'comments'
+  | 'content';
+
+type OwnerGroupKey = 'overview' | 'people' | 'app' | 'method' | 'system';
+
+const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
+  overview: { label: 'Обзор', icon: 'dashboard' },
+  app: { label: 'Приложение', icon: 'tune' },
+  form: { label: 'Форма', icon: 'monitoring' },
+  scenario: { label: 'Сценарий', icon: 'science' },
+  calibration: { label: 'Калибровка', icon: 'biotech' },
+  server: { label: 'Сервер', icon: 'monitor_heart' },
+  people: { label: 'Люди', icon: 'group' },
+  ai: { label: 'ИИ', icon: 'bolt' },
+  sync: { label: 'Связь', icon: 'sync' },
+  invites: { label: 'Приглашения', icon: 'qr_code_2' },
+  waitlist: { label: 'Подписчики', icon: 'mark_email_unread' },
+  publish: { label: 'Публикации', icon: 'campaign' },
+  calendar: { label: 'Календарь', icon: 'calendar_month' },
+  comments: { label: 'Комментарии', icon: 'forum' },
+  content: { label: 'Контент', icon: 'menu_book' },
+};
+
+const TAB_GROUPS: Array<{
+  key: OwnerGroupKey;
+  label: string;
+  icon: string;
+  tabs: OwnerTab[];
+}> = [
+  { key: 'overview', label: 'Обзор', icon: 'dashboard', tabs: ['overview'] },
+  {
+    key: 'people',
+    label: 'Люди',
+    icon: 'group',
+    tabs: ['people', 'invites', 'waitlist'],
+  },
+  {
+    key: 'app',
+    label: 'Приложение',
+    icon: 'tune',
+    tabs: ['app', 'publish', 'calendar', 'comments', 'content'],
+  },
+  {
+    key: 'method',
+    label: 'Методика',
+    icon: 'science',
+    tabs: ['form', 'scenario', 'calibration'],
+  },
+  {
+    key: 'system',
+    label: 'Система',
+    icon: 'monitor_heart',
+    tabs: ['server', 'ai', 'sync'],
+  },
+];
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -319,49 +389,23 @@ export default function OwnerPanel({
     ? usedPct(system.diskFreeBytes, system.diskTotalBytes)
     : 0;
 
-  const [tab, setTab] = useState<
-    | 'overview'
-    | 'app'
-    | 'form'
-    | 'scenario'
-    | 'calibration'
-    | 'server'
-    | 'people'
-    | 'ai'
-    | 'sync'
-    | 'invites'
-    | 'waitlist'
-    | 'publish'
-    | 'calendar'
-    | 'comments'
-    | 'content'
-  >('overview');
-
-  const tabs: Array<{
-    key: typeof tab;
-    label: string;
-    icon: string;
-  }> = [
-    { key: 'overview', label: 'Обзор', icon: 'dashboard' },
-    { key: 'app', label: 'Приложение', icon: 'tune' },
-    { key: 'form', label: 'Форма', icon: 'monitoring' },
-    { key: 'scenario', label: 'Сценарий', icon: 'science' },
-    { key: 'calibration', label: 'Калибровка', icon: 'biotech' },
-    { key: 'server', label: 'Сервер', icon: 'monitor_heart' },
-    { key: 'people', label: 'Люди', icon: 'group' },
-    { key: 'ai', label: 'ИИ', icon: 'bolt' },
-    { key: 'sync', label: 'Связь', icon: 'sync' },
-    { key: 'invites', label: 'Приглашения', icon: 'qr_code_2' },
-    { key: 'waitlist', label: 'Подписчики', icon: 'mark_email_unread' },
-    { key: 'publish', label: 'Публикации', icon: 'campaign' },
-    { key: 'calendar', label: 'Календарь', icon: 'calendar_month' },
-    { key: 'comments', label: 'Комментарии', icon: 'forum' },
-    { key: 'content', label: 'Контент', icon: 'menu_book' },
-  ];
+  const [tab, setTab] = useState<OwnerTab>('overview');
+  const lastByGroup = useRef<Partial<Record<OwnerGroupKey, OwnerTab>>>({});
+  const groupForTab = (key: OwnerTab) =>
+    TAB_GROUPS.find((group) => group.tabs.includes(key)) ?? TAB_GROUPS[0];
+  const activeGroup = groupForTab(tab);
+  const selectTab = (next: OwnerTab) => {
+    lastByGroup.current[groupForTab(next).key] = next;
+    setTab(next);
+  };
+  const selectGroup = (group: (typeof TAB_GROUPS)[number]) => {
+    const next = lastByGroup.current[group.key] ?? group.tabs[0];
+    setTab(next);
+  };
 
   useEffect(() => {
     // Активная вкладка не должна уезжать за край прокрутки.
-    const el = document.querySelector('.owner-tab.is-active');
+    const el = document.querySelector('.owner-subtabs .owner-tab.is-active');
     el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [tab]);
 
@@ -529,19 +573,53 @@ export default function OwnerPanel({
         </div>
       </section>
 
-      <nav className="owner-tabs" aria-label="Разделы кабинета">
-        {tabs.map((item) => (
+      <nav className="owner-groups" aria-label="Группы разделов кабинета">
+        {TAB_GROUPS.map((group) => (
           <button
-            key={item.key}
+            key={group.key}
             type="button"
-            className={`owner-tab${tab === item.key ? ' is-active' : ''}`}
-            onClick={() => setTab(item.key)}
+            className={`owner-group-tab${
+              activeGroup.key === group.key ? ' is-active' : ''
+            }`}
+            onClick={() => selectGroup(group)}
           >
-            <AppIcon name={item.icon} size={17} />
-            <span>{item.label}</span>
+            <AppIcon name={group.icon} size={18} />
+            <span>{group.label}</span>
           </button>
         ))}
       </nav>
+
+      {activeGroup.key !== 'overview' && (
+        <nav
+          className="owner-tabs owner-subtabs"
+          aria-label={`Разделы: ${activeGroup.label}`}
+        >
+          {activeGroup.tabs.map((key) => {
+            const meta = TAB_META[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`owner-tab${tab === key ? ' is-active' : ''}`}
+                onClick={() => selectTab(key)}
+              >
+                <AppIcon name={meta.icon} size={16} />
+                <span>{meta.label}</span>
+              </button>
+            );
+          })}
+          {activeGroup.key === 'method' && (
+            <button
+              type="button"
+              className="owner-tab owner-tab-external"
+              onClick={onOpenMethodology}
+            >
+              <AppIcon name="open_in_new" size={16} />
+              <span>Открыть методику</span>
+            </button>
+          )}
+        </nav>
+      )}
 
       {tab === 'overview' && (
         <>
@@ -549,7 +627,7 @@ export default function OwnerPanel({
             <button
               type="button"
               className="owner-tile"
-              onClick={() => setTab('server')}
+              onClick={() => selectTab('server')}
             >
               <span className="owner-tile-title">
                 <AppIcon name="monitor_heart" size={18} /> Сервер
@@ -564,7 +642,7 @@ export default function OwnerPanel({
             <button
               type="button"
               className="owner-tile"
-              onClick={() => setTab('server')}
+              onClick={() => selectTab('server')}
             >
               <span className="owner-tile-title">
                 <AppIcon name="cloud" size={18} /> Облако
@@ -579,7 +657,7 @@ export default function OwnerPanel({
             <button
               type="button"
               className="owner-tile"
-              onClick={() => setTab('ai')}
+              onClick={() => selectTab('ai')}
             >
               <span className="owner-tile-title">
                 <AppIcon name="bolt" size={18} /> ИИ сегодня
@@ -590,7 +668,7 @@ export default function OwnerPanel({
             <button
               type="button"
               className="owner-tile"
-              onClick={() => setTab('people')}
+              onClick={() => selectTab('people')}
             >
               <span className="owner-tile-title">
                 <AppIcon name="group" size={18} /> Люди и данные
@@ -618,7 +696,7 @@ export default function OwnerPanel({
           <section className="account-card">
             <div className="account-subtitle">Быстрые действия</div>
             <div className="owner-actions">
-              <Button text onClick={() => setTab('app')}>
+              <Button text onClick={() => selectTab('app')}>
                 <AppIcon name="tune" size={17} />
                 <span>Название и установка</span>
               </Button>
@@ -626,7 +704,7 @@ export default function OwnerPanel({
                 <AppIcon name="menu_book" size={17} />
                 <span>Методика</span>
               </Button>
-              <Button text onClick={() => setTab('sync')}>
+              <Button text onClick={() => selectTab('sync')}>
                 <AppIcon name="sync" size={17} />
                 <span>Токен Prana-Bindu</span>
               </Button>

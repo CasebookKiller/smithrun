@@ -3938,6 +3938,58 @@ body::before {
   display: none;
 }
 
+.owner-groups {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  margin-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.owner-groups::-webkit-scrollbar {
+  display: none;
+}
+
+.owner-group-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: #c3c8d4;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.owner-group-tab.is-active {
+  background: rgba(232, 168, 56, 0.14);
+  border-color: rgba(232, 168, 56, 0.55);
+  color: #f1c675;
+  font-weight: 600;
+}
+
+.owner-subtabs {
+  margin-top: 0;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.owner-subtabs .owner-tab {
+  padding: 0.34rem 0.62rem;
+  font-size: 0.74rem;
+}
+
+.owner-tab-external {
+  border-style: dashed;
+  color: #9fb4ff;
+}
+
 .owner-tab {
   display: inline-flex;
   align-items: center;
