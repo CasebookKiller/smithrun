@@ -147,7 +147,7 @@ export default function YearStorySlides({ recap }: Props) {
     let alive = true;
     QRCode.toDataURL(referral?.link ?? APP_URL, {
       margin: 1,
-      width: 420,
+      width: 720,
       errorCorrectionLevel: 'M',
       color: { dark: '#0f131b', light: '#ffffff' },
     })
