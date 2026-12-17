@@ -129,8 +129,8 @@ export default function InviteFriendCard() {
       ) : referral ? (
         <>
           <div className="account-hint">
-            Поделитесь ссылкой или QR-кодом: друг зарегистрируется — и вы
-            увидите его в списке приглашённых.
+            Поделитесь ссылкой или QR-кодом: когда друг зарегистрируется по
+            вашему коду, счётчик приглашённых увеличится.
           </div>
 
           <div className="invite-friend-body">
