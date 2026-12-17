@@ -43,6 +43,7 @@ import GarminAccessCard from './GarminAccessCard';
 import WeeklySummaryCard from './WeeklySummaryCard';
 import FullscreenCard from './FullscreenCard';
 import MethodologyVersionsPanel from './MethodologyVersionsPanel';
+import ExperimentsCard from './ExperimentsCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -933,6 +934,8 @@ export default function OwnerPanel({
           >
             <WeeklySummaryCard />
           </Fold>
+
+          <ExperimentsCard />
 
           <section className="account-card">
             <div className="account-card-head">

@@ -81,6 +81,7 @@ export interface AppConfig {
   testAccessOpen?: boolean;
   brandName: string;
   publicAppUrl?: string;
+  ultraProfilesEnabled?: boolean;
 }
 
 export interface Identity {
@@ -1939,6 +1940,17 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ open }),
     });
+  },
+  async adminExperiments() {
+    return request<{ ok: true; ultraProfilesEnabled: boolean }>(
+      '/admin/experiments'
+    );
+  },
+  async adminSaveExperiments(payload: { ultraProfilesEnabled: boolean }) {
+    return request<{ ok: true; ultraProfilesEnabled: boolean }>(
+      '/admin/experiments',
+      { method: 'PUT', body: JSON.stringify(payload) }
+    );
   },
   async testAccessRequest(input: {
     email: string;

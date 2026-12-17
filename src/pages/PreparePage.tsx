@@ -31,6 +31,7 @@ import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 interface Props {
   brand: string;
+  ultraProfilesEnabled?: boolean;
   focusRaceId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
@@ -85,9 +86,13 @@ const PRIORITY_OPTIONS: Array<{ label: string; value: Priority }> = [
 ];
 
 const DISTANCE_PRESETS = [5, 10, 21.1, 42.2];
+const ULTRA_DISTANCE_PRESETS = [50, 100];
 
-function isPresetDistance(value: number | null): boolean {
-  return value != null && DISTANCE_PRESETS.some((preset) => preset === value);
+function isPresetDistance(
+  value: number | null,
+  presets: number[] = DISTANCE_PRESETS
+): boolean {
+  return value != null && presets.some((preset) => preset === value);
 }
 
 function shortKm(value: number): string {
@@ -931,6 +936,7 @@ function ReadinessBlock({
 
 export default function PreparePage({
   brand,
+  ultraProfilesEnabled = false,
   focusRaceId,
   onBack,
   onOpenAccount,
@@ -938,6 +944,9 @@ export default function PreparePage({
   onHome,
   autoCreate = false,
 }: Props) {
+  const distancePresets = ultraProfilesEnabled
+    ? [...DISTANCE_PRESETS, ...ULTRA_DISTANCE_PRESETS]
+    : DISTANCE_PRESETS;
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [forecasts, setForecasts] = useState<RaceForecast[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);
@@ -1050,7 +1059,10 @@ export default function PreparePage({
     setForm({
       date: race.date.slice(0, 10),
       distance: Number(race.distance_km),
-      customDistance: !isPresetDistance(Number(race.distance_km)),
+      customDistance: !isPresetDistance(
+        Number(race.distance_km),
+        distancePresets
+      ),
       hours: Math.floor(target / 3600),
       minutes: Math.floor((target % 3600) / 60),
       name: race.name ?? '',
@@ -1076,6 +1088,12 @@ export default function PreparePage({
     }
     if (!form.distance || form.distance <= 0) {
       setFormError('Укажи дистанцию.');
+      return;
+    }
+    if (form.distance > 42.5 && !ultraProfilesEnabled) {
+      setFormError(
+        'Ультра-дистанции (больше 42,2 км) — экспериментальный профиль, он пока выключен.'
+      );
       return;
     }
     const needsMedicalAck = form.distance >= 10;
@@ -1121,7 +1139,9 @@ export default function PreparePage({
       setFormError(
         (err as { message?: string }).message === 'medical_ack_required'
           ? 'Подтвердите ознакомление с медицинским предупреждением.'
-          : 'Не удалось сохранить старт.'
+          : (err as { message?: string }).message === 'ultra_disabled'
+            ? 'Ультра-дистанции (больше 42,2 км) — экспериментальный профиль, он пока выключен.'
+            : 'Не удалось сохранить старт.'
       );
     } finally {
       setSaveBusy(false);
@@ -1214,7 +1234,7 @@ export default function PreparePage({
                       <div className="prep-distance">
                         <span className="prep-form-label">Дистанция</span>
                         <div className="prep-chips">
-                          {DISTANCE_PRESETS.map((preset) => {
+                          {distancePresets.map((preset) => {
                             const active =
                               !form.customDistance && form.distance === preset;
                             return (
@@ -1252,7 +1272,7 @@ export default function PreparePage({
                             }
                             allowEmpty
                             min={1}
-                            max={500}
+                            max={ultraProfilesEnabled ? 500 : 42.2}
                             step={0.1}
                             minFractionDigits={0}
                             maxFractionDigits={2}

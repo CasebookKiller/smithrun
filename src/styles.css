@@ -10101,6 +10101,68 @@ button.dash-bar-col {
   padding: 6px;
 }
 
+.invite-friend-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.invite-friend-qr {
+  flex: 0 0 auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: #ffffff;
+  line-height: 0;
+}
+
+.invite-friend-qr img {
+  display: block;
+  border-radius: 6px;
+}
+
+.invite-friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.invite-friend-code {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.invite-friend-code span {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.invite-friend-code b {
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: #f1c675;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.invite-friend-link {
+  padding: 0.45rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.invite-friend-link code {
+  font-size: 0.74rem;
+  color: #c7cedd;
+  word-break: break-all;
+}
+
 .invite-list {
   display: flex;
   flex-direction: column;

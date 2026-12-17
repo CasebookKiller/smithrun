@@ -1,0 +1,199 @@
+// src/components/InviteFriendCard.tsx
+//
+// Блок «Пригласить друга» в аккаунте: персональный код, ссылка, QR и
+// статистика приглашённых. Работает для любого пользователя.
+
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+import QRCode from 'qrcode';
+
+import { api, type ReferralInfo } from '../api';
+import AppIcon from './AppIcon';
+import LogoSpinner from './LogoSpinner';
+
+function fmtDate(iso: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export default function InviteFriendCard() {
+  const [referral, setReferral] = useState<ReferralInfo | null>(null);
+  const [qr, setQr] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.referral();
+      setReferral(res.referral);
+    } catch {
+      setError('Не удалось получить код приглашения');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!referral?.link) {
+      setQr('');
+      return;
+    }
+    let alive = true;
+    QRCode.toDataURL(referral.link, {
+      margin: 1,
+      width: 360,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f131b', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (alive) setQr(url);
+      })
+      .catch(() => {
+        if (alive) setQr('');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [referral?.link]);
+
+  const copy = async (value: string, message: string) => {
+    setNotice(null);
+    setError(null);
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice(message);
+    } catch {
+      setError('Не удалось скопировать — выделите текст вручную');
+    }
+  };
+
+  const share = async () => {
+    if (!referral) return;
+    setNotice(null);
+    setError(null);
+    const text = `Бегай со СмитРан — прогноз, план и разбор тренировок. Регистрируйся по моему коду ${referral.code}.`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'СмитРан',
+          text,
+          url: referral.link,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(referral.link);
+      setNotice('Ссылка скопирована');
+    } catch (err) {
+      // Закрытие системного окна «Поделиться» — не ошибка.
+      if ((err as { name?: string })?.name === 'AbortError') return;
+      setError('Не удалось поделиться ссылкой');
+    }
+  };
+
+  return (
+    <section className="account-card invite-friend-card">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="qr_code_2" size={20} /> Пригласить друга
+        </span>
+        <Button
+          size="small"
+          text
+          disabled={loading}
+          onClick={() => void load()}
+        >
+          <AppIcon name="refresh" size={16} />
+          <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
+        </Button>
+      </div>
+
+      {loading && !referral ? (
+        <div className="account-hint">
+          <LogoSpinner /> Получаем ваш код…
+        </div>
+      ) : error && !referral ? (
+        <div className="account-error">{error}</div>
+      ) : referral ? (
+        <>
+          <div className="account-hint">
+            Поделитесь ссылкой или QR-кодом: друг зарегистрируется — и вы
+            увидите его в списке приглашённых.
+          </div>
+
+          <div className="invite-friend-body">
+            {qr && (
+              <div className="invite-friend-qr">
+                <img src={qr} alt="QR-код приглашения" width={170} height={170} />
+              </div>
+            )}
+            <div className="invite-friend-info">
+              <div className="invite-friend-code">
+                <span>Ваш код</span>
+                <b>{referral.code}</b>
+              </div>
+              <div className="invite-friend-link">
+                <code>{referral.link}</code>
+              </div>
+              <div className="account-row">
+                <span className="account-label">
+                  Пришло по коду
+                </span>
+                <b>{referral.invitedCount}</b>
+              </div>
+              {referral.maxUses != null && (
+                <div className="account-row">
+                  <span className="account-label">Использовано</span>
+                  <b>
+                    {referral.usedCount} из {referral.maxUses}
+                  </b>
+                </div>
+              )}
+              {referral.expiresAt && (
+                <div className="account-row">
+                  <span className="account-label">Действует до</span>
+                  <b>{fmtDate(referral.expiresAt)}</b>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="account-actions">
+            <Button onClick={() => void share()}>
+              <AppIcon name="share" size={17} />
+              <span>Поделиться</span>
+            </Button>
+            <Button
+              outlined
+              onClick={() => void copy(referral.link, 'Ссылка скопирована')}
+            >
+              <AppIcon name="content_copy" size={17} />
+              <span>Ссылка</span>
+            </Button>
+            <Button
+              outlined
+              onClick={() => void copy(referral.code, 'Код скопирован')}
+            >
+              <AppIcon name="content_copy" size={17} />
+              <span>Код</span>
+            </Button>
+          </div>
+          {notice && <div className="account-notice">{notice}</div>}
+          {error && <div className="account-error">{error}</div>}
+        </>
+      ) : null}
+    </section>
+  );
+}

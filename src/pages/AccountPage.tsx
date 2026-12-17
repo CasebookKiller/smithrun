@@ -18,6 +18,7 @@ import {
   type FormSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import InviteFriendCard from '../components/InviteFriendCard';
 import BrandHome from '../components/BrandHome';
 import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
@@ -759,6 +760,8 @@ export default function AccountPage({
             можно сохранить в PNG.
           </div>
         </section>
+
+        <InviteFriendCard />
 
         {/* Вход и безопасность */}
         <details className="account-card account-fold">

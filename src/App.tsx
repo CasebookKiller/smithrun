@@ -172,6 +172,7 @@ export default function App() {
     () => localStorage.getItem('smithrun_brand') ?? 'СмитРан'
   );
   const [testAccessOpen, setTestAccessOpen] = useState(false);
+  const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
   useScrollEdgeFade();
   const hasSeed = Boolean(
     (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
@@ -183,6 +184,7 @@ export default function App() {
         const cfg = await api.appConfig();
         setBrand(cfg.brandName);
         setTestAccessOpen(cfg.testAccessOpen === true);
+        setUltraProfilesEnabled(cfg.ultraProfilesEnabled === true);
         document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
@@ -640,6 +642,7 @@ export default function App() {
     return (
       <PreparePage
         brand={brand}
+        ultraProfilesEnabled={ultraProfilesEnabled}
         focusRaceId={focusRaceId}
         autoCreate={prepareAutoCreate}
         onBack={() => navigate('timeline')}
