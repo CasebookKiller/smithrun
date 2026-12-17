@@ -533,7 +533,6 @@ export default function ReportPage({
   const [error, setError] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
   const [qrApp, setQrApp] = useState('');
-  const [qrRef, setQrRef] = useState('');
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [pdfRender, setPdfRender] = useState(false);
@@ -579,9 +578,12 @@ export default function ReportPage({
     };
   }, [retryTick]);
 
+  // Один QR на документ: если есть реферальная ссылка, QR содержит её
+  // вместе с токеном приглашения, иначе — адрес приложения.
   useEffect(() => {
     let alive = true;
-    QRCode.toDataURL(APP_URL, {
+    setQrApp('');
+    QRCode.toDataURL(referral?.link ?? APP_URL, {
       margin: 1,
       width: 480,
       errorCorrectionLevel: 'M',
@@ -591,30 +593,6 @@ export default function ReportPage({
         if (alive) setQrApp(url);
       })
       .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    const link = referral?.link;
-    if (!link) {
-      setQrRef('');
-      return;
-    }
-    let alive = true;
-    QRCode.toDataURL(link, {
-      margin: 1,
-      width: 480,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#0f131b', light: '#ffffff' },
-    })
-      .then((url) => {
-        if (alive) setQrRef(url);
-      })
-      .catch(() => {
-        if (alive) setQrRef('');
-      });
     return () => {
       alive = false;
     };
@@ -914,17 +892,18 @@ export default function ReportPage({
                       </div>
                       <div>
                         <b>Открыть в приложении</b>
-                        <a href={APP_URL}>
+                        <a href={referral?.link ?? APP_URL}>
                           {APP_URL.replace('https://', '')}
                         </a>
-                        <small>Наведи камеру телефона на QR-код</small>
+                        <small>
+                          {referral
+                            ? 'QR уже содержит код приглашения'
+                            : 'Наведи камеру телефона на QR-код'}
+                        </small>
                       </div>
                     </div>
                     {referral && (
-                      <div className="pdf-cover-qr-card">
-                        <div className="pdf-cover-qr-box">
-                          {qrRef ? <img src={qrRef} alt="QR" /> : null}
-                        </div>
+                      <div className="pdf-cover-qr-card pdf-cover-ref-card">
                         <div>
                           <b>Пригласить друга</b>
                           <span className="pdf-cover-code">
@@ -1428,29 +1407,25 @@ export default function ReportPage({
                         <img src={qrApp} alt="QR-код: открыть приложение" />
                       ) : null}
                     </div>
-                    <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
+                    <a href={referral?.link ?? APP_URL}>
+                      {APP_URL.replace('https://', '')}
+                    </a>
                     <p>
-                      Наведи камеру телефона — приложение откроется сразу.
+                      {referral
+                        ? 'QR уже содержит код приглашения — друг откроет приложение и зарегистрируется по твоей ссылке.'
+                        : 'Наведи камеру телефона — приложение откроется сразу.'}
                     </p>
                   </div>
                   {referral && (
-                    <div className="pdf-share-card-dark">
+                    <div className="pdf-share-card-dark pdf-share-ref-card">
                       <h3>Пригласить друга</h3>
-                      <div className="pdf-share-qr-box">
-                        {qrRef ? (
-                          <img
-                            src={qrRef}
-                            alt="QR-код: пригласить друга"
-                          />
-                        ) : null}
-                      </div>
                       <div className="pdf-share-code">
                         Код приглашения
                         <b>{referral.code}</b>
                       </div>
                       <a href={referral.link}>{referral.link}</a>
                       <p>
-                        Друг отсканирует QR или введёт код при регистрации.
+                        Ссылка и QR ведут на регистрацию по этому коду.
                         {referral.invitedCount > 0
                           ? ` Уже пришло по коду: ${referral.invitedCount}.`
                           : ''}
@@ -1494,7 +1469,7 @@ export default function ReportPage({
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
           <Button
-            disabled={pdfBusy || !qrApp || (referral != null && !qrRef)}
+            disabled={pdfBusy || !qrApp}
             onClick={saveReportPdf}
           >
             <AppIcon name="download" size={16} />
@@ -1961,23 +1936,24 @@ export default function ReportPage({
                   <img src={qrApp} alt="QR-код: открыть приложение" />
                 ) : null}
               </div>
-              <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
-              <p>Наведи камеру телефона — приложение откроется сразу.</p>
+              <a href={referral?.link ?? APP_URL}>
+                {APP_URL.replace('https://', '')}
+              </a>
+              <p>
+                {referral
+                  ? 'QR уже содержит код приглашения.'
+                  : 'Наведи камеру телефона — приложение откроется сразу.'}
+              </p>
             </div>
             {referral && (
               <div className="report-invite-card">
                 <h3>Пригласить друга</h3>
-                <div className="report-qr">
-                  {qrRef ? (
-                    <img src={qrRef} alt="QR-код: пригласить друга" />
-                  ) : null}
-                </div>
                 <div className="report-ref-code">
                   Код приглашения: <b>{referral.code}</b>
                 </div>
                 <a href={referral.link}>{referral.link}</a>
                 <p>
-                  Друг отсканирует QR или введёт код при регистрации.
+                  Ссылка и QR ведут на регистрацию по этому коду.
                   {referral.invitedCount > 0
                     ? ` Уже пришло по коду: ${referral.invitedCount}.`
                     : ''}

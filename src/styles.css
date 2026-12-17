@@ -15428,6 +15428,14 @@ button.dash-bar-col {
   background: rgba(255, 255, 255, 0.06);
 }
 
+.pdf-share-ref-card {
+  justify-content: center;
+}
+
+.pdf-cover-ref-card {
+  justify-content: center;
+}
+
 .pdf-share-card-dark h3 {
   margin: 0;
   font-size: 16px;

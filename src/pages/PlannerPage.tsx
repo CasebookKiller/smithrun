@@ -181,7 +181,6 @@ export default function PlannerPage({
   const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [previewScale, setPreviewScale] = useState(1);
-  const [qrRef, setQrRef] = useState('');
   const pagesWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -226,7 +225,8 @@ export default function PlannerPage({
 
   useEffect(() => {
     let alive = true;
-    QRCode.toDataURL(APP_URL, {
+    setQrApp('');
+    QRCode.toDataURL(referral?.link ?? APP_URL, {
       margin: 1,
       width: 360,
       errorCorrectionLevel: 'M',
@@ -239,7 +239,7 @@ export default function PlannerPage({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [referral?.link]);
 
   useEffect(() => {
     if (loading || error) return;
@@ -258,30 +258,6 @@ export default function PlannerPage({
       window.removeEventListener('resize', update);
     };
   }, [loading, error]);
-
-  useEffect(() => {
-    const link = referral?.link;
-    if (!link) {
-      setQrRef('');
-      return;
-    }
-    let alive = true;
-    QRCode.toDataURL(link, {
-      margin: 1,
-      width: 360,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#141922', light: '#ffffff' },
-    })
-      .then((url) => {
-        if (alive) setQrRef(url);
-      })
-      .catch(() => {
-        if (alive) setQrRef('');
-      });
-    return () => {
-      alive = false;
-    };
-  }, [referral?.link]);
 
   const plan = readiness?.plan ?? null;
   const mainRace = globalPlan?.mainRace ?? null;
@@ -512,7 +488,7 @@ export default function PlannerPage({
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
           <Button
-            disabled={pdfBusy || !qrApp || (referral != null && !qrRef)}
+            disabled={pdfBusy || !qrApp}
             onClick={() => void savePdf()}
           >
             <AppIcon name="download" size={16} />
@@ -921,24 +897,25 @@ export default function PlannerPage({
                     <img src={qrApp} alt="QR-код: открыть приложение" />
                   ) : null}
                 </div>
-                <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
-                <p>Наведи камеру телефона — приложение откроется сразу.</p>
+                <a href={referral?.link ?? APP_URL}>
+                  {APP_URL.replace('https://', '')}
+                </a>
+                <p>
+                  {referral
+                    ? 'QR уже содержит код приглашения — друг откроет приложение и зарегистрируется по твоей ссылке.'
+                    : 'Наведи камеру телефона — приложение откроется сразу.'}
+                </p>
               </div>
               {referral && (
-                <div className="pdf-share-card-dark">
+                <div className="pdf-share-card-dark pdf-share-ref-card">
                   <h3>Пригласить друга</h3>
-                  <div className="pdf-share-qr-box">
-                    {qrRef ? (
-                      <img src={qrRef} alt="QR-код: пригласить друга" />
-                    ) : null}
-                  </div>
                   <div className="pdf-share-code">
                     Код приглашения
                     <b>{referral.code}</b>
                   </div>
                   <a href={referral.link}>{referral.link}</a>
                   <p>
-                    Друг отсканирует QR или введёт код при регистрации.
+                    Ссылка и QR ведут на регистрацию по этому коду.
                     {referral.invitedCount > 0
                       ? ` Уже пришло по коду: ${referral.invitedCount}.`
                       : ''}
