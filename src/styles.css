@@ -14519,6 +14519,88 @@ button.dash-bar-col {
   font-weight: 600;
 }
 
+.report-all-days {
+  margin-top: 16px;
+}
+
+.report-days-table {
+  table-layout: fixed;
+  font-size: 8pt;
+}
+
+.report-days-table th,
+.report-days-table td {
+  padding: 3px 4px;
+}
+
+.report-days-table th:first-child,
+.report-days-table td:first-child {
+  width: 23mm;
+}
+
+.report-days-table th:nth-child(2),
+.report-days-table td:nth-child(2) {
+  width: 15mm;
+}
+
+.report-days-table th:last-child,
+.report-days-table td:last-child {
+  width: 14mm;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.report-days-week b {
+  display: block;
+  font-size: 8pt;
+  color: #141922;
+}
+
+.report-days-week small {
+  display: block;
+  font-size: 7pt;
+  color: #7a8294;
+  line-height: 1.2;
+}
+
+.report-days-cell {
+  vertical-align: top;
+  line-height: 1.25;
+}
+
+.report-day-item {
+  display: block;
+  white-space: nowrap;
+  font-size: 7.5pt;
+  color: #2b3140;
+}
+
+.report-day-item.type-quality {
+  color: #8a5a0d;
+  font-weight: 600;
+}
+
+.report-day-item.type-long {
+  font-weight: 600;
+}
+
+.report-day-item.type-race {
+  color: #a34a24;
+  font-weight: 700;
+}
+
+.report-day-item.type-strength {
+  color: #6c7484;
+}
+
+.report-day-rest {
+  color: #c4c9d2;
+}
+
+.report-days-km {
+  font-weight: 600;
+}
+
 .report-upcoming {
   margin-top: 16px;
 }

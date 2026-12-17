@@ -14,6 +14,7 @@ import {
   type FormModelData,
   type GlobalPlan,
   type GlobalPlanRace,
+  type PlanSession,
   type PlanWeek,
   type Readiness,
   type ReferralInfo,
@@ -55,6 +56,14 @@ const DAY_LABELS: Record<string, string> = {
 };
 
 const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+const DAY_TYPE_SHORT: Record<string, string> = {
+  long: 'длинная',
+  quality: 'кач',
+  easy: 'легко',
+  strength: 'сил',
+  race: 'старт',
+};
 
 const LEVEL_LABELS: Record<Readiness['level'], string> = {
   ready: 'высокая готовность',
@@ -104,6 +113,37 @@ function dateLong(iso: string): string {
 
 function uniqueStrings(items: string[]): string[] {
   return [...new Set(items.filter((item) => item && item.trim()))];
+}
+
+function weekSessions(week: ReportWeek): PlanSession[] {
+  if (week.sessions && week.sessions.length > 0) return week.sessions;
+  const list: PlanSession[] = [];
+  if (week.longKm > 0) {
+    list.push({
+      day: week.longDay ?? 'sun',
+      type: 'long',
+      km: week.longKm,
+      label: 'длинная',
+    });
+  }
+  if (week.qualitySessions && week.qualitySessions.length > 0) {
+    for (const item of week.qualitySessions) {
+      list.push({
+        day: item.day,
+        type: 'quality',
+        km: null,
+        label: item.label,
+      });
+    }
+  } else if (week.qualityDay && week.quality) {
+    list.push({
+      day: week.qualityDay,
+      type: 'quality',
+      km: null,
+      label: week.quality,
+    });
+  }
+  return list;
 }
 
 function WeeklyVolumeChart({
@@ -432,7 +472,6 @@ export default function ReportPage({
     );
     return index >= 0 ? index : 0;
   }, [weeks, today]);
-  const upcomingWeeks = weeks.slice(currentIndex, currentIndex + 4);
 
   const summary = trainingSummary ?? readiness?.summary ?? null;
   const weeklySummary = summary?.weekly ?? [];
@@ -864,52 +903,72 @@ export default function ReportPage({
             </tbody>
           </table>
 
-          {upcomingWeeks.length > 0 && (
-            <div className="report-upcoming">
-              <h3>Ближайшие недели по дням</h3>
-              <div className="report-upcoming-grid">
-                {upcomingWeeks.map((week) => {
-                  const sessions = [...(week.sessions ?? [])].sort(
-                    (a, b) =>
-                      DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)
-                  );
+          <div className="report-all-days">
+            <h3>План по дням: все недели</h3>
+            <table className="report-table report-days-table">
+              <thead>
+                <tr>
+                  <th>Неделя</th>
+                  <th>Фаза</th>
+                  {DAY_ORDER.map((day) => (
+                    <th key={day}>{DAY_LABELS[day]}</th>
+                  ))}
+                  <th>Объём</th>
+                </tr>
+              </thead>
+              <tbody>
+                {weeks.map((week) => {
+                  const sessions = weekSessions(week);
                   return (
-                    <div
-                      className="report-upcoming-week"
-                      key={`up-${week.startDate}`}
+                    <tr
+                      key={`days-${week.week}-${week.startDate}`}
+                      className={
+                        week.isMainRace || week.phase === 'race'
+                          ? 'is-race'
+                          : week.week === weeks[currentIndex]?.week
+                            ? 'is-current'
+                            : undefined
+                      }
                     >
-                      <div className="report-upcoming-head">
+                      <td className="report-days-week">
                         <b>Неделя {week.week}</b>
-                        <span>
+                        <small>
                           {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
-                        </span>
-                      </div>
-                      <div className="report-upcoming-meta">
-                        {PHASE_LABELS[week.phase] ?? week.phase} · {week.km} км
-                        · длинная {week.longKm} км
-                      </div>
-                      <ul>
-                        {sessions.map((session, index) => (
-                          <li key={`${week.week}-${session.day}-${index}`}>
-                            <b>{DAY_LABELS[session.day] ?? session.day}</b>
-                            <span>
-                              {session.km != null
-                                ? `${shortKm(session.km)} км`
-                                : ''}
-                              {session.km != null && session.label
-                                ? ' · '
-                                : ''}
-                              {session.label ?? session.type}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                        </small>
+                      </td>
+                      <td>{PHASE_LABELS[week.phase] ?? week.phase}</td>
+                      {DAY_ORDER.map((day) => {
+                        const list = sessions.filter(
+                          (session) => session.day === day
+                        );
+                        return (
+                          <td className="report-days-cell" key={day}>
+                            {list.length > 0 ? (
+                              list.map((session, index) => (
+                                <span
+                                  className={`report-day-item type-${session.type}`}
+                                  key={`${day}-${session.type}-${index}`}
+                                >
+                                  {DAY_TYPE_SHORT[session.type] ??
+                                    session.type}
+                                  {session.km != null
+                                    ? ` ${shortKm(session.km)}`
+                                    : ''}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="report-day-rest">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="report-days-km">{week.km} км</td>
+                    </tr>
                   );
                 })}
-              </div>
-            </div>
-          )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="report-section report-page-break">
