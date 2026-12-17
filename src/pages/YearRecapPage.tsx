@@ -73,6 +73,15 @@ function fmtNumber(value: number): string {
   return Math.round(value).toLocaleString('ru-RU');
 }
 
+function fmtKmBig(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  const [whole, frac] = (
+    Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+  ).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return frac ? `${grouped},${frac}` : grouped;
+}
+
 function fmtDelta(pct: number): string {
   const abs = Math.abs(pct);
   return `${pct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}%`;
@@ -144,7 +153,7 @@ export default function YearRecapPage({ year, onBack, onHome }: Props) {
                 <span className="year-hero-year">{recap.year}</span>
               </div>
               <div className="year-hero-km">
-                {shortKm(recap.km)} <small>км</small>
+                {fmtKmBig(recap.km)} <small>км</small>
               </div>
               <div className="year-hero-sub">
                 {recap.runs} пробежек · {fmtLongDuration(recap.seconds)} ·{' '}
