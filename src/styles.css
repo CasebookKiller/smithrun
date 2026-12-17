@@ -3990,6 +3990,72 @@ body::before {
   color: #9fb4ff;
 }
 
+.owner-subtitle {
+  margin: 0.9rem 0 0.5rem;
+  padding: 0 0.15rem;
+}
+
+.owner-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #8b93a7;
+}
+
+.owner-search .p-inputtext {
+  flex: 1;
+}
+
+.account-user-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.account-user-meta {
+  font-size: 0.74rem;
+  color: #7d8597;
+  overflow-wrap: anywhere;
+}
+
+.owner-fold > summary.owner-fold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.owner-fold > summary.owner-fold-head::-webkit-details-marker {
+  display: none;
+}
+
+.owner-fold > summary.owner-fold-head:focus-visible {
+  outline: 2px solid rgba(232, 168, 56, 0.6);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.owner-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.owner-fold-body > .account-card {
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.owner-fold-body > .account-card .account-card-head {
+  display: none;
+}
+
 .owner-tab {
   display: inline-flex;
   align-items: center;

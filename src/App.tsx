@@ -89,7 +89,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/training') return 'training';
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
-  if (window.location.hash === '#/owner') return 'owner';
+  if (window.location.hash.startsWith('#/owner')) return 'owner';
   if (window.location.hash === '#/methodology') return 'methodology';
   if (window.location.hash.startsWith('#/learn')) return 'learn';
   return 'timeline';

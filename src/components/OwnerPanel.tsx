@@ -3,7 +3,13 @@
 // Настройки владельца: бренд, диагностика сервера, расходы Cloud.ru,
 // роли пользователей и расход токенов ИИ (с деньгами по периодам).
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
@@ -61,7 +67,13 @@ type OwnerTab =
   | 'comments'
   | 'content';
 
-type OwnerGroupKey = 'overview' | 'people' | 'app' | 'method' | 'system';
+type OwnerGroupKey =
+  | 'overview'
+  | 'people'
+  | 'app'
+  | 'content'
+  | 'method'
+  | 'system';
 
 const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   overview: { label: 'Обзор', icon: 'dashboard' },
@@ -98,7 +110,13 @@ const TAB_GROUPS: Array<{
     key: 'app',
     label: 'Приложение',
     icon: 'tune',
-    tabs: ['app', 'publish', 'calendar', 'comments', 'content'],
+    tabs: ['app'],
+  },
+  {
+    key: 'content',
+    label: 'Контент',
+    icon: 'campaign',
+    tabs: ['publish', 'calendar', 'comments', 'content'],
   },
   {
     key: 'method',
@@ -113,6 +131,64 @@ const TAB_GROUPS: Array<{
     tabs: ['server', 'ai', 'sync'],
   },
 ];
+
+function tabFromUrl(): OwnerTab | null {
+  const match = window.location.hash.match(/[?&]tab=([a-z]+)/);
+  const value = match?.[1];
+  return value && value in TAB_META ? (value as OwnerTab) : null;
+}
+
+function initialOwnerTab(): OwnerTab {
+  const fromUrl = tabFromUrl();
+  if (fromUrl) return fromUrl;
+  try {
+    const stored = localStorage.getItem('smithrun_owner_tab');
+    if (stored && stored in TAB_META) return stored as OwnerTab;
+  } catch {
+    // localStorage может быть недоступен — не критично.
+  }
+  return 'overview';
+}
+
+function fmtDay(iso: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+function Fold({
+  icon,
+  title,
+  hint,
+  children,
+}: {
+  icon: string;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className="account-card owner-fold">
+      <summary className="owner-fold-head">
+        <span className="account-title">
+          <AppIcon name={icon} size={20} /> {title}
+        </span>
+        <AppIcon
+          name="expand_more"
+          size={20}
+          className="account-fold-chevron"
+        />
+      </summary>
+      {hint && <div className="account-hint">{hint}</div>}
+      <div className="owner-fold-body">{children}</div>
+    </details>
+  );
+}
 
 const ROLE_LABELS: Record<Role, string> = {
   owner: 'Владелец',
@@ -200,6 +276,7 @@ export default function OwnerPanel({
   const [publicAppUrl, setPublicAppUrl] = useState('');
   const [env, setEnv] = useState<'production' | 'development'>('development');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [userQuery, setUserQuery] = useState('');
   const [aiUsage, setAiUsage] = useState<AiUsageRow[]>([]);
   const [system, setSystem] = useState<AdminSystem | null>(null);
   const [cloud, setCloud] = useState<AdminCloud | null>(null);
@@ -389,18 +466,29 @@ export default function OwnerPanel({
     ? usedPct(system.diskFreeBytes, system.diskTotalBytes)
     : 0;
 
-  const [tab, setTab] = useState<OwnerTab>('overview');
+  const [tab, setTab] = useState<OwnerTab>(initialOwnerTab);
   const lastByGroup = useRef<Partial<Record<OwnerGroupKey, OwnerTab>>>({});
   const groupForTab = (key: OwnerTab) =>
     TAB_GROUPS.find((group) => group.tabs.includes(key)) ?? TAB_GROUPS[0];
   const activeGroup = groupForTab(tab);
-  const selectTab = (next: OwnerTab) => {
+  const commitTab = (next: OwnerTab, scrollTop = true) => {
     lastByGroup.current[groupForTab(next).key] = next;
     setTab(next);
+    try {
+      localStorage.setItem('smithrun_owner_tab', next);
+    } catch {
+      // localStorage может быть недоступен — не критично.
+    }
+    if (window.location.hash.startsWith('#/owner')) {
+      const base = window.location.href.split('#')[0];
+      window.history.replaceState(null, '', `${base}#/owner?tab=${next}`);
+    }
+    if (scrollTop) window.scrollTo({ top: 0, behavior: 'auto' });
   };
+  const selectTab = (next: OwnerTab) => commitTab(next);
   const selectGroup = (group: (typeof TAB_GROUPS)[number]) => {
     const next = lastByGroup.current[group.key] ?? group.tabs[0];
-    setTab(next);
+    commitTab(next);
   };
 
   useEffect(() => {
@@ -408,6 +496,26 @@ export default function OwnerPanel({
     const el = document.querySelector('.owner-subtabs .owner-tab.is-active');
     el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [tab]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (!window.location.hash.startsWith('#/owner')) return;
+      const next = tabFromUrl();
+      if (next) setTab(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const filteredUsers = (() => {
+    const q = userQuery.trim().toLowerCase();
+    if (!q) return adminUsers;
+    return adminUsers.filter((user) =>
+      [user.display_name, user.username, user.email].some((value) =>
+        value?.toLowerCase().includes(q)
+      )
+    );
+  })();
 
   const totalCallsToday = busyUsers.reduce(
     (sum, row) => sum + row.callsDay,
@@ -589,7 +697,7 @@ export default function OwnerPanel({
         ))}
       </nav>
 
-      {activeGroup.key !== 'overview' && (
+      {(activeGroup.tabs.length > 1 || activeGroup.key === 'method') && (
         <nav
           className="owner-tabs owner-subtabs"
           aria-label={`Разделы: ${activeGroup.label}`}
@@ -784,13 +892,37 @@ export default function OwnerPanel({
             </Button>
           </section>
 
-          <FullscreenCard />
+          <Fold
+            icon="videocam"
+            title="Экран и установка"
+            hint="Полный экран для записи видео и установка приложения (PWA)."
+          >
+            <FullscreenCard />
+          </Fold>
 
-          <TestAccessCard />
+          <Fold
+            icon="key"
+            title="Ранний доступ"
+            hint="Свитчер раннего доступа на лендинге."
+          >
+            <TestAccessCard />
+          </Fold>
 
-          <SurveyAdminCard />
+          <Fold
+            icon="assignment"
+            title="Анкета участника"
+            hint="Показ анкеты при первом входе и ответы тестировщиков."
+          >
+            <SurveyAdminCard />
+          </Fold>
 
-          <WeeklySummaryCard />
+          <Fold
+            icon="mark_email_unread"
+            title="Недельная сводка"
+            hint="Предпросмотр и тестовая отправка письма на ваш email."
+          >
+            <WeeklySummaryCard />
+          </Fold>
 
           <section className="account-card">
             <div className="account-card-head">
@@ -1237,16 +1369,45 @@ export default function OwnerPanel({
             Владелец в системе один: его роль заблокирована, второго назначить
             нельзя. Остальные роли меняются после подтверждения.
           </div>
-          {adminUsers.map((user) => {
+          {adminUsers.length > 1 && (
+            <div className="owner-search">
+              <AppIcon name="search" size={17} />
+              <InputText
+                value={userQuery}
+                onChange={(e) => setUserQuery(e.target.value)}
+                placeholder="Поиск: имя, логин или email"
+                aria-label="Поиск пользователей"
+                className="w-full"
+              />
+            </div>
+          )}
+          {filteredUsers.map((user) => {
             const isOwner = user.role === 'owner';
             const options = isOwner
               ? [{ label: 'Владелец', value: 'owner' as Role }]
               : ROLE_OPTIONS.filter((option) => option.value !== 'owner');
+            const label =
+              user.display_name ?? user.username ?? user.email ?? user.id;
+            const meta = [
+              user.email && user.email !== label ? user.email : null,
+              user.username &&
+              user.username !== label &&
+              `@${user.username}` !== label
+                ? `@${user.username}`
+                : null,
+              user.created_at ? `с ${fmtDay(user.created_at)}` : null,
+              user.last_login_at
+                ? `вход ${fmtDay(user.last_login_at)}`
+                : 'ещё не входил',
+            ]
+              .filter(Boolean)
+              .join(' · ');
             return (
               <div key={user.id} className="account-row account-user-row">
-                <span className="account-label">
-                  {user.display_name ?? user.username ?? user.email ?? user.id}
-                </span>
+                <div className="account-user-main">
+                  <span className="account-label">{label}</span>
+                  {meta && <span className="account-user-meta">{meta}</span>}
+                </div>
                 <Dropdown
                   value={user.role}
                   options={options}
@@ -1261,6 +1422,9 @@ export default function OwnerPanel({
               </div>
             );
           })}
+          {filteredUsers.length === 0 && (
+            <div className="account-hint">Никого не найдено по запросу.</div>
+          )}
 
           {adminUsers.length > 1 && (
             <div className="owner-transfer">
@@ -1423,10 +1587,6 @@ export default function OwnerPanel({
               );
             })()}
         </section>
-        <GarminAccessCard users={adminUsers} />
-        <GarminAccessCard provider="coros" users={adminUsers} />
-        <GarminAccessCard provider="polar" users={adminUsers} />
-        <GarminAccessCard provider="suunto" users={adminUsers} />
         </>
       )}
 
@@ -1573,46 +1733,55 @@ export default function OwnerPanel({
       </Dialog>
 
       {tab === 'sync' && (
-        <section className="account-card">
-          <div className="account-card-head">
-            <span className="account-title">
-              <AppIcon name="sync" size={20} /> Prana-Bindu
-            </span>
-          </div>
-          <div className="account-hint">
-            Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
-            оценки и заметки из «СмитРан». Токен показывается один
-            раз.
-          </div>
-          {syncToken && (
-            <div className="sync-token">
-              <code>{syncToken}</code>
+        <>
+          <section className="account-card">
+            <div className="account-card-head">
+              <span className="account-title">
+                <AppIcon name="sync" size={20} /> Prana-Bindu
+              </span>
+            </div>
+            <div className="account-hint">
+              Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
+              оценки и заметки из «СмитРан». Токен показывается один
+              раз.
+            </div>
+            {syncToken && (
+              <div className="sync-token">
+                <code>{syncToken}</code>
+                <Button
+                  size="small"
+                  text
+                  onClick={() => void navigator.clipboard.writeText(syncToken)}
+                >
+                  <AppIcon name="content_copy" size={16} />
+                  <span>Копировать</span>
+                </Button>
+              </div>
+            )}
+            <div className="account-actions">
+              <Button disabled={syncBusy} onClick={() => void createSyncToken()}>
+                <AppIcon name="key" size={17} />
+                <span>{syncBusy ? 'Создаём…' : 'Создать токен'}</span>
+              </Button>
               <Button
-                size="small"
-                text
-                onClick={() => void navigator.clipboard.writeText(syncToken)}
+                severity="danger"
+                outlined
+                disabled={syncBusy}
+                onClick={() => void revokeSyncToken()}
               >
-                <AppIcon name="content_copy" size={16} />
-                <span>Копировать</span>
+                <AppIcon name="link_off" size={17} />
+                <span>Отозвать все</span>
               </Button>
             </div>
-          )}
-          <div className="account-actions">
-            <Button disabled={syncBusy} onClick={() => void createSyncToken()}>
-              <AppIcon name="key" size={17} />
-              <span>{syncBusy ? 'Создаём…' : 'Создать токен'}</span>
-            </Button>
-            <Button
-              severity="danger"
-              outlined
-              disabled={syncBusy}
-              onClick={() => void revokeSyncToken()}
-            >
-              <AppIcon name="link_off" size={17} />
-              <span>Отозвать все</span>
-            </Button>
+          </section>
+          <div className="account-subtitle owner-subtitle">
+            Прямое подключение провайдеров
           </div>
-        </section>
+          <GarminAccessCard users={adminUsers} />
+          <GarminAccessCard provider="coros" users={adminUsers} />
+          <GarminAccessCard provider="polar" users={adminUsers} />
+          <GarminAccessCard provider="suunto" users={adminUsers} />
+        </>
       )}
     </>
   );
