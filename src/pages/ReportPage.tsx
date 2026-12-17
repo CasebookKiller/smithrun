@@ -373,6 +373,8 @@ export default function ReportPage({
   const [retryTick, setRetryTick] = useState(0);
   const [qrApp, setQrApp] = useState('');
   const [qrRef, setQrRef] = useState('');
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -416,14 +418,14 @@ export default function ReportPage({
 
   useEffect(() => {
     let alive = true;
-    QRCode.toString(APP_URL, {
-      type: 'svg',
+    QRCode.toDataURL(APP_URL, {
       margin: 1,
+      width: 480,
       errorCorrectionLevel: 'M',
       color: { dark: '#0f131b', light: '#ffffff' },
     })
-      .then((svg) => {
-        if (alive) setQrApp(svg);
+      .then((url) => {
+        if (alive) setQrApp(url);
       })
       .catch(() => undefined);
     return () => {
@@ -438,14 +440,14 @@ export default function ReportPage({
       return;
     }
     let alive = true;
-    QRCode.toString(link, {
-      type: 'svg',
+    QRCode.toDataURL(link, {
       margin: 1,
+      width: 480,
       errorCorrectionLevel: 'M',
       color: { dark: '#0f131b', light: '#ffffff' },
     })
-      .then((svg) => {
-        if (alive) setQrRef(svg);
+      .then((url) => {
+        if (alive) setQrRef(url);
       })
       .catch(() => {
         if (alive) setQrRef('');
@@ -502,6 +504,60 @@ export default function ReportPage({
     year: 'numeric',
   });
 
+  const saveReportPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    setPdfNotice(null);
+    try {
+      await document.fonts.ready;
+      const element = document.querySelector(
+        '.report-doc'
+      ) as HTMLElement | null;
+      if (!element) {
+        setPdfNotice('Отчёт ещё не готов.');
+        return;
+      }
+      const mod = (await import('html2pdf.js')) as unknown as {
+        default: () => {
+          set: (options: Record<string, unknown>) => {
+            from: (el: HTMLElement) => { save: () => Promise<void> };
+          };
+        };
+      };
+      const worker = mod.default().set({
+        margin: 0,
+        filename: `smthrun-report-${todayIso()}.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait',
+          compress: true,
+        },
+        pagebreak: {
+          mode: ['css', 'legacy'],
+          before: '.report-page-break',
+          after: '.report-cover',
+          avoid: '.report-table tr, .report-kpi, .report-invite-card',
+        },
+      });
+      await worker.from(element).save();
+    } catch {
+      setPdfNotice('Не удалось сохранить PDF автоматически — открываю печать.');
+      window.print();
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="report-shell">
@@ -547,10 +603,12 @@ export default function ReportPage({
           Назад
         </Button>
         <div className="report-topbar-actions">
-          <span className="report-screen-hint">PDF — через «Сохранить как PDF»</span>
-          <Button onClick={() => window.print()}>
+          {pdfNotice && (
+            <span className="report-screen-hint">{pdfNotice}</span>
+          )}
+          <Button disabled={pdfBusy} onClick={() => void saveReportPdf()}>
             <AppIcon name="download" size={16} />
-            Скачать PDF
+            {pdfBusy ? 'Сохраняем PDF…' : 'Скачать PDF'}
           </Button>
         </div>
       </div>
@@ -624,7 +682,7 @@ export default function ReportPage({
           <div className="report-cover-qr">
             <div className="report-qr report-qr--small">
               {qrApp ? (
-                <div dangerouslySetInnerHTML={{ __html: qrApp }} />
+                <img src={qrApp} alt="QR-код: открыть приложение" />
               ) : null}
             </div>
             <div className="report-cover-qr-text">
@@ -905,69 +963,49 @@ export default function ReportPage({
 
           <div className="report-all-days">
             <h3>План по дням: все недели</h3>
-            <table className="report-table report-days-table">
-              <thead>
-                <tr>
-                  <th>Неделя</th>
-                  <th>Фаза</th>
-                  {DAY_ORDER.map((day) => (
-                    <th key={day}>{DAY_LABELS[day]}</th>
-                  ))}
-                  <th>Объём</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weeks.map((week) => {
-                  const sessions = weekSessions(week);
-                  return (
-                    <tr
-                      key={`days-${week.week}-${week.startDate}`}
-                      className={
-                        week.isMainRace || week.phase === 'race'
-                          ? 'is-race'
-                          : week.week === weeks[currentIndex]?.week
-                            ? 'is-current'
-                            : undefined
-                      }
-                    >
-                      <td className="report-days-week">
-                        <b>Неделя {week.week}</b>
-                        <small>
-                          {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
-                        </small>
-                      </td>
-                      <td>{PHASE_LABELS[week.phase] ?? week.phase}</td>
-                      {DAY_ORDER.map((day) => {
-                        const list = sessions.filter(
-                          (session) => session.day === day
-                        );
-                        return (
-                          <td className="report-days-cell" key={day}>
-                            {list.length > 0 ? (
-                              list.map((session, index) => (
-                                <span
-                                  className={`report-day-item type-${session.type}`}
-                                  key={`${day}-${session.type}-${index}`}
-                                >
-                                  {DAY_TYPE_SHORT[session.type] ??
-                                    session.type}
-                                  {session.km != null
-                                    ? ` ${shortKm(session.km)}`
-                                    : ''}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="report-day-rest">—</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                      <td className="report-days-km">{week.km} км</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="report-upcoming-grid">
+              {weeks.map((week) => {
+                const sessions = weekSessions(week).sort(
+                  (a, b) =>
+                    DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)
+                );
+                const isRace = week.isMainRace || week.phase === 'race';
+                const isCurrent = week.week === weeks[currentIndex]?.week;
+                return (
+                  <div
+                    className={`report-upcoming-week${
+                      isRace ? ' is-race' : isCurrent ? ' is-current' : ''
+                    }`}
+                    key={`days-${week.week}-${week.startDate}`}
+                  >
+                    <div className="report-upcoming-head">
+                      <b>Неделя {week.week}</b>
+                      <span>
+                        {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
+                      </span>
+                    </div>
+                    <div className="report-upcoming-meta">
+                      {PHASE_LABELS[week.phase] ?? week.phase} · {week.km} км ·
+                      длинная {week.longKm} км
+                    </div>
+                    <ul>
+                      {sessions.map((session, index) => (
+                        <li key={`${week.week}-${session.day}-${session.type}-${index}`}>
+                          <b>{DAY_LABELS[session.day] ?? session.day}</b>
+                          <span>
+                            {session.km != null
+                              ? `${shortKm(session.km)} км`
+                              : ''}
+                            {session.km != null && session.label ? ' · ' : ''}
+                            {session.label ?? session.type}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -1037,7 +1075,7 @@ export default function ReportPage({
               <h3>Открыть в {brand}</h3>
               <div className="report-qr">
                 {qrApp ? (
-                  <div dangerouslySetInnerHTML={{ __html: qrApp }} />
+                  <img src={qrApp} alt="QR-код: открыть приложение" />
                 ) : null}
               </div>
               <a href={APP_URL}>{APP_URL.replace('https://', '')}</a>
@@ -1048,7 +1086,7 @@ export default function ReportPage({
                 <h3>Пригласить друга</h3>
                 <div className="report-qr">
                   {qrRef ? (
-                    <div dangerouslySetInnerHTML={{ __html: qrRef }} />
+                    <img src={qrRef} alt="QR-код: пригласить друга" />
                   ) : null}
                 </div>
                 <div className="report-ref-code">

@@ -14301,10 +14301,12 @@ button.dash-bar-col {
   flex: 0 0 auto;
 }
 
-.report-qr svg {
+.report-qr svg,
+.report-qr img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .report-qr--small {
@@ -14617,6 +14619,16 @@ button.dash-bar-col {
   padding: 8px 10px;
   break-inside: avoid;
   background: #faf9f6;
+}
+
+.report-upcoming-week.is-current {
+  border-color: #e8a838;
+  background: #fdf8ee;
+}
+
+.report-upcoming-week.is-race {
+  border-color: #c47b10;
+  background: #f8efe0;
 }
 
 .report-upcoming-head {
