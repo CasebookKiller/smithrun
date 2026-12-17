@@ -383,6 +383,11 @@ export default function PlanBoard({
             const actualH =
               ((stats?.actual ?? 0) / maxWeekKm) * 100;
             const raceColor = racePriorityColor(week.races);
+            const raceKm = Math.max(
+              0,
+              ...(week.races ?? []).map((race) => race.distanceKm ?? 0)
+            );
+            const raceH = (raceKm / maxWeekKm) * 100;
             return (
               <button
                 key={`ov-${week.startDate}`}
@@ -398,7 +403,7 @@ export default function PlanBoard({
                     ? `, старт: ${week.races
                         .map(
                           (race) =>
-                            `${race.name ?? 'забег'} (${race.priority})`
+                            `${race.name ?? 'забег'} (${race.priority}) ${race.distanceKm} км`
                         )
                         .join(', ')}`
                     : ''
@@ -413,12 +418,12 @@ export default function PlanBoard({
                   }}
                 />
                 <span className="plan-overview-actual" style={{ height: `${actualH}%` }} />
-                {raceColor && (
+                {raceColor && raceH > 0 && (
                   <span
                     className="plan-overview-race"
                     aria-hidden="true"
                     style={{
-                      height: `${Math.max(planH, 6)}%`,
+                      height: `${raceH}%`,
                       borderColor: raceColor,
                     }}
                   />
