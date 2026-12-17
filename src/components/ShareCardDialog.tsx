@@ -333,6 +333,8 @@ interface TrackShape {
   points: Array<{ x: number; y: number }>;
   /** Отношение ширины трека к высоте с поправкой на широту. */
   aspect: number;
+  /** Скрыть точки старта и финиша (приватность). */
+  hideEnds?: boolean;
 }
 
 function normalizeTrack(
@@ -379,6 +381,33 @@ function normalizeTrack(
   }));
   const aspect = dx > 1e-7 && dy > 1e-7 ? dx / dy : dx > 1e-7 ? 12 : 0.12;
   return { points, aspect };
+}
+
+/** Обрезать начало и конец трека, чтобы нельзя было вычислить дом. */
+function trimTrackEnds(track: TrackShape, fraction = 0.15): TrackShape {
+  const total = track.points.length;
+  const cut = Math.floor(total * fraction);
+  const slice = track.points.slice(cut, Math.max(cut + 2, total - cut));
+  if (slice.length < 2) return { ...track, hideEnds: true };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of slice) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const dx = maxX - minX;
+  const dy = maxY - minY;
+  if (dx < 1e-6 && dy < 1e-6) return { ...track, hideEnds: true };
+  const points = slice.map((p) => ({
+    x: dx > 1e-6 ? (p.x - minX) / dx : 0.5,
+    y: dy > 1e-6 ? (p.y - minY) / dy : 0.5,
+  }));
+  const aspect = dx > 1e-6 && dy > 1e-6 ? track.aspect * (dx / dy) : track.aspect;
+  return { points, aspect, hideEnds: true };
 }
 
 function statsFor(run: TrainingRunDetail): Array<{
@@ -711,23 +740,25 @@ function drawTrackShape(
   trace();
   ctx.stroke();
 
-  // Точка старта и финиша.
-  const start = pts[0];
-  const end = pts[pts.length - 1];
-  ctx.beginPath();
-  ctx.arc(start.x, start.y, lineWidth * 0.95, 0, Math.PI * 2);
-  ctx.fillStyle = '#f5f1e8';
-  ctx.fill();
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = Math.max(2, lineWidth * 0.32);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(end.x, end.y, lineWidth * 1.15, 0, Math.PI * 2);
-  ctx.fillStyle = GOLD;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(12, 16, 23, 0.65)';
-  ctx.lineWidth = Math.max(2, lineWidth * 0.28);
-  ctx.stroke();
+  // Точка старта и финиша — только если не включено их скрытие.
+  if (!track.hideEnds) {
+    const start = pts[0];
+    const end = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(start.x, start.y, lineWidth * 0.95, 0, Math.PI * 2);
+    ctx.fillStyle = '#f5f1e8';
+    ctx.fill();
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = Math.max(2, lineWidth * 0.32);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, lineWidth * 1.15, 0, Math.PI * 2);
+    ctx.fillStyle = GOLD;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(12, 16, 23, 0.65)';
+    ctx.lineWidth = Math.max(2, lineWidth * 0.28);
+    ctx.stroke();
+  }
 }
 
 function drawTrackPanel(
@@ -1527,6 +1558,7 @@ export default function ShareCardDialog({
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
   const [minimalInfo, setMinimalInfo] = useState(false);
+  const [hideTrackEnds, setHideTrackEnds] = useState(true);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1563,6 +1595,10 @@ export default function ShareCardDialog({
   const track = useMemo(
     () => (run ? normalizeTrack(run.detail?.latlng) : null),
     [run]
+  );
+  const displayTrack = useMemo(
+    () => (track ? (hideTrackEnds ? trimTrackEnds(track) : track) : null),
+    [track, hideTrackEnds]
   );
 
   useEffect(() => {
@@ -1603,7 +1639,7 @@ export default function ShareCardDialog({
         format,
         template,
         chart,
-        track,
+        displayTrack,
         logo,
         bgImage,
         cardTitle,
@@ -1620,7 +1656,7 @@ export default function ShareCardDialog({
     format,
     template,
     chart,
-    track,
+    displayTrack,
     background,
     cardTitle,
     minimalInfo,
@@ -1632,6 +1668,7 @@ export default function ShareCardDialog({
       setBgChoice(DEFAULT_BG);
       setPhoto(null);
       setCustomTitle(null);
+      setHideTrackEnds(true);
       if (photoUrlRef.current) {
         URL.revokeObjectURL(photoUrlRef.current);
         photoUrlRef.current = null;
@@ -1869,6 +1906,21 @@ export default function ShareCardDialog({
               </div>
             </div>
           )}
+          {template === 'track' && track && (
+            <div className="share-card-group">
+              <span>Приватность</span>
+              <div className="share-card-chips">
+                <button
+                  type="button"
+                  className={hideTrackEnds ? 'is-on' : undefined}
+                  title="Обрезает начало и конец маршрута и не рисует точки старта и финиша"
+                  onClick={() => setHideTrackEnds((value) => !value)}
+                >
+                  Скрыть старт и финиш
+                </button>
+              </div>
+            </div>
+          )}
           <div className="share-card-group share-card-group--wide">
             <span>Фон</span>
             <div className="share-card-bgs">
@@ -1970,7 +2022,11 @@ export default function ShareCardDialog({
         <div className="prep-hint share-card-hint">
           Без QR и ссылки — добавим вместе с Telegram.
           {template === 'track'
-            ? ' Трек рисуется только линией — без карты, улиц и координат.'
+            ? ` Трек рисуется только линией — без карты, улиц и координат.${
+                hideTrackEnds && track
+                  ? ' Начало и конец маршрута скрыты.'
+                  : ''
+              }`
             : ''}
           {bgChoice === 'custom' && photo
             ? ' Фото обрабатывается в браузере и никуда не загружается.'
