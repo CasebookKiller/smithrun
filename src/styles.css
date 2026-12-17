@@ -15074,7 +15074,12 @@ button.dash-bar-col {
 }
 
 .pdf-cover-main {
-  margin-top: 76px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 18px;
+  padding-bottom: 10px;
 }
 
 .pdf-cover-kicker {
