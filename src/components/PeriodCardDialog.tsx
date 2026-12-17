@@ -480,21 +480,29 @@ function drawPanelFrame(
   y: number,
   w: number,
   h: number,
-  compact: boolean
+  compact: boolean,
+  frameless = false
 ): { plotX: number; plotW: number; top: number; bottom: number; labelSize: number } {
-  ctx.fillStyle = 'rgba(12, 16, 23, 0.52)';
-  roundRect(ctx, x, y, w, h, 26);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-  ctx.lineWidth = 2;
-  roundRect(ctx, x, y, w, h, 26);
-  ctx.stroke();
+  if (!frameless) {
+    ctx.fillStyle = 'rgba(12, 16, 23, 0.52)';
+    roundRect(ctx, x, y, w, h, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, x, y, w, h, 26);
+    ctx.stroke();
+  }
 
   const padX = compact ? 24 : 34;
   const padTop = compact ? 16 : 26;
   const labelSize = compact ? 20 : 28;
+  ctx.save();
+  if (frameless) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = 8;
+  }
   ctx.textAlign = 'left';
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = frameless ? '#f0f2f5' : MUTED;
   setFont(ctx, 600, labelSize);
   const labelText = label.toUpperCase();
   ctx.fillText(labelText, x + padX, y + padTop + labelSize);
@@ -509,10 +517,11 @@ function drawPanelFrame(
     );
     ctx.textAlign = 'left';
   }
+  ctx.restore();
   const plotX = x + padX;
   const plotW = w - padX * 2;
   const top = y + (compact ? 16 + labelSize + 22 : padTop + labelSize + 40);
-  const bottom = y + h - (compact ? 16 : 28);
+  const bottom = y + h - (frameless ? 4 : compact ? 16 : 28);
   return { plotX, plotW, top, bottom, labelSize };
 }
 
@@ -525,9 +534,20 @@ function drawBarsPanel(
   y: number,
   w: number,
   h: number,
-  compact: boolean
+  compact: boolean,
+  frameless = false
 ): void {
-  const frame = drawPanelFrame(ctx, header, rightInfo, x, y, w, h, compact);
+  const frame = drawPanelFrame(
+    ctx,
+    header,
+    rightInfo,
+    x,
+    y,
+    w,
+    h,
+    compact,
+    frameless
+  );
   if (data.length === 0) return;
   const slot = frame.plotW / data.length;
   const labelFont = Math.max(
@@ -552,13 +572,20 @@ function drawBarsPanel(
     const cx = frame.plotX + slot * (index + 0.5);
     if (hasPlan && item.planKm > 0) {
       const barH = (item.planKm / maxVal) * plotH;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.fillStyle = frameless
+        ? 'rgba(10, 13, 19, 0.44)'
+        : 'rgba(255, 255, 255, 0.15)';
       roundRect(ctx, cx - planW / 2, plotBottom - barH, planW, barH, 5);
       ctx.fill();
     }
     if (item.actualKm > 0) {
       const barH = (item.actualKm / maxVal) * plotH;
       ctx.fillStyle = GOLD;
+      if (frameless) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+        ctx.shadowBlur = 8;
+      }
       roundRect(
         ctx,
         cx - actualW / 2,
@@ -568,13 +595,22 @@ function drawBarsPanel(
         Math.min(5, actualW / 2)
       );
       ctx.fill();
+      if (frameless) ctx.restore();
     }
-    ctx.fillStyle = MUTED;
+    ctx.save();
+    if (frameless) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      ctx.shadowBlur = 6;
+    }
+    ctx.fillStyle = frameless ? '#f0f2f5' : MUTED;
     setFont(ctx, 500, labelFont);
     ctx.textAlign = 'center';
     ctx.fillText(item.label, cx, labelY);
+    ctx.restore();
   });
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.strokeStyle = frameless
+    ? 'rgba(255, 255, 255, 0.34)'
+    : 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(frame.plotX, plotBottom);
@@ -591,7 +627,8 @@ function drawCalendarPanel(
   y: number,
   w: number,
   h: number,
-  compact: boolean
+  compact: boolean,
+  frameless = false
 ): void {
   const frame = drawPanelFrame(
     ctx,
@@ -601,14 +638,20 @@ function drawCalendarPanel(
     y,
     w,
     h,
-    compact
+    compact,
+    frameless
   );
   const headerH = compact ? 20 : 28;
   const weekdayFont = compact ? 15 : 19;
   const areaW = frame.plotW;
   const cellW = areaW / 7;
+  ctx.save();
+  if (frameless) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+    ctx.shadowBlur = 6;
+  }
   ctx.textAlign = 'center';
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = frameless ? '#f0f2f5' : MUTED;
   setFont(ctx, 600, weekdayFont);
   WEEKDAY_LABELS.forEach((label, index) => {
     ctx.fillText(
@@ -658,22 +701,32 @@ function drawCalendarPanel(
       roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
       ctx.fill();
     } else {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fillStyle = frameless
+        ? 'rgba(10, 13, 19, 0.32)'
+        : 'rgba(255, 255, 255, 0.04)';
       roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
       ctx.fill();
     }
     const dayNum = Number(day.date.slice(8, 10));
+    ctx.save();
     ctx.fillStyle =
       day.actualKm > 0
         ? ratio > 0.45
           ? '#10141c'
           : WHITE
-        : MUTED;
+        : frameless
+          ? '#d5dae3'
+          : MUTED;
+    if (frameless) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      ctx.shadowBlur = 5;
+    }
     setFont(ctx, day.actualKm > 0 ? 700 : 500, Math.min(compact ? 22 : 30, Math.min(cw, ch) * 0.38));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(dayNum), cx + cw / 2, cy + ch / 2);
     ctx.textBaseline = 'alphabetic';
+    ctx.restore();
   });
   ctx.textAlign = 'left';
 }
@@ -686,7 +739,8 @@ function drawWeeksHeatmapPanel(
   y: number,
   w: number,
   h: number,
-  compact: boolean
+  compact: boolean,
+  frameless = false
 ): void {
   const frame = drawPanelFrame(
     ctx,
@@ -696,7 +750,8 @@ function drawWeeksHeatmapPanel(
     y,
     w,
     h,
-    compact
+    compact,
+    frameless
   );
   const gridStart = mondayOfIso(recap.start);
   const totalGridDays = Math.max(1, countDays(gridStart, recap.end));
@@ -737,8 +792,10 @@ function drawWeeksHeatmapPanel(
     const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
     ctx.fillStyle =
       day.actualKm > 0
-        ? rgba(GOLD, 0.24 + ratio * 0.74)
-        : 'rgba(255, 255, 255, 0.06)';
+        ? rgba(GOLD, frameless ? 0.42 + ratio * 0.58 : 0.24 + ratio * 0.74)
+        : frameless
+          ? 'rgba(10, 13, 19, 0.34)'
+          : 'rgba(255, 255, 255, 0.06)';
     const r = Math.min(3, cell * 0.25);
     if (r > 0.6) {
       roundRect(ctx, cx, cy, cell, cell, r);
@@ -750,7 +807,12 @@ function drawWeeksHeatmapPanel(
 
   // Подписи месяцев над первым днём месяца.
   if (showMonthLabels && recap.months.length > 0) {
-    ctx.fillStyle = MUTED;
+    ctx.save();
+    ctx.fillStyle = frameless ? '#f0f2f5' : MUTED;
+    if (frameless) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      ctx.shadowBlur = 6;
+    }
     setFont(ctx, 600, monthFont);
     ctx.textAlign = 'left';
     for (const month of recap.months) {
@@ -764,6 +826,7 @@ function drawWeeksHeatmapPanel(
         frame.top + monthFont
       );
     }
+    ctx.restore();
   }
   ctx.textAlign = 'left';
 }
@@ -833,14 +896,15 @@ function drawPeriodPanel(
   y: number,
   w: number,
   h: number,
-  compact: boolean
+  compact: boolean,
+  frameless = false
 ): void {
   const info = panelInfo(recap);
   if (view === 'heatmap') {
     if (recap.period === 'week' || recap.period === 'month') {
-      drawCalendarPanel(ctx, recap, info, x, y, w, h, compact);
+      drawCalendarPanel(ctx, recap, info, x, y, w, h, compact, frameless);
     } else {
-      drawWeeksHeatmapPanel(ctx, recap, info, x, y, w, h, compact);
+      drawWeeksHeatmapPanel(ctx, recap, info, x, y, w, h, compact, frameless);
     }
     return;
   }
@@ -859,7 +923,8 @@ function drawPeriodPanel(
       y,
       w,
       h,
-      compact
+      compact,
+      frameless
     );
     return;
   }
@@ -873,7 +938,7 @@ function drawPeriodPanel(
       actualKm: week.actualKm,
       planKm: week.planKm,
     }));
-    drawBarsPanel(ctx, data, 'По неделям', info, x, y, w, h, compact);
+    drawBarsPanel(ctx, data, 'По неделям', info, x, y, w, h, compact, frameless);
     return;
   }
   const data = recap.months.map((month) => ({
@@ -881,7 +946,7 @@ function drawPeriodPanel(
     actualKm: month.actualKm,
     planKm: month.planKm,
   }));
-  drawBarsPanel(ctx, data, 'По месяцам', info, x, y, w, h, compact);
+  drawBarsPanel(ctx, data, 'По месяцам', info, x, y, w, h, compact, frameless);
 }
 
 function drawPeriodCard(
@@ -907,7 +972,7 @@ function drawPeriodCard(
   if (format === 'landscape') {
     const margin = 56;
     const rightX = 590;
-    const leftW = minimalInfo ? W - margin * 2 : 520;
+    const leftW = 520;
     drawKicker(ctx, recap, leftW + margin * 2, margin, title, 72, 21, 36, 52);
     drawHero(ctx, recap, margin + leftW, margin, {
       baseline: 306,
@@ -921,6 +986,7 @@ function drawPeriodCard(
       pace: 32,
       widthPad: 70,
     });
+    const rightW = W - rightX - margin;
     if (!minimalInfo) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 2;
@@ -928,7 +994,6 @@ function drawPeriodCard(
       ctx.moveTo(556, 84);
       ctx.lineTo(556, H - 96);
       ctx.stroke();
-      const rightW = W - rightX - margin;
       drawPeriodPanel(ctx, recap, view, rightX, 82, rightW, 332, true);
       const line = facts
         .slice(0, 3)
@@ -945,6 +1010,9 @@ function drawPeriodCard(
         ctx.textAlign = 'left';
         ctx.fillText(truncate(ctx, line, rightW), rightX, H - 92);
       }
+    } else {
+      // «Фото крупнее»: столбики или хитмэп без подложки, прямо на фоне.
+      drawPeriodPanel(ctx, recap, view, rightX, 84, rightW, 398, true, true);
     }
     drawFooter(ctx, W, H, margin, logo, format);
     return;
@@ -1027,6 +1095,24 @@ function drawPeriodCard(
       pace: cfg.pace,
       widthPad: cfg.widthPad,
     });
+    const panelCfg =
+      format === 'story'
+        ? { y: 330, h: 930 }
+        : format === 'portrait'
+          ? { y: 250, h: 610 }
+          : { y: 190, h: 470 };
+    // «Фото крупнее»: столбики или хитмэп без подложки, прямо на фото.
+    drawPeriodPanel(
+      ctx,
+      recap,
+      view,
+      margin,
+      panelCfg.y,
+      W - margin * 2,
+      panelCfg.h,
+      true,
+      true
+    );
     drawFooter(ctx, W, H, margin, logo, format);
     return;
   }
