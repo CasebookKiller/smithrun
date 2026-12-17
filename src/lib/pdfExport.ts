@@ -5,11 +5,12 @@
 // дополнительных полей — поля и колонтитулы уже внутри страниц.
 
 export const REPORT_VERSION = '1.0';
-export const PLANNER_VERSION = '2.0';
+export const DIARY_VERSION = '1.0';
 
 export async function savePagesAsPdf(
   pages: HTMLElement[],
-  filename: string
+  filename: string,
+  onProgress?: (done: number, total: number) => void
 ): Promise<void> {
   if (pages.length === 0) throw new Error('pdf_pages_missing');
   const [html2canvasMod, jspdfMod] = await Promise.all([
@@ -26,7 +27,7 @@ export async function savePagesAsPdf(
   });
   for (let i = 0; i < pages.length; i += 1) {
     const canvas = await html2canvas(pages[i], {
-      scale: 2,
+      scale: 1.8,
       backgroundColor: '#ffffff',
       useCORS: true,
       logging: false,
@@ -36,10 +37,23 @@ export async function savePagesAsPdf(
       windowHeight: 1123,
       scrollX: 0,
       scrollY: 0,
+      // В клоне документа оставляем видимой только снимаемую страницу —
+      // это заметно ускоряет длинные дневники из десятков страниц.
+      onclone: (doc) => {
+        const clonedPages = Array.from(
+          doc.querySelectorAll<HTMLElement>('.pdf-page')
+        );
+        clonedPages.forEach((el, index) => {
+          if (index !== i) el.style.display = 'none';
+        });
+      },
     });
-    const image = canvas.toDataURL('image/jpeg', 0.95);
+    const image = canvas.toDataURL('image/jpeg', 0.92);
     if (i > 0) pdf.addPage();
     pdf.addImage(image, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    onProgress?.(i + 1, pages.length);
+    canvas.width = 0;
+    canvas.height = 0;
   }
   pdf.save(filename);
 }

@@ -1,6 +1,6 @@
 // src/pages/PlannerPage.tsx
 //
-// Второй вариант отчёта — «Беговой дневник» (v2.0): страницы с общей
+// Отдельный вид PDF — «Беговой дневник» (v1.0): страницы с общей
 // информацией и недельные развороты плана с полями для рукописных отметок.
 // Открывается по #/print/planner, PDF собирается из A4-страниц.
 
@@ -21,7 +21,7 @@ import {
   type TrainingSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
-import { PLANNER_VERSION, REPORT_VERSION, savePagesAsPdf } from '../lib/pdfExport';
+import { DIARY_VERSION, REPORT_VERSION, savePagesAsPdf } from '../lib/pdfExport';
 import { withBase } from '../lib/router';
 import {
   fmtDay,
@@ -178,6 +178,7 @@ export default function PlannerPage({
   const [retryTick, setRetryTick] = useState(0);
   const [qrApp, setQrApp] = useState('');
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<string | null>(null);
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -314,13 +315,16 @@ export default function PlannerPage({
       );
       await savePagesAsPdf(
         pages,
-        `smthrun-diary-v${PLANNER_VERSION}-${todayIso()}.pdf`
+        `smthrun-diary-v${DIARY_VERSION}-${todayIso()}.pdf`,
+        (done, total) => setPdfProgress(`${done} / ${total}`)
       );
-    } catch {
+    } catch (err) {
+      console.error('[planner] pdf failed', err);
       setPdfNotice('Не удалось сохранить PDF — открываю печать.');
       window.print();
     } finally {
       setPdfBusy(false);
+      setPdfProgress(null);
     }
   };
 
@@ -361,7 +365,7 @@ export default function PlannerPage({
   const renderFooter = (pageNo: number) => (
     <div className="pdf-page-footer planner-page-footer">
       <span>
-        {brand} · дневник v{PLANNER_VERSION} · {generatedLabel}
+        {brand} · дневник v{DIARY_VERSION} · {generatedLabel}
       </span>
       <span>
         {pageNo} / {totalPages}
@@ -464,7 +468,9 @@ export default function PlannerPage({
           )}
           <Button disabled={pdfBusy} onClick={() => void savePdf()}>
             <AppIcon name="download" size={16} />
-            {pdfBusy ? 'Сохраняем PDF…' : 'Скачать PDF'}
+            {pdfBusy
+              ? `Сохраняем PDF…${pdfProgress ? ` ${pdfProgress}` : ''}`
+              : 'Скачать PDF'}
           </Button>
         </div>
       </div>
@@ -477,7 +483,7 @@ export default function PlannerPage({
               <img className="planner-logo" src={logoSrc} alt="smith.run" />
               <div className="planner-cover-date">
                 <span>Беговой дневник</span>
-                <b>Версия {PLANNER_VERSION}</b>
+                <b>Версия {DIARY_VERSION}</b>
                 <small>{generatedLabel}</small>
               </div>
             </div>
@@ -567,7 +573,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${PLANNER_VERSION}`}
+            right={`дневник v${DIARY_VERSION}`}
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Общая информация</h2>
@@ -712,7 +718,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${PLANNER_VERSION}`}
+            right={`дневник v${DIARY_VERSION}`}
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Старты и заметки</h2>
@@ -784,7 +790,7 @@ export default function PlannerPage({
               <PlannerHeader
                 brand={brand}
                 logoSrc={logoSrc}
-                right={`дневник v${PLANNER_VERSION}`}
+                right={`дневник v${DIARY_VERSION}`}
               />
               <div className="pdf-page-body planner-body">
                 <div className="planner-weeks-title">
@@ -815,7 +821,7 @@ export default function PlannerPage({
           <PlannerHeader
             brand={brand}
             logoSrc={logoSrc}
-            right={`дневник v${PLANNER_VERSION}`}
+            right={`дневник v${DIARY_VERSION}`}
           />
           <div className="pdf-page-body planner-body">
             <h2 className="planner-h2">Заметки и выводы</h2>
