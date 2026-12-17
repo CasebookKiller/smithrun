@@ -19,6 +19,7 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import InviteFriendCard from '../components/InviteFriendCard';
+import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
 import BrandHome from '../components/BrandHome';
 import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
@@ -34,6 +35,7 @@ interface Props {
   onOpenPrepare: () => void;
   onOpenTraining: () => void;
   onOpenYear: () => void;
+  proPlansEnabled?: boolean;
   /** Открыть раздел «Устройства» при переходе из «Данных для прогноза». */
   focusImport?: boolean;
 }
@@ -113,6 +115,7 @@ export default function AccountPage({
   onOpenPrepare,
   onOpenTraining,
   onOpenYear,
+  proPlansEnabled = false,
   focusImport = false,
 }: Props) {
   const isOwner = user.role === 'owner';
@@ -760,6 +763,8 @@ export default function AccountPage({
             можно сохранить в PNG.
           </div>
         </section>
+
+        <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
 
         <InviteFriendCard />
 

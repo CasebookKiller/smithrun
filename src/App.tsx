@@ -103,7 +103,7 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/print/report')) return 'report';
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
-  if (window.location.hash === '#/account') return 'account';
+  if (window.location.hash.startsWith('#/account')) return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (window.location.hash === '#/training') return 'training';
@@ -184,6 +184,7 @@ export default function App() {
   );
   const [testAccessOpen, setTestAccessOpen] = useState(false);
   const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
+  const [proPlansEnabled, setProPlansEnabled] = useState(false);
   useScrollEdgeFade();
   const hasSeed = Boolean(
     (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
@@ -196,6 +197,7 @@ export default function App() {
         setBrand(cfg.brandName);
         setTestAccessOpen(cfg.testAccessOpen === true);
         setUltraProfilesEnabled(cfg.ultraProfilesEnabled === true);
+        setProPlansEnabled(cfg.proPlansEnabled === true);
         document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
@@ -721,6 +723,7 @@ export default function App() {
         }}
         onOpenTraining={() => navigate('training')}
         onOpenYear={() => navigate('year')}
+        proPlansEnabled={proPlansEnabled}
         focusImport={accountFocusImport}
       />
     );

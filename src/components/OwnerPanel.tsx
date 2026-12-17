@@ -935,7 +935,7 @@ export default function OwnerPanel({
             <WeeklySummaryCard />
           </Fold>
 
-          <ExperimentsCard />
+          <ExperimentsCard onChanged={onConfigChanged} />
 
           <section className="account-card">
             <div className="account-card-head">

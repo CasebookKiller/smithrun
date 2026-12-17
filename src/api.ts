@@ -82,6 +82,40 @@ export interface AppConfig {
   brandName: string;
   publicAppUrl?: string;
   ultraProfilesEnabled?: boolean;
+  proPlansEnabled?: boolean;
+}
+
+export interface BillingTariff {
+  code: string;
+  title: string;
+  amountRub: number;
+  periodDays: number | null;
+  recurring: boolean;
+  aiActions: number;
+  active: boolean;
+  sort: number;
+  meta: Record<string, unknown>;
+}
+
+export interface BillingState {
+  ok: true;
+  plan: 'free' | 'pro' | 'founder';
+  status: 'inactive' | 'active';
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  autoRenew: boolean;
+  cancelAtPeriodEnd: boolean;
+  trialUsed: boolean;
+  isPro: boolean;
+  source: string | null;
+  ai: {
+    monthlyLimit: number;
+    monthlyUsed: number;
+    extraLeft: number;
+    totalLeft: number;
+  };
+  testMode: boolean;
+  yookassaConfigured: boolean;
 }
 
 export interface Identity {
@@ -1942,15 +1976,48 @@ export const api = {
     });
   },
   async adminExperiments() {
-    return request<{ ok: true; ultraProfilesEnabled: boolean }>(
-      '/admin/experiments'
-    );
+    return request<{
+      ok: true;
+      ultraProfilesEnabled: boolean;
+      proPlansEnabled: boolean;
+    }>('/admin/experiments');
   },
-  async adminSaveExperiments(payload: { ultraProfilesEnabled: boolean }) {
-    return request<{ ok: true; ultraProfilesEnabled: boolean }>(
-      '/admin/experiments',
-      { method: 'PUT', body: JSON.stringify(payload) }
-    );
+  async adminSaveExperiments(payload: {
+    ultraProfilesEnabled?: boolean;
+    proPlansEnabled?: boolean;
+  }) {
+    return request<{
+      ok: true;
+      ultraProfilesEnabled: boolean;
+      proPlansEnabled: boolean;
+    }>('/admin/experiments', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+  async billingTariffs() {
+    return request<{ ok: true; items: BillingTariff[] }>('/billing/tariffs');
+  },
+  async billingMe() {
+    return request<BillingState>('/billing/me');
+  },
+  async billingCreatePayment(tariffCode: string) {
+    return request<{
+      ok: true;
+      paymentId: number;
+      providerPaymentId: string;
+      confirmationUrl: string;
+      test: boolean;
+    }>('/billing/payments', {
+      method: 'POST',
+      body: JSON.stringify({ tariffCode }),
+    });
+  },
+  async billingCancelAutoRenew() {
+    return request<BillingState>('/billing/subscription/cancel', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
   },
   async testAccessRequest(input: {
     email: string;

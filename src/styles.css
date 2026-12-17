@@ -5202,6 +5202,49 @@ body::before {
   }
 }
 
+/* Подписка «СмитРан Про» в аккаунте */
+.billing-card .billing-test-note {
+  padding: 0.45rem 0.6rem;
+  border-radius: 9px;
+  border: 1px dashed rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.08);
+  color: #f1c675;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.billing-ai-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.82rem;
+}
+
+.billing-ai-row span {
+  color: #9aa3b5;
+}
+
+.billing-ai-row b {
+  color: #f2f4f8;
+  font-weight: 600;
+}
+
+.billing-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.billing-plans .p-button {
+  justify-content: center;
+}
+
 /* Токен синхронизации */
 .sync-token {
   display: flex;

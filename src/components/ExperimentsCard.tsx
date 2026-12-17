@@ -10,8 +10,13 @@ import { api } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
-export default function ExperimentsCard() {
+export default function ExperimentsCard({
+  onChanged,
+}: {
+  onChanged?: () => void;
+}) {
   const [ultraEnabled, setUltraEnabled] = useState(false);
+  const [proPlansEnabled, setProPlansEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +28,7 @@ export default function ExperimentsCard() {
     try {
       const res = await api.adminExperiments();
       setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
     } catch {
       setError('Не удалось загрузить настройки экспериментов');
     } finally {
@@ -43,10 +49,33 @@ export default function ExperimentsCard() {
         ultraProfilesEnabled: next,
       });
       setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
+      onChanged?.();
       setNotice(
         next
           ? 'Ультра-профили включены — они появятся в выборе дистанции.'
           : 'Ультра-профили выключены.'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleProPlans = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSaveExperiments({ proPlansEnabled: next });
+      setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
+      onChanged?.();
+      setNotice(
+        next
+          ? 'Разделение «Старт / СмитРан Про» включено — лимиты и оплата появятся в аккаунте.'
+          : 'Разделение «Старт / СмитРан Про» выключено — у всех полный доступ.'
       );
     } catch {
       setError('Не удалось сохранить настройку');
@@ -75,24 +104,45 @@ export default function ExperimentsCard() {
           <LogoSpinner /> Загружаем…
         </div>
       ) : (
-        <div className="account-row">
-          <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
-            <div className="owner-user-text">
-              <span className="owner-user-name">Ультра-профили</span>
-              <span className="owner-user-meta">
-                Отдельные профили для 50 км (42,5–75 км) и 100 км (больше
-                75 км): свои потолки объёма, длинные и тейпер. Пока это
-                эксперимент — план и прогноз могут меняться.
-              </span>
+        <>
+          <div className="account-row">
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">Разделение «Старт / СмитРан Про»</span>
+                <span className="owner-user-meta">
+                  Включает лимиты бесплатных планов, подписку «СмитРан Про» и
+                  оплату через ЮKassa. Пока выключено — у всех пользователей
+                  полный доступ, как раньше.
+                </span>
+              </div>
             </div>
+            <InputSwitch
+              checked={proPlansEnabled}
+              disabled={busy}
+              onChange={(e) => void toggleProPlans(Boolean(e.value))}
+              aria-label="Включить разделение Старт и СмитРан Про"
+            />
           </div>
-          <InputSwitch
-            checked={ultraEnabled}
-            disabled={busy}
-            onChange={(e) => void toggleUltra(Boolean(e.value))}
-            aria-label="Включить ультра-профили"
-          />
-        </div>
+
+          <div className="account-row">
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">Ультра-профили</span>
+                <span className="owner-user-meta">
+                  Отдельные профили для 50 км (42,5–75 км) и 100 км (больше
+                  75 км): свои потолки объёма, длинные и тейпер. Пока это
+                  эксперимент — план и прогноз могут меняться.
+                </span>
+              </div>
+            </div>
+            <InputSwitch
+              checked={ultraEnabled}
+              disabled={busy}
+              onChange={(e) => void toggleUltra(Boolean(e.value))}
+              aria-label="Включить ультра-профили"
+            />
+          </div>
+        </>
       )}
 
       <div className="account-actions">
