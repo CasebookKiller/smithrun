@@ -29,7 +29,7 @@ type ChartMetric = 'hr' | 'pace' | 'elevation';
 const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
   { id: 'hr', label: 'Пульс' },
   { id: 'pace', label: 'Темп' },
-  { id: 'elevation', label: 'Набор высоты' },
+  { id: 'elevation', label: 'Высота' },
 ];
 
 const CARD_DIMS: Record<CardFormat, { w: number; h: number }> = {
@@ -247,26 +247,22 @@ function buildLineChart(
 
   if (metric === 'elevation') {
     if (validCount(detail.elevationM) < 2) return null;
-    let prev: number | null = null;
-    let gain = 0;
-    const values = detail.elevationM.map((value) => {
-      if (value == null || !Number.isFinite(value)) return null;
-      if (prev != null && value > prev) gain += value - prev;
-      prev = value;
-      return gain;
-    });
-    if (validCount(values) < 2) return null;
+    const nums = detail.elevationM.filter(
+      (v): v is number => v != null && Number.isFinite(v)
+    );
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
     return {
       kind: 'line',
       metric,
-      label: 'Набор высоты',
+      label: 'Высота',
       unit: 'м',
-      values,
-      min: 0,
-      max: gain,
+      values: detail.elevationM,
+      min,
+      max,
       color: '#6c7cff',
       invertY: false,
-      info: `итого +${Math.round(gain)} м`,
+      info: `${Math.round(min)}–${Math.round(max)} м`,
     };
   }
   return null;
