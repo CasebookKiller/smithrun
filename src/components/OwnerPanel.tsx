@@ -1344,7 +1344,7 @@ export default function OwnerPanel({
           </div>
           <div className="account-hint">
             Токен для синхронизации: Prana-Bindu забирает прошедшие забеги,
-            оценки и заметки из «Смитран». Токен показывается один
+            оценки и заметки из «СмитРан». Токен показывается один
             раз.
           </div>
           {syncToken && (

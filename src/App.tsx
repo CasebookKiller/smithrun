@@ -156,7 +156,7 @@ export default function App() {
   );
   const [loginOpen, setLoginOpen] = useState(false);
   const [brand, setBrand] = useState(
-    () => localStorage.getItem('smithrun_brand') ?? 'Смитран'
+    () => localStorage.getItem('smithrun_brand') ?? 'СмитРан'
   );
   const [testAccessOpen, setTestAccessOpen] = useState(false);
   useScrollEdgeFade();

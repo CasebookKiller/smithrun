@@ -668,7 +668,7 @@ export default function StrengthPanel() {
             <div className="prep-delete">
               <div className="prep-form-label">Удаление тренировки</div>
               <div className="account-hint">
-                Сдвинь ползунок до конца — запись удалится из «Смитран» и из
+                Сдвинь ползунок до конца — запись удалится из «СмитРан» и из
                 Праны при следующей синхронизации.
               </div>
               <SlideToConfirm

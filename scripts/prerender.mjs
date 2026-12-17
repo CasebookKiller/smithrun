@@ -110,11 +110,11 @@ function urlFor(slug) {
 }
 
 const knowledgeHeader = `<header class="landing-header">
-  <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="Смитран" src="${base}/logo-smithrun.svg" /></a>
+  <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
   <nav class="landing-nav"><a href="${base}/">На главную</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>Смитран · знания</span><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
   let html = template;
@@ -226,7 +226,7 @@ const listBody = `<div class="knowledge-page">${knowledgeHeader}<main class="kno
 await writePage(
   'learn',
   withHead({
-    title: 'Статьи и энциклопедия — Смитран',
+    title: 'Статьи и энциклопедия — СмитРан',
     description:
       'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.',
     path: '/learn',
@@ -323,10 +323,10 @@ for (const item of items) {
               inLanguage: 'ru',
               mainEntityOfPage: `${SITE}${path}`,
               image: entry.cover_url ?? undefined,
-              author: { '@type': 'Organization', name: 'Смитран' },
+              author: { '@type': 'Organization', name: 'СмитРан' },
               publisher: {
                 '@type': 'Organization',
-                name: 'Смитран',
+                name: 'СмитРан',
                 logo: `${SITE}/icons/icon-512.png`,
               },
             },
@@ -335,7 +335,7 @@ for (const item of items) {
   await writePage(
     `learn/${entry.slug}`,
     withHead({
-      title: `${entry.title} — Смитран`,
+      title: `${entry.title} — СмитРан`,
       description: entry.excerpt ? mathToPlain(entry.excerpt) : 'Материал о беге и подготовке.',
       path,
       type: entry.type === 'person' ? 'profile' : 'article',
@@ -355,7 +355,7 @@ const privacyBody = `<main class="knowledge-main"><article class="knowledge-entr
   <div class="knowledge-meta">действует с 11 декабря 2026</div>
   <div class="knowledge-body">
     <h2>Кто обрабатывает данные</h2>
-    <p>Сервис «Смитран» обрабатывает персональные данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных». Оператор — владелец Сервиса. Контакт: support@smthrun.ru.</p>
+    <p>Сервис «СмитРан» обрабатывает персональные данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных». Оператор — владелец Сервиса. Контакт: support@smthrun.ru.</p>
     <h2>Какие данные мы собираем</h2>
     <ul>
       <li>учётные данные: e-mail или логин, хеш пароля;</li>
@@ -378,9 +378,9 @@ const privacyBody = `<main class="knowledge-main"><article class="knowledge-entr
 await writePage(
   'privacy',
   withHead({
-    title: 'Политика конфиденциальности — Смитран',
+    title: 'Политика конфиденциальности — СмитРан',
     description:
-      'Какие данные собирает «Смитран», зачем, где хранит и как удалить профиль и персональные данные.',
+      'Какие данные собирает «СмитРан», зачем, где хранит и как удалить профиль и персональные данные.',
     path: '/privacy',
     type: 'website',
     jsonLd: {
@@ -402,7 +402,7 @@ const homeLinks = items
 
 const homeBody = `<main class="knowledge-main">
   <div class="landing-kicker">Бег, форма и подготовка</div>
-  <h1>Смитран - план подготовки, оценка беговой формы и прогноз на забег</h1>
+  <h1>СмитРан - план подготовки, оценка беговой формы и прогноз на забег</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
   <p><a href="${base}/learn">Статьи и энциклопедия</a></p>
   <h2>Материалы</h2>
@@ -410,22 +410,22 @@ const homeBody = `<main class="knowledge-main">
 </main>`;
 
 const homeHtml = withHead({
-  title: 'Смитран - план подготовки, оценка беговой формы и прогноз на забег',
+  title: 'СмитРан - план подготовки, оценка беговой формы и прогноз на забег',
   description:
-    'Смитран — беговой сервис: персональный план подготовки к забегу, оценка беговой формы по вашим тренировкам, прогноз времени на старт, разбор пробежек и статьи о беге.',
+    'СмитРан — беговой сервис: персональный план подготовки к забегу, оценка беговой формы по вашим тренировкам, прогноз времени на старт, разбор пробежек и статьи о беге.',
   path: '/',
   jsonLd: [
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Смитран',
+      name: 'СмитРан',
       url: `${SITE}/`,
       logo: `${SITE}/icons/icon-512.png`,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Смитран',
+      name: 'СмитРан',
       url: `${SITE}/`,
       inLanguage: 'ru',
     },

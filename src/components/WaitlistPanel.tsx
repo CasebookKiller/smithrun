@@ -204,7 +204,7 @@ export default function WaitlistPanel() {
             <InputText
               value={subject}
               onChange={(event) => setSubject(event.target.value)}
-              placeholder="Например: «Смитран» открывает ранний доступ"
+              placeholder="Например: «СмитРан» открывает ранний доступ"
             />
           </label>
           <label className="waitlist-field waitlist-field--wide">

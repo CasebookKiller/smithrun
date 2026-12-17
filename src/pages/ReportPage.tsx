@@ -1383,9 +1383,9 @@ export default function ReportPage({
           }
 
           return (
-            <div className="pdf-page" key={`pdf-${index}`}>
-              {pageHeader('Открыть в Смитране')}
-              <div className="pdf-page-body">
+            <div className="pdf-page pdf-share-page" key={`pdf-${index}`}>
+              {pageHeader(`Открыть в ${brand}`)}
+              <div className="pdf-page-body pdf-share-body">
                 <h2 className="pdf-h2">
                   Открыть в {brand} и пригласить друга
                 </h2>
@@ -1393,10 +1393,10 @@ export default function ReportPage({
                   Отчёт можно сохранить и поделиться им. QR-коды ведут в
                   приложение и на регистрацию по персональному коду.
                 </p>
-                <div className="report-invite-grid pdf-share-grid">
-                  <div className="report-invite-card pdf-share-card">
+                <div className="pdf-share-cards">
+                  <div className="pdf-share-card-dark">
                     <h3>Открыть в {brand}</h3>
-                    <div className="report-qr pdf-share-qr">
+                    <div className="pdf-share-qr-box">
                       {qrApp ? (
                         <img src={qrApp} alt="QR-код: открыть приложение" />
                       ) : null}
@@ -1407,9 +1407,9 @@ export default function ReportPage({
                     </p>
                   </div>
                   {referral && (
-                    <div className="report-invite-card pdf-share-card">
+                    <div className="pdf-share-card-dark">
                       <h3>Пригласить друга</h3>
-                      <div className="report-qr pdf-share-qr">
+                      <div className="pdf-share-qr-box">
                         {qrRef ? (
                           <img
                             src={qrRef}
@@ -1417,8 +1417,9 @@ export default function ReportPage({
                           />
                         ) : null}
                       </div>
-                      <div className="report-ref-code">
-                        Код приглашения: <b>{referral.code}</b>
+                      <div className="pdf-share-code">
+                        Код приглашения
+                        <b>{referral.code}</b>
                       </div>
                       <a href={referral.link}>{referral.link}</a>
                       <p>
@@ -1429,6 +1430,16 @@ export default function ReportPage({
                       </p>
                     </div>
                   )}
+                </div>
+                <div className="pdf-share-note">
+                  <b>
+                    {brand} · {APP_URL.replace('https://', '')}
+                  </b>
+                  <span>
+                    Персональный отчёт: анализ формы, план подготовки и прогноз
+                    при выполнении плана. Сохраните PDF и поделитесь им — QR
+                    открывает приложение, а код приглашает друзей.
+                  </span>
                 </div>
               </div>
               {pageFooter(pageNo)}
