@@ -377,17 +377,27 @@ export interface YearRecap {
   timeOfDay: { key: string; label: string; share: number } | null;
   months: Array<{
     month: number;
+    start: string;
     label: string;
     km: number;
     runs: number;
     planKm: number;
   }>;
+  daily: Array<{ date: string; actualKm: number; planKm: number }>;
   races: Array<{
     date: string;
     name: string | null;
     distanceKm: number;
     timeSec: number;
     paceSec: number | null;
+  }>;
+  records: Array<{
+    label: string;
+    distanceKm: number;
+    timeSec: number;
+    paceSec: number;
+    date: string;
+    name: string | null;
   }>;
   prevYearKm: number | null;
   deltaPct: number | null;

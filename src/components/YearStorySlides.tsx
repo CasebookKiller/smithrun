@@ -13,9 +13,13 @@ import {
 } from 'react';
 import { Button } from 'primereact/button';
 
-import type { YearRecap } from '../api';
+import QRCode from 'qrcode';
+
+import { api, type ReferralInfo, type YearRecap } from '../api';
 import AppIcon from './AppIcon';
 import { fmtSec, fmtShort } from '../lib/format';
+
+const APP_URL = 'https://smthrun.ru';
 
 interface Props {
   recap: YearRecap;
@@ -123,11 +127,93 @@ export default function YearStorySlides({ recap }: Props) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [referral, setReferral] = useState<ReferralInfo | null>(null);
+  const [inviteQr, setInviteQr] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .referral()
+      .then((res) => {
+        if (alive) setReferral(res.referral);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    QRCode.toDataURL(referral?.link ?? APP_URL, {
+      margin: 1,
+      width: 420,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#0f131b', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (alive) setInviteQr(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [referral?.link]);
 
   const maxMonthKm = useMemo(
     () => Math.max(...recap.months.map((month) => month.km), 0),
     [recap.months]
   );
+
+  const scale = useMemo(
+    () => ({
+      marathons: fmtKm(recap.km / 42.195),
+      equator: fmtKm((recap.km / 40075) * 100),
+      everests: fmtKm(recap.elevationGain / 8848),
+      days: fmtKm(recap.seconds / 86400),
+    }),
+    [recap]
+  );
+
+  // Календарь-хитмэп: двенадцать мини-месяцев, дни недели с понедельника.
+  const heatmap = useMemo(() => {
+    const byDate = new Map(
+      recap.daily.map((day) => [day.date, day.actualKm])
+    );
+    const maxDay = Math.max(
+      ...recap.daily.map((day) => day.actualKm),
+      0
+    );
+    return recap.months.map((month) => {
+      const monthKey = month.start.slice(0, 7);
+      const [year, monthNumber] = monthKey.split('-').map(Number);
+      const daysInMonth = new Date(
+        Date.UTC(year, monthNumber, 0)
+      ).getUTCDate();
+      const firstWeekday =
+        (new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay() + 6) % 7;
+      const cells: Array<{
+        date: string | null;
+        km: number;
+        level: number;
+      }> = [];
+      for (let i = 0; i < firstWeekday; i += 1) {
+        cells.push({ date: null, km: 0, level: -1 });
+      }
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const date = `${monthKey}-${String(day).padStart(2, '0')}`;
+        const kmValue = byDate.get(date) ?? 0;
+        let level = 0;
+        if (kmValue > 0) {
+          const ratio = maxDay > 0 ? kmValue / maxDay : 0;
+          level =
+            ratio > 0.65 ? 4 : ratio > 0.35 ? 3 : ratio > 0.15 ? 2 : 1;
+        }
+        cells.push({ date, km: kmValue, level });
+      }
+      return { month: month.month, label: month.label, cells };
+    });
+  }, [recap.daily, recap.months]);
 
   const slides = useMemo(() => {
     if (recap.runs === 0) {
@@ -205,7 +291,43 @@ export default function YearStorySlides({ recap }: Props) {
       ),
     });
 
-    // 3. Объём по месяцам
+    // 3. Это как…
+    list.push({
+      key: 'scale',
+      theme: 'scale',
+      label: 'Это как…',
+      node: (
+        <SlideShell recap={recap} theme="scale">
+          <span className="ys-eyebrow">Это как…</span>
+          <h2 className="ys-title">{fmtKm(recap.km)} км — это</h2>
+          <div className="ys-grid">
+            <div className="ys-cell ys-cell-accent">
+              <b>≈ {scale.marathons}</b>
+              <span>марафонских дистанций по 42,195 км</span>
+            </div>
+            <div className="ys-cell ys-cell-accent">
+              <b>{scale.equator}%</b>
+              <span>длины экватора Земли</span>
+            </div>
+            {recap.elevationGain > 0 && (
+              <div className="ys-cell ys-cell-accent">
+                <b>≈ {scale.everests}×</b>
+                <span>Эверест по набору высоты</span>
+              </div>
+            )}
+            <div className="ys-cell ys-cell-accent">
+              <b>{scale.days}</b>
+              <span>суток чистого бега</span>
+            </div>
+          </div>
+          <p className="ys-text ys-text-muted">
+            Так выглядит год в масштабе.
+          </p>
+        </SlideShell>
+      ),
+    });
+
+    // 4. Объём по месяцам
     list.push({
       key: 'months',
       theme: 'months',
@@ -247,7 +369,57 @@ export default function YearStorySlides({ recap }: Props) {
       ),
     });
 
-    // 4. Ритм года
+    // 5. Календарь-хитмэп
+    list.push({
+      key: 'heatmap',
+      theme: 'heatmap',
+      label: 'Календарь года',
+      node: (
+        <SlideShell recap={recap} theme="heatmap">
+          <span className="ys-eyebrow">Календарь года</span>
+          <h2 className="ys-title">{recap.activeDays} дней с бегом</h2>
+          <div className="ys-heatmap">
+            {heatmap.map((month) => (
+              <div className="ys-heat-month" key={month.month}>
+                <span className="ys-heat-label">{month.label}</span>
+                <div className="ys-heat-grid">
+                  {month.cells.map((cell, index) => (
+                    <span
+                      key={`${month.month}-${index}`}
+                      className={`ys-heat-cell${
+                        cell.level < 0
+                          ? ' is-empty'
+                          : ` ys-heat-${cell.level}`
+                      }`}
+                      title={
+                        cell.date
+                          ? `${fmtShort(cell.date)}: ${fmtKm(cell.km)} км`
+                          : undefined
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="ys-heat-legend">
+            <span>меньше</span>
+            <i className="ys-heat-cell ys-heat-1" />
+            <i className="ys-heat-cell ys-heat-2" />
+            <i className="ys-heat-cell ys-heat-3" />
+            <i className="ys-heat-cell ys-heat-4" />
+            <span>больше</span>
+          </div>
+          {recap.streak && recap.streak.days > 1 && (
+            <p className="ys-text ys-text-muted">
+              Лучшая серия — {recap.streak.days} дн. подряд
+            </p>
+          )}
+        </SlideShell>
+      ),
+    });
+
+    // 6. Ритм года
     list.push({
       key: 'rhythm',
       theme: 'rhythm',
@@ -381,7 +553,39 @@ export default function YearStorySlides({ recap }: Props) {
       ),
     });
 
-    // 7. Старты года (если были)
+    // 7. Личные рекорды по дистанциям (по стартам)
+    if (recap.records.length > 0) {
+      list.push({
+        key: 'pr',
+        theme: 'pr',
+        label: 'Личные рекорды',
+        node: (
+          <SlideShell recap={recap} theme="pr">
+            <span className="ys-eyebrow">Личные рекорды</span>
+            <h2 className="ys-title">Лучшее за год</h2>
+            <div className="ys-rows">
+              {recap.records.map((record) => (
+                <div className="ys-row" key={record.label}>
+                  <span>{record.label}</span>
+                  <b>{fmtSec(record.timeSec)}</b>
+                  <small>
+                    {[
+                      record.name ?? 'Старт',
+                      fmtShort(record.date),
+                      `${fmtPace(record.paceSec)} /км`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </div>
+              ))}
+            </div>
+          </SlideShell>
+        ),
+      });
+    }
+
+    // 8. Старты года (если были)
     if (recap.races.length > 0) {
       list.push({
         key: 'races',
@@ -424,6 +628,40 @@ export default function YearStorySlides({ recap }: Props) {
         ),
       });
     }
+
+    // 9. Пригласить друга
+    list.push({
+      key: 'invite',
+      theme: 'invite',
+      label: 'Пригласить друга',
+      node: (
+        <SlideShell recap={recap} theme="invite">
+          <span className="ys-eyebrow">Пригласить друга</span>
+          <h2 className="ys-title">Бегать веселее вместе</h2>
+          <div className="ys-invite-qr">
+            {inviteQr ? (
+              <img src={inviteQr} alt="QR-код приглашения" />
+            ) : (
+              <span>QR…</span>
+            )}
+          </div>
+          {referral?.code ? (
+            <div className="ys-invite-code">
+              <span>Код приглашения</span>
+              <b>{referral.code}</b>
+            </div>
+          ) : (
+            <div className="ys-invite-code">
+              <span>Сайт</span>
+              <b>smthrun.ru</b>
+            </div>
+          )}
+          <p className="ys-text ys-text-muted">
+            Наведи камеру или введи код при регистрации в СмитРан.
+          </p>
+        </SlideShell>
+      ),
+    });
 
     // Финальный слайд
     list.push({
@@ -469,7 +707,7 @@ export default function YearStorySlides({ recap }: Props) {
     });
 
     return list;
-  }, [recap, maxMonthKm]);
+  }, [recap, maxMonthKm, scale, heatmap, inviteQr, referral]);
 
   const scrollToSlide = useCallback(
     (index: number, behavior: ScrollBehavior = 'smooth') => {
@@ -532,6 +770,10 @@ export default function YearStorySlides({ recap }: Props) {
   const saveCurrent = async () => {
     const el = slideRefs.current[active];
     if (!el) return;
+    if (slides[active]?.key === 'invite' && !inviteQr) {
+      setError('QR-код ещё готовится — попробуйте через секунду');
+      return;
+    }
     setSaving(true);
     setError(null);
     setNotice(null);
