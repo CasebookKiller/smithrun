@@ -15495,3 +15495,676 @@ button.dash-bar-col {
   color: #ffffff;
   font-size: 12px;
 }
+
+/* Переключатель вариантов отчёта */
+.report-variant-link {
+  font-size: 0.78rem;
+  color: #e8a838;
+  text-decoration: none;
+  border: 1px solid rgba(232, 168, 56, 0.45);
+  padding: 0.38rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.report-variant-link:hover {
+  background: rgba(232, 168, 56, 0.12);
+}
+
+/* Беговой дневник (отчёт v2.0) */
+.planner-shell .report-topbar {
+  margin-bottom: 18px;
+}
+
+.planner-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  overflow-x: auto;
+  padding: 0 8px 40px;
+}
+
+.pdf-page.planner-page {
+  background: #fffdf8;
+  color: #1d2430;
+  padding: 42px 44px 34px;
+}
+
+.planner-page .pdf-page-header {
+  border-bottom-color: #e4dccb;
+  margin-bottom: 12px;
+}
+
+.planner-page .pdf-page-header img {
+  height: 24px;
+}
+
+.planner-page .pdf-page-header span {
+  color: #8b7f68;
+  letter-spacing: 0.06em;
+}
+
+.planner-page .pdf-page-footer {
+  border-top-color: #e4dccb;
+  color: #8b7f68;
+  font-size: 9px;
+}
+
+.planner-body {
+  overflow: hidden;
+}
+
+.planner-h2 {
+  font-size: 20px;
+  line-height: 1.15;
+  margin: 0 0 12px;
+  color: #1d2430;
+  border-bottom: 2px solid #e8a838;
+  padding-bottom: 5px;
+}
+
+.planner-body h3 {
+  font-size: 12px;
+  margin: 12px 0 5px;
+  color: #2b3340;
+}
+
+.planner-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a8791e;
+  font-weight: 700;
+}
+
+.planner-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-lines span {
+  display: block;
+  height: 28px;
+  border-bottom: 1px solid #d8d0bf;
+}
+
+.planner-check {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 1.4px solid #9c9280;
+  border-radius: 2px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+
+/* Обложка дневника */
+.pdf-page.planner-cover-page {
+  padding: 0;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(232, 168, 56, 0.18), rgba(232, 168, 56, 0) 42%),
+    #fbf8f0;
+}
+
+.planner-cover-inner {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 46px 48px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.planner-logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+
+.planner-cover-date {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: #7c7260;
+}
+
+.planner-cover-date b {
+  color: #1d2430;
+  font-size: 12px;
+}
+
+.planner-cover-date small {
+  font-size: 9px;
+  color: #9c9280;
+}
+
+.planner-cover-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 18px;
+  padding-bottom: 14px;
+}
+
+.planner-cover-page h1 {
+  font-size: 46px;
+  line-height: 1.06;
+  margin: 12px 0 14px;
+  color: #1d2430;
+  letter-spacing: -0.015em;
+}
+
+.planner-cover-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5b6475;
+  max-width: 570px;
+}
+
+.planner-cover-race {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 13px 15px;
+  border: 1px solid #e4dccb;
+  border-left: 3px solid #e8a838;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.planner-cover-race span {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #8b7f68;
+  margin-bottom: 3px;
+}
+
+.planner-cover-race b {
+  font-size: 14px;
+  color: #1d2430;
+}
+
+.planner-cover-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 28px;
+}
+
+.planner-cover-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 10px;
+  color: #7c7260;
+}
+
+.planner-cover-fields i {
+  display: block;
+  height: 24px;
+  border-bottom: 1.5px solid #c9c1b0;
+}
+
+.planner-cover-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 20px;
+  font-size: 11px;
+  color: #5b6475;
+}
+
+.planner-cover-targets b {
+  color: #1d2430;
+}
+
+.planner-cover-share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #e4dccb;
+  padding-top: 12px;
+  font-size: 10px;
+  color: #5b6475;
+}
+
+.planner-cover-share b {
+  display: block;
+  font-size: 10px;
+  color: #1d2430;
+}
+
+.planner-cover-share span {
+  display: block;
+  font-size: 9px;
+  color: #8b7f68;
+}
+
+.planner-cover-qr {
+  width: 62px;
+  height: 62px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid #e4dccb;
+  border-radius: 7px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.planner-cover-qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.planner-cover-page-no {
+  margin-left: auto;
+  font-size: 9px !important;
+  color: #8b7f68 !important;
+}
+
+/* Общая информация дневника */
+.planner-race-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #e4dccb;
+  border-left: 3px solid #e8a838;
+  border-radius: 8px;
+  background: #ffffff;
+  margin-bottom: 10px;
+}
+
+.planner-race-line div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planner-race-line span {
+  font-size: 7.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b7f68;
+}
+
+.planner-race-line b {
+  font-size: 11px;
+  color: #1d2430;
+}
+
+.planner-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.planner-kpi {
+  border: 1px solid #e4dccb;
+  border-radius: 8px;
+  padding: 7px 8px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  break-inside: avoid;
+}
+
+.planner-kpi span {
+  font-size: 7.3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8b7f68;
+}
+
+.planner-kpi b {
+  font-size: 12.5px;
+  line-height: 1.15;
+  color: #1d2430;
+}
+
+.planner-kpi small {
+  font-size: 7.8px;
+  line-height: 1.25;
+  color: #6f7787;
+}
+
+.planner-info-cols {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.planner-info-list {
+  margin: 0;
+  padding-left: 15px;
+  font-size: 9.3px;
+  line-height: 1.55;
+  color: #3d4554;
+}
+
+.planner-info-list b {
+  color: #1d2430;
+}
+
+.planner-phases li {
+  margin-bottom: 2px;
+}
+
+/* Старты и чек-лист дневника */
+.planner-races {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.planner-race-card {
+  border: 1px solid #e4dccb;
+  border-left: 3px solid #9fb4ff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+  break-inside: avoid;
+}
+
+.planner-race-card.priority-A {
+  border-left-color: #e8a838;
+  background: #fffcf5;
+}
+
+.planner-race-card.priority-C {
+  border-left-color: #b9c0cf;
+}
+
+.planner-race-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.planner-race-card-head b {
+  font-size: 11px;
+  color: #1d2430;
+}
+
+.planner-race-card-head span {
+  font-size: 8px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: #eef1f7;
+  color: #3d4554;
+}
+
+.planner-race-card-head .priority-A {
+  background: rgba(232, 168, 56, 0.2);
+  color: #8a5a0d;
+}
+
+.planner-race-card-head .priority-B {
+  background: rgba(159, 180, 255, 0.25);
+  color: #43578f;
+}
+
+.planner-race-card-meta {
+  font-size: 9px;
+  color: #5b6475;
+  margin-top: 2px;
+}
+
+.planner-race-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.planner-race-fields label {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 8px;
+  color: #8b7f68;
+}
+
+.planner-race-fields span {
+  white-space: nowrap;
+}
+
+.planner-race-fields i {
+  flex: 1;
+  border-bottom: 1px solid #c9c1b0;
+  height: 14px;
+}
+
+.planner-checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+
+.planner-check-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  color: #3d4554;
+}
+
+/* Недельные развороты дневника */
+.planner-weeks-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planner-weeks-title .planner-h2 {
+  flex: 1;
+}
+
+.planner-weeks-title > span {
+  font-size: 9px;
+  color: #8b7f68;
+}
+
+.planner-week-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.planner-week-block {
+  border: 1px solid #ddd4c2;
+  border-radius: 9px;
+  background: #fffefb;
+  padding: 6px 10px 5px;
+  break-inside: avoid;
+}
+
+.planner-week-block.is-current {
+  border-color: #e8a838;
+  box-shadow: 0 0 0 1px rgba(232, 168, 56, 0.45);
+}
+
+.planner-week-block.is-race {
+  border-color: #c47b10;
+  background: #fff9ee;
+}
+
+.planner-week-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e8e1d1;
+}
+
+.planner-week-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.planner-week-title b {
+  font-size: 12px;
+  color: #1d2430;
+}
+
+.planner-week-title span {
+  font-size: 8.5px;
+  color: #6f7787;
+}
+
+.planner-week-title i {
+  font-style: normal;
+  font-size: 7.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8a6a1f;
+  background: #f6ecd7;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.planner-week-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 8.5px;
+  color: #555e6f;
+}
+
+.planner-week-plan b {
+  color: #1d2430;
+}
+
+.planner-week-fact u {
+  display: inline-block;
+  width: 44px;
+  border-bottom: 1px solid #9c9280;
+  text-decoration: none;
+  height: 11px;
+  vertical-align: middle;
+}
+
+.planner-day-head {
+  display: grid;
+  grid-template-columns: 52px 210px 18px 54px 60px 50px minmax(0, 1fr);
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9a8f7c;
+}
+
+.planner-day-row {
+  display: grid;
+  grid-template-columns: 52px 210px 18px 54px 60px 50px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px dashed #ded7c8;
+  padding: 2px 0;
+}
+
+.planner-day-date {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.planner-day-date b {
+  font-size: 9.5px;
+  color: #1d2430;
+}
+
+.planner-day-date span {
+  font-size: 8px;
+  color: #7a8294;
+}
+
+.planner-day-plan {
+  font-size: 8.5px;
+  line-height: 1.25;
+  color: #2b3340;
+}
+
+.planner-day-row.type-rest .planner-day-plan {
+  color: #a1a7b4;
+  font-style: italic;
+}
+
+.planner-day-row.type-quality .planner-day-plan {
+  font-weight: 600;
+  color: #8a5a0d;
+}
+
+.planner-day-row.type-long .planner-day-plan {
+  font-weight: 600;
+  color: #1d2430;
+}
+
+.planner-day-row.type-race .planner-day-plan {
+  font-weight: 700;
+  color: #a34a24;
+}
+
+.planner-write {
+  display: block;
+  height: 26px;
+  border-bottom: 1px solid #c9c1b0;
+  align-self: end;
+  margin-bottom: 3px;
+}
+
+.planner-week-summary {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 8px;
+  color: #8b7f68;
+  padding-top: 4px;
+}
+
+.planner-week-summary i {
+  flex: 1;
+  border-bottom: 1px solid #c9c1b0;
+  height: 14px;
+}
+
+.planner-final-note {
+  margin-top: 14px;
+  font-size: 9px;
+  color: #8b7f68;
+  text-align: right;
+}
+
+.plan-report-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

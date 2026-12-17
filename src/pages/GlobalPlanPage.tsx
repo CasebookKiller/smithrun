@@ -435,6 +435,16 @@ export function GlobalPlanView({
                     <AppIcon name="article" size={17} />
                     PDF-отчёт: форма, план и прогноз
                   </Button>
+                  <Button
+                    size="small"
+                    outlined
+                    onClick={() => {
+                      window.location.hash = '#/print/planner';
+                    }}
+                  >
+                    <AppIcon name="edit_note" size={17} />
+                    Беговой дневник
+                  </Button>
                 </div>
               )}
             </section>

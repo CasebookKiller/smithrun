@@ -30,6 +30,11 @@ import {
 } from '../lib/phaseColors';
 import { withBase } from '../lib/router';
 import {
+  PLANNER_VERSION,
+  REPORT_VERSION,
+  savePagesAsPdf,
+} from '../lib/pdfExport';
+import {
   fmtDay,
   fmtSec,
   fmtShort,
@@ -686,37 +691,10 @@ export default function ReportPage({
         if (!root || pages.length === 0) {
           throw new Error('pdf_pages_missing');
         }
-        const [html2canvasMod, jspdfMod] = await Promise.all([
-          import('html2canvas'),
-          import('jspdf'),
-        ]);
-        const html2canvas = html2canvasMod.default;
-        const { jsPDF } = jspdfMod;
-        const pdf = new jsPDF({
-          unit: 'mm',
-          format: 'a4',
-          orientation: 'portrait',
-          compress: true,
-        });
-        for (let i = 0; i < pages.length; i += 1) {
-          if (cancelled) return;
-          const canvas = await html2canvas(pages[i], {
-            scale: 2,
-            backgroundColor: '#ffffff',
-            useCORS: true,
-            logging: false,
-            width: 794,
-            height: 1123,
-            windowWidth: 1280,
-            windowHeight: 1123,
-            scrollX: 0,
-            scrollY: 0,
-          });
-          const image = canvas.toDataURL('image/jpeg', 0.95);
-          if (i > 0) pdf.addPage();
-          pdf.addImage(image, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-        }
-        pdf.save(`smthrun-report-${todayIso()}.pdf`);
+        await savePagesAsPdf(
+          pages,
+          `smthrun-report-v${REPORT_VERSION}-${todayIso()}.pdf`
+        );
       } catch {
         if (!cancelled) {
           setPdfNotice(
@@ -830,7 +808,7 @@ export default function ReportPage({
     const pageFooter = (pageNo: number) => (
       <div className="pdf-page-footer">
         <span>
-          {brand} · smthrun.ru · {generatedLabel}
+          {brand} · smthrun.ru · отчёт v{REPORT_VERSION} · {generatedLabel}
         </span>
         <span>
           {pageNo} / {totalPages}
@@ -853,7 +831,7 @@ export default function ReportPage({
                       alt="smith.run"
                     />
                     <div className="pdf-cover-date">
-                      <span>Отчёт о подготовке</span>
+                      <span>Отчёт о подготовке · версия {REPORT_VERSION}</span>
                       <b>{generatedLabel}</b>
                     </div>
                   </div>
@@ -1511,6 +1489,9 @@ export default function ReportPage({
           Назад
         </Button>
         <div className="report-topbar-actions">
+          <a className="report-variant-link" href="#/print/planner">
+            Дневник v{PLANNER_VERSION}
+          </a>
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
           )}
@@ -1533,7 +1514,7 @@ export default function ReportPage({
               alt="smith.run"
             />
             <div className="report-cover-date">
-              <span>Отчёт о подготовке</span>
+              <span>Отчёт о подготовке · версия {REPORT_VERSION}</span>
               <b>{generatedLabel}</b>
             </div>
           </div>
@@ -2008,7 +1989,8 @@ export default function ReportPage({
           </div>
           <footer className="report-footer">
             <span>
-              {brand} · {APP_URL.replace('https://', '')}
+              {brand} · {APP_URL.replace('https://', '')} · версия{' '}
+              {REPORT_VERSION}
             </span>
             <span>Сформировано {generatedLabel}</span>
           </footer>
