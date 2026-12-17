@@ -35,6 +35,7 @@ const CHART_METRICS: Array<{ id: ChartMetric; label: string }> = [
 /** Фирменные фоны карточки. Первый — по умолчанию. */
 const CARD_BACKGROUNDS = [
   { id: 'dawn', label: 'Рассвет', src: '/cards/bg-dawn.svg' },
+  { id: 'sunset', label: 'Закат', src: '/cards/bg-sunset.svg' },
   { id: 'night', label: 'Ночной город', src: '/cards/bg-night.svg' },
   { id: 'forest', label: 'Лес', src: '/cards/bg-forest.svg' },
   { id: 'track', label: 'Стадион', src: '/cards/bg-track.svg' },

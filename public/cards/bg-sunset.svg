@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bgSunset" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#274060"/>
+      <stop offset="0.5" stop-color="#d98a4a"/>
+      <stop offset="1" stop-color="#2b4a3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bgSunset)"/>
+  <circle cx="300" cy="200" r="150" fill="#ffffff" fill-opacity="0.35"/>
+  <path d="M0 800 L400 420 L800 640 L1200 380 L1200 800 Z" fill="#0a141e" fill-opacity="0.6"/>
+</svg>
