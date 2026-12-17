@@ -30,7 +30,7 @@ import {
 } from '../lib/phaseColors';
 import { withBase } from '../lib/router';
 import {
-  PLANNER_VERSION,
+  DIARY_VERSION,
   REPORT_VERSION,
   savePagesAsPdf,
 } from '../lib/pdfExport';
@@ -1490,7 +1490,7 @@ export default function ReportPage({
         </Button>
         <div className="report-topbar-actions">
           <a className="report-variant-link" href="#/print/planner">
-            Дневник v{PLANNER_VERSION}
+            Дневник v{DIARY_VERSION}
           </a>
           {pdfNotice && (
             <span className="report-screen-hint">{pdfNotice}</span>
