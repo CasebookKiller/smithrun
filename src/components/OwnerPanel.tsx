@@ -42,6 +42,7 @@ import TestAccessCard from './TestAccessCard';
 import GarminAccessCard from './GarminAccessCard';
 import WeeklySummaryCard from './WeeklySummaryCard';
 import FullscreenCard from './FullscreenCard';
+import MethodologyVersionsPanel from './MethodologyVersionsPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -56,6 +57,7 @@ type OwnerTab =
   | 'form'
   | 'scenario'
   | 'calibration'
+  | 'versions'
   | 'server'
   | 'people'
   | 'ai'
@@ -81,6 +83,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   form: { label: 'Форма', icon: 'monitoring' },
   scenario: { label: 'Сценарий', icon: 'science' },
   calibration: { label: 'Калибровка', icon: 'biotech' },
+  versions: { label: 'Версии', icon: 'edit_note' },
   server: { label: 'Сервер', icon: 'monitor_heart' },
   people: { label: 'Люди', icon: 'group' },
   ai: { label: 'ИИ', icon: 'bolt' },
@@ -122,7 +125,7 @@ const TAB_GROUPS: Array<{
     key: 'method',
     label: 'Методика',
     icon: 'science',
-    tabs: ['form', 'scenario', 'calibration'],
+    tabs: ['form', 'scenario', 'calibration', 'versions'],
   },
   {
     key: 'system',
@@ -1112,6 +1115,7 @@ export default function OwnerPanel({
       {tab === 'form' && <FormV2Card />}
       {tab === 'scenario' && <PlanScenario />}
       {tab === 'calibration' && <CalibrationPanel />}
+      {tab === 'versions' && <MethodologyVersionsPanel />}
       {tab === 'invites' && (
         <section className="account-card">
           <div className="account-card-head">

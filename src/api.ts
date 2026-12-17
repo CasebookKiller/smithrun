@@ -149,6 +149,32 @@ export interface AdminReferrals {
   items: AdminReferralUser[];
 }
 
+export interface MethodologyVersionCurrent {
+  key: string;
+  label: string;
+  version: string;
+  hint: string;
+}
+
+export interface MethodologyVersionEntry {
+  id: number;
+  scope: string;
+  scopeLabel: string;
+  version: string;
+  title: string;
+  changes: string;
+  affects: string | null;
+  createdAt: string;
+  author: string | null;
+}
+
+export interface AdminMethodologyVersions {
+  ok: true;
+  current: MethodologyVersionCurrent[];
+  scopes: Array<{ value: string; label: string }>;
+  items: MethodologyVersionEntry[];
+}
+
 export interface AdminSettings {
   ok: true;
   activeEnv: 'production' | 'development';
@@ -2809,6 +2835,27 @@ export const api = {
   },
   async adminReferrals() {
     return request<AdminReferrals>('/admin/referrals');
+  },
+  async adminMethodologyVersions() {
+    return request<AdminMethodologyVersions>('/admin/methodology-versions');
+  },
+  async adminAddMethodologyVersion(payload: {
+    scope: string;
+    version: string;
+    title?: string;
+    changes: string;
+    affects?: string;
+  }) {
+    return request<{ ok: true; id: number }>('/admin/methodology-versions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminDeleteMethodologyVersion(id: number) {
+    return request<{ ok: true; removed: number }>(
+      `/admin/methodology-versions/${id}`,
+      { method: 'DELETE' }
+    );
   },
   async adminProviderAccess(provider: 'garmin' | 'coros' | 'polar' | 'suunto') {
     return request<AdminGarminAccess>(`/admin/${provider}-access`);
