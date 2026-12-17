@@ -28,7 +28,7 @@ import {
   type CardFormat,
 } from './ShareCardDialog';
 
-type MonthView = 'weeks' | 'calendar';
+type PeriodView = 'bars' | 'heatmap';
 
 const BG = '#12161f';
 const GOLD = '#e8a838';
@@ -156,6 +156,22 @@ function shiftMonth(iso: string, delta: number): string {
   date.setUTCDate(1);
   date.setUTCMonth(date.getUTCMonth() + delta);
   return date.toISOString().slice(0, 10);
+}
+
+function mondayOfIso(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  const shift = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - shift);
+  return date.toISOString().slice(0, 10);
+}
+
+function countDays(start: string, end: string): number {
+  return (
+    Math.round(
+      (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) /
+        86400_000
+    ) + 1
+  );
 }
 
 function pluralRuns(count: number): string {
@@ -579,7 +595,7 @@ function drawCalendarPanel(
 ): void {
   const frame = drawPanelFrame(
     ctx,
-    'Календарь по дням',
+    recap.period === 'month' ? 'Календарь по дням' : 'Хитмэп по дням',
     rightInfo,
     x,
     y,
@@ -608,17 +624,34 @@ function drawCalendarPanel(
   const rows = Math.max(1, Math.ceil((offset + recap.daysTotal) / 7));
   const gridH = Math.max(1, frame.bottom - gridTop);
   const cellH = gridH / rows;
-  const gap = Math.min(6, Math.max(2, Math.min(cellW, cellH) * 0.12));
+  // Для недели одна строка — не растягиваем ячейки на всю высоту панели.
+  const singleRowCell =
+    rows === 1 ? Math.min(cellW, cellH) : null;
+  const gap = Math.min(
+    6,
+    Math.max(
+      2,
+      Math.min(singleRowCell ?? cellW, singleRowCell ?? cellH) * 0.12
+    )
+  );
   const maxKm = Math.max(1, ...recap.daily.map((day) => day.actualKm));
 
   recap.daily.forEach((day, index) => {
     const gridIndex = offset + index;
     const col = gridIndex % 7;
     const row = Math.floor(gridIndex / 7);
-    const cw = cellW - gap * 2;
-    const ch = cellH - gap * 2;
-    const cx = frame.plotX + col * cellW + gap;
-    const cy = gridTop + row * cellH + gap;
+    const cw =
+      singleRowCell != null ? singleRowCell - gap * 2 : cellW - gap * 2;
+    const ch =
+      singleRowCell != null ? singleRowCell - gap * 2 : cellH - gap * 2;
+    const cx =
+      singleRowCell != null
+        ? frame.plotX + col * cellW + (cellW - (singleRowCell - gap * 2)) / 2
+        : frame.plotX + col * cellW + gap;
+    const cy =
+      singleRowCell != null
+        ? gridTop + (gridH - (singleRowCell - gap * 2)) / 2
+        : gridTop + row * cellH + gap;
     const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
     if (day.actualKm > 0) {
       ctx.fillStyle = rgba(GOLD, 0.24 + ratio * 0.72);
@@ -642,6 +675,96 @@ function drawCalendarPanel(
     ctx.fillText(String(dayNum), cx + cw / 2, cy + ch / 2);
     ctx.textBaseline = 'alphabetic';
   });
+  ctx.textAlign = 'left';
+}
+
+function drawWeeksHeatmapPanel(
+  ctx: CanvasRenderingContext2D,
+  recap: PeriodRecap,
+  rightInfo: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  compact: boolean
+): void {
+  const frame = drawPanelFrame(
+    ctx,
+    'Хитмэп по дням',
+    rightInfo,
+    x,
+    y,
+    w,
+    h,
+    compact
+  );
+  const gridStart = mondayOfIso(recap.start);
+  const totalGridDays = Math.max(1, countDays(gridStart, recap.end));
+  const cols = Math.ceil(totalGridDays / 7);
+  const byDate = new Map(
+    recap.daily.map((day) => [day.date, day.actualKm] as const)
+  );
+  const maxKm = Math.max(1, ...recap.daily.map((day) => day.actualKm));
+
+  const colSpan = frame.plotW / cols;
+  const monthFontRaw = Math.min(compact ? 15 : 20, colSpan * 4.3 * 0.32);
+  const monthFont = Math.max(9, monthFontRaw);
+  const showMonthLabels = monthFontRaw >= 9;
+  const labelsH = showMonthLabels ? monthFont + (compact ? 10 : 14) : 0;
+  const gridTop = frame.top + labelsH;
+  const gridHeight = Math.max(12, frame.bottom - gridTop);
+  const gap = cols > 30 ? 1.5 : cols > 18 ? 2 : 3;
+  const cell = Math.max(
+    1.5,
+    Math.min(
+      (frame.plotW - gap * (cols - 1)) / cols,
+      (gridHeight - gap * 6) / 7
+    )
+  );
+  const gridW = cell * cols + gap * (cols - 1);
+  const gridH = cell * 7 + gap * 6;
+  const ox = frame.plotX + Math.max(0, (frame.plotW - gridW) / 2);
+  const oy = gridTop + Math.max(0, (gridHeight - gridH) / 2);
+
+  // Дни периода.
+  recap.daily.forEach((day) => {
+    const index = countDays(gridStart, day.date) - 1;
+    if (index < 0) return;
+    const col = Math.floor(index / 7);
+    const row = index % 7;
+    const cx = ox + col * (cell + gap);
+    const cy = oy + row * (cell + gap);
+    const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
+    ctx.fillStyle =
+      day.actualKm > 0
+        ? rgba(GOLD, 0.24 + ratio * 0.74)
+        : 'rgba(255, 255, 255, 0.06)';
+    const r = Math.min(3, cell * 0.25);
+    if (r > 0.6) {
+      roundRect(ctx, cx, cy, cell, cell, r);
+      ctx.fill();
+    } else {
+      ctx.fillRect(cx, cy, cell, cell);
+    }
+  });
+
+  // Подписи месяцев над первым днём месяца.
+  if (showMonthLabels && recap.months.length > 0) {
+    ctx.fillStyle = MUTED;
+    setFont(ctx, 600, monthFont);
+    ctx.textAlign = 'left';
+    for (const month of recap.months) {
+      const monthStart = month.start < recap.start ? recap.start : month.start;
+      const index = countDays(gridStart, monthStart) - 1;
+      const col = Math.max(0, Math.floor(index / 7));
+      const mx = ox + col * (cell + gap);
+      ctx.fillText(
+        truncate(ctx, month.label, Math.max(cell * 4.2, 20)),
+        mx,
+        frame.top + monthFont
+      );
+    }
+  }
   ctx.textAlign = 'left';
 }
 
@@ -705,7 +828,7 @@ function drawFacts(
 function drawPeriodPanel(
   ctx: CanvasRenderingContext2D,
   recap: PeriodRecap,
-  monthView: MonthView,
+  view: PeriodView,
   x: number,
   y: number,
   w: number,
@@ -713,6 +836,14 @@ function drawPeriodPanel(
   compact: boolean
 ): void {
   const info = panelInfo(recap);
+  if (view === 'heatmap') {
+    if (recap.period === 'week' || recap.period === 'month') {
+      drawCalendarPanel(ctx, recap, info, x, y, w, h, compact);
+    } else {
+      drawWeeksHeatmapPanel(ctx, recap, info, x, y, w, h, compact);
+    }
+    return;
+  }
   if (recap.period === 'week') {
     const data = recap.daily.map((day, index) => ({
       label: WEEKDAY_LABELS[index] ?? '',
@@ -730,10 +861,6 @@ function drawPeriodPanel(
       h,
       compact
     );
-    return;
-  }
-  if (monthView === 'calendar') {
-    drawCalendarPanel(ctx, recap, info, x, y, w, h, compact);
     return;
   }
   if (recap.period === 'month') {
@@ -757,7 +884,7 @@ function drawPeriodCard(
   canvas: HTMLCanvasElement,
   recap: PeriodRecap,
   format: CardFormat,
-  monthView: MonthView,
+  view: PeriodView,
   logo: HTMLImageElement | null,
   photo: HTMLImageElement | null,
   title: string,
@@ -798,7 +925,7 @@ function drawPeriodCard(
       ctx.lineTo(556, H - 96);
       ctx.stroke();
       const rightW = W - rightX - margin;
-      drawPeriodPanel(ctx, recap, monthView, rightX, 82, rightW, 332, true);
+      drawPeriodPanel(ctx, recap, view, rightX, 82, rightW, 332, true);
       const line = facts
         .slice(0, 3)
         .map(
@@ -920,7 +1047,7 @@ function drawPeriodCard(
     ctx.moveTo(margin, 948);
     ctx.lineTo(W - margin, 948);
     ctx.stroke();
-    drawPeriodPanel(ctx, recap, monthView, margin, 990, W - margin * 2, 410, false);
+    drawPeriodPanel(ctx, recap, view, margin, 990, W - margin * 2, 410, false);
   } else if (format === 'portrait') {
     drawKicker(ctx, recap, W, margin, title, 150, 28, 48, 72);
     drawHero(ctx, recap, W, margin, {
@@ -941,7 +1068,7 @@ function drawPeriodCard(
     ctx.moveTo(margin, 710);
     ctx.lineTo(W - margin, 710);
     ctx.stroke();
-    drawPeriodPanel(ctx, recap, monthView, margin, 748, W - margin * 2, 250, true);
+    drawPeriodPanel(ctx, recap, view, margin, 748, W - margin * 2, 250, true);
   } else {
     drawKicker(ctx, recap, W, margin, title, 98, 26, 44, 64);
     drawHero(ctx, recap, W, margin, {
@@ -962,7 +1089,7 @@ function drawPeriodCard(
     ctx.moveTo(margin, 538);
     ctx.lineTo(W - margin, 538);
     ctx.stroke();
-    drawPeriodPanel(ctx, recap, monthView, margin, 570, W - margin * 2, 210, true);
+    drawPeriodPanel(ctx, recap, view, margin, 570, W - margin * 2, 210, true);
   }
 
   drawFacts(ctx, facts, W, margin, format);
@@ -980,7 +1107,7 @@ export default function PeriodCardDialog({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoUrlRef = useRef<string | null>(null);
   const [period, setPeriod] = useState<RecapPeriod>('week');
-  const [monthView, setMonthView] = useState<MonthView>('weeks');
+  const [view, setView] = useState<PeriodView>('bars');
   const [anchor, setAnchor] = useState(todayIso());
   const [recap, setRecap] = useState<PeriodRecap | null>(null);
   const [loading, setLoading] = useState(false);
@@ -1109,7 +1236,7 @@ export default function PeriodCardDialog({
         canvasRef.current,
         recap,
         format,
-        monthView,
+        view,
         logo,
         bgImage,
         cardTitle,
@@ -1124,7 +1251,7 @@ export default function PeriodCardDialog({
     visible,
     recap,
     format,
-    monthView,
+    view,
     background,
     cardTitle,
     minimalInfo,
@@ -1323,24 +1450,29 @@ export default function PeriodCardDialog({
               >
                 Год
               </button>
-              {period === 'month' && (
-                <>
-                  <button
-                    type="button"
-                    className={monthView === 'weeks' ? 'is-on' : undefined}
-                    onClick={() => setMonthView('weeks')}
-                  >
-                    Столбики по неделям
-                  </button>
-                  <button
-                    type="button"
-                    className={monthView === 'calendar' ? 'is-on' : undefined}
-                    onClick={() => setMonthView('calendar')}
-                  >
-                    Календарь
-                  </button>
-                </>
-              )}
+            </div>
+          </div>
+          <div className="share-card-group share-card-group--wide">
+            <span>Вид</span>
+            <div className="share-card-chips">
+              <button
+                type="button"
+                className={view === 'bars' ? 'is-on' : undefined}
+                onClick={() => setView('bars')}
+              >
+                {period === 'week'
+                  ? 'Столбики по дням'
+                  : period === 'month'
+                    ? 'Столбики по неделям'
+                    : 'Столбики по месяцам'}
+              </button>
+              <button
+                type="button"
+                className={view === 'heatmap' ? 'is-on' : undefined}
+                onClick={() => setView('heatmap')}
+              >
+                {period === 'month' ? 'Календарь-хитмэп' : 'Хитмэп'}
+              </button>
             </div>
           </div>
           <div className="share-card-group share-card-group--wide">
