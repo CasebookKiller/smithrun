@@ -412,7 +412,8 @@ export default function LocalSubscriptionCard({
                     onClick={() => void startTrial('month')}
                   >
                     <span>
-                      30 дней бесплатно → {fmtRub(month.amountRub)} ₽ / мес
+                      {state.trialDays} дней бесплатно →{' '}
+                      {fmtRub(month.amountRub)} ₽ / мес
                     </span>
                     {busy === 'trial-month' ? <LogoSpinner /> : null}
                   </Button>
@@ -424,7 +425,8 @@ export default function LocalSubscriptionCard({
                     onClick={() => void startTrial('year')}
                   >
                     <span>
-                      30 дней бесплатно → {fmtRub(year.amountRub)} ₽ / год
+                      {state.trialDays} дней бесплатно →{' '}
+                      {fmtRub(year.amountRub)} ₽ / год
                     </span>
                     {busy === 'trial-year' ? <LogoSpinner /> : null}
                   </Button>
@@ -520,10 +522,16 @@ export default function LocalSubscriptionCard({
                   )}
                 </div>
               ) : (
-                <div className="account-hint">
-                  Сохранённой карты нет — автопродление недоступно. После
-                  окончания периода оформите подписку заново.
-                </div>
+                <>
+                  <div className="account-hint">
+                    Сохранённой карты нет — автопродление недоступно. Можно
+                    продлить подписку вручную:
+                  </div>
+                  <div className="billing-plans">
+                    {monthButton(() => void pay('month'), 'pay-month')}
+                    {yearButton(() => void pay('year'), 'pay-year')}
+                  </div>
+                </>
               )}
             </>
           )}
