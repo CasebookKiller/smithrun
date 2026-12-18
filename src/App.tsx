@@ -278,7 +278,7 @@ export default function App() {
     }
     const isAdmin = user.role === 'owner' || user.role === 'admin';
     if (!proPlansEnabled) {
-      setHasProAccess(isAdmin);
+      setHasProAccess(true);
       return;
     }
     let alive = true;

@@ -146,6 +146,7 @@ export default function DevelopersPage({
             тренировки — история и завершённые пробежки не переписываются.
           </p>
 
+          <div className="knowledge-body dev-body">
           <div className="dev-callout">
             <b>Быстрый старт</b>
             <ol>
@@ -312,6 +313,7 @@ export default function DevelopersPage({
             агента создавайте отдельный токен. Доступ к API и MCP — часть
             тарифа «СмитРан Про».
           </p>
+          </div>
         </article>
       </main>
 

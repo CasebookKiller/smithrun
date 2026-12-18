@@ -947,9 +947,6 @@ export default function PreparePage({
   onHome,
   autoCreate = false,
 }: Props) {
-  const distancePresets = ultraProfilesEnabled
-    ? [...DISTANCE_PRESETS, ...ULTRA_DISTANCE_PRESETS]
-    : DISTANCE_PRESETS;
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [forecasts, setForecasts] = useState<RaceForecast[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);
@@ -1002,6 +999,10 @@ export default function PreparePage({
   const isProAccess =
     !proPlansEnabled ||
     (billingAccess?.hasProAccess ?? billingAccess?.isPro) === true;
+  const ultraAllowed = ultraProfilesEnabled && isProAccess;
+  const distancePresets = ultraAllowed
+    ? [...DISTANCE_PRESETS, ...ULTRA_DISTANCE_PRESETS]
+    : DISTANCE_PRESETS;
 
   const paywallText = (reason: string): string => {
     switch (reason) {
@@ -1011,6 +1012,8 @@ export default function PreparePage({
         return 'В бесплатном «Старте» можно вести только один активный план на полумарафон или марафон. Для второго длинного плана нужен «СмитРан Про».';
       case 'mixed_limit':
         return 'В бесплатном «Старте» — один длинный план (полумарафон или марафон) ИЛИ до трёх планов на 10 км. Сейчас уже есть другой активный план — для нескольких планов нужен «СмитРан Про».';
+      case 'ultra_profiles':
+        return 'Ультра-дистанции больше 42,2 км доступны в «СмитРан Про».';
       case 'mid_limit':
         return 'В бесплатном «Старте» доступно до трёх активных планов на 10 км. Четвёртый и дальнейшие планы — в «СмитРан Про».';
       default:
@@ -1158,7 +1161,7 @@ export default function PreparePage({
       setFormError('Укажи дистанцию.');
       return;
     }
-    if (form.distance > 42.5 && !ultraProfilesEnabled) {
+    if (form.distance > 42.5 && !ultraAllowed) {
       setFormError(
         'Ультра-дистанции (больше 42,2 км) — экспериментальный профиль, он пока выключен.'
       );
@@ -1340,7 +1343,7 @@ export default function PreparePage({
                             Другое
                           </button>
                         </div>
-                        {ultraProfilesEnabled && (
+                        {ultraAllowed && (
                           <span className="prep-hint">
                             50 и 100 км — экспериментальные ультра-профили.
                           </span>
@@ -1353,7 +1356,7 @@ export default function PreparePage({
                             }
                             allowEmpty
                             min={1}
-                            max={ultraProfilesEnabled ? 500 : 42.2}
+                            max={ultraAllowed ? 500 : 42.2}
                             step={0.1}
                             minFractionDigits={0}
                             maxFractionDigits={2}
