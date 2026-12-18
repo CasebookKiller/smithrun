@@ -181,7 +181,7 @@ export default function TrainingPage({
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const resolveTab = (requested: TrainingTab | null): TrainingTab => {
     if (!requested) return 'plan';
-    // Старые ссылки: «Нагрузка» → «Пробежки», «Лучшие»/«Итоги» → «Статистика».
+    // Старые ссылки: «Нагрузка» → «Пробежки», «Лучшие»/«Итоги» → «Оценка».
     if (requested === 'fitness') return 'runs';
     if (requested === 'best' || requested === 'totals') {
       return canSeeAnalytics ? 'stats' : 'plan';
@@ -543,7 +543,7 @@ export default function TrainingPage({
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
             ...(canSeeAnalytics
-              ? [{ key: 'stats' as const, label: 'Статистика' }]
+              ? [{ key: 'stats' as const, label: 'Оценка' }]
               : []),
             ...(isOwner || proAccess
               ? [
