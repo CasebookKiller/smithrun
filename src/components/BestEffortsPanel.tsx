@@ -14,7 +14,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
-import { fmtSec, fmtShort } from '../lib/format';
+import { fmtDay, fmtSec, fmtShort } from '../lib/format';
 
 const STANDARD_DISTANCES: Array<{ d: number; label: string }> = [
   { d: 400, label: '400 м' },
@@ -256,7 +256,7 @@ export default function BestEffortsPanel() {
             Пробежек с потоками: <b>{curve.runsCount}</b>
           </span>
           <span>
-            Период: <b>{fmtShort(curve.from)} — {fmtShort(curve.to)}</b>
+            Период: <b>{fmtDay(curve.from)} — {fmtDay(curve.to)}</b>
           </span>
           {curve.thresholdPaceSec != null && (
             <span>
