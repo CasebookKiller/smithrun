@@ -18777,7 +18777,7 @@ button.dash-bar-col {
 }
 
 .api-token-name {
-  flex: 1 1 180px;
+  flex: 0 0 auto;
   min-width: 0;
 }
 
