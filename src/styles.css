@@ -19029,16 +19029,38 @@ button.dash-bar-col {
   }
 }
 
-/* Нагрузка в списке пробежек */
-.run-load-badge {
+/* Нагрузка в списке пробежек: компактная строка показателей */
+.prep-run-metrics {
   display: inline-flex;
-  align-items: center;
-  padding: 0.12rem 0.45rem;
-  border-radius: 999px;
-  background: rgba(232, 168, 56, 0.1);
-  border: 1px solid rgba(232, 168, 56, 0.22);
-  font-size: 0.69rem;
-  color: #e6c17d;
-  white-space: nowrap;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  padding: 0.1rem 0 0.1rem 0.55rem;
+  border-left: 2px solid rgba(232, 168, 56, 0.4);
+}
+
+.prep-run-metric {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.02rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prep-run-metric small {
+  font-size: 0.59rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #778096;
+}
+
+.prep-run-metric b {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e7e9ee;
+}
+
+.prep-run-metric:first-child b {
+  color: #f1c675;
 }

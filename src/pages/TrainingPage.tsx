@@ -703,38 +703,54 @@ export default function TrainingPage({
                     </div>
 
                     <div className="prep-run-meta">
+                      {canSeeAnalytics &&
+                        (run.trainingLoad != null ||
+                          run.intensity != null ||
+                          run.gapPaceSec != null) && (
+                          <div
+                            className="prep-run-metrics"
+                            aria-label="Нагрузка пробежки"
+                          >
+                            {run.trainingLoad != null && (
+                              <span
+                                className="prep-run-metric"
+                                title="Нагрузка HRSS/TRIMP за пробежку"
+                              >
+                                <small>Нагрузка</small>
+                                <b>
+                                  {Number.isInteger(run.trainingLoad)
+                                    ? run.trainingLoad
+                                    : run.trainingLoad
+                                        .toFixed(1)
+                                        .replace('.', ',')}
+                                </b>
+                              </span>
+                            )}
+                            {run.intensity != null && (
+                              <span
+                                className="prep-run-metric"
+                                title="Интенсивность пробежки"
+                              >
+                                <small>Интенсивность</small>
+                                <b>{Math.round(run.intensity)}%</b>
+                              </span>
+                            )}
+                            {run.gapPaceSec != null && (
+                              <span
+                                className="prep-run-metric"
+                                title="GAP — темп с учётом рельефа"
+                              >
+                                <small>GAP</small>
+                                <b>{fmt(run.gapPaceSec)}/км</b>
+                              </span>
+                            )}
+                          </div>
+                        )}
                       {run.effort && (
                         <span
                           className={`run-effort run-effort--${run.effort}`}
                         >
                           {EFFORT_LABELS[run.effort] ?? run.effort}
-                        </span>
-                      )}
-                      {canSeeAnalytics && run.trainingLoad != null && (
-                        <span
-                          className="run-load-badge"
-                          title="Нагрузка HRSS/TRIMP за пробежку"
-                        >
-                          нагрузка{' '}
-                          {Number.isInteger(run.trainingLoad)
-                            ? run.trainingLoad
-                            : run.trainingLoad.toFixed(1).replace('.', ',')}
-                        </span>
-                      )}
-                      {canSeeAnalytics && run.intensity != null && (
-                        <span
-                          className="run-load-badge"
-                          title="Интенсивность пробежки"
-                        >
-                          интенсивность {Math.round(run.intensity)}%
-                        </span>
-                      )}
-                      {canSeeAnalytics && run.gapPaceSec != null && (
-                        <span
-                          className="run-load-badge"
-                          title="GAP — темп с учётом рельефа"
-                        >
-                          GAP {fmt(run.gapPaceSec)}/км
                         </span>
                       )}
                       {(run.stridesCount ?? 0) >= 3 && (
