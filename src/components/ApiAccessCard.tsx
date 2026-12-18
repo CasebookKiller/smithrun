@@ -26,8 +26,9 @@ function fmtDateTime(value: string | null): string {
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString('ru-RU', {
-    day: 'numeric',
-    month: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -282,8 +283,9 @@ export default function ApiAccessCard({
                 <code>{openCodeConfig}</code>
               </pre>
               <div className="account-hint">
-                Замените <code>smr_pat_…</code> на токен из списка ниже —
-                после создания он показывается один раз.
+                Замените <code>smr_pat_…</code> на полный токен: он
+                показывается один раз при создании. Если потеряли — создайте
+                новый.
               </div>
             </div>
 
