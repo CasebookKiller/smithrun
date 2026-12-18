@@ -86,7 +86,6 @@ export default function DevelopersPage() {
         <nav className="landing-nav">
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={withBase('/learn')}>Знания</a>
-          <a href={withBase('/developers')}>Разработчикам</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
           <AppIcon name="login" size={17} />
