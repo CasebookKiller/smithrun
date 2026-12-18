@@ -67,6 +67,10 @@ const SCOPES = [
   ['read:fitness', 'нагрузка, форма, кривые, рекорды, итоги'],
   ['read:plan', 'план, старты, прогноз'],
   ['read:races', 'результаты стартов'],
+  ['write:activities', 'RPE, заметки и кроссовки у пробежек (в следующих обновлениях)'],
+  ['write:wellness', 'запись wellness (в следующих обновлениях)'],
+  ['write:plan', 'будущие тренировки плана (в следующих обновлениях)'],
+  ['write:profile', 'пороги и зоны (в следующих обновлениях)'],
 ];
 
 export default function DevelopersPage({
@@ -103,8 +107,10 @@ export default function DevelopersPage({
           <h1>API и MCP для агентов</h1>
           <p className="dev-lead">
             СмитРан отдаёт ваши тренировочные данные через собственный REST API
-            v1 и MCP-сервер. Доступ read-only, по персональному токену
-            (Personal Access Token) и через тариф «СмитРан Про».
+            v1 и MCP-сервер. Доступ — по персональному токену (Personal Access
+            Token) и через тариф «СмитРан Про». Сейчас доступны инструменты
+            чтения; write-скоупы уже можно выдать токену — запись появится в
+            следующих обновлениях.
           </p>
 
           <div className="dev-callout">
@@ -128,8 +134,9 @@ export default function DevelopersPage({
           <h2>Авторизация и скоупы</h2>
           <p>
             В заголовке <code>Authorization: Bearer &lt;токен&gt;</code>.
-            Токен можно отозвать в любой момент в Аккаунте. Для API и MCP
-            используются следующие скоупы:
+            Токен можно отозвать в любой момент в Аккаунте. При создании
+            выбирается срок действия (30 / 90 / 365 дней или бессрочно) и
+            права доступа. Для API и MCP используются следующие скоупы:
           </p>
           <div className="dev-scope-list">
             {SCOPES.map(([scope, description]) => (
@@ -141,7 +148,11 @@ export default function DevelopersPage({
           </div>
           <p className="dev-muted">
             Без указания скоупов при создании токен получает все права на
-            чтение. Машиночитаемая спецификация OpenAPI:{' '}
+            чтение. Каждый вызов API и MCP попадает в журнал обращений
+            агентов в Аккаунте. Лимиты: 600 запросов за 15 минут и 10 000 в
+            сутки на токен; при превышении — ответ <code>429</code> с
+            заголовком <code>Retry-After</code>. Машиночитаемая спецификация
+            OpenAPI:{' '}
             <a href="https://api.smthrun.ru/openapi.json" target="_blank" rel="noreferrer">
               /openapi.json
             </a>
@@ -188,6 +199,22 @@ export default function DevelopersPage({
   "mcpServers": {
     "smithrun": {
       "type": "http",
+      "url": "https://api.smthrun.ru/mcp",
+      "headers": {
+        "Authorization": "Bearer smr_pat_…"
+      }
+    }
+  }
+}`}</code></pre>
+
+          <h3>OpenCode и CLI-агенты</h3>
+          <p>
+            Добавьте MCP-сервер в конфиг OpenCode (<code>opencode.json</code>):
+          </p>
+          <pre className="dev-code"><code>{`{
+  "mcp": {
+    "smithrun": {
+      "type": "remote",
       "url": "https://api.smthrun.ru/mcp",
       "headers": {
         "Authorization": "Bearer smr_pat_…"

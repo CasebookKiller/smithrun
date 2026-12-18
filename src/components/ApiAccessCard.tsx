@@ -7,7 +7,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type BillingState, type PersonalToken } from '../api';
+import {
+  api,
+  type ApiAuditEntry,
+  type BillingState,
+  type PersonalToken,
+} from '../api';
 import { API_BASE } from '../config';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
@@ -43,17 +48,22 @@ export default function ApiAccessCard({
   const [newToken, setNewToken] = useState<string | null>(null);
   const [calendarUrl, setCalendarUrl] = useState<string | null>(null);
   const [calendarBusy, setCalendarBusy] = useState(false);
+  const [expiresInDays, setExpiresInDays] = useState('90');
+  const [accessMode, setAccessMode] = useState<'read' | 'read_write'>('read');
+  const [audit, setAudit] = useState<ApiAuditEntry[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [billing, list] = await Promise.all([
+      const [billing, list, activity] = await Promise.all([
         api.billingMe().catch(() => null),
         api.accountTokens().catch(() => null),
+        api.accountAgentActivity(30).catch(() => null),
       ]);
       setMe(billing);
       setTokens(list?.items ?? []);
+      setAudit(activity?.items ?? []);
     } catch {
       setError('Не удалось загрузить токены');
     } finally {
@@ -88,8 +98,32 @@ export default function ApiAccessCard({
     setError(null);
     setNotice(null);
     try {
+      const scopes =
+        accessMode === 'read_write'
+          ? [
+              'read:profile',
+              'read:activities',
+              'read:wellness',
+              'read:fitness',
+              'read:plan',
+              'read:races',
+              'write:activities',
+              'write:wellness',
+              'write:plan',
+              'write:profile',
+            ]
+          : [
+              'read:profile',
+              'read:activities',
+              'read:wellness',
+              'read:fitness',
+              'read:plan',
+              'read:races',
+            ];
       const res = await api.createAccountToken(
-        name.trim() || 'API-токен'
+        name.trim() || 'API-токен',
+        scopes,
+        Number(expiresInDays)
       );
       setNewToken(res.token);
       setName('');
@@ -141,6 +175,21 @@ export default function ApiAccessCard({
   };
 
   const activeTokens = tokens.filter((token) => !token.revokedAt);
+  const openCodeConfig = JSON.stringify(
+    {
+      mcp: {
+        smithrun: {
+          type: 'remote',
+          url: `${API_BASE}/mcp`,
+          headers: {
+            Authorization: `Bearer ${newToken ?? 'smr_pat_…'}`,
+          },
+        },
+      },
+    },
+    null,
+    2
+  );
 
   return (
     <details className="account-card account-fold api-card">
@@ -156,9 +205,10 @@ export default function ApiAccessCard({
       </summary>
       <div className="account-fold-body">
         <div className="account-hint">
-          Личный токен открывает read-only доступ к вашим данным СмитРан:
-          активность, форма, wellness, план и прогноз — через собственный REST
-          API v1 и MCP-сервер для Claude, ChatGPT, Cursor и других агентов.
+          Личный токен открывает доступ к вашим данным СмитРан через
+          собственный REST API v1 и MCP-сервер — для OpenCode, Claude Code,
+          Cursor и других CLI/агентных клиентов. Срок действия и права
+          (чтение/запись) задаются при создании токена.
         </div>
 
         {loading && !me && !tokens.length ? (
@@ -188,6 +238,30 @@ export default function ApiAccessCard({
               </div>
             </div>
 
+            <div className="api-opencode">
+              <div className="api-opencode-head">
+                <span className="account-subtitle">
+                  Подключение в OpenCode
+                </span>
+                <Button
+                  size="small"
+                  text
+                  onClick={() =>
+                    void copy(
+                      openCodeConfig,
+                      'Конфиг OpenCode скопирован.'
+                    )
+                  }
+                >
+                  <AppIcon name="content_copy" size={16} />
+                  <span>Скопировать</span>
+                </Button>
+              </div>
+              <pre className="dev-code api-opencode-code">
+                <code>{openCodeConfig}</code>
+              </pre>
+            </div>
+
             {newToken && (
               <div className="api-token-reveal">
                 <div className="api-token-reveal-head">
@@ -215,10 +289,36 @@ export default function ApiAccessCard({
               <InputText
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Название токена, например Claude"
+                placeholder="Название токена, например OpenCode"
                 maxLength={80}
                 className="api-token-name"
               />
+              <label className="api-token-select">
+                <span>Срок</span>
+                <select
+                  value={expiresInDays}
+                  onChange={(event) => setExpiresInDays(event.target.value)}
+                >
+                  <option value="30">30 дней</option>
+                  <option value="90">90 дней</option>
+                  <option value="365">365 дней</option>
+                  <option value="0">Бессрочно</option>
+                </select>
+              </label>
+              <label className="api-token-select">
+                <span>Доступ</span>
+                <select
+                  value={accessMode}
+                  onChange={(event) =>
+                    setAccessMode(
+                      event.target.value as 'read' | 'read_write'
+                    )
+                  }
+                >
+                  <option value="read">Только чтение</option>
+                  <option value="read_write">Чтение и запись</option>
+                </select>
+              </label>
               <Button
                 size="small"
                 disabled={creating}
@@ -228,35 +328,95 @@ export default function ApiAccessCard({
                 <span>{creating ? 'Создаём…' : 'Создать токен'}</span>
               </Button>
             </div>
+            <div className="account-hint">
+              Токены со сроком автоматически перестают работать в указанную
+              дату. Права записи (write-скоупы) уже можно выдать агенту —
+              write-инструменты появятся в следующем обновлении.
+            </div>
 
             {activeTokens.length > 0 ? (
               <div className="api-token-list">
-                {activeTokens.map((token) => (
-                  <div className="api-token-row" key={token.id}>
-                    <div className="api-token-info">
-                      <b>{token.name}</b>
-                      <code>{token.prefix}…</code>
-                      <span className="account-hint">
-                        {fmtDateTime(token.createdAt)}
-                        {token.lastUsedAt
-                          ? ` · использован ${fmtDateTime(token.lastUsedAt)}`
-                          : ''}
-                      </span>
-                    </div>
-                    <Button
-                      size="small"
-                      text
-                      severity="danger"
-                      onClick={() => void revokeToken(token.id)}
+                {activeTokens.map((token) => {
+                  const expired = Boolean(
+                    token.expiresAt &&
+                      new Date(token.expiresAt).getTime() < Date.now()
+                  );
+                  const canWrite = token.scopes.some((scope) =>
+                    scope.startsWith('write:')
+                  );
+                  return (
+                    <div
+                      className={`api-token-row${expired ? ' is-expired' : ''}`}
+                      key={token.id}
                     >
-                      Отозвать
-                    </Button>
-                  </div>
-                ))}
+                      <div className="api-token-info">
+                        <b>{token.name}</b>
+                        <code>{token.prefix}…</code>
+                        <span className="api-token-meta">
+                          {canWrite ? 'чтение и запись' : 'только чтение'}
+                          {' · '}
+                          {token.expiresAt
+                            ? `${expired ? 'истёк' : 'действует до'} ${fmtDateTime(
+                                token.expiresAt
+                              )}`
+                            : 'бессрочный'}
+                        </span>
+                        <span className="account-hint">
+                          создан {fmtDateTime(token.createdAt)}
+                          {token.lastUsedAt
+                            ? ` · использован ${fmtDateTime(token.lastUsedAt)}`
+                            : ' · ещё не использовался'}
+                        </span>
+                      </div>
+                      <Button
+                        size="small"
+                        text
+                        severity="danger"
+                        onClick={() => void revokeToken(token.id)}
+                      >
+                        Отозвать
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="account-hint">Токенов пока нет.</div>
             )}
+
+            <div className="api-audit">
+              <div className="account-subtitle">
+                Журнал обращений агентов
+              </div>
+              {audit.length > 0 ? (
+                <div className="api-audit-list">
+                  {audit.slice(0, 20).map((entry) => (
+                    <div className="api-audit-row" key={entry.id}>
+                      <span className="api-audit-time">
+                        {fmtDateTime(entry.createdAt)}
+                      </span>
+                      <span className="api-audit-agent">
+                        {entry.tokenName
+                          ? `${entry.tokenName} (${entry.tokenPrefix ?? ''}…)`
+                          : 'Веб-сессия'}
+                      </span>
+                      <code className="api-audit-action">{entry.action}</code>
+                      <span
+                        className={`api-audit-status${
+                          entry.status >= 400 ? ' is-error' : ''
+                        }`}
+                      >
+                        {entry.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="account-hint">
+                  Пока нет обращений через API или MCP.
+                </div>
+              )}
+            </div>
 
             <div className="api-calendar">
               <div className="account-subtitle">

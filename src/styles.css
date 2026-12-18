@@ -18781,6 +18781,138 @@ button.dash-bar-col {
   min-width: 0;
 }
 
+.api-token-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+
+.api-token-select select {
+  padding: 0.34rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 16, 23, 0.85);
+  color: #f2f4f8;
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.api-token-meta {
+  color: #c3c8d4;
+  font-size: 0.72rem;
+}
+
+.api-token-row.is-expired {
+  opacity: 0.62;
+}
+
+.api-opencode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.45rem 0;
+}
+
+.api-opencode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.api-opencode .api-opencode-code {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.api-audit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.api-audit-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(10, 13, 19, 0.45);
+}
+
+.api-audit-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1.4fr) 2.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  font-size: 0.7rem;
+  color: #b5bccb;
+}
+
+.api-audit-row:last-child {
+  border-bottom: 0;
+}
+
+.api-audit-time {
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+
+.api-audit-agent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.api-audit-action {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d9dde6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+}
+
+.api-audit-status {
+  text-align: right;
+  color: #8fdc9f;
+  font-variant-numeric: tabular-nums;
+}
+
+.api-audit-status.is-error {
+  color: #ff8f8f;
+}
+
+@media (max-width: 620px) {
+  .api-audit-row {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    row-gap: 0.1rem;
+  }
+
+  .api-audit-time,
+  .api-audit-agent,
+  .api-audit-action {
+    grid-column: 1;
+  }
+
+  .api-audit-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.api-opencode-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
 .api-token-reveal {
   display: flex;
   flex-direction: column;

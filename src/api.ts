@@ -96,6 +96,19 @@ export interface PersonalToken {
   revokedAt: string | null;
 }
 
+export interface ApiAuditEntry {
+  id: string;
+  tokenId: string | null;
+  tokenName: string | null;
+  tokenPrefix: string | null;
+  kind: string;
+  action: string;
+  status: number;
+  durationMs: number | null;
+  ip: string | null;
+  createdAt: string;
+}
+
 export interface BillingTariff {
   code: string;
   title: string;
@@ -2349,15 +2362,24 @@ export const api = {
       '/account/tokens'
     );
   },
-  async createAccountToken(name: string, scopes?: string[]) {
+  async createAccountToken(
+    name: string,
+    scopes?: string[],
+    expiresInDays?: number
+  ) {
     return request<{
       ok: true;
       token: string;
       item: PersonalToken;
     }>('/account/tokens', {
       method: 'POST',
-      body: JSON.stringify({ name, scopes }),
+      body: JSON.stringify({ name, scopes, expiresInDays }),
     });
+  },
+  async accountAgentActivity(limit = 30) {
+    return request<{ ok: true; items: ApiAuditEntry[] }>(
+      `/account/agent-activity?limit=${limit}`
+    );
   },
   async revokeAccountToken(id: string) {
     return request<{ ok: true }>(

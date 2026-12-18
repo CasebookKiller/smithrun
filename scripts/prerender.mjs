@@ -494,7 +494,7 @@ const devFooter = `<footer class="landing-footer"><span>СмитРан · раз
 const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry dev-entry">
   <div class="landing-kicker">Разработчикам</div>
   <h1>API и MCP для агентов</h1>
-  <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ read-only, по персональному токену (Personal Access Token) и через тариф «СмитРан Про».</p>
+  <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ — по персональному токену (Personal Access Token) и через тариф «СмитРан Про». Сейчас доступны инструменты чтения; write-скоупы уже можно выдать токену — запись появится в следующих обновлениях.</p>
   <div class="dev-callout"><b>Быстрый старт</b><ol>
     <li>Откройте Аккаунт → «API и MCP для агентов».</li>
     <li>Создайте персональный токен — он показывается один раз.</li>
@@ -502,7 +502,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
     <li>REST: <code>https://api.smthrun.ru/api/v1</code> · MCP: <code>https://api.smthrun.ru/mcp</code></li>
   </ol></div>
   <h2>Авторизация и скоупы</h2>
-  <p>Токен хранится в виде хеша, имеет скоупы и отзывается в Аккаунте. Скоупы: <code>read:profile</code>, <code>read:activities</code>, <code>read:wellness</code>, <code>read:fitness</code>, <code>read:plan</code>, <code>read:races</code>. Спецификация OpenAPI: <a href="https://api.smthrun.ru/openapi.json">/openapi.json</a>.</p>
+  <p>Токен хранится в виде хеша, имеет срок действия (30 / 90 / 365 дней или бессрочно), скоупы чтения и записи и отзывается в Аккаунте. Скоупы: <code>read:profile</code>, <code>read:activities</code>, <code>read:wellness</code>, <code>read:fitness</code>, <code>read:plan</code>, <code>read:races</code>, <code>write:activities</code>, <code>write:wellness</code>, <code>write:plan</code>, <code>write:profile</code>. Журнал обращений агентов доступен в Аккаунте; лимиты — 600 запросов за 15 минут и 10 000 в сутки на токен. Спецификация OpenAPI: <a href="https://api.smthrun.ru/openapi.json">/openapi.json</a>.</p>
   <h2>REST API v1</h2>
   <pre class="dev-code"><code>curl -H "Authorization: Bearer smr_pat_…" \\
   "https://api.smthrun.ru/api/v1/fitness?days=30"</code></pre>
@@ -525,6 +525,16 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   "mcpServers": {
     "smithrun": {
       "type": "http",
+      "url": "https://api.smthrun.ru/mcp",
+      "headers": { "Authorization": "Bearer smr_pat_…" }
+    }
+  }
+}</code></pre>
+  <h3>OpenCode</h3>
+  <pre class="dev-code"><code>{
+  "mcp": {
+    "smithrun": {
+      "type": "remote",
       "url": "https://api.smthrun.ru/mcp",
       "headers": { "Authorization": "Bearer smr_pat_…" }
     }
