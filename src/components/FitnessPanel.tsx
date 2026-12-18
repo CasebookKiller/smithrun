@@ -176,7 +176,7 @@ export default function FitnessPanel() {
     try {
       const res = await api.trainingFitnessSync(20);
       setSyncMessage(
-        `Обработано ${res.processed}: потоков ${res.withStreams}` +
+        `Загружено потоков: ${res.withStreams}` +
           (res.failed > 0 ? `, ошибок ${res.failed}` : '') +
           (res.remaining > 0 ? `, осталось ${res.remaining}` : '')
       );
@@ -423,15 +423,22 @@ export default function FitnessPanel() {
             size="small"
             text
             disabled={syncing}
+            title="Скачивает секундные данные (пульс, темп, высоту) для уже загруженных пробежек — для графиков, GAP и интервалов. Список пробежек не меняется."
             onClick={() => void runSync()}
           >
             <AppIcon name="refresh" size={16} />
             <span>
-              {syncing ? 'Догружаем потоки…' : 'Догрузить потоки из провайдера'}
+              {syncing
+                ? 'Загружаем секундные потоки…'
+                : 'Загрузить секундные потоки'}
             </span>
           </Button>
-          {syncMessage && (
+          {syncMessage ? (
             <span className="fitness-muted">{syncMessage}</span>
+          ) : (
+            <span className="fitness-muted">
+              для аналитики уже загруженных пробежек
+            </span>
           )}
           {loading && data && (
             <span className="fitness-muted">обновляем…</span>
