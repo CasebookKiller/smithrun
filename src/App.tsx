@@ -638,23 +638,23 @@ export default function App() {
 
 
   if (view === 'privacy') {
-    return <PrivacyPage brand={brand} />;
+    return <PrivacyPage brand={brand} authenticated />;
   }
 
   if (view === 'tariffs') {
-    return <TariffsPage />;
+    return <TariffsPage authenticated />;
   }
 
   if (view === 'offer') {
-    return <OfferPage />;
+    return <OfferPage authenticated />;
   }
 
   if (view === 'requisites') {
-    return <RequisitesPage />;
+    return <RequisitesPage authenticated />;
   }
 
   if (view === 'developers') {
-    return <DevelopersPage />;
+    return <DevelopersPage authenticated />;
   }
 
   if (view === 'learn') {

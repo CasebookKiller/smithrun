@@ -69,7 +69,11 @@ const SCOPES = [
   ['read:races', 'результаты стартов'],
 ];
 
-export default function DevelopersPage() {
+export default function DevelopersPage({
+  authenticated = false,
+}: {
+  authenticated?: boolean;
+}) {
   useSeo({
     title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
     description:
@@ -88,8 +92,8 @@ export default function DevelopersPage() {
           <a href={withBase('/learn')}>Знания</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
-          <AppIcon name="login" size={17} />
-          <span>Войти</span>
+          <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
+          <span>{authenticated ? 'В приложение' : 'Войти'}</span>
         </a>
       </header>
 

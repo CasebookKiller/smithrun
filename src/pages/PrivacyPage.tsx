@@ -7,7 +7,13 @@ import BrandLogo from '../components/BrandLogo';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 
-export default function PrivacyPage({ brand }: { brand: string }) {
+export default function PrivacyPage({
+  brand,
+  authenticated = false,
+}: {
+  brand: string;
+  authenticated?: boolean;
+}) {
   const contact = 'support@smthrun.ru';
 
   useSeo({
@@ -26,6 +32,10 @@ export default function PrivacyPage({ brand }: { brand: string }) {
         <nav className="landing-nav">
           <a href={withBase('/')}>На главную</a>
         </nav>
+        <a className="landing-login" href={withBase('/#/')}>
+          <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
+          <span>{authenticated ? 'В приложение' : 'Войти'}</span>
+        </a>
       </header>
 
       <main className="knowledge-main">

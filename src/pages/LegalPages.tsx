@@ -15,7 +15,13 @@ import { learnPath, withBase } from '../lib/router';
 const seller = legal.seller;
 const prices = legal.prices;
 
-function LegalShell({ children }: { children: ReactNode }) {
+function LegalShell({
+  children,
+  authenticated = false,
+}: {
+  children: ReactNode;
+  authenticated?: boolean;
+}) {
   return (
     <div className="knowledge-page legal-page">
       <header className="landing-header">
@@ -28,8 +34,8 @@ function LegalShell({ children }: { children: ReactNode }) {
           <a href={withBase('/requisites')}>Реквизиты</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
-          <AppIcon name="login" size={17} />
-          <span>Войти</span>
+          <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
+          <span>{authenticated ? 'В приложение' : 'Войти'}</span>
         </a>
       </header>
       <main className="knowledge-main">{children}</main>
@@ -47,7 +53,11 @@ function LegalShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function TariffsPage() {
+export function TariffsPage({
+  authenticated = false,
+}: {
+  authenticated?: boolean;
+}) {
   useSeo({
     title: 'Тарифы — СмитРан',
     description:
@@ -56,7 +66,7 @@ export function TariffsPage() {
   });
 
   return (
-    <LegalShell>
+    <LegalShell authenticated={authenticated}>
       <article className="knowledge-entry tariffs-page">
         <div className="landing-kicker">Тарифы</div>
         <h1>Тарифы СмитРан</h1>
@@ -169,7 +179,11 @@ export function TariffsPage() {
   );
 }
 
-export function OfferPage() {
+export function OfferPage({
+  authenticated = false,
+}: {
+  authenticated?: boolean;
+}) {
   useSeo({
     title: 'Публичная оферта — СмитРан',
     description:
@@ -178,7 +192,7 @@ export function OfferPage() {
   });
 
   return (
-    <LegalShell>
+    <LegalShell authenticated={authenticated}>
       <article className="knowledge-entry">
         <h1>Публичная оферта</h1>
         <div className="knowledge-meta">
@@ -206,7 +220,11 @@ export function OfferPage() {
   );
 }
 
-export function RequisitesPage() {
+export function RequisitesPage({
+  authenticated = false,
+}: {
+  authenticated?: boolean;
+}) {
   useSeo({
     title: 'Реквизиты — СмитРан',
     description:
@@ -215,7 +233,7 @@ export function RequisitesPage() {
   });
 
   return (
-    <LegalShell>
+    <LegalShell authenticated={authenticated}>
       <article className="knowledge-entry">
         <h1>Реквизиты</h1>
         <div className="knowledge-meta">

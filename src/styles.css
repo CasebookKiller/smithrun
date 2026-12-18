@@ -8878,7 +8878,16 @@ button.dash-bar-col {
   color: #e8a838;
   font: inherit;
   font-size: 0.78rem;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.landing-login:hover,
+.landing-login:focus-visible {
+  border-color: rgba(241, 198, 117, 0.75);
+  background: rgba(232, 168, 56, 0.16);
+  color: #f1c675;
+  text-decoration: none;
 }
 
 .landing-main {
