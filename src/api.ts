@@ -180,6 +180,41 @@ export interface AdminTestingPeriod {
   daysLeft: number | null;
 }
 
+export interface AdminBillingReceipt {
+  id: string;
+  paymentId: string;
+  userId: string;
+  userEmail: string | null;
+  userName: string | null;
+  serviceName: string;
+  amountRub: number;
+  status: string;
+  source: string;
+  receiptUuid: string | null;
+  receiptUrl: string | null;
+  error: string | null;
+  attempts: number;
+  emailSentAt: string | null;
+  issuedAt: string | null;
+  canceledAt: string | null;
+  cancellationComment: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  tariffCode: string;
+  purpose: string;
+}
+
+export interface AdminBillingReceipts {
+  ok: true;
+  items: AdminBillingReceipt[];
+  counts: Record<string, number>;
+  npd: {
+    configured: boolean;
+    inn: string | null;
+    sessionFile: string;
+  };
+}
+
 export interface AdminGarminUser extends AdminUser {
   allowed: boolean;
 }
@@ -3807,6 +3842,44 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ days }),
     });
+  },
+  async adminBillingReceipts(limit = 100) {
+    return request<AdminBillingReceipts>(
+      `/admin/billing/receipts?limit=${limit}`
+    );
+  },
+  async adminProcessBillingReceipts() {
+    return request<{
+      ok: true;
+      processed: number;
+      created: number;
+      sent: number;
+      failed: number;
+    }>('/admin/billing/receipts/process', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+  async adminManualBillingReceipt(
+    id: string,
+    payload: { receiptUrl: string; receiptUuid?: string }
+  ) {
+    return request<{ ok: true; item: AdminBillingReceipt }>(
+      `/admin/billing/receipts/${encodeURIComponent(id)}/manual`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+  async adminCancelBillingReceipt(id: string, comment?: string) {
+    return request<{ ok: true; status: string }>(
+      `/admin/billing/receipts/${encodeURIComponent(id)}/cancel`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ comment }),
+      }
+    );
   },
   async adminSettings() {
     return request<AdminSettings>('/admin/settings');
