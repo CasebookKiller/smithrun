@@ -838,7 +838,7 @@ export default function App() {
         hasProAccess ||
         user.role === 'owner' ||
         user.role === 'admin'
-          ? () => openTrainingTab('fitness')
+          ? () => openTrainingTab('runs')
           : undefined
       }
       onOpenTotals={

@@ -19028,3 +19028,17 @@ button.dash-bar-col {
     grid-template-columns: 1fr;
   }
 }
+
+/* Нагрузка в списке пробежек */
+.run-load-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.1);
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  font-size: 0.69rem;
+  color: #e6c17d;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

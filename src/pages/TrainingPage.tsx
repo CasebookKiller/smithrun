@@ -177,9 +177,12 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const analyticsTabs: TrainingTab[] = ['fitness', 'best', 'totals'];
+  const analyticsTabs: TrainingTab[] = ['best', 'totals'];
   const resolveTab = (requested: TrainingTab | null): TrainingTab => {
     if (!requested) return 'plan';
+    // Старая ссылка на отдельную вкладку «Нагрузка» ведёт в «Пробежки»,
+    // где блок нагрузки теперь встроен над списком.
+    if (requested === 'fitness') return 'runs';
     if (analyticsTabs.includes(requested) && !canSeeAnalytics) return 'plan';
     if (
       (requested === 'strength' || requested === 'daily') &&
@@ -490,10 +493,6 @@ export default function TrainingPage({
             { key: 'runs' as const, label: 'Пробежки' },
             ...(canSeeAnalytics
               ? [
-                  {
-                    key: 'fitness' as const,
-                    label: 'Нагрузка',
-                  },
                   { key: 'best' as const, label: 'Лучшие' },
                   { key: 'totals' as const, label: 'Итоги' },
                 ]
@@ -542,8 +541,6 @@ export default function TrainingPage({
           </>
         )}
 
-        {tab === 'fitness' && canSeeAnalytics && <FitnessPanel />}
-
         {tab === 'best' && canSeeAnalytics && <BestEffortsPanel />}
 
         {tab === 'totals' && canSeeAnalytics && <TotalsPanel />}
@@ -555,6 +552,8 @@ export default function TrainingPage({
         {tab === 'strength' && (isOwner || proAccess) && <StrengthPanel />}
 
         {tab === 'runs' && (
+        <>
+        {canSeeAnalytics && <FitnessPanel />}
         <section className="prep-panel prep-panel-static">
           <ForecastDataNote onOpenAccount={onOpenImport} />
           <div className="prep-panel-body">
@@ -711,6 +710,33 @@ export default function TrainingPage({
                           {EFFORT_LABELS[run.effort] ?? run.effort}
                         </span>
                       )}
+                      {canSeeAnalytics && run.trainingLoad != null && (
+                        <span
+                          className="run-load-badge"
+                          title="Нагрузка HRSS/TRIMP за пробежку"
+                        >
+                          нагрузка{' '}
+                          {Number.isInteger(run.trainingLoad)
+                            ? run.trainingLoad
+                            : run.trainingLoad.toFixed(1).replace('.', ',')}
+                        </span>
+                      )}
+                      {canSeeAnalytics && run.intensity != null && (
+                        <span
+                          className="run-load-badge"
+                          title="Интенсивность пробежки"
+                        >
+                          интенсивность {Math.round(run.intensity)}%
+                        </span>
+                      )}
+                      {canSeeAnalytics && run.gapPaceSec != null && (
+                        <span
+                          className="run-load-badge"
+                          title="GAP — темп с учётом рельефа"
+                        >
+                          GAP {fmt(run.gapPaceSec)}/км
+                        </span>
+                      )}
                       {(run.stridesCount ?? 0) >= 3 && (
                         <span
                           className="run-strides-badge"
@@ -770,6 +796,7 @@ export default function TrainingPage({
             )}
           </div>
         </section>
+        </>
         )}
       </main>
 

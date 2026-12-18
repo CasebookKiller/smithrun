@@ -14,7 +14,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
-import { fmtShort, km } from '../lib/format';
+import { fmtShort } from '../lib/format';
 
 function num(value: number, digits = 1): string {
   return value.toFixed(digits).replace('.', ',');
@@ -217,7 +217,6 @@ export default function FitnessPanel() {
   if (!data) return null;
   const current = data.current;
   const status = current ? formStatus(current.tsb) : null;
-  const hasStreams = data.recent.filter((run) => run.hasStreams).length;
   const zones = data.thresholds.hrZones;
   const zoneLabel = (index: number): string => {
     if (index === 0) return `< ${zones[0]}`;
@@ -417,46 +416,6 @@ export default function FitnessPanel() {
               </span>
             ))}
           </div>
-        </div>
-
-        <div className="fitness-section">
-          <div className="fitness-section-head">
-            <span>Последние пробежки</span>
-            <span className="fitness-muted">
-              потоков: {hasStreams} из {data.recent.length}
-            </span>
-          </div>
-          {data.recent.length === 0 ? (
-            <div className="fitness-empty">Пробежек пока нет.</div>
-          ) : (
-            <div className="fitness-runs">
-              {data.recent.map((run) => (
-                <div className="fitness-run" key={run.trackId}>
-                  <span className="fitness-run-date">{fmtShort(run.date)}</span>
-                  <span className="fitness-run-km">{km(run.distanceKm)}</span>
-                  <span className="fitness-run-time">
-                    {fmtDuration(run.durationSec)}
-                  </span>
-                  <span className="fitness-run-hr">
-                    {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
-                  </span>
-                  <span className="fitness-run-load">
-                    нагрузка <b>{num(run.trainingLoad)}</b>
-                  </span>
-                  <span className="fitness-run-int">
-                    {run.intensity != null ? `${num(run.intensity)}%` : '—'}
-                  </span>
-                  <span
-                    className={`fitness-run-badge${
-                      run.hasStreams ? ' is-stream' : ''
-                    }`}
-                  >
-                    {run.hasStreams ? 'поток' : 'сводка'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="fitness-sync">

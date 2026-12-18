@@ -1264,7 +1264,13 @@ export interface TrainingRun {
   effort?: string | null;
   quality?: number | null;
   gapPace?: number | null;
+  gapPaceSec?: number | null;
   elevationGain?: number | null;
+  trainingLoad?: number | null;
+  intensity?: number | null;
+  trimp?: number | null;
+  paceLoad?: number | null;
+  hasStreams?: boolean;
   shoeId?: string | null;
   shoeName?: string | null;
   /** Сколько быстрых отрезков найдено. */
