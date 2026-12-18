@@ -7097,18 +7097,19 @@ body:has(.p-dialog-mask) {
 }
 
 .training-tabs .prep-tab {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: auto;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
   min-height: 2.35rem;
-  padding: 0.35rem 0.25rem;
+  padding: 0.35rem 0.65rem;
   border-color: transparent;
   background: transparent;
   font-size: 0.82rem;
+  scroll-snap-align: center;
 }
 
 .training-tabs .prep-tab.is-active {
@@ -7141,9 +7142,10 @@ body:has(.p-dialog-mask) {
   }
 
   .training-tabs .prep-tab {
+    flex: 0 0 auto;
     min-height: 44px;
-    padding: 0.35rem 0.05rem;
-    font-size: 0.7rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.76rem;
   }
 
   .prep-panel-static .prep-panel-head {
