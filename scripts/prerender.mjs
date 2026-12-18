@@ -122,14 +122,14 @@ const knowledgeHeader = `<header class="landing-header">
   <nav class="landing-nav"><a href="${base}/">На главную</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/developers">Разработчикам</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
   <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a></nav>
   <a class="landing-login" href="${base}/#/">Войти</a>
 </header>`;
-const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой сервис</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой сервис</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
   let html = template;
@@ -489,6 +489,71 @@ await writePage(
   })
 );
 
+// Документация для разработчиков и LLM-агентов (статическая версия)
+const devFooter = `<footer class="landing-footer"><span>СмитРан · разработчикам</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/learn">Статьи</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry dev-entry">
+  <div class="landing-kicker">Разработчикам</div>
+  <h1>API и MCP для агентов</h1>
+  <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ read-only, по персональному токену (Personal Access Token) и через тариф «СмитРан Про».</p>
+  <div class="dev-callout"><b>Быстрый старт</b><ol>
+    <li>Откройте Аккаунт → «API и MCP для агентов».</li>
+    <li>Создайте персональный токен — он показывается один раз.</li>
+    <li>Передавайте его в заголовке <code>Authorization: Bearer smr_pat_…</code>.</li>
+    <li>REST: <code>https://api.smthrun.ru/api/v1</code> · MCP: <code>https://api.smthrun.ru/mcp</code></li>
+  </ol></div>
+  <h2>Авторизация и скоупы</h2>
+  <p>Токен хранится в виде хеша, имеет скоупы и отзывается в Аккаунте. Скоупы: <code>read:profile</code>, <code>read:activities</code>, <code>read:wellness</code>, <code>read:fitness</code>, <code>read:plan</code>, <code>read:races</code>. Спецификация OpenAPI: <a href="https://api.smthrun.ru/openapi.json">/openapi.json</a>.</p>
+  <h2>REST API v1</h2>
+  <pre class="dev-code"><code>curl -H "Authorization: Bearer smr_pat_…" \\
+  "https://api.smthrun.ru/api/v1/fitness?days=30"</code></pre>
+  <ul>
+    <li><code>GET /api/v1/me</code> — профиль, пороги, зоны, Critical Speed / D′</li>
+    <li><code>GET /api/v1/activities</code> — список пробежек</li>
+    <li><code>GET /api/v1/activities/:id</code> — пробежка и аналитика</li>
+    <li><code>GET /api/v1/activities/:id/streams</code> — секундные потоки</li>
+    <li><code>GET /api/v1/fitness</code> — CTL/ATL/TSB/rampRate</li>
+    <li><code>GET /api/v1/fitness/projection</code> — прогноз формы по плану</li>
+    <li><code>GET /api/v1/records</code> — рекорды по длительности</li>
+    <li><code>GET /api/v1/wellness</code> — сон, пульс покоя, вес, HRV</li>
+    <li><code>GET /api/v1/pace-curve</code>, <code>/best-efforts</code>, <code>/hr-curve</code></li>
+    <li><code>GET /api/v1/totals</code>, <code>/compare</code></li>
+    <li><code>GET /api/v1/plan</code>, <code>/planned-races</code>, <code>/forecast</code>, <code>/race-results</code></li>
+  </ul>
+  <h2>MCP-сервер</h2>
+  <p>Streamable HTTP JSON-RPC 2.0: <code>https://api.smthrun.ru/mcp</code>, авторизация тем же Bearer-токеном. Поддерживаются <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, <code>resources/read</code>.</p>
+  <pre class="dev-code"><code>{
+  "mcpServers": {
+    "smithrun": {
+      "type": "http",
+      "url": "https://api.smthrun.ru/mcp",
+      "headers": { "Authorization": "Bearer smr_pat_…" }
+    }
+  }
+}</code></pre>
+  <p>Инструменты: get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>.</p>
+  <h2>Календарь тренировок (.ics)</h2>
+  <p><code>https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…</code> — подписка на тренировки плана и старты в Google/Apple/Outlook.</p>
+</article></main>${devFooter}</div>`;
+
+await writePage(
+  'developers',
+  withHead({
+    title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
+    description:
+      'Документация СмитРан API v1 и MCP-сервера: персональные токены, REST-эндпоинты, инструменты для LLM-агентов, календарь .ics и примеры запросов.',
+    path: '/developers',
+    type: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      name: 'API и MCP для разработчиков и LLM-агентов',
+      url: `${SITE}/developers`,
+      inLanguage: 'ru',
+    },
+    body: developersBody,
+  })
+);
+
 // Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
 const homeLinks = items
   .slice(0, 5)
@@ -499,7 +564,7 @@ const homeBody = `<main class="knowledge-main">
   <div class="landing-kicker">Бег, форма и подготовка</div>
   <h1>СмитРан - план подготовки, оценка беговой формы и прогноз на забег</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
-  <p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/offer">Оферта</a> · <a href="${base}/requisites">Реквизиты</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p>
+  <p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/offer">Оферта</a> · <a href="${base}/requisites">Реквизиты</a> · <a href="${base}/developers">Разработчикам</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p>
   <p><a href="${base}/learn">Статьи и энциклопедия</a></p>
   <h2>Материалы</h2>
   <ul>${homeLinks}</ul>

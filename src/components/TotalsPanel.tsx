@@ -66,6 +66,43 @@ function periodLabel(
   return fmtShort(row.from);
 }
 
+function isoWeekNumber(day: string): number {
+  const date = new Date(`${day}T00:00:00Z`);
+  const target = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+  );
+  const dayNr = (target.getUTCDay() + 6) % 7;
+  target.setUTCDate(target.getUTCDate() - dayNr + 3);
+  const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+  const diff = target.getTime() - firstThursday.getTime();
+  return (
+    1 +
+    Math.round(
+      (diff / 86400000 -
+        3 +
+        ((firstThursday.getUTCDay() + 6) % 7)) /
+        7
+    )
+  );
+}
+
+function shortPeriodLabel(
+  row: { key: string; from: string; to: string },
+  groupBy: TotalsGroupBy
+): string {
+  if (groupBy === 'year') return row.key;
+  if (groupBy === 'month') {
+    const date = new Date(`${row.from}T00:00:00Z`);
+    const label = date
+      .toLocaleDateString('ru-RU', { month: 'short', timeZone: 'UTC' })
+      .replace('.', '');
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+  if (groupBy === 'week') return String(isoWeekNumber(row.from));
+  if (groupBy === 'day') return row.from.slice(8, 10);
+  return 'всё';
+}
+
 function signedPace(delta: number | null): string {
   if (delta == null) return '—';
   const abs = Math.abs(Math.round(delta));
@@ -226,29 +263,51 @@ export default function TotalsPanel({
               </div>
             ) : (
               <>
-                <div className="totals-bars" aria-hidden="true">
-                  {data.rows.map((row) => {
-                    const maxKm = Math.max(
-                      1,
-                      ...data.rows.map((item) => item.distanceKm)
-                    );
-                    return (
-                      <div className="totals-bar-col" key={row.key}>
-                        <div
-                          className="totals-bar"
-                          style={{
-                            height: `${Math.max(
-                              2,
-                              Math.round((row.distanceKm / maxKm) * 100)
-                            )}%`,
-                          }}
-                          title={`${periodLabel(row, groupBy)}: ${km(
-                            row.distanceKm
-                          )}`}
-                        />
-                      </div>
-                    );
-                  })}
+                <div className="totals-chart">
+                  <div className="totals-bars" aria-hidden="true">
+                    {data.rows.map((row) => {
+                      const maxKm = Math.max(
+                        1,
+                        ...data.rows.map((item) => item.distanceKm)
+                      );
+                      return (
+                        <div className="totals-bar-col" key={row.key}>
+                          <div
+                            className="totals-bar"
+                            style={{
+                              height: `${Math.max(
+                                2,
+                                Math.round((row.distanceKm / maxKm) * 100)
+                              )}%`,
+                            }}
+                            title={`${periodLabel(row, groupBy)}: ${km(
+                              row.distanceKm
+                            )}`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="totals-bar-labels" aria-hidden="true">
+                    {data.rows.map((row, index) => {
+                      const n = data.rows.length;
+                      const step = Math.max(1, Math.ceil(n / 12));
+                      const show =
+                        index === 0 ||
+                        index === n - 1 ||
+                        index % step === 0;
+                      return (
+                        <span
+                          key={row.key}
+                          className={`totals-bar-label${
+                            index === n - 1 ? ' is-latest' : ''
+                          }`}
+                        >
+                          {show ? shortPeriodLabel(row, groupBy) : ''}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
                 {headerAction && (
                   <div className="stats-actions stats-actions--after-chart">

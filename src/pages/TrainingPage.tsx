@@ -676,20 +676,25 @@ export default function TrainingPage({
               </div>
             )}
 
-            <div className="prep-toolbar">
-              <span className="prep-hint">
-                Нажми на пробежку — пульс, темп и сплиты.
-              </span>
-              <Button
-                size="small"
-                text
-                disabled={loadingRuns}
-                onClick={() => void loadPage(null)}
-              >
-                <AppIcon name="refresh" size={16} />
-                <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
-              </Button>
-            </div>
+            <div className="runs-list-card">
+              <div className="runs-list-head">
+                <div className="runs-list-head-text">
+                  <span className="runs-list-title">Пробежки</span>
+                  <span className="runs-list-hint">
+                    Нажми на пробежку — пульс, темп и сплиты.
+                  </span>
+                </div>
+                <Button
+                  size="small"
+                  text
+                  className="runs-refresh-btn"
+                  disabled={loadingRuns}
+                  onClick={() => void loadPage(null)}
+                >
+                  <AppIcon name="refresh" size={16} />
+                  <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
+                </Button>
+              </div>
 
             {runsError && (
               <div className="prep-hint">
@@ -868,16 +873,19 @@ export default function TrainingPage({
             )}
 
             {nextBefore && (
-              <Button
-                size="small"
-                text
-                disabled={loadingRuns}
-                onClick={() => void loadPage(nextBefore)}
-              >
-                <AppIcon name="expand_more" size={16} />
-                <span>{loadingRuns ? <><LogoSpinner />Загружаем…</> : 'Показать ещё'}</span>
-              </Button>
+              <div className="runs-load-more">
+                <Button
+                  size="small"
+                  text
+                  disabled={loadingRuns}
+                  onClick={() => void loadPage(nextBefore)}
+                >
+                  <AppIcon name="expand_more" size={16} />
+                  <span>{loadingRuns ? <><LogoSpinner />Загружаем…</> : 'Показать ещё'}</span>
+                </Button>
+              </div>
             )}
+            </div>
           </div>
         </section>
         </>

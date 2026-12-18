@@ -25,6 +25,7 @@ import {
 } from './pages/LegalPages';
 import ReportPage from './pages/ReportPage';
 import PlannerPage from './pages/PlannerPage';
+import DevelopersPage from './pages/DevelopersPage';
 import LoginDialog from './components/LoginDialog';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
@@ -48,6 +49,7 @@ type View =
   | 'tariffs'
   | 'offer'
   | 'requisites'
+  | 'developers'
   | 'register'
   | 'reset'
   | 'report'
@@ -73,6 +75,7 @@ function viewFromLocation(): View {
   if (path === '/tariffs') return 'tariffs';
   if (path === '/offer') return 'offer';
   if (path === '/requisites') return 'requisites';
+  if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   return viewFromHash();
 }
 
@@ -324,6 +327,7 @@ export default function App() {
         path === '/tariffs' ||
         path === '/offer' ||
         path === '/requisites' ||
+        path === '/developers' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -593,6 +597,8 @@ export default function App() {
           <OfferPage />
         ) : view === 'requisites' ? (
           <RequisitesPage />
+        ) : view === 'developers' ? (
+          <DevelopersPage />
         ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
@@ -645,6 +651,10 @@ export default function App() {
 
   if (view === 'requisites') {
     return <RequisitesPage />;
+  }
+
+  if (view === 'developers') {
+    return <DevelopersPage />;
   }
 
   if (view === 'learn') {

@@ -38,6 +38,7 @@ function LegalShell({ children }: { children: ReactNode }) {
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
+        <a href={withBase('/developers')}>Разработчикам</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
     </div>

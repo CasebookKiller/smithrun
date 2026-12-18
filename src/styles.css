@@ -19748,3 +19748,298 @@ button.dash-bar-col {
 .compare-actions .p-button {
   margin-left: auto;
 }
+
+/* Подписи под столбиками в «Статистике» */
+.totals-chart {
+  padding: 0.7rem 0.85rem 0.5rem;
+  border-radius: 14px;
+  background-color: rgba(10, 13, 19, 0.5);
+  background-image: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.045) 1px,
+    transparent 1px
+  );
+  background-size: 100% 25%;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.totals-chart .totals-bars {
+  height: 88px;
+  padding: 0;
+  gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.totals-bar-labels {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.35rem;
+}
+
+.totals-bar-label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.65rem;
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals-bar-label.is-latest {
+  color: #f1c675;
+  font-weight: 600;
+}
+
+/* Список пробежек: единая карточка с заголовком и кнопкой обновления */
+.runs-list-card {
+  padding: 0.1rem 0.85rem 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  background: rgba(23, 28, 38, 0.72);
+}
+
+.runs-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.runs-list-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.runs-list-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f2f4f8;
+}
+
+.runs-list-hint {
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
+.runs-refresh-btn.p-button {
+  padding: 0.15rem 0.25rem;
+  color: #a9b0c0;
+  font-size: 0.76rem;
+}
+
+.runs-refresh-btn.p-button .app-icon {
+  color: #8b93a7;
+}
+
+.runs-list-card .prep-run-block:last-of-type {
+  border-bottom: 0;
+}
+
+.runs-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 0.35rem 0 0.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.runs-list-card .empty-state--inline {
+  margin: 0.6rem 0;
+}
+
+@media (max-width: 560px) {
+  .runs-list-card {
+    padding: 0.1rem 0.7rem 0.3rem;
+  }
+
+  .runs-list-head {
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Документация для разработчиков и LLM-агентов ---------- */
+.api-docs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding-top: 0.55rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #e8a838;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.api-docs-link .app-icon:last-child {
+  color: #8b93a7;
+}
+
+.api-docs-link:hover {
+  color: #f1c675;
+}
+
+.dev-entry {
+  max-width: 860px;
+}
+
+.dev-lead {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #c3c8d4;
+}
+
+.dev-callout {
+  margin: 1rem 0 1.3rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 168, 56, 0.24);
+  background: rgba(232, 168, 56, 0.06);
+  font-size: 0.85rem;
+  color: #c9cedb;
+}
+
+.dev-callout b {
+  color: #f1c675;
+}
+
+.dev-callout ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.dev-callout li {
+  margin: 0.2rem 0;
+}
+
+.dev-entry code {
+  padding: 0.08rem 0.3rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1c675;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82em;
+  word-break: break-word;
+}
+
+.dev-entry a code,
+.dev-entry p a {
+  color: #e8a838;
+}
+
+.dev-muted {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.dev-code {
+  margin: 0.65rem 0 1rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 13, 19, 0.6);
+  overflow-x: auto;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.dev-code code {
+  padding: 0;
+  background: none;
+  color: #d9dde6;
+  white-space: pre;
+  word-break: normal;
+}
+
+.dev-table-wrap {
+  margin: 0.65rem 0 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  overflow-x: auto;
+}
+
+.dev-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.dev-table th,
+.dev-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dev-table th {
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dev-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dev-method {
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(123, 216, 143, 0.12);
+  color: #8fdc9f;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.dev-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.55rem 0 1rem;
+}
+
+.dev-entry .dev-tool-chip {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  color: #d9dde6;
+  font-size: 0.74rem;
+}
+
+.dev-scope-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0.85rem;
+}
+
+.dev-scope-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.55rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.78rem;
+  color: #b5bccb;
+}
+
+.dev-scope-row code {
+  flex: 0 0 auto;
+}

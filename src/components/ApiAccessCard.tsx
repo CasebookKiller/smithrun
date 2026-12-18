@@ -9,6 +9,7 @@ import { InputText } from 'primereact/inputtext';
 
 import { api, type BillingState, type PersonalToken } from '../api';
 import { API_BASE } from '../config';
+import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
@@ -308,6 +309,14 @@ export default function ApiAccessCard({
                 </div>
               )}
             </div>
+
+            <a className="api-docs-link" href={withBase('/developers')}>
+              <AppIcon name="menu_book" size={16} />
+              <span>
+                Документация для разработчиков и LLM-агентов
+              </span>
+              <AppIcon name="chevron_right" size={16} />
+            </a>
           </>
         )}
       </div>
