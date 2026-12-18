@@ -38,6 +38,12 @@
 
 :root {
   color-scheme: dark;
+  /* Единый градиент столбиков объёма: главная и вкладка «Итоги» */
+  --chart-bar-gradient: linear-gradient(
+    180deg,
+    #f1c675 0%,
+    rgba(232, 168, 56, 0.22) 100%
+  );
 }
 
 html,
@@ -2535,11 +2541,7 @@ body::before {
   flex: 1;
   min-width: 2px;
   border-radius: 3px 3px 0 0;
-  background: linear-gradient(
-    to top,
-    rgba(232, 168, 56, 0.25),
-    rgba(232, 168, 56, 0.8)
-  );
+  background: var(--chart-bar-gradient);
 }
 
 .dash-recommend {
@@ -18406,8 +18408,8 @@ button.dash-bar-col {
 
 .totals-bar {
   width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(180deg, #f1c675 0%, rgba(232, 168, 56, 0.22) 100%);
+  border-radius: 3px 3px 0 0;
+  background: var(--chart-bar-gradient);
 }
 
 .totals-table {
