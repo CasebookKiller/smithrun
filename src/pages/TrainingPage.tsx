@@ -3,7 +3,7 @@
 // «Тренировки»: параметры атлета, общий план подготовки и пробежки Zepp.
 // Список листается из базы, детали пробежки (пульс, темп, сплиты) — по запросу.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
@@ -241,6 +241,10 @@ export default function TrainingPage({
   const [shoes, setShoes] = useState<Shoe[]>([]);
   const [shoeBusy, setShoeBusy] = useState(false);
   const [shoeNotice, setShoeNotice] = useState<string | null>(null);
+  const [fitnessRefresh, setFitnessRefresh] = useState(0);
+  const [streamSyncBusy, setStreamSyncBusy] = useState(false);
+  const streamQueueRef = useRef<Set<string>>(new Set());
+  const streamRunningRef = useRef(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [periodCardOpen, setPeriodCardOpen] = useState(false);
 
@@ -254,6 +258,49 @@ export default function TrainingPage({
     : null;
   const noteExists = noteRun ? Boolean(notes[noteRun.trackId]) : false;
 
+  const flushStreamQueue = useCallback(async () => {
+    if (streamRunningRef.current) return;
+    streamRunningRef.current = true;
+    setStreamSyncBusy(true);
+    try {
+      while (streamQueueRef.current.size > 0) {
+        const batch = Array.from(streamQueueRef.current).slice(0, 10);
+        for (const id of batch) streamQueueRef.current.delete(id);
+        try {
+          const res = await api.trainingAnalyticsSync({ trackIds: batch });
+          const synced = new Set(res.syncedTrackIds ?? []);
+          if (synced.size > 0) {
+            setRuns((prev) =>
+              prev.map((run) =>
+                synced.has(run.trackId)
+                  ? { ...run, hasStreams: true }
+                  : run
+              )
+            );
+            setFitnessRefresh((value) => value + 1);
+          }
+        } catch {
+          // Не зацикливаемся: следующая порция или обновление списка повторит.
+        }
+      }
+    } finally {
+      streamRunningRef.current = false;
+      setStreamSyncBusy(false);
+    }
+  }, []);
+
+  const queueStreamSync = useCallback(
+    (items: TrainingRun[]) => {
+      const missing = items
+        .filter((run) => run.hasStreams === false)
+        .map((run) => run.trackId);
+      if (missing.length === 0) return;
+      for (const id of missing) streamQueueRef.current.add(id);
+      void flushStreamQueue();
+    },
+    [flushStreamQueue]
+  );
+
   const loadPage = useCallback(async (before: string | null) => {
     setLoadingRuns(true);
     setRunsError(null);
@@ -266,6 +313,7 @@ export default function TrainingPage({
       ]);
       setRuns((prev) => (before ? [...prev, ...page.items] : page.items));
       setNextBefore(page.nextBefore);
+      queueStreamSync(page.items);
       if (feedback) {
         const nextRatings: Record<string, number> = {};
         const nextNotes: Record<string, string> = {};
@@ -306,7 +354,7 @@ export default function TrainingPage({
     } finally {
       setLoadingRuns(false);
     }
-  }, []);
+  }, [queueStreamSync]);
 
   useEffect(() => {
     void loadPage(null);
@@ -554,9 +602,17 @@ export default function TrainingPage({
         {tab === 'runs' && (
         <>
         <ForecastDataNote onOpenAccount={onOpenImport} />
-        {canSeeAnalytics && <FitnessPanel />}
+        {canSeeAnalytics && <FitnessPanel refreshKey={fitnessRefresh} />}
         <section className="prep-panel prep-panel-static">
           <div className="prep-panel-body">
+            {streamSyncBusy && (
+              <div className="run-streams-sync">
+                <LogoSpinner variant="dots" label="Загрузка потоков" />
+                <span>
+                  Догружаем секундные потоки для показанных пробежек…
+                </span>
+              </div>
+            )}
             {runs.length > 0 && (
               <div className="rpe-compact">
                 <div className="rpe-compact-row">

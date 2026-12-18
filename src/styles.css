@@ -19078,3 +19078,12 @@ button.dash-bar-col {
 .prep-run-metric:first-child b {
   color: #f1c675;
 }
+
+.run-streams-sync {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}

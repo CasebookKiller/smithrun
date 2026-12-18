@@ -2917,16 +2917,20 @@ export const api = {
     const query = new URLSearchParams({ a, b });
     return request<CompareRunsData>(`/training/compare?${query.toString()}`);
   },
-  async trainingFitnessSync(limit = 10) {
+  async trainingAnalyticsSync(options: {
+    trackIds?: string[];
+    limit?: number;
+  } = {}) {
     return request<{
       ok: true;
       processed: number;
       withStreams: number;
       failed: number;
       remaining: number;
+      syncedTrackIds?: string[];
     }>('/training/analytics/sync', {
       method: 'POST',
-      body: JSON.stringify({ limit }),
+      body: JSON.stringify(options),
     });
   },
   async trainingFitnessProjection(days = 366) {
