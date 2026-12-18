@@ -3,7 +3,7 @@
 // «Итоги»: агрегаты пробежек по дням/неделям/месяцам/годам из локальной
 // базы СмитРан + сравнение двух пробежек по км-сплитам.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Button } from 'primereact/button';
 
 import {
@@ -13,6 +13,7 @@ import {
   type TotalsGroupBy,
   type TrainingRun,
 } from '../api';
+import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 import { fmtSec, fmtShort, km } from '../lib/format';
 
@@ -85,7 +86,11 @@ const GROUP_OPTIONS: Array<{ key: TotalsGroupBy; label: string }> = [
   { key: 'year', label: 'по годам' },
 ];
 
-export default function TotalsPanel() {
+export default function TotalsPanel({
+  headerAction,
+}: {
+  headerAction?: ReactNode;
+}) {
   const [range, setRange] = useState<RangeKey>(365);
   const [groupBy, setGroupBy] = useState<TotalsGroupBy>('month');
   const [data, setData] = useState<RunTotalsData | null>(null);
@@ -113,7 +118,7 @@ export default function TotalsPanel() {
   return (
     <section className="prep-panel prep-panel-static fitness-panel totals-panel">
       <div className="prep-panel-body">
-        <div className="fitness-head">
+        <div className="fitness-head stats-title-card">
           <div>
             <h2 className="fitness-title">Итоги</h2>
             <p className="fitness-sub">
@@ -121,6 +126,9 @@ export default function TotalsPanel() {
               из локальной базы СмитРан.
             </p>
           </div>
+          {headerAction && (
+            <div className="stats-title-action">{headerAction}</div>
+          )}
         </div>
 
         <div className="totals-controls">
@@ -287,6 +295,16 @@ export default function TotalsPanel() {
   );
 }
 
+function signedNum(value: number | null, digits = 1): string {
+  if (value == null) return '—';
+  if (Math.abs(value) < 0.05) return '0';
+  const abs = Math.abs(value);
+  const text = Number.isInteger(abs)
+    ? String(abs)
+    : abs.toFixed(digits).replace('.', ',');
+  return `${value > 0 ? '+' : '−'}${text}`;
+}
+
 function CompareSection() {
   const [runs, setRuns] = useState<TrainingRun[]>([]);
   const [a, setA] = useState('');
@@ -321,29 +339,72 @@ function CompareSection() {
     }
   };
 
+  const swap = () => {
+    setA(b);
+    setB(a);
+    setResult(null);
+  };
+
   const optionLabel = (run: TrainingRun): string =>
     `${fmtShort(run.date)} · ${km(run.distanceKm)}` +
     (run.paceSecPerKm != null ? ` · ${fmtSec(run.paceSecPerKm)}/км` : '');
 
+  const sideCard = (
+    side: 'a' | 'b',
+    run: CompareRunsData['a']
+  ) => (
+    <div className={`compare-side compare-side--${side}`}>
+      <span className="compare-side-tag">{side.toUpperCase()}</span>
+      <b>
+        {fmtShort(run.date)} · {km(run.distanceKm)}
+      </b>
+      <div className="compare-side-metrics">
+        <span>
+          <small>Темп</small>
+          <b>{fmtSec(run.paceSecPerKm)}/км</b>
+        </span>
+        <span>
+          <small>Пульс</small>
+          <b>{run.avgHr != null ? `${run.avgHr} ♥` : '—'}</b>
+        </span>
+        <span>
+          <small>Нагрузка</small>
+          <b>{run.metrics.trainingLoad ?? '—'}</b>
+        </span>
+        {run.metrics.gapPaceSec != null && (
+          <span>
+            <small>GAP</small>
+            <b>{fmtSec(run.metrics.gapPaceSec)}/км</b>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="fitness-section totals-compare">
-      <div className="fitness-section-head">
-        <span>Сравнить пробежки</span>
+    <div className="fitness-section compare-block">
+      <div className="compare-head">
+        <span className="compare-title">
+          <AppIcon name="compare_arrows" size={18} />
+          Сравнить пробежки
+        </span>
         <span className="fitness-muted">
           по км-сплитам, темпу, GAP и пульсу
         </span>
       </div>
+
       {runs.length < 2 ? (
         <div className="fitness-empty">
           Нужно минимум две пробежки в истории.
         </div>
       ) : (
         <>
-          <div className="totals-compare-pickers">
-            <label>
-              <span>Пробежка A</span>
+          <div className="compare-pickers">
+            <label className="compare-pick compare-pick--a">
+              <span className="compare-pick-tag">A</span>
               <select
-                className="totals-select"
+                className="compare-select"
+                aria-label="Первая пробежка"
                 value={a}
                 onChange={(e) => setA(e.target.value)}
               >
@@ -354,10 +415,20 @@ function CompareSection() {
                 ))}
               </select>
             </label>
-            <label>
-              <span>Пробежка B</span>
+            <button
+              type="button"
+              className="compare-swap"
+              aria-label="Поменять пробежки местами"
+              title="Поменять местами"
+              onClick={swap}
+            >
+              <AppIcon name="swap_horiz" size={18} />
+            </button>
+            <label className="compare-pick compare-pick--b">
+              <span className="compare-pick-tag">B</span>
               <select
-                className="totals-select"
+                className="compare-select"
+                aria-label="Вторая пробежка"
                 value={b}
                 onChange={(e) => setB(e.target.value)}
               >
@@ -368,80 +439,84 @@ function CompareSection() {
                 ))}
               </select>
             </label>
+          </div>
+          <div className="compare-actions">
             <Button
               size="small"
               disabled={busy || !a || !b}
               onClick={() => void runCompare()}
             >
-              {busy ? 'Сравниваем…' : 'Сравнить'}
+              <AppIcon name="compare_arrows" size={16} />
+              <span>{busy ? 'Сравниваем…' : 'Сравнить'}</span>
             </Button>
+            {error && <span className="prep-hint">{error}</span>}
           </div>
-          {error && <div className="fitness-muted">{error}</div>}
+
           {result && (
-            <div className="totals-compare-result">
-              <div className="totals-compare-summary">
-                <div>
-                  <span className="fitness-muted">A</span>
-                  <b>
-                    {km(result.a.distanceKm)} ·{' '}
-                    {fmtSec(result.a.paceSecPerKm)}/км
-                  </b>
-                  <small>
-                    ЧСС {result.a.avgHr ?? '—'} · нагрузка{' '}
-                    {result.a.metrics.trainingLoad ?? '—'}
-                    {result.a.metrics.gapPaceSec != null
-                      ? ` · GAP ${fmtSec(result.a.metrics.gapPaceSec)}/км`
-                      : ''}
-                  </small>
-                </div>
-                <div>
-                  <span className="fitness-muted">Разница (A − B)</span>
-                  <b>
-                    {signedPace(result.diff.paceSecPerKm)}/км
-                    {result.diff.trainingLoad != null
-                      ? ` · нагрузка ${
-                          result.diff.trainingLoad > 0 ? '+' : ''
-                        }${result.diff.trainingLoad}`
-                      : ''}
-                  </b>
-                  <small>
-                    дистанция {result.diff.distanceKm.toFixed(2)} км · ЧСС{' '}
-                    {result.diff.avgHr != null
-                      ? `${result.diff.avgHr > 0 ? '+' : ''}${result.diff.avgHr}`
-                      : '—'}
-                  </small>
-                </div>
-                <div>
-                  <span className="fitness-muted">B</span>
-                  <b>
-                    {km(result.b.distanceKm)} ·{' '}
-                    {fmtSec(result.b.paceSecPerKm)}/км
-                  </b>
-                  <small>
-                    ЧСС {result.b.avgHr ?? '—'} · нагрузка{' '}
-                    {result.b.metrics.trainingLoad ?? '—'}
-                    {result.b.metrics.gapPaceSec != null
-                      ? ` · GAP ${fmtSec(result.b.metrics.gapPaceSec)}/км`
-                      : ''}
-                  </small>
-                </div>
+            <div className="compare-result">
+              <div className="compare-versus">
+                {sideCard('a', result.a)}
+                <div className="compare-vs">vs</div>
+                {sideCard('b', result.b)}
               </div>
+
+              <div className="compare-diffs">
+                <span className="compare-diff">
+                  <small>Темп A − B</small>
+                  <b
+                    className={
+                      result.diff.paceSecPerKm != null &&
+                      result.diff.paceSecPerKm < 0
+                        ? 'is-faster'
+                        : result.diff.paceSecPerKm != null &&
+                            result.diff.paceSecPerKm > 0
+                          ? 'is-slower'
+                          : ''
+                    }
+                  >
+                    {signedPace(result.diff.paceSecPerKm)}/км
+                  </b>
+                </span>
+                <span className="compare-diff">
+                  <small>Пульс A − B</small>
+                  <b>{signedNum(result.diff.avgHr, 0)}</b>
+                </span>
+                <span className="compare-diff">
+                  <small>Нагрузка A − B</small>
+                  <b>{signedNum(result.diff.trainingLoad, 1)}</b>
+                </span>
+                <span className="compare-diff">
+                  <small>GAP A − B</small>
+                  <b
+                    className={
+                      result.diff.gapPaceSec != null &&
+                      result.diff.gapPaceSec < 0
+                        ? 'is-faster'
+                        : result.diff.gapPaceSec != null &&
+                            result.diff.gapPaceSec > 0
+                          ? 'is-slower'
+                          : ''
+                    }
+                  >
+                    {signedPace(result.diff.gapPaceSec)}/км
+                  </b>
+                </span>
+              </div>
+
               {result.splits.length > 0 && (
-                <div className="totals-compare-splits">
-                  <div className="totals-compare-row totals-compare-row--head">
+                <div className="compare-splits">
+                  <div className="compare-split-row compare-split-row--head">
                     <span>Км</span>
                     <span>A темп</span>
                     <span>B темп</span>
                     <span>Δ</span>
-                    <span>A ЧСС</span>
-                    <span>B ЧСС</span>
+                    <span>A ♥</span>
+                    <span>B ♥</span>
                   </div>
                   {result.splits.slice(0, 42).map((split) => (
-                    <div className="totals-compare-row" key={split.index}>
+                    <div className="compare-split-row" key={split.index}>
                       <span>{split.km != null ? split.km : split.index}</span>
-                      <b>
-                        {split.a ? fmtSec(split.a.paceSecPerKm) : '—'}
-                      </b>
+                      <b>{split.a ? fmtSec(split.a.paceSecPerKm) : '—'}</b>
                       <span>
                         {split.b ? fmtSec(split.b.paceSecPerKm) : '—'}
                       </span>
@@ -449,7 +524,10 @@ function CompareSection() {
                         className={
                           split.deltaPaceSec != null && split.deltaPaceSec < 0
                             ? 'is-faster'
-                            : ''
+                            : split.deltaPaceSec != null &&
+                                split.deltaPaceSec > 0
+                              ? 'is-slower'
+                              : ''
                         }
                       >
                         {signedPace(split.deltaPaceSec)}

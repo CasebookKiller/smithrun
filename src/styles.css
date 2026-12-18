@@ -19109,3 +19109,314 @@ button.dash-bar-col {
 .stats-actions .prep-hint {
   margin: 0;
 }
+
+/* Разделитель между «Итогами» и «Лучшими» в «Статистике» */
+.stats-stack > .efforts-panel {
+  margin-top: 0.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Сравнение двух пробежек в «Итогах» / «Статистике» */
+.compare-block {
+  gap: 0.65rem;
+}
+
+.compare-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.compare-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f2f4f8;
+}
+
+.compare-title .app-icon {
+  color: #e8a838;
+}
+
+.compare-pickers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.compare-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.compare-pick--a {
+  border-left: 2px solid #e8a838;
+}
+
+.compare-pick--b {
+  border-left: 2px solid #6fb3ff;
+}
+
+.compare-pick-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.compare-pick--a .compare-pick-tag {
+  background: rgba(232, 168, 56, 0.16);
+  color: #f1c675;
+}
+
+.compare-pick--b .compare-pick-tag {
+  background: rgba(111, 179, 255, 0.14);
+  color: #9bc8ff;
+}
+
+.compare-select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: #f2f4f8;
+  font-size: 0.79rem;
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+}
+
+.compare-select option {
+  background: #12161f;
+  color: #f2f4f8;
+}
+
+.compare-swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #a9b0c0;
+  cursor: pointer;
+}
+
+.compare-swap:hover {
+  color: #f1c675;
+  border-color: rgba(232, 168, 56, 0.35);
+}
+
+.compare-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.compare-actions .prep-hint {
+  margin: 0;
+}
+
+.compare-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border-radius: 12px;
+  background: rgba(10, 13, 19, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.compare-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.compare-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.compare-side > b {
+  font-size: 0.82rem;
+  color: #f2f4f8;
+}
+
+.compare-side-tag {
+  align-self: flex-start;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.compare-side--a .compare-side-tag {
+  background: rgba(232, 168, 56, 0.16);
+  color: #f1c675;
+}
+
+.compare-side--b .compare-side-tag {
+  background: rgba(111, 179, 255, 0.14);
+  color: #9bc8ff;
+}
+
+.compare-side-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  margin-top: 0.15rem;
+}
+
+.compare-side-metrics > span,
+.compare-diff {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.04rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-side-metrics small,
+.compare-diff small {
+  font-size: 0.6rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #778096;
+}
+
+.compare-side-metrics b {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #d9dde6;
+}
+
+.compare-vs {
+  align-self: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #778096;
+}
+
+.compare-diffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.compare-diff b {
+  font-size: 0.82rem;
+  color: #f2f4f8;
+}
+
+.compare-diff b.is-faster,
+.compare-split-row .is-faster {
+  color: #7bd88f;
+}
+
+.compare-diff b.is-slower,
+.compare-split-row .is-slower {
+  color: #ff9b9b;
+}
+
+.compare-splits {
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto;
+}
+
+.compare-split-row {
+  display: grid;
+  grid-template-columns: 0.5fr 1fr 1fr 0.9fr 0.7fr 0.7fr;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 400px;
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.76rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-split-row--head {
+  font-size: 0.63rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.compare-split-row b {
+  color: #f2f4f8;
+}
+
+@media (max-width: 640px) {
+  .compare-pickers {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-swap {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .compare-versus {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-vs {
+    text-align: center;
+  }
+}
+
+.stats-title-card {
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(23, 28, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stats-title-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.stats-title-action .p-button {
+  gap: 0.35rem;
+}
+
+@media (max-width: 560px) {
+  .stats-title-action {
+    align-items: flex-start;
+  }
+}

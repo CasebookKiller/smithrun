@@ -590,21 +590,24 @@ export default function TrainingPage({
 
         {tab === 'stats' && canSeeAnalytics && (
           <div className="stats-stack">
-            {isOwner && (
-              <div className="stats-actions">
-                <Button
-                  size="small"
-                  onClick={() => setPeriodCardOpen(true)}
-                >
-                  <AppIcon name="share" size={16} />
-                  Карточка для соцсетей
-                </Button>
-                <span className="prep-hint">
-                  Итоги периода: сторис и лента
-                </span>
-              </div>
-            )}
-            <TotalsPanel />
+            <TotalsPanel
+              headerAction={
+                isOwner ? (
+                  <>
+                    <Button
+                      size="small"
+                      onClick={() => setPeriodCardOpen(true)}
+                    >
+                      <AppIcon name="share" size={16} />
+                      Карточка для соцсетей
+                    </Button>
+                    <span className="fitness-muted">
+                      Итоги периода: сторис и лента
+                    </span>
+                  </>
+                ) : undefined
+              }
+            />
             <BestEffortsPanel />
           </div>
         )}
