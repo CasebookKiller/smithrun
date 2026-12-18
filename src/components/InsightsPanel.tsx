@@ -7,9 +7,12 @@ import { useEffect, useState } from 'react';
 
 import {
   api,
+  type DurabilityData,
   type EffectiveVdotData,
+  type InsightConfidence,
   type MarathonShapeData,
   type SeasonComparisonData,
+  type TrainingDistributionData,
   type TrainingStatusData,
 } from '../api';
 import LogoSpinner from './LogoSpinner';
@@ -56,6 +59,38 @@ function signed(value: number, digits = 0): string {
   return `${value > 0 ? '+' : '−'}${text}`;
 }
 
+function pct(value: number | null): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return `${Math.round(value * 100)}%`;
+}
+
+function confidenceLabel(level: InsightConfidence['confidence']): string {
+  if (level === 'high') return 'высокая уверенность';
+  if (level === 'medium') return 'средняя уверенность';
+  return 'низкая уверенность';
+}
+
+function ConfidenceBadge({
+  level,
+  limitations,
+}: {
+  level: InsightConfidence['confidence'];
+  limitations?: string[];
+}) {
+  return (
+    <span
+      className={`insights-confidence is-${level}`}
+      title={
+        limitations && limitations.length > 0
+          ? limitations.join('; ')
+          : 'Надёжность исходных данных'
+      }
+    >
+      {confidenceLabel(level)}
+    </span>
+  );
+}
+
 export default function InsightsPanel({
   refreshKey = 0,
 }: {
@@ -65,6 +100,9 @@ export default function InsightsPanel({
   const [vdot, setVdot] = useState<EffectiveVdotData | null>(null);
   const [status, setStatus] = useState<TrainingStatusData | null>(null);
   const [seasons, setSeasons] = useState<SeasonComparisonData | null>(null);
+  const [distribution, setDistribution] =
+    useState<TrainingDistributionData | null>(null);
+  const [durability, setDurability] = useState<DurabilityData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -75,12 +113,16 @@ export default function InsightsPanel({
       api.trainingVdot().catch(() => null),
       api.trainingStatus().catch(() => null),
       api.trainingSeasons().catch(() => null),
-    ]).then(([shapeRes, vdotRes, statusRes, seasonsRes]) => {
+      api.trainingDistribution().catch(() => null),
+      api.trainingDurability().catch(() => null),
+    ]).then(([shapeRes, vdotRes, statusRes, seasonsRes, distRes, durRes]) => {
       if (!alive) return;
       setShape(shapeRes);
       setVdot(vdotRes);
       setStatus(statusRes);
       setSeasons(seasonsRes);
+      setDistribution(distRes);
+      setDurability(durRes);
       setLoading(false);
     });
     return () => {
@@ -99,7 +141,9 @@ export default function InsightsPanel({
     );
   }
 
-  const hasAnything = Boolean(shape || vdot || status || seasons);
+  const hasAnything = Boolean(
+    shape || vdot || status || seasons || distribution || durability
+  );
   if (!hasAnything) return null;
 
   return (
@@ -130,6 +174,12 @@ export default function InsightsPanel({
               </div>
               <div className="insights-status-line">
                 <span className="insights-badge is-gold">{shape.status}</span>
+                {shape.confidence && (
+                  <ConfidenceBadge
+                    level={shape.confidence}
+                    limitations={shape.dataQuality?.limitations}
+                  />
+                )}
                 {shape.target ? (
                   <span className="fitness-muted">
                     {shape.target.name ?? 'Старт'} · {fmtDate(shape.target.date)}
@@ -205,6 +255,12 @@ export default function InsightsPanel({
                 <span className={`insights-badge ${toneClass(status.readiness.tone)}`}>
                   {status.readiness.label}
                 </span>
+                {status.confidence && (
+                  <ConfidenceBadge
+                    level={status.confidence}
+                    limitations={status.dataQuality?.limitations}
+                  />
+                )}
               </div>
               <div className="insights-load-grid">
                 <div>
@@ -269,6 +325,182 @@ export default function InsightsPanel({
                   <li key={index}>{reason}</li>
                 ))}
               </ul>
+            </article>
+          )}
+
+          {distribution && (
+            <article className="insights-card">
+              <div className="insights-card-head">
+                <div>
+                  <div className="insights-kicker">Интенсивность</div>
+                  <h3>Распределение нагрузки</h3>
+                </div>
+                <ConfidenceBadge
+                  level={distribution.confidence}
+                  limitations={distribution.dataQuality.limitations}
+                />
+              </div>
+              <div className="insights-status-line">
+                <span className="insights-badge is-gold">
+                  {distribution.summary.source === 'hr'
+                    ? 'приоритет пульса'
+                    : distribution.summary.source === 'pace'
+                      ? 'по темпу/GAP'
+                      : 'по типу тренировки'}
+                </span>
+                <span className="fitness-muted">
+                  {distribution.days} дн. · {distribution.summary.runsCount}{' '}
+                  пробежек
+                </span>
+              </div>
+              <div className="insights-zone-bar" aria-hidden="true">
+                <span
+                  className="insights-zone-easy"
+                  style={{
+                    width: `${Math.max(2, (distribution.summary.easyShare ?? 0) * 100)}%`,
+                  }}
+                />
+                <span
+                  className="insights-zone-moderate"
+                  style={{
+                    width: `${Math.max(0, (distribution.summary.moderateShare ?? 0) * 100)}%`,
+                  }}
+                />
+                <span
+                  className="insights-zone-hard"
+                  style={{
+                    width: `${Math.max(0, (distribution.summary.hardShare ?? 0) * 100)}%`,
+                  }}
+                />
+              </div>
+              <div className="insights-zone-legend">
+                <span>
+                  <i className="is-easy" /> Лёгкая{' '}
+                  <b>{pct(distribution.summary.easyShare)}</b>
+                </span>
+                <span>
+                  <i className="is-moderate" /> Средняя{' '}
+                  <b>{pct(distribution.summary.moderateShare)}</b>
+                </span>
+                <span>
+                  <i className="is-hard" /> Тяжёлая{' '}
+                  <b>{pct(distribution.summary.hardShare)}</b>
+                </span>
+              </div>
+              <div className="insights-note">{distribution.verdict}</div>
+              {distribution.zones.hr.available && (
+                <div className="insights-pace-row">
+                  <span>По пульсу</span>
+                  <b>
+                    {pct(distribution.zones.hr.easyShare)} /{' '}
+                    {pct(distribution.zones.hr.moderateShare)} /{' '}
+                    {pct(distribution.zones.hr.hardShare)}
+                  </b>
+                </div>
+              )}
+              {distribution.zones.pace.available && (
+                <div className="insights-pace-row">
+                  <span>По темпу/GAP</span>
+                  <b>
+                    {pct(distribution.zones.pace.easyShare)} /{' '}
+                    {pct(distribution.zones.pace.moderateShare)} /{' '}
+                    {pct(distribution.zones.pace.hardShare)}
+                  </b>
+                </div>
+              )}
+              <div className="insights-pace-row">
+                <span>Качественных тренировок</span>
+                <b>{distribution.summary.qualitySessions}</b>
+              </div>
+              {distribution.dataQuality.limitations.length > 0 && (
+                <div className="insights-bar-detail">
+                  {distribution.dataQuality.limitations.join('; ')}
+                </div>
+              )}
+            </article>
+          )}
+
+          {durability && (
+            <article className="insights-card">
+              <div className="insights-card-head">
+                <div>
+                  <div className="insights-kicker">Устойчивость</div>
+                  <h3>Устойчивость на длинных</h3>
+                </div>
+                <div className="insights-score">
+                  <b>{durability.score ?? '—'}</b>
+                  <span>/100</span>
+                </div>
+              </div>
+              <div className="insights-status-line">
+                <ConfidenceBadge
+                  level={durability.confidence}
+                  limitations={durability.dataQuality.limitations}
+                />
+                <span className="fitness-muted">
+                  от {durability.minMinutes} мин ·{' '}
+                  {durability.summary.longRunsCount} длинных
+                </span>
+              </div>
+              <div className="insights-note">{durability.verdict}</div>
+              <div className="insights-load-grid">
+                <div>
+                  <span>Decoupling</span>
+                  <b>
+                    {durability.summary.avgDecouplingPct == null
+                      ? '—'
+                      : `${durability.summary.avgDecouplingPct.toFixed(1)}%`}
+                  </b>
+                </div>
+                <div>
+                  <span>Fade</span>
+                  <b>
+                    {durability.summary.avgFadePct == null
+                      ? '—'
+                      : `${durability.summary.avgFadePct.toFixed(1)}%`}
+                  </b>
+                </div>
+                <div>
+                  <span>EF</span>
+                  <b>{durability.summary.avgEf ?? '—'}</b>
+                </div>
+                <div>
+                  <span>Тренд</span>
+                  <b>
+                    {durability.trend.direction === 'unknown'
+                      ? '—'
+                      : durability.trend.direction === 'improving'
+                        ? 'растёт'
+                        : durability.trend.direction === 'worsening'
+                          ? 'падает'
+                          : 'стабильно'}
+                  </b>
+                </div>
+              </div>
+              <div className="insights-components">
+                {durability.runs.slice(0, 5).map((run) => (
+                  <div className="insights-pace-row" key={run.trackId}>
+                    <span>
+                      {fmtDate(run.date)} · {run.distanceKm.toFixed(1)} км ·{' '}
+                      {fmtTime(run.durationSec)}
+                    </span>
+                    <b>
+                      {run.decouplingPct != null
+                        ? `dec ${run.decouplingPct.toFixed(1)}%`
+                        : '—'}
+                      {run.fadePct != null
+                        ? ` · fade ${run.fadePct.toFixed(1)}%`
+                        : ''}
+                      {run.score != null ? ` · ${run.score}` : ''}
+                    </b>
+                  </div>
+                ))}
+              </div>
+              {durability.dataQuality.limitations.length > 0 && (
+                <div className="insights-bar-detail">
+                  {durability.dataQuality.limitations.join('; ')}
+                </div>
+              )}
             </article>
           )}
 
@@ -352,6 +584,12 @@ export default function InsightsPanel({
                   <div className="insights-kicker">Сезоны</div>
                   <h3>Сравнение по годам</h3>
                 </div>
+                {seasons.confidence && (
+                  <ConfidenceBadge
+                    level={seasons.confidence}
+                    limitations={seasons.dataQuality?.limitations}
+                  />
+                )}
               </div>
               {seasons.years.length === 0 ? (
                 <div className="insights-note">

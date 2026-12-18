@@ -637,12 +637,147 @@ export interface MarathonShapeComponent {
   detail: string;
 }
 
+export interface InsightConfidence {
+  confidence: 'high' | 'medium' | 'low';
+  dataQuality: {
+    runsCount: number;
+    withStreams: number;
+    withHr: number;
+    withZones: number;
+    longRunsCount: number;
+    spanDays: number;
+    weeksCovered: number;
+    lastRunDate: string | null;
+    missing: string[];
+    limitations: string[];
+  };
+  formulaVersion: string;
+}
+
+export interface DistributionBuckets {
+  available: boolean;
+  totalSec: number;
+  easySec: number;
+  moderateSec: number;
+  hardSec: number;
+  easyShare: number | null;
+  moderateShare: number | null;
+  hardShare: number | null;
+}
+
+export interface TrainingDistributionData extends InsightConfidence {
+  ok: true;
+  from: string;
+  to: string;
+  days: number;
+  groupBy: 'week' | 'month';
+  summary: {
+    totalSec: number;
+    easySec: number;
+    moderateSec: number;
+    hardSec: number;
+    easyShare: number | null;
+    moderateShare: number | null;
+    hardShare: number | null;
+    qualitySessions: number;
+    runsCount: number;
+    source: 'hr' | 'pace' | 'fallback';
+  };
+  verdict: string;
+  zones: {
+    hr: DistributionBuckets;
+    pace: DistributionBuckets;
+    primary: DistributionBuckets;
+  };
+  groups: Array<{
+    key: string;
+    from: string;
+    to: string;
+    totalSec: number;
+    easySec: number;
+    moderateSec: number;
+    hardSec: number;
+    easyShare: number | null;
+    moderateShare: number | null;
+    hardShare: number | null;
+    runs: number;
+    qualitySessions: number;
+  }>;
+  targets: {
+    easyShareMin: number;
+    easyShareMax: number;
+    hardShareMax: number;
+  };
+  limitations: string[];
+}
+
+export interface DurabilityRun {
+  trackId: string;
+  date: string;
+  durationSec: number;
+  distanceKm: number;
+  ef: number | null;
+  decouplingPct: number | null;
+  fadePct: number | null;
+  hrDriftPct: number | null;
+  weatherPenaltyPct: number | null;
+  weatherGapPaceSec: number | null;
+  score: number | null;
+  hasStreams: boolean;
+}
+
+export interface DurabilityData extends InsightConfidence {
+  ok: true;
+  from: string;
+  to: string;
+  days: number;
+  minMinutes: number;
+  score: number | null;
+  verdict: string;
+  trend: {
+    direction: 'improving' | 'stable' | 'worsening' | 'unknown';
+    deltaPct: number | null;
+    windowDays: number;
+    recentScore: number | null;
+    previousScore: number | null;
+  };
+  summary: {
+    longRunsCount: number;
+    withDecouplingRuns: number;
+    withFadeRuns: number;
+    avgEf: number | null;
+    avgDecouplingPct: number | null;
+    avgFadePct: number | null;
+    longestRunMin: number;
+    scores: {
+      decoupling: number | null;
+      fade: number | null;
+      regularity: number | null;
+    };
+    weights: { decoupling: number; fade: number; regularity: number };
+  };
+  groups: Array<{
+    key: string;
+    from: string;
+    to: string;
+    runs: number;
+    avgScore: number | null;
+    avgDecouplingPct: number | null;
+    avgFadePct: number | null;
+  }>;
+  runs: DurabilityRun[];
+  limitations: string[];
+}
+
 export interface MarathonShapeData {
   ok: true;
   generatedAt: string;
   today: string;
   score: number;
   status: string;
+  confidence?: InsightConfidence['confidence'];
+  dataQuality?: InsightConfidence['dataQuality'];
+  formulaVersion?: string;
   target: {
     id: string | null;
     date: string;
@@ -685,6 +820,8 @@ export interface EffectiveVdotData {
   vdot: number | null;
   effectiveVo2max: number | null;
   confidence: 'low' | 'medium' | 'high';
+  dataQuality?: InsightConfidence['dataQuality'];
+  formulaVersion?: string;
   basedOn: Array<{
     distanceM: number;
     label: string;
@@ -707,6 +844,9 @@ export interface TrainingStatusData {
   ok: true;
   generatedAt: string;
   date: string;
+  confidence?: InsightConfidence['confidence'];
+  dataQuality?: InsightConfidence['dataQuality'];
+  formulaVersion?: string;
   trainingStatus: {
     code: string;
     label: string;
@@ -761,6 +901,9 @@ export interface SeasonComparisonData {
   generatedAt: string;
   today: string;
   currentYear: number;
+  confidence?: InsightConfidence['confidence'];
+  dataQuality?: InsightConfidence['dataQuality'];
+  formulaVersion?: string;
   years: Array<SeasonSummary & { year: number; partial: boolean }>;
   ytdCompare: {
     currentYear: number;
@@ -3145,6 +3288,16 @@ export const api = {
   },
   async trainingSeasons(years = 3) {
     return request<SeasonComparisonData>(`/training/seasons?years=${years}`);
+  },
+  async trainingDistribution(days = 84, groupBy: 'week' | 'month' = 'week') {
+    return request<TrainingDistributionData>(
+      `/training/training-distribution?days=${days}&groupBy=${groupBy}`
+    );
+  },
+  async trainingDurability(days = 120, minMinutes = 60) {
+    return request<DurabilityData>(
+      `/training/durability?days=${days}&minMinutes=${minMinutes}`
+    );
   },
   async trainingCompare(a: string, b: string) {
     const query = new URLSearchParams({ a, b });
