@@ -590,6 +590,20 @@ export default function TrainingPage({
 
         {tab === 'stats' && canSeeAnalytics && (
           <div className="stats-stack">
+            {isOwner && (
+              <div className="stats-actions">
+                <Button
+                  size="small"
+                  onClick={() => setPeriodCardOpen(true)}
+                >
+                  <AppIcon name="share" size={16} />
+                  Карточка для соцсетей
+                </Button>
+                <span className="prep-hint">
+                  Итоги периода: сторис и лента
+                </span>
+              </div>
+            )}
             <TotalsPanel />
             <BestEffortsPanel />
           </div>
@@ -662,16 +676,6 @@ export default function TrainingPage({
               <span className="prep-hint">
                 Нажми на пробежку — пульс, темп и сплиты.
               </span>
-              {isOwner && (
-                <Button
-                  size="small"
-                  text
-                  onClick={() => setPeriodCardOpen(true)}
-                >
-                  <AppIcon name="calendar_month" size={16} />
-                  <span>Итоги периода</span>
-                </Button>
-              )}
               <Button
                 size="small"
                 text

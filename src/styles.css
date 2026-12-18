@@ -19098,3 +19098,14 @@ button.dash-bar-col {
   flex-direction: column;
   gap: 0.75rem;
 }
+
+.stats-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stats-actions .prep-hint {
+  margin: 0;
+}
