@@ -18217,3 +18217,471 @@ button.dash-bar-col {
     display: none;
   }
 }
+
+/* ---------- Волна 2: лучшие усилия, итоги, разбор пробежки ---------- */
+.efforts-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.78rem;
+  color: #a9b0c0;
+}
+
+.efforts-summary-row b {
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.efforts-model {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(232, 168, 56, 0.055);
+  border: 1px solid rgba(232, 168, 56, 0.22);
+}
+
+.efforts-model-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: #f2f4f8;
+}
+
+.efforts-model-head .fitness-muted {
+  margin-left: auto;
+}
+
+.efforts-model-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.efforts-model-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.efforts-model-grid span {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.efforts-model-grid b {
+  font-size: 1.05rem;
+  color: #f1c675;
+  font-variant-numeric: tabular-nums;
+}
+
+.efforts-model-grid small {
+  font-size: 0.68rem;
+  color: #778096;
+}
+
+.efforts-chart-head {
+  font-size: 0.73rem;
+  color: #a9b0c0;
+}
+
+.efforts-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.efforts-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.efforts-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.78rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.efforts-row--head {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.efforts-row b {
+  color: #f2f4f8;
+}
+
+.efforts-dist {
+  color: #f1c675;
+  font-weight: 600;
+}
+
+.efforts-hr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.45rem;
+}
+
+.efforts-hr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.efforts-hr-item span {
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.efforts-hr-item b {
+  font-size: 1.02rem;
+  color: #9bc2ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.efforts-hr-item small {
+  font-size: 0.64rem;
+  color: #778096;
+}
+
+.totals-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.totals-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 92px;
+  padding: 0.5rem 0.7rem 0.35rem;
+  border-radius: 12px;
+  background: rgba(10, 13, 19, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.totals-bar-col {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 0;
+  height: 100%;
+  min-width: 2px;
+}
+
+.totals-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #f1c675 0%, rgba(232, 168, 56, 0.22) 100%);
+}
+
+.totals-table {
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto;
+}
+
+.totals-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.7fr) 0.7fr 1fr 0.8fr 0.8fr 0.8fr 0.6fr 0.8fr;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 600px;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.78rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals-row--head {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.totals-row b {
+  color: #f1c675;
+}
+
+.totals-period {
+  color: #f2f4f8;
+  font-weight: 600;
+}
+
+.totals-compare-pickers {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.totals-compare-pickers label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.69rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.totals-select {
+  max-width: 300px;
+  padding: 0.42rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #12161f;
+  color: #f2f4f8;
+  font-size: 0.78rem;
+}
+
+.totals-compare-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.totals-compare-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.totals-compare-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.75rem;
+  min-width: 0;
+}
+
+.totals-compare-summary b {
+  color: #f1c675;
+  font-size: 0.83rem;
+}
+
+.totals-compare-summary small {
+  color: #8b93a7;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.totals-compare-splits {
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto;
+}
+
+.totals-compare-row {
+  display: grid;
+  grid-template-columns: 0.5fr 1fr 1fr 0.9fr 0.7fr 0.7fr;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 420px;
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.76rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals-compare-row--head {
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.totals-compare-row b {
+  color: #f2f4f8;
+}
+
+.totals-compare-row .is-faster {
+  color: #7bd88f;
+}
+
+.run-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.run-analysis-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.run-analysis-chip {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.73rem;
+  color: #a9b0c0;
+}
+
+.run-analysis-chip b {
+  color: #f1c675;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-intervals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.06);
+  border: 1px solid rgba(232, 168, 56, 0.2);
+}
+
+.run-intervals-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #f2f4f8;
+}
+
+.run-intervals-head .fitness-muted {
+  margin-left: auto;
+}
+
+.run-interval-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.77rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-interval-row b {
+  color: #f1c675;
+}
+
+.run-pace-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.run-pace-zone-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.run-pace-zone-seg {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.run-pace-zone-seg--0,
+.run-pace-zone-dot--0 {
+  background: #5f8f6d;
+}
+
+.run-pace-zone-seg--1,
+.run-pace-zone-dot--1 {
+  background: #6f9fd8;
+}
+
+.run-pace-zone-seg--2,
+.run-pace-zone-dot--2 {
+  background: #e8a838;
+}
+
+.run-pace-zone-seg--3,
+.run-pace-zone-dot--3 {
+  background: #e57f4a;
+}
+
+.run-pace-zone-seg--4,
+.run-pace-zone-dot--4 {
+  background: #e05a5a;
+}
+
+.run-pace-zone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  font-size: 0.69rem;
+  color: #8b93a7;
+}
+
+.run-pace-zone-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.25rem;
+  border-radius: 999px;
+}
+
+.run-splits--rich {
+  max-height: 280px;
+}
+
+.run-splits--rich .run-split-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1fr 1fr 1.7fr;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: initial;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-splits--rich .run-split-row--head {
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+@media (max-width: 720px) {
+  .efforts-model-grid,
+  .totals-compare-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .efforts-model-head .fitness-muted {
+    margin-left: 0;
+  }
+
+  .run-splits--rich .run-split-row {
+    grid-template-columns: 0.7fr 0.9fr 1fr 1fr 1.4fr;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+  }
+}

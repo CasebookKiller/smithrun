@@ -29,6 +29,8 @@ import OwnerDaily from '../components/OwnerDaily';
 import KnowledgeCard from '../components/KnowledgeCard';
 import ForecastDataNote from '../components/ForecastDataNote';
 import FitnessPanel from '../components/FitnessPanel';
+import BestEffortsPanel from '../components/BestEffortsPanel';
+import TotalsPanel from '../components/TotalsPanel';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -162,7 +164,14 @@ export default function TrainingPage({
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [tab, setTab] = useState<
-    'plan' | 'runs' | 'fitness' | 'strength' | 'daily' | 'settings'
+    | 'plan'
+    | 'runs'
+    | 'fitness'
+    | 'best'
+    | 'totals'
+    | 'strength'
+    | 'daily'
+    | 'settings'
   >('plan');
 
   useEffect(() => {
@@ -420,7 +429,11 @@ export default function TrainingPage({
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
             ...(canSeeAnalytics
-              ? [{ key: 'fitness' as const, label: 'Форма' }]
+              ? [
+                  { key: 'fitness' as const, label: 'Форма' },
+                  { key: 'best' as const, label: 'Лучшие' },
+                  { key: 'totals' as const, label: 'Итоги' },
+                ]
               : []),
             ...(isOwner || proAccess
               ? [
@@ -467,6 +480,10 @@ export default function TrainingPage({
         )}
 
         {tab === 'fitness' && canSeeAnalytics && <FitnessPanel />}
+
+        {tab === 'best' && canSeeAnalytics && <BestEffortsPanel />}
+
+        {tab === 'totals' && canSeeAnalytics && <TotalsPanel />}
 
         {tab === 'daily' && (isOwner || proAccess) && <OwnerDaily />}
 
@@ -852,6 +869,135 @@ export default function TrainingPage({
               }}
             />
 
+            {canSeeAnalytics && detail.analytics && (
+              <div className="run-analysis">
+                <div className="run-analysis-chips">
+                  {detail.analytics.trainingLoad != null && (
+                    <span className="run-analysis-chip">
+                      Нагрузка <b>{detail.analytics.trainingLoad}</b>
+                    </span>
+                  )}
+                  {detail.analytics.intensity != null && (
+                    <span className="run-analysis-chip">
+                      Интенсивность <b>{detail.analytics.intensity}%</b>
+                    </span>
+                  )}
+                  {detail.analytics.trimp != null && (
+                    <span className="run-analysis-chip">
+                      TRIMP <b>{detail.analytics.trimp}</b>
+                    </span>
+                  )}
+                  {detail.analytics.gapPaceSec != null && (
+                    <span className="run-analysis-chip">
+                      GAP <b>{fmt(detail.analytics.gapPaceSec)}/км</b>
+                    </span>
+                  )}
+                  {detail.analytics.paceLoad != null && (
+                    <span className="run-analysis-chip">
+                      Pace load <b>{detail.analytics.paceLoad}</b>
+                    </span>
+                  )}
+                </div>
+
+                {detail.analytics.intervals &&
+                  detail.analytics.intervals.kind !== 'none' &&
+                  detail.analytics.intervals.groups.length > 0 && (
+                    <div className="run-intervals">
+                      <div className="run-intervals-head">
+                        <AppIcon name="repeat" size={16} />
+                        <b>
+                          {detail.analytics.intervals.kind === 'intervals'
+                            ? 'Интервалы'
+                            : detail.analytics.intervals.kind === 'tempo'
+                              ? 'Темповая работа'
+                              : 'Работа с ускорениями'}
+                        </b>
+                        <span className="fitness-muted">
+                          рабочая / восстановительная части
+                        </span>
+                      </div>
+                      {detail.analytics.intervals.groups.map((group, idx) => (
+                        <div className="run-interval-row" key={idx}>
+                          <b>{group.repeat}×</b>{' '}
+                          <span>
+                            {fmt(group.work.durationSec)} ·{' '}
+                            {Math.round(group.work.distanceM)} м ·{' '}
+                            {fmt(group.work.paceSecPerKm)}/км
+                            {group.work.avgHr != null
+                              ? ` · ${group.work.avgHr} ♥`
+                              : ''}
+                          </span>
+                          {group.recovery && (
+                            <span className="fitness-muted">
+                              отдых {fmt(group.recovery.durationSec)} ·{' '}
+                              {fmt(group.recovery.paceSecPerKm)}/км
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                {detail.analytics.paceZoneTimes &&
+                  detail.analytics.paceZoneDefs.length > 0 &&
+                  detail.analytics.paceZoneTimes.some((v) => v > 0) && (
+                    <div className="run-pace-zones">
+                      <div className="run-splits-head">
+                        Pace-зоны
+                        {detail.analytics.thresholdPaceSec != null
+                          ? ` · порог ${fmt(
+                              detail.analytics.thresholdPaceSec
+                            )}/км`
+                          : ''}
+                      </div>
+                      <div className="run-pace-zone-bar">
+                        {detail.analytics.paceZoneTimes.map((seconds, idx) => {
+                          const total = detail.analytics!.paceZoneTimes!.reduce(
+                            (sum, v) => sum + v,
+                            0
+                          );
+                          if (seconds <= 0 || total <= 0) return null;
+                          return (
+                            <span
+                              key={idx}
+                              className={`run-pace-zone-seg run-pace-zone-seg--${idx}`}
+                              style={{
+                                flexGrow: seconds,
+                              }}
+                              title={`${
+                                detail.analytics!.paceZoneDefs[idx]?.label ??
+                                `Зона ${idx + 1}`
+                              }: ${Math.round((seconds / total) * 100)}%`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="run-pace-zone-legend">
+                        {detail.analytics.paceZoneDefs.map((zone, idx) => {
+                          const seconds =
+                            detail.analytics?.paceZoneTimes?.[idx] ?? 0;
+                          const total =
+                            detail.analytics?.paceZoneTimes?.reduce(
+                              (sum, v) => sum + v,
+                              0
+                            ) ?? 0;
+                          if (seconds <= 0 || total <= 0) return null;
+                          return (
+                            <span key={zone.key}>
+                              <i
+                                className={`run-pace-zone-dot run-pace-zone-dot--${idx}`}
+                              />
+                              {zone.label}{' '}
+                              {Math.round((seconds / total) * 100)}%
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+              </div>
+            )}
+
             {canSeeAnalytics &&
               detail.summary.strides &&
               detail.summary.strides.count >= 3 && (
@@ -923,7 +1069,42 @@ export default function TrainingPage({
                     unit="м"
                   />
                 )}
-                {detail.detail.splits.length > 0 && (
+                {detail.analytics?.splits &&
+                detail.analytics.splits.length > 0 ? (
+                  <div className="run-splits run-splits--rich">
+                    <div className="run-splits-head">
+                      Сплиты по километрам
+                      {detail.analytics.intervals?.autoLaps
+                        ? ' · авто-лапы'
+                        : ''}
+                    </div>
+                    <div className="run-split-row run-split-row--head">
+                      <span>км</span>
+                      <span>время</span>
+                      <span>темп</span>
+                      <span>GAP</span>
+                      <span>пульс</span>
+                    </div>
+                    {detail.analytics.splits.map((split, idx) => (
+                      <div className="run-split-row" key={idx}>
+                        <span>{split.km} км</span>
+                        <b>{fmt(split.durationSec)}</b>
+                        <span>{fmt(split.paceSecPerKm)}/км</span>
+                        <span>
+                          {split.gapPaceSecPerKm != null
+                            ? `${fmt(split.gapPaceSecPerKm)}/км`
+                            : '—'}
+                        </span>
+                        <span>
+                          {split.avgHr != null ? `${split.avgHr} ♥` : '—'}
+                          {split.elevationGain > 0
+                            ? ` · +${split.elevationGain} м`
+                            : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : detail.detail.splits.length > 0 ? (
                   <div className="run-splits">
                     <div className="run-splits-head">Сплиты по километрам</div>
                     {detail.detail.splits.map((split) => (
@@ -933,7 +1114,7 @@ export default function TrainingPage({
                       </div>
                     ))}
                   </div>
-                )}
+                ) : null}
               </>
             ) : (
               !detailLoading && (

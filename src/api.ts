@@ -301,6 +301,55 @@ export interface QualityPatterns {
   candidates: QualityCandidate[];
 }
 
+export interface RunSplit {
+  km: number;
+  distanceM: number;
+  durationSec: number;
+  paceSecPerKm: number;
+  gapPaceSecPerKm: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
+  elevationGain: number;
+}
+
+export interface RunIntervalStats {
+  durationSec: number;
+  distanceM: number;
+  paceSecPerKm: number;
+  gapPaceSecPerKm: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
+  elevationGain: number;
+}
+
+export interface RunIntervalGroup {
+  repeat: number;
+  work: RunIntervalStats;
+  recovery: RunIntervalStats | null;
+}
+
+export interface RunIntervalSegment extends RunIntervalStats {
+  type: 'work' | 'recovery';
+  startSec: number;
+  endSec: number;
+}
+
+export interface RunIntervals {
+  kind: 'none' | 'intervals' | 'tempo' | 'strides' | 'fartlek';
+  autoLaps: boolean;
+  groups: RunIntervalGroup[];
+  segments: RunIntervalSegment[];
+}
+
+export interface PaceModel {
+  type: 'CS';
+  criticalSpeedMps: number;
+  criticalPaceSecPerKm: number;
+  dPrimeM: number;
+  r2: number;
+  anchorDistances: number[];
+}
+
 export interface RunAnalytics {
   source: string;
   durationSec: number;
@@ -314,6 +363,123 @@ export interface RunAnalytics {
   intensity: number | null;
   hrZoneTimes: number[] | null;
   thresholdsHrZones: number[];
+  gapPaceSec: number | null;
+  paceZoneTimes: number[] | null;
+  gapZoneTimes: number[] | null;
+  bestEfforts: Array<{ d: number; t: number }> | null;
+  hrCurve: Array<{ durationSec: number; hr: number }> | null;
+  intervals: RunIntervals | null;
+  splits: RunSplit[] | null;
+  thresholdPaceSec: number | null;
+  thresholdSource: string | null;
+  paceZoneDefs: Array<{
+    key: string;
+    label: string;
+    fromPaceSecPerKm: number | null;
+    toPaceSecPerKm: number | null;
+  }>;
+  paceModel: PaceModel | null;
+}
+
+export interface PaceCurvePoint {
+  distanceM: number;
+  timeSec: number;
+  paceSecPerKm: number;
+  speedMps: number;
+  date: string;
+  trackId: string;
+}
+
+export interface PaceCurveData {
+  ok: true;
+  days: number;
+  from: string;
+  to: string;
+  runsCount: number;
+  points: PaceCurvePoint[];
+  paceModel: PaceModel | null;
+  thresholdPaceSec: number | null;
+  thresholdSource: 'profile' | 'critical_speed' | null;
+}
+
+export interface HrCurveData {
+  ok: true;
+  days: number;
+  points: Array<{
+    durationSec: number;
+    hrBpm: number;
+    date: string;
+    trackId: string;
+  }>;
+}
+
+export interface TotalsRow {
+  key: string;
+  from: string;
+  to: string;
+  runs: number;
+  distanceKm: number;
+  durationSec: number;
+  paceSecPerKm: number | null;
+  avgHr: number | null;
+  elevationGain: number;
+  trainingLoad: number;
+  trimp: number;
+  qualityRuns: number;
+  ctlAvg: number | null;
+  atlAvg: number | null;
+}
+
+export type TotalsGroupBy = 'day' | 'week' | 'month' | 'year' | 'all';
+
+export interface RunTotalsData {
+  ok: true;
+  from: string;
+  to: string;
+  groupBy: TotalsGroupBy;
+  totals: Omit<TotalsRow, 'key' | 'from' | 'to'>;
+  rows: TotalsRow[];
+}
+
+export interface CompareRunsData {
+  ok: true;
+  a: {
+    trackId: string;
+    date: string;
+    name: string | null;
+    distanceKm: number;
+    durationSec: number;
+    paceSecPerKm: number | null;
+    avgHr: number | null;
+    maxHr: number | null;
+    elevationGain: number | null;
+    effort: string | null;
+    source: string;
+    metrics: {
+      trainingLoad: number | null;
+      intensity: number | null;
+      gapPaceSec: number | null;
+      paceLoad: number | null;
+      trimp: number | null;
+    };
+    splits: RunSplit[];
+  };
+  b: CompareRunsData['a'];
+  diff: {
+    distanceKm: number;
+    durationSec: number;
+    paceSecPerKm: number | null;
+    avgHr: number | null;
+    trainingLoad: number | null;
+    gapPaceSec: number | null;
+  };
+  splits: Array<{
+    index: number;
+    km: number | null;
+    a: RunSplit | null;
+    b: RunSplit | null;
+    deltaPaceSec: number | null;
+  }>;
 }
 
 export interface TrainingRunDetail {
@@ -2585,6 +2751,27 @@ export const api = {
   },
   async trainingFitness(days = 90) {
     return request<FitnessData>(`/training/fitness?days=${days}`);
+  },
+  async trainingPaceCurve(days = 365) {
+    return request<PaceCurveData>(`/training/pace-curve?days=${days}`);
+  },
+  async trainingHrCurve(days = 365) {
+    return request<HrCurveData>(`/training/hr-curve?days=${days}`);
+  },
+  async trainingTotals(params: {
+    from?: string;
+    to?: string;
+    groupBy?: TotalsGroupBy;
+  }) {
+    const query = new URLSearchParams();
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.groupBy) query.set('groupBy', params.groupBy);
+    return request<RunTotalsData>(`/training/totals?${query.toString()}`);
+  },
+  async trainingCompare(a: string, b: string) {
+    const query = new URLSearchParams({ a, b });
+    return request<CompareRunsData>(`/training/compare?${query.toString()}`);
   },
   async trainingFitnessSync(limit = 10) {
     return request<{
