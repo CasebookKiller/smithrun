@@ -553,9 +553,9 @@ export default function TrainingPage({
 
         {tab === 'runs' && (
         <>
+        <ForecastDataNote onOpenAccount={onOpenImport} />
         {canSeeAnalytics && <FitnessPanel />}
         <section className="prep-panel prep-panel-static">
-          <ForecastDataNote onOpenAccount={onOpenImport} />
           <div className="prep-panel-body">
             {runs.length > 0 && (
               <div className="rpe-compact">
