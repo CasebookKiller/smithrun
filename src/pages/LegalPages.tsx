@@ -61,7 +61,7 @@ export function TariffsPage({
   useSeo({
     title: 'Тарифы — СмитРан',
     description:
-      'Тарифы СмитРан: бесплатный доступ «Старт», подписка «СмитРан Про» 149 ₽ в месяц или 1 490 ₽ в год, тариф «Основатель» 3 900 ₽ и пакет ИИ-действий.',
+      'Тарифы СмитРан: бесплатный доступ «Старт», подписка «СмитРан Про» 149 ₽ в месяц или 1 490 ₽ в год и пакет ИИ-действий.',
     path: '/tariffs',
   });
 
@@ -113,19 +113,6 @@ export function TariffsPage({
             </ul>
           </section>
 
-          <section className="tariff-card">
-            <span className="tariff-eyebrow">Навсегда</span>
-            <h2>Основатель</h2>
-            <div className="tariff-price">{prices.founder} ₽</div>
-            <p className="tariff-note">
-              один раз, ограниченное количество мест ({prices.founderSeats})
-            </p>
-            <ul>
-              <li>всё из «СмитРан Про» на всё время работы сервиса;</li>
-              <li>все будущие платные функции — без доплат;</li>
-              <li>приоритетное рассмотрение предложений.</li>
-            </ul>
-          </section>
         </div>
 
         <h2>Бесплатные планы</h2>
