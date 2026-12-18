@@ -99,11 +99,12 @@ export function TariffsPage({
         <div className="knowledge-meta">
           действуют с {seller.offerDate}
         </div>
-        <p className="tariffs-lead">
-          Бесплатный дневник, синхронизация с часами и базовый прогноз — для
-          всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую
-          аналитику и готовые документы.
-        </p>
+        <div className="knowledge-body">
+          <p className="knowledge-excerpt">
+            Бесплатный дневник, синхронизация с часами и базовый прогноз — для
+            всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую
+            аналитику и готовые документы.
+          </p>
 
         <div className="tariff-grid">
           <section className="tariff-card">
@@ -188,6 +189,7 @@ export function TariffsPage({
         <p>
           Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a>. Документы: <a href={withBase('/offer')}>публичная оферта</a>, <a href={withBase('/requisites')}>реквизиты</a>, <a href={withBase('/privacy')}>политика конфиденциальности</a>.
         </p>
+        </div>
       </article>
     </LegalShell>
   );
