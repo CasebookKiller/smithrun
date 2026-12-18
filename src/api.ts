@@ -301,6 +301,21 @@ export interface QualityPatterns {
   candidates: QualityCandidate[];
 }
 
+export interface RunAnalytics {
+  source: string;
+  durationSec: number;
+  avgHr: number | null;
+  restingHr: number | null;
+  maxHr: number | null;
+  lthr: number | null;
+  trimp: number | null;
+  trainingLoad: number | null;
+  paceLoad: number | null;
+  intensity: number | null;
+  hrZoneTimes: number[] | null;
+  thresholdsHrZones: number[];
+}
+
 export interface TrainingRunDetail {
   summary: TrainingRun & {
     strides?: TrainingRunStrides | null;
@@ -315,8 +330,56 @@ export interface TrainingRunDetail {
     latlng?: Array<[number, number] | null>;
     splits: Array<{ km: number; durationSec: number }>;
   } | null;
+  analytics?: RunAnalytics | null;
   cached: boolean;
   error?: string;
+}
+
+export interface FitnessPoint {
+  date: string;
+  load: number;
+  ctl: number;
+  atl: number;
+  tsb: number;
+  rampRate: number;
+}
+
+export interface FitnessData {
+  ok: true;
+  model: string;
+  days: number;
+  thresholds: {
+    sex: 'male' | 'female';
+    lthr: number;
+    maxHr: number;
+    restingHr: number;
+    hrZones: number[];
+    thresholdPaceSec: number | null;
+    sources: Record<string, string>;
+  };
+  current: FitnessPoint | null;
+  series: FitnessPoint[];
+  summary: {
+    runs: number;
+    totalLoad: number;
+    weekLoad: number;
+    prevWeekLoad: number;
+    maxCtl: number;
+    avgWeeklyLoad: number;
+  };
+  recent: Array<{
+    trackId: string;
+    date: string;
+    name: string | null;
+    distanceKm: number;
+    durationSec: number;
+    avgHr: number | null;
+    trainingLoad: number;
+    intensity: number | null;
+    trimp: number;
+    source: string;
+    hasStreams: boolean;
+  }>;
 }
 
 export interface PeriodRecapDay {
@@ -2519,6 +2582,21 @@ export const api = {
   },
   async trainingLoad(days = 90) {
     return request<TrainingLoad>(`/training/load?days=${days}`);
+  },
+  async trainingFitness(days = 90) {
+    return request<FitnessData>(`/training/fitness?days=${days}`);
+  },
+  async trainingFitnessSync(limit = 10) {
+    return request<{
+      ok: true;
+      processed: number;
+      withStreams: number;
+      failed: number;
+      remaining: number;
+    }>('/training/analytics/sync', {
+      method: 'POST',
+      body: JSON.stringify({ limit }),
+    });
   },
   async importRunFile(input: { filename: string; contentBase64: string }) {
     return request<{

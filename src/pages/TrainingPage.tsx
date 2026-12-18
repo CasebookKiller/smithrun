@@ -28,6 +28,7 @@ import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
 import KnowledgeCard from '../components/KnowledgeCard';
 import ForecastDataNote from '../components/ForecastDataNote';
+import FitnessPanel from '../components/FitnessPanel';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
@@ -161,7 +162,7 @@ export default function TrainingPage({
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [tab, setTab] = useState<
-    'plan' | 'runs' | 'strength' | 'daily' | 'settings'
+    'plan' | 'runs' | 'fitness' | 'strength' | 'daily' | 'settings'
   >('plan');
 
   useEffect(() => {
@@ -418,6 +419,9 @@ export default function TrainingPage({
           {[
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
+            ...(canSeeAnalytics
+              ? [{ key: 'fitness' as const, label: 'Форма' }]
+              : []),
             ...(isOwner || proAccess
               ? [
                   { key: 'strength' as const, label: 'Силовые' },
@@ -461,6 +465,8 @@ export default function TrainingPage({
             <KnowledgeCard />
           </>
         )}
+
+        {tab === 'fitness' && canSeeAnalytics && <FitnessPanel />}
 
         {tab === 'daily' && (isOwner || proAccess) && <OwnerDaily />}
 

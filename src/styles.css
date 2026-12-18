@@ -17897,3 +17897,323 @@ button.dash-bar-col {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---------- Форма и нагрузка (локальная аналитика HRSS/CTL/ATL) ---------- */
+.fitness-panel .prep-panel-body {
+  gap: 0.9rem;
+}
+
+.fitness-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.fitness-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: #f2f4f8;
+}
+
+.fitness-sub {
+  margin: 0;
+  max-width: 46rem;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #8b93a7;
+}
+
+.fitness-range {
+  display: flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.fitness-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.fitness-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+  padding: 0.75rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fitness-tile-label {
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.fitness-tile-value {
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.15;
+  color: #f1c675;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-tile:nth-child(2) .fitness-tile-value {
+  color: #9bc2ff;
+}
+
+.fitness-tile:nth-child(3) .fitness-tile-value {
+  color: #f2f4f8;
+}
+
+.fitness-tile-hint {
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+
+.fitness-tone--good {
+  color: #7bd88f;
+}
+
+.fitness-tone--neutral {
+  color: #a9b0c0;
+}
+
+.fitness-tone--warn {
+  color: #f1c675;
+}
+
+.fitness-tone--bad {
+  color: #ff8a8a;
+}
+
+.fitness-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.8rem 0.55rem;
+  border-radius: 12px;
+  background: rgba(10, 13, 19, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.fitness-chart-legend {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: #a9b0c0;
+}
+
+.fitness-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fitness-legend::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #f1c675;
+}
+
+.fitness-legend--atl::before {
+  background: #7fb3ff;
+}
+
+.fitness-legend--load::before {
+  height: 8px;
+  background: rgba(232, 168, 56, 0.28);
+}
+
+.fitness-chart-svg {
+  display: block;
+  width: 100%;
+  height: 190px;
+}
+
+.fitness-chart-dates {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #778096;
+}
+
+.fitness-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.78rem;
+  color: #a9b0c0;
+}
+
+.fitness-summary-row b {
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-muted {
+  color: #778096;
+  font-size: 0.73rem;
+}
+
+.fitness-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fitness-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e6e9f0;
+}
+
+.fitness-thresholds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fitness-threshold {
+  padding: 0.32rem 0.6rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.75rem;
+  color: #a9b0c0;
+}
+
+.fitness-threshold b {
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.fitness-zone {
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.69rem;
+  color: #8f98ac;
+  white-space: nowrap;
+}
+
+.fitness-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.fitness-run {
+  display: grid;
+  grid-template-columns: 4.6rem 4.4rem 3.6rem 3.5rem minmax(6.5rem, 1fr) 3rem auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.028);
+  font-size: 0.77rem;
+  color: #b5bccb;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-run-date {
+  color: #8b93a7;
+  white-space: nowrap;
+}
+
+.fitness-run-km {
+  color: #f2f4f8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fitness-run-load b {
+  color: #f1c675;
+  font-weight: 600;
+}
+
+.fitness-run-badge {
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.65rem;
+  color: #8b93a7;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fitness-run-badge.is-stream {
+  background: rgba(123, 216, 143, 0.12);
+  color: #8fdc9f;
+}
+
+.fitness-sync {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.2rem;
+}
+
+.fitness-sync .p-button {
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+
+.fitness-loading,
+.fitness-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: center;
+  padding: 1.2rem 0.8rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #8b93a7;
+}
+
+@media (max-width: 720px) {
+  .fitness-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fitness-tile-value {
+    font-size: 1.25rem;
+  }
+
+  .fitness-chart-svg {
+    height: 150px;
+  }
+
+  .fitness-run {
+    grid-template-columns: 4.4rem 4.2rem 3.4rem 3.4rem auto;
+  }
+
+  .fitness-run-load,
+  .fitness-run-int {
+    display: none;
+  }
+}
