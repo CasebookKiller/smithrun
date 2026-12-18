@@ -19534,3 +19534,14 @@ button.dash-bar-col {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.totals-table-title {
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e6e9f0;
+}
+
+.stats-actions--after-chart {
+  margin-top: -0.15rem;
+}

@@ -254,6 +254,18 @@ export default function TotalsPanel({
                     {headerAction}
                   </div>
                 )}
+                <div className="totals-table-title">
+                  Объёмы и нагрузка{' '}
+                  {groupBy === 'day'
+                    ? 'по дням'
+                    : groupBy === 'week'
+                      ? 'по неделям'
+                      : groupBy === 'month'
+                        ? 'по месяцам'
+                        : groupBy === 'year'
+                          ? 'по годам'
+                          : 'за всё время'}
+                </div>
                 <div className="totals-table">
                   <div className="totals-row totals-row--head">
                     <span>Период</span>
