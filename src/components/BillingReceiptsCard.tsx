@@ -187,8 +187,9 @@ export default function BillingReceiptsCard() {
       )}
       {npd && !npd.configured && (
         <div className="account-error">
-          Выполните на сервере: <code>npm run npd:auth</code> (один раз, по
-          SMS или паролю), затем перезапустите API.
+          Выполните на сервере один раз: <code>npm run npd:auth</code> (или
+          <code>node dist/npdAuth.js inn …</code>), затем нажмите «Обработать
+          очередь».
         </div>
       )}
 
