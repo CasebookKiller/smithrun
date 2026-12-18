@@ -85,6 +85,17 @@ export interface AppConfig {
   proPlansEnabled?: boolean;
 }
 
+export interface PersonalToken {
+  id: string;
+  name: string;
+  prefix: string;
+  scopes: string[];
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+}
+
 export interface BillingTariff {
   code: string;
   title: string;
@@ -2231,6 +2242,38 @@ export const api = {
   },
   async billingMe() {
     return request<BillingState>('/billing/me');
+  },
+  async accountTokens() {
+    return request<{ ok: true; items: PersonalToken[]; scopes: string[] }>(
+      '/account/tokens'
+    );
+  },
+  async createAccountToken(name: string, scopes?: string[]) {
+    return request<{
+      ok: true;
+      token: string;
+      item: PersonalToken;
+    }>('/account/tokens', {
+      method: 'POST',
+      body: JSON.stringify({ name, scopes }),
+    });
+  },
+  async revokeAccountToken(id: string) {
+    return request<{ ok: true }>(
+      `/account/tokens/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async accountCalendarLink() {
+    return request<{
+      ok: true;
+      token: string;
+      url: string;
+      item: PersonalToken;
+    }>('/account/calendar-link', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
   },
   async billingCreatePayment(tariffCode: string) {
     return request<{

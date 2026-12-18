@@ -20,6 +20,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import InviteFriendCard from '../components/InviteFriendCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
+import ApiAccessCard from '../components/ApiAccessCard';
 import BrandHome from '../components/BrandHome';
 import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
@@ -765,6 +766,8 @@ export default function AccountPage({
         </section>
 
         <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
+
+        <ApiAccessCard proPlansEnabled={proPlansEnabled} />
 
         <InviteFriendCard />
 
