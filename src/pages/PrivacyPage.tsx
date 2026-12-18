@@ -2,6 +2,7 @@
 //
 // Политика конфиденциальности и обработки персональных данных.
 
+import legal from '../content/legal.json';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { learnPath, withBase } from '../lib/router';
@@ -15,6 +16,7 @@ export default function PrivacyPage({
   authenticated?: boolean;
 }) {
   const contact = 'support@smthrun.ru';
+  const seller = legal.seller;
 
   useSeo({
     title: `Политика конфиденциальности — ${brand}`,
@@ -50,7 +52,9 @@ export default function PrivacyPage({
             <p>
               Сервис «{brand}» (далее — Сервис) обрабатывает персональные данные
               в соответствии с Федеральным законом № 152-ФЗ «О персональных
-              данных». Оператор — владелец Сервиса. Контакт для вопросов:{' '}
+              данных». Оператор — {seller.name}, самозанятый (налог на
+              профессиональный доход), ИНН {seller.inn}, адрес: {seller.address},
+              телефон: {seller.phone}. Контакт для вопросов:{' '}
               <a href={`mailto:${contact}`}>{contact}</a>.
             </p>
 

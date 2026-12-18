@@ -187,7 +187,7 @@ export function TariffsPage({
 
         <h2>Контакты и документы</h2>
         <p>
-          Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a>. Документы: <a href={withBase('/offer')}>публичная оферта</a>, <a href={withBase('/requisites')}>реквизиты</a>, <a href={withBase('/privacy')}>политика конфиденциальности</a>.
+          Телефон: <a href={`tel:${seller.phone.replace(/[^+\d]/g, '')}`}>{seller.phone}</a> · адрес для корреспонденции: {seller.address}. Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a>. Документы: <a href={withBase('/offer')}>публичная оферта</a>, <a href={withBase('/requisites')}>реквизиты</a>, <a href={withBase('/privacy')}>политика конфиденциальности</a>.
         </p>
         </div>
       </article>
@@ -278,7 +278,7 @@ export function RequisitesPage({
             <a href={withBase('/offer')}>Публичная оферта</a> · <a href={withBase('/tariffs')}>Тарифы</a> · <a href={withBase('/privacy')}>Политика конфиденциальности</a>
           </p>
           <p>
-            Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a> · юридические вопросы: <a href={`mailto:${seller.email}`}>{seller.email}</a>
+            Телефон: <a href={`tel:${seller.phone.replace(/[^+\d]/g, '')}`}>{seller.phone}</a> · адрес для корреспонденции: {seller.address}. Поддержка: <a href={`mailto:${seller.support}`}>{seller.support}</a> · юридические вопросы: <a href={`mailto:${seller.email}`}>{seller.email}</a>
           </p>
         </div>
       </article>
