@@ -594,16 +594,17 @@ export default function TrainingPage({
               headerAction={
                 isOwner ? (
                   <>
+                    <span className="fitness-muted">
+                      Итоги периода: сторис и лента
+                    </span>
                     <Button
                       size="small"
+                      outlined
                       onClick={() => setPeriodCardOpen(true)}
                     >
                       <AppIcon name="share" size={16} />
                       Карточка для соцсетей
                     </Button>
-                    <span className="fitness-muted">
-                      Итоги периода: сторис и лента
-                    </span>
                   </>
                 ) : undefined
               }

@@ -55,11 +55,12 @@ function periodLabel(
   }
   if (groupBy === 'month') {
     const date = new Date(`${row.from}T00:00:00Z`);
-    return date.toLocaleDateString('ru-RU', {
+    const label = date.toLocaleDateString('ru-RU', {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
     });
+    return label.charAt(0).toUpperCase() + label.slice(1);
   }
   if (groupBy === 'year') return row.key;
   return fmtShort(row.from);
@@ -277,8 +278,13 @@ export default function TotalsPanel({
                     <span>CTL</span>
                     <span>Набор</span>
                   </div>
-                  {data.rows.map((row) => (
-                    <div className="totals-row" key={row.key}>
+                  {data.rows.map((row, index) => (
+                    <div
+                      className={`totals-row${
+                        index === data.rows.length - 1 ? ' is-latest' : ''
+                      }`}
+                      key={row.key}
+                    >
                       <span className="totals-period">
                         {periodLabel(row, groupBy)}
                       </span>
