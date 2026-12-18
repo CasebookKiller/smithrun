@@ -21,6 +21,7 @@ import AppIcon from '../components/AppIcon';
 import InviteFriendCard from '../components/InviteFriendCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
 import ApiAccessCard from '../components/ApiAccessCard';
+import ShoesCard from '../components/ShoesCard';
 import BrandHome from '../components/BrandHome';
 import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
@@ -768,6 +769,8 @@ export default function AccountPage({
         <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
 
         <ApiAccessCard proPlansEnabled={proPlansEnabled} />
+
+        <ShoesCard />
 
         <InviteFriendCard />
 

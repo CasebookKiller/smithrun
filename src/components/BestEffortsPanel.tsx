@@ -11,6 +11,7 @@ import {
   type HrCurveData,
   type PaceCurveData,
   type PaceCurvePoint,
+  type TimeRecordData,
 } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
@@ -163,6 +164,7 @@ export default function BestEffortsPanel() {
   const [days, setDays] = useState(365);
   const [curve, setCurve] = useState<PaceCurveData | null>(null);
   const [hr, setHr] = useState<HrCurveData | null>(null);
+  const [records, setRecords] = useState<TimeRecordData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -170,12 +172,14 @@ export default function BestEffortsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const [paceRes, hrRes] = await Promise.all([
+      const [paceRes, hrRes, recordsRes] = await Promise.all([
         api.trainingPaceCurve(days),
         api.trainingHrCurve(days).catch(() => null),
+        api.trainingRecords(days).catch(() => null),
       ]);
       setCurve(paceRes);
       setHr(hrRes);
+      setRecords(recordsRes);
     } catch (err) {
       setError((err as Error).message || 'Не удалось загрузить кривые');
     } finally {
@@ -341,6 +345,32 @@ export default function BestEffortsPanel() {
             </div>
           )}
         </div>
+
+        {records && records.points.length > 0 && (
+          <div className="fitness-section">
+            <div className="fitness-section-head">
+              <span>Рекорды по длительности</span>
+              <span className="fitness-muted">
+                лучший отрезок за 5–60 минут
+              </span>
+            </div>
+            <div className="efforts-hr-grid">
+              {records.points.map((point) => (
+                <div className="efforts-hr-item" key={point.durationSec}>
+                  <span>{durationLabel(point.durationSec)}</span>
+                  <b>
+                    {point.distanceM >= 1000
+                      ? `${(point.distanceM / 1000).toFixed(2).replace('.', ',')} км`
+                      : `${Math.round(point.distanceM)} м`}
+                  </b>
+                  <small>
+                    {fmtSec(point.paceSecPerKm)}/км · {fmtShort(point.date)}
+                  </small>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {hr && hr.points.length > 0 && (
           <div className="fitness-section">

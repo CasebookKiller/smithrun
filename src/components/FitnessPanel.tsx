@@ -6,7 +6,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, type FitnessData, type FitnessPoint } from '../api';
+import {
+  api,
+  type FitnessData,
+  type FitnessPoint,
+  type FormProjectionData,
+} from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 import { fmtShort, km } from '../lib/format';
@@ -136,6 +141,7 @@ function FitnessChart({ series }: { series: FitnessPoint[] }) {
 
 export default function FitnessPanel() {
   const [data, setData] = useState<FitnessData | null>(null);
+  const [projection, setProjection] = useState<FormProjectionData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -146,8 +152,12 @@ export default function FitnessPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.trainingFitness(range);
+      const [res, proj] = await Promise.all([
+        api.trainingFitness(range),
+        api.trainingFitnessProjection().catch(() => null),
+      ]);
       setData(res);
+      setProjection(proj?.projection ?? null);
     } catch (err) {
       setError((err as Error).message || 'Не удалось загрузить аналитику');
     } finally {
@@ -305,6 +315,68 @@ export default function FitnessPanel() {
                 <b>{num(current.load)}</b>
               </span>
             </div>
+
+            {projection && (projection.race || projection.series.length > 1) && (
+              <div className="fitness-section">
+                <div className="fitness-section-head">
+                  <span>Прогноз нагрузки по плану</span>
+                  <span className="fitness-muted">
+                    CTL/ATL/TSB по запланированным тренировкам
+                  </span>
+                </div>
+                <div className="fitness-projection-grid">
+                  {(projection.race
+                    ? projection.race
+                    : projection.series[projection.series.length - 1]) && (
+                    <div className="fitness-projection-card">
+                      <span>
+                        {projection.race
+                          ? `На старт ${fmtShort(projection.race.date)}`
+                          : 'Через 4 недели'}
+                      </span>
+                      <b>
+                        CTL{' '}
+                        {(projection.race
+                          ? projection.race.ctl
+                          : projection.series[projection.series.length - 1]
+                              .ctl
+                        ).toFixed(1)}
+                      </b>
+                      <small>
+                        ATL{' '}
+                        {(projection.race
+                          ? projection.race.atl
+                          : projection.series[projection.series.length - 1]
+                              .atl
+                        ).toFixed(1)}{' '}
+                        · TSB{' '}
+                        {signed(
+                          projection.race
+                            ? projection.race.tsb
+                            : projection.series[projection.series.length - 1]
+                                .tsb
+                        )}
+                      </small>
+                    </div>
+                  )}
+                  {projection.peak && (
+                    <div className="fitness-projection-card">
+                      <span>Пик формы</span>
+                      <b>CTL {projection.peak.ctl.toFixed(1)}</b>
+                      <small>{fmtShort(projection.peak.date)}</small>
+                    </div>
+                  )}
+                  <div className="fitness-projection-card">
+                    <span>Модель нагрузки</span>
+                    <b>
+                      {Math.round(projection.loadModel.easy)}–{' '}
+                      {Math.round(projection.loadModel.quality)} / км
+                    </b>
+                    <small>по вашим пробежкам за 90 дней</small>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <div className="fitness-empty">

@@ -381,6 +381,17 @@ export interface RunAnalytics {
   hrCurve: Array<{ durationSec: number; hr: number }> | null;
   intervals: RunIntervals | null;
   splits: RunSplit[] | null;
+  efficiencyFactor: number | null;
+  decouplingPct: number | null;
+  weatherGapPaceSec: number | null;
+  weatherPenaltyPct: number | null;
+  hrSpikesFixed: number;
+  timeEfforts: Array<{
+    durationSec: number;
+    distanceM: number;
+    paceSecPerKm: number;
+    startSec: number;
+  }> | null;
   thresholdPaceSec: number | null;
   thresholdSource: string | null;
   paceZoneDefs: Array<{
@@ -493,10 +504,91 @@ export interface CompareRunsData {
   }>;
 }
 
+export interface IntervalGrade {
+  planWorkout: {
+    id: string;
+    date: string;
+    type: string;
+    note: string | null;
+    targetPaceSec: number;
+    distanceKm: number | null;
+  };
+  basis: 'intervals' | 'overall';
+  targetPaceSecPerKm: number;
+  actualPaceSecPerKm: number;
+  deltaSecPerKm: number;
+  deltaPct: number;
+  status: 'faster' | 'on_target' | 'slower';
+  groups: Array<{
+    repeat: number;
+    paceSecPerKm: number;
+    deltaSecPerKm: number;
+    deltaPct: number;
+    status: 'faster' | 'on_target' | 'slower';
+  }>;
+}
+
+export interface FormProjectionPoint {
+  date: string;
+  load: number;
+  ctl: number;
+  atl: number;
+  tsb: number;
+  rampRate: number;
+}
+
+export interface FormProjectionData {
+  from: string;
+  to: string;
+  current: FormProjectionPoint | null;
+  race:
+    | (FormProjectionPoint & {
+        id: string | null;
+        name: string | null;
+        date: string;
+        distanceKm: number | null;
+        targetTimeSec: number | null;
+      })
+    | null;
+  peak: FormProjectionPoint | null;
+  series: FormProjectionPoint[];
+  loadModel: { easy: number; long: number; quality: number };
+}
+
+export interface TimeRecordData {
+  ok: true;
+  days: number;
+  points: Array<{
+    durationSec: number;
+    distanceM: number;
+    paceSecPerKm: number;
+    date: string;
+    trackId: string;
+  }>;
+}
+
+export interface Shoe {
+  id: string;
+  name: string;
+  brand: string | null;
+  startedOn: string | null;
+  retiredOn: string | null;
+  initialKm: number;
+  targetKm: number;
+  notes: string | null;
+  createdAt: string;
+  runKm: number;
+  runs: number;
+  totalKm: number;
+  remainingKm: number;
+}
+
 export interface TrainingRunDetail {
   summary: TrainingRun & {
     strides?: TrainingRunStrides | null;
     qualityPatterns?: QualityPatterns | null;
+    shoeId?: string | null;
+    shoeName?: string | null;
   };
   detail: {
     secT: (number | null)[];
@@ -508,6 +600,7 @@ export interface TrainingRunDetail {
     splits: Array<{ km: number; durationSec: number }>;
   } | null;
   analytics?: RunAnalytics | null;
+  intervalGrade?: IntervalGrade | null;
   cached: boolean;
   error?: string;
 }
@@ -1172,6 +1265,8 @@ export interface TrainingRun {
   quality?: number | null;
   gapPace?: number | null;
   elevationGain?: number | null;
+  shoeId?: string | null;
+  shoeName?: string | null;
   /** Сколько быстрых отрезков найдено. */
   stridesCount?: number;
   /** Средняя длина найденного отрезка, метры. */
@@ -2827,6 +2922,62 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ limit }),
     });
+  },
+  async trainingFitnessProjection(days = 366) {
+    return request<{ ok: true; projection: FormProjectionData }>(
+      `/training/fitness/projection?days=${days}`
+    );
+  },
+  async trainingRecords(days = 365) {
+    return request<TimeRecordData>(`/training/records?days=${days}`);
+  },
+  async trainingRunShoe(trackId: string, shoeId: string | null) {
+    return request<{ ok: true; shoeId: string | null }>(
+      `/training/runs/${encodeURIComponent(trackId)}/shoe`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ shoeId }),
+      }
+    );
+  },
+  async accountShoes() {
+    return request<{ ok: true; items: Shoe[] }>('/account/shoes');
+  },
+  async createShoe(body: {
+    name: string;
+    brand?: string | null;
+    initialKm?: number;
+    targetKm?: number;
+    startedOn?: string | null;
+    notes?: string | null;
+  }) {
+    return request<{ ok: true; item: Shoe }>('/account/shoes', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  async updateShoe(
+    id: string,
+    body: Partial<{
+      name: string;
+      brand: string | null;
+      initialKm: number;
+      targetKm: number;
+      startedOn: string | null;
+      retiredOn: string | null;
+      notes: string | null;
+    }>
+  ) {
+    return request<{ ok: true; item: Shoe }>(
+      `/account/shoes/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify(body) }
+    );
+  },
+  async deleteShoe(id: string) {
+    return request<{ ok: true }>(
+      `/account/shoes/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
   },
   async importRunFile(input: { filename: string; contentBase64: string }) {
     return request<{
