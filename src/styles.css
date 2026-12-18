@@ -20649,3 +20649,71 @@ button.dash-bar-col {
   color: #f2c579;
   text-decoration-style: solid;
 }
+
+/* Пробный период и ошибки автопродления */
+.billing-trial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 168, 56, 0.32);
+  background: rgba(232, 168, 56, 0.07);
+}
+
+.billing-trial-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.billing-trial-head b {
+  color: #f1c675;
+  font-size: 0.95rem;
+}
+
+.billing-trial-head span {
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+
+.billing-trial p {
+  margin: 0;
+  color: #c3c8d4;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.billing-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e8a838;
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.62);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.billing-link:hover:not(:disabled) {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
+
+.billing-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.billing-renewal-error {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 143, 143, 0.32);
+  background: rgba(255, 143, 143, 0.08);
+  color: #ffb3b3;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}

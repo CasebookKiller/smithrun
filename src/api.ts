@@ -131,6 +131,15 @@ export interface BillingState {
   cancelAtPeriodEnd: boolean;
   trialUsed: boolean;
   isPro: boolean;
+  isTrial: boolean;
+  trialDays: number;
+  trialDaysLeft: number | null;
+  trialEligible: boolean;
+  tariffCode: string | null;
+  nextTariffCode: string | null;
+  paymentMethodSaved: boolean;
+  renewalError: string | null;
+  renewalAttempts: number;
   source: string | null;
   ai: {
     monthlyLimit: number;
@@ -2562,10 +2571,43 @@ export const api = {
       body: JSON.stringify({ tariffCode }),
     });
   },
+  async billingCreateTrial(tariffCode: string) {
+    return request<{
+      ok: true;
+      paymentId: number;
+      providerPaymentId: string;
+      confirmationUrl: string;
+      test: boolean;
+    }>('/billing/trial', {
+      method: 'POST',
+      body: JSON.stringify({ tariffCode }),
+    });
+  },
+  async billingSyncPayment(providerPaymentId: string) {
+    return request<BillingState & { ok: true; handled: boolean }>(
+      `/billing/payments/${encodeURIComponent(providerPaymentId)}/sync`,
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }
+    );
+  },
   async billingCancelAutoRenew() {
     return request<BillingState>('/billing/subscription/cancel', {
       method: 'POST',
       body: JSON.stringify({}),
+    });
+  },
+  async billingResumeAutoRenew() {
+    return request<BillingState>('/billing/subscription/resume', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+  async billingChangeSubscription(tariffCode: string) {
+    return request<BillingState>('/billing/subscription/change', {
+      method: 'POST',
+      body: JSON.stringify({ tariffCode }),
     });
   },
   async testAccessRequest(input: {

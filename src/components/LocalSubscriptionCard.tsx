@@ -1,8 +1,6 @@
-// src/components/LocalSubscriptionCard.tsx
-//
-// Подписка «СмитРан Про» в аккаунте: статус, кнопки оплаты через ЮKassa,
-// ИИ-квота и управление автопродлением. Показывается, когда включён
-// свитчер pro_plans_enabled (или у пользователя уже есть подписка).
+// ИИ-квота, подписка, пробный период и управление автопродлением.
+// Показывается, когда включён свитчер pro_plans_enabled (или у пользователя
+// уже есть подписка).
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -10,6 +8,8 @@ import { Button } from 'primereact/button';
 import { api, type BillingState, type BillingTariff } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
+
+const PENDING_PAYMENT_KEY = 'smithrun_billing_payment';
 
 function fmtDate(iso: string | null): string {
   if (!iso) return '';
@@ -37,6 +37,14 @@ function cleanReturnHash(): void {
   window.history.replaceState(null, '', `${window.location.pathname}#/account`);
 }
 
+function tariffLabel(code: string | null, tariffs: BillingTariff[]): string {
+  const found = tariffs.find((item) => item.code === code);
+  if (!found) return code === 'year' ? 'годовой' : 'месячный';
+  return `${found.code === 'year' ? 'годовой' : 'месячный'} — ${fmtRub(
+    found.amountRub
+  )} ₽${found.periodDays != null && found.code === 'month' ? ' / мес' : ''}`;
+}
+
 export default function LocalSubscriptionCard({
   proPlansEnabled,
 }: {
@@ -45,8 +53,7 @@ export default function LocalSubscriptionCard({
   const [state, setState] = useState<BillingState | null>(null);
   const [tariffs, setTariffs] = useState<BillingTariff[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyCode, setBusyCode] = useState<string | null>(null);
-  const [cancelBusy, setCancelBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -72,30 +79,50 @@ export default function LocalSubscriptionCard({
     void load();
   }, [load]);
 
-  // После возврата со страницы оплаты ЮKassa ждём подтверждения webhook.
+  // После возврата со страницы подтверждения ЮKassa сначала синхронизируем
+  // конкретный платёж, затем ждём, пока billing/me покажет активный доступ.
   useEffect(() => {
     if (!window.location.hash.includes('billing=return')) return;
     let alive = true;
     let attempts = 0;
+    let synced = false;
+    const pendingId = window.sessionStorage.getItem(PENDING_PAYMENT_KEY);
     setWaiting(true);
     const tick = async () => {
       if (!alive) return;
       attempts += 1;
       try {
+        if (pendingId && !synced) {
+          synced = true;
+          await api.billingSyncPayment(pendingId).catch(() => null);
+        }
         const me = await api.billingMe();
         if (!alive) return;
         setState(me);
-        if (me.isPro || attempts >= 8) {
+        if (me.isPro || attempts >= 10) {
           setWaiting(false);
           cleanReturnHash();
-          if (me.isPro) setNotice('Оплата получена — «СмитРан Про» активирован.');
-          else setError('Оплата пока не подтверждена. Если вы оплатили — обновите через минуту.');
+          window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+          if (me.isTrial) {
+            setNotice(
+              'Пробный период активирован — карта сохранена. Можно отменить продление в любой момент.'
+            );
+          } else if (me.plan === 'founder') {
+            setNotice('Оплата получена — тариф «Основатель» активирован.');
+          } else if (me.isPro) {
+            setNotice('Оплата получена — «СмитРан Про» активирован.');
+          } else {
+            setError(
+              'Оплата пока не подтверждена. Если вы оплатили — обновите статус через минуту.'
+            );
+          }
           return;
         }
       } catch {
-        if (attempts >= 8) {
+        if (attempts >= 10) {
           setWaiting(false);
           cleanReturnHash();
+          window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
           return;
         }
       }
@@ -107,37 +134,108 @@ export default function LocalSubscriptionCard({
     };
   }, []);
 
-  const pay = async (tariffCode: string) => {
-    setBusyCode(tariffCode);
+  const billingErrorText = (code: string): string => {
+    switch (code) {
+      case 'yookassa_not_configured':
+        return 'ЮKassa ещё не настроена на сервере';
+      case 'founder_sold_out':
+        return 'Места «Основателя» закончились';
+      case 'trial_used':
+        return 'Пробный период уже был использован.';
+      case 'already_active':
+        return 'Подписка уже активна — измените тариф в разделе управления.';
+      case 'already_founder':
+        return 'У вас уже тариф «Основатель».';
+      case 'use_subscription_change':
+        return 'Тариф активной подписки меняется в разделе управления подпиской.';
+      case 'payment_method_required':
+        return 'Нет сохранённой карты — оформите подписку заново.';
+      case 'no_active_subscription':
+        return 'Активной подписки нет.';
+      default:
+        return 'Не удалось выполнить действие — попробуйте ещё раз';
+    }
+  };
+
+  const startPayment = async (
+    actionKey: string,
+    create: () => Promise<{
+      providerPaymentId: string;
+      confirmationUrl: string;
+    }>
+  ) => {
+    setBusy(actionKey);
     setError(null);
     setNotice(null);
     try {
-      const res = await api.billingCreatePayment(tariffCode);
+      const res = await create();
+      window.sessionStorage.setItem(
+        PENDING_PAYMENT_KEY,
+        res.providerPaymentId
+      );
       window.location.assign(res.confirmationUrl);
     } catch (err) {
-      const code = (err as Error).message;
-      setError(
-        code === 'yookassa_not_configured'
-          ? 'ЮKassa ещё не настроена на сервере'
-          : code === 'founder_sold_out'
-            ? 'Места «Основателя» закончились'
-            : 'Не удалось создать платёж — попробуйте ещё раз'
-      );
-      setBusyCode(null);
+      setError(billingErrorText((err as Error).message));
+      setBusy(null);
+    }
+  };
+
+  const pay = (tariffCode: string) =>
+    startPayment(`pay-${tariffCode}`, () =>
+      api.billingCreatePayment(tariffCode)
+    );
+
+  const startTrial = (tariffCode: string) =>
+    startPayment(`trial-${tariffCode}`, () =>
+      api.billingCreateTrial(tariffCode)
+    );
+
+  const changeTariff = async (tariffCode: string) => {
+    setBusy(`change-${tariffCode}`);
+    setError(null);
+    setNotice(null);
+    try {
+      const next = await api.billingChangeSubscription(tariffCode);
+      setState(next);
+      setNotice('Тариф изменён — новый тариф начнётся со следующего периода.');
+    } catch (err) {
+      setError(billingErrorText((err as Error).message));
+    } finally {
+      setBusy(null);
     }
   };
 
   const cancelAutoRenew = async () => {
-    setCancelBusy(true);
+    setBusy('cancel');
     setError(null);
+    setNotice(null);
     try {
       const next = await api.billingCancelAutoRenew();
       setState(next);
-      setNotice('Автопродление отключено — доступ останется до конца периода.');
-    } catch {
-      setError('Не удалось отключить автопродление');
+      setNotice(
+        next.isTrial
+          ? 'Продление пробного периода отключено — доступ останется до конца пробного периода.'
+          : 'Автопродление отключено — доступ останется до конца периода.'
+      );
+    } catch (err) {
+      setError(billingErrorText((err as Error).message));
     } finally {
-      setCancelBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const resumeAutoRenew = async () => {
+    setBusy('resume');
+    setError(null);
+    setNotice(null);
+    try {
+      const next = await api.billingResumeAutoRenew();
+      setState(next);
+      setNotice('Автопродление снова включено.');
+    } catch (err) {
+      setError(billingErrorText((err as Error).message));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -158,6 +256,46 @@ export default function LocalSubscriptionCard({
   const year = tariffs.find((t) => t.code === 'year');
   const founder = tariffs.find((t) => t.code === 'founder');
   const aiPack = tariffs.find((t) => t.code === 'ai_pack');
+  const activePro = state?.plan === 'pro';
+  const isFounder = state?.plan === 'founder';
+  const isTrial = state?.isTrial === true;
+  const effectiveTariff = state?.nextTariffCode ?? state?.tariffCode ?? null;
+  const canChangeTariff =
+    activePro && !isFounder && state?.paymentMethodSaved === true;
+
+  const monthButton = (onClick: () => void, busyKey: string, suffix = '') =>
+    month ? (
+      <Button
+        outlined={effectiveTariff === 'month'}
+        disabled={busy != null}
+        onClick={onClick}
+      >
+        <span>
+          {fmtRub(month.amountRub)} ₽ / мес{suffix}
+        </span>
+        {busy === busyKey ? <LogoSpinner /> : null}
+      </Button>
+    ) : null;
+
+  const yearButton = (onClick: () => void, busyKey: string, suffix = '') =>
+    year ? (
+      <Button
+        outlined={false}
+        disabled={busy != null}
+        onClick={onClick}
+      >
+        <span>
+          {fmtRub(year.amountRub)} ₽ / год
+          {month
+            ? ` — выгоднее на ${fmtRub(
+                month.amountRub * 12 - year.amountRub
+              )} ₽`
+            : ''}
+          {suffix}
+        </span>
+        {busy === busyKey ? <LogoSpinner /> : null}
+      </Button>
+    ) : null;
 
   return (
     <section className="account-card billing-card">
@@ -166,11 +304,13 @@ export default function LocalSubscriptionCard({
           <AppIcon name="military_tech" size={20} /> СмитРан Про
         </span>
         <span className={`survey-state${isPro ? ' is-on' : ''}`}>
-          {state?.plan === 'founder'
+          {isFounder
             ? 'Основатель'
-            : state?.plan === 'pro'
-              ? 'Про активен'
-              : 'Старт'}
+            : isTrial
+              ? 'Пробный период'
+              : activePro
+                ? 'Про активен'
+                : 'Старт'}
         </span>
       </div>
 
@@ -188,24 +328,58 @@ export default function LocalSubscriptionCard({
 
       {state && (
         <>
-          {state.plan === 'founder' ? (
+          {isFounder ? (
             <div className="account-hint">
               Тариф «Основатель» активен навсегда.
             </div>
-          ) : state.plan === 'pro' ? (
+          ) : activePro ? (
             <div className="account-hint">
-              Подписка активна до {fmtDate(state.currentPeriodEnd)}
-              {state.cancelAtPeriodEnd
-                ? '. Автопродление отключено.'
-                : state.autoRenew
-                  ? '. Автопродление включено.'
-                  : ''}
+              {isTrial ? (
+                <>
+                  <b>Пробный период</b> до {fmtDate(state.currentPeriodEnd)}
+                  {state.trialDaysLeft != null
+                    ? ` — осталось ${state.trialDaysLeft} дн.`
+                    : ''}
+                  . После окончания —{' '}
+                  {tariffLabel(state.nextTariffCode ?? state.tariffCode, tariffs)}{' '}
+                  с сохранённой карты.
+                  {state.cancelAtPeriodEnd || !state.autoRenew
+                    ? ' Продление отключено — списания не будет.'
+                    : ''}
+                </>
+              ) : (
+                <>
+                  Подписка активна до {fmtDate(state.currentPeriodEnd)}.
+                  {state.cancelAtPeriodEnd
+                    ? ' Автопродление отключено — доступ сохранится до конца периода.'
+                    : state.autoRenew
+                      ? ` Автопродление включено (${tariffLabel(
+                          state.nextTariffCode ?? state.tariffCode,
+                          tariffs
+                        )}).`
+                      : ' Автопродление отключено.'}
+                </>
+              )}
             </div>
           ) : (
             <div className="account-hint">
               Бесплатный «Старт»: 5 км без лимита, один план на полумарафон или
               марафон, до трёх планов на 10 км. «Про» открывает больше планов,
               ИИ-тренера, аналитику и PDF-отчёт.
+            </div>
+          )}
+
+          {state.renewalError && (
+            <div className="billing-renewal-error">
+              Не удалось продлить подписку автоматически: {state.renewalError}.
+              Проверьте карту или оформите подписку заново.
+            </div>
+          )}
+
+          {isTrial && state.nextTariffCode && state.nextTariffCode !== state.tariffCode && (
+            <div className="account-hint">
+              Со следующего периода выбран тариф:{' '}
+              <b>{tariffLabel(state.nextTariffCode, tariffs)}</b>.
             </div>
           )}
 
@@ -219,53 +393,171 @@ export default function LocalSubscriptionCard({
             </b>
           </div>
 
-          <div className="account-subtitle">
-            {isPro ? 'Продлить или сменить тариф' : 'Оформить подписку'}
-          </div>
-          <div className="billing-plans">
-            {month && (
-              <Button
-                outlined
-                disabled={busyCode != null}
-                onClick={() => void pay(month.code)}
-              >
-                <span>{fmtRub(month.amountRub)} ₽ / мес</span>
-              </Button>
-            )}
-            {year && (
-              <Button
-                disabled={busyCode != null}
-                onClick={() => void pay(year.code)}
-              >
-                <span>
-                  {fmtRub(year.amountRub)} ₽ / год
-                  {month
-                    ? ` — выгоднее на ${fmtRub(month.amountRub * 12 - year.amountRub)} ₽`
-                    : ''}
-                </span>
-              </Button>
-            )}
-            {founder && (
-              <Button
-                outlined
-                disabled={busyCode != null || state.plan === 'founder'}
-                onClick={() => void pay(founder.code)}
-              >
-                <span>{fmtRub(founder.amountRub)} ₽ — Основатель навсегда</span>
-              </Button>
-            )}
-            {aiPack && (
-              <Button
-                outlined
-                disabled={busyCode != null}
-                onClick={() => void pay(aiPack.code)}
-              >
-                <span>
-                  +{aiPack.aiActions} ИИ-действий — {fmtRub(aiPack.amountRub)} ₽
-                </span>
-              </Button>
-            )}
-          </div>
+          {!isPro && state.trialEligible && state.yookassaConfigured && (
+            <div className="billing-trial">
+              <div className="billing-trial-head">
+                <b>{state.trialDays} дней бесплатно</b>
+                <span>«СмитРан Про»</span>
+              </div>
+              <p>
+                Карта сохраняется через ЮKassa. Для проверки карты может
+                временно удерживаться 1 ₽, списание не происходит. После
+                пробного периода — выбранный тариф; отменить продление можно в
+                любой момент.
+              </p>
+              <div className="billing-plans">
+                {month && (
+                  <Button
+                    disabled={busy != null}
+                    onClick={() => void startTrial('month')}
+                  >
+                    <span>
+                      30 дней бесплатно → {fmtRub(month.amountRub)} ₽ / мес
+                    </span>
+                    {busy === 'trial-month' ? <LogoSpinner /> : null}
+                  </Button>
+                )}
+                {year && (
+                  <Button
+                    outlined
+                    disabled={busy != null}
+                    onClick={() => void startTrial('year')}
+                  >
+                    <span>
+                      30 дней бесплатно → {fmtRub(year.amountRub)} ₽ / год
+                    </span>
+                    {busy === 'trial-year' ? <LogoSpinner /> : null}
+                  </Button>
+                )}
+              </div>
+              <div className="account-hint">
+                Или оплатить сразу:{' '}
+                {month ? (
+                  <button
+                    type="button"
+                    className="billing-link"
+                    disabled={busy != null}
+                    onClick={() => void pay('month')}
+                  >
+                    {fmtRub(month.amountRub)} ₽ / мес
+                  </button>
+                ) : null}
+                {month && year ? ' · ' : ''}
+                {year ? (
+                  <button
+                    type="button"
+                    className="billing-link"
+                    disabled={busy != null}
+                    onClick={() => void pay('year')}
+                  >
+                    {fmtRub(year.amountRub)} ₽ / год
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          )}
+
+          {!isPro && !state.trialEligible && (
+            <>
+              <div className="account-subtitle">Оформить подписку</div>
+              {state.trialUsed && (
+                <div className="account-hint">
+                  Пробный период уже был использован.
+                </div>
+              )}
+              <div className="billing-plans">
+                {monthButton(() => void pay('month'), 'pay-month')}
+                {yearButton(() => void pay('year'), 'pay-year')}
+              </div>
+            </>
+          )}
+
+          {activePro && !isFounder && (
+            <>
+              <div className="account-subtitle">Управление подпиской</div>
+              {state.nextTariffCode &&
+                state.nextTariffCode !== state.tariffCode && (
+                  <div className="account-hint">
+                    Со следующего периода:{' '}
+                    <b>{tariffLabel(state.nextTariffCode, tariffs)}</b>.
+                  </div>
+                )}
+              {canChangeTariff ? (
+                <div className="billing-plans">
+                  {month && effectiveTariff !== 'month' && (
+                    <Button
+                      outlined
+                      disabled={busy != null}
+                      onClick={() => void changeTariff('month')}
+                    >
+                      <span>
+                        {isTrial ? 'После пробного' : 'Перейти'} —{' '}
+                        {fmtRub(month.amountRub)} ₽ / мес
+                      </span>
+                      {busy === 'change-month' ? <LogoSpinner /> : null}
+                    </Button>
+                  )}
+                  {year && effectiveTariff !== 'year' && (
+                    <Button
+                      disabled={busy != null}
+                      onClick={() => void changeTariff('year')}
+                    >
+                      <span>
+                        {isTrial ? 'После пробного' : 'Перейти'} —{' '}
+                        {fmtRub(year.amountRub)} ₽ / год
+                        {month
+                          ? ` — выгоднее на ${fmtRub(
+                              month.amountRub * 12 - year.amountRub
+                            )} ₽`
+                          : ''}
+                      </span>
+                      {busy === 'change-year' ? <LogoSpinner /> : null}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="account-hint">
+                  Сохранённой карты нет — автопродление недоступно. После
+                  окончания периода оформите подписку заново.
+                </div>
+              )}
+            </>
+          )}
+
+          {(founder || aiPack) && (
+            <>
+              <div className="account-subtitle">
+                {isFounder ? 'Дополнительно' : 'Другие тарифы и пакеты'}
+              </div>
+              <div className="billing-plans">
+                {founder && !isFounder && (
+                  <Button
+                    outlined
+                    disabled={busy != null}
+                    onClick={() => void pay(founder.code)}
+                  >
+                    <span>
+                      {fmtRub(founder.amountRub)} ₽ — Основатель навсегда
+                    </span>
+                    {busy === 'pay-founder' ? <LogoSpinner /> : null}
+                  </Button>
+                )}
+                {aiPack && (
+                  <Button
+                    outlined
+                    disabled={busy != null}
+                    onClick={() => void pay(aiPack.code)}
+                  >
+                    <span>
+                      +{aiPack.aiActions} ИИ-действий —{' '}
+                      {fmtRub(aiPack.amountRub)} ₽
+                    </span>
+                    {busy === 'pay-ai_pack' ? <LogoSpinner /> : null}
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
 
           <div className="account-actions">
             <Button
@@ -277,19 +569,40 @@ export default function LocalSubscriptionCard({
               <AppIcon name="refresh" size={16} />
               <span>Обновить статус</span>
             </Button>
-            {state.plan === 'pro' && state.autoRenew && (
+            {activePro && !isFounder && state.autoRenew && !state.cancelAtPeriodEnd && (
               <Button
                 size="small"
                 text
                 severity="danger"
-                disabled={cancelBusy}
+                disabled={busy != null}
                 onClick={() => void cancelAutoRenew()}
               >
                 <span>
-                  {cancelBusy ? 'Отключаем…' : 'Отключить автопродление'}
+                  {busy === 'cancel'
+                    ? 'Отключаем…'
+                    : isTrial
+                      ? 'Отменить продление пробного'
+                      : 'Отключить автопродление'}
                 </span>
               </Button>
             )}
+            {activePro &&
+              !isFounder &&
+              (state.cancelAtPeriodEnd || !state.autoRenew) &&
+              state.paymentMethodSaved && (
+                <Button
+                  size="small"
+                  text
+                  disabled={busy != null}
+                  onClick={() => void resumeAutoRenew()}
+                >
+                  <span>
+                    {busy === 'resume'
+                      ? 'Включаем…'
+                      : 'Возобновить автопродление'}
+                  </span>
+                </Button>
+              )}
           </div>
           {notice && <div className="account-notice">{notice}</div>}
           {error && <div className="account-error">{error}</div>}
