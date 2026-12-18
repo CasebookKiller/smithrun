@@ -20043,3 +20043,11 @@ button.dash-bar-col {
 .dev-scope-row code {
   flex: 0 0 auto;
 }
+
+.runs-list-head-text .fitness-title {
+  margin-bottom: 0.08rem;
+}
+
+.runs-list-head-text .fitness-sub {
+  line-height: 1.35;
+}

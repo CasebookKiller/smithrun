@@ -679,10 +679,10 @@ export default function TrainingPage({
             <div className="runs-list-card">
               <div className="runs-list-head">
                 <div className="runs-list-head-text">
-                  <span className="runs-list-title">Пробежки</span>
-                  <span className="runs-list-hint">
+                  <h2 className="fitness-title">Пробежки</h2>
+                  <p className="fitness-sub">
                     Нажми на пробежку — пульс, темп и сплиты.
-                  </span>
+                  </p>
                 </div>
                 <Button
                   size="small"
