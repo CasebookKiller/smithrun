@@ -3848,6 +3848,15 @@ export const api = {
       `/admin/billing/receipts?limit=${limit}`
     );
   },
+  async adminNpdAuth(inn: string, password: string) {
+    return request<{ ok: true; configured: boolean; inn: string }>(
+      '/admin/billing/npd/auth',
+      {
+        method: 'POST',
+        body: JSON.stringify({ inn, password }),
+      }
+    );
+  },
   async adminProcessBillingReceipts() {
     return request<{
       ok: true;

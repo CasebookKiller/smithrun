@@ -53,6 +53,8 @@ export default function BillingReceiptsCard() {
   const [notice, setNotice] = useState<string | null>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
   const [uuids, setUuids] = useState<Record<string, string>>({});
+  const [npdInn, setNpdInn] = useState('771872173102');
+  const [npdPassword, setNpdPassword] = useState('');
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -70,6 +72,30 @@ export default function BillingReceiptsCard() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const connectNpd = async () => {
+    if (!npdPassword.trim()) {
+      setError('Введите пароль от ЛК ФНС');
+      return;
+    }
+    setBusy('npd-auth');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminNpdAuth(npdInn.trim(), npdPassword);
+      setNpdPassword('');
+      setNotice(`«Мой налог» подключён: ИНН ${res.inn}.`);
+      await load(true);
+    } catch (err) {
+      setError(
+        (err as Error).message === 'npd_auth_failed'
+          ? 'Не удалось войти в «Мой налог». Проверьте ИНН и пароль от ЛК ФНС.'
+          : 'Не удалось подключить «Мой налог»'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const processQueue = async () => {
     setBusy('process');
@@ -186,11 +212,41 @@ export default function BillingReceiptsCard() {
         </div>
       )}
       {npd && !npd.configured && (
-        <div className="account-error">
-          Выполните на сервере один раз: <code>npm run npd:auth</code> (или
-          <code>node dist/npdAuth.js inn …</code>), затем нажмите «Обработать
-          очередь».
-        </div>
+        <>
+          <div className="account-error">
+            Автоматические чеки не работают, пока «Мой налог» не подключён.
+            Введите пароль от ЛК ФНС (он не сохраняется) или выполните на
+            сервере <code>npm run npd:auth</code>.
+          </div>
+          <div className="receipt-actions">
+            <InputText
+              value={npdInn}
+              onChange={(event) => setNpdInn(event.target.value)}
+              placeholder="ИНН"
+              className="receipt-input receipt-input-short"
+              aria-label="ИНН самозанятого"
+            />
+            <InputText
+              type="password"
+              value={npdPassword}
+              onChange={(event) => setNpdPassword(event.target.value)}
+              placeholder="Пароль от ЛК ФНС"
+              className="receipt-input"
+              aria-label="Пароль от ЛК ФНС"
+            />
+            <Button
+              size="small"
+              disabled={busy != null || !npdPassword.trim()}
+              onClick={() => void connectNpd()}
+            >
+              <span>
+                {busy === 'npd-auth'
+                  ? 'Подключаем…'
+                  : 'Подключить «Мой налог»'}
+              </span>
+            </Button>
+          </div>
+        </>
       )}
 
       {loading && !data ? (
