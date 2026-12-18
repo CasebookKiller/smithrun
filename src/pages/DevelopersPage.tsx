@@ -32,6 +32,10 @@ const REST_ENDPOINTS: Array<{
   { method: 'GET', path: '/api/v1/forecast', scope: 'read:plan', description: 'Прогноз на дистанцию по модели формы v2' },
   { method: 'GET', path: '/api/v1/race-results', scope: 'read:races', description: 'Подтверждённые результаты стартов' },
   { method: 'GET', path: '/api/v1/context', scope: 'read:*', description: 'Единый контекст для агента: профиль, форма, план, старты, последние пробежки' },
+  { method: 'GET', path: '/api/v1/marathon-shape', scope: 'read:fitness', description: 'Marathon Shape: готовность к старту, слабые места и рекомендации' },
+  { method: 'GET', path: '/api/v1/vdot', scope: 'read:fitness', description: 'Effective VO2max / VDOT, уверенность и темпы E/M/T/I/R' },
+  { method: 'GET', path: '/api/v1/training-status', scope: 'read:fitness, read:wellness', description: 'Тренировочный статус, готовность 0–100, ACWR и факторы' },
+  { method: 'GET', path: '/api/v1/seasons', scope: 'read:fitness', description: 'Сравнение сезонов по годам и с начала года' },
   { method: 'PATCH', path: '/api/v1/activities/:id/feedback', scope: 'write:activities', description: 'RPE, заметка и кроссовки у завершённой пробежки' },
   { method: 'POST', path: '/api/v1/wellness', scope: 'write:wellness', description: 'Запись wellness: вес, пульс покоя, HRV, сон, готовность' },
   { method: 'POST', path: '/api/v1/plan/workouts', scope: 'write:plan', description: 'Добавить до 60 тренировок в активный план (атомарно)' },
@@ -42,6 +46,10 @@ const REST_ENDPOINTS: Array<{
 
 const MCP_TOOLS = [
   'get_athlete_context',
+  'get_marathon_shape',
+  'get_effective_vdot',
+  'get_training_status',
+  'get_season_comparison',
   'get_profile',
   'get_fitness',
   'get_form_projection',

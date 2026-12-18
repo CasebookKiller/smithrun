@@ -618,6 +618,158 @@ export interface TrainingRunDetail {
   error?: string;
 }
 
+export interface MarathonShapeComponent {
+  key: string;
+  label: string;
+  score: number;
+  weight: number;
+  value: number | null;
+  target: number | null;
+  detail: string;
+}
+
+export interface MarathonShapeData {
+  ok: true;
+  generatedAt: string;
+  today: string;
+  score: number;
+  status: string;
+  target: {
+    id: string | null;
+    date: string;
+    daysLeft: number;
+    distanceKm: number | null;
+    name: string | null;
+    priority: string | null;
+    targetTimeSec: number | null;
+    source: string;
+  } | null;
+  components: MarathonShapeComponent[];
+  limitingFactor: {
+    key: string;
+    label: string;
+    score: number;
+    detail: string;
+  } | null;
+  recommendations: string[];
+  metrics: {
+    ctl: number | null;
+    tsb: number | null;
+    avgWeeklyKm: number;
+    longRuns8w: number;
+    longestRunMin: number;
+    qualityRuns6w: number;
+  };
+}
+
+export interface VdotPaceRange {
+  label: string;
+  minSecPerKm: number;
+  maxSecPerKm: number;
+}
+
+export interface EffectiveVdotData {
+  ok: true;
+  days: number;
+  from: string;
+  to: string;
+  vdot: number | null;
+  effectiveVo2max: number | null;
+  confidence: 'low' | 'medium' | 'high';
+  basedOn: Array<{
+    distanceM: number;
+    label: string;
+    timeSec: number;
+    paceSecPerKm: number;
+    date: string;
+    trackId: string | null;
+    source: string;
+    vdot: number;
+    weight: number;
+  }>;
+  paces: Record<
+    'easy' | 'marathon' | 'threshold' | 'interval' | 'repetition',
+    VdotPaceRange
+  > | null;
+  note: string;
+}
+
+export interface TrainingStatusData {
+  ok: true;
+  generatedAt: string;
+  date: string;
+  trainingStatus: {
+    code: string;
+    label: string;
+    tone: string;
+    summary: string;
+    reasons: string[];
+  };
+  readiness: {
+    score: number | null;
+    label: string;
+    tone: string;
+    summary: string;
+  };
+  load: {
+    acute7: number;
+    chronicWeekly: number;
+    acwr: number | null;
+    acwrZone: string | null;
+    ctl: number | null;
+    atl: number | null;
+    tsb: number | null;
+    rampRate: number | null;
+    ctl28DaysAgo: number | null;
+    ctlChange28d: number | null;
+    ctlTrendPct: number | null;
+  };
+  components: Array<{
+    key: string;
+    label: string;
+    value: number | null;
+    unit: string;
+    score: number;
+    weight: number;
+    detail: string;
+  }>;
+}
+
+export interface SeasonSummary {
+  runs: number;
+  distanceKm: number;
+  durationSec: number;
+  paceSecPerKm: number | null;
+  avgHr: number | null;
+  elevationGain: number;
+  trainingLoad: number;
+  qualityRuns: number;
+  longestRunKm: number;
+}
+
+export interface SeasonComparisonData {
+  ok: true;
+  generatedAt: string;
+  today: string;
+  currentYear: number;
+  years: Array<SeasonSummary & { year: number; partial: boolean }>;
+  ytdCompare: {
+    currentYear: number;
+    previousYear: number;
+    through: string;
+    current: SeasonSummary;
+    previous: SeasonSummary;
+    delta: {
+      runs: number;
+      distanceKm: number;
+      durationSec: number;
+      trainingLoad: number;
+      qualityRuns: number;
+      paceSecPerKm: number | null;
+    };
+  } | null;
+}
+
 export interface FitnessPoint {
   date: string;
   load: number;
@@ -2934,6 +3086,23 @@ export const api = {
     if (params.to) query.set('to', params.to);
     if (params.groupBy) query.set('groupBy', params.groupBy);
     return request<RunTotalsData>(`/training/totals?${query.toString()}`);
+  },
+  async trainingMarathonShape(targetDate?: string) {
+    const query = new URLSearchParams();
+    if (targetDate) query.set('targetDate', targetDate);
+    const suffix = query.toString();
+    return request<MarathonShapeData>(
+      `/training/marathon-shape${suffix ? `?${suffix}` : ''}`
+    );
+  },
+  async trainingVdot(days = 365) {
+    return request<EffectiveVdotData>(`/training/vdot?days=${days}`);
+  },
+  async trainingStatus() {
+    return request<TrainingStatusData>('/training/status');
+  },
+  async trainingSeasons(years = 3) {
+    return request<SeasonComparisonData>(`/training/seasons?years=${years}`);
   },
   async trainingCompare(a: string, b: string) {
     const query = new URLSearchParams({ a, b });

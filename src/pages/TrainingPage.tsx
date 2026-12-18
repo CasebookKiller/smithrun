@@ -31,6 +31,7 @@ import KnowledgeCard from '../components/KnowledgeCard';
 import ForecastDataNote from '../components/ForecastDataNote';
 import FitnessPanel from '../components/FitnessPanel';
 import BestEffortsPanel from '../components/BestEffortsPanel';
+import InsightsPanel from '../components/InsightsPanel';
 import TotalsPanel from '../components/TotalsPanel';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
@@ -609,6 +610,7 @@ export default function TrainingPage({
                 ) : undefined
               }
             />
+            <InsightsPanel refreshKey={fitnessRefresh} />
             <BestEffortsPanel />
           </div>
         )}

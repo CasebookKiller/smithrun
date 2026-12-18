@@ -519,6 +519,10 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
     <li><code>GET /api/v1/totals</code>, <code>/compare</code></li>
     <li><code>GET /api/v1/plan</code>, <code>/planned-races</code>, <code>/forecast</code>, <code>/race-results</code></li>
     <li><code>GET /api/v1/context</code> — единый контекст для агента</li>
+    <li><code>GET /api/v1/marathon-shape</code> — Marathon Shape и готовность к старту</li>
+    <li><code>GET /api/v1/vdot</code> — Effective VO2max / VDOT и темпы E/M/T/I/R</li>
+    <li><code>GET /api/v1/training-status</code> — тренировочный статус и готовность</li>
+    <li><code>GET /api/v1/seasons</code> — сравнение сезонов по годам</li>
     <li><code>PATCH /api/v1/activities/:id/feedback</code> — RPE, заметка, кроссовки (<code>write:activities</code>)</li>
     <li><code>POST /api/v1/wellness</code> — запись wellness (<code>write:wellness</code>)</li>
     <li><code>POST /api/v1/plan/workouts</code>, <code>/move</code>, <code>PATCH</code>/<code>DELETE /api/v1/plan/workouts/:id</code> — будущие тренировки (<code>write:plan</code>)</li>
@@ -549,7 +553,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
     }
   }
 }</code></pre>
-  <p>Инструменты: get_athlete_context, get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results, update_activity_feedback, log_wellness, create_plan_workouts, update_planned_workout, move_planned_workouts, delete_planned_workout. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>. Промпты: review_week, build_plan, adapt_plan.</p>
+  <p>Инструменты: get_athlete_context, get_marathon_shape, get_effective_vdot, get_training_status, get_season_comparison, get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results, update_activity_feedback, log_wellness, create_plan_workouts, update_planned_workout, move_planned_workouts, delete_planned_workout. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>. Промпты: review_week, build_plan, adapt_plan.</p>
   <h2>Календарь тренировок (.ics)</h2>
   <p><code>https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…</code> — подписка на тренировки плана и старты в Google/Apple/Outlook.</p>
 </article></main>${devFooter}</div>`;
