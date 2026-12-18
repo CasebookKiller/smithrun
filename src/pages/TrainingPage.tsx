@@ -41,6 +41,7 @@ export type TrainingTab =
   | 'plan'
   | 'runs'
   | 'fitness'
+  | 'stats'
   | 'best'
   | 'totals'
   | 'strength'
@@ -177,13 +178,14 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const analyticsTabs: TrainingTab[] = ['best', 'totals'];
   const resolveTab = (requested: TrainingTab | null): TrainingTab => {
     if (!requested) return 'plan';
-    // Старая ссылка на отдельную вкладку «Нагрузка» ведёт в «Пробежки»,
-    // где блок нагрузки теперь встроен над списком.
+    // Старые ссылки: «Нагрузка» → «Пробежки», «Лучшие»/«Итоги» → «Статистика».
     if (requested === 'fitness') return 'runs';
-    if (analyticsTabs.includes(requested) && !canSeeAnalytics) return 'plan';
+    if (requested === 'best' || requested === 'totals') {
+      return canSeeAnalytics ? 'stats' : 'plan';
+    }
+    if (requested === 'stats' && !canSeeAnalytics) return 'plan';
     if (
       (requested === 'strength' || requested === 'daily') &&
       !(isOwner || proAccess)
@@ -540,10 +542,7 @@ export default function TrainingPage({
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
             ...(canSeeAnalytics
-              ? [
-                  { key: 'best' as const, label: 'Лучшие' },
-                  { key: 'totals' as const, label: 'Итоги' },
-                ]
+              ? [{ key: 'stats' as const, label: 'Статистика' }]
               : []),
             ...(isOwner || proAccess
               ? [
@@ -589,9 +588,12 @@ export default function TrainingPage({
           </>
         )}
 
-        {tab === 'best' && canSeeAnalytics && <BestEffortsPanel />}
-
-        {tab === 'totals' && canSeeAnalytics && <TotalsPanel />}
+        {tab === 'stats' && canSeeAnalytics && (
+          <div className="stats-stack">
+            <TotalsPanel />
+            <BestEffortsPanel />
+          </div>
+        )}
 
         {tab === 'daily' && (isOwner || proAccess) && <OwnerDaily />}
 

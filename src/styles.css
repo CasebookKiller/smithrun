@@ -19091,3 +19091,10 @@ button.dash-bar-col {
   font-size: 0.74rem;
   color: #8b93a7;
 }
+
+/* Объединённая вкладка «Статистика»: Итоги сверху, Лучшие ниже */
+.stats-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

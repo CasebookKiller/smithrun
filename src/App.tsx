@@ -106,6 +106,7 @@ function trainingTabFromHash(): TrainingTab | null {
     tab === 'plan' ||
     tab === 'runs' ||
     tab === 'fitness' ||
+    tab === 'stats' ||
     tab === 'best' ||
     tab === 'totals' ||
     tab === 'strength' ||
