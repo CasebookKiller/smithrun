@@ -18781,28 +18781,66 @@ button.dash-bar-col {
   min-width: 0;
 }
 
-.api-token-select {
+.api-token-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 160px max-content;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.api-token-field {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.api-token-field > span {
   font-size: 0.65rem;
+  line-height: 1.2;
   color: #8b93a7;
 }
 
-.api-token-select select {
-  min-height: 36px;
-  padding: 0.34rem 0.5rem;
-  border-radius: 8px;
+.api-token-form .api-token-name.p-inputtext,
+.api-token-field select,
+.api-token-submit.p-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.api-token-form .api-token-name.p-inputtext {
+  padding: 0 0.65rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(12, 16, 23, 0.85);
   color: #f2f4f8;
-  font: inherit;
-  font-size: 0.76rem;
 }
 
-.api-token-select select:focus-visible {
+.api-token-field select {
+  padding: 0 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 16, 23, 0.85);
+  color: #f2f4f8;
+}
+
+.api-token-form .api-token-name.p-inputtext:focus-visible,
+.api-token-field select:focus-visible {
   outline: 2px solid rgba(241, 198, 117, 0.7);
   outline-offset: 1px;
+}
+
+.api-token-submit.p-button {
+  padding: 0 0.9rem;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .api-opencode .account-hint code {
@@ -18905,11 +18943,19 @@ button.dash-bar-col {
 }
 
 @media (max-width: 620px) {
-  .api-token-select {
-    flex: 1 1 100%;
+  .api-token-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .api-token-select select {
+  .api-token-field--name,
+  .api-token-submit.p-button {
+    grid-column: 1 / -1;
+  }
+
+  .api-token-form .api-token-name.p-inputtext,
+  .api-token-field select,
+  .api-token-submit.p-button {
+    height: 44px;
     min-height: 44px;
   }
 

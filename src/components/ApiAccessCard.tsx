@@ -312,16 +312,19 @@ export default function ApiAccessCard({
               </div>
             )}
 
-            <div className="api-token-create">
-              <InputText
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Название токена, например OpenCode"
-                maxLength={80}
-                className="api-token-name"
-              />
-              <label className="api-token-select">
-                <span>Срок</span>
+            <div className="api-token-form">
+              <label className="api-token-field api-token-field--name">
+                <span>Название токена</span>
+                <InputText
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Например, OpenCode"
+                  maxLength={80}
+                  className="api-token-name"
+                />
+              </label>
+              <label className="api-token-field">
+                <span>Срок действия</span>
                 <select
                   aria-label="Срок действия токена"
                   value={expiresInDays}
@@ -333,10 +336,10 @@ export default function ApiAccessCard({
                   <option value="0">Бессрочно</option>
                 </select>
               </label>
-              <label className="api-token-select">
-                <span>Доступ</span>
+              <label className="api-token-field">
+                <span>Права доступа</span>
                 <select
-                  aria-label="Доступ токена"
+                  aria-label="Права доступа токена"
                   value={accessMode}
                   onChange={(event) =>
                     setAccessMode(
@@ -350,6 +353,7 @@ export default function ApiAccessCard({
               </label>
               <Button
                 size="small"
+                className="api-token-submit"
                 disabled={creating}
                 onClick={() => void createToken()}
               >
