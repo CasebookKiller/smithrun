@@ -20059,3 +20059,46 @@ button.dash-bar-col {
 .runs-list-head-text .fitness-sub {
   line-height: 1.35;
 }
+
+/* Единый стиль ссылок в материалах и новых публичных страницах:
+   золото приложения + пунктирное подчёркивание */
+.knowledge-entry a:not(.landing-brand):not(.landing-login):not(.knowledge-back),
+.knowledge-body a,
+.dev-entry a,
+.dev-entry p a,
+.dev-entry a code {
+  color: #e8a838;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.62);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.knowledge-entry a:not(.landing-brand):not(.landing-login):not(.knowledge-back):hover,
+.knowledge-body a:hover,
+.dev-entry a:hover,
+.dev-entry p a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
+
+.dev-entry a code {
+  padding: 0;
+  background: none;
+}
+
+.landing-footer a {
+  color: #e8a838;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.landing-footer a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
+
+.api-docs-link {
+  text-decoration: underline dashed rgba(232, 168, 56, 0.55);
+  text-underline-offset: 3px;
+}
