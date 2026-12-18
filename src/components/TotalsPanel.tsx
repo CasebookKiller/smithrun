@@ -118,7 +118,7 @@ export default function TotalsPanel({
   return (
     <section className="prep-panel prep-panel-static fitness-panel totals-panel">
       <div className="prep-panel-body">
-        <div className="fitness-head stats-title-card">
+        <div className="fitness-head">
           <div>
             <h2 className="fitness-title">Итоги</h2>
             <p className="fitness-sub">
@@ -126,10 +126,8 @@ export default function TotalsPanel({
               из локальной базы СмитРан.
             </p>
           </div>
-          {headerAction && (
-            <div className="stats-title-action">{headerAction}</div>
-          )}
         </div>
+        {headerAction && <div className="stats-actions">{headerAction}</div>}
 
         <div className="totals-controls">
           <div className="fitness-range" role="group" aria-label="Период">
