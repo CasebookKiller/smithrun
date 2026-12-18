@@ -36,12 +36,24 @@ import { fmtDay, fmtShort, km } from '../lib/format';
 import { haptic } from '../lib/haptics';
 import LogoSpinner from '../components/LogoSpinner';
 
+export type TrainingTab =
+  | 'plan'
+  | 'runs'
+  | 'fitness'
+  | 'best'
+  | 'totals'
+  | 'strength'
+  | 'daily'
+  | 'settings';
+
 interface Props {
   isOwner: boolean;
   proAccess?: boolean;
   proPlansEnabled?: boolean;
   focusCurrentWeek?: boolean;
   onFocusCurrentWeekHandled?: () => void;
+  /** Вкладка, открытая по ссылке/кнопке с главной (например, fitness/totals). */
+  initialTab?: TrainingTab | null;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenImport: () => void;
@@ -144,6 +156,7 @@ export default function TrainingPage({
   proPlansEnabled = false,
   focusCurrentWeek = false,
   onFocusCurrentWeekHandled,
+  initialTab = null,
   onBack,
   onOpenAccount,
   onOpenImport,
@@ -163,20 +176,30 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const [tab, setTab] = useState<
-    | 'plan'
-    | 'runs'
-    | 'fitness'
-    | 'best'
-    | 'totals'
-    | 'strength'
-    | 'daily'
-    | 'settings'
-  >('plan');
+  const analyticsTabs: TrainingTab[] = ['fitness', 'best', 'totals'];
+  const resolveTab = (requested: TrainingTab | null): TrainingTab => {
+    if (!requested) return 'plan';
+    if (analyticsTabs.includes(requested) && !canSeeAnalytics) return 'plan';
+    if (
+      (requested === 'strength' || requested === 'daily') &&
+      !(isOwner || proAccess)
+    ) {
+      return 'plan';
+    }
+    return requested;
+  };
+  const [tab, setTab] = useState<TrainingTab>(() =>
+    resolveTab(initialTab)
+  );
 
   useEffect(() => {
     metrikaGoal('training_open');
   }, []);
+
+  useEffect(() => {
+    if (initialTab) setTab(resolveTab(initialTab));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab, canSeeAnalytics]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

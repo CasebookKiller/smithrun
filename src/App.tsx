@@ -9,7 +9,7 @@ import RacePage from './pages/RacePage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
-import TrainingPage from './pages/TrainingPage';
+import TrainingPage, { type TrainingTab } from './pages/TrainingPage';
 import NotesPage from './pages/NotesPage';
 import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
@@ -98,6 +98,25 @@ function learnTypeFromLocation(): 'article' | 'term' | 'event' | 'person' | null
   return learnTypeFromHash();
 }
 
+function trainingTabFromHash(): TrainingTab | null {
+  if (!window.location.hash.startsWith('#/training')) return null;
+  const raw = window.location.hash.split('?')[1] ?? '';
+  const tab = new URLSearchParams(raw).get('tab');
+  if (
+    tab === 'plan' ||
+    tab === 'runs' ||
+    tab === 'fitness' ||
+    tab === 'best' ||
+    tab === 'totals' ||
+    tab === 'strength' ||
+    tab === 'daily' ||
+    tab === 'settings'
+  ) {
+    return tab;
+  }
+  return null;
+}
+
 function viewFromHash(): View {
   if (window.location.hash.startsWith('#/print/planner')) return 'planner';
   if (window.location.hash.startsWith('#/print/report')) return 'report';
@@ -106,7 +125,12 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/account')) return 'account';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
-  if (window.location.hash === '#/training') return 'training';
+  if (
+    window.location.hash === '#/training' ||
+    window.location.hash.startsWith('#/training?')
+  ) {
+    return 'training';
+  }
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
@@ -168,6 +192,9 @@ export default function App() {
     focusRaceFromHash
   );
   const [focusTrainingCurrentWeek, setFocusTrainingCurrentWeek] = useState(false);
+  const [trainingTab, setTrainingTab] = useState<TrainingTab | null>(
+    trainingTabFromHash
+  );
   // Переход из онбординга: сразу открыть форму нового старта.
   const [prepareAutoCreate, setPrepareAutoCreate] = useState(false);
   // Переход из «Данных для прогноза»: раскрыть «Устройства» в аккаунте.
@@ -340,6 +367,7 @@ export default function App() {
       }
       setView(viewFromLocation());
       setFocusRaceId(focusRaceFromHash());
+      setTrainingTab(trainingTabFromHash());
       setLearnSlug(learnSlugFromLocation());
       setLearnType(learnTypeFromLocation());
     };
@@ -434,7 +462,10 @@ export default function App() {
   const navigate = (next: View, raceId?: string, year?: number) => {
     if (next !== 'prepare') setPrepareAutoCreate(false);
     if (next !== 'account') setAccountFocusImport(false);
-    if (next !== 'training') setFocusTrainingCurrentWeek(false);
+    if (next !== 'training') {
+      setFocusTrainingCurrentWeek(false);
+      setTrainingTab(null);
+    }
     if (next === 'register') {
       pushPath('/register');
       setView('register');
@@ -473,9 +504,24 @@ export default function App() {
     // и приложение застревает на странице знаний.
     window.history.pushState({ from: window.location.href }, '', `${withBase('/')}${hash}`);
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
+    if (next === 'training') setTrainingTab(null);
     setLearnSlug(null);
     setLearnType(null);
     setView(next);
+  };
+
+  const openTrainingTab = (tab: TrainingTab) => {
+    const hash = `#/training?tab=${tab}`;
+    window.history.pushState(
+      { from: window.location.href },
+      '',
+      `${withBase('/')}${hash}`
+    );
+    setFocusRaceId(null);
+    setTrainingTab(tab);
+    setLearnSlug(null);
+    setLearnType(null);
+    setView('training');
   };
 
   if (loading && !(hasSeed && view === 'learn')) {
@@ -697,6 +743,7 @@ export default function App() {
         proPlansEnabled={proPlansEnabled}
         focusCurrentWeek={focusTrainingCurrentWeek}
         onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
+        initialTab={trainingTab}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenImport={() => {
@@ -786,6 +833,22 @@ export default function App() {
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
       onOpenTraining={() => navigate('training')}
+      onOpenFitness={
+        !proPlansEnabled ||
+        hasProAccess ||
+        user.role === 'owner' ||
+        user.role === 'admin'
+          ? () => openTrainingTab('fitness')
+          : undefined
+      }
+      onOpenTotals={
+        !proPlansEnabled ||
+        hasProAccess ||
+        user.role === 'owner' ||
+        user.role === 'admin'
+          ? () => openTrainingTab('totals')
+          : undefined
+      }
       onOpenPlan={() => {
         setFocusTrainingCurrentWeek(true);
         navigate('training');

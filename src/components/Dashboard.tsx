@@ -115,6 +115,10 @@ interface Props {
   onOpenNotes: () => void;
   onOpenRace: () => void;
   onOpenAccount: () => void;
+  /** Открыть вкладку «Форма» в тренировках (если тариф позволяет). */
+  onOpenFitness?: () => void;
+  /** Открыть вкладку «Итоги» в тренировках (если тариф позволяет). */
+  onOpenTotals?: () => void;
 }
 
 const KIND_FORMS: Record<string, [string, string, string]> = {
@@ -453,6 +457,8 @@ export default function Dashboard({
   onOpenPlan,
   onOpenNotes,
   onOpenAccount,
+  onOpenFitness,
+  onOpenTotals,
 }: Props) {
   const [days, setDays] = useState(getSummaryDays);
   const initialSummary = getCachedSummary(userId, getSummaryDays());
@@ -1127,6 +1133,20 @@ export default function Dashboard({
 
             </>
           )}
+          {onOpenTotals && (
+            <div className="dash-open-row">
+              <Button
+                size="small"
+                text
+                className="dash-open-btn"
+                aria-label="Открыть итоги"
+                onClick={onOpenTotals}
+              >
+                <span>Открыть</span>
+                <AppIcon name="chevron_right" size={16} />
+              </Button>
+            </div>
+          )}
         </article>
 
         {progression?.next && (
@@ -1574,6 +1594,20 @@ export default function Dashboard({
                 <span>
                   Напряжение <b>{fmtNum(load.extras.strain ?? 0)}</b>
                 </span>
+              </div>
+            )}
+            {onOpenFitness && (
+              <div className="dash-open-row">
+                <Button
+                  size="small"
+                  text
+                  className="dash-open-btn"
+                  aria-label="Открыть форму"
+                  onClick={onOpenFitness}
+                >
+                  <span>Открыть</span>
+                  <AppIcon name="chevron_right" size={16} />
+                </Button>
               </div>
             )}
           </article>

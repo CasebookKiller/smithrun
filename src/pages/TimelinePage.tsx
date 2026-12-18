@@ -20,6 +20,8 @@ interface Props {
   onOpenRace: () => void;
   onOpenPrepare: (raceId?: string) => void;
   onOpenTraining: () => void;
+  onOpenFitness?: () => void;
+  onOpenTotals?: () => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
   onOpenYear: (year: number) => void;
@@ -32,6 +34,8 @@ export default function TimelinePage({
   onOpenRace,
   onOpenPrepare,
   onOpenTraining,
+  onOpenFitness,
+  onOpenTotals,
   onOpenPlan,
   onOpenNotes,
   onOpenYear,
@@ -188,6 +192,8 @@ export default function TimelinePage({
           onOpenPlan={onOpenPlan}
           onOpenNotes={onOpenNotes}
           onOpenAccount={onOpenAccount}
+          onOpenFitness={onOpenFitness}
+          onOpenTotals={onOpenTotals}
         />
         <KnowledgeCard />
       </main>

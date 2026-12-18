@@ -18685,3 +18685,25 @@ button.dash-bar-col {
     font-size: 0.7rem;
   }
 }
+
+/* Ссылка «Открыть» из виджетов главной на вкладки тренировок */
+.dash-open-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.dash-open-btn.p-button {
+  padding: 0.05rem 0.1rem;
+  color: #e8a838;
+  font-size: 0.76rem;
+  gap: 0.1rem;
+}
+
+.dash-open-btn.p-button .p-button-label {
+  font-weight: 500;
+}
+
+.dash-open-btn.p-button .app-icon {
+  color: #e8a838;
+}
