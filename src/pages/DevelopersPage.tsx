@@ -31,9 +31,17 @@ const REST_ENDPOINTS: Array<{
   { method: 'GET', path: '/api/v1/planned-races', scope: 'read:plan', description: 'Планируемые старты' },
   { method: 'GET', path: '/api/v1/forecast', scope: 'read:plan', description: 'Прогноз на дистанцию по модели формы v2' },
   { method: 'GET', path: '/api/v1/race-results', scope: 'read:races', description: 'Подтверждённые результаты стартов' },
+  { method: 'GET', path: '/api/v1/context', scope: 'read:*', description: 'Единый контекст для агента: профиль, форма, план, старты, последние пробежки' },
+  { method: 'PATCH', path: '/api/v1/activities/:id/feedback', scope: 'write:activities', description: 'RPE, заметка и кроссовки у завершённой пробежки' },
+  { method: 'POST', path: '/api/v1/wellness', scope: 'write:wellness', description: 'Запись wellness: вес, пульс покоя, HRV, сон, готовность' },
+  { method: 'POST', path: '/api/v1/plan/workouts', scope: 'write:plan', description: 'Добавить до 60 тренировок в активный план (атомарно)' },
+  { method: 'POST', path: '/api/v1/plan/workouts/move', scope: 'write:plan', description: 'Сдвинуть будущие тренировки плана на N дней' },
+  { method: 'PATCH', path: '/api/v1/plan/workouts/:id', scope: 'write:plan', description: 'Изменить будущую тренировку активного плана' },
+  { method: 'DELETE', path: '/api/v1/plan/workouts/:id', scope: 'write:plan', description: 'Удалить будущую тренировку активного плана' },
 ];
 
 const MCP_TOOLS = [
+  'get_athlete_context',
   'get_profile',
   'get_fitness',
   'get_form_projection',
@@ -51,6 +59,18 @@ const MCP_TOOLS = [
   'get_planned_races',
   'get_forecast',
   'get_race_results',
+  'update_activity_feedback',
+  'log_wellness',
+  'create_plan_workouts',
+  'update_planned_workout',
+  'move_planned_workouts',
+  'delete_planned_workout',
+];
+
+const MCP_PROMPTS = [
+  ['review_week', 'разбор недели: план, форма, выводы и совет'],
+  ['build_plan', 'сборка плана подготовки к старту'],
+  ['adapt_plan', 'адаптация плана под болезнь, поездку или усталость'],
 ];
 
 const MCP_RESOURCES = [
@@ -67,10 +87,10 @@ const SCOPES = [
   ['read:fitness', 'нагрузка, форма, кривые, рекорды, итоги'],
   ['read:plan', 'план, старты, прогноз'],
   ['read:races', 'результаты стартов'],
-  ['write:activities', 'RPE, заметки и кроссовки у пробежек (в следующих обновлениях)'],
-  ['write:wellness', 'запись wellness (в следующих обновлениях)'],
-  ['write:plan', 'будущие тренировки плана (в следующих обновлениях)'],
-  ['write:profile', 'пороги и зоны (в следующих обновлениях)'],
+  ['write:activities', 'RPE, заметки и кроссовки у пробежек'],
+  ['write:wellness', 'запись wellness: вес, пульс покоя, HRV, сон, готовность'],
+  ['write:plan', 'будущие тренировки активного плана'],
+  ['write:profile', 'резерв под обновление порогов и зон'],
 ];
 
 export default function DevelopersPage({
@@ -108,9 +128,9 @@ export default function DevelopersPage({
           <p className="dev-lead">
             СмитРан отдаёт ваши тренировочные данные через собственный REST API
             v1 и MCP-сервер. Доступ — по персональному токену (Personal Access
-            Token) и через тариф «СмитРан Про». Сейчас доступны инструменты
-            чтения; write-скоупы уже можно выдать токену — запись появится в
-            следующих обновлениях.
+            Token) и через тариф «СмитРан Про». Агент может читать аналитику,
+            записывать RPE/заметки, wellness и планировать только будущие
+            тренировки — история и завершённые пробежки не переписываются.
           </p>
 
           <div className="dev-callout">
@@ -193,7 +213,8 @@ export default function DevelopersPage({
             Streamable HTTP, JSON-RPC 2.0, авторизация тем же Bearer-токеном.
             Поддерживаются <code>initialize</code>, <code>tools/list</code>,{' '}
             <code>tools/call</code>, <code>resources/list</code>,{' '}
-            <code>resources/read</code>, <code>ping</code>.
+            <code>resources/read</code>, <code>prompts/list</code>,{' '}
+            <code>prompts/get</code>, <code>ping</code>.
           </p>
           <pre className="dev-code"><code>{`{
   "mcpServers": {
@@ -212,12 +233,17 @@ export default function DevelopersPage({
             Добавьте MCP-сервер в конфиг OpenCode (<code>opencode.json</code>):
           </p>
           <pre className="dev-code"><code>{`{
+  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "smithrun": {
-      "type": "remote",
-      "url": "https://api.smthrun.ru/mcp",
-      "headers": {
-        "Authorization": "Bearer smr_pat_…"
+    "servers": {
+      "smithrun": {
+        "type": "remote",
+        "url": "https://api.smthrun.ru/mcp",
+        "oauth": false,
+        "protocol": "legacy",
+        "headers": {
+          "Authorization": "Bearer smr_pat_…"
+        }
       }
     }
   }
@@ -236,6 +262,16 @@ export default function DevelopersPage({
               <div key={resource.uri} className="dev-scope-row">
                 <code>{resource.uri}</code>
                 <span>{resource.description}</span>
+              </div>
+            ))}
+          </div>
+
+          <h3>Готовые промпты MCP</h3>
+          <div className="dev-scope-list">
+            {MCP_PROMPTS.map(([name, description]) => (
+              <div key={name} className="dev-scope-row">
+                <code>{name}</code>
+                <span>{description}</span>
               </div>
             ))}
           </div>

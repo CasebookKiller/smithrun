@@ -177,12 +177,17 @@ export default function ApiAccessCard({
   const activeTokens = tokens.filter((token) => !token.revokedAt);
   const openCodeConfig = JSON.stringify(
     {
+      $schema: 'https://opencode.ai/config.json',
       mcp: {
-        smithrun: {
-          type: 'remote',
-          url: `${API_BASE}/mcp`,
-          headers: {
-            Authorization: `Bearer ${newToken ?? 'smr_pat_…'}`,
+        servers: {
+          smithrun: {
+            type: 'remote',
+            url: `${API_BASE}/mcp`,
+            oauth: false,
+            protocol: 'legacy',
+            headers: {
+              Authorization: `Bearer ${newToken ?? 'smr_pat_…'}`,
+            },
           },
         },
       },
@@ -330,8 +335,9 @@ export default function ApiAccessCard({
             </div>
             <div className="account-hint">
               Токены со сроком автоматически перестают работать в указанную
-              дату. Права записи (write-скоупы) уже можно выдать агенту —
-              write-инструменты появятся в следующем обновлении.
+              дату. Write-скоупы позволяют агенту менять RPE/заметки и
+              кроссовки у пробежек, записывать wellness и редактировать только
+              будущие тренировки плана.
             </div>
 
             {activeTokens.length > 0 ? (

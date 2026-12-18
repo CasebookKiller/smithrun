@@ -494,7 +494,7 @@ const devFooter = `<footer class="landing-footer"><span>СмитРан · раз
 const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry dev-entry">
   <div class="landing-kicker">Разработчикам</div>
   <h1>API и MCP для агентов</h1>
-  <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ — по персональному токену (Personal Access Token) и через тариф «СмитРан Про». Сейчас доступны инструменты чтения; write-скоупы уже можно выдать токену — запись появится в следующих обновлениях.</p>
+  <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ — по персональному токену (Personal Access Token) и через тариф «СмитРан Про». Агент может читать аналитику, записывать RPE/заметки, wellness и планировать только будущие тренировки — история и завершённые пробежки не переписываются.</p>
   <div class="dev-callout"><b>Быстрый старт</b><ol>
     <li>Откройте Аккаунт → «API и MCP для агентов».</li>
     <li>Создайте персональный токен — он показывается один раз.</li>
@@ -518,9 +518,13 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
     <li><code>GET /api/v1/pace-curve</code>, <code>/best-efforts</code>, <code>/hr-curve</code></li>
     <li><code>GET /api/v1/totals</code>, <code>/compare</code></li>
     <li><code>GET /api/v1/plan</code>, <code>/planned-races</code>, <code>/forecast</code>, <code>/race-results</code></li>
+    <li><code>GET /api/v1/context</code> — единый контекст для агента</li>
+    <li><code>PATCH /api/v1/activities/:id/feedback</code> — RPE, заметка, кроссовки (<code>write:activities</code>)</li>
+    <li><code>POST /api/v1/wellness</code> — запись wellness (<code>write:wellness</code>)</li>
+    <li><code>POST /api/v1/plan/workouts</code>, <code>/move</code>, <code>PATCH</code>/<code>DELETE /api/v1/plan/workouts/:id</code> — будущие тренировки (<code>write:plan</code>)</li>
   </ul>
   <h2>MCP-сервер</h2>
-  <p>Streamable HTTP JSON-RPC 2.0: <code>https://api.smthrun.ru/mcp</code>, авторизация тем же Bearer-токеном. Поддерживаются <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, <code>resources/read</code>.</p>
+  <p>Streamable HTTP JSON-RPC 2.0: <code>https://api.smthrun.ru/mcp</code>, авторизация тем же Bearer-токеном. Поддерживаются <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, <code>resources/read</code>, <code>prompts/list</code>, <code>prompts/get</code>.</p>
   <pre class="dev-code"><code>{
   "mcpServers": {
     "smithrun": {
@@ -532,15 +536,20 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
 }</code></pre>
   <h3>OpenCode</h3>
   <pre class="dev-code"><code>{
+  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "smithrun": {
-      "type": "remote",
-      "url": "https://api.smthrun.ru/mcp",
-      "headers": { "Authorization": "Bearer smr_pat_…" }
+    "servers": {
+      "smithrun": {
+        "type": "remote",
+        "url": "https://api.smthrun.ru/mcp",
+        "oauth": false,
+        "protocol": "legacy",
+        "headers": { "Authorization": "Bearer smr_pat_…" }
+      }
     }
   }
 }</code></pre>
-  <p>Инструменты: get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>.</p>
+  <p>Инструменты: get_athlete_context, get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results, update_activity_feedback, log_wellness, create_plan_workouts, update_planned_workout, move_planned_workouts, delete_planned_workout. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>. Промпты: review_week, build_plan, adapt_plan.</p>
   <h2>Календарь тренировок (.ics)</h2>
   <p><code>https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…</code> — подписка на тренировки плана и старты в Google/Apple/Outlook.</p>
 </article></main>${devFooter}</div>`;
