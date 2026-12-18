@@ -19420,3 +19420,117 @@ button.dash-bar-col {
     align-items: flex-start;
   }
 }
+
+/* Сравнение пробежек: выбор через диалог со списком и галочками */
+.compare-pick-value {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.25rem 0.1rem;
+  border: 0;
+  background: transparent;
+  color: #f2f4f8;
+  font: inherit;
+  font-size: 0.79rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compare-pick-value > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-pick-value .app-icon {
+  flex: 0 0 auto;
+  color: #8b93a7;
+}
+
+.compare-pick-value:hover .app-icon {
+  color: #f1c675;
+}
+
+.compare-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.compare-dialog-hint {
+  font-size: 0.77rem;
+  color: #8b93a7;
+}
+
+.compare-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: min(58vh, 460px);
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.compare-pick-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.028);
+  color: #f2f4f8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compare-pick-option:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.compare-pick-option.is-selected {
+  border-color: rgba(232, 168, 56, 0.4);
+  background: rgba(232, 168, 56, 0.07);
+}
+
+.compare-pick-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #0f131b;
+}
+
+.compare-pick-check.is-on {
+  border-color: #e8a838;
+  background: #e8a838;
+}
+
+.compare-pick-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.compare-pick-option-main b {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.compare-pick-option-main small {
+  font-size: 0.7rem;
+  color: #8b93a7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

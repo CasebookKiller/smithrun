@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 
 import {
   api,
@@ -127,7 +128,6 @@ export default function TotalsPanel({
             </p>
           </div>
         </div>
-        {headerAction && <div className="stats-actions">{headerAction}</div>}
 
         <div className="totals-controls">
           <div className="fitness-range" role="group" aria-label="Период">
@@ -249,6 +249,11 @@ export default function TotalsPanel({
                     );
                   })}
                 </div>
+                {headerAction && (
+                  <div className="stats-actions stats-actions--after-chart">
+                    {headerAction}
+                  </div>
+                )}
                 <div className="totals-table">
                   <div className="totals-row totals-row--head">
                     <span>Период</span>
@@ -310,6 +315,7 @@ function CompareSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompareRunsData | null>(null);
+  const [pickerSide, setPickerSide] = useState<'a' | 'b' | null>(null);
 
   useEffect(() => {
     api
@@ -346,6 +352,22 @@ function CompareSection() {
   const optionLabel = (run: TrainingRun): string =>
     `${fmtShort(run.date)} · ${km(run.distanceKm)}` +
     (run.paceSecPerKm != null ? ` · ${fmtSec(run.paceSecPerKm)}/км` : '');
+
+  const selectedA = runs.find((run) => run.trackId === a) ?? null;
+  const selectedB = runs.find((run) => run.trackId === b) ?? null;
+
+  const chooseRun = (trackId: string) => {
+    if (!pickerSide) return;
+    if (pickerSide === 'a') {
+      if (trackId === b) setB(a);
+      setA(trackId);
+    } else {
+      if (trackId === a) setA(b);
+      setB(trackId);
+    }
+    setResult(null);
+    setPickerSide(null);
+  };
 
   const sideCard = (
     side: 'a' | 'b',
@@ -398,21 +420,20 @@ function CompareSection() {
       ) : (
         <>
           <div className="compare-pickers">
-            <label className="compare-pick compare-pick--a">
+            <div className="compare-pick compare-pick--a">
               <span className="compare-pick-tag">A</span>
-              <select
-                className="compare-select"
-                aria-label="Первая пробежка"
-                value={a}
-                onChange={(e) => setA(e.target.value)}
+              <button
+                type="button"
+                className="compare-pick-value"
+                aria-label="Выбрать первую пробежку"
+                onClick={() => setPickerSide('a')}
               >
-                {runs.map((run) => (
-                  <option key={run.trackId} value={run.trackId}>
-                    {optionLabel(run)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>
+                  {selectedA ? optionLabel(selectedA) : 'Выбрать пробежку'}
+                </span>
+                <AppIcon name="expand_more" size={18} />
+              </button>
+            </div>
             <button
               type="button"
               className="compare-swap"
@@ -422,21 +443,20 @@ function CompareSection() {
             >
               <AppIcon name="swap_horiz" size={18} />
             </button>
-            <label className="compare-pick compare-pick--b">
+            <div className="compare-pick compare-pick--b">
               <span className="compare-pick-tag">B</span>
-              <select
-                className="compare-select"
-                aria-label="Вторая пробежка"
-                value={b}
-                onChange={(e) => setB(e.target.value)}
+              <button
+                type="button"
+                className="compare-pick-value"
+                aria-label="Выбрать вторую пробежку"
+                onClick={() => setPickerSide('b')}
               >
-                {runs.map((run) => (
-                  <option key={run.trackId} value={run.trackId}>
-                    {optionLabel(run)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <span>
+                  {selectedB ? optionLabel(selectedB) : 'Выбрать пробежку'}
+                </span>
+                <AppIcon name="expand_more" size={18} />
+              </button>
+            </div>
           </div>
           <div className="compare-actions">
             <Button
@@ -538,6 +558,70 @@ function CompareSection() {
               )}
             </div>
           )}
+
+          <Dialog
+            visible={pickerSide != null}
+            onHide={() => setPickerSide(null)}
+            header={
+              pickerSide === 'a'
+                ? 'Пробежка A'
+                : pickerSide === 'b'
+                  ? 'Пробежка B'
+                  : 'Выбрать пробежку'
+            }
+            className="compare-dialog mobile-compact-dialog"
+            style={{ width: '420px', maxWidth: '94vw' }}
+            modal
+          >
+            <div className="compare-dialog-body">
+              <div className="compare-dialog-hint">
+                Отметьте пробежку для сравнения — список последних
+                тренировок.
+              </div>
+              <div className="compare-pick-list" role="listbox">
+                {runs.map((run) => {
+                  const selected =
+                    pickerSide === 'a'
+                      ? run.trackId === a
+                      : run.trackId === b;
+                  return (
+                    <button
+                      key={run.trackId}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      className={`compare-pick-option${
+                        selected ? ' is-selected' : ''
+                      }`}
+                      onClick={() => chooseRun(run.trackId)}
+                    >
+                      <span
+                        className={`compare-pick-check${
+                          selected ? ' is-on' : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {selected && <AppIcon name="check" size={14} />}
+                      </span>
+                      <span className="compare-pick-option-main">
+                        <b>
+                          {fmtShort(run.date)} · {km(run.distanceKm)}
+                        </b>
+                        <small>
+                          {run.paceSecPerKm != null
+                            ? `${fmtSec(run.paceSecPerKm)}/км`
+                            : '—'}
+                          {' · '}
+                          {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
+                          {run.name ? ` · ${run.name}` : ''}
+                        </small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Dialog>
         </>
       )}
     </div>
