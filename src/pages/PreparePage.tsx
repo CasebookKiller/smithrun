@@ -1691,18 +1691,22 @@ export default function PreparePage({
         <>
         {proPlansEnabled && billingAccess && !isProAccess && (
           <div className="prep-panel billing-start-hint">
-            <div className="prep-panel-body">
-              <div className="prep-hint">
-                Тариф «Старт»: 5 км без лимита, один активный план на
-                полумарафон или марафон, до трёх планов на 10 км.
-                Промежуточные B/C и дополнительные планы — в «СмитРан Про».
+            <div className="billing-start-hint-body">
+              <span className="billing-start-hint-icon" aria-hidden="true">
+                <AppIcon name="military_tech" size={18} />
+              </span>
+              <div className="billing-start-hint-text">
+                <b>Тариф «Старт»</b>
+                <span>
+                  5 км без лимита · один активный план на полумарафон или
+                  марафон · до трёх планов на 10 км. Промежуточные B/C и
+                  дополнительные планы — в «СмитРан Про».
+                </span>
               </div>
-              <div className="account-actions">
-                <Button size="small" text onClick={onOpenAccount}>
-                  <AppIcon name="military_tech" size={16} />
-                  <span>СмитРан Про</span>
-                </Button>
-              </div>
+              <Button size="small" text onClick={onOpenAccount}>
+                <span>СмитРан Про</span>
+                <AppIcon name="chevron_right" size={16} />
+              </Button>
             </div>
           </div>
         )}
