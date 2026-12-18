@@ -1,7 +1,7 @@
 // src/components/BestEffortsPanel.tsx
 //
 // «Лучшие»: best efforts по дистанциям, кривая темпа, Critical Speed / D′
-// и кривая пульса. Считается собственным движком СмитРан.
+// и пульс на отрезках. Считается собственным движком СмитРан.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -228,7 +228,7 @@ export default function BestEffortsPanel() {
             <h2 className="fitness-title">Лучшие усилия и кривые</h2>
             <p className="fitness-sub">
               Лучшие отрезки по дистанциям из сохранённых потоков, кривая
-              темпа, Critical Speed / D′ и кривая пульса.
+              темпа, Critical Speed / D′ и пульс на отрезках.
             </p>
           </div>
           <div className="fitness-range" role="group" aria-label="Период">
@@ -345,9 +345,9 @@ export default function BestEffortsPanel() {
         {hr && hr.points.length > 0 && (
           <div className="fitness-section">
             <div className="fitness-section-head">
-              <span>Кривая пульса</span>
+              <span>Пульс на отрезках</span>
               <span className="fitness-muted">
-                лучший средний пульс за отрезок (не максимальный пульс)
+                максимум среднего пульса, удержанного за отрезок (не мгновенный HRmax)
               </span>
             </div>
             <div className="efforts-hr-grid">
