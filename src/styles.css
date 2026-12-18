@@ -20588,3 +20588,18 @@ button.dash-bar-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Ссылки в карточках Аккаунта — в стиле остальных публичных ссылок */
+.account-card a,
+.account-hint a {
+  color: #e8a838;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.62);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.account-card a:hover,
+.account-hint a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
