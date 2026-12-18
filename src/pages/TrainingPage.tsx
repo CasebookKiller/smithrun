@@ -35,6 +35,7 @@ import LogoSpinner from '../components/LogoSpinner';
 
 interface Props {
   isOwner: boolean;
+  proAccess?: boolean;
   focusCurrentWeek?: boolean;
   onFocusCurrentWeekHandled?: () => void;
   onBack: () => void;
@@ -135,6 +136,7 @@ function stridePace(secPer100m: number): string {
 
 export default function TrainingPage({
   isOwner,
+  proAccess = false,
   focusCurrentWeek = false,
   onFocusCurrentWeekHandled,
   onBack,
@@ -413,7 +415,7 @@ export default function TrainingPage({
           {[
             { key: 'plan' as const, label: 'План' },
             { key: 'runs' as const, label: 'Пробежки' },
-            ...(isOwner
+            ...(isOwner || proAccess
               ? [
                   { key: 'strength' as const, label: 'Силовые' },
                   { key: 'daily' as const, label: 'Питание' },
@@ -447,6 +449,7 @@ export default function TrainingPage({
             <ForecastDataNote onOpenAccount={onOpenImport} />
             <GlobalPlanView
               isOwner={isOwner}
+              proAccess={proAccess}
               onOpenPrepare={onOpenPrepare}
               onOpenRace={onOpenRace}
               focusCurrentWeek={focusCurrentWeek}
@@ -456,11 +459,11 @@ export default function TrainingPage({
           </>
         )}
 
-        {tab === 'daily' && isOwner && <OwnerDaily />}
+        {tab === 'daily' && (isOwner || proAccess) && <OwnerDaily />}
 
         {tab === 'settings' && <TrainingParams isOwner={isOwner} />}
 
-        {tab === 'strength' && isOwner && <StrengthPanel />}
+        {tab === 'strength' && (isOwner || proAccess) && <StrengthPanel />}
 
         {tab === 'runs' && (
         <section className="prep-panel prep-panel-static">

@@ -1000,7 +1000,8 @@ export default function PreparePage({
   }, [proPlansEnabled]);
 
   const isProAccess =
-    !proPlansEnabled || billingAccess?.isPro === true;
+    !proPlansEnabled ||
+    (billingAccess?.hasProAccess ?? billingAccess?.isPro) === true;
 
   const paywallText = (reason: string): string => {
     switch (reason) {
@@ -1092,7 +1093,11 @@ export default function PreparePage({
   const openCreate = () => {
     setEditingId(null);
     const base = newForm();
-    if (proPlansEnabled && billingAccess && !billingAccess.isPro) {
+    if (
+      proPlansEnabled &&
+      billingAccess &&
+      !(billingAccess.hasProAccess ?? billingAccess.isPro)
+    ) {
       base.priority = 'A';
       base.planRole = 'main';
     }

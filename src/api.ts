@@ -116,6 +116,8 @@ export interface BillingState {
   };
   testMode: boolean;
   yookassaConfigured: boolean;
+  proPlansEnabled?: boolean;
+  hasProAccess?: boolean;
 }
 
 export interface Identity {

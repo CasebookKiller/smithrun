@@ -185,6 +185,7 @@ export default function App() {
   const [testAccessOpen, setTestAccessOpen] = useState(false);
   const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
+  const [hasProAccess, setHasProAccess] = useState(false);
   useScrollEdgeFade();
   const hasSeed = Boolean(
     (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
@@ -238,6 +239,32 @@ export default function App() {
   useEffect(() => {
     void loadConfig();
   }, [loadConfig]);
+
+  useEffect(() => {
+    if (!user) {
+      setHasProAccess(false);
+      return;
+    }
+    const isAdmin = user.role === 'owner' || user.role === 'admin';
+    if (!proPlansEnabled) {
+      setHasProAccess(isAdmin);
+      return;
+    }
+    let alive = true;
+    api
+      .billingMe()
+      .then((res) => {
+        if (alive) {
+          setHasProAccess(res.hasProAccess === true || isAdmin);
+        }
+      })
+      .catch(() => {
+        if (alive) setHasProAccess(isAdmin);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user, proPlansEnabled]);
 
   // Внутренние ссылки знаний ведём без перезагрузки, чтобы сохранить SPA
   // и историю «назад»; для робота это обычные <a href>.
@@ -587,23 +614,35 @@ export default function App() {
   }
 
   if (view === 'report') {
+    if (user?.role !== 'owner' && !hasProAccess) {
+      return (
+        <div className="app-center">
+          <div className="dash-card dash-empty">
+            <span>PDF-отчёт доступен в «СмитРан Про».</span>
+            <Button size="small" onClick={() => navigate('account')}>
+              Открыть Аккаунт
+            </Button>
+          </div>
+        </div>
+      );
+    }
     return (
       <ReportPage
         brand={brand}
-        isOwner={user?.role === 'owner'}
+        isOwner={user?.role === 'owner' || hasProAccess}
         onBack={() => navigate('training')}
       />
     );
   }
 
   if (view === 'planner') {
-    if (user?.role !== 'owner') {
+    if (user?.role !== 'owner' && !hasProAccess) {
       return (
         <div className="app-center">
           <div className="dash-card dash-empty">
-            <span>Беговой дневник доступен только владельцу.</span>
-            <Button size="small" onClick={() => navigate('timeline')}>
-              На главную
+            <span>Беговой дневник доступен в «СмитРан Про».</span>
+            <Button size="small" onClick={() => navigate('account')}>
+              Открыть Аккаунт
             </Button>
           </div>
         </div>
@@ -635,6 +674,7 @@ export default function App() {
     return (
       <GlobalPlanPage
         isOwner={user?.role === 'owner'}
+        proAccess={hasProAccess}
         onBack={() => navigate('timeline')}
         onOpenPrepare={() => navigate('prepare')}
         onOpenRace={(raceId) => navigate('prepare', raceId)}
@@ -647,6 +687,7 @@ export default function App() {
     return (
       <TrainingPage
         isOwner={user?.role === 'owner'}
+        proAccess={hasProAccess}
         focusCurrentWeek={focusTrainingCurrentWeek}
         onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
         onBack={() => navigate('timeline')}

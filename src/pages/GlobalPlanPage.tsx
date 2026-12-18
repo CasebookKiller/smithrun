@@ -18,6 +18,7 @@ import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 
 interface Props {
   isOwner: boolean;
+  proAccess?: boolean;
   onBack: () => void;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
@@ -26,6 +27,7 @@ interface Props {
 
 interface ViewProps {
   isOwner: boolean;
+  proAccess?: boolean;
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
   focusCurrentWeek?: boolean;
@@ -153,6 +155,7 @@ function diffPlans(prev: GlobalPlan | null, next: GlobalPlan): string[] {
 
 export function GlobalPlanView({
   isOwner,
+  proAccess = false,
   onOpenPrepare,
   onOpenRace,
   focusCurrentWeek = false,
@@ -423,7 +426,7 @@ export function GlobalPlanView({
                 </div>
               </div>
 
-              {isOwner && (
+              {(isOwner || proAccess) && (
                 <div className="plan-report-entry">
                   <Button
                     size="small"
@@ -695,7 +698,7 @@ export function GlobalPlanView({
                   </div>
                 </details>
 
-            {isOwner && (
+            {(isOwner || proAccess) && (
               <details className="prep-panel stability-panel">
                 <summary className="prep-panel-head">
                   <AppIcon name="accessibility_new" size={18} />
@@ -838,6 +841,7 @@ function mergeCurrentWeek(plan: GlobalPlan, saved: GlobalPlan | null): GlobalPla
 
 export default function GlobalPlanPage({
   isOwner,
+  proAccess = false,
   onBack,
   onOpenPrepare,
   onOpenRace,
@@ -859,6 +863,7 @@ export default function GlobalPlanPage({
       <main className="timeline-main">
         <GlobalPlanView
           isOwner={isOwner}
+          proAccess={proAccess}
           onOpenPrepare={onOpenPrepare}
           onOpenRace={onOpenRace}
         />
