@@ -672,7 +672,16 @@ export default function TrainingPage({
                       <span className="prep-run-date">
                         {fmtShort(run.date)}
                       </span>
-                      <span className="prep-run-km">{km(run.distanceKm)}</span>
+                      <span className="prep-run-km-wrap">
+                        <span className="prep-run-km">{km(run.distanceKm)}</span>
+                        {run.effort && (
+                          <span
+                            className={`run-effort run-effort--${run.effort}`}
+                          >
+                            {EFFORT_LABELS[run.effort] ?? run.effort}
+                          </span>
+                        )}
+                      </span>
                       <span>
                         {run.paceSecPerKm != null
                           ? `${fmt(run.paceSecPerKm)}/км`
@@ -746,13 +755,6 @@ export default function TrainingPage({
                             )}
                           </div>
                         )}
-                      {run.effort && (
-                        <span
-                          className={`run-effort run-effort--${run.effort}`}
-                        >
-                          {EFFORT_LABELS[run.effort] ?? run.effort}
-                        </span>
-                      )}
                       {(run.stridesCount ?? 0) >= 3 && (
                         <span
                           className="run-strides-badge"

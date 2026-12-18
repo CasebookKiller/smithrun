@@ -1627,9 +1627,22 @@ body::before {
   color: #8b93a7;
 }
 
+.prep-run-km-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
 .prep-run-km {
   color: #e8a838;
   white-space: nowrap;
+}
+
+.prep-run-km-wrap .run-effort {
+  font-size: 0.63rem;
+  padding: 0.06rem 0.35rem;
 }
 
 .prep-run-hr {
