@@ -148,6 +148,7 @@ export default function TrainingPage({
   onOpenRace,
   onHome,
 }: Props) {
+  const canSeeAnalytics = !proPlansEnabled || isOwner || proAccess;
   const [runs, setRuns] = useState<TrainingRun[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [runsError, setRunsError] = useState<string | null>(null);  // Ошибка «нет устройства» — показываем не текст, а действие.
@@ -845,7 +846,8 @@ export default function TrainingPage({
               }}
             />
 
-            {detail.summary.strides &&
+            {canSeeAnalytics &&
+              detail.summary.strides &&
               detail.summary.strides.count >= 3 && (
                 <div className="run-strides">
                   <div className="run-strides-head">
@@ -877,7 +879,19 @@ export default function TrainingPage({
                 </div>
               )}
 
-            {detail.detail ? (
+            {!canSeeAnalytics ? (
+              <div className="run-analytics-locked">
+                <AppIcon name="lock" size={18} />
+                <b>Расширенная аналитика — в «СмитРан Про»</b>
+                <span>
+                  Графики пульса, темпа и высоты по секундам, сплиты по
+                  километрам и список ускорений.
+                </span>
+                <Button size="small" text onClick={onOpenAccount}>
+                  Открыть Аккаунт
+                </Button>
+              </div>
+            ) : detail.detail ? (
               <>
                 {detail.detail.hr.some((v) => v != null) && (
                   <RunChart

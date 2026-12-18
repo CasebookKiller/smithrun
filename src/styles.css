@@ -5245,6 +5245,30 @@ body::before {
   justify-content: center;
 }
 
+/* Заглушка расширенной аналитики пробежки в бесплатном тарифе */
+.run-analytics-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 11px;
+  border: 1px dashed rgba(232, 168, 56, 0.4);
+  background: rgba(232, 168, 56, 0.06);
+  color: #b9c0d0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.run-analytics-locked b {
+  color: #f1c675;
+  font-size: 0.86rem;
+}
+
+.run-analytics-locked .p-button {
+  padding-left: 0;
+}
+
 /* Подсказка бесплатного тарифа на экране «Забеги» */
 .billing-start-hint {
   border-color: rgba(232, 168, 56, 0.25);
