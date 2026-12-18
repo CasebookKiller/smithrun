@@ -10,7 +10,7 @@ import legal from '../content/legal.json';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { useSeo } from '../lib/seo';
-import { withBase } from '../lib/router';
+import { learnPath, withBase } from '../lib/router';
 
 const seller = legal.seller;
 const prices = legal.prices;
@@ -34,11 +34,13 @@ function LegalShell({ children }: { children: ReactNode }) {
       </header>
       <main className="knowledge-main">{children}</main>
       <footer className="landing-footer">
-        <span>СмитРан · беговой сервис</span>
+        <span>СмитРан · беговой журнал</span>
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
         <a href={withBase('/developers')}>Разработчикам</a>
+        <a href={learnPath(null, 'article')}>Статьи</a>
+        <a href={learnPath(null, 'term')}>Энциклопедия</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
     </div>

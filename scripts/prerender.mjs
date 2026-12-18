@@ -122,14 +122,14 @@ const knowledgeHeader = `<header class="landing-header">
   <nav class="landing-nav"><a href="${base}/">На главную</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/learn">Статьи</a><a href="${base}/learn">Энциклопедия</a><a href="${base}/developers">Разработчикам</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
   <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a></nav>
   <a class="landing-login" href="${base}/#/">Войти</a>
 </header>`;
-const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой сервис</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой журнал</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
   let html = template;
@@ -365,7 +365,7 @@ for (const item of items) {
 
 
 // Политика конфиденциальности — статическая копия для роботов
-const privacyBody = `<main class="knowledge-main"><article class="knowledge-entry">
+const privacyBody = `<div class="knowledge-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry">
   <h1>Политика конфиденциальности</h1>
   <div class="knowledge-meta">действует с 11 декабря 2026</div>
   <div class="knowledge-body">
@@ -388,7 +388,7 @@ const privacyBody = `<main class="knowledge-main"><article class="knowledge-entr
     <h2>Cookies и аналитика</h2>
     <p>Cookies нужны для входа, Метрика — для статистики посещений.</p>
   </div>
-</article></main>`;
+</article></main>${legalFooter}</div>`;
 
 await writePage(
   'privacy',
@@ -490,7 +490,7 @@ await writePage(
 );
 
 // Документация для разработчиков и LLM-агентов (статическая версия)
-const devFooter = `<footer class="landing-footer"><span>СмитРан · разработчикам</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/learn">Статьи</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const devFooter = `<footer class="landing-footer"><span>СмитРан · разработчикам</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry dev-entry">
   <div class="landing-kicker">Разработчикам</div>
   <h1>API и MCP для агентов</h1>
