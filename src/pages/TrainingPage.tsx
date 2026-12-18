@@ -36,6 +36,7 @@ import LogoSpinner from '../components/LogoSpinner';
 interface Props {
   isOwner: boolean;
   proAccess?: boolean;
+  proPlansEnabled?: boolean;
   focusCurrentWeek?: boolean;
   onFocusCurrentWeekHandled?: () => void;
   onBack: () => void;
@@ -137,6 +138,7 @@ function stridePace(secPer100m: number): string {
 export default function TrainingPage({
   isOwner,
   proAccess = false,
+  proPlansEnabled = false,
   focusCurrentWeek = false,
   onFocusCurrentWeekHandled,
   onBack,
@@ -1138,12 +1140,14 @@ export default function TrainingPage({
         visible={cardOpen && detail != null}
         onHide={() => setCardOpen(false)}
         run={detail}
+        allowHideLogo={isOwner || proAccess || !proPlansEnabled}
       />
 
       {isOwner && (
         <PeriodCardDialog
           visible={periodCardOpen}
           onHide={() => setPeriodCardOpen(false)}
+          allowHideLogo={isOwner || proAccess || !proPlansEnabled}
         />
       )}
     </div>

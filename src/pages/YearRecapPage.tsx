@@ -15,11 +15,17 @@ import YearStorySlides from '../components/YearStorySlides';
 
 interface Props {
   year?: number;
+  allowHideLogo?: boolean;
   onBack: () => void;
   onHome: () => void;
 }
 
-export default function YearRecapPage({ year, onBack, onHome }: Props) {
+export default function YearRecapPage({
+  year,
+  allowHideLogo = false,
+  onBack,
+  onHome,
+}: Props) {
   const [recap, setRecap] = useState<YearRecap | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,6 +112,7 @@ export default function YearRecapPage({ year, onBack, onHome }: Props) {
           onHide={() => setCardOpen(false)}
           initialPeriod="year"
           initialAnchor={`${recap.year}-12-31`}
+          allowHideLogo={allowHideLogo}
         />
       )}
     </div>

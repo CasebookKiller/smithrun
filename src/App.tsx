@@ -664,6 +664,12 @@ export default function App() {
     return (
       <YearRecapPage
         year={yearFromHash()}
+        allowHideLogo={
+          !proPlansEnabled ||
+          hasProAccess ||
+          user?.role === 'owner' ||
+          user?.role === 'admin'
+        }
         onBack={() => navigate('timeline')}
         onHome={() => navigate('timeline')}
       />
@@ -688,6 +694,7 @@ export default function App() {
       <TrainingPage
         isOwner={user?.role === 'owner'}
         proAccess={hasProAccess}
+        proPlansEnabled={proPlansEnabled}
         focusCurrentWeek={focusTrainingCurrentWeek}
         onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
         onBack={() => navigate('timeline')}

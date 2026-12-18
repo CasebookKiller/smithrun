@@ -60,6 +60,29 @@ const PHASE_LABELS: Record<string, string> = {
 
 const WEEKDAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
+// Дискретные уровни хитмэпа — те же, что в слайдах «Итогов года»:
+// 0 — нет пробежки, 1–4 — насыщенность по доле от максимума периода.
+const HEAT_COLORS = [
+  'rgba(255, 255, 255, 0.06)',
+  'rgba(232, 168, 56, 0.28)',
+  'rgba(232, 168, 56, 0.5)',
+  'rgba(232, 168, 56, 0.75)',
+  '#f1c675',
+];
+const HEAT_COLORS_FRAMELESS = [
+  'rgba(10, 13, 19, 0.34)',
+  'rgba(232, 168, 56, 0.42)',
+  'rgba(232, 168, 56, 0.64)',
+  'rgba(232, 168, 56, 0.86)',
+  '#f4cd82',
+];
+
+function heatLevel(km: number, maxKm: number): number {
+  if (km <= 0) return 0;
+  const ratio = maxKm > 0 ? km / maxKm : 0;
+  return ratio > 0.65 ? 4 : ratio > 0.35 ? 3 : ratio > 0.15 ? 2 : 1;
+}
+
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
@@ -351,8 +374,10 @@ function drawFooter(
   H: number,
   margin: number,
   logo: HTMLImageElement | null,
-  format: CardFormat
+  format: CardFormat,
+  withoutBrand = false
 ): void {
+  if (withoutBrand) return;
   const cfg =
     format === 'story'
       ? { logoH: 74, bottom: 118, font: 32 }
@@ -697,28 +722,27 @@ function drawCalendarPanel(
           ? gridTop + gap
           : gridTop + (gridH - (singleRowCell - gap * 2)) / 2
         : gridTop + row * cellH + gap;
-    const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
-    if (day.actualKm > 0) {
-      ctx.fillStyle = rgba(GOLD, 0.24 + ratio * 0.72);
-      roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
-      ctx.fill();
-    } else {
-      ctx.fillStyle = frameless
-        ? 'rgba(10, 13, 19, 0.32)'
-        : 'rgba(255, 255, 255, 0.04)';
-      roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
-      ctx.fill();
-    }
+    const level = heatLevel(day.actualKm, maxKm);
+    ctx.fillStyle =
+      level === 0
+        ? frameless
+          ? 'rgba(10, 13, 19, 0.32)'
+          : 'rgba(255, 255, 255, 0.04)'
+        : frameless
+          ? HEAT_COLORS_FRAMELESS[level]
+          : HEAT_COLORS[level];
+    roundRect(ctx, cx, cy, cw, ch, Math.min(9, Math.min(cw, ch) * 0.22));
+    ctx.fill();
     const dayNum = Number(day.date.slice(8, 10));
     ctx.save();
     ctx.fillStyle =
-      day.actualKm > 0
-        ? ratio > 0.45
-          ? '#10141c'
-          : WHITE
-        : frameless
-          ? '#d5dae3'
-          : MUTED;
+      level >= 3
+        ? '#10141c'
+        : level > 0
+          ? WHITE
+          : frameless
+            ? '#d5dae3'
+            : MUTED;
     if (frameless) {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
       ctx.shadowBlur = 5;
@@ -795,13 +819,15 @@ function drawWeeksHeatmapPanel(
     const row = index % 7;
     const cx = ox + col * (cell + gap);
     const cy = oy + row * (cell + gap);
-    const ratio = day.actualKm > 0 ? Math.sqrt(day.actualKm / maxKm) : 0;
+    const level = heatLevel(day.actualKm, maxKm);
     ctx.fillStyle =
-      day.actualKm > 0
-        ? rgba(GOLD, frameless ? 0.42 + ratio * 0.58 : 0.24 + ratio * 0.74)
-        : frameless
+      level === 0
+        ? frameless
           ? 'rgba(10, 13, 19, 0.34)'
-          : 'rgba(255, 255, 255, 0.06)';
+          : 'rgba(255, 255, 255, 0.06)'
+        : frameless
+          ? HEAT_COLORS_FRAMELESS[level]
+          : HEAT_COLORS[level];
     const r = Math.min(3, cell * 0.25);
     if (r > 0.6) {
       roundRect(ctx, cx, cy, cell, cell, r);
@@ -963,7 +989,8 @@ function drawPeriodCard(
   logo: HTMLImageElement | null,
   photo: HTMLImageElement | null,
   title: string,
-  minimalInfo: boolean
+  minimalInfo: boolean,
+  withoutBrand: boolean
 ): void {
   const dims = CARD_DIMS[format];
   const { w: W, h: H } = dims;
@@ -1020,7 +1047,7 @@ function drawPeriodCard(
       // «Фото крупнее»: столбики или хитмэп без подложки, прямо на фоне.
       drawPeriodPanel(ctx, recap, view, rightX, 84, rightW, 398, true, true);
     }
-    drawFooter(ctx, W, H, margin, logo, format);
+    drawFooter(ctx, W, H, margin, logo, format, withoutBrand);
     return;
   }
 
@@ -1119,7 +1146,7 @@ function drawPeriodCard(
       true,
       true
     );
-    drawFooter(ctx, W, H, margin, logo, format);
+    drawFooter(ctx, W, H, margin, logo, format, withoutBrand);
     return;
   }
 
@@ -1189,7 +1216,7 @@ function drawPeriodCard(
   }
 
   drawFacts(ctx, facts, W, margin, format);
-  drawFooter(ctx, W, H, margin, logo, format);
+  drawFooter(ctx, W, H, margin, logo, format, withoutBrand);
 }
 
 export default function PeriodCardDialog({
@@ -1197,11 +1224,13 @@ export default function PeriodCardDialog({
   onHide,
   initialPeriod = 'week',
   initialAnchor,
+  allowHideLogo = false,
 }: {
   visible: boolean;
   onHide: () => void;
   initialPeriod?: RecapPeriod;
   initialAnchor?: string;
+  allowHideLogo?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -1216,6 +1245,7 @@ export default function PeriodCardDialog({
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
   const [minimalInfo, setMinimalInfo] = useState(false);
+  const [withoutLogo, setWithoutLogo] = useState(false);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1295,6 +1325,7 @@ export default function PeriodCardDialog({
       setNotice(null);
       setBgChoice(DEFAULT_BG);
       setPhoto(null);
+      setWithoutLogo(false);
       setCustomTitle(null);
       if (photoUrlRef.current) {
         URL.revokeObjectURL(photoUrlRef.current);
@@ -1340,7 +1371,8 @@ export default function PeriodCardDialog({
         logo,
         bgImage,
         cardTitle,
-        minimalInfo
+        minimalInfo,
+        allowHideLogo && withoutLogo
       );
     };
     void paint();
@@ -1355,6 +1387,8 @@ export default function PeriodCardDialog({
     background,
     cardTitle,
     minimalInfo,
+    withoutLogo,
+    allowHideLogo,
     repaintTick,
   ]);
 
@@ -1624,6 +1658,25 @@ export default function PeriodCardDialog({
                 Фото крупнее
               </button>
             </div>
+          </div>
+          <div className="share-card-group">
+            <span>Бренд</span>
+            {allowHideLogo ? (
+              <div className="share-card-chips">
+                <button
+                  type="button"
+                  className={withoutLogo ? 'is-on' : undefined}
+                  title="Убрать логотип и адрес сайта с карточки"
+                  onClick={() => setWithoutLogo((value) => !value)}
+                >
+                  Без логотипа
+                </button>
+              </div>
+            ) : (
+              <small className="share-card-format-hint">
+                Без логотипа — в «СмитРан Про»
+              </small>
+            )}
           </div>
           <div className="share-card-group share-card-group--wide">
             <span>Фон</span>

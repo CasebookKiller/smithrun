@@ -804,8 +804,10 @@ function drawFooter(
   H: number,
   margin: number,
   logo: HTMLImageElement | null,
-  format: CardFormat
+  format: CardFormat,
+  withoutBrand = false
 ): void {
+  if (withoutBrand) return;
   const cfg =
     format === 'story'
       ? { logoH: 74, bottom: 118, font: 32 }
@@ -1454,7 +1456,8 @@ function drawCard(
   logo: HTMLImageElement | null,
   photo: HTMLImageElement | null,
   title: string,
-  minimalInfo: boolean
+  minimalInfo: boolean,
+  withoutBrand: boolean
 ): void {
   const dims = CARD_DIMS[format];
   const { w: W, h: H } = dims;
@@ -1477,7 +1480,7 @@ function drawCard(
       title,
       minimalInfo
     );
-    drawFooter(ctx, W, H, 56, logo, format);
+    drawFooter(ctx, W, H, 56, logo, format, withoutBrand);
     return;
   }
 
@@ -1495,7 +1498,7 @@ function drawCard(
       margin,
       title
     );
-    drawFooter(ctx, W, H, margin, logo, format);
+    drawFooter(ctx, W, H, margin, logo, format, withoutBrand);
     return;
   }
 
@@ -1519,7 +1522,7 @@ function drawCard(
     drawStatsLayout(ctx, run, W, margin, format);
   }
 
-  drawFooter(ctx, W, H, margin, logo, format);
+  drawFooter(ctx, W, H, margin, logo, format, withoutBrand);
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -1544,10 +1547,12 @@ export default function ShareCardDialog({
   visible,
   onHide,
   run,
+  allowHideLogo = false,
 }: {
   visible: boolean;
   onHide: () => void;
   run: TrainingRunDetail | null;
+  allowHideLogo?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -1558,6 +1563,7 @@ export default function ShareCardDialog({
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
   const [minimalInfo, setMinimalInfo] = useState(false);
+  const [withoutLogo, setWithoutLogo] = useState(false);
   const [hideTrackEnds, setHideTrackEnds] = useState(true);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -1662,7 +1668,8 @@ export default function ShareCardDialog({
         logo,
         bgImage,
         cardTitle,
-        minimalInfo
+        minimalInfo,
+        allowHideLogo && withoutLogo
       );
     };
     void paint();
@@ -1679,6 +1686,8 @@ export default function ShareCardDialog({
     background,
     cardTitle,
     minimalInfo,
+    withoutLogo,
+    allowHideLogo,
     repaintTick,
   ]);
 
@@ -1687,6 +1696,7 @@ export default function ShareCardDialog({
       setNotice(null);
       setBgChoice(DEFAULT_BG);
       setPhoto(null);
+      setWithoutLogo(false);
       setCustomTitle(null);
       setHideTrackEnds(true);
       if (photoUrlRef.current) {
@@ -1905,6 +1915,25 @@ export default function ShareCardDialog({
                 Фото крупнее
               </button>
             </div>
+          </div>
+          <div className="share-card-group">
+            <span>Бренд</span>
+            {allowHideLogo ? (
+              <div className="share-card-chips">
+                <button
+                  type="button"
+                  className={withoutLogo ? 'is-on' : undefined}
+                  title="Убрать логотип и адрес сайта с карточки"
+                  onClick={() => setWithoutLogo((value) => !value)}
+                >
+                  Без логотипа
+                </button>
+              </div>
+            ) : (
+              <small className="share-card-format-hint">
+                Без логотипа — в «СмитРан Про»
+              </small>
+            )}
           </div>
           {template === 'chart' && lineMetrics.length > 0 && (
             <div className="share-card-group">
