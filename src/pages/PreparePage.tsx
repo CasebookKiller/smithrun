@@ -202,7 +202,7 @@ function readinessWarnings(data: Readiness): {
           data.projection?.projectedSec ?? data.predictedSec;
         const gap = compareSec - data.targetTimeSec;
         if (gap > 0) {
-          const text = `Прогноз медленнее цели на ${fmtTarget(gap)}.`;
+          const text = `Прогноз медленнее цели на ${fmtTarget(gap)}`;
           if (!warnings.includes(text)) warnings.push(text);
         }
       }
