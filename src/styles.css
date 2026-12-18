@@ -1640,7 +1640,8 @@ body::before {
   white-space: nowrap;
 }
 
-.prep-run-km-wrap .run-effort {
+.prep-run-km-wrap .run-effort,
+.prep-run-km-wrap .run-strides-badge {
   font-size: 0.63rem;
   padding: 0.06rem 0.35rem;
 }

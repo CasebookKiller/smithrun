@@ -681,6 +681,16 @@ export default function TrainingPage({
                             {EFFORT_LABELS[run.effort] ?? run.effort}
                           </span>
                         )}
+                        {(run.stridesCount ?? 0) >= 3 && (
+                          <span
+                            className="run-strides-badge"
+                            title={`Найдены ускорения: ${run.stridesCount}×${strideLength(
+                              run.stridesAvgM ?? 0
+                            )}`}
+                          >
+                            с ускорениями
+                          </span>
+                        )}
                       </span>
                       <span>
                         {run.paceSecPerKm != null
@@ -755,16 +765,6 @@ export default function TrainingPage({
                             )}
                           </div>
                         )}
-                      {(run.stridesCount ?? 0) >= 3 && (
-                        <span
-                          className="run-strides-badge"
-                          title={`Найдены ускорения: ${run.stridesCount}×${strideLength(
-                            run.stridesAvgM ?? 0
-                          )}`}
-                        >
-                          с ускорениями
-                        </span>
-                      )}
                     {nutritionEnabled && run.durationSec >= 90 * 60 && (
                       <button
                         type="button"
