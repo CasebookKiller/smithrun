@@ -19740,3 +19740,11 @@ button.dash-bar-col {
     padding: 0.7rem;
   }
 }
+
+.compare-actions {
+  justify-content: space-between;
+}
+
+.compare-actions .p-button {
+  margin-left: auto;
+}
