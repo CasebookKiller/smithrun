@@ -44,6 +44,7 @@ import WeeklySummaryCard from './WeeklySummaryCard';
 import FullscreenCard from './FullscreenCard';
 import MethodologyVersionsPanel from './MethodologyVersionsPanel';
 import ExperimentsCard from './ExperimentsCard';
+import TestingPeriodCard from './TestingPeriodCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -316,6 +317,7 @@ export default function OwnerPanel({
     role: Role;
   } | null>(null);
   const [roleBusy, setRoleBusy] = useState(false);
+  const [grantBusyId, setGrantBusyId] = useState<string | null>(null);
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferUser, setTransferUser] = useState<string | null>(null);
   const [transferPassword, setTransferPassword] = useState('');
@@ -935,6 +937,8 @@ export default function OwnerPanel({
             <WeeklySummaryCard />
           </Fold>
 
+          <TestingPeriodCard />
+
           <ExperimentsCard onChanged={onConfigChanged} />
 
           <section className="account-card">
@@ -1402,6 +1406,26 @@ export default function OwnerPanel({
               : ROLE_OPTIONS.filter((option) => option.value !== 'owner');
             const label =
               user.display_name ?? user.username ?? user.email ?? user.id;
+            const subLabel =
+              user.subscription_plan === 'founder' &&
+              user.subscription_status === 'active'
+                ? 'Основатель'
+                : user.subscription_plan === 'pro' &&
+                    user.subscription_status === 'active'
+                  ? `Про${
+                      user.subscription_until
+                        ? ` до ${fmtDay(user.subscription_until)}`
+                        : ''
+                    }${
+                      user.subscription_source === 'tester'
+                        ? ' · тест'
+                        : user.subscription_source === 'gift'
+                          ? ' · подарок'
+                          : user.subscription_source === 'trial'
+                            ? ' · триал'
+                            : ''
+                    }`
+                  : null;
             const meta = [
               user.email && user.email !== label ? user.email : null,
               user.username &&
@@ -1413,6 +1437,7 @@ export default function OwnerPanel({
               user.last_login_at
                 ? `вход ${fmtDay(user.last_login_at)}`
                 : 'ещё не входил',
+              subLabel,
             ]
               .filter(Boolean)
               .join(' · ');
@@ -1427,17 +1452,46 @@ export default function OwnerPanel({
                     {meta && <span className="owner-user-meta">{meta}</span>}
                   </div>
                 </div>
-                <Dropdown
-                  value={user.role}
-                  options={options}
-                  disabled={isOwner}
-                  onChange={(e) => {
-                    const role = e.value as Role;
-                    if (role === user.role) return;
-                    setRoleTarget({ user, role });
-                  }}
-                  className="account-role"
-                />
+                <div className="owner-user-actions">
+                  <Button
+                    size="small"
+                    text
+                    disabled={isOwner || grantBusyId === user.id}
+                    onClick={() => {
+                      setGrantBusyId(user.id);
+                      setError(null);
+                      setNotice(null);
+                      void api
+                        .adminGrantUserPro(user.id, 30)
+                        .then((res) => {
+                          setNotice(
+                            `${label}: Про продлён/выдан${
+                              res.endsAt ? ` до ${fmtDay(res.endsAt)}` : ''
+                            }.`
+                          );
+                          return loadAdmin();
+                        })
+                        .catch(() => setError('Не удалось выдать/продлить Про'))
+                        .finally(() => setGrantBusyId(null));
+                    }}
+                  >
+                    <AppIcon name="workspace_premium" size={16} />
+                    <span>
+                      {grantBusyId === user.id ? 'Выдаём…' : '+30 дней Про'}
+                    </span>
+                  </Button>
+                  <Dropdown
+                    value={user.role}
+                    options={options}
+                    disabled={isOwner}
+                    onChange={(e) => {
+                      const role = e.value as Role;
+                      if (role === user.role) return;
+                      setRoleTarget({ user, role });
+                    }}
+                    className="account-role"
+                  />
+                </div>
               </div>
             );
           })}

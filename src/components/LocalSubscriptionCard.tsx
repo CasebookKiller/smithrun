@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { api, type BillingState, type BillingTariff } from '../api';
+import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
@@ -57,6 +58,7 @@ export default function LocalSubscriptionCard({
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -142,6 +144,10 @@ export default function LocalSubscriptionCard({
         return 'Места «Основателя» закончились';
       case 'trial_used':
         return 'Пробный период уже был использован.';
+      case 'trial_attempts_exceeded':
+        return 'Слишком много попыток запуска пробного периода. Попробуйте позже.';
+      case 'trial_card_used':
+        return 'Эта карта уже использовалась для пробного периода.';
       case 'already_active':
         return 'Подписка уже активна — измените тариф в разделе управления.';
       case 'already_founder':
@@ -267,7 +273,7 @@ export default function LocalSubscriptionCard({
     month ? (
       <Button
         outlined={effectiveTariff === 'month'}
-        disabled={busy != null}
+        disabled={busy != null || !consent}
         onClick={onClick}
       >
         <span>
@@ -281,7 +287,7 @@ export default function LocalSubscriptionCard({
     year ? (
       <Button
         outlined={false}
-        disabled={busy != null}
+        disabled={busy != null || !consent}
         onClick={onClick}
       >
         <span>
@@ -349,7 +355,12 @@ export default function LocalSubscriptionCard({
                 </>
               ) : (
                 <>
-                  Подписка активна до {fmtDate(state.currentPeriodEnd)}.
+                  {state.source === 'tester'
+                    ? 'Тестовый доступ «СмитРан Про»'
+                    : state.source === 'gift'
+                      ? 'Подарок: «СмитРан Про»'
+                      : 'Подписка активна'}{' '}
+                  до {fmtDate(state.currentPeriodEnd)}.
                   {state.cancelAtPeriodEnd
                     ? ' Автопродление отключено — доступ сохранится до конца периода.'
                     : state.autoRenew
@@ -357,7 +368,9 @@ export default function LocalSubscriptionCard({
                           state.nextTariffCode ?? state.tariffCode,
                           tariffs
                         )}).`
-                      : ' Автопродление отключено.'}
+                      : state.source === 'tester' || state.source === 'gift'
+                        ? ' Автопродления нет.'
+                        : ' Автопродление отключено.'}
                 </>
               )}
             </div>
@@ -393,6 +406,26 @@ export default function LocalSubscriptionCard({
             </b>
           </div>
 
+          <label className="billing-consent">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+            />
+            <span>
+              Я согласен с{' '}
+              <a href={withBase('/offer')} target="_blank" rel="noreferrer">
+                офертой
+              </a>{' '}
+              и{' '}
+              <a href={withBase('/tariffs')} target="_blank" rel="noreferrer">
+                тарифами
+              </a>
+              . Понимаю, что подписка продлевается автоматически с сохранённой
+              карты; отменить можно в Аккаунте до окончания периода.
+            </span>
+          </label>
+
           {!isPro && state.trialEligible && state.yookassaConfigured && (
             <div className="billing-trial">
               <div className="billing-trial-head">
@@ -408,7 +441,7 @@ export default function LocalSubscriptionCard({
               <div className="billing-plans">
                 {month && (
                   <Button
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void startTrial('month')}
                   >
                     <span>
@@ -421,7 +454,7 @@ export default function LocalSubscriptionCard({
                 {year && (
                   <Button
                     outlined
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void startTrial('year')}
                   >
                     <span>
@@ -438,7 +471,7 @@ export default function LocalSubscriptionCard({
                   <button
                     type="button"
                     className="billing-link"
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void pay('month')}
                   >
                     {fmtRub(month.amountRub)} ₽ / мес
@@ -449,7 +482,7 @@ export default function LocalSubscriptionCard({
                   <button
                     type="button"
                     className="billing-link"
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void pay('year')}
                   >
                     {fmtRub(year.amountRub)} ₽ / год
@@ -489,7 +522,7 @@ export default function LocalSubscriptionCard({
                   {month && effectiveTariff !== 'month' && (
                     <Button
                       outlined
-                      disabled={busy != null}
+                      disabled={busy != null || !consent}
                       onClick={() => void changeTariff('month')}
                     >
                       <span>
@@ -503,7 +536,7 @@ export default function LocalSubscriptionCard({
                   )}
                   {year && effectiveTariff !== 'year' && (
                     <Button
-                      disabled={busy != null}
+                      disabled={busy != null || !consent}
                       onClick={() => void changeTariff('year')}
                     >
                       <span>
@@ -545,7 +578,7 @@ export default function LocalSubscriptionCard({
                 {founder && !isFounder && (
                   <Button
                     outlined
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void pay(founder.code)}
                   >
                     <span>
@@ -557,7 +590,7 @@ export default function LocalSubscriptionCard({
                 {aiPack && (
                   <Button
                     outlined
-                    disabled={busy != null}
+                    disabled={busy != null || !consent}
                     onClick={() => void pay(aiPack.code)}
                   >
                     <span>
@@ -605,7 +638,7 @@ export default function LocalSubscriptionCard({
                 <Button
                   size="small"
                   text
-                  disabled={busy != null}
+                  disabled={busy != null || !consent}
                   onClick={() => void resumeAutoRenew()}
                 >
                   <span>

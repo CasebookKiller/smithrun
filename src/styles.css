@@ -20815,3 +20815,44 @@ button.dash-bar-col {
   color: #f2f4f8;
   font-variant-numeric: tabular-nums;
 }
+
+.billing-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #b5bccb;
+  cursor: pointer;
+}
+
+.billing-consent input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.1rem;
+  accent-color: #e8a838;
+}
+
+.billing-consent a {
+  color: #e8a838;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.62);
+  text-underline-offset: 3px;
+}
+
+.billing-consent a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
+
+.owner-user-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

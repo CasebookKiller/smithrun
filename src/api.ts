@@ -167,6 +167,17 @@ export interface AdminUser {
   role: Role;
   created_at: string;
   last_login_at: string | null;
+  subscription_plan?: string | null;
+  subscription_status?: string | null;
+  subscription_until?: string | null;
+  subscription_source?: string | null;
+  trial_used?: boolean | null;
+}
+
+export interface AdminTestingPeriod {
+  ok: true;
+  endsAt: string | null;
+  daysLeft: number | null;
 }
 
 export interface AdminGarminUser extends AdminUser {
@@ -3765,6 +3776,36 @@ export const api = {
     return request<{ ok: true }>(`/admin/users/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({ role }),
+    });
+  },
+  async adminTestingPeriod() {
+    return request<AdminTestingPeriod>('/admin/testing-period');
+  },
+  async adminSetTestingPeriod(endsAt: string | null) {
+    return request<AdminTestingPeriod>('/admin/testing-period', {
+      method: 'PUT',
+      body: JSON.stringify({ endsAt }),
+    });
+  },
+  async adminGrantTestingProAll() {
+    return request<{
+      ok: true;
+      endsAt: string | null;
+      granted: number;
+      skipped: number;
+    }>('/admin/testing-period/grant-all', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+  async adminGrantUserPro(userId: string, days = 30) {
+    return request<{
+      ok: true;
+      granted: boolean;
+      endsAt: string | null;
+    }>(`/admin/users/${encodeURIComponent(userId)}/grant-pro`, {
+      method: 'POST',
+      body: JSON.stringify({ days }),
     });
   },
   async adminSettings() {
