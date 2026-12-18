@@ -3300,8 +3300,8 @@ body::before {
 
 /* Оценка прошедшей тренировки */
 .prep-run-block {
-  padding: 0.45rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .prep-run-block:last-child {
