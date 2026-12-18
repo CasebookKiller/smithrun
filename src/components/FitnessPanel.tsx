@@ -184,8 +184,8 @@ export default function FitnessPanel() {
     return (
       <section className="prep-panel prep-panel-static">
         <div className="prep-panel-body fitness-loading">
-          <LogoSpinner variant="dots" label="Загрузка формы" />
-          <span>Считаем нагрузку и форму…</span>
+          <LogoSpinner variant="dots" label="Загрузка нагрузки и восстановления" />
+          <span>Считаем нагрузку и восстановление…</span>
         </div>
       </section>
     );
@@ -220,7 +220,7 @@ export default function FitnessPanel() {
       <div className="prep-panel-body">
         <div className="fitness-head">
           <div>
-            <h2 className="fitness-title">Форма и нагрузка</h2>
+            <h2 className="fitness-title">Нагрузка и восстановление</h2>
             <p className="fitness-sub">
               Собственный расчёт СмитРан: HRSS/TRIMP по пульсу, CTL за 42 дня,
               ATL за 7 дней, TSB = CTL − ATL.
@@ -308,8 +308,8 @@ export default function FitnessPanel() {
           </>
         ) : (
           <div className="fitness-empty">
-            Пока нет пробежек с пульсом — форма появится после первых
-            тренировок.
+            Пока нет пробежек с пульсом — нагрузка и восстановление появятся
+            после первых тренировок.
           </div>
         )}
 

@@ -453,7 +453,10 @@ export default function TrainingPage({
             { key: 'runs' as const, label: 'Пробежки' },
             ...(canSeeAnalytics
               ? [
-                  { key: 'fitness' as const, label: 'Форма' },
+                  {
+                    key: 'fitness' as const,
+                    label: 'Нагрузка и восстановление',
+                  },
                   { key: 'best' as const, label: 'Лучшие' },
                   { key: 'totals' as const, label: 'Итоги' },
                 ]

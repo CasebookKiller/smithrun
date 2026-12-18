@@ -1602,7 +1602,7 @@ export default function Dashboard({
                   size="small"
                   text
                   className="dash-open-btn"
-                  aria-label="Открыть форму"
+                  aria-label="Открыть нагрузку и восстановление"
                   onClick={onOpenFitness}
                 >
                   <span>Открыть</span>
