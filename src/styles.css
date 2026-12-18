@@ -20856,3 +20856,49 @@ button.dash-bar-col {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+/* Чипы юридических документов на страницах тарифов/оферты/реквизитов */
+.legal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.legal-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.legal-tab:hover {
+  border-color: rgba(232, 168, 56, 0.35);
+  color: #f1c675;
+  text-decoration: none;
+}
+
+.legal-tab.is-active {
+  border-color: rgba(232, 168, 56, 0.5);
+  background: rgba(232, 168, 56, 0.12);
+  color: #f1c675;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .legal-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+  }
+
+  .legal-tab {
+    flex: 0 0 auto;
+  }
+}

@@ -15,12 +15,24 @@ import { learnPath, withBase } from '../lib/router';
 const seller = legal.seller;
 const prices = legal.prices;
 
+const LEGAL_TABS: Array<{
+  key: 'tariffs' | 'offer' | 'requisites';
+  label: string;
+  href: string;
+}> = [
+  { key: 'tariffs', label: 'Тарифы', href: '/tariffs' },
+  { key: 'offer', label: 'Оферта', href: '/offer' },
+  { key: 'requisites', label: 'Реквизиты', href: '/requisites' },
+];
+
 function LegalShell({
   children,
   authenticated = false,
+  active,
 }: {
   children: ReactNode;
   authenticated?: boolean;
+  active: 'tariffs' | 'offer' | 'requisites';
 }) {
   return (
     <div className="knowledge-page legal-page">
@@ -30,15 +42,29 @@ function LegalShell({
         </a>
         <nav className="landing-nav">
           <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={withBase('/offer')}>Оферта</a>
-          <a href={withBase('/requisites')}>Реквизиты</a>
+          <a href={learnPath(null, 'article')}>Статьи</a>
+          <a href={learnPath(null, 'term')}>Энциклопедия</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
           <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
           <span>{authenticated ? 'В приложение' : 'Войти'}</span>
         </a>
       </header>
-      <main className="knowledge-main">{children}</main>
+      <main className="knowledge-main">
+        <nav className="legal-tabs" aria-label="Документы">
+          {LEGAL_TABS.map((tab) => (
+            <a
+              key={tab.key}
+              href={withBase(tab.href)}
+              className={`legal-tab${active === tab.key ? ' is-active' : ''}`}
+              aria-current={active === tab.key ? 'page' : undefined}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </nav>
+        {children}
+      </main>
       <footer className="landing-footer">
         <span>СмитРан · беговой журнал</span>
         <a href={withBase('/tariffs')}>Тарифы</a>
@@ -66,7 +92,7 @@ export function TariffsPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated}>
+    <LegalShell authenticated={authenticated} active="tariffs">
       <article className="knowledge-entry tariffs-page">
         <div className="landing-kicker">Тарифы</div>
         <h1>Тарифы СмитРан</h1>
@@ -180,7 +206,7 @@ export function OfferPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated}>
+    <LegalShell authenticated={authenticated} active="offer">
       <article className="knowledge-entry">
         <h1>Публичная оферта</h1>
         <div className="knowledge-meta">
@@ -221,7 +247,7 @@ export function RequisitesPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated}>
+    <LegalShell authenticated={authenticated} active="requisites">
       <article className="knowledge-entry">
         <h1>Реквизиты</h1>
         <div className="knowledge-meta">

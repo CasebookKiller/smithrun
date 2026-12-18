@@ -395,7 +395,9 @@ export default function KnowledgePage({
           <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
-          <a href={withBase('/')}>На главную</a>
+          <a href={withBase('/tariffs')}>Тарифы</a>
+          <a href={learnPath(null, 'article')}>Статьи</a>
+          <a href={learnPath(null, 'term')}>Энциклопедия</a>
         </nav>
         {authenticated ? (
           <button type="button" className="landing-login" onClick={onBack}>

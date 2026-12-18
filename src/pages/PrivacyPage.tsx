@@ -30,7 +30,9 @@ export default function PrivacyPage({
           <BrandLogo label={brand} />
         </a>
         <nav className="landing-nav">
-          <a href={withBase('/')}>На главную</a>
+          <a href={withBase('/tariffs')}>Тарифы</a>
+          <a href={learnPath(null, 'article')}>Статьи</a>
+          <a href={learnPath(null, 'term')}>Энциклопедия</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
           <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
@@ -98,10 +100,20 @@ export default function PrivacyPage({
               получает обезличенные данные о посещениях.
             </p>
 
-            <h2>Cookies и аналитика</h2>
+            <h2>Cookies и локальное хранилище</h2>
             <p>
-              Сервис использует cookies для входа в аккаунт и Яндекс.Метрику для
-              статистики посещений. Вы можете отключить cookies в браузере, но
+              Для входа в аккаунт используется обязательная сессионная cookie{' '}
+              <code>smithrun_session</code> (httpOnly). На лендинге cookie
+              могут запоминать факт отправки заявки на ранний доступ, чтобы не
+              показывать форму повторно; эти данные хранятся только в вашем
+              браузере. Яндекс.Метрика используется для обезличенной статистики
+              посещений. В localStorage браузера могут храниться настройки
+              интерфейса и черновики.
+            </p>
+            <p>
+              Cookies не используются для античита пробного периода и платежей:
+              ограничения проверяются на сервере по аккаунту и сохранённому
+              способу оплаты ЮKassa. Вы можете отключить cookies в браузере, но
               тогда вход в аккаунт работать не будет.
             </p>
 

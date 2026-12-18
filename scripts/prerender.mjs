@@ -119,16 +119,26 @@ function urlFor(slug) {
 
 const knowledgeHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
-  <nav class="landing-nav"><a href="${base}/">На главную</a></nav>
+  <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
 const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
-  <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a></nav>
+  <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a></nav>
   <a class="landing-login" href="${base}/#/">Войти</a>
 </header>`;
+function legalTabs(active) {
+  const tabs = [
+    ["tariffs", "Тарифы"],
+    ["offer", "Оферта"],
+    ["requisites", "Реквизиты"],
+  ];
+  return `<nav class="legal-tabs" aria-label="Документы">${tabs
+    .map(([key, label]) => `<a class="legal-tab${key === active ? " is-active" : ""}" href="${base}/${key}"${key === active ? " aria-current=\"page\"" : ""}>${label}</a>`)
+    .join("")}</nav>`;
+}
 const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой журнал</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
@@ -385,8 +395,9 @@ const privacyBody = `<div class="knowledge-page">${legalHeader}<main class="know
     <p>На серверах в Российской Федерации (Cloud.ru). Пароли — только в виде необратимого хеша Argon2.</p>
     <h2>Ваши права</h2>
     <p>Исправить данные в личном кабинете, удалить профиль и все персональные данные: «Аккаунт» → «Удаление аккаунта». Удаление необратимо.</p>
-    <h2>Cookies и аналитика</h2>
-    <p>Cookies нужны для входа, Метрика — для статистики посещений.</p>
+    <h2>Cookies и локальное хранилище</h2>
+    <p>Для входа используется обязательная сессионная cookie <code>smithrun_session</code> (httpOnly). Cookie на лендинге могут запоминать факт отправки заявки на ранний доступ. Яндекс.Метрика используется для обезличенной статистики посещений. В localStorage могут храниться настройки интерфейса и черновики.</p>
+    <p>Cookies не используются для античита пробного периода и платежей: ограничения проверяются на сервере по аккаунту и сохранённому способу оплаты ЮKassa.</p>
   </div>
 </article></main>${legalFooter}</div>`;
 
@@ -420,7 +431,7 @@ const offerSections = legal.offer
         : '')
   )
   .join('\n');
-const offerBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry"><h1>Публичная оферта</h1><div class="knowledge-meta">действует с ${esc(seller.offerDate)}</div><div class="knowledge-body">${offerSections}</div></article></main>${legalFooter}</div>`;
+const offerBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main">${legalTabs("offer")}<article class="knowledge-entry"><h1>Публичная оферта</h1><div class="knowledge-meta">действует с ${esc(seller.offerDate)}</div><div class="knowledge-body">${offerSections}</div></article></main>${legalFooter}</div>`;
 await writePage(
   'offer',
   withHead({
@@ -449,7 +460,7 @@ const reqRows = legal.requisites.rows
 const reqServices = legal.requisites.services
   .map((item) => `<li>${esc(item)}</li>`)
   .join('');
-const requisitesBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry"><h1>Реквизиты</h1><div class="knowledge-meta">действуют с ${esc(seller.offerDate)}</div><div class="knowledge-body"><h2>Исполнитель</h2><div class="legal-rows">${reqRows}</div><h2>Услуги и тарифы</h2><ul>${reqServices}</ul><h2>Документы</h2><p><a href="${base}/offer">Публичная оферта</a> · <a href="${base}/tariffs">Тарифы</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p><p>Поддержка: <a href="mailto:${esc(seller.support)}">${esc(seller.support)}</a> · юридические вопросы: <a href="mailto:${esc(seller.email)}">${esc(seller.email)}</a></p></div></article></main>${legalFooter}</div>`;
+const requisitesBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main">${legalTabs("requisites")}<article class="knowledge-entry"><h1>Реквизиты</h1><div class="knowledge-meta">действуют с ${esc(seller.offerDate)}</div><div class="knowledge-body"><h2>Исполнитель</h2><div class="legal-rows">${reqRows}</div><h2>Услуги и тарифы</h2><ul>${reqServices}</ul><h2>Документы</h2><p><a href="${base}/offer">Публичная оферта</a> · <a href="${base}/tariffs">Тарифы</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p><p>Поддержка: <a href="mailto:${esc(seller.support)}">${esc(seller.support)}</a> · юридические вопросы: <a href="mailto:${esc(seller.email)}">${esc(seller.email)}</a></p></div></article></main>${legalFooter}</div>`;
 await writePage(
   'requisites',
   withHead({
@@ -469,7 +480,7 @@ await writePage(
   })
 );
 
-const tariffsBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry tariffs-page"><div class="landing-kicker">Тарифы</div><h1>Тарифы СмитРан</h1><div class="knowledge-meta">действуют с ${esc(seller.offerDate)}</div><p class="tariffs-lead">Бесплатный дневник, синхронизация с часами и базовый прогноз — для всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую аналитику и готовые документы.</p><div class="tariff-grid"><section class="tariff-card"><span class="tariff-eyebrow">Бесплатно</span><h2>Старт</h2><div class="tariff-price">0 ₽</div><p class="tariff-note">Навсегда</p><ul><li>синхронизация с часами и сервисами (Zepp, Intervals, Garmin, COROS, Polar, Suunto);</li><li>дневник, пробежки, базовая сводка;</li><li>базовый прогноз и оценка готовности;</li><li>результаты стартов, база знаний, итоги года;</li><li>карточки пробежек с логотипом.</li></ul></section><section class="tariff-card is-featured"><span class="tariff-badge">Подписка</span><h2>СмитРан Про</h2><div class="tariff-price">${prices.month} ₽ <small>/ мес</small></div><p class="tariff-note">или ${prices.year} ₽ в год — выгоднее на 2 месяца</p><ul><li>снятие лимитов планов, дополнительные старты и промежуточные B/C;</li><li>ИИ-тренер: разбор пробежек и рекомендации (${prices.aiMonthlyActions} действий в месяц);</li><li>глубокая аналитика: усилия, отрезки, пульсовые зоны, GAP, динамика формы;</li><li>PDF-отчёт и беговой дневник;</li><li>карточки без логотипа и личный API/MCP-доступ;</li><li>силовые и питание, ультра-профили и продвинутый план.</li></ul></section></div><h2>Бесплатные планы</h2><ul><li><b>5 км</b> — без ограничений;</li><li><b>1 активный план</b> на полумарафон или марафон;</li><li>если длинного плана нет — <b>до 3 активных планов на 10 км</b>;</li><li>активный план — старт ещё не прошёл, план не удалён; после старта или удаления слот освобождается;</li><li>бесплатный план включает только главный старт, без промежуточных B/C.</li></ul><h2>ИИ-действия</h2><p>В подписку «СмитРан Про» входит ${prices.aiMonthlyActions} действий ИИ в месяц. Дополнительный пакет — ${prices.aiPackActions} действий за ${prices.aiPackPrice} ₽.</p><h2>Пробный период и оплата</h2><p>Пробный период «СмитРан Про» — ${prices.trialDays} дней с сохранением карты; для проверки карты может временно удерживаться 1 ₽ без списания. По окончании пробного периода подписка продлевается автоматически по выбранному тарифу; отменить можно в любой момент в личном кабинете до окончания пробного или оплаченного периода.</p><p>Оплата проходит через сервис ЮKassa банковскими картами, через СБП и другими доступными способами. Данные карты вводятся на стороне ЮKassa и в «СмитРан» не передаются.</p><h2>Как получить доступ</h2><p>Услуга цифровая. После успешной оплаты подписка активируется автоматически в личном кабинете на сайте ${esc(seller.site)} в течение нескольких минут. Дополнительная доставка не требуется.</p><h2>После окончания подписки</h2><p>Все созданные планы, пробежки и данные остаются доступными. Новые планы сверх бесплатных лимитов не создаются, платные функции отключаются; ничего не удаляется.</p><h2>Контакты и документы</h2><p>Поддержка: <a href="mailto:${esc(seller.support)}">${esc(seller.support)}</a>. Документы: <a href="${base}/offer">публичная оферта</a>, <a href="${base}/requisites">реквизиты</a>, <a href="${base}/privacy">политика конфиденциальности</a>.</p></article></main>${legalFooter}</div>`;
+const tariffsBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main">${legalTabs("tariffs")}<article class="knowledge-entry tariffs-page"><div class="landing-kicker">Тарифы</div><h1>Тарифы СмитРан</h1><div class="knowledge-meta">действуют с ${esc(seller.offerDate)}</div><p class="tariffs-lead">Бесплатный дневник, синхронизация с часами и базовый прогноз — для всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую аналитику и готовые документы.</p><div class="tariff-grid"><section class="tariff-card"><span class="tariff-eyebrow">Бесплатно</span><h2>Старт</h2><div class="tariff-price">0 ₽</div><p class="tariff-note">Навсегда</p><ul><li>синхронизация с часами и сервисами (Zepp, Intervals, Garmin, COROS, Polar, Suunto);</li><li>дневник, пробежки, базовая сводка;</li><li>базовый прогноз и оценка готовности;</li><li>результаты стартов, база знаний, итоги года;</li><li>карточки пробежек с логотипом.</li></ul></section><section class="tariff-card is-featured"><span class="tariff-badge">Подписка</span><h2>СмитРан Про</h2><div class="tariff-price">${prices.month} ₽ <small>/ мес</small></div><p class="tariff-note">или ${prices.year} ₽ в год — выгоднее на 2 месяца</p><ul><li>снятие лимитов планов, дополнительные старты и промежуточные B/C;</li><li>ИИ-тренер: разбор пробежек и рекомендации (${prices.aiMonthlyActions} действий в месяц);</li><li>глубокая аналитика: усилия, отрезки, пульсовые зоны, GAP, динамика формы;</li><li>PDF-отчёт и беговой дневник;</li><li>карточки без логотипа и личный API/MCP-доступ;</li><li>силовые и питание, ультра-профили и продвинутый план.</li></ul></section></div><h2>Бесплатные планы</h2><ul><li><b>5 км</b> — без ограничений;</li><li><b>1 активный план</b> на полумарафон или марафон;</li><li>если длинного плана нет — <b>до 3 активных планов на 10 км</b>;</li><li>активный план — старт ещё не прошёл, план не удалён; после старта или удаления слот освобождается;</li><li>бесплатный план включает только главный старт, без промежуточных B/C.</li></ul><h2>ИИ-действия</h2><p>В подписку «СмитРан Про» входит ${prices.aiMonthlyActions} действий ИИ в месяц. Дополнительный пакет — ${prices.aiPackActions} действий за ${prices.aiPackPrice} ₽.</p><h2>Пробный период и оплата</h2><p>Пробный период «СмитРан Про» — ${prices.trialDays} дней с сохранением карты; для проверки карты может временно удерживаться 1 ₽ без списания. По окончании пробного периода подписка продлевается автоматически по выбранному тарифу; отменить можно в любой момент в личном кабинете до окончания пробного или оплаченного периода.</p><p>Оплата проходит через сервис ЮKassa банковскими картами, через СБП и другими доступными способами. Данные карты вводятся на стороне ЮKassa и в «СмитРан» не передаются.</p><h2>Как получить доступ</h2><p>Услуга цифровая. После успешной оплаты подписка активируется автоматически в личном кабинете на сайте ${esc(seller.site)} в течение нескольких минут. Дополнительная доставка не требуется.</p><h2>После окончания подписки</h2><p>Все созданные планы, пробежки и данные остаются доступными. Новые планы сверх бесплатных лимитов не создаются, платные функции отключаются; ничего не удаляется.</p><h2>Контакты и документы</h2><p>Поддержка: <a href="mailto:${esc(seller.support)}">${esc(seller.support)}</a>. Документы: <a href="${base}/offer">публичная оферта</a>, <a href="${base}/requisites">реквизиты</a>, <a href="${base}/privacy">политика конфиденциальности</a>.</p></article></main>${legalFooter}</div>`;
 await writePage(
   'tariffs',
   withHead({
