@@ -455,7 +455,7 @@ export default function TrainingPage({
               ? [
                   {
                     key: 'fitness' as const,
-                    label: 'Нагрузка и восстановление',
+                    label: 'Нагрузка',
                   },
                   { key: 'best' as const, label: 'Лучшие' },
                   { key: 'totals' as const, label: 'Итоги' },

@@ -1514,8 +1514,7 @@ export default function Dashboard({
         {load?.current && (
           <article className="dash-card dash-load">
             <div className="dash-head">
-              <h2 className="dash-title"><AppIcon name="battery_charging_full" size={18} /> Нагрузка и
-                восстановление</h2>
+              <h2 className="dash-title"><AppIcon name="battery_charging_full" size={18} /> Нагрузка</h2>
               <span
                 className={`load-status is-${load.current.status.key}`}
               >
@@ -1602,7 +1601,7 @@ export default function Dashboard({
                   size="small"
                   text
                   className="dash-open-btn"
-                  aria-label="Открыть нагрузку и восстановление"
+                  aria-label="Открыть нагрузку"
                   onClick={onOpenFitness}
                 >
                   <span>Открыть</span>
@@ -1617,7 +1616,7 @@ export default function Dashboard({
           <Dialog
             visible={loadDialog}
             onHide={() => setLoadDialog(false)}
-            header="Нагрузка и восстановление"
+            header="Нагрузка"
             className="load-dialog"
             style={{ width: 'min(1100px, 94vw)' }}
             modal
@@ -1647,7 +1646,7 @@ export default function Dashboard({
         {loadOverlay && load?.current && (
           <div className="load-overlay" ref={overlayRef}>
             <div className="load-overlay-head">
-              <b>Нагрузка и восстановление</b>
+              <b>Нагрузка</b>
               <Button
                 size="small"
                 text
