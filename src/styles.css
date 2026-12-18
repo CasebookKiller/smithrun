@@ -20687,7 +20687,10 @@ button.dash-bar-col {
 }
 
 .billing-link {
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 0.1rem;
   border: 0;
   background: none;
   color: #e8a838;

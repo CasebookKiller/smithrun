@@ -39,8 +39,8 @@ function cleanReturnHash(): void {
 
 function tariffLabel(code: string | null, tariffs: BillingTariff[]): string {
   const found = tariffs.find((item) => item.code === code);
-  if (!found) return code === 'year' ? 'годовой' : 'месячный';
-  return `${found.code === 'year' ? 'годовой' : 'месячный'} — ${fmtRub(
+  if (!found) return code === 'year' ? 'годовой тариф' : 'месячный тариф';
+  return `${found.code === 'year' ? 'годовой тариф' : 'месячный тариф'} ${fmtRub(
     found.amountRub
   )} ₽${found.periodDays != null && found.code === 'month' ? ' / мес' : ''}`;
 }
@@ -338,7 +338,7 @@ export default function LocalSubscriptionCard({
                 <>
                   <b>Пробный период</b> до {fmtDate(state.currentPeriodEnd)}
                   {state.trialDaysLeft != null
-                    ? ` — осталось ${state.trialDaysLeft} дн.`
+                    ? ` — осталось ${state.trialDaysLeft} дн`
                     : ''}
                   . После окончания —{' '}
                   {tariffLabel(state.nextTariffCode ?? state.tariffCode, tariffs)}{' '}
@@ -491,8 +491,10 @@ export default function LocalSubscriptionCard({
                       onClick={() => void changeTariff('month')}
                     >
                       <span>
-                        {isTrial ? 'После пробного' : 'Перейти'} —{' '}
-                        {fmtRub(month.amountRub)} ₽ / мес
+                        {isTrial
+                          ? 'После пробного'
+                          : 'Перейти на месячный'}{' '}
+                        — {fmtRub(month.amountRub)} ₽ / мес
                       </span>
                       {busy === 'change-month' ? <LogoSpinner /> : null}
                     </Button>
@@ -503,10 +505,12 @@ export default function LocalSubscriptionCard({
                       onClick={() => void changeTariff('year')}
                     >
                       <span>
-                        {isTrial ? 'После пробного' : 'Перейти'} —{' '}
-                        {fmtRub(year.amountRub)} ₽ / год
+                        {isTrial
+                          ? 'После пробного'
+                          : 'Перейти на годовой'}{' '}
+                        — {fmtRub(year.amountRub)} ₽ / год
                         {month
-                          ? ` — выгоднее на ${fmtRub(
+                          ? ` · выгоднее на ${fmtRub(
                               month.amountRub * 12 - year.amountRub
                             )} ₽`
                           : ''}
