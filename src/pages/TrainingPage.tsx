@@ -676,26 +676,26 @@ export default function TrainingPage({
               </div>
             )}
 
-            <div className="runs-list-card">
-              <div className="runs-list-head">
-                <div className="runs-list-head-text">
-                  <h2 className="fitness-title">Пробежки</h2>
-                  <p className="fitness-sub">
-                    Нажми на пробежку — пульс, темп и сплиты.
-                  </p>
-                </div>
-                <Button
-                  size="small"
-                  text
-                  className="runs-refresh-btn"
-                  disabled={loadingRuns}
-                  onClick={() => void loadPage(null)}
-                >
-                  <AppIcon name="refresh" size={16} />
-                  <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
-                </Button>
+            <div className="runs-list-head">
+              <div className="runs-list-head-text">
+                <h2 className="fitness-title">Пробежки</h2>
+                <p className="fitness-sub">
+                  Нажми на пробежку — пульс, темп и сплиты.
+                </p>
               </div>
+              <Button
+                size="small"
+                text
+                className="runs-refresh-btn"
+                disabled={loadingRuns}
+                onClick={() => void loadPage(null)}
+              >
+                <AppIcon name="refresh" size={16} />
+                <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
+              </Button>
+            </div>
 
+            <div className="runs-list-card">
             {runsError && (
               <div className="prep-hint">
                 {runsError}

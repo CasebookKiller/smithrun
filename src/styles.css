@@ -19809,8 +19809,8 @@ button.dash-bar-col {
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.7rem 0 0.65rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 0.1rem 0 0.6rem;
+  padding: 0 0.1rem;
 }
 
 .runs-list-head-text {
@@ -19832,9 +19832,17 @@ button.dash-bar-col {
 }
 
 .runs-refresh-btn.p-button {
-  padding: 0.15rem 0.25rem;
-  color: #a9b0c0;
-  font-size: 0.76rem;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3c8d4;
+  font-size: 0.75rem;
+}
+
+.runs-refresh-btn.p-button:hover {
+  border-color: rgba(232, 168, 56, 0.35);
+  color: #f1c675;
 }
 
 .runs-refresh-btn.p-button .app-icon {
