@@ -18790,6 +18790,7 @@ button.dash-bar-col {
 }
 
 .api-token-select select {
+  min-height: 36px;
   padding: 0.34rem 0.5rem;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -18797,6 +18798,20 @@ button.dash-bar-col {
   color: #f2f4f8;
   font: inherit;
   font-size: 0.76rem;
+}
+
+.api-token-select select:focus-visible {
+  outline: 2px solid rgba(241, 198, 117, 0.7);
+  outline-offset: 1px;
+}
+
+.api-opencode .account-hint code {
+  padding: 0.05rem 0.25rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1c675;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
 }
 
 .api-token-meta {
@@ -18890,6 +18905,23 @@ button.dash-bar-col {
 }
 
 @media (max-width: 620px) {
+  .api-token-select {
+    flex: 1 1 100%;
+  }
+
+  .api-token-select select {
+    min-height: 44px;
+  }
+
+  .api-token-create .p-button {
+    min-height: 44px;
+  }
+
+  .api-token-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
   .api-audit-row {
     grid-template-columns: minmax(0, 1fr) 2.5rem;
     row-gap: 0.1rem;
@@ -18899,6 +18931,10 @@ button.dash-bar-col {
   .api-audit-agent,
   .api-audit-action {
     grid-column: 1;
+  }
+
+  .api-audit-time {
+    font-size: 0.66rem;
   }
 
   .api-audit-status {

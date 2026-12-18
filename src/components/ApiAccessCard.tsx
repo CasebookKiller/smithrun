@@ -33,6 +33,22 @@ function fmtDateTime(value: string | null): string {
   });
 }
 
+function fmtAuditAction(action: string): string {
+  if (action.startsWith('mcp:tools/call:')) {
+    return `MCP · ${action.slice('mcp:tools/call:'.length)}`;
+  }
+  if (action.startsWith('mcp:resources/read:')) {
+    return `MCP ресурс · ${action.slice('mcp:resources/read:'.length)}`;
+  }
+  if (action.startsWith('mcp:prompts/get:')) {
+    return `MCP промпт · ${action.slice('mcp:prompts/get:'.length)}`;
+  }
+  if (action.startsWith('mcp:')) {
+    return `MCP · ${action.slice('mcp:'.length)}`;
+  }
+  return action;
+}
+
 export default function ApiAccessCard({
   proPlansEnabled = false,
 }: {
@@ -265,6 +281,10 @@ export default function ApiAccessCard({
               <pre className="dev-code api-opencode-code">
                 <code>{openCodeConfig}</code>
               </pre>
+              <div className="account-hint">
+                Замените <code>smr_pat_…</code> на токен из списка ниже —
+                после создания он показывается один раз.
+              </div>
             </div>
 
             {newToken && (
@@ -301,6 +321,7 @@ export default function ApiAccessCard({
               <label className="api-token-select">
                 <span>Срок</span>
                 <select
+                  aria-label="Срок действия токена"
                   value={expiresInDays}
                   onChange={(event) => setExpiresInDays(event.target.value)}
                 >
@@ -313,6 +334,7 @@ export default function ApiAccessCard({
               <label className="api-token-select">
                 <span>Доступ</span>
                 <select
+                  aria-label="Доступ токена"
                   value={accessMode}
                   onChange={(event) =>
                     setAccessMode(
@@ -406,7 +428,9 @@ export default function ApiAccessCard({
                           ? `${entry.tokenName} (${entry.tokenPrefix ?? ''}…)`
                           : 'Веб-сессия'}
                       </span>
-                      <code className="api-audit-action">{entry.action}</code>
+                      <code className="api-audit-action">
+                        {fmtAuditAction(entry.action)}
+                      </code>
                       <span
                         className={`api-audit-status${
                           entry.status >= 400 ? ' is-error' : ''
