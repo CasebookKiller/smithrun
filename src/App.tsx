@@ -543,7 +543,18 @@ export default function App() {
               setLoading(false);
             }
             return;
-          } catch {
+          } catch (err) {
+            const code = (err as { message?: string }).message ?? '';
+            if (
+              alive &&
+              (code === 'invite_required' ||
+                code === 'invite_invalid' ||
+                code === 'link_token_invalid')
+            ) {
+              setLoginNotice(oauthErrorMessage(code));
+              setLoginNoticeTone('error');
+              setLoginOpen(true);
+            }
             /* fallback на обычный вход */
           }
         } else {

@@ -1596,6 +1596,7 @@ export default function AccountPage({
           {SOCIALS.map((s) => {
             const linked = identities.find((i) => i.provider === s.provider);
             const available = authProviders.some((p) => p.id === s.provider);
+            const isTelegram = s.provider === 'telegram';
             return (
               <div key={s.provider} className="account-row">
                 <span className="account-label account-social">
@@ -1613,18 +1614,28 @@ export default function AccountPage({
                   >
                     Отвязать
                   </Button>
-                ) : available ? (
+                ) : available || isTelegram ? (
                   <Button
                     text
                     onClick={async () => {
                       try {
+                        if (isTelegram) {
+                          const res = await api.telegramLinkStart();
+                          window.location.href = res.url;
+                          return;
+                        }
                         const res = await api.oauthLinkStart(
                           s.provider,
                           '/#/account'
                         );
                         window.location.href = res.url;
-                      } catch {
-                        setError('Не удалось начать привязку. Попробуй ещё раз.');
+                      } catch (err) {
+                        const code = (err as { message?: string }).message ?? '';
+                        setError(
+                          code === 'telegram_not_configured'
+                            ? 'Telegram-бот пока не настроен.'
+                            : 'Не удалось начать привязку. Попробуй ещё раз.'
+                        );
                       }
                     }}
                   >

@@ -2442,6 +2442,12 @@ export const api = {
       body: JSON.stringify({ initData }),
     });
   },
+  async telegramLinkStart() {
+    return request<{ ok: true; url: string }>(
+      '/account/identities/telegram/link-token',
+      { method: 'POST' }
+    );
+  },
   async vkLogin(rawQuery: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/vk', {
       method: 'POST',
