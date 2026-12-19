@@ -757,6 +757,14 @@ export default function AccountPage({
             <span className="account-label">Роль</span>
             <b>{ROLE_LABELS[user.role]}</b>
           </div>
+          {isOwner && (
+            <div className="account-actions">
+              <Button size="small" onClick={onOpenOwner}>
+                <AppIcon name="admin_panel_settings" size={17} />
+                <span>Панель владельца</span>
+              </Button>
+            </div>
+          )}
         </section>
 
         {/* Устройства */}
@@ -1587,23 +1595,6 @@ export default function AccountPage({
             );
           })}
         </div></details>
-
-        {isOwner && (
-          <section className="account-card">
-            <div className="account-card-head">
-              <span className="account-title">
-                <AppIcon name="admin_panel_settings" size={20} /> Владелец
-              </span>
-            </div>
-            <div className="account-hint">
-              Название приложения, роли пользователей и расход токенов ИИ.
-            </div>
-            <Button size="small" onClick={onOpenOwner}>
-              <AppIcon name="open_in_new" size={17} />
-              Открыть
-            </Button>
-          </section>
-        )}
 
         <details className="account-card account-fold account-danger">
           <summary className="account-card-head">
