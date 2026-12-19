@@ -326,7 +326,7 @@ export default function TotalsPanel({
                           ? 'по годам'
                           : 'за всё время'}
                 </div>
-                <div className="totals-table">
+                <div className="totals-table" role="region" aria-label="Объёмы и нагрузка по периодам" tabIndex={0}>
                   <div className="totals-row totals-row--head">
                     <span>Период</span>
                     <span>Км</span>

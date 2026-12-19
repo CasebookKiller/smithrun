@@ -151,10 +151,10 @@ export default function InsightsPanel({
       <div className="prep-panel-body">
         <div className="fitness-head">
           <div>
-            <h2 className="fitness-title">Глубина формы</h2>
+            <h2 className="fitness-title">Показатели формы</h2>
             <p className="fitness-sub">
-              Marathon Shape, Effective VO2max / VDOT, тренировочный статус и
-              сравнение сезонов — локальный расчёт СмитРан.
+              Готовность к марафону, эффективный VO2max (VDOT), состояние
+              формы и сравнение сезонов — локальный расчёт СмитРан.
             </p>
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function InsightsPanel({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Marathon Shape</div>
+                  <div className="insights-kicker">Готовность к марафону</div>
                   <h3>Готовность к старту</h3>
                 </div>
                 <div className="insights-score">
@@ -232,8 +232,8 @@ export default function InsightsPanel({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Training Status</div>
-                  <h3>Статус и готовность</h3>
+                  <div className="insights-kicker">Форма и восстановление</div>
+                  <h3>Форма и готовность</h3>
                 </div>
                 <div className="insights-score">
                   <b>
@@ -263,24 +263,24 @@ export default function InsightsPanel({
                 )}
               </div>
               <div className="insights-load-grid">
-                <div>
-                  <span>CTL</span>
+                <div title="CTL — накопленная тренировочная нагрузка (форма)">
+                  <span>Форма (CTL)</span>
                   <b>{status.load.ctl ?? '—'}</b>
                 </div>
-                <div>
-                  <span>TSB</span>
+                <div title="TSB — баланс нагрузки и восстановления">
+                  <span>Баланс (TSB)</span>
                   <b>
                     {status.load.tsb == null
                       ? '—'
                       : signed(status.load.tsb, 1)}
                   </b>
                 </div>
-                <div>
-                  <span>ACWR</span>
+                <div title="ACWR — отношение острой нагрузки к привычной">
+                  <span>Нагрузка (ACWR)</span>
                   <b>{status.load.acwr ?? '—'}</b>
                 </div>
-                <div>
-                  <span>rampRate</span>
+                <div title="ramp rate — прирост нагрузки за неделю">
+                  <span>Прирост (ramp)</span>
                   <b>
                     {status.load.rampRate == null
                       ? '—'
@@ -445,7 +445,7 @@ export default function InsightsPanel({
               <div className="insights-note">{durability.verdict}</div>
               <div className="insights-load-grid">
                 <div>
-                  <span>Decoupling</span>
+                  <span>Дрейф пульса</span>
                   <b>
                     {durability.summary.avgDecouplingPct == null
                       ? '—'
@@ -453,7 +453,7 @@ export default function InsightsPanel({
                   </b>
                 </div>
                 <div>
-                  <span>Fade</span>
+                  <span>Просадка темпа</span>
                   <b>
                     {durability.summary.avgFadePct == null
                       ? '—'
@@ -461,7 +461,7 @@ export default function InsightsPanel({
                   </b>
                 </div>
                 <div>
-                  <span>EF</span>
+                  <span>Экономичность (EF)</span>
                   <b>{durability.summary.avgEf ?? '—'}</b>
                 </div>
                 <div>
@@ -486,10 +486,10 @@ export default function InsightsPanel({
                     </span>
                     <b>
                       {run.decouplingPct != null
-                        ? `dec ${run.decouplingPct.toFixed(1)}%`
+                        ? `дрейф ${run.decouplingPct.toFixed(1)}%`
                         : '—'}
                       {run.fadePct != null
-                        ? ` · fade ${run.fadePct.toFixed(1)}%`
+                        ? ` · просадка ${run.fadePct.toFixed(1)}%`
                         : ''}
                       {run.score != null ? ` · ${run.score}` : ''}
                     </b>
@@ -508,8 +508,8 @@ export default function InsightsPanel({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Effective VO2max</div>
-                  <h3>VDOT и темпы</h3>
+                  <div className="insights-kicker">Эффективный VO2max</div>
+                  <h3>Темпы по VDOT</h3>
                 </div>
                 <div className="insights-score">
                   <b>{vdot.vdot ?? '—'}</b>

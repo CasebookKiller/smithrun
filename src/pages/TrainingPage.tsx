@@ -32,6 +32,7 @@ import ForecastDataNote from '../components/ForecastDataNote';
 import FitnessPanel from '../components/FitnessPanel';
 import BestEffortsPanel from '../components/BestEffortsPanel';
 import InsightsPanel from '../components/InsightsPanel';
+import AnalysisSummary from '../components/AnalysisSummary';
 import TotalsPanel from '../components/TotalsPanel';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
@@ -204,9 +205,24 @@ export default function TrainingPage({
   }, []);
 
   useEffect(() => {
-    if (initialTab) setTab(resolveTab(initialTab));
+    if (initialTab) {
+      setTab(resolveTab(initialTab));
+      if (initialTab === 'totals') setAnalysisSection('load');
+      else if (initialTab === 'best') setAnalysisSection('efforts');
+      else if (initialTab === 'stats') setAnalysisSection('summary');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTab, canSeeAnalytics]);
+
+  const [analysisSection, setAnalysisSection] = useState<
+    'summary' | 'load' | 'form' | 'efforts'
+  >(() =>
+    initialTab === 'totals'
+      ? 'load'
+      : initialTab === 'best'
+        ? 'efforts'
+        : 'summary'
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -591,27 +607,64 @@ export default function TrainingPage({
 
         {tab === 'stats' && canSeeAnalytics && (
           <div className="stats-stack">
-            <TotalsPanel
-              headerAction={
-                isOwner ? (
-                  <>
-                    <span className="fitness-muted">
-                      Итоги периода: сторис и лента
-                    </span>
-                    <Button
-                      size="small"
-                      outlined
-                      onClick={() => setPeriodCardOpen(true)}
-                    >
-                      <AppIcon name="share" size={16} />
-                      Карточка для соцсетей
-                    </Button>
-                  </>
-                ) : undefined
-              }
-            />
-            <InsightsPanel refreshKey={fitnessRefresh} />
-            <BestEffortsPanel />
+            <div
+              className="prep-tabs analysis-tabs"
+              role="tablist"
+              aria-label="Разделы анализа"
+            >
+              {(
+                [
+                  ['summary', 'Сводка'],
+                  ['load', 'Нагрузка'],
+                  ['form', 'Форма'],
+                  ['efforts', 'Отрезки и темпы'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={analysisSection === key}
+                  className={`prep-tab${
+                    analysisSection === key ? ' is-active' : ''
+                  }`}
+                  onClick={() => setAnalysisSection(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {analysisSection === 'summary' && (
+              <AnalysisSummary
+                onOpenForm={() => setAnalysisSection('form')}
+              />
+            )}
+            {analysisSection === 'load' && (
+              <TotalsPanel
+                headerAction={
+                  isOwner ? (
+                    <>
+                      <span className="fitness-muted">
+                        Итоги периода: сторис и лента
+                      </span>
+                      <Button
+                        size="small"
+                        outlined
+                        onClick={() => setPeriodCardOpen(true)}
+                      >
+                        <AppIcon name="share" size={16} />
+                        Карточка для соцсетей
+                      </Button>
+                    </>
+                  ) : undefined
+                }
+              />
+            )}
+            {analysisSection === 'form' && (
+              <InsightsPanel refreshKey={fitnessRefresh} />
+            )}
+            {analysisSection === 'efforts' && <BestEffortsPanel />}
           </div>
         )}
 
@@ -730,18 +783,15 @@ export default function TrainingPage({
                 const rating = ratings[run.trackId] ?? 0;
                 return (
                   <div className="prep-run-block" key={run.trackId}>
-                    <div
-                      className="prep-run prep-run--clickable"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => void openDetail(run)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          void openDetail(run);
-                        }
-                      }}
-                    >
+                    <div className="prep-run-row">
+                      <button
+                        type="button"
+                        className="prep-run prep-run--clickable"
+                        aria-label={`Открыть пробежку: ${fmtShort(
+                          run.date
+                        )}, ${km(run.distanceKm)} км`}
+                        onClick={() => void openDetail(run)}
+                      >
                       <span className="prep-run-date">
                         {fmtShort(run.date)}
                       </span>
@@ -773,6 +823,7 @@ export default function TrainingPage({
                       <span className="prep-run-hr">
                         {run.avgHr != null ? `${run.avgHr} ♥` : '—'}
                       </span>
+                      </button>
                       <button
                         type="button"
                         className={`prep-run-rpe-value${
@@ -783,8 +834,7 @@ export default function TrainingPage({
                             ? `RPE ${rating}, изменить`
                             : 'Поставить RPE'
                         }
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        onClick={() => {
                           setRpeFor((prev) =>
                             prev === run.trackId ? null : run.trackId
                           );

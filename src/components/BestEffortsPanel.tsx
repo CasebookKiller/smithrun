@@ -229,10 +229,10 @@ export default function BestEffortsPanel() {
       <div className="prep-panel-body">
         <div className="fitness-head">
           <div>
-            <h2 className="fitness-title">Лучшие усилия и кривые</h2>
+            <h2 className="fitness-title">Лучшие отрезки и темпы</h2>
             <p className="fitness-sub">
-              Лучшие отрезки по дистанциям из сохранённых потоков, кривая
-              темпа, Critical Speed / D′ и пульс на отрезках.
+              Лучшие отрезки на разных дистанциях из сохранённых потоков,
+              кривая темпа, критическая скорость и пульс на отрезках.
             </p>
           </div>
           <div className="fitness-range" role="group" aria-label="Период">
@@ -269,7 +269,7 @@ export default function BestEffortsPanel() {
               <span className="fitness-muted">
                 {curve.thresholdSource === 'profile'
                   ? 'из профиля'
-                  : 'по Critical Speed'}
+                  : 'по модели критической скорости'}
               </span>
             </span>
           )}
@@ -280,7 +280,7 @@ export default function BestEffortsPanel() {
           <div className="efforts-model">
             <div className="efforts-model-head">
               <AppIcon name="timeline" size={18} />
-              <b>Critical Speed / D′</b>
+              <b>Критическая скорость и запас D′</b>
               <span className="fitness-muted">
                 линейная модель D = D′ + CS·T по якорям{' '}
                 {model.anchorDistances.map(distLabel).join(', ')}
@@ -293,7 +293,7 @@ export default function BestEffortsPanel() {
                 <small>{model.criticalSpeedMps.toFixed(2)} м/с</small>
               </div>
               <div>
-                <span>D′ (запас)</span>
+                <span>Запас D′</span>
                 <b>{model.dPrimeM} м</b>
                 <small>анаэробный резерв</small>
               </div>
@@ -310,7 +310,7 @@ export default function BestEffortsPanel() {
 
         <div className="fitness-section">
           <div className="fitness-section-head">
-            <span>Best efforts</span>
+            <span>Лучшие отрезки</span>
             <span className="fitness-muted">
               лучший отрезок на дистанции за период
             </span>

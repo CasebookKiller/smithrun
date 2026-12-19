@@ -279,6 +279,7 @@ export default function TrainingParams({
             <span className="param-label">Мин. длинная</span>
             <InputNumber
               value={settings.minLongKm}
+              aria-label="Минимальная длинная тренировка, км"
               onValueChange={(e) => update({ minLongKm: e.value ?? 0 })}
               allowEmpty
               min={0}
@@ -421,6 +422,7 @@ export default function TrainingParams({
                 <span className="param-label">Потолок объёма</span>
                 <InputNumber
                   value={settings.peakLimitKm}
+                  aria-label="Потолок объёма, км в неделю"
                   onValueChange={(e) =>
                     update({
                       peakLimitKm: e.value == null ? null : Number(e.value),

@@ -518,7 +518,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   <h2>Авторизация и скоупы</h2>
   <p>Токен хранится в виде хеша, имеет срок действия (30 / 90 / 365 дней или бессрочно), скоупы чтения и записи и отзывается в Аккаунте. Скоупы: <code>read:profile</code>, <code>read:activities</code>, <code>read:wellness</code>, <code>read:fitness</code>, <code>read:plan</code>, <code>read:races</code>, <code>write:activities</code>, <code>write:wellness</code>, <code>write:plan</code>, <code>write:profile</code>. Журнал обращений агентов доступен в Аккаунте; лимиты — 600 запросов за 15 минут и 10 000 в сутки на токен. Спецификация OpenAPI: <a href="https://api.smthrun.ru/openapi.json">/openapi.json</a>.</p>
   <h2>REST API v1</h2>
-  <pre class="dev-code"><code>curl -H "Authorization: Bearer smr_pat_…" \\
+  <pre class="dev-code" tabindex="0"><code>curl -H "Authorization: Bearer smr_pat_…" \\
   "https://api.smthrun.ru/api/v1/fitness?days=30"</code></pre>
   <ul>
     <li><code>GET /api/v1/me</code> — профиль, пороги, зоны, Critical Speed / D′</li>
@@ -545,7 +545,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   </ul>
   <h2>MCP-сервер</h2>
   <p>Streamable HTTP JSON-RPC 2.0: <code>https://api.smthrun.ru/mcp</code>, авторизация тем же Bearer-токеном. Поддерживаются <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/list</code>, <code>resources/read</code>, <code>prompts/list</code>, <code>prompts/get</code>.</p>
-  <pre class="dev-code"><code>{
+  <pre class="dev-code" tabindex="0"><code>{
   "mcpServers": {
     "smithrun": {
       "type": "http",
@@ -555,7 +555,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   }
 }</code></pre>
   <h3>OpenCode</h3>
-  <pre class="dev-code"><code>{
+  <pre class="dev-code" tabindex="0"><code>{
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {

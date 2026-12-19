@@ -198,8 +198,8 @@ export default function DevelopersPage({
             Базовый адрес: <code>https://api.smthrun.ru/api/v1</code>. Ответы в
             JSON, ошибки в формате <code>{'{ "ok": false, "error": "…" }'}</code>.
           </p>
-          <pre className="dev-code"><code>{`curl -H "Authorization: Bearer smr_pat_…" \\\n  "https://api.smthrun.ru/api/v1/fitness?days=30"`}</code></pre>
-          <div className="dev-table-wrap">
+          <pre className="dev-code" tabIndex={0}><code>{`curl -H "Authorization: Bearer smr_pat_…" \\\n  "https://api.smthrun.ru/api/v1/fitness?days=30"`}</code></pre>
+          <div className="dev-table-wrap" role="region" aria-label="Методы REST API v1" tabIndex={0}>
             <table className="dev-table">
               <thead>
                 <tr>
@@ -230,7 +230,7 @@ export default function DevelopersPage({
             <code>resources/read</code>, <code>prompts/list</code>,{' '}
             <code>prompts/get</code>, <code>ping</code>.
           </p>
-          <pre className="dev-code"><code>{`{
+          <pre className="dev-code" tabIndex={0}><code>{`{
   "mcpServers": {
     "smithrun": {
       "type": "http",
@@ -246,7 +246,7 @@ export default function DevelopersPage({
           <p>
             Добавьте MCP-сервер в конфиг OpenCode (<code>opencode.json</code>):
           </p>
-          <pre className="dev-code"><code>{`{
+          <pre className="dev-code" tabIndex={0}><code>{`{
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
@@ -296,7 +296,7 @@ export default function DevelopersPage({
             тренировки плана и старты будут автоматически появляться в Google
             Календаре, Apple Календаре или Outlook.
           </p>
-          <pre className="dev-code"><code>{`https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…`}</code></pre>
+          <pre className="dev-code" tabIndex={0}><code>{`https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…`}</code></pre>
 
           <h2>Примеры задач для LLM-агента</h2>
           <ul>
