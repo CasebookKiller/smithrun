@@ -1586,3 +1586,18 @@
   background: rgba(255, 255, 255, 0.09);
   box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.12);
 }
+
+/* Иконочные кнопки входа без подложки: только сами бренд-иконки */
+.auth-icon-btn {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-icon-btn:hover {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: scale(1.08);
+  filter: brightness(1.06);
+}
