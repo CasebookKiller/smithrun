@@ -2737,16 +2737,19 @@ export const api = {
       ok: true;
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
+      trialEnabled: boolean;
     }>('/admin/experiments');
   },
   async adminSaveExperiments(payload: {
     ultraProfilesEnabled?: boolean;
     proPlansEnabled?: boolean;
+    trialEnabled?: boolean;
   }) {
     return request<{
       ok: true;
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
+      trialEnabled: boolean;
     }>('/admin/experiments', {
       method: 'PUT',
       body: JSON.stringify(payload),

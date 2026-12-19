@@ -143,6 +143,8 @@ export default function LocalSubscriptionCard({
         return 'ЮKassa ещё не настроена на сервере';
       case 'founder_sold_out':
         return 'Места «Основателя» закончились';
+      case 'trial_disabled':
+        return 'Пробный период сейчас недоступен.';
       case 'trial_used':
         return 'Пробный период уже был использован.';
       case 'trial_attempts_exceeded':

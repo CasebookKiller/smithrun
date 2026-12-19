@@ -17,6 +17,7 @@ export default function ExperimentsCard({
 }) {
   const [ultraEnabled, setUltraEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
+  const [trialEnabled, setTrialEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export default function ExperimentsCard({
       const res = await api.adminExperiments();
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
     } catch {
       setError('Не удалось загрузить настройки экспериментов');
     } finally {
@@ -50,6 +52,7 @@ export default function ExperimentsCard({
       });
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -71,11 +74,34 @@ export default function ExperimentsCard({
       const res = await api.adminSaveExperiments({ proPlansEnabled: next });
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
       onChanged?.();
       setNotice(
         next
           ? 'Разделение «Старт / СмитРан Про» включено — лимиты и оплата появятся в аккаунте.'
           : 'Разделение «Старт / СмитРан Про» выключено — у всех полный доступ.'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleTrial = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSaveExperiments({ trialEnabled: next });
+      setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
+      onChanged?.();
+      setNotice(
+        next
+          ? 'Пробный период 30 дней включён.'
+          : 'Пробный период 30 дней выключен — блок «бесплатно» не показывается.'
       );
     } catch {
       setError('Не удалось сохранить настройку');
@@ -121,6 +147,25 @@ export default function ExperimentsCard({
               disabled={busy}
               onChange={(e) => void toggleProPlans(Boolean(e.value))}
               aria-label="Включить разделение Старт и СмитРан Про"
+            />
+          </div>
+
+          <div className="account-row">
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">Пробный период 30 дней</span>
+                <span className="owner-user-meta">
+                  Пока выключен: блок «30 дней бесплатно» скрыт, а создание
+                  пробного платежа возвращает trial_disabled. Действует для
+                  всех, включая владельца.
+                </span>
+              </div>
+            </div>
+            <InputSwitch
+              checked={trialEnabled}
+              disabled={busy}
+              onChange={(e) => void toggleTrial(Boolean(e.value))}
+              aria-label="Включить пробный период 30 дней"
             />
           </div>
 
