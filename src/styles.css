@@ -3815,8 +3815,6 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  max-height: 200px;
-  overflow-y: auto;
 }
 
 .run-splits-head {
@@ -18678,10 +18676,6 @@ button.dash-bar-col {
   height: 8px;
   margin-right: 0.25rem;
   border-radius: 999px;
-}
-
-.run-splits--rich {
-  max-height: 280px;
 }
 
 .run-splits--rich .run-split-row {
