@@ -275,6 +275,10 @@ export default function App() {
   }, [loadConfig]);
 
   useEffect(() => {
+    if (view !== 'account') setAccountNotice(null);
+  }, [view]);
+
+  useEffect(() => {
     if (!user) {
       setHasProAccess(false);
       return;
