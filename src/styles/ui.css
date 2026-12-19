@@ -400,3 +400,289 @@
 .prep-summary-line {
   border-top-color: var(--sr-border);
 }
+
+/* ---------- Публичные страницы: лендинг, знания, тарифы, разработчики ---------- */
+
+.landing-header {
+  background: var(--sr-bg-translucent);
+}
+
+.landing-brand,
+.landing-kicker,
+.landing-subscribe,
+.landing-section-head a,
+.landing-link,
+.landing-feature .app-icon,
+.knowledge-back,
+.knowledge-card-type,
+.chart-open-btn,
+.api-docs-link,
+.dev-callout b,
+.dev-entry a code {
+  color: var(--sr-gold);
+}
+
+.landing-hero h1,
+.landing-section-head h2,
+.landing-cta h2,
+.knowledge-head h1,
+.knowledge-entry h1,
+.knowledge-body h2,
+.dev-entry h2,
+.dev-entry h3 {
+  color: var(--sr-text-strong);
+}
+
+.knowledge-body,
+.knowledge-excerpt,
+.knowledge-cta,
+.landing-hero p,
+.landing-hero-invite,
+.landing-waitlist p,
+.landing-cta p,
+.landing-feature,
+.landing-article,
+.knowledge-card,
+.tariffs-page .knowledge-excerpt,
+.tariffs-page .tariffs-lead,
+.dev-lead,
+.dev-callout,
+.dev-scope-row {
+  color: var(--sr-text-body);
+}
+
+.landing-feature b,
+.landing-article b,
+.knowledge-card b,
+.dev-table th,
+.legal-row b {
+  color: var(--sr-text-strong);
+}
+
+.landing-hero-note,
+.landing-waitlist-field,
+.landing-waitlist-privacy,
+.landing-article-meta,
+.landing-empty,
+.landing-footer,
+.landing-footer a,
+.knowledge-meta,
+.knowledge-figure figcaption,
+.knowledge-search,
+.knowledge-search input::placeholder,
+.knowledge-search button,
+.knowledge-search-result,
+.knowledge-back.is-muted,
+.dev-muted,
+.dev-table th,
+.legal-row span,
+.api-docs-link .app-icon:last-child,
+.login-dialog-hint {
+  color: var(--sr-text-dim);
+}
+
+.landing-hero-invite:hover,
+.landing-feature .app-icon,
+.landing-link:hover,
+.knowledge-back:hover,
+.knowledge-body .knowledge-related a,
+.landing-section-head a:hover,
+.dev-callout b,
+.dev-entry a code {
+  color: var(--sr-gold-hover);
+}
+
+.landing-cta,
+.knowledge-cta,
+.dev-callout {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-xl);
+  background: var(--sr-gold-bg);
+}
+
+.knowledge-cta b {
+  color: var(--sr-gold);
+}
+
+.landing-empty,
+.knowledge-search,
+.dev-table-wrap,
+.dev-scope-row {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-lg);
+  background: var(--sr-surface-faint);
+}
+
+.knowledge-search {
+  color: var(--sr-text-dim);
+}
+
+.knowledge-search input {
+  color: var(--sr-text);
+}
+
+.knowledge-search button:hover {
+  color: var(--sr-gold);
+}
+
+.dev-code {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-code-bg);
+}
+
+.dev-code code {
+  color: var(--sr-text);
+}
+
+.dev-entry code {
+  border-radius: var(--sr-radius-sm);
+  background: var(--sr-surface-faint);
+  color: var(--sr-gold-soft);
+}
+
+.dev-table-wrap {
+  border-radius: var(--sr-radius-lg);
+}
+
+.dev-table th,
+.dev-table td {
+  border-bottom-color: var(--sr-border);
+}
+
+.dev-table th {
+  background: var(--sr-surface-faint);
+}
+
+.dev-method {
+  border-radius: 5px;
+  background: var(--sr-success-bg);
+  color: var(--sr-success);
+}
+
+.dev-entry .dev-tool-chip {
+  border-radius: var(--sr-radius-pill);
+  border-color: var(--sr-border);
+  background: var(--sr-surface-faint);
+  color: var(--sr-text-body);
+}
+
+.landing-waitlist-ok {
+  border: 1px solid var(--sr-success-border);
+  border-radius: var(--sr-radius-sm);
+  background: var(--sr-success-bg);
+  color: var(--sr-success);
+}
+
+.landing-waitlist-error {
+  border: 1px solid var(--sr-danger-border);
+  border-radius: var(--sr-radius-sm);
+  background: var(--sr-danger-bg);
+  color: var(--sr-danger);
+}
+
+.legal-tabs {
+  gap: 0.4rem;
+}
+
+.legal-tab,
+.owner-tab {
+  border-radius: var(--sr-radius-pill);
+  border-color: var(--sr-border-strong);
+  background: var(--sr-surface-faint);
+  color: var(--sr-text-muted);
+  transition: border-color var(--sr-transition), color var(--sr-transition),
+    background var(--sr-transition);
+}
+
+.legal-tab:hover,
+.owner-tab:hover {
+  border-color: var(--sr-border-gold);
+  color: var(--sr-gold-soft);
+}
+
+.legal-tab.is-active,
+.owner-tab.is-active {
+  border-color: var(--sr-border-gold-strong);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+  font-weight: 600;
+}
+
+/* ---------- Аккаунт и владелец: единые детали через токены ---------- */
+
+.account-warn {
+  color: var(--sr-gold);
+}
+
+.account-text {
+  color: var(--sr-text-muted);
+}
+
+.account-error {
+  color: var(--sr-danger);
+}
+
+.account-link {
+  color: var(--sr-gold);
+}
+
+.account-divider {
+  background: var(--sr-border);
+}
+
+.account-fold-chevron,
+.account-profile-chevron,
+.account-fold-hint {
+  color: var(--sr-text-dim);
+}
+
+.account-fold > summary:focus-visible,
+.account-profile > summary:focus-visible,
+.owner-fold > summary.owner-fold-head:focus-visible {
+  outline: 2px solid var(--sr-gold);
+  outline-offset: 2px;
+  border-radius: var(--sr-radius-md);
+}
+
+.account-form {
+  border-top-color: var(--sr-border);
+}
+
+.account-logout {
+  border-color: var(--sr-info-border);
+}
+
+.account-device-head .account-title {
+  color: var(--sr-text);
+}
+
+.account-card-head .account-fold-hint {
+  font-size: var(--sr-text-xs);
+}
+
+.owner-tile-title {
+  color: var(--sr-text-dim);
+}
+
+.owner-tile b {
+  color: var(--sr-text-strong);
+}
+
+.owner-tile small {
+  color: var(--sr-text-dim);
+}
+
+.owner-fold-body > .account-card {
+  background: transparent;
+}
+
+.owner-attention {
+  color: var(--sr-gold);
+}
+
+.owner-tab.is-active {
+  background: var(--sr-gold-bg);
+  border-color: var(--sr-border-gold-strong);
+  color: var(--sr-gold);
+}
