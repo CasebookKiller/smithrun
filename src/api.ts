@@ -1186,6 +1186,32 @@ export interface YearRecap {
   prevYearKm: number | null;
   deltaPct: number | null;
   persona: YearRecapPersona;
+  restingHrTrend: {
+    points: Array<{
+      month: number;
+      label: string;
+      avg: number | null;
+      count: number;
+    }>;
+    average: number | null;
+    first: { month: number; label: string; avg: number } | null;
+    last: { month: number; label: string; avg: number } | null;
+    delta: number | null;
+    measurements: number;
+  };
+  weightTrend: {
+    points: Array<{
+      month: number;
+      label: string;
+      avg: number | null;
+      count: number;
+    }>;
+    average: number | null;
+    first: { month: number; label: string; avg: number } | null;
+    last: { month: number; label: string; avg: number } | null;
+    delta: number | null;
+    measurements: number;
+  };
 }
 
 export interface FormModelCheck {

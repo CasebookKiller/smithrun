@@ -4222,6 +4222,14 @@ body::before {
   background: linear-gradient(160deg, #152229 0%, #12161f 65%);
 }
 
+.ys-slide-resting-hr {
+  background: linear-gradient(160deg, #1b2433 0%, #12161f 62%, #251b2e 100%);
+}
+
+.ys-slide-weight {
+  background: linear-gradient(160deg, #172a27 0%, #12161f 62%, #242016 100%);
+}
+
 .ys-slide-races {
   background: linear-gradient(160deg, #231b2b 0%, #12161f 65%);
 }
@@ -21254,4 +21262,18 @@ button.dash-bar-col {
   .account-fold-hint {
     display: none;
   }
+}
+
+
+/* Слайды итогов: динамика пульса покоя и веса */
+.ys-health-chart {
+  height: 160px;
+}
+
+.ys-health-chart .ys-month-track {
+  height: 130px;
+}
+
+.ys-health-chart .ys-month-bar {
+  background: rgba(241, 198, 117, 0.72);
 }

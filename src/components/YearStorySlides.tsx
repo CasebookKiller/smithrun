@@ -95,6 +95,55 @@ function fmtDelta(pct: number): string {
   return `${pct > 0 ? '+' : '−'}${String(abs).replace('.', ',')}%`;
 }
 
+function fmtWeight(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(1).replace('.', ',');
+}
+
+function HealthTrendBars({
+  points,
+}: {
+  points: Array<{
+    month: number;
+    label: string;
+    avg: number | null;
+    count: number;
+  }>;
+}) {
+  const values = points
+    .map((point) => point.avg)
+    .filter((value): value is number => value != null);
+  if (values.length === 0) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
+  return (
+    <div className="ys-months ys-health-chart" aria-hidden="true">
+      {points.map((point) => {
+        const pct =
+          point.avg == null
+            ? 0
+            : span > 0
+              ? 32 + ((point.avg - min) / span) * 68
+              : 68;
+        return (
+          <div className="ys-month" key={point.month}>
+            <span className="ys-month-track">
+              <span
+                className="ys-month-bar"
+                style={{ height: point.avg == null ? '0%' : `${pct}%` }}
+              />
+            </span>
+            <span className="ys-month-label">{point.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SlideShell({
   recap,
   theme,
@@ -216,6 +265,147 @@ export default function YearStorySlides({ recap }: Props) {
   }, [recap.daily, recap.months]);
 
   const slides = useMemo(() => {
+    const makeHealthSlides = () => {
+      const rhr = recap.restingHrTrend;
+      const weight = recap.weightTrend;
+      const rhrHasData = rhr.points.some((point) => point.avg != null);
+      const weightHasData = weight.points.some((point) => point.avg != null);
+      const rhrDeltaText =
+        rhr.delta == null
+          ? '—'
+          : rhr.delta === 0
+            ? 'без изменений'
+            : `${rhr.delta > 0 ? '+' : '−'}${Math.abs(
+                rhr.delta
+              )} уд/мин`;
+      const weightDeltaText =
+        weight.delta == null
+          ? '—'
+          : weight.delta === 0
+            ? 'без изменений'
+            : `${weight.delta > 0 ? '+' : '−'}${fmtWeight(
+                Math.abs(weight.delta)
+              )} кг`;
+      const rhrMonths = rhr.points.filter((point) => point.avg != null).length;
+      const weightMonths = weight.points.filter(
+        (point) => point.avg != null
+      ).length;
+
+      return [
+        {
+          key: 'resting-hr',
+          theme: 'resting-hr',
+          label: 'Пульс покоя',
+          node: (
+            <SlideShell recap={recap} theme="resting-hr">
+              <span className="ys-eyebrow">Пульс покоя</span>
+              {rhrHasData ? (
+                <>
+                  <div className="ys-big">
+                    {rhr.average ?? '—'} <small>уд/мин</small>
+                  </div>
+                  <p className="ys-text ys-text-muted">
+                    средний пульс покоя за {recap.year} год
+                  </p>
+                  <HealthTrendBars points={rhr.points} />
+                  <div className="ys-grid">
+                    <div className="ys-cell">
+                      <span>В начале года</span>
+                      <b>
+                        {rhr.first ? `${rhr.first.avg} уд/мин` : '—'}
+                      </b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>В конце года</span>
+                      <b>{rhr.last ? `${rhr.last.avg} уд/мин` : '—'}</b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>Изменение</span>
+                      <b>{rhrDeltaText}</b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>Дней с замером</span>
+                      <b>{rhr.measurements}</b>
+                    </div>
+                  </div>
+                  <p className="ys-text ys-text-muted">
+                    {rhrMonths < 2
+                      ? 'Пока мало данных: добавьте утренние замеры пульса покоя или подключите сон.'
+                      : 'Снижение пульса покоя при том же объёме — хороший признак восстановления.'}
+                  </p>
+                </>
+              ) : (
+                <p className="ys-text">
+                  Пока нет данных о пульсе покоя. Утренние замеры из дневника
+                  или подключённые часы появятся здесь.
+                </p>
+              )}
+            </SlideShell>
+          ),
+        },
+        {
+          key: 'weight',
+          theme: 'weight',
+          label: 'Вес',
+          node: (
+            <SlideShell recap={recap} theme="weight">
+              <span className="ys-eyebrow">Вес</span>
+              {weightHasData ? (
+                <>
+                  <div className="ys-big">
+                    {weight.average == null
+                      ? '—'
+                      : fmtWeight(weight.average)}{' '}
+                    <small>кг</small>
+                  </div>
+                  <p className="ys-text ys-text-muted">
+                    средний вес за {recap.year} год
+                  </p>
+                  <HealthTrendBars points={weight.points} />
+                  <div className="ys-grid">
+                    <div className="ys-cell">
+                      <span>В начале года</span>
+                      <b>
+                        {weight.first
+                          ? `${fmtWeight(weight.first.avg)} кг`
+                          : '—'}
+                      </b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>В конце года</span>
+                      <b>
+                        {weight.last
+                          ? `${fmtWeight(weight.last.avg)} кг`
+                          : '—'}
+                      </b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>Изменение</span>
+                      <b>{weightDeltaText}</b>
+                    </div>
+                    <div className="ys-cell">
+                      <span>Замеров</span>
+                      <b>{weight.measurements}</b>
+                    </div>
+                  </div>
+                  <p className="ys-text ys-text-muted">
+                    {weight.measurements < 3 || weightMonths < 2
+                      ? `Пока мало данных: ${weight.measurements} замер(а/ов). Добавляйте вес в профиле или дневнике — динамика станет точнее.`
+                      : 'Динамика веса по средним значениям за месяц.'}
+                  </p>
+                </>
+              ) : (
+                <p className="ys-text">
+                  Данные о весе появятся после первого замера в профиле или
+                  дневнике.
+                </p>
+              )}
+            </SlideShell>
+          ),
+        },
+      ];
+    };
+
     if (recap.runs === 0) {
       return [
         {
@@ -236,6 +426,7 @@ export default function YearStorySlides({ recap }: Props) {
             </SlideShell>
           ),
         },
+        ...makeHealthSlides(),
       ];
     }
 
@@ -552,6 +743,9 @@ export default function YearStorySlides({ recap }: Props) {
         </SlideShell>
       ),
     });
+
+    // 6b. Пульс покоя и вес
+    list.push(...makeHealthSlides());
 
     // 7. Личные рекорды по дистанциям (по стартам)
     if (recap.records.length > 0) {

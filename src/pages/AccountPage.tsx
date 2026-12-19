@@ -759,6 +759,22 @@ export default function AccountPage({
           </div>
         </section>
 
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="emoji_events" size={20} /> Итоги года
+            </span>
+            <Button size="small" text onClick={onOpenYear}>
+              <span>Открыть</span>
+              <AppIcon name="chevron_right" size={18} />
+            </Button>
+          </div>
+          <div className="account-hint">
+            Свайп-слайды года: километры, рекорды, старты и тип года. Слайды
+            можно сохранить в PNG.
+          </div>
+        </section>
+
         {/* Устройства */}
         <details className="account-card account-fold" data-fold="devices">
           <summary className="account-card-head">
@@ -1472,27 +1488,11 @@ export default function AccountPage({
           </Button>
         </details>
 
+        <ShoesCard />
+
         <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
 
-        <section className="account-card">
-          <div className="account-card-head">
-            <span className="account-title">
-              <AppIcon name="emoji_events" size={20} /> Итоги года
-            </span>
-            <Button size="small" text onClick={onOpenYear}>
-              <span>Открыть</span>
-              <AppIcon name="chevron_right" size={18} />
-            </Button>
-          </div>
-          <div className="account-hint">
-            Свайп-слайды года: километры, рекорды, старты и тип года. Слайды
-            можно сохранить в PNG.
-          </div>
-        </section>
-
         <ApiAccessCard proPlansEnabled={proPlansEnabled} />
-
-        <ShoesCard />
 
         <InviteFriendCard />
 
