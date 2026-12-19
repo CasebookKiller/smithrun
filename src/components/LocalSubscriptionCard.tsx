@@ -20,6 +20,7 @@ function fmtDate(iso: string | null): string {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'Europe/Moscow',
   });
 }
 
