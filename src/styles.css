@@ -21368,8 +21368,11 @@ button.dash-bar-col {
 
 .auth-shell-body .p-inputtext,
 .auth-shell-body .p-password,
+.auth-shell-body .p-password .p-icon-field,
+.auth-shell-body .p-password-input,
 .auth-shell-body .p-password input {
   width: 100%;
+  box-sizing: border-box;
 }
 
 .auth-shell-footer {
