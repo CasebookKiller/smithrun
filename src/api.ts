@@ -23,6 +23,8 @@ export interface ReferralInfo {
   usedCount: number;
   expiresAt: string | null;
   invitedCount: number;
+  /** Открывает ли код регистрацию сейчас (закрытая регистрация: только владелец). */
+  usable?: boolean;
 }
 
 export type KnowledgeType = 'article' | 'term' | 'event' | 'person';

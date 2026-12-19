@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import QRCode from 'qrcode';
 
 import { api, type ReferralInfo } from '../api';
@@ -28,6 +29,7 @@ export default function InviteFriendCard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -104,105 +106,161 @@ export default function InviteFriendCard() {
   };
 
   return (
-    <details className="account-card account-fold invite-friend-card">
-      <summary className="account-card-head">
-        <span className="account-title">
-          <AppIcon name="qr_code_2" size={20} /> Пригласить друга
-        </span>
-        <AppIcon
-          name="expand_more"
-          size={18}
-          className="account-fold-chevron"
-        />
-      </summary>
-      <div className="account-fold-body">
-        <div className="account-actions">
-          <Button
-            size="small"
-            text
-            disabled={loading}
-            onClick={() => void load()}
-          >
-            <AppIcon name="refresh" size={16} />
-            <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
-          </Button>
-        </div>
-
-      {loading && !referral ? (
-        <div className="account-hint">
-          <LogoSpinner /> Получаем ваш код…
-        </div>
-      ) : error && !referral ? (
-        <div className="account-error">{error}</div>
-      ) : referral ? (
-        <>
-          <div className="account-hint">
-            Поделитесь ссылкой или QR-кодом: когда друг зарегистрируется по
-            вашему коду, счётчик приглашённых увеличится.
+    <>
+      <details className="account-card account-fold invite-friend-card">
+        <summary className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="qr_code_2" size={20} /> Пригласить друга
+          </span>
+          <AppIcon
+            name="expand_more"
+            size={18}
+            className="account-fold-chevron"
+          />
+        </summary>
+        <div className="account-fold-body">
+          <div className="account-actions">
+            <Button
+              size="small"
+              text
+              disabled={loading}
+              onClick={() => void load()}
+            >
+              <AppIcon name="refresh" size={16} />
+              <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
+            </Button>
           </div>
 
-          <div className="invite-friend-body">
-            {qr && (
-              <div className="invite-friend-qr">
-                <img src={qr} alt="QR-код приглашения" width={170} height={170} />
+        {loading && !referral ? (
+          <div className="account-hint">
+            <LogoSpinner /> Получаем ваш код…
+          </div>
+        ) : error && !referral ? (
+          <div className="account-error">{error}</div>
+        ) : referral ? (
+          <>
+            <div className="account-hint invite-friend-hint">
+              Поделитесь ссылкой или QR-кодом: когда друг зарегистрируется по
+              вашему коду, счётчик приглашённых увеличится.
+            </div>
+
+            {referral.usable === false && (
+              <div className="invite-friend-warning">
+                Сейчас регистрация закрыта: доступ открывает только
+                приглашение владельца. Ваш код заработает после открытия
+                регистрации.
               </div>
             )}
-            <div className="invite-friend-info">
-              <div className="invite-friend-code">
-                <span>Ваш код</span>
-                <b>{referral.code}</b>
-              </div>
-              <div className="invite-friend-link">
-                <code>{referral.link}</code>
-              </div>
-              <div className="account-row">
-                <span className="account-label">
-                  Пришло по коду
-                </span>
-                <b>{referral.invitedCount}</b>
-              </div>
-              {referral.maxUses != null && (
-                <div className="account-row">
-                  <span className="account-label">Использовано</span>
-                  <b>
-                    {referral.usedCount} из {referral.maxUses}
-                  </b>
-                </div>
-              )}
-              {referral.expiresAt && (
-                <div className="account-row">
-                  <span className="account-label">Действует до</span>
-                  <b>{fmtDate(referral.expiresAt)}</b>
-                </div>
-              )}
-            </div>
-          </div>
 
-          <div className="account-actions">
-            <Button onClick={() => void share()}>
-              <AppIcon name="share" size={17} />
-              <span>Поделиться</span>
-            </Button>
-            <Button
-              outlined
-              onClick={() => void copy(referral.link, 'Ссылка скопирована')}
-            >
-              <AppIcon name="content_copy" size={17} />
-              <span>Ссылка</span>
-            </Button>
-            <Button
-              outlined
-              onClick={() => void copy(referral.code, 'Код скопирован')}
-            >
-              <AppIcon name="content_copy" size={17} />
-              <span>Код</span>
-            </Button>
+            <div className="invite-friend-body">
+              {qr && referral.usable !== false && (
+                <div className="invite-friend-qr-wrap">
+                  <button
+                    type="button"
+                    className="invite-friend-qr"
+                    onClick={() => setQrOpen(true)}
+                    aria-label="Открыть QR-код на весь экран"
+                  >
+                    <img
+                      src={qr}
+                      alt="QR-код приглашения"
+                      width={170}
+                      height={170}
+                    />
+                  </button>
+                  <span className="invite-friend-qr-hint">
+                    Нажми на QR, чтобы увеличить
+                  </span>
+                </div>
+              )}
+              <div className="invite-friend-info">
+                <div className="invite-friend-code">
+                  <span>Ваш код</span>
+                  <b>{referral.code}</b>
+                </div>
+                <div className="invite-friend-link">
+                  <code>{referral.link}</code>
+                </div>
+                <div className="account-row">
+                  <span className="account-label">
+                    Пришло по коду
+                  </span>
+                  <b>{referral.invitedCount}</b>
+                </div>
+                {referral.maxUses != null && (
+                  <div className="account-row">
+                    <span className="account-label">Использовано</span>
+                    <b>
+                      {referral.usedCount} из {referral.maxUses}
+                    </b>
+                  </div>
+                )}
+                {referral.expiresAt && (
+                  <div className="account-row">
+                    <span className="account-label">Действует до</span>
+                    <b>{fmtDate(referral.expiresAt)}</b>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="account-actions">
+              <Button
+                disabled={referral.usable === false}
+                onClick={() => void share()}
+              >
+                <AppIcon name="share" size={17} />
+                <span>Поделиться</span>
+              </Button>
+              <Button
+                outlined
+                disabled={referral.usable === false}
+                onClick={() => void copy(referral.link, 'Ссылка скопирована')}
+              >
+                <AppIcon name="content_copy" size={17} />
+                <span>Ссылка</span>
+              </Button>
+              <Button
+                outlined
+                disabled={referral.usable === false}
+                onClick={() => void copy(referral.code, 'Код скопирован')}
+              >
+                <AppIcon name="content_copy" size={17} />
+                <span>Код</span>
+              </Button>
+            </div>
+            {notice && <div className="account-notice">{notice}</div>}
+            {error && <div className="account-error">{error}</div>}
+          </>
+        ) : null}
+        </div>
+      </details>
+
+      <Dialog
+        visible={qrOpen && Boolean(qr)}
+        onHide={() => setQrOpen(false)}
+        showHeader={false}
+        closable={false}
+        modal
+        maximized
+        className="invite-qr-dialog"
+        aria-label="QR-код приглашения"
+      >
+        <div className="invite-qr-full">
+          <button
+            type="button"
+            className="invite-qr-close"
+            aria-label="Закрыть"
+            onClick={() => setQrOpen(false)}
+          >
+            <AppIcon name="close" size={24} />
+          </button>
+          <img src={qr} alt="QR-код приглашения — увеличено" />
+          <div className="invite-qr-full-caption">
+            Наведи камеру телефона, чтобы открыть приглашение
           </div>
-          {notice && <div className="account-notice">{notice}</div>}
-          {error && <div className="account-error">{error}</div>}
-        </>
-      ) : null}
-      </div>
-    </details>
+        </div>
+      </Dialog>
+    </>
   );
 }
