@@ -488,7 +488,11 @@ export default function App() {
           try {
             const res = await api.vkLogin(vkRawQuery);
             setToken(res.token);
-            if (alive) setUser(res.user);
+            if (alive) {
+              setUser(res.user);
+              setConnectError(false);
+              setLoading(false);
+            }
             return;
           } catch {
             /* fallback */
@@ -510,7 +514,11 @@ export default function App() {
           try {
             const res = await api.telegramLogin(initData);
             setToken(res.token);
-            if (alive) setUser(res.user);
+            if (alive) {
+              setUser(res.user);
+              setConnectError(false);
+              setLoading(false);
+            }
             return;
           } catch {
             /* fallback на обычный вход */
