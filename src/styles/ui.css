@@ -1515,3 +1515,61 @@
   padding: 0.35rem 0.9rem;
   border-radius: var(--sr-radius-pill);
 }
+
+/* Компактные иконочные кнопки входа (Яндекс ID, VK ID, Telegram) */
+.auth-oauth-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.auth-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--sr-border-strong);
+  background: #ffffff;
+  cursor: pointer;
+  transition: transform var(--sr-transition), box-shadow var(--sr-transition),
+    border-color var(--sr-transition);
+}
+
+.auth-icon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+.auth-icon-btn:focus-visible {
+  outline: 2px solid var(--sr-gold);
+  outline-offset: 3px;
+}
+
+.auth-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.auth-icon-svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+
+.auth-oauth-yandex .auth-oauth-mark,
+.auth-oauth-vk .auth-oauth-mark,
+.auth-oauth-telegram .auth-oauth-mark {
+  background: transparent;
+  border-color: transparent;
+}
+
+.auth-oauth-telegram .auth-oauth-mark .auth-icon-svg {
+  width: 22px;
+  height: 22px;
+}
