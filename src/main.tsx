@@ -14,6 +14,14 @@ import './styles/ui.css';
 
 import App from './App';
 
+// Заголовок Mini App в Telegram — короткий бренд без SEO-хвоста.
+if (
+  /tgWebApp/i.test(window.location.hash + window.location.search) ||
+  Boolean((window as any).TelegramWebviewProxy)
+) {
+  document.title = 'smthrun';
+}
+
 // PWA: service worker только в продакшене, чтобы не кэшировать dev-сборку.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

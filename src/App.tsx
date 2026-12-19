@@ -148,6 +148,15 @@ function viewFromHash(): View {
   return 'timeline';
 }
 
+function isTelegramWebView(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    /tgWebApp/i.test(window.location.hash + window.location.search) ||
+    Boolean((window as any).TelegramWebviewProxy) ||
+    Boolean((window as any).Telegram?.WebApp?.initData)
+  );
+}
+
 /** Ждём Telegram WebApp не дольше maxMs: скрипт грузится async и не блокирует приложение. */
 function waitForTelegram(maxMs = 2000): Promise<void> {
   return new Promise((resolve) => {
@@ -239,7 +248,7 @@ export default function App() {
         setTestAccessOpen(cfg.testAccessOpen === true);
         setUltraProfilesEnabled(cfg.ultraProfilesEnabled === true);
         setProPlansEnabled(cfg.proPlansEnabled === true);
-        document.title = cfg.brandName;
+        if (!isTelegramWebView()) document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
       } catch {
@@ -472,10 +481,12 @@ export default function App() {
       }
 
       // Внутри Telegram ждём загрузку SDK; в обычном браузере не задерживаемся.
-      const looksLikeTelegram =
-        /tgWebApp/i.test(window.location.hash + window.location.search) ||
-        Boolean((window as any).TelegramWebviewProxy);
-      if (looksLikeTelegram) await waitForTelegram();
+      const looksLikeTelegram = isTelegramWebView();
+      if (looksLikeTelegram) {
+        document.title = 'smthrun';
+        await waitForTelegram();
+        document.title = 'smthrun';
+      }
 
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
