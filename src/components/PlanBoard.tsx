@@ -307,14 +307,26 @@ export default function PlanBoard({
   }, [filter]);
 
   // Активная неделя подъезжает в центр ленты; страницу не трогаем.
+  // Считаем относительно самой ленты (offsetLeft может быть от другого
+  // offsetParent, из-за чего лента уезжала и чип прятался за краем).
   useEffect(() => {
     const strip = stripRef.current;
     const active = strip?.querySelector<HTMLElement>(
       '.plan-week-chip.is-active'
     );
     if (!strip || !active) return;
-    strip.scrollLeft =
-      active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2;
+    const stripRect = strip.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const target =
+      strip.scrollLeft +
+      (activeRect.left - stripRect.left) -
+      (strip.clientWidth - activeRect.width) / 2;
+    const reduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const left = Math.max(0, target);
+    if (reduced) strip.scrollLeft = left;
+    else strip.scrollTo({ left, behavior: 'smooth' });
   }, [selectedWeek, filter]);
 
   let visibleWeeks = 0;
