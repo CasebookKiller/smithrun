@@ -8,7 +8,9 @@ import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'katex/dist/katex.min.css';
+import './styles/tokens.css';
 import './styles.css';
+import './styles/ui.css';
 
 import App from './App';
 

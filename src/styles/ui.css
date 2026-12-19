@@ -1,0 +1,402 @@
+/* src/styles/ui.css
+   Общие UI-примитивы и перевод ключевых экранов на дизайн-токены.
+   Подключается после styles.css, чтобы быть источником истины для
+   общих поверхностей, чипов, кнопок и уведомлений. */
+
+/* ---------- Базовые примитивы ---------- */
+
+.ui-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sr-space-2);
+  padding: var(--sr-space-4);
+  border-radius: var(--sr-radius-lg);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-soft);
+  box-shadow: var(--sr-shadow-card);
+}
+
+.ui-panel {
+  overflow: hidden;
+  border-radius: var(--sr-radius-lg);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-soft);
+}
+
+.ui-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sr-space-2);
+  min-height: var(--sr-control-h);
+  padding: var(--sr-space-3) var(--sr-space-4);
+  color: var(--sr-text);
+  font-weight: 600;
+}
+
+.ui-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sr-space-3);
+  padding: 0 var(--sr-space-4) var(--sr-space-4);
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--sr-border-strong);
+  background: transparent;
+  color: var(--sr-text-muted);
+  font: inherit;
+  font-size: var(--sr-text-xs);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color var(--sr-transition), color var(--sr-transition),
+    background var(--sr-transition);
+}
+
+.ui-chip:hover {
+  border-color: var(--sr-border-gold);
+  color: var(--sr-gold-soft);
+}
+
+.ui-chip.is-active,
+.ui-chip--active {
+  border-color: var(--sr-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: var(--sr-control-h);
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--sr-radius-md);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--sr-text-md);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color var(--sr-transition), background var(--sr-transition),
+    color var(--sr-transition), opacity var(--sr-transition);
+}
+
+.ui-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ui-btn--primary {
+  border-color: transparent;
+  background: var(--sr-gold);
+  color: var(--sr-bg-deep);
+}
+
+.ui-btn--primary:hover:not(:disabled) {
+  background: var(--sr-gold-hover);
+}
+
+.ui-btn--secondary {
+  border-color: var(--sr-border-strong);
+  background: transparent;
+  color: var(--sr-text-muted);
+}
+
+.ui-btn--secondary:hover:not(:disabled) {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.ui-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--sr-gold);
+}
+
+.ui-btn--ghost:hover:not(:disabled) {
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.ui-btn--danger {
+  border-color: var(--sr-danger-border);
+  background: var(--sr-danger-bg);
+  color: var(--sr-danger);
+}
+
+.ui-btn--block {
+  width: 100%;
+}
+
+.ui-btn:focus-visible,
+.ui-chip:focus-visible {
+  outline: 2px solid var(--sr-gold);
+  outline-offset: 2px;
+}
+
+.ui-notice {
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+  font-size: var(--sr-text-sm);
+  line-height: 1.45;
+}
+
+.ui-notice--success {
+  border-color: var(--sr-success-border);
+  background: var(--sr-success-bg);
+  color: var(--sr-success);
+}
+
+.ui-notice--error {
+  border-color: var(--sr-danger-border);
+  background: var(--sr-danger-bg);
+  color: var(--sr-danger);
+}
+
+.ui-notice--info {
+  border-color: var(--sr-info-border);
+  background: var(--sr-info-bg);
+  color: var(--sr-info);
+}
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: var(--sr-text-xs);
+  color: var(--sr-text-dim);
+}
+
+.ui-hint {
+  margin: 0;
+  color: var(--sr-text-dim);
+  font-size: var(--sr-text-sm);
+  line-height: 1.45;
+}
+
+/* ---------- Единые поверхности существующих экранов ---------- */
+
+.account-card,
+.dash-card,
+.prep-panel,
+.prep-summary,
+.tariff-card,
+.landing-feature,
+.landing-article,
+.knowledge-card {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-lg);
+  background: var(--sr-surface-soft);
+}
+
+.owner-tile {
+  border-radius: var(--sr-radius-md);
+  border-color: var(--sr-border);
+  background: var(--sr-surface-hover);
+}
+
+.owner-tile:hover {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}
+
+.tariff-card.is-featured {
+  border-color: var(--sr-border-gold);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(232, 168, 56, 0.12), transparent 55%),
+    var(--sr-surface);
+}
+
+/* ---------- Единые чипы ---------- */
+
+.prep-chip,
+.race-type-chip,
+.prep-tab,
+.ask-chip {
+  border-radius: var(--sr-radius-pill);
+  border-color: var(--sr-border-strong);
+  color: var(--sr-text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--sr-transition), color var(--sr-transition),
+    background var(--sr-transition);
+}
+
+.prep-chip:hover,
+.race-type-chip:hover,
+.prep-tab:hover,
+.ask-chip:hover {
+  border-color: var(--sr-border-gold);
+  color: var(--sr-gold-soft);
+}
+
+.prep-chip.is-active,
+.race-type-chip.is-active,
+.prep-tab.is-active,
+.ask-chip.is-active {
+  border-color: var(--sr-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+/* ---------- Авторизация: единый вид через токены ---------- */
+
+.auth-page {
+  background: var(--sr-bg-deep);
+}
+
+.auth-shell {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-xl);
+  background: rgba(23, 28, 38, 0.94);
+  box-shadow: var(--sr-shadow-modal);
+}
+
+.auth-shell-title {
+  color: var(--sr-text-strong);
+}
+
+.auth-shell-footer,
+.login-sub,
+.login-field,
+.register-label {
+  color: var(--sr-text-dim);
+}
+
+.auth-oauth-btn {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.auth-oauth-btn:hover {
+  border-color: var(--sr-border-gold-strong);
+  background: var(--sr-gold-bg-strong);
+}
+
+.auth-secondary-btn {
+  border-color: var(--sr-border-strong);
+  border-radius: var(--sr-radius-md);
+  color: var(--sr-text-muted);
+}
+
+.auth-secondary-btn:hover {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.auth-footer-btn {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.auth-footer-btn:hover {
+  border-color: var(--sr-border-gold-strong);
+  background: var(--sr-gold-bg-strong);
+}
+
+.login-notice {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.login-error,
+.register-error {
+  color: var(--sr-danger);
+}
+
+.register-invite-ok {
+  border-color: var(--sr-success-border);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-success-bg);
+}
+
+.register-invite-ok b {
+  color: var(--sr-success);
+}
+
+/* ---------- Публичные страницы и футер ---------- */
+
+.landing,
+.knowledge-page {
+  background: var(--sr-bg);
+  color: var(--sr-text);
+}
+
+.landing-header {
+  border-bottom-color: var(--sr-border);
+}
+
+.landing-nav a,
+.landing-footer {
+  color: var(--sr-text-dim);
+}
+
+.landing-nav a:hover {
+  color: var(--sr-gold);
+}
+
+.landing-login {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-pill);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.landing-login:hover,
+.landing-login:focus-visible {
+  border-color: rgba(241, 198, 117, 0.75);
+  background: var(--sr-gold-bg-strong);
+  color: var(--sr-gold-soft);
+}
+
+/* ---------- Текстовые акценты в карточках ---------- */
+
+.account-label,
+.account-hint,
+.account-empty,
+.prep-stat-label,
+.prep-panel-count,
+.prep-loading,
+.prep-empty,
+.forecast-source,
+.owner-tile-title,
+.owner-tile small {
+  color: var(--sr-text-dim);
+}
+
+.account-notice {
+  color: var(--sr-success);
+}
+
+.account-title,
+.owner-tile b {
+  color: var(--sr-text-strong);
+}
+
+.prep-stat-value,
+.tariff-price {
+  color: var(--sr-gold);
+}
+
+.prep-summary-line {
+  border-top-color: var(--sr-border);
+}

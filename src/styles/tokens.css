@@ -1,0 +1,78 @@
+/* src/styles/tokens.css
+   Дизайн-токены СмитРан. Единый источник цветов, радиусов, отступов и теней.
+   Новые стили пишем только через var(--sr-*), старые переводим постепенно. */
+
+:root {
+  /* Фон и поверхности */
+  --sr-bg: #0f131b;
+  --sr-bg-deep: #12161f;
+  --sr-surface: #171c27;
+  --sr-surface-raised: #1b2230;
+  --sr-surface-soft: rgba(23, 28, 38, 0.85);
+  --sr-surface-hover: rgba(255, 255, 255, 0.03);
+  --sr-surface-input: #0f141d;
+
+  /* Границы */
+  --sr-border: rgba(255, 255, 255, 0.07);
+  --sr-border-strong: rgba(255, 255, 255, 0.12);
+  --sr-border-gold: rgba(232, 168, 56, 0.38);
+  --sr-border-gold-strong: rgba(232, 168, 56, 0.6);
+
+  /* Текст */
+  --sr-text: #e7e9ee;
+  --sr-text-strong: #f2f4f8;
+  --sr-text-muted: #aeb5c4;
+  --sr-text-dim: #8b93a7;
+  --sr-text-faint: #5f6675;
+
+  /* Акцент — золото */
+  --sr-gold: #e8a838;
+  --sr-gold-soft: #f1c675;
+  --sr-gold-hover: #f2c579;
+  --sr-gold-bg: rgba(232, 168, 56, 0.1);
+  --sr-gold-bg-strong: rgba(232, 168, 56, 0.16);
+  --sr-gold-gradient: linear-gradient(180deg, #f1c675 0%, rgba(232, 168, 56, 0.22) 100%);
+
+  /* Статусы */
+  --sr-success: #8ed08e;
+  --sr-success-bg: rgba(142, 208, 142, 0.08);
+  --sr-success-border: rgba(142, 208, 142, 0.28);
+  --sr-danger: #ff8b8b;
+  --sr-danger-bg: rgba(255, 139, 139, 0.08);
+  --sr-danger-border: rgba(255, 139, 139, 0.28);
+  --sr-info: #9fb4ff;
+  --sr-info-bg: rgba(159, 180, 255, 0.08);
+  --sr-info-border: rgba(159, 180, 255, 0.28);
+
+  /* Радиусы */
+  --sr-radius-sm: 8px;
+  --sr-radius-md: 10px;
+  --sr-radius-lg: 14px;
+  --sr-radius-xl: 16px;
+  --sr-radius-pill: 999px;
+
+  /* Отступы */
+  --sr-space-1: 0.25rem;
+  --sr-space-2: 0.5rem;
+  --sr-space-3: 0.75rem;
+  --sr-space-4: 1rem;
+  --sr-space-5: 1.25rem;
+  --sr-space-6: 1.5rem;
+
+  /* Типографика */
+  --sr-text-xs: 0.72rem;
+  --sr-text-sm: 0.8rem;
+  --sr-text-md: 0.88rem;
+  --sr-text-lg: 1.1rem;
+  --sr-text-xl: 1.25rem;
+  --sr-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Тени и фокус */
+  --sr-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --sr-shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --sr-focus-ring: 0 0 0 3px rgba(232, 168, 56, 0.16);
+
+  /* Размеры и анимации */
+  --sr-control-h: 44px;
+  --sr-transition: 0.15s ease;
+}
