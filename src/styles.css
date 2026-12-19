@@ -21478,3 +21478,72 @@ button.dash-bar-col {
   font-size: 0.82rem;
   line-height: 1.45;
 }
+
+/* Кнопки внутри AuthShell: вторичное действие и «Войти» в футере */
+.auth-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.auth-secondary-btn:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.06);
+  color: #f1c675;
+}
+
+.auth-secondary-btn:focus-visible,
+.auth-footer-btn:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+}
+
+.auth-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.auth-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.06);
+  color: #f1c675;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.auth-footer-btn:hover {
+  border-color: rgba(232, 168, 56, 0.7);
+  background: rgba(232, 168, 56, 0.14);
+}
+
+@media (max-width: 760px) {
+  .auth-footer-btn {
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+}

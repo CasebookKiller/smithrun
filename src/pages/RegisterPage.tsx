@@ -152,12 +152,13 @@ export default function RegisterPage({
         title="Регистрация по приглашению"
         onBack={onBack}
         footer={
-          <>
-            Уже есть аккаунт?{' '}
-            <button type="button" className="register-link" onClick={onLogin}>
-              Войти
+          <div className="auth-footer-row">
+            <span>Уже есть аккаунт?</span>
+            <button type="button" className="auth-footer-btn" onClick={onLogin}>
+              <AppIcon name="login" size={16} />
+              <span>Войти</span>
             </button>
-          </>
+          </div>
         }
       >
         <div className="register-body">
@@ -283,13 +284,14 @@ export default function RegisterPage({
 
               <button
                 type="button"
-                className="register-link"
+                className="auth-secondary-btn"
                 onClick={() => {
                   setInfo(null);
                   setInviteError(null);
                 }}
               >
-                Ввести другой код
+                <AppIcon name="key" size={18} />
+                <span>Ввести другой код</span>
               </button>
             </>
           )}
