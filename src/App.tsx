@@ -16,6 +16,7 @@ import MethodologyPage from './pages/MethodologyPage';
 import YearRecapPage from './pages/YearRecapPage';
 import LandingPage from './pages/LandingPage';
 import ResetPage from './pages/ResetPage';
+import OAuthLinkPage from './pages/OAuthLinkPage';
 import KnowledgePage from './pages/KnowledgePage';
 import PrivacyPage from './pages/PrivacyPage';
 import {
@@ -53,6 +54,7 @@ type View =
   | 'developers'
   | 'register'
   | 'reset'
+  | 'oauth-link'
   | 'report'
   | 'planner';
 
@@ -125,6 +127,7 @@ function trainingTabFromHash(): TrainingTab | null {
 function viewFromHash(): View {
   if (window.location.hash.startsWith('#/print/planner')) return 'planner';
   if (window.location.hash.startsWith('#/print/report')) return 'report';
+  if (window.location.hash.startsWith('#/oauth-link')) return 'oauth-link';
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
   if (window.location.hash.startsWith('#/account')) return 'account';
@@ -212,6 +215,9 @@ export default function App() {
   );
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const [loginNoticeTone, setLoginNoticeTone] = useState<'error' | 'info'>(
+    'error'
+  );
   const [accountNotice, setAccountNotice] = useState<string | null>(null);
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'СмитРан'
@@ -400,10 +406,12 @@ export default function App() {
       const oauthTicket = query.get('oauth_ticket');
       const oauthError = query.get('oauth_error');
       const oauthLinked = query.get('oauth_linked');
-      if (oauthTicket || oauthError || oauthLinked) {
+      const oauthLinkSent = query.get('oauth_link_sent');
+      if (oauthTicket || oauthError || oauthLinked || oauthLinkSent) {
         query.delete('oauth_ticket');
         query.delete('oauth_error');
         query.delete('oauth_linked');
+        query.delete('oauth_link_sent');
         const qs = query.toString();
         window.history.replaceState(
           {},
@@ -417,8 +425,19 @@ export default function App() {
           if (getToken()) setAccountNotice(text);
           else {
             setLoginNotice(text);
+            setLoginNoticeTone('error');
             setLoginOpen(true);
           }
+        }
+      }
+      if (oauthLinkSent && alive) {
+        const text =
+          'Аккаунт с таким email уже есть. Мы отправили письмо для подтверждения привязки — открой ссылку из письма (действует 30 минут).';
+        if (getToken()) setAccountNotice(text);
+        else {
+          setLoginNotice(text);
+          setLoginNoticeTone('info');
+          setLoginOpen(true);
         }
       }
       if (oauthLinked && alive) {
@@ -446,6 +465,7 @@ export default function App() {
                 (err as { message?: string })?.message ?? 'ticket_invalid'
               )
             );
+            setLoginNoticeTone('error');
             setLoginOpen(true);
           }
         }
@@ -597,6 +617,26 @@ export default function App() {
     return null;
   }
 
+  if (view === 'oauth-link') {
+    return (
+      <OAuthLinkPage
+        brand={brand}
+        onCancel={() => navigate('timeline')}
+        onDone={({ token, user: nextUser, provider }) => {
+          setToken(token);
+          setUser(nextUser);
+          setAccountNotice(
+            provider === 'yandex'
+              ? 'Яндекс ID привязан к аккаунту — вы вошли'
+              : 'Внешний вход привязан к аккаунту — вы вошли'
+          );
+          metrikaGoal('login');
+          navigate('account');
+        }}
+      />
+    );
+  }
+
   if (view === 'reset') {
     return <ResetPage brand={brand} onDone={() => navigate('timeline')} />;
   }
@@ -683,14 +723,17 @@ export default function App() {
           visible={loginOpen}
           brand={brand}
           notice={loginNotice}
+          noticeTone={loginNoticeTone}
           onHide={() => {
             setLoginOpen(false);
             setLoginNotice(null);
+            setLoginNoticeTone('error');
           }}
           onLogin={(next) => {
             setUser(next);
             setLoginOpen(false);
             setLoginNotice(null);
+            setLoginNoticeTone('error');
             metrikaGoal('login');
           }}
         />

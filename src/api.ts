@@ -2392,6 +2392,18 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ redirect }) }
     );
   },
+  async oauthLinkConfirm(token: string) {
+    return request<{
+      ok: true;
+      token: string;
+      expiresAt: string;
+      provider: string;
+      user: User;
+    }>('/auth/oauth/link/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+  },
   async oauthExchange(ticket: string) {
     return request<{
       ok: true;

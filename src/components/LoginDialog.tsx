@@ -15,12 +15,14 @@ export default function LoginDialog({
   visible,
   brand,
   notice,
+  noticeTone = 'error',
   onHide,
   onLogin,
 }: {
   visible: boolean;
   brand: string;
   notice?: string | null;
+  noticeTone?: 'error' | 'info';
   onHide: () => void;
   onLogin: (user: User) => void;
 }) {
@@ -182,7 +184,14 @@ export default function LoginDialog({
                 />
               </label>
               {shownError && (
-                <div className="login-error" role="alert">
+                <div
+                  className={
+                    !error && noticeTone === 'info'
+                      ? 'login-notice'
+                      : 'login-error'
+                  }
+                  role={!error && noticeTone === 'info' ? 'status' : 'alert'}
+                >
                   {shownError}
                 </div>
               )}
