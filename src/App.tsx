@@ -479,6 +479,18 @@ export default function App() {
 
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
+      if (looksLikeTelegram && tg) {
+        try {
+          tg.ready?.();
+          tg.expand?.();
+          // Шапка Mini App в цвет приложения (тёмный фон #12161f).
+          tg.setHeaderColor?.('#12161f');
+          tg.setBackgroundColor?.('#12161f');
+          tg.setBottomBarColor?.('#12161f');
+        } catch {
+          /* старые версии Telegram — не критично */
+        }
+      }
 
       const vkRawQuery = window.location.search.replace(/^\?/, '');
       const hasVk = /(?:^|&)vk_user_id=/.test(vkRawQuery) && /(?:^|&)sign=/.test(vkRawQuery);
