@@ -29,7 +29,6 @@ import { learnPath, withBase } from '../lib/router';
 import { fmtTarget, todayIso } from '../lib/format';
 import {
   fetchAuthProviders,
-  oauthStartUrl,
   type AuthProviderInfo,
 } from '../lib/authProviders';
 
@@ -1617,11 +1616,16 @@ export default function AccountPage({
                 ) : available ? (
                   <Button
                     text
-                    onClick={() => {
-                      window.location.href = oauthStartUrl(s.provider, {
-                        mode: 'link',
-                        redirect: '/#/account',
-                      });
+                    onClick={async () => {
+                      try {
+                        const res = await api.oauthLinkStart(
+                          s.provider,
+                          '/#/account'
+                        );
+                        window.location.href = res.url;
+                      } catch {
+                        setError('Не удалось начать привязку. Попробуй ещё раз.');
+                      }
                     }}
                   >
                     Привязать

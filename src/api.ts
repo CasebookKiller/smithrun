@@ -2386,6 +2386,12 @@ export const api = {
       '/auth/providers'
     );
   },
+  async oauthLinkStart(provider: string, redirect = '/#/account') {
+    return request<{ ok: true; url: string }>(
+      `/auth/oauth/${encodeURIComponent(provider)}/link-start`,
+      { method: 'POST', body: JSON.stringify({ redirect }) }
+    );
+  },
   async oauthExchange(ticket: string) {
     return request<{
       ok: true;
