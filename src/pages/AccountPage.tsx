@@ -761,7 +761,7 @@ export default function AccountPage({
             <div className="account-actions">
               <Button size="small" onClick={onOpenOwner}>
                 <AppIcon name="admin_panel_settings" size={17} />
-                <span>Панель владельца</span>
+                <span>Кабинет владельца</span>
               </Button>
             </div>
           )}
