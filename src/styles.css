@@ -21223,3 +21223,35 @@ button.dash-bar-col {
     align-items: center;
   }
 }
+
+
+/* Аккаунт: единые сворачиваемые блоки */
+.account-fold-summary,
+.billing-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.account-fold-hint {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+
+.account-fold > summary:focus-visible,
+.account-profile > summary:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  .account-fold-hint {
+    display: none;
+  }
+}

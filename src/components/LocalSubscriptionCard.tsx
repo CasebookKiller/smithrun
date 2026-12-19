@@ -305,21 +305,29 @@ export default function LocalSubscriptionCard({
     ) : null;
 
   return (
-    <section className="account-card billing-card">
-      <div className="account-card-head">
+    <details className="account-card account-fold billing-card">
+      <summary className="account-card-head">
         <span className="account-title">
           <AppIcon name="military_tech" size={20} /> СмитРан Про
         </span>
-        <span className={`survey-state${isPro ? ' is-on' : ''}`}>
-          {isFounder
-            ? 'Основатель'
-            : isTrial
-              ? 'Пробный период'
-              : activePro
-                ? 'Про активен'
-                : 'Старт'}
+        <span className="billing-head-right">
+          <span className={`survey-state${isPro ? ' is-on' : ''}`}>
+            {isFounder
+              ? 'Основатель'
+              : isTrial
+                ? 'Пробный период'
+                : activePro
+                  ? 'Про активен'
+                  : 'Старт'}
+          </span>
+          <AppIcon
+            name="expand_more"
+            size={18}
+            className="account-fold-chevron"
+          />
         </span>
-      </div>
+      </summary>
+      <div className="account-fold-body">
 
       {state?.testMode && (
         <div className="billing-test-note">
@@ -654,6 +662,7 @@ export default function LocalSubscriptionCard({
           {error && <div className="account-error">{error}</div>}
         </>
       )}
-    </section>
+      </div>
+    </details>
   );
 }

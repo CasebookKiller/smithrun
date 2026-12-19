@@ -715,6 +715,15 @@ export default function AccountPage({
     }
   };
 
+  const connectedDeviceNames = [
+    zepp ? 'Zepp' : null,
+    icu ? 'Intervals.icu' : null,
+    garmin ? 'Garmin' : null,
+    coros ? 'COROS' : null,
+    polar ? 'Polar' : null,
+    suunto ? 'Suunto' : null,
+  ].filter(Boolean) as string[];
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Аккаунт</h1>
@@ -750,133 +759,24 @@ export default function AccountPage({
           </div>
         </section>
 
-        <section className="account-card">
-          <div className="account-card-head">
-            <span className="account-title">
-              <AppIcon name="emoji_events" size={20} /> Итоги года
-            </span>
-            <Button size="small" text onClick={onOpenYear}>
-              <span>Открыть</span>
-              <AppIcon name="chevron_right" size={18} />
-            </Button>
-          </div>
-          <div className="account-hint">
-            Свайп-слайды года: километры, рекорды, старты и тип года. Слайды
-            можно сохранить в PNG.
-          </div>
-        </section>
-
-        <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
-
-        <ApiAccessCard proPlansEnabled={proPlansEnabled} />
-
-        <ShoesCard />
-
-        <InviteFriendCard />
-
-        {/* Вход и безопасность */}
-        <details className="account-card account-fold">
-          <summary className="account-card-head">
-            <span className="account-title">
-              <AppIcon name="shield" size={20} /> Вход и безопасность
-            </span>
-            <AppIcon
-              name="expand_more"
-              size={18}
-              className="account-fold-chevron"
-            />
-          </summary>
-          <div className="account-fold-body">
-
-          <div className="account-subtitle">Пароль</div>
-          <label className="sr-only" htmlFor="account-current-password">
-            Текущий пароль
-          </label>
-          <Password
-            inputId="account-current-password"
-            value={curPass}
-            onChange={(e) => setCurPass(e.target.value)}
-            placeholder="Текущий пароль"
-            feedback={false}
-            toggleMask
-            className="w-full"
-            inputClassName="w-full"
-          />
-          <label className="sr-only" htmlFor="account-new-password">
-            Новый пароль
-          </label>
-          <Password
-            inputId="account-new-password"
-            value={newPass}
-            onChange={(e) => setNewPass(e.target.value)}
-            placeholder="Новый пароль"
-            feedback={false}
-            toggleMask
-            className="w-full"
-            inputClassName="w-full"
-          />
-          <label className="sr-only" htmlFor="account-new-password-2">
-            Новый пароль ещё раз
-          </label>
-          <Password
-            inputId="account-new-password-2"
-            value={newPass2}
-            onChange={(e) => setNewPass2(e.target.value)}
-            placeholder="Новый пароль ещё раз"
-            feedback={false}
-            toggleMask
-            className="w-full"
-            inputClassName="w-full"
-          />
-          <Button
-            onClick={() => void changePassword()}
-            disabled={passBusy || !curPass || !newPass}
-          >
-            <AppIcon name="lock_reset" size={18} />
-            <span>{passBusy ? 'Меняем…' : 'Сменить пароль'}</span>
-          </Button>
-
-          <div className="account-subtitle">Соцсети</div>
-          {SOCIALS.map((s) => {
-            const linked = identities.find((i) => i.provider === s.provider);
-            return (
-              <div key={s.provider} className="account-row">
-                <span className="account-label account-social">
-                  <AppIcon name={s.icon} size={18} />
-                  {s.label}
-                </span>
-                {linked ? (
-                  <Button
-                    text
-                    severity="danger"
-                    onClick={async () => {
-                      await api.unlinkIdentity(s.provider).catch(() => undefined);
-                      await load();
-                    }}
-                  >
-                    Отвязать
-                  </Button>
-                ) : (
-                  <Button text disabled>
-                    Скоро
-                  </Button>
-                )}
-              </div>
-            );
-          })}
-        </div></details>
-
         {/* Устройства */}
         <details className="account-card account-fold" data-fold="devices">
           <summary className="account-card-head">
             <span className="account-title">
-              <AppIcon name="watch" size={20} /> Устройства
+              <AppIcon name="watch" size={20} /> Устройства и синхронизация
             </span>
-            <AppIcon
-              name="expand_more"
-              size={18}
-              className="account-fold-chevron"
-            />
+            <span className="account-fold-summary">
+              <span className="account-fold-hint">
+                {connectedDeviceNames.length > 0
+                  ? connectedDeviceNames.join(', ')
+                  : 'Не подключено'}
+              </span>
+              <AppIcon
+                name="expand_more"
+                size={18}
+                className="account-fold-chevron"
+              />
+            </span>
           </summary>
           <div className="account-fold-body">
 
@@ -1572,6 +1472,122 @@ export default function AccountPage({
           </Button>
         </details>
 
+        <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
+
+        <section className="account-card">
+          <div className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="emoji_events" size={20} /> Итоги года
+            </span>
+            <Button size="small" text onClick={onOpenYear}>
+              <span>Открыть</span>
+              <AppIcon name="chevron_right" size={18} />
+            </Button>
+          </div>
+          <div className="account-hint">
+            Свайп-слайды года: километры, рекорды, старты и тип года. Слайды
+            можно сохранить в PNG.
+          </div>
+        </section>
+
+        <ApiAccessCard proPlansEnabled={proPlansEnabled} />
+
+        <ShoesCard />
+
+        <InviteFriendCard />
+
+        {/* Вход и безопасность */}
+        <details className="account-card account-fold">
+          <summary className="account-card-head">
+            <span className="account-title">
+              <AppIcon name="shield" size={20} /> Вход и безопасность
+            </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
+
+          <div className="account-subtitle">Пароль</div>
+          <label className="sr-only" htmlFor="account-current-password">
+            Текущий пароль
+          </label>
+          <Password
+            inputId="account-current-password"
+            value={curPass}
+            onChange={(e) => setCurPass(e.target.value)}
+            placeholder="Текущий пароль"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <label className="sr-only" htmlFor="account-new-password">
+            Новый пароль
+          </label>
+          <Password
+            inputId="account-new-password"
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+            placeholder="Новый пароль"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <label className="sr-only" htmlFor="account-new-password-2">
+            Новый пароль ещё раз
+          </label>
+          <Password
+            inputId="account-new-password-2"
+            value={newPass2}
+            onChange={(e) => setNewPass2(e.target.value)}
+            placeholder="Новый пароль ещё раз"
+            feedback={false}
+            toggleMask
+            className="w-full"
+            inputClassName="w-full"
+          />
+          <Button
+            onClick={() => void changePassword()}
+            disabled={passBusy || !curPass || !newPass}
+          >
+            <AppIcon name="lock_reset" size={18} />
+            <span>{passBusy ? 'Меняем…' : 'Сменить пароль'}</span>
+          </Button>
+
+          <div className="account-subtitle">Соцсети</div>
+          {SOCIALS.map((s) => {
+            const linked = identities.find((i) => i.provider === s.provider);
+            return (
+              <div key={s.provider} className="account-row">
+                <span className="account-label account-social">
+                  <AppIcon name={s.icon} size={18} />
+                  {s.label}
+                </span>
+                {linked ? (
+                  <Button
+                    text
+                    severity="danger"
+                    onClick={async () => {
+                      await api.unlinkIdentity(s.provider).catch(() => undefined);
+                      await load();
+                    }}
+                  >
+                    Отвязать
+                  </Button>
+                ) : (
+                  <Button text disabled>
+                    Скоро
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </div></details>
+
         {isOwner && (
           <section className="account-card">
             <div className="account-card-head">
@@ -1589,31 +1605,38 @@ export default function AccountPage({
           </section>
         )}
 
-        <section className="account-card account-danger">
-          <div className="account-card-head">
+        <details className="account-card account-fold account-danger">
+          <summary className="account-card-head">
             <span className="account-title">
               <AppIcon name="delete" size={20} /> Удаление аккаунта
             </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
+            <div className="account-hint">
+              Удаляются профиль, тренировки, питание, устройства и
+              приглашения. Восстановить данные нельзя. Подробнее —{' '}
+              <a href={withBase('/privacy')}>политика конфиденциальности</a>.
+            </div>
+            <Button
+              size="small"
+              severity="danger"
+              outlined
+              onClick={() => {
+                setDeleteError(null);
+                setDeletePassword('');
+                setDeleteOpen(true);
+              }}
+            >
+              <AppIcon name="delete_forever" size={17} />
+              <span>Удалить аккаунт и данные</span>
+            </Button>
           </div>
-          <div className="account-hint">
-            Удаляются профиль, тренировки, питание, устройства и
-            приглашения. Восстановить данные нельзя. Подробнее —{' '}
-            <a href={withBase('/privacy')}>политика конфиденциальности</a>.
-          </div>
-          <Button
-            size="small"
-            severity="danger"
-            outlined
-            onClick={() => {
-              setDeleteError(null);
-              setDeletePassword('');
-              setDeleteOpen(true);
-            }}
-          >
-            <AppIcon name="delete_forever" size={17} />
-            <span>Удалить аккаунт и данные</span>
-          </Button>
-        </section>
+        </details>
 
         <section className="account-card account-logout">
           <div className="account-card-head">

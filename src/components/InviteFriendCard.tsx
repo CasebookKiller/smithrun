@@ -104,21 +104,29 @@ export default function InviteFriendCard() {
   };
 
   return (
-    <section className="account-card invite-friend-card">
-      <div className="account-card-head">
+    <details className="account-card account-fold invite-friend-card">
+      <summary className="account-card-head">
         <span className="account-title">
           <AppIcon name="qr_code_2" size={20} /> Пригласить друга
         </span>
-        <Button
-          size="small"
-          text
-          disabled={loading}
-          onClick={() => void load()}
-        >
-          <AppIcon name="refresh" size={16} />
-          <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
-        </Button>
-      </div>
+        <AppIcon
+          name="expand_more"
+          size={18}
+          className="account-fold-chevron"
+        />
+      </summary>
+      <div className="account-fold-body">
+        <div className="account-actions">
+          <Button
+            size="small"
+            text
+            disabled={loading}
+            onClick={() => void load()}
+          >
+            <AppIcon name="refresh" size={16} />
+            <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
+          </Button>
+        </div>
 
       {loading && !referral ? (
         <div className="account-hint">
@@ -194,6 +202,7 @@ export default function InviteFriendCard() {
           {error && <div className="account-error">{error}</div>}
         </>
       ) : null}
-    </section>
+      </div>
+    </details>
   );
 }
