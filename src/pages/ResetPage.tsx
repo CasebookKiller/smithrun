@@ -9,7 +9,7 @@ import { Password } from 'primereact/password';
 
 import { api } from '../api';
 import AppIcon from '../components/AppIcon';
-import BrandLogo from '../components/BrandLogo';
+import AuthShell from '../components/AuthShell';
 import { useSeo } from '../lib/seo';
 
 interface Props {
@@ -63,15 +63,14 @@ export default function ResetPage({ brand, onDone }: Props) {
   };
 
   return (
-    <div className="reset-page">
-      <div className="reset-card">
-        <div className="login-brand">
-          <BrandLogo label={brand} />
-        </div>
-
+    <div className="auth-page">
+      <AuthShell
+        brand={brand}
+        title={!token ? 'Ссылка неполная' : done ? 'Пароль изменён' : 'Новый пароль'}
+        subtitle={!token || done ? undefined : 'Минимум 8 символов'}
+      >
         {!token ? (
           <>
-            <h1 className="reset-title">Ссылка неполная</h1>
             <p className="reset-text">
               В ссылке нет токена. Запросите сброс пароля заново на странице входа.
             </p>
@@ -82,7 +81,6 @@ export default function ResetPage({ brand, onDone }: Props) {
           </>
         ) : done ? (
           <>
-            <h1 className="reset-title">Пароль изменён</h1>
             <p className="reset-text">
               Теперь войдите с новым паролем. Остальные сессии закрыты.
             </p>
@@ -92,49 +90,57 @@ export default function ResetPage({ brand, onDone }: Props) {
             </Button>
           </>
         ) : (
-          <>
-            <h1 className="reset-title">Новый пароль</h1>
-            <p className="reset-text">Минимум 8 символов.</p>
-            <form
-              className="reset-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void submit();
-              }}
-            >
+          <form
+            className="reset-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <label className="login-field">
+              <span>Новый пароль</span>
               <Password
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="новый пароль"
+                aria-label="Новый пароль"
                 feedback={false}
                 toggleMask
                 className="w-full login-password"
                 inputClassName="w-full"
                 autoComplete="new-password"
               />
+            </label>
+            <label className="login-field">
+              <span>Повторите пароль</span>
               <Password
                 value={repeat}
                 onChange={(event) => setRepeat(event.target.value)}
                 placeholder="повторите пароль"
+                aria-label="Повторите пароль"
                 feedback={false}
                 toggleMask
                 className="w-full login-password"
                 inputClassName="w-full"
                 autoComplete="new-password"
               />
-              {error && <div className="login-error">{error}</div>}
-              <Button
-                type="submit"
-                className="w-full login-submit"
-                disabled={busy || !password || !repeat}
-              >
-                <AppIcon name="lock_reset" size={18} />
-                <span>{busy ? 'Сохраняем…' : 'Сохранить пароль'}</span>
-              </Button>
-            </form>
-          </>
+            </label>
+            {error && (
+              <div className="login-error" role="alert">
+                {error}
+              </div>
+            )}
+            <Button
+              type="submit"
+              className="w-full login-submit"
+              disabled={busy || !password || !repeat}
+            >
+              <AppIcon name="lock_reset" size={18} />
+              <span>{busy ? 'Сохраняем…' : 'Сохранить пароль'}</span>
+            </Button>
+          </form>
         )}
-      </div>
+      </AuthShell>
     </div>
   );
 }

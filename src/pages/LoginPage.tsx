@@ -7,7 +7,8 @@ import { Password } from 'primereact/password';
 
 import { api, setToken, type User } from '../api';
 import AppIcon from '../components/AppIcon';
-import BrandLogo from '../components/BrandLogo';
+import AuthShell from '../components/AuthShell';
+import OAuthButtons from '../components/OAuthButtons';
 
 interface Props {
   brand: string;
@@ -41,48 +42,58 @@ export default function LoginPage({ brand, onLogin }: Props) {
   };
 
   return (
-    <div className="app-center">
-      <form
-        className="login-card"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <div className="login-brand">
-          <BrandLogo label={brand} />
-        </div>
-
-        <InputText
-          value={login}
-          onChange={(e) => setLogin(e.target.value)}
-          placeholder="email или логин"
-          autoComplete="username"
-          className="w-full"
-        />
-
-        <Password
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="пароль"
-          feedback={false}
-          toggleMask
-          className="w-full login-password"
-          inputClassName="w-full"
-          autoComplete="current-password"
-        />
-
-        {error && <div className="login-error">{error}</div>}
-
-        <Button
-          type="submit"
-          className="w-full login-submit"
-          disabled={busy || !login.trim() || !password}
+    <div className="auth-page">
+      <AuthShell brand={brand} subtitle="Вход в личный кабинет">
+        <form
+          className="login-dialog-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
         >
-          <AppIcon name="login" size={18} />
-          <span>{busy ? 'Вход…' : 'Войти'}</span>
-        </Button>
-      </form>
+          <label className="login-field">
+            <span>Email или логин</span>
+            <InputText
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              placeholder="email или логин"
+              aria-label="Email или логин"
+              autoComplete="username"
+              className="w-full"
+            />
+          </label>
+          <label className="login-field">
+            <span>Пароль</span>
+            <Password
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="пароль"
+              aria-label="Пароль"
+              feedback={false}
+              toggleMask
+              className="w-full login-password"
+              inputClassName="w-full"
+              autoComplete="current-password"
+            />
+          </label>
+
+          {error && (
+            <div className="login-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            className="w-full login-submit"
+            disabled={busy || !login.trim() || !password}
+          >
+            <AppIcon name="login" size={18} />
+            <span>{busy ? 'Вход…' : 'Войти'}</span>
+          </Button>
+          <OAuthButtons />
+        </form>
+      </AuthShell>
     </div>
   );
 }

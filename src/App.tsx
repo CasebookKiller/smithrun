@@ -31,6 +31,7 @@ import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
 import { metrikaGoal } from './lib/metrica';
+import { oauthErrorMessage } from './lib/oauthErrors';
 import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 
 type View =
@@ -210,6 +211,8 @@ export default function App() {
     learnTypeFromLocation
   );
   const [loginOpen, setLoginOpen] = useState(false);
+  const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const [accountNotice, setAccountNotice] = useState<string | null>(null);
   const [brand, setBrand] = useState(
     () => localStorage.getItem('smithrun_brand') ?? 'СмитРан'
   );
@@ -388,6 +391,62 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     (async () => {
+      // Возврат с OAuth-провайдера: одноразовый ticket или код ошибки.
+      const query = new URLSearchParams(window.location.search);
+      const oauthTicket = query.get('oauth_ticket');
+      const oauthError = query.get('oauth_error');
+      const oauthLinked = query.get('oauth_linked');
+      if (oauthTicket || oauthError || oauthLinked) {
+        query.delete('oauth_ticket');
+        query.delete('oauth_error');
+        query.delete('oauth_linked');
+        const qs = query.toString();
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`
+        );
+      }
+      if (oauthError) {
+        const text = oauthErrorMessage(oauthError);
+        if (alive) {
+          if (getToken()) setAccountNotice(text);
+          else {
+            setLoginNotice(text);
+            setLoginOpen(true);
+          }
+        }
+      }
+      if (oauthLinked && alive) {
+        setAccountNotice(
+          oauthLinked === 'yandex'
+            ? 'Яндекс ID привязан к аккаунту'
+            : 'Внешний вход привязан к аккаунту'
+        );
+      }
+      if (oauthTicket) {
+        try {
+          const res = await api.oauthExchange(oauthTicket);
+          setToken(res.token);
+          if (alive) {
+            setUser(res.user);
+            setConnectError(false);
+            setLoading(false);
+          }
+          metrikaGoal(res.isNewUser ? 'register' : 'login');
+          return;
+        } catch (err) {
+          if (alive) {
+            setLoginNotice(
+              oauthErrorMessage(
+                (err as { message?: string })?.message ?? 'ticket_invalid'
+              )
+            );
+            setLoginOpen(true);
+          }
+        }
+      }
+
       // Внутри Telegram ждём загрузку SDK; в обычном браузере не задерживаемся.
       const looksLikeTelegram =
         /tgWebApp/i.test(window.location.hash + window.location.search) ||
@@ -619,10 +678,15 @@ export default function App() {
         <LoginDialog
           visible={loginOpen}
           brand={brand}
-          onHide={() => setLoginOpen(false)}
+          notice={loginNotice}
+          onHide={() => {
+            setLoginOpen(false);
+            setLoginNotice(null);
+          }}
           onLogin={(next) => {
             setUser(next);
             setLoginOpen(false);
+            setLoginNotice(null);
             metrikaGoal('login');
           }}
         />
@@ -832,6 +896,7 @@ export default function App() {
         onOpenYear={() => navigate('year')}
         proPlansEnabled={proPlansEnabled}
         focusImport={accountFocusImport}
+        initialNotice={accountNotice}
       />
     );
   }

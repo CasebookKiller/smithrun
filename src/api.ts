@@ -10,6 +10,12 @@ export interface User {
   role: Role;
 }
 
+export interface AuthProviderInfo {
+  id: string;
+  label: string;
+  icon: string;
+}
+
 export interface ReferralInfo {
   code: string;
   link: string;
@@ -2373,6 +2379,23 @@ export const api = {
     return request<{ ok: true; token: string; user: User }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ login, password }),
+    });
+  },
+  async authProviders() {
+    return request<{ ok: true; providers: AuthProviderInfo[] }>(
+      '/auth/providers'
+    );
+  },
+  async oauthExchange(ticket: string) {
+    return request<{
+      ok: true;
+      token: string;
+      expiresAt: string;
+      isNewUser: boolean;
+      user: User;
+    }>('/auth/oauth/exchange', {
+      method: 'POST',
+      body: JSON.stringify({ ticket }),
     });
   },
   async requestPasswordReset(login: string) {

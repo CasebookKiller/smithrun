@@ -15,7 +15,8 @@ import {
   type User,
 } from '../api';
 import AppIcon from '../components/AppIcon';
-import BrandLogo from '../components/BrandLogo';
+import AuthShell from '../components/AuthShell';
+import OAuthButtons from '../components/OAuthButtons';
 
 const ERROR_TEXT: Record<string, string> = {
   invite_required: 'Нужен код приглашения.',
@@ -145,20 +146,21 @@ export default function RegisterPage({
   };
 
   return (
-    <div className="register-page">
-      <header className="register-header">
-        <Button rounded text aria-label="Назад" onClick={onBack}>
-          <AppIcon name="arrow_back" size={20} />
-        </Button>
-        <div className="brand">
-          <BrandLogo label={brand} />
-        </div>
-      </header>
-
-      <main className="register-main">
-        <section className="register-card">
-          <h1 className="register-title">Регистрация по приглашению</h1>
-
+    <div className="auth-page">
+      <AuthShell
+        brand={brand}
+        title="Регистрация по приглашению"
+        onBack={onBack}
+        footer={
+          <>
+            Уже есть аккаунт?{' '}
+            <button type="button" className="register-link" onClick={onLogin}>
+              Войти
+            </button>
+          </>
+        }
+      >
+        <div className="register-body">
           {!info && (
             <>
               <p className="register-text">
@@ -277,6 +279,8 @@ export default function RegisterPage({
                 <span>{busy ? 'Создаём…' : 'Создать аккаунт'}</span>
               </Button>
 
+              <OAuthButtons invite={parseInvite(code)} redirect="/" />
+
               <button
                 type="button"
                 className="register-link"
@@ -289,15 +293,8 @@ export default function RegisterPage({
               </button>
             </>
           )}
-
-          <div className="register-footer">
-            Уже есть аккаунт?{' '}
-            <button type="button" className="register-link" onClick={onLogin}>
-              Войти
-            </button>
-          </div>
-        </section>
-      </main>
+        </div>
+      </AuthShell>
     </div>
   );
 }

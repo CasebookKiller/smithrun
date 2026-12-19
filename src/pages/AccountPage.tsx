@@ -27,6 +27,11 @@ import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { learnPath, withBase } from '../lib/router';
 import { fmtTarget, todayIso } from '../lib/format';
+import {
+  fetchAuthProviders,
+  oauthStartUrl,
+  type AuthProviderInfo,
+} from '../lib/authProviders';
 
 interface Props {
   user: User;
@@ -40,6 +45,8 @@ interface Props {
   proPlansEnabled?: boolean;
   /** Открыть раздел «Устройства» при переходе из «Данных для прогноза». */
   focusImport?: boolean;
+  /** Сообщение после возврата с OAuth-привязки. */
+  initialNotice?: string | null;
 }
 
 const ZEPP = 'zepp-direct';
@@ -57,6 +64,7 @@ const ROLE_LABELS: Record<Role, string> = {
 
 
 const SOCIALS = [
+  { provider: 'yandex', label: 'Яндекс ID', icon: 'login' },
   { provider: 'telegram', label: 'Telegram', icon: 'send' },
   { provider: 'vk', label: 'VK', icon: 'groups' },
   { provider: 'max', label: 'MAX', icon: 'chat' },
@@ -119,13 +127,15 @@ export default function AccountPage({
   onOpenYear,
   proPlansEnabled = false,
   focusImport = false,
+  initialNotice = null,
 }: Props) {
   const isOwner = user.role === 'owner';
 
   const [devices, setDevices] = useState<Device[]>([]);
   const [identities, setIdentities] = useState<Identity[]>([]);
+  const [authProviders, setAuthProviders] = useState<AuthProviderInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(initialNotice);
 
   // Zepp
   const [formOpen, setFormOpen] = useState(false);
@@ -250,6 +260,23 @@ export default function AccountPage({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    void fetchAuthProviders().then((items) => {
+      if (alive) setAuthProviders(items);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (initialNotice) {
+      setNotice(initialNotice);
+      setError(null);
+    }
+  }, [initialNotice]);
 
   // Переход из «Данных для прогноза»: сразу раскрываем «Устройства».
   useEffect(() => {
@@ -1569,6 +1596,7 @@ export default function AccountPage({
           <div className="account-subtitle">Соцсети</div>
           {SOCIALS.map((s) => {
             const linked = identities.find((i) => i.provider === s.provider);
+            const available = authProviders.some((p) => p.id === s.provider);
             return (
               <div key={s.provider} className="account-row">
                 <span className="account-label account-social">
@@ -1585,6 +1613,18 @@ export default function AccountPage({
                     }}
                   >
                     Отвязать
+                  </Button>
+                ) : available ? (
+                  <Button
+                    text
+                    onClick={() => {
+                      window.location.href = oauthStartUrl(s.provider, {
+                        mode: 'link',
+                        redirect: '/#/account',
+                      });
+                    }}
+                  >
+                    Привязать
                   </Button>
                 ) : (
                   <Button text disabled>

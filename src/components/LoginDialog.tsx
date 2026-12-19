@@ -8,16 +8,19 @@ import { Password } from 'primereact/password';
 
 import { api, setToken, type User } from '../api';
 import AppIcon from './AppIcon';
-import BrandLogo from './BrandLogo';
+import AuthShell from './AuthShell';
+import OAuthButtons from './OAuthButtons';
 
 export default function LoginDialog({
   visible,
   brand,
+  notice,
   onHide,
   onLogin,
 }: {
   visible: boolean;
   brand: string;
+  notice?: string | null;
   onHide: () => void;
   onLogin: (user: User) => void;
 }) {
@@ -76,6 +79,8 @@ export default function LoginDialog({
     onHide();
   };
 
+  const shownError = error ?? notice ?? null;
+
   return (
     <Dialog
       visible={visible}
@@ -86,30 +91,22 @@ export default function LoginDialog({
       style={{ width: '360px', maxWidth: '92vw' }}
       modal
     >
-      <form
-        className="login-dialog-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (forgot) void sendReset();
-          else void submit();
-        }}
+      <AuthShell
+        brand={brand}
+        variant="dialog"
+        subtitle={forgot ? 'Сброс пароля' : 'Вход в личный кабинет'}
+        onClose={close}
       >
-        <button
-          type="button"
-          className="login-dialog-close"
-          aria-label="Закрыть"
-          onClick={close}
+        <form
+          className="login-dialog-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (forgot) void sendReset();
+            else void submit();
+          }}
         >
-          <AppIcon name="close" size={20} />
-        </button>
-        <div className="login-brand">
-          <BrandLogo label={brand} />
-        </div>
-
-        {forgot ? (
-          <>
-            <div className="login-dialog-hint">Сброс пароля</div>
-            {forgotSent ? (
+          {forgot ? (
+            forgotSent ? (
               <>
                 <div className="login-dialog-note">
                   Если такой аккаунт есть, мы отправили письмо со ссылкой.
@@ -136,6 +133,7 @@ export default function LoginDialog({
                     onChange={(event) => setForgotLogin(event.target.value)}
                     placeholder="email или логин"
                     autoComplete="username"
+                    aria-label="Email или логин"
                     className="w-full"
                   />
                 </label>
@@ -155,56 +153,63 @@ export default function LoginDialog({
                   Назад ко входу
                 </button>
               </>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="login-dialog-hint">Вход в личный кабинет</div>
-            <label className="login-field">
-              <span>Email или логин</span>
-              <InputText
-                value={login}
-                onChange={(event) => setLogin(event.target.value)}
-                placeholder="email или логин"
-                autoComplete="username"
-                className="w-full"
-              />
-            </label>
-            <label className="login-field">
-              <span>Пароль</span>
-              <Password
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="пароль"
-                feedback={false}
-                toggleMask
-                className="w-full login-password"
-                inputClassName="w-full"
-                autoComplete="current-password"
-              />
-            </label>
-            {error && <div className="login-error">{error}</div>}
-            <Button
-              type="submit"
-              className="w-full login-submit"
-              disabled={busy || !login.trim() || !password}
-            >
-              <AppIcon name="login" size={18} />
-              <span>{busy ? 'Вход…' : 'Войти'}</span>
-            </Button>
-            <button
-              type="button"
-              className="login-forgot"
-              onClick={() => {
-                setForgotLogin(login);
-                setForgot(true);
-              }}
-            >
-              Забыли пароль?
-            </button>
-          </>
-        )}
-      </form>
+            )
+          ) : (
+            <>
+              <label className="login-field">
+                <span>Email или логин</span>
+                <InputText
+                  value={login}
+                  onChange={(event) => setLogin(event.target.value)}
+                  placeholder="email или логин"
+                  autoComplete="username"
+                  aria-label="Email или логин"
+                  className="w-full"
+                />
+              </label>
+              <label className="login-field">
+                <span>Пароль</span>
+                <Password
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="пароль"
+                  feedback={false}
+                  toggleMask
+                  aria-label="Пароль"
+                  className="w-full login-password"
+                  inputClassName="w-full"
+                  autoComplete="current-password"
+                />
+              </label>
+              {shownError && (
+                <div className="login-error" role="alert">
+                  {shownError}
+                </div>
+              )}
+              <Button
+                type="submit"
+                className="w-full login-submit"
+                disabled={busy || !login.trim() || !password}
+              >
+                <AppIcon name="login" size={18} />
+                <span>{busy ? 'Вход…' : 'Войти'}</span>
+              </Button>
+              <button
+                type="button"
+                className="login-forgot"
+                onClick={() => {
+                  setForgotLogin(login);
+                  setError(null);
+                  setForgot(true);
+                }}
+              >
+                Забыли пароль?
+              </button>
+              <OAuthButtons />
+            </>
+          )}
+        </form>
+      </AuthShell>
     </Dialog>
   );
 }
