@@ -2916,6 +2916,11 @@ export const api = {
       body: JSON.stringify({}),
     });
   },
+  async billingDetachCard() {
+    return request<BillingState>('/billing/subscription/detach-card', {
+      method: 'POST',
+    });
+  },
   async billingChangeSubscription(tariffCode: string) {
     return request<BillingState>('/billing/subscription/change', {
       method: 'POST',

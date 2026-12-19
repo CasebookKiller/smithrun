@@ -233,6 +233,23 @@ export default function LocalSubscriptionCard({
     }
   };
 
+  const detachCard = async () => {
+    setBusy('detach');
+    setError(null);
+    setNotice(null);
+    try {
+      const next = await api.billingDetachCard();
+      setState(next);
+      setNotice(
+        'Карта отвязана — автопродление отключено. Доступ сохранится до конца оплаченного периода.'
+      );
+    } catch (err) {
+      setError(billingErrorText((err as Error).message));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const resumeAutoRenew = async () => {
     setBusy('resume');
     setError(null);
@@ -259,7 +276,7 @@ export default function LocalSubscriptionCard({
   }
 
   const isPro = state?.isPro === true;
-  if (!proPlansEnabled && !isPro) return null;
+  if (!proPlansEnabled && !isPro && !state?.paymentMethodSaved) return null;
 
   const month = tariffs.find((t) => t.code === 'month');
   const year = tariffs.find((t) => t.code === 'year');
@@ -615,6 +632,13 @@ export default function LocalSubscriptionCard({
             </>
           )}
 
+          {state.paymentMethodSaved && (
+            <div className="account-hint">
+              Карту можно отвязать в любой момент — автопродление отключится,
+              доступ сохранится до конца оплаченного периода.
+            </div>
+          )}
+
           <div className="account-actions">
             <Button
               size="small"
@@ -659,6 +683,20 @@ export default function LocalSubscriptionCard({
                   </span>
                 </Button>
               )}
+            {state.paymentMethodSaved && (
+              <Button
+                size="small"
+                text
+                severity="danger"
+                disabled={busy != null}
+                onClick={() => void detachCard()}
+              >
+                <AppIcon name="credit_card_off" size={16} />
+                <span>
+                  {busy === 'detach' ? 'Отвязываем…' : 'Отвязать карту'}
+                </span>
+              </Button>
+            )}
           </div>
           {notice && <div className="account-notice">{notice}</div>}
           {error && <div className="account-error">{error}</div>}
