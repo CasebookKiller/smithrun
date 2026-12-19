@@ -1404,3 +1404,13 @@
     padding: 0.5rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+.auth-oauth-vk .auth-oauth-mark {
+  width: 28px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: #0077ff;
+  color: #ffffff;
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+}

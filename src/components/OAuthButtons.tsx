@@ -53,7 +53,11 @@ export default function OAuthButtons({
           }}
         >
           <span className="auth-oauth-mark" aria-hidden="true">
-            {provider.id === 'yandex' ? 'Я' : provider.label.slice(0, 1)}
+            {provider.id === 'yandex'
+              ? 'Я'
+              : provider.id === 'vk'
+                ? 'VK'
+                : provider.label.slice(0, 1)}
           </span>
           <span>
             {mode === 'link' ? 'Привязать' : 'Войти через'} {provider.label}
