@@ -1573,3 +1573,16 @@
   width: 22px;
   height: 22px;
 }
+
+/* Иконочные кнопки входа на тёмном фоне */
+.auth-icon-btn {
+  border: 1px solid var(--sr-border-strong);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: none;
+}
+
+.auth-icon-btn:hover {
+  border-color: var(--sr-border-gold);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.12);
+}
