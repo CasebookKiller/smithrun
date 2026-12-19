@@ -2384,9 +2384,11 @@ export const api = {
     });
   },
   async authProviders() {
-    return request<{ ok: true; providers: AuthProviderInfo[] }>(
-      '/auth/providers'
-    );
+    return request<{
+      ok: true;
+      providers: AuthProviderInfo[];
+      telegramEnabled?: boolean;
+    }>('/auth/providers');
   },
   async oauthLinkStart(provider: string, redirect = '/#/account') {
     return request<{ ok: true; url: string }>(
@@ -2435,6 +2437,27 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ initData }),
     });
+  },
+  async telegramLoginStart(invite?: string) {
+    return request<{ ok: true; token: string; url: string }>(
+      '/auth/telegram/login-start',
+      {
+        method: 'POST',
+        body: JSON.stringify({ invite: invite ?? '' }),
+      }
+    );
+  },
+  async telegramLoginStatus(token: string) {
+    return request<
+      | { ok: true; status: 'pending' | 'expired' }
+      | {
+          ok: true;
+          status: 'confirmed';
+          token: string;
+          expiresAt: string;
+          user: User;
+        }
+    >(`/auth/telegram/login-status?token=${encodeURIComponent(token)}`);
   },
   async linkTelegram(initData: string) {
     return request<{ ok: true }>('/account/identities/telegram/link', {

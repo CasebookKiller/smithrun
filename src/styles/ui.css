@@ -1414,3 +1414,104 @@
   font-size: 0.64rem;
   letter-spacing: 0.02em;
 }
+
+/* Бренд-цвета кнопок входа и панель входа через Telegram */
+.auth-oauth-btn.auth-oauth-yandex {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #141414;
+}
+
+.auth-oauth-btn.auth-oauth-yandex:hover {
+  border-color: #f0f0f0;
+  background: #f0f0f0;
+  color: #141414;
+}
+
+.auth-oauth-yandex .auth-oauth-mark {
+  border-color: transparent;
+  background: #fc3f1d;
+  color: #ffffff;
+}
+
+.auth-oauth-btn.auth-oauth-vk {
+  border-color: transparent;
+  background: #0077ff;
+  color: #ffffff;
+}
+
+.auth-oauth-btn.auth-oauth-vk:hover {
+  border-color: transparent;
+  background: #0066e0;
+  color: #ffffff;
+}
+
+.auth-oauth-vk .auth-oauth-mark {
+  width: 24px;
+  border-color: transparent;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 0.68rem;
+}
+
+.auth-oauth-btn.auth-oauth-telegram {
+  border-color: transparent;
+  background: #2aabee;
+  color: #ffffff;
+}
+
+.auth-oauth-btn.auth-oauth-telegram:hover {
+  border-color: transparent;
+  background: #2295d4;
+  color: #ffffff;
+}
+
+.auth-oauth-telegram .auth-oauth-mark {
+  width: 24px;
+  border-color: transparent;
+  background: transparent;
+  color: #ffffff;
+}
+
+.auth-telegram-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.auth-telegram-title {
+  color: var(--sr-text-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.auth-telegram-qr {
+  display: block;
+  width: 160px;
+  height: 160px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.auth-telegram-hint {
+  max-width: 300px;
+  color: var(--sr-text-dim);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.auth-telegram-wait {
+  color: var(--sr-gold-soft);
+  font-size: 0.75rem;
+}
+
+.auth-telegram-panel .auth-secondary-btn {
+  width: auto;
+  min-height: 38px;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--sr-radius-pill);
+}

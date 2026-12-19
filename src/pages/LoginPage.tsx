@@ -91,7 +91,7 @@ export default function LoginPage({ brand, onLogin }: Props) {
             <AppIcon name="login" size={18} />
             <span>{busy ? 'Вход…' : 'Войти'}</span>
           </Button>
-          <OAuthButtons />
+          <OAuthButtons onTelegramLogin={onLogin} />
         </form>
       </AuthShell>
     </div>

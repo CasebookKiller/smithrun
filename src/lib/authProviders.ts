@@ -9,19 +9,33 @@ export interface AuthProviderInfo {
   icon: string;
 }
 
-let cached: Promise<AuthProviderInfo[]> | null = null;
+export interface AuthMethods {
+  providers: AuthProviderInfo[];
+  telegramEnabled: boolean;
+}
 
-export function fetchAuthProviders(force = false): Promise<AuthProviderInfo[]> {
+let cached: Promise<AuthMethods> | null = null;
+
+export function fetchAuthMethods(force = false): Promise<AuthMethods> {
   if (!cached || force) {
     cached = api
       .authProviders()
-      .then((res) => res.providers)
+      .then((res) => ({
+        providers: res.providers,
+        telegramEnabled: res.telegramEnabled === true,
+      }))
       .catch(() => {
         cached = null;
-        return [];
+        return { providers: [], telegramEnabled: false };
       });
   }
   return cached;
+}
+
+export async function fetchAuthProviders(
+  force = false
+): Promise<AuthProviderInfo[]> {
+  return (await fetchAuthMethods(force)).providers;
 }
 
 export function resetAuthProvidersCache(): void {

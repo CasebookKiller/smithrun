@@ -280,7 +280,11 @@ export default function RegisterPage({
                 <span>{busy ? 'Создаём…' : 'Создать аккаунт'}</span>
               </Button>
 
-              <OAuthButtons invite={parseInvite(code)} redirect="/" />
+              <OAuthButtons
+                invite={parseInvite(code)}
+                redirect="/"
+                onTelegramLogin={onRegistered}
+              />
 
               <button
                 type="button"

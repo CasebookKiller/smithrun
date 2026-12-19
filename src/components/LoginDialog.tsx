@@ -214,7 +214,12 @@ export default function LoginDialog({
               >
                 Забыли пароль?
               </button>
-              <OAuthButtons />
+              <OAuthButtons
+                onTelegramLogin={(user) => {
+                  onLogin(user);
+                  onHide();
+                }}
+              />
             </>
           )}
         </form>
