@@ -128,7 +128,7 @@ export function TariffsPage({
               {prices.month} ₽ <small>/ мес</small>
             </div>
             <p className="tariff-note">
-              или {prices.year} ₽ в год — выгоднее на 2 месяца
+              или {prices.year.toLocaleString('ru-RU')} ₽ в год — выгоднее на 2 месяца
             </p>
             <ul>
               <li>снятие лимитов планов, дополнительные старты и промежуточные B/C;</li>
