@@ -3,9 +3,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
+import { InputSwitch } from 'primereact/inputswitch';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type AdminBillingReceipts } from '../api';
+import { api, type AdminBillingReceipts, type AdminBillingReceiptEmailPreview } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
@@ -55,6 +57,8 @@ export default function BillingReceiptsCard() {
   const [uuids, setUuids] = useState<Record<string, string>>({});
   const [npdInn, setNpdInn] = useState('771872173102');
   const [npdPassword, setNpdPassword] = useState('');
+  const [preview, setPreview] = useState<AdminBillingReceiptEmailPreview | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -72,6 +76,39 @@ export default function BillingReceiptsCard() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const toggleEnabled = async (next: boolean) => {
+    setBusy('enabled');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSetBillingReceiptsEnabled(next);
+      setData((prev) => (prev ? { ...prev, enabled: res.enabled } : prev));
+      setNotice(
+        res.enabled
+          ? 'Автоматические чеки НПД включены — чеки и письма будут уходить после оплат.'
+          : 'Автоматические чеки НПД выключены — новые чеки и письма не создаются.'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку чеков');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const showEmailPreview = async () => {
+    setBusy('preview');
+    setError(null);
+    try {
+      const res = await api.adminBillingReceiptEmailPreview();
+      setPreview(res);
+      setPreviewOpen(true);
+    } catch {
+      setError('Не удалось подготовить пример письма');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const connectNpd = async () => {
     if (!npdPassword.trim()) {
@@ -201,6 +238,27 @@ export default function BillingReceiptsCard() {
         уйдёт автоматически.
       </div>
 
+      {data && (
+        <div className="account-row">
+          <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+            <div className="owner-user-text">
+              <span className="owner-user-name">Автоматические чеки НПД</span>
+              <span className="owner-user-meta">
+                Когда выключено, после оплат не создаются чеки в «Мой налоге»
+                и не отправляются письма клиентам. Ручные действия ниже
+                остаются доступны.
+              </span>
+            </div>
+          </div>
+          <InputSwitch
+            checked={data.enabled !== false}
+            disabled={busy != null}
+            onChange={(event) => void toggleEnabled(Boolean(event.value))}
+            aria-label="Включить автоматические чеки НПД"
+          />
+        </div>
+      )}
+
       {npd && (
         <div className="account-row">
           <span className="account-label">«Мой налог»</span>
@@ -273,12 +331,23 @@ export default function BillingReceiptsCard() {
             <Button
               size="small"
               outlined
-              disabled={busy != null}
+              disabled={busy != null || data?.enabled === false}
               onClick={() => void processQueue()}
             >
               <AppIcon name="sync" size={16} />
               <span>
                 {busy === 'process' ? 'Обрабатываем…' : 'Обработать очередь'}
+              </span>
+            </Button>
+            <Button
+              size="small"
+              text
+              disabled={busy != null}
+              onClick={() => void showEmailPreview()}
+            >
+              <AppIcon name="mail" size={16} />
+              <span>
+                {busy === 'preview' ? 'Готовим…' : 'Показать письмо'}
               </span>
             </Button>
           </div>
@@ -390,6 +459,37 @@ export default function BillingReceiptsCard() {
           )}
         </>
       )}
+
+      <Dialog
+        visible={previewOpen}
+        onHide={() => setPreviewOpen(false)}
+        header={
+          preview?.sample
+            ? 'Пример письма с чеком (демо-данные)'
+            : 'Письмо с чеком (последний чек)'
+        }
+        modal
+        style={{ width: 'min(760px, 94vw)' }}
+        breakpoints={{ '960px': '94vw' }}
+      >
+        {preview && (
+          <div className="receipt-preview">
+            <div className="receipt-preview-subject">
+              <b>Тема:</b> {preview.subject}
+            </div>
+            <iframe
+              title="Предпросмотр письма с чеком"
+              className="receipt-preview-frame"
+              sandbox=""
+              srcDoc={preview.html}
+            />
+            <details className="receipt-preview-text">
+              <summary>Текстовая версия письма</summary>
+              <pre>{preview.text}</pre>
+            </details>
+          </div>
+        )}
+      </Dialog>
     </section>
   );
 }

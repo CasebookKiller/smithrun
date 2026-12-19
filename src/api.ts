@@ -208,11 +208,20 @@ export interface AdminBillingReceipts {
   ok: true;
   items: AdminBillingReceipt[];
   counts: Record<string, number>;
+  enabled: boolean;
   npd: {
     configured: boolean;
     inn: string | null;
     sessionFile: string;
   };
+}
+
+export interface AdminBillingReceiptEmailPreview {
+  ok: true;
+  subject: string;
+  html: string;
+  text: string;
+  sample: boolean;
 }
 
 export interface AdminGarminUser extends AdminUser {
@@ -3846,6 +3855,20 @@ export const api = {
   async adminBillingReceipts(limit = 100) {
     return request<AdminBillingReceipts>(
       `/admin/billing/receipts?limit=${limit}`
+    );
+  },
+  async adminSetBillingReceiptsEnabled(enabled: boolean) {
+    return request<{ ok: true; enabled: boolean }>(
+      '/admin/billing/receipts/settings',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ enabled }),
+      }
+    );
+  },
+  async adminBillingReceiptEmailPreview() {
+    return request<AdminBillingReceiptEmailPreview>(
+      '/admin/billing/receipts/email-preview'
     );
   },
   async adminNpdAuth(inn: string, password: string) {

@@ -21060,3 +21060,36 @@ button.dash-bar-col {
   flex: 0 1 180px;
   min-width: 140px;
 }
+
+
+/* Предпросмотр письма с чеком НПД */
+.receipt-preview-subject {
+  margin-bottom: 0.6rem;
+  color: #e7e9ee;
+  font-size: 0.86rem;
+}
+
+.receipt-preview-frame {
+  width: 100%;
+  height: 540px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #12161f;
+}
+
+.receipt-preview-text {
+  margin-top: 0.7rem;
+  color: #aeb5c4;
+  font-size: 0.82rem;
+}
+
+.receipt-preview-text pre {
+  margin: 0.4rem 0 0;
+  padding: 0.7rem;
+  border-radius: 10px;
+  background: rgba(10, 13, 19, 0.5);
+  color: #c3c8d4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.78rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
