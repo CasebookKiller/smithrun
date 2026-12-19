@@ -686,3 +686,318 @@
   border-color: var(--sr-border-gold-strong);
   color: var(--sr-gold);
 }
+
+/* ---------- Анализ и Тренировки: поверхности, тексты, чипы ---------- */
+
+.prep-panel.prep-panel-static {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.fitness-title,
+.fitness-section-head,
+.fitness-summary-row b,
+.fitness-threshold b,
+.fitness-run-km,
+.insights-card h3,
+.insights-bar-head b,
+.insights-load-grid b,
+.insights-pace-row b,
+.insights-basis-row b,
+.insights-season-row b,
+.analysis-summary-metrics b,
+.stats-title-card b {
+  color: var(--sr-text-strong);
+}
+
+.fitness-sub,
+.fitness-tile-label,
+.fitness-tile-hint,
+.fitness-chart-dates,
+.fitness-muted,
+.fitness-run-date,
+.fitness-run-badge,
+.fitness-loading,
+.fitness-empty,
+.insights-loading,
+.insights-kicker,
+.insights-score span,
+.insights-bar-head small,
+.insights-bar-detail,
+.insights-load-grid span,
+.insights-basis-row,
+.insights-season-head,
+.insights-confidence,
+.insights-zone-legend,
+.analysis-summary-metrics span,
+.runs-list-hint,
+.run-streams-sync {
+  color: var(--sr-text-dim);
+}
+
+.fitness-tile,
+.fitness-chart,
+.fitness-threshold,
+.fitness-zone,
+.fitness-run,
+.fitness-projection-card,
+.insights-card,
+.insights-load-grid > div,
+.analysis-tabs,
+.analysis-summary-metrics > div,
+.runs-list-card,
+.stats-title-card {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-lg);
+  background: var(--sr-surface-soft);
+}
+
+.fitness-tile,
+.fitness-projection-card,
+.insights-load-grid > div,
+.analysis-summary-metrics > div {
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-surface-hover);
+}
+
+.fitness-chart {
+  background: var(--sr-code-bg);
+}
+
+.fitness-tile-value,
+.fitness-run-load b,
+.insights-score,
+.insights-badge.is-gold,
+.insights-badge.is-warn,
+.insights-ytd b,
+.fitness-projection-card b {
+  color: var(--sr-gold-soft);
+}
+
+.fitness-tile:nth-child(2) .fitness-tile-value {
+  color: var(--sr-info);
+}
+
+.fitness-tile:nth-child(3) .fitness-tile-value,
+.insights-bar-head b,
+.insights-season-row span,
+.insights-season-row b {
+  color: var(--sr-text-strong);
+}
+
+.fitness-tone--good,
+.insights-badge.is-good,
+.insights-confidence.is-high,
+.fitness-run-badge.is-stream {
+  color: var(--sr-success);
+}
+
+.fitness-tone--neutral {
+  color: var(--sr-text-muted);
+}
+
+.fitness-tone--warn {
+  color: var(--sr-gold-soft);
+}
+
+.fitness-tone--bad,
+.insights-badge.is-bad,
+.insights-confidence.is-low {
+  color: var(--sr-danger);
+}
+
+.fitness-section {
+  border-top-color: var(--sr-border);
+}
+
+.fitness-chart-legend,
+.fitness-summary-row,
+.fitness-threshold,
+.fitness-zone,
+.fitness-run,
+.insights-bar-head,
+.insights-note,
+.insights-ytd,
+.insights-pace-row,
+.insights-basis-row,
+.insights-season-row span,
+.analysis-summary-text,
+.rpe-compact-text,
+.rpe-why-body {
+  color: var(--sr-text-body);
+}
+
+.fitness-threshold,
+.fitness-zone,
+.fitness-run {
+  background: var(--sr-surface-hover);
+}
+
+.fitness-zone {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-pill);
+}
+
+.fitness-legend--atl::before {
+  background: var(--sr-info);
+}
+
+.fitness-legend--load::before {
+  background: var(--sr-gold-bg-strong);
+}
+
+.insights-card {
+  background: rgba(23, 28, 38, 0.72);
+}
+
+.insights-badge,
+.insights-confidence {
+  border-color: var(--sr-border-strong);
+  border-radius: var(--sr-radius-pill);
+  background: var(--sr-surface-faint);
+  color: var(--sr-text-body);
+}
+
+.insights-badge.is-gold {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}
+
+.insights-badge.is-good,
+.insights-confidence.is-high {
+  border-color: var(--sr-success-border);
+  background: var(--sr-success-bg);
+}
+
+.insights-badge.is-warn,
+.insights-confidence.is-medium {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.insights-badge.is-bad,
+.insights-confidence.is-low {
+  border-color: var(--sr-danger-border);
+  background: var(--sr-danger-bg);
+}
+
+.insights-bar-track {
+  background: var(--sr-border);
+}
+
+.insights-bar-fill {
+  background: linear-gradient(90deg, var(--sr-gold), var(--sr-gold-soft));
+}
+
+.insights-note,
+.insights-ytd {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-gold-bg);
+}
+
+.insights-pace-row,
+.insights-basis-row,
+.insights-season-head,
+.insights-season-row {
+  border-bottom-color: var(--sr-border);
+}
+
+.insights-zone-bar {
+  background: var(--sr-border);
+}
+
+.insights-zone-easy,
+.insights-zone-legend i.is-easy {
+  background: var(--sr-success);
+}
+
+.insights-zone-moderate,
+.insights-zone-legend i.is-moderate {
+  background: var(--sr-gold);
+}
+
+.insights-zone-hard,
+.insights-zone-legend i.is-hard {
+  background: var(--sr-danger);
+}
+
+.insights-zone-legend b {
+  color: var(--sr-text-strong);
+}
+
+.analysis-tabs {
+  background: rgba(23, 28, 38, 0.72);
+}
+
+.analysis-more-btn {
+  color: var(--sr-gold);
+  border-radius: var(--sr-radius-sm);
+}
+
+.analysis-more-btn:hover {
+  color: var(--sr-gold-soft);
+}
+
+.rpe-compact {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-gold-bg);
+}
+
+.rpe-counter {
+  border-color: var(--sr-border-gold);
+  border-radius: var(--sr-radius-pill);
+  color: var(--sr-gold);
+}
+
+.rpe-why-toggle {
+  color: var(--sr-gold);
+}
+
+.rpe-why-toggle:hover {
+  color: var(--sr-gold-soft);
+}
+
+.rpe-why-body {
+  border-top-color: var(--sr-border-gold);
+}
+
+.runs-list-card {
+  background: rgba(23, 28, 38, 0.72);
+}
+
+.runs-refresh-btn.p-button {
+  border-color: var(--sr-border-strong);
+  border-radius: var(--sr-radius-pill);
+  background: var(--sr-surface-faint);
+  color: var(--sr-text-body);
+}
+
+.runs-refresh-btn.p-button:hover {
+  border-color: var(--sr-border-gold);
+  color: var(--sr-gold-soft);
+}
+
+.runs-refresh-btn.p-button .app-icon {
+  color: var(--sr-text-dim);
+}
+
+.runs-load-more {
+  border-top-color: var(--sr-border);
+}
+
+.stats-stack > .efforts-panel {
+  border-top-color: var(--sr-border);
+}
+
+.totals-table:focus-visible,
+.dev-code:focus-visible,
+.dev-table-wrap:focus-visible {
+  outline: 2px solid var(--sr-gold);
+  outline-offset: 2px;
+}
