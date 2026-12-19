@@ -1769,7 +1769,7 @@ export default function PreparePage({
         visible={paywall != null}
         onHide={() => setPaywall(null)}
         header="Нужен «СмитРан Про»"
-        className="mobile-compact-dialog"
+        className="paywall-dialog mobile-compact-dialog"
         style={{ width: '440px', maxWidth: '94vw' }}
         modal
         footer={

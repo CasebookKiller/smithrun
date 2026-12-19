@@ -588,6 +588,7 @@ export default function NutritionMenu({ recipes, onFilled }: Props) {
         visible={pendingTemplate != null}
         onHide={() => setPendingTemplate(null)}
         header="Применить шаблон?"
+        className="confirm-dialog mobile-compact-dialog"
         style={{ width: '440px', maxWidth: '96vw' }}
         modal
       >
