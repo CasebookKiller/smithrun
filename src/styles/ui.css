@@ -1587,17 +1587,12 @@
   box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.12);
 }
 
-/* Иконочные кнопки входа без подложки: только сами бренд-иконки */
-.auth-icon-btn {
-  border-color: transparent;
+/* AuthShell внутри модального окна не рисует вторую карточку поверх диалога */
+.auth-shell.auth-shell-dialog {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.auth-icon-btn:hover {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  transform: scale(1.08);
-  filter: brightness(1.06);
 }
