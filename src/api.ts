@@ -224,6 +224,48 @@ export interface AdminBillingReceiptEmailPreview {
   sample: boolean;
 }
 
+export interface AdminBillingPayment {
+  id: string;
+  providerPaymentId: string | null;
+  userId: string;
+  userEmail: string | null;
+  userName: string | null;
+  tariffCode: string;
+  tariffTitle: string | null;
+  purpose: string;
+  amountRub: number;
+  refundedRub: number;
+  pendingRefundRub: number;
+  remainingRub: number;
+  status: string;
+  test: boolean;
+  paidAt: string | null;
+  createdAt: string;
+  receiptStatus: string | null;
+  receiptUuid: string | null;
+  receiptUrl: string | null;
+}
+
+export interface AdminBillingRefund {
+  id: string;
+  paymentId: string;
+  userId: string;
+  userEmail: string | null;
+  userName: string | null;
+  tariffCode: string;
+  providerPaymentId: string | null;
+  providerRefundId: string | null;
+  amountRub: number;
+  status: string;
+  reason: string | null;
+  revokeAccess: boolean;
+  error: string | null;
+  cancellationDetails: unknown;
+  createdAt: string;
+  succeededAt: string | null;
+  canceledAt: string | null;
+}
+
 export interface AdminGarminUser extends AdminUser {
   allowed: boolean;
 }
@@ -3869,6 +3911,46 @@ export const api = {
   async adminBillingReceiptEmailPreview() {
     return request<AdminBillingReceiptEmailPreview>(
       '/admin/billing/receipts/email-preview'
+    );
+  },
+  async adminBillingPayments(query = '', limit = 50) {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    params.set('limit', String(limit));
+    return request<{ ok: true; items: AdminBillingPayment[] }>(
+      `/admin/billing/payments?${params.toString()}`
+    );
+  },
+  async adminBillingRefunds(limit = 100) {
+    return request<{
+      ok: true;
+      items: AdminBillingRefund[];
+      counts: Record<string, number>;
+    }>(`/admin/billing/refunds?limit=${limit}`);
+  },
+  async adminCreateBillingRefund(
+    paymentId: string,
+    payload: {
+      amountRub?: number;
+      reason?: string;
+      revokeAccess?: boolean;
+    }
+  ) {
+    return request<{ ok: true; refund: AdminBillingRefund }>(
+      `/admin/billing/payments/${encodeURIComponent(paymentId)}/refund`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+  async adminSyncBillingRefund(id: string) {
+    return request<{ ok: true; refund: AdminBillingRefund }>(
+      `/admin/billing/refunds/${encodeURIComponent(id)}/sync`,
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }
     );
   },
   async adminNpdAuth(inn: string, password: string) {

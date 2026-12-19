@@ -46,6 +46,7 @@ import MethodologyVersionsPanel from './MethodologyVersionsPanel';
 import ExperimentsCard from './ExperimentsCard';
 import TestingPeriodCard from './TestingPeriodCard';
 import BillingReceiptsCard from './BillingReceiptsCard';
+import BillingRefundsCard from './BillingRefundsCard';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -941,6 +942,8 @@ export default function OwnerPanel({
           <TestingPeriodCard />
 
           <BillingReceiptsCard />
+
+          <BillingRefundsCard />
 
           <ExperimentsCard onChanged={onConfigChanged} />
 

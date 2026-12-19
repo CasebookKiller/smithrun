@@ -20996,13 +20996,15 @@ button.dash-bar-col {
   white-space: nowrap;
 }
 
-.receipt-status.is-sent {
+.receipt-status.is-sent,
+.receipt-status.is-succeeded {
   background: rgba(76, 175, 80, 0.16);
   color: #9cd6a0;
 }
 
 .receipt-status.is-created,
-.receipt-status.is-processing {
+.receipt-status.is-processing,
+.receipt-status.is-pending {
   background: rgba(232, 168, 56, 0.14);
   color: #f1c675;
 }
