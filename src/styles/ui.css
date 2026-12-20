@@ -1959,3 +1959,126 @@
     margin-left: 0;
   }
 }
+
+/* ---------- Каналы публикаций ---------- */
+
+.pub-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.pub-platform {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--sr-border-strong);
+  background: var(--sr-surface-hover);
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pub-platform.is-on {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.pub-platform.is-telegram:not(.is-on) {
+  color: var(--sr-info, #6cb8ff);
+}
+
+.pub-platform.is-vk:not(.is-on) {
+  color: var(--sr-info, #6cb8ff);
+}
+
+.pub-platform.is-max:not(.is-on) {
+  color: var(--sr-info, #6cb8ff);
+}
+
+.pub-channels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sr-space-2);
+  padding: var(--sr-space-3);
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface);
+}
+
+.pub-channels-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sr-text-strong);
+  font-weight: 600;
+  font-size: var(--sr-text-sm);
+}
+
+.pub-channels-head .p-button {
+  margin-left: auto;
+}
+
+.pub-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pub-channel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--sr-radius-sm);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-hover);
+}
+
+.pub-channel-title {
+  color: var(--sr-text-strong);
+  font-size: var(--sr-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.pub-channel-id {
+  color: var(--sr-text-dim);
+  font-size: var(--sr-text-xs);
+}
+
+.pub-channel .p-button {
+  margin-left: auto;
+}
+
+.pub-channel-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sr-space-2);
+  align-items: center;
+}
+
+.pub-channel-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.pub-channel-add .p-dropdown {
+  flex: 0 1 140px;
+}
+
+@media (max-width: 640px) {
+  .pub-channel-add > * {
+    flex: 1 1 100%;
+  }
+
+  .pub-channel-add .p-dropdown {
+    flex: 1 1 100%;
+  }
+}

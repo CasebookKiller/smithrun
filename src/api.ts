@@ -2106,9 +2106,35 @@ export interface PublicationAttachment {
   payload?: Record<string, unknown>;
 }
 
+export type PublicationPlatform = 'max' | 'telegram' | 'vk';
+
+export interface PublicationChannel {
+  id: string;
+  platform: PublicationPlatform;
+  external_id: string;
+  title: string | null;
+  username: string | null;
+  meta: Record<string, unknown>;
+  removed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicationChannelsStatus {
+  ok: true;
+  channels: PublicationChannel[];
+  platforms: { max: boolean; telegram: boolean; vk: boolean };
+  telegramUsername: string | null;
+  appUrl: string;
+}
+
 export interface Publication {
   id: string;
   channel_id: string | null;
+  channel_platform: PublicationPlatform | null;
+  channel_external_id: string | null;
+  channel_username: string | null;
+  channel_title: string | null;
   topic_id: string | null;
   topic_title: string | null;
   rubric: string | null;
@@ -2122,7 +2148,6 @@ export interface Publication {
   error: string | null;
   created_at: string;
   updated_at: string;
-  channel_title: string | null;
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -2759,6 +2784,23 @@ export const api = {
   async adminMaxStatus() {
     return request<MaxStatus>('/admin/max/status');
   },
+  async adminPublicationChannels() {
+    return request<PublicationChannelsStatus>('/admin/channels');
+  },
+  async adminAddPublicationChannel(input: {
+    platform: PublicationPlatform;
+    externalId: string;
+  }) {
+    return request<{ ok: true; channel: PublicationChannel }>(
+      '/admin/channels',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async adminRemovePublicationChannel(id: string) {
+    return request<{ ok: true }>(`/admin/channels/${id}`, {
+      method: 'DELETE',
+    });
+  },
   async adminMaxSubscribe(url?: string) {
     return request<{ ok: true; url: string }>('/admin/max/subscribe', {
       method: 'POST',
@@ -2807,9 +2849,10 @@ export const api = {
     });
   },
   async adminPublishPublication(id: string) {
-    return request<{ ok: true }>(`/admin/publications/${id}/publish`, {
-      method: 'POST',
-    });
+    return request<{ ok: true; error?: string }>(
+      `/admin/publications/${id}/publish`,
+      { method: 'POST' }
+    );
   },
   async adminInviteWaitlist(email: string) {
     return request<{
