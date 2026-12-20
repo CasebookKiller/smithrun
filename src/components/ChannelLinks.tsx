@@ -15,7 +15,7 @@ export default function ChannelLinks() {
       </a>
       <a
         className="footer-channel"
-        href="https://max.ru/channel_prosto_beg"
+        href="https://max.ru/channel_smthrun"
         target="_blank"
         rel="noopener noreferrer"
       >
