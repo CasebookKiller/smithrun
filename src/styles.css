@@ -702,7 +702,7 @@ body::before {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 1rem 1rem 3rem;
+  padding: 1rem 1rem calc(3rem + var(--sr-safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -858,7 +858,7 @@ body::before {
 
 @media (max-width: 640px) {
   .timeline-main {
-    padding: 0.75rem 0.65rem 3rem;
+    padding: 0.75rem 0.65rem calc(3rem + var(--sr-safe-bottom));
     gap: 0.7rem;
   }
 
@@ -8737,8 +8737,18 @@ button.dash-bar-col {
 .landing,
 .knowledge-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background: #0f131b;
   color: #e7e9ee;
+}
+
+/* VK Mini App: высота и системные отступы приходят из VKWebAppUpdateConfig.
+   Без этого 100vh в WebView VK может быть больше видимой области — снизу
+   появляется пустота, а прокрутка не доходит до края экрана. */
+html.vk-miniapp #root,
+html.vk-miniapp .landing,
+html.vk-miniapp .knowledge-page {
+  min-height: var(--vk-viewport-height, 100dvh);
 }
 
 .landing-header {
@@ -9158,7 +9168,7 @@ button.dash-bar-col {
   flex-wrap: wrap;
   justify-content: center;
   padding: 1rem;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1rem, var(--sr-safe-bottom));
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   color: #8b93a7;
   font-size: 0.72rem;

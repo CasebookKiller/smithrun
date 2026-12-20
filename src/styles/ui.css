@@ -2109,6 +2109,14 @@
 
 /* ---------- Анкета раннего доступа в Mini App ---------- */
 
+/* VK Mini App (нативный клиент): не даём диалогам заходить под верхний бар
+   VK с крестиком и под нижнюю системную зону. */
+html.vk-miniapp-native .p-dialog-mask {
+  padding-top: var(--vk-inset-top, 0px);
+  padding-bottom: var(--vk-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+
 .mini-access-dialog .p-dialog-content {
   padding: 0;
   background: var(--sr-surface);
@@ -2119,7 +2127,9 @@
   flex-direction: column;
   gap: var(--sr-space-3);
   padding: var(--sr-space-5);
+  padding-bottom: calc(var(--sr-space-5) + var(--sr-safe-bottom));
   max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   color: var(--sr-text-body);
 }

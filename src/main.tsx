@@ -60,12 +60,65 @@ if (isMaxMiniApp) {
   document.head.appendChild(script);
 }
 
-// VK Mini App: инициализируем VK Bridge до загрузки основных ресурсов.
+// VK Mini App: инициализируем VK Bridge и пробрасываем отступы VK
+// (нативный крестик/статус-бар сверху и системная зона снизу) в CSS-переменные.
 if (isVkMiniApp()) {
   document.title = 'smthrun';
+  document.documentElement.classList.add('vk-miniapp');
   void import('@vkontakte/vk-bridge')
     .then(({ default: bridge }) => {
       try {
+        const setPx = (name: string, value: unknown) => {
+          const n = Number(value);
+          document.documentElement.style.setProperty(
+            name,
+            `${Number.isFinite(n) && n > 0 ? Math.round(n) : 0}px`
+          );
+        };
+        const applyConfig = (data: Record<string, unknown>) => {
+          const insets = (data.insets ?? null) as
+            | { top?: unknown; bottom?: unknown; left?: unknown; right?: unknown }
+            | null;
+          // На Android/iOS VK присылает app; на вебе его нет.
+          const nativeApp =
+            typeof data.app === 'string' && data.app.length > 0;
+          document.documentElement.classList.toggle(
+            'vk-miniapp-native',
+            nativeApp
+          );
+          let top = Number(insets?.top ?? 0);
+          // Если клиент прислал нулевой top, оставляем место под нативный
+          // верхний бар VK с кнопкой закрытия, чтобы она не перекрывала шапку.
+          if (nativeApp && (!Number.isFinite(top) || top <= 0)) top = 52;
+          setPx('--vk-inset-top', top);
+          setPx('--vk-inset-bottom', insets?.bottom);
+          setPx('--vk-inset-left', insets?.left);
+          setPx('--vk-inset-right', insets?.right);
+          const viewportRaw = data.viewport_height ?? data.avail_height;
+          if (viewportRaw != null) {
+            const vh = Number(viewportRaw);
+            if (Number.isFinite(vh) && vh > 0) {
+              document.documentElement.classList.add('vk-miniapp-sized');
+              setPx('--vk-viewport-height', vh);
+            }
+          }
+          // Тёмные системные панели под цвет приложения.
+          void bridge
+            .send('VKWebAppSetViewSettings', {
+              status_bar_style: 'dark',
+              action_bar_color: '#12161f',
+              navigation_bar_color: '#12161f',
+            })
+            .catch(() => undefined);
+        };
+        bridge.subscribe((event) => {
+          const detail = (event as {
+            detail?: { type?: string; data?: Record<string, unknown> };
+          })?.detail;
+          if (detail?.type === 'VKWebAppUpdateConfig' && detail.data) {
+            applyConfig(detail.data);
+          }
+        });
         void bridge.send('VKWebAppInit', {});
       } catch {
         /* не критично */
