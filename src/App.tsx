@@ -525,6 +525,24 @@ export default function App() {
       const tg = (window as any).Telegram?.WebApp;
       const initData = typeof tg?.initData === 'string' ? tg.initData : '';
       if (looksLikeTelegram && tg) {
+        const enterTgFullscreen = () => {
+          try {
+            if (!tg.requestFullscreen) return;
+            if (tg.isFullscreen) {
+              document.documentElement.classList.add('tg-fullscreen');
+              return;
+            }
+            if (
+              typeof tg.isVersionAtLeast === 'function' &&
+              !tg.isVersionAtLeast('8.0')
+            ) {
+              return;
+            }
+            tg.requestFullscreen();
+          } catch {
+            /* старые версии Telegram — не критично */
+          }
+        };
         try {
           tg.ready?.();
           tg.expand?.();
@@ -532,13 +550,30 @@ export default function App() {
           tg.setHeaderColor?.('#12161f');
           tg.setBackgroundColor?.('#12161f');
           tg.setBottomBarColor?.('#12161f');
-          // Полноэкранный режим (Telegram 8.0+): убирает шапку с кнопками.
-          if (
-            !tg.isFullscreen &&
-            tg.isVersionAtLeast?.('8.0') !== false
-          ) {
-            tg.requestFullscreen?.();
+          tg.onEvent?.('fullscreenChanged', () => {
+            document.documentElement.classList.toggle(
+              'tg-fullscreen',
+              Boolean(tg.isFullscreen)
+            );
+          });
+          tg.onEvent?.('fullscreenFailed', () => {
+            document.documentElement.classList.remove('tg-fullscreen');
+          });
+          if (tg.isFullscreen) {
+            document.documentElement.classList.add('tg-fullscreen');
           }
+          // Полноэкранный режим (Telegram 8.0+): нативный заголовок
+          // становится прозрачным, управление остаётся плавающим.
+          // Запрашиваем сразу и повторяем после инициализации/первого тапа,
+          // если клиент проигнорировал первый запрос.
+          enterTgFullscreen();
+          window.setTimeout(enterTgFullscreen, 400);
+          window.setTimeout(enterTgFullscreen, 1500);
+          tg.onEvent?.('activated', enterTgFullscreen);
+          window.addEventListener('pointerdown', enterTgFullscreen, {
+            once: true,
+            passive: true,
+          });
         } catch {
           /* старые версии Telegram — не критично */
         }
