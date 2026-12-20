@@ -42,6 +42,15 @@ export function telegramShareErrorMessage(err: unknown): string {
   if (code === 'unauthorized') {
     return 'Сессия истекла — войди в Mini App заново.';
   }
+  if (code === 'WebAppShareMessageOpened') {
+    return 'Окно «Поделиться» уже открыто — закрой его и попробуй ещё раз.';
+  }
+  if (code === 'WebAppMethodUnsupported') {
+    return 'Обнови Telegram — отправка карточки в чат требует Telegram 8.0+.';
+  }
+  if (code === 'telegram_share_unavailable') {
+    return 'В этом клиенте Telegram кнопка «Поделиться» недоступна — обнови приложение.';
+  }
   return 'Не удалось подготовить отправку в Telegram. Попробуй ещё раз.';
 }
 
