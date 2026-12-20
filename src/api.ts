@@ -2466,6 +2466,48 @@ export const api = {
       body: JSON.stringify({ initData }),
     });
   },
+  async createShareCard(input: {
+    kind: 'run' | 'period' | 'year';
+    title: string;
+    description?: string;
+    imageDataUrl: string;
+    imageWidth: number;
+    imageHeight: number;
+    storyDataUrl?: string;
+    storyWidth?: number;
+    storyHeight?: number;
+  }) {
+    return request<{
+      ok: true;
+      token: string;
+      url: string;
+      imageUrl: string;
+      storyUrl: string | null;
+      telegramUrl: string;
+    }>('/share/cards', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+  async prepareTelegramShare(token: string, initData?: string) {
+    return request<{
+      ok: true;
+      preparedMessageId: string;
+      expiresAt: number | null;
+    }>('/share/telegram/prepare', {
+      method: 'POST',
+      body: JSON.stringify({ token, initData }),
+    });
+  },
+  async shareCardEvent(token: string, type: 'chat' | 'story') {
+    return request<{ ok: true }>(
+      `/share/${encodeURIComponent(token)}/event`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ type }),
+      }
+    );
+  },
   async telegramLoginStart(invite?: string) {
     return request<{ ok: true; token: string; url: string }>(
       '/auth/telegram/login-start',
