@@ -1,312 +1,110 @@
 // src/components/OwnerPresentationPanel.tsx
 //
 // Презентационные карточки СмитРан для каналов и соцсетей (владельцу):
-// возможности приложения, где открыть, что умеют боты Telegram и MAX.
-// Карточки 4:5 (1080×1350) сохраняются в PNG и отправляются в Telegram.
+// 6 слайдов в форматах сторис 9:16, пост 4:5, лента 1:1 и пост 1.91:1.
+// Рисуем на canvas, сохраняем PNG и отправляем в Telegram.
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import AppIcon from './AppIcon';
-import { withBase } from '../lib/router';
+import {
+  PRESENTATION_FORMATS,
+  PRESENTATION_SLIDES,
+  loadPresentationMark,
+  renderPresentationCard,
+  type PresentationFormat,
+} from '../lib/presentationCards';
 import {
   getTelegramShareCaps,
   shareCardToTelegramChat,
+  shareCardToTelegramStory,
   telegramShareErrorMessage,
 } from '../lib/shareCard';
 
-interface SlideDef {
-  key: string;
-  fileStem: string;
-  shareTitle: string;
-  shareDescription: string;
-  node: ReactNode;
-}
-
-const BADGES = ['Форма', 'Прогноз', 'План', 'Дневник', 'Итоги'];
+type BusyAction = { key: string; kind: 'download' | 'chat' | 'story' };
 
 export default function OwnerPresentationPanel() {
-  const refs = useRef<Array<HTMLDivElement | null>>([]);
-  const [busy, setBusy] = useState<string | null>(null);
+  const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
+  const [format, setFormat] = useState<PresentationFormat>('portrait');
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState<BusyAction | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const slides: SlideDef[] = [
-    {
-      key: 'cover',
-      fileStem: 'smthrun-presentation-01-cover',
-      shareTitle: 'СмитРан — беговой журнал',
-      shareDescription:
-        'Оценка беговой формы, прогноз на старт, персональный план и дневник пробежек. smthrun.ru',
-      node: (
-        <div className="presentation-card pres-cover">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">Беговой журнал</span>
-          </div>
-          <h3 className="pres-title pres-title-xl">СмитРан</h3>
-          <p className="pres-lead">
-            Оценка беговой формы, прогноз на старт, персональный план и дневник
-            пробежек — по данным часов и файлов.
-          </p>
-          <div className="pres-badges">
-            {BADGES.map((badge) => (
-              <span key={badge}>{badge}</span>
-            ))}
-          </div>
-          <div className="pres-cover-mark">
-            <img src={withBase('/logo-mark.svg')} alt="" />
-          </div>
-          <div className="pres-footer">
-            <b>smthrun.ru</b>
-            <span>Telegram · MAX · ВКонтакте</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'features',
-      fileStem: 'smthrun-presentation-02-features',
-      shareTitle: 'Что внутри СмитРан',
-      shareDescription:
-        'Оценка формы, прогноз на 5/10/21,1/42,2 км, персональный план, дневник, итоги и карточки для сторис.',
-      node: (
-        <div className="presentation-card">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">Возможности</span>
-          </div>
-          <h3 className="pres-title">Что внутри</h3>
-          <ul className="pres-list">
-            <li>Оценка беговой формы и готовности</li>
-            <li>Прогноз времени на 5, 10, 21,1 и 42,2 км</li>
-            <li>Персональный план подготовки по неделям</li>
-            <li>Дневник: пробежки, пульс, темп, графики и трек</li>
-            <li>Итоги периода и года, карточки для сторис и ленты</li>
-            <li>Разбор тренировок с ИИ-тренером — в подписке</li>
-          </ul>
-          <div className="pres-footer">
-            <b>smthrun.ru</b>
-            <span>Без таблиц в блокноте</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'places',
-      fileStem: 'smthrun-presentation-03-where',
-      shareTitle: 'Где открыть СмитРан',
-      shareDescription:
-        'Сайт smthrun.ru, Telegram-бот @smthrun_bot, MAX-бот @se13803859_bot, сообщество и мини-приложение VK.',
-      node: (
-        <div className="presentation-card">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">Где открыть</span>
-          </div>
-          <h3 className="pres-title">Один аккаунт — везде</h3>
-          <div className="pres-rows">
-            <div className="pres-row">
-              <b>Сайт</b>
-              <span>smthrun.ru — полная версия</span>
-            </div>
-            <div className="pres-row">
-              <b>Telegram</b>
-              <span>
-                бот @smthrun_bot — Mini App и команды
-                <br />
-                канал t.me/smthrun
-              </span>
-            </div>
-            <div className="pres-row">
-              <b>MAX</b>
-              <span>
-                бот @se13803859_bot — Mini App
-                <br />
-                канал max.ru/channel_smthrun
-              </span>
-            </div>
-            <div className="pres-row">
-              <b>ВКонтакте</b>
-              <span>
-                сообщество vk.ru/smthrun_ru
-                <br />
-                мини-приложение vk.ru/app54981713
-              </span>
-            </div>
-          </div>
-          <div className="pres-footer">
-            <b>Один вход</b>
-            <span>email · Telegram · MAX · VK</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'telegram',
-      fileStem: 'smthrun-presentation-04-telegram',
-      shareTitle: 'Telegram-бот @smthrun_bot',
-      shareDescription:
-        'Mini App и команды бота: /today, /plan, /forecast, /notifications; карточки пробежек и итогов в чат и историю.',
-      node: (
-        <div className="presentation-card">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">Telegram</span>
-          </div>
-          <h3 className="pres-title">@smthrun_bot</h3>
-          <div className="pres-rows">
-            <div className="pres-row">
-              <b>Mini App</b>
-              <span>дневник, форма, прогноз, план, итоги</span>
-            </div>
-            <div className="pres-row">
-              <b>/today · /plan</b>
-              <span>тренировка на сегодня и план на неделю</span>
-            </div>
-            <div className="pres-row">
-              <b>/forecast 10</b>
-              <span>прогноз на дистанцию</span>
-            </div>
-            <div className="pres-row">
-              <b>/notifications on|off</b>
-              <span>уведомления от бота</span>
-            </div>
-            <div className="pres-row">
-              <b>Карточки</b>
-              <span>отправка в чат и в историю Telegram</span>
-            </div>
-          </div>
-          <div className="pres-footer">
-            <b>t.me/smthrun_bot</b>
-            <span>канал t.me/smthrun</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'max',
-      fileStem: 'smthrun-presentation-05-max',
-      shareTitle: 'СмитРан в MAX',
-      shareDescription:
-        'Mini App в MAX: вход по MAX-аккаунту, дневник, форма, прогноз, план, итоги, оплата подписки и карточки.',
-      node: (
-        <div className="presentation-card">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">MAX</span>
-          </div>
-          <h3 className="pres-title">СмитРан в MAX</h3>
-          <div className="pres-rows">
-            <div className="pres-row">
-              <b>Открыть</b>
-              <span>@se13803859_bot → кнопка приложения</span>
-            </div>
-            <div className="pres-row">
-              <b>Вход</b>
-              <span>по MAX-аккаунту, без логина и пароля</span>
-            </div>
-            <div className="pres-row">
-              <b>Внутри</b>
-              <span>дневник, форма, прогноз, план, итоги</span>
-            </div>
-            <div className="pres-row">
-              <b>Подписка</b>
-              <span>оплата прямо в Mini App MAX</span>
-            </div>
-            <div className="pres-row">
-              <b>Карточки</b>
-              <span>пробежки и итоги — можно поделиться</span>
-            </div>
-          </div>
-          <div className="pres-footer">
-            <b>@se13803859_bot</b>
-            <span>max.ru/channel_smthrun</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'vk',
-      fileStem: 'smthrun-presentation-06-vk',
-      shareTitle: 'СмитРан в VK',
-      shareDescription:
-        'Мини-приложение и сообщество ВКонтакте: вход по VK-аккаунту, дневник, форма, прогноз, план, итоги и карточки.',
-      node: (
-        <div className="presentation-card">
-          <div className="pres-top">
-            <span className="pres-brand">smthrun</span>
-            <span className="pres-kicker">ВКонтакте</span>
-          </div>
-          <h3 className="pres-title">СмитРан в VK</h3>
-          <div className="pres-rows">
-            <div className="pres-row">
-              <b>Открыть</b>
-              <span>vk.ru/smthrun_ru → мини-приложение</span>
-            </div>
-            <div className="pres-row">
-              <b>Вход</b>
-              <span>по VK-аккаунту, без логина и пароля</span>
-            </div>
-            <div className="pres-row">
-              <b>Внутри</b>
-              <span>дневник, форма, прогноз, план, итоги</span>
-            </div>
-            <div className="pres-row">
-              <b>Карточки</b>
-              <span>пробежки и итоги — можно поделиться</span>
-            </div>
-            <div className="pres-row">
-              <b>Сообщество</b>
-              <span>новости, анонсы и обновления сервиса</span>
-            </div>
-          </div>
-          <div className="pres-footer">
-            <b>vk.ru/smthrun_ru</b>
-            <span>vk.ru/app54981713</span>
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const formatMeta = useMemo(
+    () =>
+      PRESENTATION_FORMATS.find((item) => item.id === format) ??
+      PRESENTATION_FORMATS[1],
+    [format]
+  );
 
-  const capture = async (
-    index: number,
-    mime: string,
-    quality?: number
-  ): Promise<{ blob: Blob; width: number; height: number } | null> => {
-    const el = refs.current[index];
-    if (!el) return null;
-    await document.fonts.ready;
-    const html2canvas = (await import('html2canvas')).default;
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    const scale = 1080 / width;
-    const canvas = await html2canvas(el, {
-      scale,
-      backgroundColor: '#12161f',
-      useCORS: true,
-      logging: false,
-      width,
-      height,
-      windowWidth: window.innerWidth,
-      windowHeight: window.innerHeight,
-      scrollX: 0,
-      scrollY: 0,
-    });
-    const dims = { width: canvas.width, height: canvas.height };
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, mime, quality)
-    );
-    canvas.width = 0;
-    canvas.height = 0;
-    return blob ? { blob, ...dims } : null;
-  };
+  useEffect(() => {
+    let alive = true;
+    setReady(false);
+    const paint = async () => {
+      try {
+        await document.fonts.ready;
+        await Promise.all(
+          [400, 500, 600, 700, 800].map((weight) =>
+            document.fonts.load(`${weight} 40px Inter`).catch(() => null)
+          )
+        );
+      } catch {
+        /* шрифт не критичен */
+      }
+      const mark = await loadPresentationMark();
+      if (!alive) return;
+      const previewWidth =
+        format === 'story' ? 420 : format === 'landscape' ? 700 : 520;
+      await Promise.all(
+        PRESENTATION_SLIDES.map(async (slide, index) => {
+          const canvas = canvasRefs.current[index];
+          if (!canvas) return;
+          await renderPresentationCard(canvas, slide, format, {
+            pixelWidth: previewWidth,
+            mark,
+          });
+        })
+      );
+      if (alive) setReady(true);
+    };
+    void paint();
+    return () => {
+      alive = false;
+    };
+  }, [format]);
+
+  const capture = useCallback(
+    async (
+      index: number,
+      mime: string,
+      quality?: number
+    ): Promise<{ blob: Blob; width: number; height: number } | null> => {
+      const slide = PRESENTATION_SLIDES[index];
+      if (!slide) return null;
+      await document.fonts.ready;
+      const mark = await loadPresentationMark();
+      const canvas = document.createElement('canvas');
+      await renderPresentationCard(canvas, slide, format, {
+        pixelWidth: formatMeta.w,
+        mark,
+      });
+      const dims = { width: canvas.width, height: canvas.height };
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mime, quality)
+      );
+      canvas.width = 0;
+      canvas.height = 0;
+      return blob ? { blob, ...dims } : null;
+    },
+    [format, formatMeta.w]
+  );
 
   const download = async (index: number) => {
-    const slide = slides[index];
+    const slide = PRESENTATION_SLIDES[index];
     if (!slide) return;
-    setBusy(`download-${index}`);
+    setBusy({ key: slide.key, kind: 'download' });
     setError(null);
     setNotice(null);
     try {
@@ -315,12 +113,14 @@ export default function OwnerPresentationPanel() {
       const url = URL.createObjectURL(shot.blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${slide.fileStem}.png`;
+      link.download = `${slide.fileStem}-${format}-${shot.width}x${shot.height}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setNotice(`Карточка сохранена: ${slide.fileStem}.png`);
+      setNotice(
+        `Сохранено: ${slide.fileStem}-${format}-${shot.width}x${shot.height}.png`
+      );
     } catch {
       setError('Не удалось сохранить карточку');
     } finally {
@@ -331,24 +131,70 @@ export default function OwnerPresentationPanel() {
   const tgCaps = getTelegramShareCaps();
 
   const shareTelegramChat = async (index: number) => {
-    const slide = slides[index];
+    const slide = PRESENTATION_SLIDES[index];
     if (!slide || !tgCaps.canChat) return;
-    setBusy(`chat-${index}`);
+    setBusy({ key: slide.key, kind: 'chat' });
+    setError(null);
+    setNotice(null);
+    try {
+      // Для чата 9:16 обрезается — берём 4:5.
+      const chatFormat: PresentationFormat =
+        format === 'story' ? 'portrait' : format;
+      const chatMeta =
+        PRESENTATION_FORMATS.find((item) => item.id === chatFormat) ??
+        formatMeta;
+      const mark = await loadPresentationMark();
+      const canvas = document.createElement('canvas');
+      await renderPresentationCard(canvas, slide, chatFormat, {
+        pixelWidth: chatMeta.w,
+        mark,
+      });
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.92)
+      );
+      const dims = { width: canvas.width, height: canvas.height };
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) throw new Error('no_blob');
+      await shareCardToTelegramChat({
+        kind: 'promo',
+        title: slide.shareTitle,
+        description: slide.shareDescription,
+        blob,
+        width: dims.width,
+        height: dims.height,
+        initData: tgCaps.initData,
+        onShared: () => setNotice('Карточка отправлена в Telegram.'),
+      });
+    } catch (err) {
+      setError(telegramShareErrorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const shareTelegramStory = async (index: number) => {
+    const slide = PRESENTATION_SLIDES[index];
+    if (!slide || !tgCaps.canStory || format !== 'story') return;
+    setBusy({ key: slide.key, kind: 'story' });
     setError(null);
     setNotice(null);
     try {
       const shot = await capture(index, 'image/jpeg', 0.92);
       if (!shot) throw new Error('no_blob');
-      await shareCardToTelegramChat({
+      await shareCardToTelegramStory({
         kind: 'promo',
         title: slide.shareTitle,
         description: slide.shareDescription,
-        blob: shot.blob,
-        width: shot.width,
-        height: shot.height,
+        imageBlob: shot.blob,
+        imageWidth: shot.width,
+        imageHeight: shot.height,
+        storyBlob: shot.blob,
+        storyWidth: shot.width,
+        storyHeight: shot.height,
         initData: tgCaps.initData,
-        onShared: () => setNotice('Карточка отправлена в Telegram.'),
       });
+      setNotice('Открыли редактор истории — опубликуй её в Telegram.');
     } catch (err) {
       setError(telegramShareErrorMessage(err));
     } finally {
@@ -364,46 +210,98 @@ export default function OwnerPresentationPanel() {
         </span>
       </div>
       <div className="account-hint">
-        Готовые карточки 4:5 (1080×1350) для каналов и соцсетей: возможности
-        приложения, где открыть, что умеют боты Telegram и MAX. Скачивай PNG
-        или отправляй в Telegram.
+        Готовые карточки для каналов и соцсетей: возможности приложения, где
+        открыть, что умеют боты Telegram и MAX, и VK. Выбери формат — PNG
+        скачается в точном размере для нужной площадки.
       </div>
+
+      <div className="share-card-group share-card-group--wide presentation-formats">
+        <span>Формат</span>
+        <div className="share-card-chips">
+          {PRESENTATION_FORMATS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={format === item.id ? 'is-on' : undefined}
+              title={item.hint}
+              onClick={() => setFormat(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <small className="share-card-format-hint">
+          {formatMeta.hint} · {formatMeta.w}×{formatMeta.h} px
+        </small>
+      </div>
+
       {notice && <div className="account-notice">{notice}</div>}
       {error && <div className="timeline-error">{error}</div>}
+
       <div className="owner-presentation-grid">
-        {slides.map((slide, index) => (
-          <div className="presentation-item" key={slide.key}>
+        {PRESENTATION_SLIDES.map((slide, index) => {
+          const isBusy = busy?.key === slide.key;
+          return (
             <div
-              ref={(el) => {
-                refs.current[index] = el;
-              }}
-              className="presentation-frame"
+              className={`presentation-item is-${format}`}
+              key={slide.key}
             >
-              {slide.node}
-            </div>
-            <div className="presentation-actions">
-              <Button
-                size="small"
-                disabled={busy != null}
-                onClick={() => void download(index)}
-              >
-                <AppIcon name="download" size={16} />
-                <span>{busy === `download-${index}` ? 'Сохраняем…' : 'PNG'}</span>
-              </Button>
-              {tgCaps.canChat && (
+              <div className="presentation-frame">
+                <canvas
+                  ref={(el) => {
+                    canvasRefs.current[index] = el;
+                  }}
+                  aria-label={`Карточка презентации: ${slide.title}`}
+                  className={ready ? undefined : 'is-loading'}
+                />
+              </div>
+              <div className="presentation-actions">
                 <Button
                   size="small"
-                  text
-                  disabled={busy != null}
-                  onClick={() => void shareTelegramChat(index)}
+                  disabled={busy != null || !ready}
+                  onClick={() => void download(index)}
                 >
-                  <AppIcon name="send" size={16} />
-                  <span>В чат Telegram</span>
+                  <AppIcon name="download" size={16} />
+                  <span>
+                    {isBusy && busy?.kind === 'download'
+                      ? 'Сохраняем…'
+                      : `PNG ${formatMeta.w}×${formatMeta.h}`}
+                  </span>
                 </Button>
-              )}
+                {tgCaps.canChat && (
+                  <Button
+                    size="small"
+                    text
+                    disabled={busy != null || !ready}
+                    onClick={() => void shareTelegramChat(index)}
+                  >
+                    <AppIcon name="send" size={16} />
+                    <span>
+                      {isBusy && busy?.kind === 'chat'
+                        ? 'Готовим…'
+                        : 'В чат Telegram'}
+                    </span>
+                  </Button>
+                )}
+                {tgCaps.canStory && format === 'story' && (
+                  <Button
+                    size="small"
+                    text
+                    disabled={busy != null || !ready}
+                    onClick={() => void shareTelegramStory(index)}
+                  >
+                    <AppIcon name="auto_awesome" size={16} />
+                    <span>
+                      {isBusy && busy?.kind === 'story'
+                        ? 'Готовим…'
+                        : 'В историю Telegram'}
+                    </span>
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

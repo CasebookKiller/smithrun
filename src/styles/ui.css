@@ -2564,3 +2564,55 @@ html.vk-miniapp-native .landing-header {
 .app-usage-landing .app-usage-item p {
   font-size: 0.83rem;
 }
+
+/* Презентационные карточки на canvas: форматы 9:16, 4:5, 1:1, 1.91:1 */
+.owner-presentation-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 0.5rem;
+}
+
+.presentation-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+
+.presentation-item.is-story {
+  width: 280px;
+}
+
+.presentation-item.is-portrait,
+.presentation-item.is-square {
+  width: 340px;
+}
+
+.presentation-item.is-landscape {
+  width: 480px;
+}
+
+.presentation-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.presentation-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.presentation-frame canvas.is-loading {
+  opacity: 0.35;
+}
+
+.presentation-formats {
+  margin-bottom: 0.15rem;
+}
