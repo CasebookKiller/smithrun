@@ -13,6 +13,7 @@ import './styles.css';
 import './styles/ui.css';
 
 import App from './App';
+import { isVkMiniApp } from './lib/miniApp';
 
 const isMaxMiniApp =
   /(?:^|[#&])(?:WebAppData|WebAppPlatform)=/.test(window.location.hash) ||
@@ -59,4 +60,18 @@ if (isMaxMiniApp) {
   script.src = 'https://st.max.ru/js/max-web-app.js';
   script.async = true;
   document.head.appendChild(script);
+}
+
+// VK Mini App: инициализируем VK Bridge до загрузки основных ресурсов.
+if (isVkMiniApp()) {
+  document.title = 'smthrun';
+  void import('@vkontakte/vk-bridge')
+    .then(({ default: bridge }) => {
+      try {
+        void bridge.send('VKWebAppInit', {});
+      } catch {
+        /* не критично */
+      }
+    })
+    .catch(() => undefined);
 }

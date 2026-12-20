@@ -3,6 +3,15 @@
 // Определение запуска внутри MAX Mini App и открытие внешних ссылок
 // через MAX Bridge.
 
+export function isVkMiniApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const query = window.location.search.replace(/^\?/, '');
+  return (
+    /(?:^|&)vk_user_id=/.test(query) &&
+    (/(?:^|&)sign=/.test(query) || /(?:^|&)vk_app_id=/.test(query))
+  );
+}
+
 export function isMaxMiniApp(): boolean {
   if (typeof window === 'undefined') return false;
   return (

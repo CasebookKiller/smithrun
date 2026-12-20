@@ -549,8 +549,19 @@ export default function App() {
               setLoading(false);
             }
             return;
-          } catch {
-            /* fallback */
+          } catch (err) {
+            const code = (err as { message?: string })?.message ?? '';
+            if (
+              alive &&
+              (code === 'invite_required' ||
+                code === 'invite_invalid' ||
+                code === 'auth_method_disabled')
+            ) {
+              setLoginNotice(oauthErrorMessage(code));
+              setLoginNoticeTone('error');
+              setLoginOpen(true);
+            }
+            /* fallback на обычный вход */
           }
         } else {
           await api.linkVk(vkRawQuery).catch(() => undefined);
