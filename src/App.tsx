@@ -36,6 +36,11 @@ import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
 import { metrikaGoal } from './lib/metrica';
 import { oauthErrorMessage } from './lib/oauthErrors';
+import {
+  initDataParam,
+  isMaxMiniApp,
+  readMaxWebAppData,
+} from './lib/miniApp';
 import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 
 type View =
@@ -180,24 +185,20 @@ function waitForTelegram(maxMs = 2000): Promise<void> {
   });
 }
 
-function isMaxWebView(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    /(?:^|[#&])(?:WebAppData|WebAppPlatform)=/.test(window.location.hash) ||
-    Boolean((window as any).WebApp?.initData)
-  );
-}
-
-/** Ждём MAX Bridge не дольше maxMs: скрипт грузится async. */
-function waitForMaxWebApp(maxMs = 2500): Promise<void> {
+/** Ждём MAX Bridge или initData в нём не дольше maxMs: скрипт грузится async. */
+function waitForMaxInitData(maxMs = 4000): Promise<void> {
   return new Promise((resolve) => {
-    if ((window as any).WebApp) {
+    if (
+      typeof (window as any).WebApp?.initData === 'string' &&
+      (window as any).WebApp.initData
+    ) {
       resolve();
       return;
     }
     const started = Date.now();
     const timer = window.setInterval(() => {
-      if ((window as any).WebApp || Date.now() - started >= maxMs) {
+      const data = (window as any).WebApp?.initData;
+      if ((typeof data === 'string' && data) || Date.now() - started >= maxMs) {
         window.clearInterval(timer);
         resolve();
       }
@@ -571,8 +572,17 @@ export default function App() {
                 proof: vkRawQuery,
                 displayName: null,
               });
-            } else if (alive && code === 'auth_method_disabled') {
-              setLoginNotice(oauthErrorMessage(code));
+            } else if (
+              alive &&
+              (code === 'auth_method_disabled' ||
+                code === 'invalid_vk_signature' ||
+                code === 'vk_not_configured')
+            ) {
+              setLoginNotice(
+                code === 'invalid_vk_signature'
+                  ? 'Не удалось подтвердить вход через VK. Открой приложение заново или войди по email.'
+                  : oauthErrorMessage(code)
+              );
               setLoginNoticeTone('error');
               setLoginOpen(true);
             }
@@ -628,17 +638,25 @@ export default function App() {
         }
       }
 
-      // MAX Mini App: MAX Bridge передаёт initData в WebApp.initData.
-      const looksLikeMax = isMaxWebView();
+      // MAX Mini App: MAX Bridge передаёт initData в WebApp.initData,
+      // но в WebView данные могут быть только в hash/sessionStorage —
+      // читаем их сразу, не дожидаясь загрузки скрипта MAX Bridge.
+      const looksLikeMax = isMaxMiniApp();
       if (looksLikeMax) {
         document.title = 'smthrun';
-        await waitForMaxWebApp();
+      }
+      const maxInitDataFromUrl = looksLikeMax ? readMaxWebAppData() : '';
+      if (looksLikeMax && !maxInitDataFromUrl) {
+        await waitForMaxInitData();
       }
       const maxApp = (window as any).WebApp;
       const maxInitData =
-        typeof maxApp?.initData === 'string' ? maxApp.initData : '';
-      const maxPayReturn =
-        maxApp?.initDataUnsafe?.start_param === 'pay_return';
+        maxInitDataFromUrl ||
+        (typeof maxApp?.initData === 'string' ? maxApp.initData : '');
+      const maxStartParam =
+        maxApp?.initDataUnsafe?.start_param ||
+        initDataParam(maxInitData, 'start_param');
+      const maxPayReturn = maxStartParam === 'pay_return';
       const openMaxPayReturn = () => {
         if (!maxPayReturn) return;
         const target = `${withBase('/')}#/account?billing=return`;
@@ -677,9 +695,15 @@ export default function App() {
               alive &&
               (code === 'link_token_invalid' ||
                 code === 'auth_method_disabled' ||
-                code === 'max_linked_elsewhere')
+                code === 'max_linked_elsewhere' ||
+                code === 'invalid_init_data' ||
+                code === 'max_not_configured')
             ) {
-              setLoginNotice(oauthErrorMessage(code));
+              setLoginNotice(
+                code === 'invalid_init_data'
+                  ? 'Не удалось подтвердить вход через MAX. Открой приложение заново или войди по email.'
+                  : oauthErrorMessage(code)
+              );
               setLoginNoticeTone('error');
               setLoginOpen(true);
             }

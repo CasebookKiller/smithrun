@@ -13,11 +13,9 @@ import './styles.css';
 import './styles/ui.css';
 
 import App from './App';
-import { isVkMiniApp } from './lib/miniApp';
+import { isMaxMiniApp as detectMaxMiniApp, isVkMiniApp } from './lib/miniApp';
 
-const isMaxMiniApp =
-  /(?:^|[#&])(?:WebAppData|WebAppPlatform)=/.test(window.location.hash) ||
-  Boolean((window as any).WebApp?.initData);
+const isMaxMiniApp = detectMaxMiniApp();
 
 // Заголовок Mini App в Telegram/MAX — короткий бренд без SEO-хвоста.
 if (
