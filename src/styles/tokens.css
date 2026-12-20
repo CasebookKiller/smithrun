@@ -4,14 +4,10 @@
 
 :root {
   /* Верхний отступ: системная зона (вырез/статус-бар) + элементы Telegram
-     и VK поверх Mini App в полноэкранном режиме (--vk-inset-top приходит
-     из VKWebAppUpdateConfig — под нативный верхний бар с крестиком). */
+     поверх Mini App в полноэкранном режиме. Отступ под нативный крестик VK
+     резервируем справа в шапке, а не пустой полосой сверху. */
   --sr-safe-top: calc(
-    max(
-        env(safe-area-inset-top, 0px),
-        var(--tg-safe-area-inset-top, 0px),
-        var(--vk-inset-top, 0px)
-      ) +
+    max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) +
       var(--tg-content-safe-area-inset-top, 0px)
   );
 
