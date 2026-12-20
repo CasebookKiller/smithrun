@@ -180,9 +180,8 @@ export default function PublicationsPanel() {
       );
     }
     if (platforms.has('max')) {
-      lines.push(
-        `🏃 Открыть СмитРан: ${appUrl}/?utm_source=max&utm_medium=channel`
-      );
+      const maxBot = channelsStatus?.maxBotUsername || 'se13803859_bot';
+      lines.push(`🏃 Открыть СмитРан в MAX: https://max.ru/${maxBot}`);
     }
     if (platforms.has('vk')) {
       lines.push(

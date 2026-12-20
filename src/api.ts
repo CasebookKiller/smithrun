@@ -2125,6 +2125,7 @@ export interface PublicationChannelsStatus {
   channels: PublicationChannel[];
   platforms: { max: boolean; telegram: boolean; vk: boolean };
   telegramUsername: string | null;
+  maxBotUsername: string | null;
   appUrl: string;
 }
 
