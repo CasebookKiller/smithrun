@@ -8,6 +8,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Button } from 'primereact/button';
 
 import AppIcon from './AppIcon';
+import { withBase } from '../lib/router';
 import {
   getTelegramShareCaps,
   shareCardToTelegramChat,
@@ -52,6 +53,9 @@ export default function OwnerPresentationPanel() {
             {BADGES.map((badge) => (
               <span key={badge}>{badge}</span>
             ))}
+          </div>
+          <div className="pres-cover-mark">
+            <img src={withBase('/logo-mark.svg')} alt="" />
           </div>
           <div className="pres-footer">
             <b>smthrun.ru</b>
@@ -157,20 +161,16 @@ export default function OwnerPresentationPanel() {
               <span>дневник, форма, прогноз, план, итоги</span>
             </div>
             <div className="pres-row">
-              <b>/today</b>
-              <span>тренировка на сегодня</span>
-            </div>
-            <div className="pres-row">
-              <b>/plan</b>
-              <span>план на неделю</span>
+              <b>/today · /plan</b>
+              <span>тренировка на сегодня и план на неделю</span>
             </div>
             <div className="pres-row">
               <b>/forecast 10</b>
               <span>прогноз на дистанцию</span>
             </div>
             <div className="pres-row">
-              <b>/notifications</b>
-              <span>включить или выключить уведомления</span>
+              <b>/notifications on|off</b>
+              <span>уведомления от бота</span>
             </div>
             <div className="pres-row">
               <b>Карточки</b>

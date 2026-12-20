@@ -2369,14 +2369,14 @@ html.vk-miniapp-native .landing-header {
   max-width: 100%;
   aspect-ratio: 4 / 5;
   box-sizing: border-box;
-  padding: 26px 24px 22px;
+  padding: 20px 20px 16px;
   border-radius: 22px;
   border: 1px solid rgba(232, 168, 56, 0.4);
   background: linear-gradient(155deg, #1c2333 0%, #131824 45%, #0f131b 100%);
   color: #e7e9ee;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   overflow: hidden;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -2406,14 +2406,14 @@ html.vk-miniapp-native .landing-header {
 .pres-title {
   margin: 0;
   color: #f2f4f8;
-  font-size: 29px;
-  line-height: 1.12;
+  font-size: 25px;
+  line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .pres-title-xl {
-  font-size: 46px;
+  font-size: 42px;
 }
 
 .pres-lead {
@@ -2446,15 +2446,15 @@ html.vk-miniapp-native .landing-header {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .pres-list li {
   position: relative;
-  padding-left: 16px;
+  padding-left: 14px;
   color: #c3c8d4;
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.38;
 }
 
 .pres-list li::before {
@@ -2471,41 +2471,41 @@ html.vk-miniapp-native .landing-header {
 .pres-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .pres-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .pres-row b {
   color: #f1c675;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .pres-row span {
   color: #c3c8d4;
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: 10.5px;
+  line-height: 1.32;
 }
 
 .pres-footer {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 10.5px;
   color: #8b93a7;
 }
 
@@ -2513,4 +2513,18 @@ html.vk-miniapp-native .landing-header {
   color: #f1c675;
   font-size: 12px;
   font-weight: 700;
+}
+
+.pres-cover-mark {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pres-cover-mark img {
+  height: 96px;
+  width: auto;
+  display: block;
 }
