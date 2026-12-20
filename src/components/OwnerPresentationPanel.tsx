@@ -226,6 +226,48 @@ export default function OwnerPresentationPanel() {
         </div>
       ),
     },
+    {
+      key: 'vk',
+      fileStem: 'smthrun-presentation-06-vk',
+      shareTitle: 'СмитРан в VK',
+      shareDescription:
+        'Мини-приложение и сообщество ВКонтакте: вход по VK-аккаунту, дневник, форма, прогноз, план, итоги и карточки.',
+      node: (
+        <div className="presentation-card">
+          <div className="pres-top">
+            <span className="pres-brand">smthrun</span>
+            <span className="pres-kicker">ВКонтакте</span>
+          </div>
+          <h3 className="pres-title">СмитРан в VK</h3>
+          <div className="pres-rows">
+            <div className="pres-row">
+              <b>Открыть</b>
+              <span>vk.ru/smthrun_ru → мини-приложение</span>
+            </div>
+            <div className="pres-row">
+              <b>Вход</b>
+              <span>по VK-аккаунту, без логина и пароля</span>
+            </div>
+            <div className="pres-row">
+              <b>Внутри</b>
+              <span>дневник, форма, прогноз, план, итоги</span>
+            </div>
+            <div className="pres-row">
+              <b>Карточки</b>
+              <span>пробежки и итоги — можно поделиться</span>
+            </div>
+            <div className="pres-row">
+              <b>Сообщество</b>
+              <span>новости, анонсы и обновления сервиса</span>
+            </div>
+          </div>
+          <div className="pres-footer">
+            <b>vk.ru/smthrun_ru</b>
+            <span>vk.ru/app54981713</span>
+          </div>
+        </div>
+      ),
+    },
   ];
 
   const capture = async (
