@@ -1865,3 +1865,97 @@
     box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.9);
   }
 }
+
+/* ---------- Сервисные алерты (журнал в ЛК владельца) ---------- */
+
+.service-alerts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sr-space-2);
+  align-items: center;
+}
+
+.service-alerts-search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.service-alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sr-space-2);
+}
+
+.service-alert-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-hover);
+}
+
+.service-alert-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.service-alert-head b {
+  color: var(--sr-text-strong);
+}
+
+.service-alert-status {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--sr-border-strong);
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.service-alert-status.is-down {
+  border-color: var(--sr-danger-border);
+  background: var(--sr-danger-bg);
+  color: var(--sr-danger);
+}
+
+.service-alert-status.is-up {
+  border-color: var(--sr-success-border);
+  background: var(--sr-success-bg);
+  color: var(--sr-success);
+}
+
+.service-alert-status.is-pending {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.service-alert-time {
+  margin-left: auto;
+  color: var(--sr-text-dim);
+  font-size: var(--sr-text-xs);
+}
+
+.service-alert-message {
+  color: var(--sr-text-body);
+  font-size: var(--sr-text-sm);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .service-alerts-toolbar > * {
+    flex: 1 1 100%;
+  }
+
+  .service-alert-time {
+    margin-left: 0;
+  }
+}

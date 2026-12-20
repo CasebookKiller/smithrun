@@ -2831,6 +2831,39 @@ export const api = {
       body: JSON.stringify({ open }),
     });
   },
+  async adminServiceAlerts(params: {
+    q?: string;
+    status?: string;
+    monitor?: string;
+    range?: string;
+    limit?: number;
+    offset?: number;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.status) qs.set('status', params.status);
+    if (params.monitor) qs.set('monitor', params.monitor);
+    if (params.range) qs.set('range', params.range);
+    if (params.limit != null) qs.set('limit', String(params.limit));
+    if (params.offset != null) qs.set('offset', String(params.offset));
+    const query = qs.toString();
+    return request<{
+      ok: true;
+      items: Array<{
+        id: string;
+        source: string;
+        monitor: string | null;
+        status: string | null;
+        message: string;
+        created_at: string;
+      }>;
+      total: number;
+      limit: number;
+      offset: number;
+      monitors: string[];
+      telegramChatId: string | null;
+    }>(`/admin/service-alerts${query ? `?${query}` : ''}`);
+  },
   async adminExperiments() {
     return request<{
       ok: true;

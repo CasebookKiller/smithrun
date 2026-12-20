@@ -48,6 +48,7 @@ import AuthMethodsCard from './AuthMethodsCard';
 import TestingPeriodCard from './TestingPeriodCard';
 import BillingReceiptsCard from './BillingReceiptsCard';
 import BillingRefundsCard from './BillingRefundsCard';
+import ServiceAlertsPanel from './ServiceAlertsPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -64,6 +65,7 @@ type OwnerTab =
   | 'calibration'
   | 'versions'
   | 'server'
+  | 'alerts'
   | 'people'
   | 'ai'
   | 'sync'
@@ -90,6 +92,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   calibration: { label: 'Калибровка', icon: 'biotech' },
   versions: { label: 'Версии', icon: 'edit_note' },
   server: { label: 'Сервер', icon: 'monitor_heart' },
+  alerts: { label: 'Алерты', icon: 'notifications' },
   people: { label: 'Люди', icon: 'group' },
   ai: { label: 'ИИ', icon: 'bolt' },
   sync: { label: 'Связь', icon: 'sync' },
@@ -136,7 +139,7 @@ const TAB_GROUPS: Array<{
     key: 'system',
     label: 'Система',
     icon: 'monitor_heart',
-    tabs: ['server', 'ai', 'sync'],
+    tabs: ['server', 'alerts', 'ai', 'sync'],
   },
 ];
 
@@ -1127,6 +1130,8 @@ export default function OwnerPanel({
           </section>
         </>
       )}
+
+      {tab === 'alerts' && <ServiceAlertsPanel />}
 
       {tab === 'form' && <FormV2Card />}
       {tab === 'scenario' && <PlanScenario />}
