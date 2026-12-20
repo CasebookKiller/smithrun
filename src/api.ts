@@ -2413,6 +2413,7 @@ export const api = {
       ok: true;
       providers: AuthProviderInfo[];
       telegramEnabled?: boolean;
+      maxEnabled?: boolean;
       passwordEnabled?: boolean;
     }>('/auth/providers');
   },
@@ -2490,6 +2491,24 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ initData }),
     });
+  },
+  async maxLogin(initData: string) {
+    return request<{ ok: true; token: string; user: User }>('/auth/max', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    });
+  },
+  async linkMax(initData: string) {
+    return request<{ ok: true }>('/account/identities/max/link', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    });
+  },
+  async maxLinkStart() {
+    return request<{ ok: true; url: string }>(
+      '/account/identities/max/link-token',
+      { method: 'POST' }
+    );
   },
   async telegramLinkStart() {
     return request<{ ok: true; url: string }>(
@@ -2917,6 +2936,7 @@ export const api = {
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
       authTelegramEnabled: boolean;
+      authMaxEnabled: boolean;
     }>('/admin/experiments');
   },
   async adminSaveExperiments(payload: {
@@ -2927,6 +2947,7 @@ export const api = {
     authYandexEnabled?: boolean;
     authVkEnabled?: boolean;
     authTelegramEnabled?: boolean;
+    authMaxEnabled?: boolean;
   }) {
     return request<{
       ok: true;
@@ -2937,6 +2958,7 @@ export const api = {
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
       authTelegramEnabled: boolean;
+      authMaxEnabled: boolean;
     }>('/admin/experiments', {
       method: 'PUT',
       body: JSON.stringify(payload),

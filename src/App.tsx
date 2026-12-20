@@ -177,6 +177,31 @@ function waitForTelegram(maxMs = 2000): Promise<void> {
   });
 }
 
+function isMaxWebView(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    /(?:^|[#&])(?:WebAppData|WebAppPlatform)=/.test(window.location.hash) ||
+    Boolean((window as any).WebApp?.initData)
+  );
+}
+
+/** Ждём MAX Bridge не дольше maxMs: скрипт грузится async. */
+function waitForMaxWebApp(maxMs = 2500): Promise<void> {
+  return new Promise((resolve) => {
+    if ((window as any).WebApp) {
+      resolve();
+      return;
+    }
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      if ((window as any).WebApp || Date.now() - started >= maxMs) {
+        window.clearInterval(timer);
+        resolve();
+      }
+    }, 50);
+  });
+}
+
 function learnTypeFromHash(): 'article' | 'term' | 'event' | 'person' | null {
   const match = window.location.hash.match(
     /^#\/learn\?(?:[^#]*&)?type=(article|term|event|person)(?:&|$)/
@@ -567,6 +592,48 @@ export default function App() {
         } else {
           // Уже есть сессия — привязываем Telegram к этому аккаунту.
           await api.linkTelegram(initData).catch(() => undefined);
+        }
+      }
+
+      // MAX Mini App: MAX Bridge передаёт initData в WebApp.initData.
+      const looksLikeMax = isMaxWebView();
+      if (looksLikeMax) {
+        document.title = 'smthrun';
+        await waitForMaxWebApp();
+      }
+      const maxApp = (window as any).WebApp;
+      const maxInitData =
+        typeof maxApp?.initData === 'string' ? maxApp.initData : '';
+      if (maxInitData) {
+        if (!getToken()) {
+          try {
+            const res = await api.maxLogin(maxInitData);
+            setToken(res.token);
+            if (alive) {
+              setUser(res.user);
+              setConnectError(false);
+              setLoading(false);
+            }
+            return;
+          } catch (err) {
+            const code = (err as { message?: string }).message ?? '';
+            if (
+              alive &&
+              (code === 'invite_required' ||
+                code === 'invite_invalid' ||
+                code === 'link_token_invalid' ||
+                code === 'auth_method_disabled' ||
+                code === 'max_linked_elsewhere')
+            ) {
+              setLoginNotice(oauthErrorMessage(code));
+              setLoginNoticeTone('error');
+              setLoginOpen(true);
+            }
+            /* fallback на обычный вход */
+          }
+        } else {
+          // Уже есть сессия — привязываем MAX к этому аккаунту.
+          await api.linkMax(maxInitData).catch(() => undefined);
         }
       }
 

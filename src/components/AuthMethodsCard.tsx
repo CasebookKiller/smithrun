@@ -12,7 +12,7 @@ import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 import { resetAuthProvidersCache } from '../lib/authProviders';
 
-type MethodKey = 'password' | 'yandex' | 'vk' | 'telegram';
+type MethodKey = 'password' | 'yandex' | 'vk' | 'telegram' | 'max';
 
 const METHODS: Array<{
   key: MethodKey;
@@ -39,6 +39,11 @@ const METHODS: Array<{
     title: 'Telegram',
     hint: 'Кнопка входа через Telegram и QR на страницах входа и регистрации. Вход внутри мини-приложения продолжает работать.',
   },
+  {
+    key: 'max',
+    title: 'MAX',
+    hint: 'Вход и привязка аккаунта внутри MAX Mini App (MAX Bridge).',
+  },
 ];
 
 export default function AuthMethodsCard({
@@ -51,6 +56,7 @@ export default function AuthMethodsCard({
     yandex: true,
     vk: true,
     telegram: true,
+    max: true,
   });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -62,12 +68,14 @@ export default function AuthMethodsCard({
     authYandexEnabled: boolean;
     authVkEnabled: boolean;
     authTelegramEnabled: boolean;
+    authMaxEnabled: boolean;
   }) => {
     setMethods({
       password: res.authPasswordEnabled === true,
       yandex: res.authYandexEnabled === true,
       vk: res.authVkEnabled === true,
       telegram: res.authTelegramEnabled === true,
+      max: res.authMaxEnabled === true,
     });
   };
 
@@ -97,6 +105,7 @@ export default function AuthMethodsCard({
     if (key === 'yandex') payload.authYandexEnabled = next;
     if (key === 'vk') payload.authVkEnabled = next;
     if (key === 'telegram') payload.authTelegramEnabled = next;
+    if (key === 'max') payload.authMaxEnabled = next;
     try {
       const res = await api.adminSaveExperiments(payload);
       apply(res);

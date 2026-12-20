@@ -14,10 +14,15 @@ import './styles/ui.css';
 
 import App from './App';
 
-// Заголовок Mini App в Telegram — короткий бренд без SEO-хвоста.
+const isMaxMiniApp =
+  /(?:^|[#&])(?:WebAppData|WebAppPlatform)=/.test(window.location.hash) ||
+  Boolean((window as any).WebApp?.initData);
+
+// Заголовок Mini App в Telegram/MAX — короткий бренд без SEO-хвоста.
 if (
   /tgWebApp/i.test(window.location.hash + window.location.search) ||
-  Boolean((window as any).TelegramWebviewProxy)
+  Boolean((window as any).TelegramWebviewProxy) ||
+  isMaxMiniApp
 ) {
   document.title = 'smthrun';
 }
@@ -44,6 +49,14 @@ if (
 ) {
   const script = document.createElement('script');
   script.src = 'https://telegram.org/js/telegram-web-app.js';
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+// MAX Bridge грузим только при запуске внутри MAX Mini App.
+if (isMaxMiniApp) {
+  const script = document.createElement('script');
+  script.src = 'https://st.max.ru/js/max-web-app.js';
   script.async = true;
   document.head.appendChild(script);
 }
