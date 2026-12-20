@@ -2467,7 +2467,7 @@ export const api = {
     });
   },
   async createShareCard(input: {
-    kind: 'run' | 'period' | 'year';
+    kind: 'run' | 'period' | 'year' | 'promo';
     title: string;
     description?: string;
     imageDataUrl: string;

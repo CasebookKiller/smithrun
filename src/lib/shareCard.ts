@@ -6,7 +6,7 @@
 
 import { api } from '../api';
 
-export type ShareCardKind = 'run' | 'period' | 'year';
+export type ShareCardKind = 'run' | 'period' | 'year' | 'promo';
 
 export function getTelegramShareCaps(): {
   app: any;

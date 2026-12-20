@@ -2284,3 +2284,233 @@ html.vk-miniapp-native .landing-header {
     margin: 0 auto;
   }
 }
+
+/* Где открыть СмитРан (карточка в Аккаунте) */
+.app-usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.app-usage-item {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--sr-border);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-surface-faint);
+}
+
+.app-usage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  color: var(--sr-text-strong);
+  font-size: 0.88rem;
+}
+
+.app-usage-head a {
+  color: var(--sr-gold-soft);
+  text-decoration: none;
+}
+
+.app-usage-head a:hover {
+  color: var(--sr-gold-hover);
+  text-decoration: underline;
+}
+
+.app-usage-item p {
+  margin: 0.3rem 0 0;
+  color: var(--sr-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.app-usage-item code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sr-text-body);
+  font-size: 0.76rem;
+}
+
+/* Презентационные карточки владельца */
+.owner-presentation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.presentation-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.presentation-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.presentation-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.presentation-card {
+  width: 340px;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  padding: 26px 24px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(232, 168, 56, 0.4);
+  background: linear-gradient(155deg, #1c2333 0%, #131824 45%, #0f131b 100%);
+  color: #e7e9ee;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.pres-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pres-brand {
+  color: #e8a838;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+
+.pres-kicker {
+  color: #f1c675;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pres-title {
+  margin: 0;
+  color: #f2f4f8;
+  font-size: 29px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.pres-title-xl {
+  font-size: 46px;
+}
+
+.pres-lead {
+  margin: 0;
+  color: #c3c8d4;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pres-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pres-badges span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.1);
+  color: #f1c675;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pres-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pres-list li {
+  position: relative;
+  padding-left: 16px;
+  color: #c3c8d4;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.pres-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e8a838;
+}
+
+.pres-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pres-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pres-row b {
+  color: #f1c675;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pres-row span {
+  color: #c3c8d4;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.pres-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #8b93a7;
+}
+
+.pres-footer b {
+  color: #f1c675;
+  font-size: 12px;
+  font-weight: 700;
+}

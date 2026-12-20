@@ -18,6 +18,7 @@ import {
   type FormSummary,
 } from '../api';
 import AppIcon from '../components/AppIcon';
+import AppUsageCard from '../components/AppUsageCard';
 import InviteFriendCard from '../components/InviteFriendCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
 import ApiAccessCard from '../components/ApiAccessCard';
@@ -792,6 +793,8 @@ export default function AccountPage({
             </div>
           )}
         </section>
+
+        <AppUsageCard />
 
         {/* Устройства */}
         <details className="account-card account-fold" data-fold="devices">

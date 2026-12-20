@@ -49,6 +49,7 @@ import TestingPeriodCard from './TestingPeriodCard';
 import BillingReceiptsCard from './BillingReceiptsCard';
 import BillingRefundsCard from './BillingRefundsCard';
 import ServiceAlertsPanel from './ServiceAlertsPanel';
+import OwnerPresentationPanel from './OwnerPresentationPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -74,7 +75,8 @@ type OwnerTab =
   | 'publish'
   | 'calendar'
   | 'comments'
-  | 'content';
+  | 'content'
+  | 'presentation';
 
 type OwnerGroupKey =
   | 'overview'
@@ -102,6 +104,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   calendar: { label: 'Календарь', icon: 'calendar_month' },
   comments: { label: 'Комментарии', icon: 'forum' },
   content: { label: 'Контент', icon: 'menu_book' },
+  presentation: { label: 'Презентация', icon: 'auto_awesome' },
 };
 
 const TAB_GROUPS: Array<{
@@ -127,7 +130,7 @@ const TAB_GROUPS: Array<{
     key: 'content',
     label: 'Контент',
     icon: 'campaign',
-    tabs: ['publish', 'calendar', 'comments', 'content'],
+    tabs: ['publish', 'calendar', 'comments', 'content', 'presentation'],
   },
   {
     key: 'method',
@@ -1132,6 +1135,8 @@ export default function OwnerPanel({
       )}
 
       {tab === 'alerts' && <ServiceAlertsPanel />}
+
+      {tab === 'presentation' && <OwnerPresentationPanel />}
 
       {tab === 'form' && <FormV2Card />}
       {tab === 'scenario' && <PlanScenario />}
