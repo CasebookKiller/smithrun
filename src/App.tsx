@@ -650,6 +650,25 @@ export default function App() {
         await waitForMaxInitData();
       }
       const maxApp = (window as any).WebApp;
+      if (looksLikeMax) {
+        try {
+          maxApp?.ready?.();
+        } catch {
+          /* не критично */
+        }
+        document.documentElement.classList.add('max-miniapp');
+        void Promise.resolve(maxApp?.getViewportSize?.())
+          .then((size: { width?: unknown; height?: unknown } | null) => {
+            const height = Number(size?.height);
+            if (Number.isFinite(height) && height > 0) {
+              document.documentElement.style.setProperty(
+                '--max-viewport-height',
+                `${Math.round(height)}px`
+              );
+            }
+          })
+          .catch(() => undefined);
+      }
       const maxInitData =
         maxInitDataFromUrl ||
         (typeof maxApp?.initData === 'string' ? maxApp.initData : '');

@@ -867,6 +867,15 @@ body::before {
     padding-right: 0.5rem;
   }
 
+  /* Иконочные кнопки навигации — компактные, без лишних боковых отступов,
+     чтобы в MAX и на узких экранах все 5 кнопок и логотип помещались. */
+  .timeline-header .header-nav-btn {
+    width: 2.5rem;
+    min-width: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
   .header-user {
     display: none;
   }
@@ -8749,6 +8758,21 @@ html.vk-miniapp #root,
 html.vk-miniapp .landing,
 html.vk-miniapp .knowledge-page {
   min-height: var(--vk-viewport-height, 100dvh);
+}
+
+/* MAX Mini App: нативный заголовок с кнопками и системные панели находятся
+   вне WebView, поэтому safe-area внутри страницы не нужна — иначе сверху
+   появляется большая пустая полоса. Высота — из getViewportSize(), если клиент
+   её отдаёт. */
+html.max-miniapp {
+  --sr-safe-top: 0px;
+  --sr-safe-bottom: 0px;
+}
+
+html.max-miniapp #root,
+html.max-miniapp .landing,
+html.max-miniapp .knowledge-page {
+  min-height: var(--max-viewport-height, 100dvh);
 }
 
 .landing-header {

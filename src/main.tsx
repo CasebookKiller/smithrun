@@ -26,6 +26,12 @@ if (
   document.title = 'smthrun';
 }
 
+// MAX Mini App: класс сразу, до первого рендера, чтобы не было скачка
+// из-за safe-area и можно было переопределить отступы в CSS.
+if (isMaxMiniApp) {
+  document.documentElement.classList.add('max-miniapp');
+}
+
 // PWA: service worker только в продакшене, чтобы не кэшировать dev-сборку.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
