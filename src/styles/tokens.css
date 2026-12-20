@@ -3,6 +3,13 @@
    Новые стили пишем только через var(--sr-*), старые переводим постепенно. */
 
 :root {
+  /* Верхний отступ: системная зона (вырез/статус-бар) + элементы Telegram
+     поверх Mini App в полноэкранном режиме. */
+  --sr-safe-top: calc(
+    max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+
   /* Фон и поверхности */
   --sr-bg: #0f131b;
   --sr-bg-deep: #12161f;

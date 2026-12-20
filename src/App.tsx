@@ -498,6 +498,13 @@ export default function App() {
           tg.setHeaderColor?.('#12161f');
           tg.setBackgroundColor?.('#12161f');
           tg.setBottomBarColor?.('#12161f');
+          // Полноэкранный режим (Telegram 8.0+): убирает шапку с кнопками.
+          if (
+            !tg.isFullscreen &&
+            tg.isVersionAtLeast?.('8.0') !== false
+          ) {
+            tg.requestFullscreen?.();
+          }
         } catch {
           /* старые версии Telegram — не критично */
         }
