@@ -3011,7 +3011,7 @@ export const api = {
       body: JSON.stringify({}),
     });
   },
-  async billingCreatePayment(tariffCode: string) {
+  async billingCreatePayment(tariffCode: string, channel?: 'max') {
     return request<{
       ok: true;
       paymentId: number;
@@ -3020,10 +3020,10 @@ export const api = {
       test: boolean;
     }>('/billing/payments', {
       method: 'POST',
-      body: JSON.stringify({ tariffCode }),
+      body: JSON.stringify({ tariffCode, channel }),
     });
   },
-  async billingCreateTrial(tariffCode: string) {
+  async billingCreateTrial(tariffCode: string, channel?: 'max') {
     return request<{
       ok: true;
       paymentId: number;
@@ -3032,7 +3032,7 @@ export const api = {
       test: boolean;
     }>('/billing/trial', {
       method: 'POST',
-      body: JSON.stringify({ tariffCode }),
+      body: JSON.stringify({ tariffCode, channel }),
     });
   },
   async billingSyncPayment(providerPaymentId: string) {

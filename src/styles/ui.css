@@ -2094,3 +2094,15 @@
   color: var(--sr-gold-hover);
   text-decoration: underline;
 }
+
+/* ---------- Оплата в MAX Mini App ---------- */
+
+.billing-max-pay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sr-space-2);
+  padding: var(--sr-space-3);
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}

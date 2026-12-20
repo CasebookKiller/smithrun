@@ -604,6 +604,16 @@ export default function App() {
       const maxApp = (window as any).WebApp;
       const maxInitData =
         typeof maxApp?.initData === 'string' ? maxApp.initData : '';
+      const maxPayReturn =
+        maxApp?.initDataUnsafe?.start_param === 'pay_return';
+      const openMaxPayReturn = () => {
+        if (!maxPayReturn) return;
+        const target = `${withBase('/')}#/account?billing=return`;
+        if (window.location.href !== target) {
+          window.history.replaceState(null, '', target);
+        }
+        setView('account');
+      };
       if (maxInitData) {
         if (!getToken()) {
           try {
@@ -613,6 +623,7 @@ export default function App() {
               setUser(res.user);
               setConnectError(false);
               setLoading(false);
+              openMaxPayReturn();
             }
             return;
           } catch (err) {
@@ -646,6 +657,7 @@ export default function App() {
         if (alive) {
           setUser(res.user);
           setConnectError(false);
+          openMaxPayReturn();
         }
       } catch (err) {
         const status = (err as { status?: number }).status;

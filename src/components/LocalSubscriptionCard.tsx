@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { api, type BillingState, type BillingTariff } from '../api';
+import { isMaxMiniApp, openMaxExternalLink } from '../lib/miniApp';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
@@ -57,6 +58,11 @@ export default function LocalSubscriptionCard({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
+  const [waitingId, setWaitingId] = useState<string | null>(null);
+  const [pendingPayment, setPendingPayment] = useState<{
+    providerPaymentId: string;
+    confirmationUrl: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
@@ -166,6 +172,73 @@ export default function LocalSubscriptionCard({
     }
   };
 
+  // В MAX Mini App не уходим из webview: показываем кнопку оплаты через
+  // MAX Bridge и ждём подтверждения платежа опросом billing/me.
+  useEffect(() => {
+    if (!isMaxMiniApp()) return;
+    const pending = window.localStorage.getItem(PENDING_PAYMENT_KEY);
+    if (pending) setWaitingId(pending);
+  }, []);
+
+  useEffect(() => {
+    if (!waitingId) return;
+    let alive = true;
+    let attempts = 0;
+    let synced = false;
+    setWaiting(true);
+    const finish = (me: BillingState | null) => {
+      if (!alive) return;
+      setWaiting(false);
+      setWaitingId(null);
+      setPendingPayment(null);
+      window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+      window.localStorage.removeItem(PENDING_PAYMENT_KEY);
+      if (!me?.isPro) {
+        setError(
+          'Оплата пока не подтверждена. Если вы оплатили — откройте раздел подписки ещё раз через минуту.'
+        );
+        return;
+      }
+      if (me.isTrial) {
+        setNotice(
+          'Пробный период активирован — карта сохранена. Можно отменить продление в любой момент.'
+        );
+      } else if (me.plan === 'founder') {
+        setNotice('Оплата получена — тариф «Основатель» активирован.');
+      } else {
+        setNotice('Оплата получена — «СмитРан Про» активирован.');
+      }
+    };
+    const tick = async () => {
+      if (!alive) return;
+      attempts += 1;
+      try {
+        if (!synced) {
+          synced = true;
+          await api.billingSyncPayment(waitingId).catch(() => null);
+        }
+        const me = await api.billingMe();
+        if (!alive) return;
+        setState(me);
+        if (me.isPro || attempts >= 120) {
+          finish(me);
+          return;
+        }
+      } catch {
+        if (attempts >= 120) {
+          finish(null);
+          return;
+        }
+      }
+      if (alive) window.setTimeout(tick, 2500);
+    };
+    const timer = window.setTimeout(tick, 1500);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [waitingId]);
+
   const startPayment = async (
     actionKey: string,
     create: () => Promise<{
@@ -182,6 +255,19 @@ export default function LocalSubscriptionCard({
         PENDING_PAYMENT_KEY,
         res.providerPaymentId
       );
+      if (isMaxMiniApp()) {
+        window.localStorage.setItem(
+          PENDING_PAYMENT_KEY,
+          res.providerPaymentId
+        );
+        setPendingPayment({
+          providerPaymentId: res.providerPaymentId,
+          confirmationUrl: res.confirmationUrl,
+        });
+        setWaitingId(res.providerPaymentId);
+        setBusy(null);
+        return;
+      }
       window.location.assign(res.confirmationUrl);
     } catch (err) {
       setError(billingErrorText((err as Error).message));
@@ -191,12 +277,12 @@ export default function LocalSubscriptionCard({
 
   const pay = (tariffCode: string) =>
     startPayment(`pay-${tariffCode}`, () =>
-      api.billingCreatePayment(tariffCode)
+      api.billingCreatePayment(tariffCode, isMaxMiniApp() ? 'max' : undefined)
     );
 
   const startTrial = (tariffCode: string) =>
     startPayment(`trial-${tariffCode}`, () =>
-      api.billingCreateTrial(tariffCode)
+      api.billingCreateTrial(tariffCode, isMaxMiniApp() ? 'max' : undefined)
     );
 
   const changeTariff = async (tariffCode: string) => {
@@ -351,6 +437,24 @@ export default function LocalSubscriptionCard({
       {state?.testMode && (
         <div className="billing-test-note">
           Тестовый режим ЮKassa: платежи проходят без списания реальных денег.
+        </div>
+      )}
+
+      {pendingPayment && isMaxMiniApp() && (
+        <div className="billing-max-pay">
+          <div className="account-hint">
+            Платёж создан. Открой страницу ЮKassa в браузере и оплати —
+            подписка включится автоматически после подтверждения.
+          </div>
+          <Button
+            disabled={busy != null}
+            onClick={() => {
+              openMaxExternalLink(pendingPayment.confirmationUrl);
+            }}
+          >
+            <AppIcon name="credit_card" size={18} />
+            <span>Оплатить в ЮKassa</span>
+          </Button>
         </div>
       )}
 
