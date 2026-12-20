@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import legal from '../content/legal.json';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
+import ChannelLinks from '../components/ChannelLinks';
 import { useSeo } from '../lib/seo';
 import { learnPath, withBase } from '../lib/router';
 
@@ -67,6 +68,7 @@ function LegalShell({
       </main>
       <footer className="landing-footer">
         <span>СмитРан · беговой журнал</span>
+        <ChannelLinks />
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>

@@ -7,6 +7,7 @@ import { useSeo } from '../lib/seo';
 import { learnPath, withBase } from '../lib/router';
 import BrandLogo from '../components/BrandLogo';
 import AppIcon from '../components/AppIcon';
+import ChannelLinks from '../components/ChannelLinks';
 
 const REST_ENDPOINTS: Array<{
   method: string;
@@ -319,6 +320,7 @@ export default function DevelopersPage({
 
       <footer className="landing-footer">
         <span>СмитРан · разработчикам</span>
+        <ChannelLinks />
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>

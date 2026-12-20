@@ -11,6 +11,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import ChartFigure from '../components/ChartFigure';
 import BrandLogo from '../components/BrandLogo';
+import ChannelLinks from '../components/ChannelLinks';
 import { fmtDay } from '../lib/format';
 import { mathToPlain, renderMath } from '../lib/math';
 import { learnPath, withBase } from '../lib/router';
@@ -565,6 +566,7 @@ export default function KnowledgePage({
 
       <footer className="landing-footer">
         <span>{brand} · знания</span>
+        <ChannelLinks />
         <a href={learnPath()}>Статьи</a>
         <a href={learnPath()}>Энциклопедия</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>

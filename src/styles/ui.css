@@ -2082,3 +2082,15 @@
     flex: 1 1 100%;
   }
 }
+
+/* ---------- Ссылки на каналы в футере ---------- */
+
+.landing-footer a.footer-channel {
+  color: var(--sr-gold);
+  font-weight: 600;
+}
+
+.landing-footer a.footer-channel:hover {
+  color: var(--sr-gold-hover);
+  text-decoration: underline;
+}

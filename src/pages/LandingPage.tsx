@@ -11,6 +11,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
+import ChannelLinks from '../components/ChannelLinks';
 import PlanSandbox from '../components/PlanSandbox';
 import ForecastExample from '../components/ForecastExample';
 import { learnPath, withBase } from '../lib/router';
@@ -618,6 +619,7 @@ export default function LandingPage({
         <span>
           {brand} · беговой журнал
         </span>
+        <ChannelLinks />
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>

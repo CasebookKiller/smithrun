@@ -5,6 +5,7 @@
 import legal from '../content/legal.json';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
+import ChannelLinks from '../components/ChannelLinks';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 
@@ -168,6 +169,7 @@ export default function PrivacyPage({
 
       <footer className="landing-footer">
         <span>{brand} · беговой журнал</span>
+        <ChannelLinks />
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
