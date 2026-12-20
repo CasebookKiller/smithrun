@@ -2130,17 +2130,22 @@ html.vk-miniapp-native .landing-header {
     gap: 0.2rem;
   }
 
-  /* В мобильном VK навигация — иконки без логотипа: так все 5 кнопок
-     помещаются левее нативной панели даже на узких экранах. */
-  html.vk-miniapp-native .timeline-header .brand {
-    display: none;
-  }
-
   html.vk-miniapp-native .timeline-header .header-nav-btn {
     width: 2.25rem;
     min-width: 0;
     padding: 0;
     justify-content: center;
+  }
+}
+
+@media (max-width: 350px) {
+  html.vk-miniapp-native .timeline-header,
+  html.vk-miniapp-native .landing-header {
+    padding-right: calc(92px + var(--vk-inset-right, 0px));
+  }
+
+  html.vk-miniapp-native .timeline-header .header-nav-btn {
+    width: 2rem;
   }
 }
 
