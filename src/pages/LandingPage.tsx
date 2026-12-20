@@ -12,6 +12,7 @@ import { api, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import ChannelLinks from '../components/ChannelLinks';
+import AppUsageCard from '../components/AppUsageCard';
 import PlanSandbox from '../components/PlanSandbox';
 import ForecastExample from '../components/ForecastExample';
 import { learnPath, withBase } from '../lib/router';
@@ -373,6 +374,20 @@ export default function LandingPage({
               Уже есть аккаунт? Войти
             </Button>
           </div>
+        </section>
+
+        <section className="landing-section landing-usage">
+          <div className="landing-section-head">
+            <div>
+              <div className="landing-kicker">Где открыть</div>
+              <h2>СмитРан на сайте и в мессенджерах</h2>
+            </div>
+          </div>
+          <p className="landing-usage-lead">
+            Один аккаунт для сайта и мини-приложений. Открывайте дневник,
+            прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.
+          </p>
+          <AppUsageCard variant="landing" />
         </section>
 
         <section className="landing-section">
