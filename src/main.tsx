@@ -89,7 +89,7 @@ if (isVkMiniApp()) {
           let top = Number(insets?.top ?? 0);
           // Если клиент прислал нулевой top, оставляем место под нативный
           // верхний бар VK с кнопкой закрытия, чтобы она не перекрывала шапку.
-          if (nativeApp && (!Number.isFinite(top) || top <= 0)) top = 52;
+          if (nativeApp && (!Number.isFinite(top) || top <= 0)) top = 60;
           setPx('--vk-inset-top', top);
           setPx('--vk-inset-bottom', insets?.bottom);
           setPx('--vk-inset-left', insets?.left);
