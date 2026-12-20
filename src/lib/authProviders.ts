@@ -12,6 +12,7 @@ export interface AuthProviderInfo {
 export interface AuthMethods {
   providers: AuthProviderInfo[];
   telegramEnabled: boolean;
+  passwordEnabled: boolean;
 }
 
 let cached: Promise<AuthMethods> | null = null;
@@ -23,10 +24,11 @@ export function fetchAuthMethods(force = false): Promise<AuthMethods> {
       .then((res) => ({
         providers: res.providers,
         telegramEnabled: res.telegramEnabled === true,
+        passwordEnabled: res.passwordEnabled !== false,
       }))
       .catch(() => {
         cached = null;
-        return { providers: [], telegramEnabled: false };
+        return { providers: [], telegramEnabled: false, passwordEnabled: true };
       });
   }
   return cached;

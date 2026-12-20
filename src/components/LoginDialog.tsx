@@ -1,6 +1,6 @@
 // src/components/LoginDialog.tsx
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
@@ -10,6 +10,7 @@ import { api, setToken, type User } from '../api';
 import AppIcon from './AppIcon';
 import AuthShell from './AuthShell';
 import OAuthButtons from './OAuthButtons';
+import { fetchAuthMethods, type AuthMethods } from '../lib/authProviders';
 
 export default function LoginDialog({
   visible,
@@ -36,6 +37,24 @@ export default function LoginDialog({
   const [forgotLogin, setForgotLogin] = useState('');
   const [forgotBusy, setForgotBusy] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
+  const [authMethods, setAuthMethods] = useState<AuthMethods | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void fetchAuthMethods().then((methods) => {
+      if (alive) setAuthMethods(methods);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const passwordEnabled = authMethods?.passwordEnabled !== false;
+  const anyMethod =
+    !authMethods ||
+    passwordEnabled ||
+    authMethods.providers.length > 0 ||
+    authMethods.telegramEnabled;
 
   const submit = async () => {
     if (!login.trim() || !password) return;
@@ -53,7 +72,9 @@ export default function LoginDialog({
       setError(
         message === 'invalid_credentials'
           ? 'Неверный логин или пароль'
-          : 'Не удалось войти. Попробуй ещё раз.'
+          : message === 'auth_method_disabled'
+            ? 'Вход по логину и паролю временно отключён.'
+            : 'Не удалось войти. Попробуй ещё раз.'
       );
     } finally {
       setBusy(false);
@@ -99,6 +120,36 @@ export default function LoginDialog({
         subtitle={forgot ? 'Сброс пароля' : 'Вход в личный кабинет'}
         onClose={close}
       >
+        {!passwordEnabled ? (
+          <div className="login-dialog-form">
+            <div className="login-dialog-note">
+              Вход по логину и паролю временно отключён.
+            </div>
+            {shownError && (
+              <div
+                className={
+                  !error && noticeTone === 'info'
+                    ? 'login-notice'
+                    : 'login-error'
+                }
+                role={!error && noticeTone === 'info' ? 'status' : 'alert'}
+              >
+                {shownError}
+              </div>
+            )}
+            <OAuthButtons
+              onTelegramLogin={(user) => {
+                onLogin(user);
+                onHide();
+              }}
+            />
+            {!anyMethod && (
+              <div className="login-error" role="alert">
+                Сейчас нет доступных способов входа.
+              </div>
+            )}
+          </div>
+        ) : (
         <form
           className="login-dialog-form"
           onSubmit={(event) => {
@@ -223,6 +274,7 @@ export default function LoginDialog({
             </>
           )}
         </form>
+        )}
       </AuthShell>
     </Dialog>
   );

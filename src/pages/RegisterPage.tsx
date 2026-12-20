@@ -17,6 +17,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import AuthShell from '../components/AuthShell';
 import OAuthButtons from '../components/OAuthButtons';
+import { fetchAuthMethods, type AuthMethods } from '../lib/authProviders';
 
 const ERROR_TEXT: Record<string, string> = {
   invite_required: 'Нужен код приглашения.',
@@ -30,6 +31,7 @@ const ERROR_TEXT: Record<string, string> = {
   username_taken: 'Этот логин занят. Попробуй другой.',
   too_many_attempts: 'Слишком много попыток. Попробуй через 15 минут.',
   register_failed: 'Не удалось создать аккаунт. Попробуй ещё раз.',
+  auth_method_disabled: 'Регистрация по логину и паролю временно отключена.',
 };
 
 /** Принимает и код, и полную ссылку вида .../register?invite=... */
@@ -76,6 +78,19 @@ export default function RegisterPage({
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authMethods, setAuthMethods] = useState<AuthMethods | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void fetchAuthMethods().then((methods) => {
+      if (alive) setAuthMethods(methods);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const passwordEnabled = authMethods?.passwordEnabled !== false;
 
   useEffect(() => {
     if (!invite) {
@@ -214,6 +229,8 @@ export default function RegisterPage({
                 </div>
               </div>
 
+              {passwordEnabled ? (
+                <>
               <label className="register-label" htmlFor="register-email">
                 Email
               </label>
@@ -279,6 +296,13 @@ export default function RegisterPage({
                 <AppIcon name="person_add" size={18} />
                 <span>{busy ? 'Создаём…' : 'Создать аккаунт'}</span>
               </Button>
+                </>
+              ) : (
+                <div className="register-text">
+                  Регистрация по email и паролю временно отключена — используй
+                  доступные сервисы ниже.
+                </div>
+              )}
 
               <OAuthButtons
                 invite={parseInvite(code)}

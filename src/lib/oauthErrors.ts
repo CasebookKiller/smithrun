@@ -14,6 +14,8 @@ export const OAUTH_ERROR_TEXT: Record<string, string> = {
   link_token_invalid:
     'Ссылка привязки Telegram устарела. Открой привязку в Аккаунте заново.',
   oauth_not_configured: 'Вход через этот сервис пока не настроен.',
+  oauth_method_disabled: 'Вход через этот сервис сейчас отключён.',
+  auth_method_disabled: 'Этот способ входа сейчас отключён.',
   oauth_state_invalid: 'Сессия входа истекла. Попробуй ещё раз.',
   oauth_code_missing: 'Сервис не вернул код входа. Попробуй ещё раз.',
   oauth_exchange_failed:

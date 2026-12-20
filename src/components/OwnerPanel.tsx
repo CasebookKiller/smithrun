@@ -44,6 +44,7 @@ import WeeklySummaryCard from './WeeklySummaryCard';
 import FullscreenCard from './FullscreenCard';
 import MethodologyVersionsPanel from './MethodologyVersionsPanel';
 import ExperimentsCard from './ExperimentsCard';
+import AuthMethodsCard from './AuthMethodsCard';
 import TestingPeriodCard from './TestingPeriodCard';
 import BillingReceiptsCard from './BillingReceiptsCard';
 import BillingRefundsCard from './BillingRefundsCard';
@@ -944,6 +945,8 @@ export default function OwnerPanel({
           <BillingReceiptsCard />
 
           <BillingRefundsCard />
+
+          <AuthMethodsCard onChanged={onConfigChanged} />
 
           <ExperimentsCard onChanged={onConfigChanged} />
 

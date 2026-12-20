@@ -2388,6 +2388,7 @@ export const api = {
       ok: true;
       providers: AuthProviderInfo[];
       telegramEnabled?: boolean;
+      passwordEnabled?: boolean;
     }>('/auth/providers');
   },
   async oauthLinkStart(provider: string, redirect = '/#/account') {
@@ -2836,18 +2837,30 @@ export const api = {
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
       trialEnabled: boolean;
+      authPasswordEnabled: boolean;
+      authYandexEnabled: boolean;
+      authVkEnabled: boolean;
+      authTelegramEnabled: boolean;
     }>('/admin/experiments');
   },
   async adminSaveExperiments(payload: {
     ultraProfilesEnabled?: boolean;
     proPlansEnabled?: boolean;
     trialEnabled?: boolean;
+    authPasswordEnabled?: boolean;
+    authYandexEnabled?: boolean;
+    authVkEnabled?: boolean;
+    authTelegramEnabled?: boolean;
   }) {
     return request<{
       ok: true;
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
       trialEnabled: boolean;
+      authPasswordEnabled: boolean;
+      authYandexEnabled: boolean;
+      authVkEnabled: boolean;
+      authTelegramEnabled: boolean;
     }>('/admin/experiments', {
       method: 'PUT',
       body: JSON.stringify(payload),

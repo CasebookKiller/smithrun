@@ -160,7 +160,9 @@ export default function OAuthButtons({
       setTelegramError(
         code === 'telegram_not_configured'
           ? 'Вход через Telegram пока не настроен.'
-          : 'Не удалось начать вход через Telegram. Попробуй ещё раз.'
+          : code === 'auth_method_disabled'
+            ? 'Вход через Telegram сейчас отключён.'
+            : 'Не удалось начать вход через Telegram. Попробуй ещё раз.'
       );
     } finally {
       setTelegramBusy(false);
