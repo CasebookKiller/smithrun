@@ -1596,3 +1596,272 @@
   background: transparent;
   box-shadow: none;
 }
+
+/* ---------- Записи и заметки: токены и таймлайн плана ---------- */
+
+.entry-card {
+  border-color: var(--sr-border);
+  border-radius: var(--sr-radius-lg);
+  background: var(--sr-surface-soft);
+  box-shadow: var(--sr-shadow-card);
+}
+
+.entry-date,
+.entry-metric,
+.empty-state {
+  color: var(--sr-text-dim);
+}
+
+.entry-title {
+  color: var(--sr-text-strong);
+}
+
+.entry-body {
+  color: var(--sr-text-body);
+}
+
+.entry-tag {
+  color: var(--sr-gold);
+}
+
+.entry-tag:hover {
+  color: var(--sr-gold-soft);
+}
+
+.entry-rate {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.entry-rate:hover {
+  border-color: var(--sr-border-gold-strong);
+  background: var(--sr-gold-bg-strong);
+  color: var(--sr-gold-soft);
+}
+
+.entry-progress-bar,
+.entry-steps-track,
+.entry-plan-track {
+  background: var(--sr-surface-raised);
+}
+
+.entry-progress-bar span,
+.entry-steps-track > span,
+.entry-plan-track > span {
+  background: var(--sr-gold);
+}
+
+.entry-progress-text {
+  color: var(--sr-gold);
+}
+
+.entry-progress-range {
+  accent-color: var(--sr-gold);
+}
+
+.entry-task-pill,
+.task-done-pill {
+  border-color: var(--sr-border-strong);
+  color: var(--sr-text-muted);
+}
+
+.entry-task-pill:hover,
+.task-done-pill:hover {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+}
+
+.entry-task-pill.is-done,
+.task-done-pill.is-done {
+  border-color: var(--sr-gold);
+  background: var(--sr-gold);
+  color: var(--sr-bg-deep);
+}
+
+/* Вертикальный таймлайн этапов плана в карточке записи */
+.entry-plan {
+  margin-top: var(--sr-space-3);
+  padding-top: var(--sr-space-3);
+  border-top: 1px solid var(--sr-border);
+}
+
+.entry-plan-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sr-space-2);
+  font-size: var(--sr-text-xs);
+  color: var(--sr-text-dim);
+}
+
+.entry-plan-progress > span:first-child {
+  flex: 0 0 auto;
+  letter-spacing: 0.02em;
+}
+
+.entry-plan-track {
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 6px;
+  border-radius: var(--sr-radius-pill);
+  overflow: hidden;
+}
+
+.entry-plan-track > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--sr-radius-pill);
+  transition: width 0.2s ease;
+}
+
+.entry-plan-timeline {
+  list-style: none;
+  margin: var(--sr-space-3) 0 0;
+  padding: 0;
+}
+
+.entry-plan-step {
+  position: relative;
+  display: flex;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.entry-plan-step:last-child {
+  padding-bottom: 0;
+}
+
+.entry-plan-step::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--sr-border-strong);
+}
+
+.entry-plan-step:last-child::before {
+  display: none;
+}
+
+.entry-plan-step.is-done::before {
+  background: var(--sr-border-gold-strong);
+}
+
+.entry-plan-dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--sr-border-strong);
+  background: var(--sr-bg-deep);
+  color: var(--sr-bg-deep);
+  cursor: pointer;
+  transition: border-color var(--sr-transition),
+    background var(--sr-transition), box-shadow var(--sr-transition);
+}
+
+.entry-plan-dot:hover:not(:disabled) {
+  border-color: var(--sr-gold);
+}
+
+.entry-plan-step.is-done .entry-plan-dot {
+  border-color: var(--sr-gold);
+  background: var(--sr-gold);
+}
+
+.entry-plan-step.is-current .entry-plan-dot {
+  border-color: var(--sr-gold);
+  box-shadow: var(--sr-focus-ring);
+}
+
+.entry-plan-step.is-locked .entry-plan-dot {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.entry-plan-text {
+  font-size: var(--sr-text-md);
+  line-height: 20px;
+  color: var(--sr-text);
+  overflow-wrap: anywhere;
+}
+
+.entry-plan-step.is-done .entry-plan-text,
+.entry-plan-step.is-locked .entry-plan-text {
+  color: var(--sr-text-dim);
+}
+
+.entry-plan-step.is-done .entry-plan-text {
+  text-decoration: line-through;
+}
+
+/* Редактор записи */
+.editor-tags-label,
+.editor-hint {
+  color: var(--sr-text-dim);
+}
+
+.editor-error {
+  color: var(--sr-danger);
+}
+
+.editor-datetime {
+  border-color: var(--sr-border-strong);
+  border-radius: var(--sr-radius-md);
+  background: var(--sr-surface-input);
+  color: var(--sr-text);
+}
+
+.editor-datetime:focus-visible {
+  border-color: var(--sr-border-gold);
+  outline: none;
+  box-shadow: var(--sr-focus-ring);
+}
+
+.entry-steps-editor li > span,
+.entry-step {
+  color: var(--sr-text);
+}
+
+.entry-steps-editor li > span.is-done,
+.entry-step.is-done span {
+  color: var(--sr-text-dim);
+}
+
+.entry-steps > summary {
+  color: var(--sr-text-body);
+}
+
+.step-check,
+.step-remove {
+  color: var(--sr-text-dim);
+}
+
+.step-check:hover,
+.step-remove:hover {
+  color: var(--sr-gold-soft);
+}
+
+.step-check.is-done {
+  color: var(--sr-gold);
+}
+
+.entry-delete {
+  border-top-color: var(--sr-border-strong);
+}
+
+@media (max-width: 640px) {
+  .p-dialog.entry-dialog .editor-actions {
+    background: var(--sr-surface-raised);
+    border-top-color: var(--sr-border-strong);
+    box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.9);
+  }
+}

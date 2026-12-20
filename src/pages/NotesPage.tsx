@@ -267,12 +267,12 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
               const steps = entrySteps(entry);
               const doneCount = steps.filter((step) => step.done).length;
               return (
-                <div className="plan-block">
-                  <div className="plan-progress">
+                <div className="entry-plan">
+                  <div className="entry-plan-progress">
                     <span>
                       Этапы {doneCount} из {steps.length}
                     </span>
-                    <span className="entry-steps-track">
+                    <span className="entry-plan-track">
                       <span
                         style={{
                           width: `${(doneCount / steps.length) * 100}%`,
@@ -280,7 +280,7 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                       />
                     </span>
                   </div>
-                  <ol className="plan-timeline">
+                  <ol className="entry-plan-timeline">
                     {steps.map((step, index) => {
                       const current =
                         !step.done &&
@@ -289,13 +289,15 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                       return (
                         <li
                           key={step.id}
-                          className={`plan-step${step.done ? ' is-done' : ''}${
-                            current ? ' is-current' : ''
-                          }${locked ? ' is-locked' : ''}`}
+                          className={`entry-plan-step${
+                            step.done ? ' is-done' : ''
+                          }${current ? ' is-current' : ''}${
+                            locked ? ' is-locked' : ''
+                          }`}
                         >
                           <button
                             type="button"
-                            className="plan-dot"
+                            className="entry-plan-dot"
                             disabled={locked}
                             aria-label={
                               step.done
@@ -310,7 +312,7 @@ export default function NotesPage({ onBack, onLogout, onHome }: Props) {
                               <AppIcon name="check" size={14} />
                             )}
                           </button>
-                          <span className="plan-text">{step.title}</span>
+                          <span className="entry-plan-text">{step.title}</span>
                         </li>
                       );
                     })}
