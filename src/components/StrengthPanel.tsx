@@ -41,15 +41,15 @@ const CATEGORY_LABELS: Record<string, string> = {
   test: 'Тест',
   run: 'Бег',
   mobility: 'Мобильность',
-  smithrun: 'Smithrun',
+  smithrun: 'smthrun',
 };
 
 /** Русские названия программ; ключ остаётся техническим идентификатором. */
 const PROGRAM_LABELS: Record<string, string> = {
-  'smithrun-strength': 'Smithrun',
+  'smithrun-strength': 'smthrun',
   'new-blood': 'Новая кровь (Уэйд)',
   'wade-big6': 'Big-6 (Уэйд)',
-  'smithrun-big6': 'Big-6 Smithrun',
+  'smithrun-big6': 'Big-6 smthrun',
 };
 
 const CYRILLIC = /[а-яё]/i;
