@@ -954,6 +954,7 @@ export default function TrainingPage({
               )}`
             : 'Пробежка'
         }
+        className="run-detail-dialog"
         style={{ width: '720px', maxWidth: '96vw' }}
         modal
       >

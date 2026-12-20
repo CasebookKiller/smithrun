@@ -17,8 +17,14 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type TrainingRunDetail } from '../api';
+import type { TrainingRunDetail } from '../api';
 import { shortKm } from '../lib/format';
+import {
+  getTelegramShareCaps,
+  shareCardToTelegramChat,
+  shareCardToTelegramStory,
+  telegramShareErrorMessage,
+} from '../lib/shareCard';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
@@ -842,15 +848,6 @@ function runShareDescription(run: TrainingRunDetail): string {
   }
   const date = summary.date ? fmtDateLong(summary.date) : '';
   return `${parts.join(' · ')}${date ? ` · ${date}` : ''}`;
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(new Error('read_failed'));
-    reader.readAsDataURL(blob);
-  });
 }
 
 function defaultCardTitle(run: TrainingRunDetail): string {
@@ -1838,17 +1835,10 @@ export default function ShareCardDialog({
     typeof (navigator as Navigator & { canShare?: unknown }).canShare ===
       'function';
 
-  const tgApp =
-    typeof window !== 'undefined'
-      ? (window as any).Telegram?.WebApp
-      : undefined;
-  const tgInitData = typeof tgApp?.initData === 'string' ? tgApp.initData : '';
-  const canTelegramChatShare = Boolean(
-    tgInitData && typeof tgApp?.shareMessage === 'function'
-  );
-  const canTelegramStoryShare = Boolean(
-    tgInitData && typeof tgApp?.shareToStory === 'function'
-  );
+  const tgCaps = getTelegramShareCaps();
+  const tgInitData = tgCaps.initData;
+  const canTelegramChatShare = tgCaps.canChat;
+  const canTelegramStoryShare = tgCaps.canStory;
 
   const renderCardBlob = useCallback(
     async (
@@ -1909,41 +1899,27 @@ export default function ShareCardDialog({
     setBusy(true);
     setNotice(null);
     try {
-      const blob = await renderCardBlob(format, 'image/jpeg', 0.9);
+      // 9:16 в чате Telegram обрезается — для чата используем 4:5.
+      const chatFormat: CardFormat =
+        format === 'story' ? 'portrait' : format;
+      const blob = await renderCardBlob(chatFormat, 'image/jpeg', 0.9);
       if (!blob) {
         setNotice('Не удалось подготовить карточку.');
         return;
       }
-      const dims = CARD_DIMS[format];
-      const card = await api.createShareCard({
+      const dims = CARD_DIMS[chatFormat];
+      await shareCardToTelegramChat({
         kind: 'run',
         title: cardTitle || 'Пробежка',
         description: runShareDescription(run),
-        imageDataUrl: await blobToDataUrl(blob),
-        imageWidth: dims.w,
-        imageHeight: dims.h,
+        blob,
+        width: dims.w,
+        height: dims.h,
+        initData: tgInitData,
+        onShared: () => setNotice('Карточка отправлена в Telegram.'),
       });
-      const prepared = await api.prepareTelegramShare(
-        card.token,
-        tgInitData
-      );
-      tgApp.shareMessage(
-        prepared.preparedMessageId,
-        (sent: boolean) => {
-          if (!sent) return;
-          void api.shareCardEvent(card.token, 'chat').catch(() => undefined);
-          setNotice('Карточка отправлена в Telegram.');
-        }
-      );
     } catch (err) {
-      const code = (err as { message?: string })?.message ?? '';
-      setNotice(
-        code === 'telegram_not_linked'
-          ? 'Привяжи Telegram к аккаунту СмитРан в разделе «Аккаунт» — и можно делиться карточкой.'
-          : code === 'unauthorized'
-            ? 'Сессия истекла — войди в Mini App заново.'
-            : 'Не удалось подготовить отправку в Telegram. Попробуй ещё раз.'
-      );
+      setNotice(telegramShareErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -1954,7 +1930,6 @@ export default function ShareCardDialog({
     format,
     cardTitle,
     tgInitData,
-    tgApp,
   ]);
 
   const shareTelegramStory = useCallback(async () => {
@@ -1980,40 +1955,21 @@ export default function ShareCardDialog({
       }
       const dims = CARD_DIMS[format];
       const storyDims = CARD_DIMS.story;
-      const description = runShareDescription(run);
-      const card = await api.createShareCard({
+      await shareCardToTelegramStory({
         kind: 'run',
         title: cardTitle || 'Пробежка',
-        description,
-        imageDataUrl: await blobToDataUrl(imageBlob),
+        description: runShareDescription(run),
+        imageBlob,
         imageWidth: dims.w,
         imageHeight: dims.h,
-        storyDataUrl: await blobToDataUrl(storyBlob),
+        storyBlob,
         storyWidth: storyDims.w,
         storyHeight: storyDims.h,
+        initData: tgInitData,
       });
-      const storyText = `${cardTitle || 'Пробежка'} — ${description}`.slice(
-        0,
-        200
-      );
-      tgApp.shareToStory(card.storyUrl, {
-        text: storyText,
-        widget_link: {
-          url: card.telegramUrl,
-          name: 'Открыть СмитРан',
-        },
-      });
-      void api.shareCardEvent(card.token, 'story').catch(() => undefined);
       setNotice('Открыли редактор истории — опубликуй её в Telegram.');
     } catch (err) {
-      const code = (err as { message?: string })?.message ?? '';
-      setNotice(
-        code === 'telegram_not_linked'
-          ? 'Привяжи Telegram к аккаунту СмитРан в разделе «Аккаунт» — и можно делиться карточкой.'
-          : code === 'unauthorized'
-            ? 'Сессия истекла — войди в Mini App заново.'
-            : 'Не удалось открыть редактор историй Telegram. Попробуй ещё раз.'
-      );
+      setNotice(telegramShareErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -2023,7 +1979,6 @@ export default function ShareCardDialog({
     renderCardBlob,
     format,
     cardTitle,
-    tgApp,
     tgInitData,
   ]);
 

@@ -2484,6 +2484,7 @@ export const api = {
       imageUrl: string;
       storyUrl: string | null;
       telegramUrl: string;
+      telegramStoryUrl: string | null;
     }>('/share/cards', {
       method: 'POST',
       body: JSON.stringify(input),

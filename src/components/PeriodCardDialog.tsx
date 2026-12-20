@@ -19,6 +19,12 @@ import { InputText } from 'primereact/inputtext';
 import { api, type PeriodRecap, type RecapPeriod } from '../api';
 import { shortKm, todayIso } from '../lib/format';
 import { withBase } from '../lib/router';
+import {
+  getTelegramShareCaps,
+  shareCardToTelegramChat,
+  shareCardToTelegramStory,
+  telegramShareErrorMessage,
+} from '../lib/shareCard';
 import AppIcon from './AppIcon';
 import {
   CARD_BACKGROUNDS,
@@ -29,6 +35,18 @@ import {
 } from './ShareCardDialog';
 
 type PeriodView = 'bars' | 'heatmap';
+
+function periodShareDescription(recap: PeriodRecap): string {
+  const parts = [
+    `${shortKm(recap.km)} км`,
+    `пробежек: ${recap.runs}`,
+    `дней с бегом: ${recap.activeDays}`,
+  ];
+  if (recap.avgPaceSec != null) {
+    parts.push(`средний темп ${fmtPace(recap.avgPaceSec)}/км`);
+  }
+  return `${recap.label}: ${parts.join(' · ')}`;
+}
 
 const BG = '#12161f';
 const GOLD = '#e8a838';
@@ -1494,6 +1512,151 @@ export default function PeriodCardDialog({
     typeof (navigator as Navigator & { canShare?: unknown }).canShare ===
       'function';
 
+  const tgCaps = getTelegramShareCaps();
+  const tgInitData = tgCaps.initData;
+  const canTelegramChatShare = tgCaps.canChat;
+  const canTelegramStoryShare = tgCaps.canStory;
+
+  const renderPeriodBlob = useCallback(
+    async (
+      desiredFormat: CardFormat,
+      mime = 'image/jpeg',
+      quality = 0.9
+    ): Promise<Blob | null> => {
+      if (!recap) return null;
+      const main = canvasRef.current;
+      if (!main) return null;
+      let canvas = main;
+      if (desiredFormat !== format) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          /* шрифт не критичен */
+        }
+        const logo = await loadImage(withBase('/logo-smithrun.svg'));
+        const bgImage =
+          background.photo ??
+          (background.src ? await loadImage(background.src) : null);
+        const offscreen = document.createElement('canvas');
+        drawPeriodCard(
+          offscreen,
+          recap,
+          desiredFormat,
+          view,
+          logo,
+          bgImage,
+          cardTitle,
+          minimalInfo,
+          allowHideLogo && withoutLogo
+        );
+        canvas = offscreen;
+      }
+      return new Promise((resolve) => {
+        canvas.toBlob(resolve, mime, quality);
+      });
+    },
+    [
+      recap,
+      format,
+      background,
+      view,
+      cardTitle,
+      minimalInfo,
+      allowHideLogo,
+      withoutLogo,
+    ]
+  );
+
+  const shareTelegramChat = useCallback(async () => {
+    if (!recap || !canTelegramChatShare) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      // 9:16 в чате Telegram обрезается — для чата используем 4:5.
+      const chatFormat: CardFormat =
+        format === 'story' ? 'portrait' : format;
+      const blob = await renderPeriodBlob(chatFormat, 'image/jpeg', 0.9);
+      if (!blob) {
+        setNotice('Не удалось подготовить карточку.');
+        return;
+      }
+      const dims = CARD_DIMS[chatFormat];
+      await shareCardToTelegramChat({
+        kind: period === 'year' ? 'year' : 'period',
+        title: cardTitle || recap.label,
+        description: periodShareDescription(recap),
+        blob,
+        width: dims.w,
+        height: dims.h,
+        initData: tgInitData,
+        onShared: () => setNotice('Карточка отправлена в Telegram.'),
+      });
+    } catch (err) {
+      setNotice(telegramShareErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }, [
+    recap,
+    canTelegramChatShare,
+    renderPeriodBlob,
+    format,
+    cardTitle,
+    period,
+    tgInitData,
+  ]);
+
+  const shareTelegramStory = useCallback(async () => {
+    if (!recap || !canTelegramStoryShare) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const imageBlob =
+        format === 'story'
+          ? await renderPeriodBlob('story', 'image/jpeg', 0.9)
+          : await renderPeriodBlob(format, 'image/jpeg', 0.9);
+      if (!imageBlob) {
+        setNotice('Не удалось подготовить карточку.');
+        return;
+      }
+      const storyBlob =
+        format === 'story'
+          ? imageBlob
+          : await renderPeriodBlob('story', 'image/jpeg', 0.9);
+      if (!storyBlob) {
+        setNotice('Не удалось подготовить карточку для истории.');
+        return;
+      }
+      const dims = CARD_DIMS[format];
+      const storyDims = CARD_DIMS.story;
+      await shareCardToTelegramStory({
+        kind: period === 'year' ? 'year' : 'period',
+        title: cardTitle || recap.label,
+        description: periodShareDescription(recap),
+        imageBlob,
+        imageWidth: dims.w,
+        imageHeight: dims.h,
+        storyBlob,
+        storyWidth: storyDims.w,
+        storyHeight: storyDims.h,
+        initData: tgInitData,
+      });
+      setNotice('Открыли редактор истории — опубликуй её в Telegram.');
+    } catch (err) {
+      setNotice(telegramShareErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }, [
+    recap,
+    canTelegramStoryShare,
+    renderPeriodBlob,
+    format,
+    cardTitle,
+    period,
+    tgInitData,
+  ]);
+
   const shiftPeriod = (iso: string, direction: 1 | -1): string => {
     if (period === 'week') return addDays(iso, 7 * direction);
     if (period === 'month') return shiftMonth(iso, direction);
@@ -1767,6 +1930,27 @@ export default function PeriodCardDialog({
             <AppIcon name="download" size={16} />
             Скачать PNG
           </Button>
+          {canTelegramChatShare && (
+            <Button
+              size="small"
+              disabled={busy || loading || !recap}
+              onClick={() => void shareTelegramChat()}
+            >
+              <AppIcon name="send" size={16} />
+              В чат Telegram
+            </Button>
+          )}
+          {canTelegramStoryShare && (
+            <Button
+              size="small"
+              text
+              disabled={busy || loading || !recap}
+              onClick={() => void shareTelegramStory()}
+            >
+              <AppIcon name="auto_awesome" size={16} />
+              В историю Telegram
+            </Button>
+          )}
           {canShare && (
             <Button
               size="small"
@@ -1783,7 +1967,8 @@ export default function PeriodCardDialog({
           </Button>
         </div>
         <div className="prep-hint share-card-hint">
-          Итоги считаются по сохранённым пробежкам и активному плану.
+          Итоги считаются по сохранённым пробежкам и активному плану. В
+          Telegram карточку можно отправить в чат или в историю.
         </div>
       </div>
     </Dialog>

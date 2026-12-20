@@ -2236,3 +2236,51 @@ html.vk-miniapp-native .landing-header {
   font-size: var(--sr-text-sm);
   line-height: 1.5;
 }
+
+/* Мобильные диалоги карточек (пробежка, итоги) и деталей пробежки —
+   на весь экран, чтобы удобно было выбирать формат и смотреть превью. */
+@media (max-width: 768px) {
+  .p-dialog-mask:has(.share-card-dialog),
+  .p-dialog-mask:has(.run-detail-dialog) {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+
+  .p-dialog.share-card-dialog,
+  .p-dialog.run-detail-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .p-dialog.share-card-dialog .p-dialog-header,
+  .p-dialog.run-detail-dialog .p-dialog-header {
+    flex: 0 0 auto;
+    padding-top: max(0.85rem, var(--sr-safe-top)) !important;
+    border-radius: 0 !important;
+  }
+
+  .p-dialog.share-card-dialog .p-dialog-content,
+  .p-dialog.run-detail-dialog .p-dialog-content {
+    flex: 1 1 auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding-bottom: calc(1rem + var(--sr-safe-bottom)) !important;
+  }
+
+  .p-dialog.share-card-dialog .share-card {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}

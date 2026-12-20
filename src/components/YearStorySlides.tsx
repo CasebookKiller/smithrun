@@ -18,6 +18,12 @@ import QRCode from 'qrcode';
 import { api, type ReferralInfo, type YearRecap } from '../api';
 import AppIcon from './AppIcon';
 import { fmtSec, fmtShort } from '../lib/format';
+import {
+  getTelegramShareCaps,
+  shareCardToTelegramChat,
+  shareCardToTelegramStory,
+  telegramShareErrorMessage,
+} from '../lib/shareCard';
 
 const APP_URL = 'https://smthrun.ru';
 
@@ -961,17 +967,12 @@ export default function YearStorySlides({ recap }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
 
-  const saveCurrent = async () => {
-    const el = slideRefs.current[active];
-    if (!el) return;
-    if (slides[active]?.key === 'invite' && !inviteQr) {
-      setError('QR-код ещё готовится — попробуйте через секунду');
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    setNotice(null);
-    try {
+  const renderSlide = useCallback(
+    async (
+      el: HTMLElement,
+      mime: string,
+      quality?: number
+    ): Promise<{ blob: Blob; width: number; height: number } | null> => {
       await document.fonts.ready;
       const html2canvas = (await import('html2canvas')).default;
       const width = el.offsetWidth;
@@ -998,11 +999,35 @@ export default function YearStorySlides({ recap }: Props) {
           if (container) container.scrollLeft = 0;
         },
       });
+      const dims = { width: canvas.width, height: canvas.height };
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/png')
+        canvas.toBlob(resolve, mime, quality)
       );
-      if (!blob) throw new Error('no_blob');
-      const url = URL.createObjectURL(blob);
+      canvas.width = 0;
+      canvas.height = 0;
+      return blob ? { blob, ...dims } : null;
+    },
+    []
+  );
+
+  const slideInviteReady = () => {
+    if (slides[active]?.key === 'invite' && !inviteQr) {
+      setError('QR-код ещё готовится — попробуйте через секунду');
+      return false;
+    }
+    return true;
+  };
+
+  const saveCurrent = async () => {
+    const el = slideRefs.current[active];
+    if (!el || !slideInviteReady()) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const shot = await renderSlide(el, 'image/png');
+      if (!shot) throw new Error('no_blob');
+      const url = URL.createObjectURL(shot.blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `smthrun-itogi-${recap.year}-${String(active + 1).padStart(
@@ -1013,11 +1038,127 @@ export default function YearStorySlides({ recap }: Props) {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-      canvas.width = 0;
-      canvas.height = 0;
       setNotice('Слайд сохранён в загрузки');
     } catch {
       setError('Не удалось сохранить слайд');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const tgCaps = getTelegramShareCaps();
+  const slideShareTitle = () => {
+    const label = slides[active]?.label?.trim();
+    return `Итоги ${recap.year}${label ? ` · ${label}` : ''}`;
+  };
+  const slideShareDescription = () =>
+    `Итоги года ${recap.year}: ${fmtKmBig(recap.km)} км, ${recap.runs} пробежек, ${recap.activeDays} дней с бегом.`;
+
+  const makeChatFrame = async (
+    story: { blob: Blob; width: number; height: number }
+  ): Promise<{ blob: Blob; width: number; height: number }> => {
+    const url = URL.createObjectURL(story.blob);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('image_load_failed'));
+        image.src = url;
+      });
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return story;
+      const cover = Math.max(W / img.width, H / img.height);
+      ctx.save();
+      try {
+        ctx.filter = 'blur(26px)';
+      } catch {
+        /* фильтр не критичен */
+      }
+      ctx.drawImage(
+        img,
+        (W - img.width * cover) / 2,
+        (H - img.height * cover) / 2,
+        img.width * cover,
+        img.height * cover
+      );
+      ctx.restore();
+      ctx.fillStyle = 'rgba(10, 13, 19, 0.45)';
+      ctx.fillRect(0, 0, W, H);
+      const fit = Math.min(W / img.width, H / img.height) * 0.96;
+      const dw = img.width * fit;
+      const dh = img.height * fit;
+      const dx = (W - dw) / 2;
+      const dy = (H - dh) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 30;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.9)
+      );
+      return blob ? { blob, width: W, height: H } : story;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const shareSlideTelegramChat = async () => {
+    const el = slideRefs.current[active];
+    if (!el || !tgCaps.canChat || !slideInviteReady()) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const shot = await renderSlide(el, 'image/jpeg', 0.9);
+      if (!shot) throw new Error('no_blob');
+      const framed = await makeChatFrame(shot);
+      await shareCardToTelegramChat({
+        kind: 'year',
+        title: slideShareTitle(),
+        description: slideShareDescription(),
+        blob: framed.blob,
+        width: framed.width,
+        height: framed.height,
+        initData: tgCaps.initData,
+        onShared: () => setNotice('Слайд отправлен в Telegram.'),
+      });
+    } catch (err) {
+      setError(telegramShareErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const shareSlideTelegramStory = async () => {
+    const el = slideRefs.current[active];
+    if (!el || !tgCaps.canStory || !slideInviteReady()) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const shot = await renderSlide(el, 'image/jpeg', 0.9);
+      if (!shot) throw new Error('no_blob');
+      await shareCardToTelegramStory({
+        kind: 'year',
+        title: slideShareTitle(),
+        description: slideShareDescription(),
+        imageBlob: shot.blob,
+        imageWidth: shot.width,
+        imageHeight: shot.height,
+        storyBlob: shot.blob,
+        storyWidth: shot.width,
+        storyHeight: shot.height,
+        initData: tgCaps.initData,
+      });
+      setNotice('Открыли редактор истории — опубликуй её в Telegram.');
+    } catch (err) {
+      setError(telegramShareErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -1102,6 +1243,26 @@ export default function YearStorySlides({ recap }: Props) {
           <AppIcon name="download" size={17} />
           <span>{saving ? 'Сохраняем…' : 'Сохранить слайд'}</span>
         </Button>
+        {tgCaps.canChat && (
+          <Button
+            outlined
+            disabled={saving}
+            onClick={() => void shareSlideTelegramChat()}
+          >
+            <AppIcon name="send" size={17} />
+            <span>В чат Telegram</span>
+          </Button>
+        )}
+        {tgCaps.canStory && (
+          <Button
+            outlined
+            disabled={saving}
+            onClick={() => void shareSlideTelegramStory()}
+          >
+            <AppIcon name="auto_awesome" size={17} />
+            <span>В историю Telegram</span>
+          </Button>
+        )}
         <span className="year-story-hint">
           Листай свайпом, стрелками или клавишами ← →
         </span>
