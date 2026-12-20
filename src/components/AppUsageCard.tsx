@@ -4,12 +4,14 @@
 // сайт, мини-приложения и боты Telegram/MAX/VK, каналы и возможности ботов.
 
 import AppIcon from './AppIcon';
+import UsageBrandIcon from './UsageBrandIcon';
 
 function UsageItems() {
   return (
     <div className="app-usage-list">
       <div className="app-usage-item">
         <div className="app-usage-head">
+          <UsageBrandIcon brand="site" />
           <b>Сайт</b>
           <a
             href="https://smthrun.ru"
@@ -26,6 +28,7 @@ function UsageItems() {
       </div>
       <div className="app-usage-item">
         <div className="app-usage-head">
+          <UsageBrandIcon brand="telegram" />
           <b>Telegram</b>
           <a
             href="https://t.me/smthrun_bot"
@@ -54,6 +57,7 @@ function UsageItems() {
       </div>
       <div className="app-usage-item">
         <div className="app-usage-head">
+          <UsageBrandIcon brand="max" />
           <b>MAX</b>
           <a
             href="https://max.ru/se13803859_bot"
@@ -79,6 +83,7 @@ function UsageItems() {
       </div>
       <div className="app-usage-item">
         <div className="app-usage-head">
+          <UsageBrandIcon brand="vk" />
           <b>ВКонтакте</b>
           <a
             href="https://vk.ru/smthrun_ru"

@@ -2616,3 +2616,34 @@ html.vk-miniapp-native .landing-header {
 .presentation-formats {
   margin-bottom: 0.15rem;
 }
+
+/* Бренд-иконки в блоке «Где открыть СмитРан» (монохром в палитре сайта) */
+.app-usage-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 168, 56, 0.28);
+  background: rgba(232, 168, 56, 0.1);
+  color: var(--sr-gold-soft);
+}
+
+.app-usage-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.app-usage-icon--site img {
+  width: 16px;
+  height: 18px;
+  display: block;
+}
+
+.app-usage-landing .app-usage-icon {
+  width: 30px;
+  height: 30px;
+}
