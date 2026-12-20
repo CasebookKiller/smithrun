@@ -3084,6 +3084,23 @@ export const api = {
       body: JSON.stringify(input),
     });
   },
+  async miniAppEarlyAccess(input: {
+    platform: 'telegram' | 'max' | 'vk';
+    initData?: string;
+    rawQuery?: string;
+    email: string;
+    watchBrand: string;
+    watchModel?: string;
+    experience: string;
+    raceDistances: string[];
+    weeklySessions: string;
+    helpMessage?: string;
+  }) {
+    return request<{ ok: true; alreadyRequested?: boolean }>(
+      '/waitlist/mini-app',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
   async adminWaitlist() {
     return request<{
       ok: true;
@@ -3099,6 +3116,10 @@ export const api = {
         wants_launch: boolean;
         source: string | null;
         requested_access?: boolean;
+        platform?: string | null;
+        platform_user_id?: string | null;
+        platform_username?: string | null;
+        platform_display_name?: string | null;
         watch_brand?: string | null;
         watch_model?: string | null;
         experience?: string | null;

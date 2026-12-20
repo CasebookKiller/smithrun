@@ -20,6 +20,10 @@ interface WaitlistItem {
   wants_launch: boolean;
   source: string | null;
   requested_access?: boolean;
+  platform?: string | null;
+  platform_user_id?: string | null;
+  platform_username?: string | null;
+  platform_display_name?: string | null;
   watch_brand?: string | null;
   watch_model?: string | null;
   experience?: string | null;
@@ -270,6 +274,17 @@ export default function WaitlistPanel() {
                   {item.requested_access && (
                     <i className="is-request">анкета</i>
                   )}
+                  {item.platform && (
+                    <i className="is-test">
+                      {item.platform === 'telegram'
+                        ? 'Telegram'
+                        : item.platform === 'max'
+                          ? 'MAX'
+                          : item.platform === 'vk'
+                            ? 'VK'
+                            : item.platform}
+                    </i>
+                  )}
                   {item.invited_at && (
                     <i className="is-launch">приглашён</i>
                   )}
@@ -287,6 +302,13 @@ export default function WaitlistPanel() {
               {item.requested_access && (
                 <div className="waitlist-request-details">
                   {[
+                    item.platform_display_name ||
+                      (item.platform_username
+                        ? `@${item.platform_username}`
+                        : null),
+                    item.platform_user_id
+                      ? `ID ${item.platform}: ${item.platform_user_id}`
+                      : null,
                     item.watch_brand,
                     item.watch_model,
                     item.experience,

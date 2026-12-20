@@ -28,6 +28,9 @@ import ReportPage from './pages/ReportPage';
 import PlannerPage from './pages/PlannerPage';
 import DevelopersPage from './pages/DevelopersPage';
 import LoginDialog from './components/LoginDialog';
+import MiniAppEarlyAccessDialog, {
+  type EarlyAccessPlatform,
+} from './components/MiniAppEarlyAccessDialog';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
@@ -248,6 +251,11 @@ export default function App() {
     learnTypeFromLocation
   );
   const [loginOpen, setLoginOpen] = useState(false);
+  const [earlyAccess, setEarlyAccess] = useState<{
+    platform: EarlyAccessPlatform;
+    proof: string;
+    displayName?: string | null;
+  } | null>(null);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [loginNoticeTone, setLoginNoticeTone] = useState<'error' | 'info'>(
     'error'
@@ -551,12 +559,19 @@ export default function App() {
             return;
           } catch (err) {
             const code = (err as { message?: string })?.message ?? '';
-            if (
-              alive &&
-              (code === 'invite_required' ||
-                code === 'invite_invalid' ||
-                code === 'auth_method_disabled')
-            ) {
+            if (alive && code === 'invite_required') {
+              setEarlyAccess({
+                platform: 'vk',
+                proof: vkRawQuery,
+                displayName: null,
+              });
+            } else if (alive && code === 'invite_invalid') {
+              setEarlyAccess({
+                platform: 'vk',
+                proof: vkRawQuery,
+                displayName: null,
+              });
+            } else if (alive && code === 'auth_method_disabled') {
               setLoginNotice(oauthErrorMessage(code));
               setLoginNoticeTone('error');
               setLoginOpen(true);
@@ -588,12 +603,19 @@ export default function App() {
             return;
           } catch (err) {
             const code = (err as { message?: string }).message ?? '';
-            if (
-              alive &&
-              (code === 'invite_required' ||
-                code === 'invite_invalid' ||
-                code === 'link_token_invalid')
-            ) {
+            if (alive && (code === 'invite_required' || code === 'invite_invalid')) {
+              const tgUser = tg?.initDataUnsafe?.user;
+              const name = tgUser
+                ? [tgUser.first_name, tgUser.last_name]
+                    .filter(Boolean)
+                    .join(' ')
+                : '';
+              setEarlyAccess({
+                platform: 'telegram',
+                proof: initData,
+                displayName: name || tgUser?.username || null,
+              });
+            } else if (alive && code === 'link_token_invalid') {
               setLoginNotice(oauthErrorMessage(code));
               setLoginNoticeTone('error');
               setLoginOpen(true);
@@ -639,11 +661,21 @@ export default function App() {
             return;
           } catch (err) {
             const code = (err as { message?: string }).message ?? '';
-            if (
+            if (alive && (code === 'invite_required' || code === 'invite_invalid')) {
+              const maxUser = maxApp?.initDataUnsafe?.user;
+              const name = maxUser
+                ? [maxUser.first_name, maxUser.last_name]
+                    .filter(Boolean)
+                    .join(' ')
+                : '';
+              setEarlyAccess({
+                platform: 'max',
+                proof: maxInitData,
+                displayName: name || maxUser?.username || null,
+              });
+            } else if (
               alive &&
-              (code === 'invite_required' ||
-                code === 'invite_invalid' ||
-                code === 'link_token_invalid' ||
+              (code === 'link_token_invalid' ||
                 code === 'auth_method_disabled' ||
                 code === 'max_linked_elsewhere')
             ) {
@@ -876,6 +908,21 @@ export default function App() {
             metrikaGoal('login');
           }}
         />
+        {earlyAccess && (
+          <MiniAppEarlyAccessDialog
+            key={`${earlyAccess.platform}:${earlyAccess.proof.slice(0, 24)}`}
+            visible
+            brand={brand}
+            platform={earlyAccess.platform}
+            proof={earlyAccess.proof}
+            displayName={earlyAccess.displayName}
+            onHide={() => setEarlyAccess(null)}
+            onLogin={() => {
+              setEarlyAccess(null);
+              setLoginOpen(true);
+            }}
+          />
+        )}
       </>
     );
   }
