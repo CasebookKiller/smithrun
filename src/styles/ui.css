@@ -2117,21 +2117,30 @@ html.vk-miniapp-native .p-dialog-mask {
   box-sizing: border-box;
 }
 
-/* Крестик VK висит в правом верхнем углу поверх приложения. Вместо пустой
-   полосы сверху оставляем место под него справа в шапке — кнопки сдвигаются
-   левее, а крестик выглядит частью шапки. */
+/* Нативные кнопки VK (панель «⋯ / ✕») висят в правом верхнем углу поверх
+   приложения. Вместо пустой полосы сверху резервируем место под них справа
+   в шапке: кнопки сдвигаются левее, а панель VK выглядит частью шапки. */
 html.vk-miniapp-native .timeline-header,
 html.vk-miniapp-native .landing-header {
-  padding-right: calc(52px + var(--vk-inset-right, 0px));
+  padding-right: calc(104px + var(--vk-inset-right, 0px));
 }
 
 @media (max-width: 640px) {
   html.vk-miniapp-native .timeline-header {
-    gap: 0.25rem;
+    gap: 0.2rem;
+  }
+
+  /* В мобильном VK навигация — иконки без логотипа: так все 5 кнопок
+     помещаются левее нативной панели даже на узких экранах. */
+  html.vk-miniapp-native .timeline-header .brand {
+    display: none;
   }
 
   html.vk-miniapp-native .timeline-header .header-nav-btn {
-    padding-inline: 0.35rem;
+    width: 2.25rem;
+    min-width: 0;
+    padding: 0;
+    justify-content: center;
   }
 }
 
