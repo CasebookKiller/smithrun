@@ -313,6 +313,14 @@ const EXTRA_COVERS = [
     subtitle: 'Где помогает, что видит и чего не делает',
     art: 'ai',
   },
+  {
+    slug: 'puls-v-bege',
+    series: 'article',
+    kicker: 'РАЗБОР',
+    title: ['Пульс в беге', 'без мифов'],
+    subtitle: 'Что он показывает и где ошибаются стереотипы',
+    art: 'pulse',
+  },
   // Термины
   { slug: 'best-efforts', series: 'term', kicker: 'ТЕРМИН', title: ['Best efforts'], subtitle: 'Лучшие усилия на дистанциях', art: 'efforts' },
   { slug: 'durability', series: 'term', kicker: 'ТЕРМИН', title: ['Durability'], subtitle: 'Запас на длинной дистанции', art: 'endurance' },
@@ -599,6 +607,13 @@ function art(kind) {
       return `
         <path d="M8 196 H70 L94 150 L120 208 L154 96 L184 170 L214 136 L244 196 H392 V196 H8 Z" fill="${C.gold}" opacity="0.12"/>
         ${stroke('M8 196 H70 L94 150 L120 208 L154 96 L184 170 L214 136 L244 196 H392', C.gold, 6)}`;
+    case 'pulse':
+      return `
+        ${ln(12, 58, 388, 58, C.line, 3, 'stroke-dasharray="5 12"')}
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M12 148 H66 L92 112 L118 180 L146 82 L172 152 L198 132 L224 148 H388', C.gold, 7)}
+        ${stroke('M236 100 H384', C.muted, 4, 'stroke-dasharray="10 12"')}
+        ${dot(146, 82, 9, C.goldSoft)}`;
     case 'pace':
       return `
         ${ln(12, 70, 388, 70, C.line, 3)}
