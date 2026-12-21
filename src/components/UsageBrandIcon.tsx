@@ -40,7 +40,7 @@ export default function UsageBrandIcon({ brand }: { brand: UsageBrand }) {
     );
   }
   return (
-    <span className="app-usage-icon">
+    <span className="app-usage-icon app-usage-icon--vk">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="currentColor"
