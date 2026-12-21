@@ -1,14 +1,13 @@
 // scripts/social-covers.mjs
 //
-// Фирменные обложки 1080×1080 для статей и публикаций в соцсетях.
-// Запуск: node scripts/social-covers.mjs
-// Результат: public/images/social/<slug>.png
-//
-// Одна и та же картинка используется как cover_url статьи на сайте
-// (og:image для превью в мессенджерах) и как вложение к публикации.
+// Фирменные обложки для статей и публикаций:
+// - горизонтальные 1200×630 (обложка статьи на сайте, og:image для превью);
+// - вертикальные 1080×1350 (пост 4:5 для Telegram / MAX / VK).
+// Запуск: node scripts/social-covers.mjs [slug]
+// Результат: public/images/social/<slug>-wide.png и <slug>-tall.png
 
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +15,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT_DIR = path.join(ROOT, 'public/images/social');
 const LOGO_PATH = path.join(ROOT, 'public/logo-mark.svg');
-
-const W = 1080;
-const H = 1080;
 
 const C = {
   bg: '#12161f',
@@ -144,7 +140,7 @@ const stroke = (d, color = C.gold, width = 6, extra = '') =>
 const dot = (cx, cy, r, fill = C.gold, extra = '') =>
   `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
 
-/** Тематическая графика в области 400×230 (translate(590 680)). */
+/** Тематическая графика в области 400×230. */
 function art(kind) {
   switch (kind) {
     case 'form':
@@ -252,26 +248,16 @@ function art(kind) {
     case 'news':
     default:
       return `
-        <rect x="28" y="28" width="112" height="112" rx="22" fill="${C.gold}" opacity="0.16" stroke="${C.gold}" stroke-width="4"/>
-        ${stroke('M84 52 V116 M52 84 H116', C.gold, 8)}
-        ${[176, 228, 280].map((y, i) => stroke(`M176 ${y} H${i === 1 ? 330 : 384}`, i === 0 ? C.goldSoft : C.muted, 8)).join('')}
-        ${[176, 228, 280].map((y, i) => dot(150, y, 7, i === 0 ? C.gold : C.dim)).join('')}
-        ${stroke('M350 150 L362 176 L390 186 L362 196 L350 222 L338 196 L310 186 L338 176 Z', C.gold, 5)}`;
+        <rect x="20" y="22" width="104" height="104" rx="22" fill="${C.gold}" opacity="0.16" stroke="${C.gold}" stroke-width="4"/>
+        ${stroke('M72 46 V102 M44 74 H100', C.gold, 8)}
+        ${[150, 184, 214].map((y, i) => stroke(`M156 ${y} H${i === 1 ? 292 : 344}`, i === 0 ? C.goldSoft : C.muted, 8)).join('')}
+        ${[150, 184, 214].map((y, i) => dot(134, y, 7, i === 0 ? C.gold : C.dim)).join('')}
+        ${stroke('M352 132 L363 158 L390 168 L363 178 L352 204 L341 178 L314 168 L341 158 Z', C.gold, 5)}`;
   }
 }
 
-function coverSvg(item, logoDataUri) {
-  const isOneLine = item.title.length === 1;
-  const titleLines = item.title
-    .map(
-      (line, i) =>
-        `<text x="72" y="${isOneLine ? 388 : 378 + i * 92}" fill="${C.text}" font-family="'Roboto Condensed', 'Roboto', 'DejaVu Sans', sans-serif" font-size="78" font-weight="700" letter-spacing="-0.5">${esc(line)}</text>`
-    )
-    .join('');
-  const subtitleY = isOneLine ? 472 : 378 + (item.title.length - 1) * 92 + 92;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
+function defs() {
+  return `<defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#161c28"/>
       <stop offset="0.55" stop-color="${C.bg}"/>
@@ -291,38 +277,96 @@ function coverSvg(item, logoDataUri) {
       <stop offset="0.5" stop-color="${C.gold}" stop-opacity="0.18"/>
       <stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
     </linearGradient>
-  </defs>
+  </defs>`;
+}
 
+function titleBlock(item, { x, firstY, lineHeight, fontSize }) {
+  return item.title
+    .map(
+      (line, i) =>
+        `<text x="${x}" y="${firstY + i * lineHeight}" fill="${C.text}" font-family="'Roboto Condensed', 'Roboto', 'DejaVu Sans', sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="-0.5">${esc(line)}</text>`
+    )
+    .join('');
+}
+
+/** Горизонтальная обложка 1200×630: для статьи на сайте и og:image. */
+function wideSvg(item, logoDataUri) {
+  const W = 1200;
+  const H = 630;
+  const oneLine = item.title.length === 1;
+  const firstY = oneLine ? 270 : 238;
+  const subtitleY = firstY + (item.title.length - 1) * 78 + 70;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  ${defs()}
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
-  <circle cx="930" cy="160" r="520" fill="url(#glow)"/>
-  <circle cx="80" cy="1010" r="420" fill="url(#glow2)"/>
-  <circle cx="810" cy="820" r="310" fill="none" stroke="${C.gold}" stroke-opacity="0.09" stroke-width="2"/>
-  <circle cx="810" cy="820" r="230" fill="none" stroke="${C.gold}" stroke-opacity="0.07" stroke-width="2"/>
+  <circle cx="1010" cy="90" r="420" fill="url(#glow)"/>
+  <circle cx="70" cy="620" r="300" fill="url(#glow2)"/>
+  <circle cx="930" cy="430" r="270" fill="none" stroke="${C.gold}" stroke-opacity="0.09" stroke-width="2"/>
+  <circle cx="930" cy="430" r="200" fill="none" stroke="${C.gold}" stroke-opacity="0.07" stroke-width="2"/>
 
-  <image href="${logoDataUri}" x="68" y="54" width="52" height="58"/>
-  <text x="136" y="96" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="34" font-weight="700">СмитРан</text>
-  <text x="1008" y="86" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" letter-spacing="4">${esc(item.kicker)}</text>
-  <text x="1008" y="118" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}</text>
+  <image href="${logoDataUri}" x="60" y="40" width="42" height="47"/>
+  <text x="116" y="75" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="27" font-weight="700">СмитРан</text>
+  <text x="1140" y="66" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" letter-spacing="3.5">${esc(item.kicker)}</text>
+  <text x="1140" y="94" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="18" letter-spacing="1.5">${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}</text>
 
-  <rect x="72" y="226" width="58" height="6" rx="3" fill="${C.gold}"/>
+  <rect x="60" y="150" width="52" height="5" rx="2.5" fill="${C.gold}"/>
 
-  ${titleLines}
-  <text x="72" y="${subtitleY}" fill="${C.text}" fill-opacity="0.82" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="31" font-weight="400">${esc(item.subtitle)}</text>
+  ${titleBlock(item, { x: 60, firstY, lineHeight: 78, fontSize: 68 })}
+  <text x="60" y="${subtitleY}" fill="${C.text}" fill-opacity="0.82" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25" font-weight="400">${esc(item.subtitle)}</text>
 
-  <g transform="translate(590 680)">
+  <g transform="translate(748 310)">
     ${art(item.art)}
   </g>
 
-  <rect x="72" y="958" width="936" height="2" fill="url(#rule)"/>
-  <text x="72" y="1008" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25">СмитРан · ранний доступ</text>
-  <text x="1008" y="1008" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25" font-weight="600">smthrun.ru</text>
+  <rect x="60" y="565" width="1080" height="2" fill="url(#rule)"/>
+  <text x="60" y="606" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="21">СмитРан · ранний доступ</text>
+  <text x="1140" y="606" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="21" font-weight="600">smthrun.ru</text>
 </svg>`;
 }
 
-function findChrome() {
+/** Вертикальная обложка 1080×1350 (4:5): для постов в Telegram / MAX / VK. */
+function tallSvg(item, logoDataUri) {
+  const W = 1080;
+  const H = 1350;
+  const oneLine = item.title.length === 1;
+  const firstY = oneLine ? 410 : 390;
+  const subtitleY = firstY + (item.title.length - 1) * 98 + 90;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  ${defs()}
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>
+  <circle cx="940" cy="170" r="540" fill="url(#glow)"/>
+  <circle cx="70" cy="1280" r="420" fill="url(#glow2)"/>
+  <circle cx="780" cy="920" r="330" fill="none" stroke="${C.gold}" stroke-opacity="0.09" stroke-width="2"/>
+  <circle cx="780" cy="920" r="245" fill="none" stroke="${C.gold}" stroke-opacity="0.07" stroke-width="2"/>
+
+  <image href="${logoDataUri}" x="70" y="54" width="54" height="61"/>
+  <text x="140" y="99" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="36" font-weight="700">СмитРан</text>
+  <text x="1010" y="88" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" letter-spacing="4">${esc(item.kicker)}</text>
+  <text x="1010" y="120" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}</text>
+
+  <rect x="72" y="240" width="58" height="6" rx="3" fill="${C.gold}"/>
+
+  ${titleBlock(item, { x: 72, firstY, lineHeight: 98, fontSize: 86 })}
+  <text x="72" y="${subtitleY}" fill="${C.text}" fill-opacity="0.82" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="32" font-weight="400">${esc(item.subtitle)}</text>
+
+  <g transform="translate(566 810) scale(1.06)">
+    ${art(item.art)}
+  </g>
+
+  <rect x="72" y="1198" width="936" height="2" fill="url(#rule)"/>
+  <text x="72" y="1250" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25">СмитРан · ранний доступ</text>
+  <text x="1008" y="1250" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25" font-weight="600">smthrun.ru</text>
+</svg>`;
+}
+
+async function findChrome() {
   for (const bin of ['google-chrome', 'chromium', 'chromium-browser']) {
     try {
-      execFileSync('which', [bin], { stdio: 'ignore' });
+      await new Promise((resolve, reject) => {
+        execFile('which', [bin], (err) => (err ? reject(err) : resolve(true)));
+      });
       return bin;
     } catch {
       // пробуем следующий
@@ -331,47 +375,74 @@ function findChrome() {
   throw new Error('Chrome не найден');
 }
 
-function renderPng(svg, outFile, chrome) {
-  const tmp = mkdtempSync(path.join(tmpdir(), 'sr-cover-'));
+async function renderPng(svg, outFile, chrome, width, height) {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'sr-cover-'));
   const htmlPath = path.join(tmp, 'cover.html');
   const pngPath = path.join(tmp, 'cover.png');
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${C.bg};}svg{display:block}</style></head><body>${svg}</body></html>`;
-  writeFileSync(htmlPath, html);
+  await writeFile(htmlPath, html);
   try {
-    execFileSync(
-      chrome,
-      [
-        '--headless=new',
-        '--disable-gpu',
-        '--no-sandbox',
-        '--hide-scrollbars',
-        '--force-device-scale-factor=1',
-        `--window-size=${W},${H}`,
-        '--virtual-time-budget=1500',
-        `--screenshot=${pngPath}`,
-        `file://${htmlPath}`,
-      ],
-      { stdio: 'ignore', timeout: 45_000 }
-    );
-    writeFileSync(outFile, readFileSync(pngPath));
+    await new Promise((resolve, reject) => {
+      execFile(
+        chrome,
+        [
+          '--headless=new',
+          '--disable-gpu',
+          '--no-sandbox',
+          '--hide-scrollbars',
+          '--force-device-scale-factor=1',
+          `--window-size=${width},${height}`,
+          '--virtual-time-budget=1500',
+          `--screenshot=${pngPath}`,
+          `file://${htmlPath}`,
+        ],
+        { timeout: 45_000 },
+        (err) => (err ? reject(err) : resolve(true))
+      );
+    });
+    await writeFile(outFile, await readFile(pngPath));
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    await rm(tmp, { recursive: true, force: true });
   }
 }
 
-function main() {
-  mkdirSync(OUT_DIR, { recursive: true });
-  const chrome = findChrome();
-  const logo = readFileSync(LOGO_PATH, 'utf8');
+async function main() {
+  await mkdir(OUT_DIR, { recursive: true });
+  const chrome = await findChrome();
+  const logo = await readFile(LOGO_PATH, 'utf8');
   const logoDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logo)}`;
   const only = process.argv[2];
+  const jobs = [];
   for (const item of COVERS) {
     if (only && item.slug !== only) continue;
-    const svg = coverSvg(item, logoDataUri);
-    const out = path.join(OUT_DIR, `${item.slug}.png`);
-    renderPng(svg, out, chrome);
-    console.log(`cover: ${item.slug}.png`);
+    jobs.push({
+      svg: wideSvg(item, logoDataUri),
+      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
+      w: 1200,
+      h: 630,
+      name: `${item.slug}-wide.png`,
+    });
+    jobs.push({
+      svg: tallSvg(item, logoDataUri),
+      out: path.join(OUT_DIR, `${item.slug}-tall.png`),
+      w: 1080,
+      h: 1350,
+      name: `${item.slug}-tall.png`,
+    });
   }
+  // По 4 параллельных Chrome — быстрее и без перегрузки.
+  let index = 0;
+  const workers = Array.from({ length: Math.min(4, jobs.length) }, async () => {
+    while (index < jobs.length) {
+      const job = jobs[index++];
+      await renderPng(job.svg, job.out, chrome, job.w, job.h);
+      console.log(`cover: ${job.name}`);
+    }
+  });
+  await Promise.all(workers);
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
