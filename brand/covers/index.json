@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-21T19:21:04.563Z",
+  "generatedAt": "2026-12-21T19:28:33.525Z",
   "source": "public/images/social",
-  "count": 71,
+  "count": 75,
   "items": [
     {
       "slug": "acwr",
@@ -236,6 +236,14 @@
       "tallLight": false
     },
     {
+      "slug": "krossovki-dlya-novichka",
+      "title": "Кроссовки для новичка: как выбрать удобную обувь без лишних трат",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "laktatnyy-porog-bez-formul",
       "title": "Лактатный порог (LT1 и LT2)",
       "wideDark": true,
@@ -290,6 +298,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "pitanie-bega-novichka",
+      "title": "Питание бегуна-новичка: что есть до и после пробежки",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "plan-k-vesennemu-startu",
@@ -402,6 +418,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "razminka-pered-begom",
+      "title": "Разминка перед бегом: зачем она нужна и что делать за 5 минут",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "readiness",
@@ -570,6 +594,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "vosstanovlenie-posle-bega",
+      "title": "Восстановление после бега: сон, лёгкие дни и что действительно помогает",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     }
   ]
 }

@@ -549,6 +549,37 @@ export function art(kind, palette = PALETTES.dark) {
           }`;
         }).join('')}
         ${[32, 136, 240, 344].map((x) => ln(x, 196, x, 152, C.line, 3)).join('')}`;
+    case 'warmup':
+      return `
+        <circle cx="200" cy="116" r="78" fill="none" stroke="${C.line}" stroke-width="8"/>
+        <path d="M200 116 L200 74 A42 42 0 0 1 237 137 Z" fill="${C.gold}" opacity="0.25"/>
+        ${stroke('M200 116 V58', C.gold, 8)}
+        ${stroke('M200 116 L244 142', C.goldSoft, 8)}
+        ${dot(200, 116, 10, C.goldSoft)}
+        ${stroke('M92 74 C72 96 72 138 92 160', C.muted, 5)}
+        ${stroke('M308 74 C328 96 328 138 308 160', C.muted, 5)}`;
+    case 'shoe':
+      return `
+        <path d="M62 176 H130 L172 122 C180 112 196 112 204 122 L234 152 C264 164 312 168 344 170 C354 172 360 180 358 190 H62 C52 190 46 182 46 172 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${stroke('M150 146 L176 126 M176 152 L202 130 M202 158 L228 138', C.goldSoft, 5)}
+        ${stroke('M46 184 H358', C.gold, 6)}
+        ${dot(110, 152, 7, C.goldSoft)}`;
+    case 'plate':
+      return `
+        <circle cx="154" cy="116" r="82" fill="none" stroke="${C.line}" stroke-width="6"/>
+        <path d="M154 34 A82 82 0 0 1 236 116 L154 116 Z" fill="${C.gold}" opacity="0.24"/>
+        <path d="M154 198 A82 82 0 0 0 236 116 L154 116 Z" fill="${C.goldSoft}" opacity="0.16"/>
+        <circle cx="154" cy="116" r="50" fill="none" stroke="${C.muted}" stroke-width="4" stroke-dasharray="8 10"/>
+        ${stroke('M286 56 V178 M286 56 C304 56 312 70 312 86 C312 102 304 116 286 116', C.gold, 6)}
+        ${stroke('M338 56 V178 M326 56 V94 C326 106 350 106 350 94 V56', C.goldSoft, 6)}`;
+    case 'recharge':
+      return `
+        ${rc(52, 82, 252, 94, 20, 'none', `stroke="${C.gold}" stroke-width="8"`)}
+        ${rc(306, 108, 24, 42, 6, C.gold)}
+        ${rc(82, 104, 52, 50, 10, C.gold)}
+        ${rc(148, 104, 52, 50, 10, C.gold)}
+        ${rc(214, 104, 52, 50, 10, C.line)}
+        ${stroke('M112 62 L132 38 H162 L140 62 Z', C.goldSoft, 4)}`;
     case 'news':
     default:
       return `
@@ -634,6 +665,10 @@ export const ART_KEYWORDS = {
   start: 'старт, начать, новичок, с нуля, первые шаги, дорожка',
   runwalk: 'бег-ходьба, чередование, ходьба, темп новичка, разговорный темп',
   rhythm: 'регулярность, частота, неделя, дни тренировок, режим, привычка',
+  warmup: 'разминка, заминка, перед бегом, суставы, подготовка, растяжка',
+  shoe: 'обувь, кроссовки, беговые кроссовки, выбор обуви, экипировка',
+  plate: 'питание, еда, рацион, белок, углеводы, вода, после пробежки',
+  recharge: 'восстановление, сон, отдых, заряд, батарея, восстановление после бега',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

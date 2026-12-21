@@ -1104,6 +1104,58 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "razminka-pered-begom",
+      "kind": "article",
+      "kicker": "ПРАКТИКА",
+      "title": "Разминка|перед бегом",
+      "subtitle": "Зачем она нужна и что делать за 5 минут",
+      "art": "warmup",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "krossovki-dlya-novichka",
+      "kind": "article",
+      "kicker": "ЭКИПИРОВКА",
+      "title": "Кроссовки|для новичка",
+      "subtitle": "Как выбрать удобную обувь без лишних трат",
+      "art": "shoe",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "vosstanovlenie-posle-bega",
+      "kind": "article",
+      "kicker": "ВОССТАНОВЛЕНИЕ",
+      "title": "Восстановление|после пробежки",
+      "subtitle": "Сон, лёгкие дни и что помогает восстановиться",
+      "art": "recharge",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "pitanie-bega-novichka",
+      "kind": "article",
+      "kicker": "ПИТАНИЕ",
+      "title": "Питание|бегуна-новичка",
+      "subtitle": "Что есть до и после пробежки",
+      "art": "plate",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
