@@ -1,7 +1,8 @@
 // src/components/TesterSurveyDialog.tsx
 //
-// Короткая анкета тестировщика: часы, опыт, старты, частота тренировок.
-// Можно пропустить; сохраняется в профиль.
+// Анкета участника раннего доступа: часы, опыт, старты, тренировки, цель.
+// Показывается по шагам — на каждом экране один смысловой блок,
+// который помещается на мобильный экран. Пропустить анкету нельзя.
 
 import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -58,12 +59,21 @@ const RACE_OPTIONS = [
   { value: 'none', label: 'Пока не бегал' },
 ];
 
+const STEPS = [
+  { id: 'watch', title: 'Часы', hint: 'С каких устройств бегаете' },
+  { id: 'experience', title: 'Опыт', hint: 'Сколько лет уже бегаете' },
+  { id: 'races', title: 'Старты', hint: 'Какие дистанции проходили' },
+  { id: 'weekly', title: 'Тренировки', hint: 'Сколько раз в неделю бегаете' },
+  { id: 'goal', title: 'Цель', hint: 'Что хотите успеть в сезоне' },
+] as const;
+
 export default function TesterSurveyDialog({
   open,
   onClose,
   preview = false,
   prefill = null,
 }: Props) {
+  const [step, setStep] = useState(0);
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
   const [experience, setExperience] = useState('1-3');
@@ -81,16 +91,20 @@ export default function TesterSurveyDialog({
   );
 
   useEffect(() => {
-    if (!open || preview) return;
+    if (!open) return;
+    setStep(0);
+    setError(null);
+    if (preview) return;
     setWatchBrand(prefill?.watch_brand || 'garmin');
     setWatchModel(prefill?.watch_model ?? '');
     setExperience(prefill?.experience || '1-3');
     setRaces(prefill?.race_distances ?? []);
     setWeekly(prefill?.weekly_sessions || '3-4');
-    setError(null);
+    setGoal('');
   }, [open, preview, prefill]);
 
   const toggleRace = (value: string, checked: boolean) => {
+    if (error) setError(null);
     if (value === 'none') {
       setRaces(checked ? ['none'] : []);
       return;
@@ -103,18 +117,40 @@ export default function TesterSurveyDialog({
     });
   };
 
-  const save = async (skipped: boolean) => {
+  const next = () => {
+    if (STEPS[step].id === 'races' && races.length === 0) {
+      setError(
+        'Отметьте хотя бы один вариант — если стартов ещё не было, выберите «Пока не бегал».'
+      );
+      return;
+    }
+    setError(null);
+    setStep((value) => Math.min(STEPS.length - 1, value + 1));
+  };
+
+  const back = () => {
+    setError(null);
+    setStep((value) => Math.max(0, value - 1));
+  };
+
+  const submit = async () => {
+    if (races.length === 0) {
+      setStep(2);
+      setError(
+        'Отметьте хотя бы один вариант — если стартов ещё не было, выберите «Пока не бегал».'
+      );
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       await api.saveTesterSurvey({
-        skipped,
-        watchBrand: skipped ? undefined : watchBrand,
-        watchModel: skipped ? undefined : watchModel.trim() || undefined,
-        experience: skipped ? undefined : experience,
-        raceDistances: skipped ? [] : races,
-        weeklySessions: skipped ? undefined : weekly,
-        goal: skipped ? undefined : goal.trim() || undefined,
+        watchBrand,
+        watchModel: watchModel.trim() || undefined,
+        experience,
+        raceDistances: races,
+        weeklySessions: weekly,
+        goal: goal.trim() || undefined,
       });
       onClose();
     } catch {
@@ -124,120 +160,177 @@ export default function TesterSurveyDialog({
     }
   };
 
+  const current = STEPS[step];
+
   return (
     <Dialog
       visible={open}
-      onHide={onClose}
+      onHide={preview ? onClose : () => undefined}
+      closable={preview}
+      closeOnEscape={preview}
       header={
         <div className="survey-head">
           <AppIcon name="assignment" size={20} />
           <span>Анкета участника</span>
         </div>
       }
-      style={{ width: '520px', maxWidth: '94vw' }}
+      className="survey-dialog"
+      style={{ width: '440px', maxWidth: '94vw' }}
       modal
     >
       <div className="survey">
-        <div className="survey-why">
-          <b>Зачем эти данные.</b> Ранний доступ — тестовая волна: нам
-          важно понять, с какими часами вы бегаете, проверить импорт
-          тренировок и подобрать план под ваш опыт. Ответы видит только
-          команда «СмитРан», они не используются для рекламы. Можно
-          пропустить.
+        <div className="survey-progress">
+          <div className="survey-progress-top">
+            <b>
+              Шаг {step + 1} из {STEPS.length} · {current.title}
+            </b>
+            <span>{current.hint}</span>
+          </div>
+          <div className="survey-progress-bar" aria-hidden="true">
+            <span
+              style={{
+                width: `${((step + 1) / STEPS.length) * 100}%`,
+              }}
+            />
+          </div>
         </div>
-        {hasPrefill && (
+
+        {step === 0 && (
+          <div className="survey-why">
+            <b>Зачем эти данные.</b> Ранний доступ — тестовая волна: нам
+            важно понять, с какими часами вы бегаете, проверить импорт
+            тренировок и подобрать план под ваш опыт. Ответы видит только
+            команда «СмитРан», они не используются для рекламы. Анкета
+            займёт меньше минуты.
+          </div>
+        )}
+        {hasPrefill && step === 0 && (
           <div className="survey-prefill-note">
             <b>Данные из анкеты уже подставлены.</b> Проверьте их и
             поправьте, если что-то изменилось.
           </div>
         )}
 
-        <label className="survey-field">
-          <span>Часы</span>
-          <Dropdown
-            value={watchBrand}
-            options={WATCH_OPTIONS}
-            onChange={(event) => setWatchBrand(event.value)}
-          />
-        </label>
-
-        <label className="survey-field">
-          <span>Модель (если знаете)</span>
-          <InputText
-            value={watchModel}
-            onChange={(event) => setWatchModel(event.target.value)}
-            placeholder="Например, Forerunner 265"
-          />
-        </label>
-
-        <label className="survey-field">
-          <span>Опыт в беге</span>
-          <Dropdown
-            value={experience}
-            options={EXPERIENCE_OPTIONS}
-            onChange={(event) => setExperience(event.value)}
-          />
-        </label>
-
-        <div className="survey-field">
-          <span>Старты</span>
-          <div className="survey-checks">
-            {RACE_OPTIONS.map((option) => (
-              <label key={option.value} className="survey-check">
-                <Checkbox
-                  checked={races.includes(option.value)}
-                  onChange={(event) =>
-                    toggleRace(option.value, Boolean(event.checked))
-                  }
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
+        {error && (
+          <div className="survey-error" role="alert">
+            {error}
           </div>
-        </div>
+        )}
 
-        <label className="survey-field">
-          <span>Тренировок в неделю</span>
-          <Dropdown
-            value={weekly}
-            options={WEEKLY_OPTIONS}
-            onChange={(event) => setWeekly(event.value)}
-          />
-        </label>
-
-        <label className="survey-field">
-          <span>Цель на сезон (необязательно)</span>
-          <InputText
-            value={goal}
-            onChange={(event) => setGoal(event.target.value)}
-            placeholder="Например, марафон осенью"
-          />
-        </label>
-
-        {error && <div className="survey-error">{error}</div>}
-
-        <div className="survey-actions">
-          {preview ? (
+        <div className="survey-step">
+          {current.id === 'watch' && (
             <>
-              <span className="survey-preview-note">
-                Так анкету увидят пользователи при первом входе.
-              </span>
-              <Button text onClick={onClose}>
-                Закрыть
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button disabled={busy} onClick={() => void save(false)}>
-                <AppIcon name="check" size={17} />
-                <span>{busy ? 'Сохраняем…' : 'Сохранить'}</span>
-              </Button>
-              <Button text disabled={busy} onClick={() => void save(true)}>
-                Пропустить
-              </Button>
+              <label className="survey-field">
+                <span>Часы</span>
+                <Dropdown
+                  value={watchBrand}
+                  options={WATCH_OPTIONS}
+                  onChange={(event) => setWatchBrand(event.value)}
+                />
+              </label>
+              <label className="survey-field">
+                <span>Модель (если знаете)</span>
+                <InputText
+                  value={watchModel}
+                  onChange={(event) => setWatchModel(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') next();
+                  }}
+                  placeholder="Например, Forerunner 265"
+                />
+              </label>
             </>
           )}
+
+          {current.id === 'experience' && (
+            <label className="survey-field">
+              <span>Опыт в беге</span>
+              <Dropdown
+                value={experience}
+                options={EXPERIENCE_OPTIONS}
+                onChange={(event) => setExperience(event.value)}
+              />
+            </label>
+          )}
+
+          {current.id === 'races' && (
+            <div className="survey-field">
+              <span>Старты</span>
+              <div className="survey-checks">
+                {RACE_OPTIONS.map((option) => (
+                  <label key={option.value} className="survey-check">
+                    <Checkbox
+                      checked={races.includes(option.value)}
+                      onChange={(event) =>
+                        toggleRace(option.value, Boolean(event.checked))
+                      }
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {current.id === 'weekly' && (
+            <label className="survey-field">
+              <span>Тренировок в неделю</span>
+              <Dropdown
+                value={weekly}
+                options={WEEKLY_OPTIONS}
+                onChange={(event) => setWeekly(event.value)}
+              />
+            </label>
+          )}
+
+          {current.id === 'goal' && (
+            <label className="survey-field">
+              <span>Цель на сезон (необязательно)</span>
+              <InputText
+                value={goal}
+                onChange={(event) => setGoal(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !busy && !preview) {
+                    void submit();
+                  }
+                }}
+                placeholder="Например, марафон осенью"
+              />
+            </label>
+          )}
         </div>
+
+        <div className="survey-actions survey-nav">
+          {step > 0 ? (
+            <Button text disabled={busy} onClick={back}>
+              <AppIcon name="chevron_left" size={16} />
+              <span>Назад</span>
+            </Button>
+          ) : (
+            <span />
+          )}
+          {step < STEPS.length - 1 ? (
+            <Button onClick={next}>
+              <span>Далее</span>
+              <AppIcon name="chevron_right" size={16} />
+            </Button>
+          ) : preview ? (
+            <Button text onClick={onClose}>
+              <span>Закрыть</span>
+            </Button>
+          ) : (
+            <Button disabled={busy} onClick={() => void submit()}>
+              <AppIcon name="check" size={17} />
+              <span>{busy ? 'Сохраняем…' : 'Отправить анкету'}</span>
+            </Button>
+          )}
+        </div>
+
+        {preview && step === STEPS.length - 1 && (
+          <span className="survey-preview-note">
+            Так анкету увидят пользователи при первом входе.
+          </span>
+        )}
       </div>
     </Dialog>
   );

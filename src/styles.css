@@ -13891,6 +13891,11 @@ html.max-miniapp .knowledge-page {
 }
 
 /* Анкета тестировщика */
+.survey-dialog .p-dialog-content {
+  max-height: min(78dvh, 560px);
+  overflow-y: auto;
+}
+
 .survey {
   display: flex;
   flex-direction: column;
@@ -13902,6 +13907,55 @@ html.max-miniapp .knowledge-page {
   align-items: center;
   gap: 0.4rem;
   color: #e8a838;
+}
+
+.survey-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.survey-progress-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.survey-progress-top b {
+  color: var(--sr-text-strong);
+  font-size: 0.85rem;
+}
+
+.survey-progress-top span {
+  color: var(--sr-text-muted);
+  font-size: 0.76rem;
+}
+
+.survey-progress-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.survey-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f1c675, #e8a838);
+  transition: width 0.2s ease;
+}
+
+.survey-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 7.5rem;
+}
+
+.survey-nav {
+  align-items: center;
+  justify-content: space-between;
 }
 
 .survey-why {
