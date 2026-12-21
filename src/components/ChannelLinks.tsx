@@ -4,7 +4,7 @@
 
 export default function ChannelLinks() {
   return (
-    <>
+    <span className="footer-channels">
       <a
         className="footer-channel"
         href="https://t.me/smthrun"
@@ -29,6 +29,6 @@ export default function ChannelLinks() {
       >
         ВКонтакте
       </a>
-    </>
+    </span>
   );
 }

@@ -482,7 +482,6 @@
 }
 
 .landing-hero-invite:hover,
-.landing-feature .app-icon,
 .landing-link:hover,
 .knowledge-back:hover,
 .knowledge-body .knowledge-related a,
@@ -2628,7 +2627,7 @@ html.vk-miniapp-native .landing-header {
   border-radius: 8px;
   border: 1px solid rgba(232, 168, 56, 0.28);
   background: rgba(232, 168, 56, 0.1);
-  color: var(--sr-gold-soft);
+  color: var(--sr-gold);
 }
 
 .app-usage-icon svg {

@@ -9203,6 +9203,14 @@ html.max-miniapp .knowledge-page {
   text-decoration: none;
 }
 
+.landing-footer .footer-channels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.9rem;
+}
+
 /* Знания */
 
 .knowledge-main {
@@ -15837,11 +15845,40 @@ html.max-miniapp .knowledge-page {
   }
 
   .forecast-example-guide a,
-  .landing-section-head a,
-  .landing-footer a {
+  .landing-section-head a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  .landing-footer {
+    gap: 0 0.9rem;
+    padding: 0.7rem 0.9rem calc(0.8rem + var(--sr-safe-bottom));
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .landing-footer > span:not(.footer-channels) {
+    flex-basis: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    color: var(--sr-text-muted);
+  }
+
+  .landing-footer .footer-channels {
+    flex-basis: 100%;
+    gap: 0 0.9rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .landing-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 1px;
   }
 
   .login-dialog-close {
