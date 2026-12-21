@@ -9295,9 +9295,9 @@ html.max-miniapp .knowledge-page {
 
 .knowledge-cover {
   width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  object-position: top;
+  max-height: 460px;
+  object-fit: contain;
+  background: var(--sr-bg-deep);
   border-radius: 14px;
 }
 
