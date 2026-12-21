@@ -23,6 +23,10 @@ const ERROR_TEXT: Record<string, string> = {
   invite_required: 'Нужен код приглашения.',
   invite_invalid:
     'Приглашение не действует: истекло, отозвано или уже использовано.',
+  invite_login_mismatch:
+    'Это приглашение выдано для другого логина — укажи логин из приглашения.',
+  invite_email_mismatch:
+    'Это приглашение выдано для другого email — укажи email из приглашения.',
   bad_email: 'Проверь email — похоже, там опечатка.',
   bad_username:
     'Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание.',
@@ -103,7 +107,11 @@ export default function RegisterPage({
     api
       .inviteInfo(invite)
       .then((res) => {
-        if (alive) setInfo(res);
+        if (alive) {
+          setInfo(res);
+          if (res.login) setUsername((v) => v || (res.login ?? ''));
+          if (res.email) setEmail((v) => v || (res.email ?? ''));
+        }
       })
       .catch(() => {
         if (alive) {
@@ -131,6 +139,8 @@ export default function RegisterPage({
       const res = await api.inviteInfo(trimmed);
       setInfo(res);
       setCode(trimmed);
+      if (res.login) setUsername((v) => v || (res.login ?? ''));
+      if (res.email) setEmail((v) => v || (res.email ?? ''));
     } catch {
       setInfo(null);
       setInviteError(ERROR_TEXT.invite_invalid);
@@ -219,6 +229,14 @@ export default function RegisterPage({
                   {(info.eventName || info.place) && (
                     <span>
                       {[info.eventName, info.place]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  )}
+                  {(info.login || info.email) && (
+                    <span>
+                      Персональное приглашение:{' '}
+                      {[info.login ? `@${info.login}` : null, info.email]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>

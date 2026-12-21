@@ -1,6 +1,6 @@
 // src/pages/LandingPage.tsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
 import { Dialog } from 'primereact/dialog';
@@ -17,6 +17,10 @@ import PlanSandbox from '../components/PlanSandbox';
 import ForecastExample from '../components/ForecastExample';
 import { learnPath, withBase } from '../lib/router';
 import { isVkMiniApp } from '../lib/miniApp';
+import {
+  getOnboardingVariant,
+  onboardingCopy,
+} from '../lib/onboardingVariant';
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
 
@@ -99,6 +103,9 @@ export default function LandingPage({
   const [challengeLoading, setChallengeLoading] = useState(false);
   const [tgBusy, setTgBusy] = useState(false);
   const [tgNotice, setTgNotice] = useState<string | null>(null);
+  const onboardingVariant = getOnboardingVariant();
+  const onboarding = onboardingCopy(onboardingVariant);
+  const tgShownRef = useRef(false);
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
   const [experience, setExperience] = useState('1-3');
@@ -263,6 +270,30 @@ export default function LandingPage({
       .then((res) => setArticles(res.items))
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!telegramLandingEnabled || isVkMiniApp() || tgShownRef.current) return;
+    tgShownRef.current = true;
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_shown',
+        platform: 'telegram',
+        variant: onboardingVariant,
+        meta: { surface: 'landing' },
+      })
+      .catch(() => undefined);
+  }, [telegramLandingEnabled, onboardingVariant]);
+
+  const trackTgClick = (action: string) => {
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_click',
+        platform: 'telegram',
+        variant: onboardingVariant,
+        meta: { surface: 'landing', action },
+      })
+      .catch(() => undefined);
+  };
 
   useSeo({
     title: `${brand} - план подготовки, оценка беговой формы и прогноз на забег`,
@@ -458,14 +489,10 @@ export default function LandingPage({
             <div className="landing-section-head">
               <div>
                 <div className="landing-kicker">Telegram</div>
-                <h2>Подпишитесь на канал и запустите бота</h2>
+                <h2>{onboarding.heading}</h2>
               </div>
             </div>
-            <p className="landing-usage-lead">
-              Новости и обновления — в канале @smthrun, тренировки и
-              напоминания — через бота @smthrun_bot. За подписку на канал и
-              запуск бота — <b>+30 дней «СмитРан Про»</b> один раз на аккаунт.
-            </p>
+            <p className="landing-usage-lead">{onboarding.lead}</p>
             <div className="tg-funnel-steps">
               <div className="tg-funnel-step">
                 <span className="tg-funnel-num">1</span>
@@ -478,6 +505,7 @@ export default function LandingPage({
                   href="https://t.me/smthrun"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackTgClick('channel')}
                 >
                   Открыть канал
                 </a>
@@ -490,9 +518,10 @@ export default function LandingPage({
                 </div>
                 <a
                   className="tg-funnel-link"
-                  href="https://t.me/smthrun_bot?start=site"
+                  href={`https://t.me/smthrun_bot?start=site_${onboardingVariant.toLowerCase()}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackTgClick('bot')}
                 >
                   Открыть бота
                 </a>
@@ -502,10 +531,15 @@ export default function LandingPage({
               <Button
                 size="small"
                 disabled={tgBusy}
-                onClick={() => void checkTelegramFunnel()}
+                onClick={() => {
+                  trackTgClick('check');
+                  void checkTelegramFunnel();
+                }}
               >
                 <AppIcon name="verified_user" size={16} />
-                <span>{tgBusy ? 'Проверяем…' : 'Проверить подписку'}</span>
+                <span>
+                  {tgBusy ? 'Проверяем…' : onboarding.checkButton}
+                </span>
               </Button>
               <a
                 className="tg-rules-link"

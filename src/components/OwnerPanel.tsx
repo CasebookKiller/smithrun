@@ -321,6 +321,8 @@ export default function OwnerPanel({
   const [inviteDays, setInviteDays] = useState('30');
   const [inviteEvent, setInviteEvent] = useState('');
   const [invitePlace, setInvitePlace] = useState('');
+  const [personalLogin, setPersonalLogin] = useState('');
+  const [personalEmail, setPersonalEmail] = useState('');
   const [createdInvite, setCreatedInvite] = useState<InviteView | null>(null);
   const [inviteQr, setInviteQr] = useState<string | null>(null);
   const [emailInvite, setEmailInvite] = useState<InviteView | null>(null);
@@ -651,6 +653,43 @@ export default function OwnerPanel({
       await loadInvites();
     } catch {
       setError('Не удалось создать приглашение');
+    } finally {
+      setInvitesBusy(false);
+    }
+  };
+
+  const issuePersonalInvite = async () => {
+    const login = personalLogin.trim();
+    const email = personalEmail.trim().toLowerCase();
+    if (!login || !email) {
+      setError('Укажите логин и email для персонального приглашения');
+      return;
+    }
+    setInvitesBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminCreateInvite({
+        maxUses: 1,
+        expiresInDays: 14,
+        login,
+        email,
+        note: `Персональное приглашение для ${login}`,
+      });
+      setCreatedInvite(res.invite);
+      setNotice('Персональное приглашение создано');
+      await loadInvites();
+    } catch (err) {
+      const code = (err as Error).message;
+      setError(
+        code === 'user_exists'
+          ? 'Пользователь с таким логином или email уже существует'
+          : code === 'bad_login'
+            ? 'Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание'
+            : code === 'bad_email'
+              ? 'Проверьте email'
+              : 'Не удалось создать персональное приглашение'
+      );
     } finally {
       setInvitesBusy(false);
     }
@@ -1188,6 +1227,48 @@ export default function OwnerPanel({
             </Button>
           </div>
 
+          <div className="account-subtitle" style={{ marginTop: '0.5rem' }}>
+            Персональное приглашение
+          </div>
+          <div className="account-hint">
+            Укажите логин и email — создадим одноразовую ссылку и QR на 14
+            дней. При регистрации логин и email должны совпасть с указанными.
+          </div>
+          <div className="invite-form">
+            <label className="invite-field">
+              <span>Логин</span>
+              <InputText
+                value={personalLogin}
+                onChange={(e) => setPersonalLogin(e.target.value)}
+                placeholder="например, alex_runner"
+                aria-label="Логин для приглашения"
+                autoCapitalize="none"
+              />
+            </label>
+            <label className="invite-field">
+              <span>Email</span>
+              <InputText
+                value={personalEmail}
+                onChange={(e) => setPersonalEmail(e.target.value)}
+                placeholder="you@example.com"
+                inputMode="email"
+                aria-label="Email для приглашения"
+              />
+            </label>
+            <Button
+              disabled={invitesBusy}
+              onClick={() => void issuePersonalInvite()}
+            >
+              <AppIcon name="person_add" size={17} />
+              <span>
+                {invitesBusy ? 'Создаём…' : 'Создать приглашение'}
+              </span>
+            </Button>
+          </div>
+
+          <div className="account-subtitle" style={{ marginTop: '0.75rem' }}>
+            Обычное приглашение
+          </div>
           <div className="invite-form">
             <label className="invite-field">
               <span>Использований</span>
@@ -1286,9 +1367,13 @@ export default function OwnerPanel({
                 <div className="invite-row-main">
                   <b>…{invite.hint}</b>
                   <span>
-                    {[invite.eventName, invite.place]
-                      .filter(Boolean)
-                      .join(' · ') || 'без привязки'}
+                    {invite.login || invite.email
+                      ? [invite.login ? `@${invite.login}` : null, invite.email]
+                          .filter(Boolean)
+                          .join(' · ')
+                      : [invite.eventName, invite.place]
+                          .filter(Boolean)
+                          .join(' · ') || 'без привязки'}
                   </span>
                   <span>
                     использовано {invite.usedCount}

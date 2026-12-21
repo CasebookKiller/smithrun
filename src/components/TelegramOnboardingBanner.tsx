@@ -3,11 +3,15 @@
 // Шаг онбординга в Telegram Mini App: подписаться на канал и запустить бота.
 // Не блокирует приложение: можно отложить на сутки, после выполнения скрывается.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { api, type TelegramFunnelStatus } from '../api';
 import { isTelegramMiniApp } from '../lib/miniApp';
+import {
+  getOnboardingVariant,
+  onboardingCopy,
+} from '../lib/onboardingVariant';
 import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
@@ -27,6 +31,9 @@ export default function TelegramOnboardingBanner({
   bonusEnabled?: boolean;
 }) {
   const inTelegram = isTelegramMiniApp();
+  const variant = getOnboardingVariant();
+  const copy = onboardingCopy(variant);
+  const shownRef = useRef(false);
   const [status, setStatus] = useState<TelegramFunnelStatus | null>(null);
   const [hidden, setHidden] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -60,7 +67,44 @@ export default function TelegramOnboardingBanner({
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [inTelegram, load]);
 
+  useEffect(() => {
+    if (
+      !inTelegram ||
+      hidden ||
+      completed ||
+      !status ||
+      !status.configured ||
+      !status.linked
+    ) {
+      return;
+    }
+    const allDoneNow = status.channelSubscribed && status.botStarted;
+    if (allDoneNow && (!bonusEnabled || status.bonusGranted)) return;
+    if (shownRef.current) return;
+    shownRef.current = true;
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_shown',
+        platform: 'telegram',
+        variant,
+        meta: { surface: 'miniapp' },
+      })
+      .catch(() => undefined);
+  }, [inTelegram, hidden, completed, status, bonusEnabled, variant]);
+
+  const trackClick = (action: string) => {
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_click',
+        platform: 'telegram',
+        variant,
+        meta: { surface: 'miniapp', action },
+      })
+      .catch(() => undefined);
+  };
+
   const snooze = () => {
+    trackClick('snooze');
     try {
       window.localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
     } catch {
@@ -123,13 +167,16 @@ export default function TelegramOnboardingBanner({
   if (allDone && (!bonusEnabled || status.bonusGranted) && !completed) {
     return null;
   }
+  const botHref = status.botUrl.includes('?')
+    ? `${status.botUrl}_${variant.toLowerCase()}`
+    : status.botUrl;
 
   return (
     <section className="tg-onboarding-card" aria-label="Подключение Telegram">
       <div className="tg-onboarding-head">
         <div>
           <div className="landing-kicker">Шаг онбординга</div>
-          <b>Подпишитесь на канал и запустите бота</b>
+          <b>{copy.heading}</b>
         </div>
         {!completed && (
           <button type="button" className="tg-onboarding-later" onClick={snooze}>
@@ -151,8 +198,7 @@ export default function TelegramOnboardingBanner({
         <>
           {bonusEnabled && (
             <div className="tg-bonus-note">
-              <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b> после
-              выполнения обоих шагов — один раз на аккаунт.{' '}
+              <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b>. {copy.lead}{' '}
               <a
                 href={withBase('/tariffs#promo')}
                 target="_blank"
@@ -180,6 +226,7 @@ export default function TelegramOnboardingBanner({
                 href={status.channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackClick('channel')}
               >
                 Открыть канал
               </a>
@@ -198,9 +245,10 @@ export default function TelegramOnboardingBanner({
               </div>
               <a
                 className="tg-funnel-link"
-                href={status.botUrl}
+                href={botHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackClick('bot')}
               >
                 Открыть бота
               </a>
@@ -208,14 +256,21 @@ export default function TelegramOnboardingBanner({
           </div>
 
           <div className="tg-onboarding-actions">
-            <Button size="small" disabled={busy} onClick={() => void check()}>
+            <Button
+              size="small"
+              disabled={busy}
+              onClick={() => {
+                trackClick('check');
+                void check();
+              }}
+            >
               <AppIcon name="verified_user" size={16} />
               <span>
                 {busy
                   ? 'Проверяем…'
                   : bonusEnabled && allDone && !status.bonusGranted
                     ? 'Получить бонус'
-                    : 'Проверить подписку'}
+                    : copy.checkButton}
               </span>
             </Button>
           </div>

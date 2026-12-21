@@ -203,6 +203,15 @@ export interface FunnelAnalytics {
     channelSubscribed: number;
     bonusGranted: number;
   }>;
+  variants: Array<{
+    variant: string;
+    shown: number;
+    clicks: number;
+    clickRate: number;
+    botStarted: number;
+    channelSubscribed: number;
+    bonusGranted: number;
+  }>;
   recent: Array<{
     id: string;
     event: string;
@@ -2473,6 +2482,8 @@ export interface InviteInfo {
   rank: string;
   expiresAt: string | null;
   remaining: number | null;
+  login?: string | null;
+  email?: string | null;
 }
 
 export interface InviteView {
@@ -2488,6 +2499,8 @@ export interface InviteView {
   eventName: string | null;
   place: string | null;
   note: string | null;
+  login?: string | null;
+  email?: string | null;
   createdAt: string;
   usable: boolean;
 }
@@ -2687,6 +2700,17 @@ export const api = {
     return request<TelegramFunnelStatus>('/account/telegram-funnel/check', {
       method: 'POST',
       body: JSON.stringify({}),
+    });
+  },
+  async trackFunnelEvent(input: {
+    event: 'onboarding_shown' | 'onboarding_click';
+    platform?: 'telegram' | 'max';
+    variant?: 'A' | 'B';
+    meta?: Record<string, string | number | boolean>;
+  }) {
+    return request<{ ok: true }>('/funnel/event', {
+      method: 'POST',
+      body: JSON.stringify(input),
     });
   },
   async accountMaxFunnel() {
@@ -3381,6 +3405,8 @@ export const api = {
     eventName?: string | null;
     place?: string | null;
     note?: string | null;
+    login?: string | null;
+    email?: string | null;
   }) {
     return request<{ ok: true; invite: InviteView }>('/admin/invites', {
       method: 'POST',

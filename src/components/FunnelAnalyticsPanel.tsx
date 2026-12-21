@@ -16,6 +16,8 @@ const EVENT_LABELS: Record<string, string> = {
   bonus_granted: 'Начислен бонус +30 дней',
   invite_sent: 'Отправлено приглашение',
   waitlist_notice_sent: 'Уведомление подписчикам',
+  onboarding_shown: 'Показ онбординга',
+  onboarding_click: 'Клик в онбординге',
 };
 
 function fmtDateTime(iso: string): string {
@@ -196,6 +198,29 @@ export default function FunnelAnalyticsPanel() {
             </div>
           ))}
         </div>
+      )}
+
+      {data.variants.length > 0 && (
+        <>
+          <div className="account-subtitle">A/B варианты онбординга</div>
+          <div className="invite-list">
+            {data.variants.map((item) => (
+              <div className="invite-row" key={item.variant}>
+                <div className="invite-row-main">
+                  <b>Вариант {item.variant}</b>
+                  <span>
+                    показ: {item.shown} · клики: {item.clicks} (CTR{' '}
+                    {item.clickRate}%) · старт бота: {item.botStarted} ·
+                    подписка: {item.channelSubscribed}
+                    {platform === 'telegram'
+                      ? ` · бонус: ${item.bonusGranted}`
+                      : ''}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {data.sources.length > 0 && (
