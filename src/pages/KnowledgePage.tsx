@@ -256,7 +256,7 @@ export default function KnowledgePage({
       () => {
         api
           .knowledgeList(
-            q.length >= 2 ? { q, limit: 50 } : { type: tab, limit: 50 }
+            q.length >= 2 ? { q, limit: 200 } : { type: tab, limit: 200 }
           )
           .then((res) => setItems(res.items))
           .catch(() => setError(true))
