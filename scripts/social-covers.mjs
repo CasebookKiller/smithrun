@@ -139,7 +139,7 @@ const TERM_COVERS = [
     kicker: 'ТЕРМИН',
     title: ['Темповая', 'тренировка'],
     subtitle: 'Ровная работа в уверенно тяжёлом темпе',
-    art: 'lactate',
+    art: 'steady',
   },
   {
     slug: 'intervalnaya-trenirovka',
@@ -153,42 +153,42 @@ const TERM_COVERS = [
     kicker: 'ТЕРМИН',
     title: ['Восстановительная', 'тренировка'],
     subtitle: 'Лёгкий бег, который помогает восстановиться',
-    art: 'readiness',
+    art: 'recovery',
   },
   {
     slug: 'nedelnyy-obyom',
     kicker: 'ТЕРМИН',
     title: ['Недельный', 'объём'],
     subtitle: 'Сумма километров за неделю',
-    art: 'year',
+    art: 'volume',
   },
   {
     slug: 'lichnyy-rekord',
     kicker: 'ТЕРМИН',
     title: ['Личный рекорд', '(PB)'],
     subtitle: 'Лучший результат на дистанции',
-    art: 'races',
+    art: 'record',
   },
   {
     slug: 'begovoy-dnevnik',
     kicker: 'ТЕРМИН',
     title: ['Беговой', 'дневник'],
     subtitle: 'Короткие заметки после пробежки',
-    art: 'diary',
+    art: 'book',
   },
   {
     slug: 'korrektirovka-plana',
     kicker: 'ТЕРМИН',
     title: ['Корректировка', 'плана'],
     subtitle: 'Пересборка плана под текущую форму',
-    art: 'plan',
+    art: 'revise',
   },
   {
     slug: 'statusy-trenirovok-v-plane',
     kicker: 'ТЕРМИН',
     title: ['Статусы', 'тренировок'],
     subtitle: 'Выполнено, пропущено, отдых, перенесено',
-    art: 'missed',
+    art: 'statuses',
   },
   {
     slug: 'pikovyy-obyom',
@@ -209,70 +209,70 @@ const TERM_COVERS = [
     kicker: 'ТЕРМИН',
     title: ['CTL — форма'],
     subtitle: 'Долгосрочная нагрузка за 42 дня',
-    art: 'form',
+    art: 'smooth',
   },
   {
     slug: 'atl',
     kicker: 'ТЕРМИН',
     title: ['ATL — усталость'],
     subtitle: 'Острая нагрузка за последние 7 дней',
-    art: 'intervals',
+    art: 'spikes',
   },
   {
     slug: 'acwr',
     kicker: 'ТЕРМИН',
     title: ['ACWR'],
     subtitle: 'Отношение острой нагрузки к привычной',
-    art: 'peak',
+    art: 'ratio',
   },
   {
     slug: 'ramp-rate',
     kicker: 'ТЕРМИН',
     title: ['Ramp rate'],
     subtitle: 'Прирост нагрузки за неделю',
-    art: 'scale',
+    art: 'steps',
   },
   {
     slug: 'vdot',
     kicker: 'ТЕРМИН',
     title: ['VDOT'],
     subtitle: 'Эффективный VO2max и темпы',
-    art: 'forecast',
+    art: 'vdot',
   },
   {
     slug: 'marathon-shape',
     kicker: 'ТЕРМИН',
     title: ['Marathon Shape'],
     subtitle: 'Готовность к марафону и старту',
-    art: 'plan',
+    art: 'rings',
   },
   {
     slug: 'trimp-hrss',
     kicker: 'ТЕРМИН',
     title: ['TRIMP / HRSS'],
     subtitle: 'Нагрузка на сердце по пульсу',
-    art: 'lactate',
+    art: 'heartbeat',
   },
   {
     slug: 'pace-load',
     kicker: 'ТЕРМИН',
     title: ['Pace load'],
     subtitle: 'Нагрузка по темпу относительно порога',
-    art: 'gap',
+    art: 'pace',
   },
   {
     slug: 'efficiency-factor',
     kicker: 'ТЕРМИН',
     title: ['Efficiency Factor'],
     subtitle: 'Сколько скорости на один удар пульса',
-    art: 'form',
+    art: 'ef',
   },
   {
     slug: 'decoupling',
     kicker: 'ТЕРМИН',
     title: ['Decoupling'],
     subtitle: 'Кардиальный дрейф во второй половине',
-    art: 'readiness',
+    art: 'decoupling',
   },
 ];
 
@@ -287,7 +287,7 @@ const EXTRA_COVERS = [
     kicker: 'ИНСТРУКЦИЯ',
     title: ['Intervals.icu:', 'API-ключ и athlete id'],
     subtitle: 'Как подключить Intervals.icu к СмитРан',
-    art: 'diary',
+    art: 'key',
   },
   {
     slug: 'pulsovye-zony-tanaka-karvonen',
@@ -295,7 +295,7 @@ const EXTRA_COVERS = [
     kicker: 'РАЗБОР',
     title: ['Пульсовые зоны', 'без 220 минус возраст'],
     subtitle: 'Танака, Карвонен и как построить зоны под себя',
-    art: 'scale',
+    art: 'zones',
   },
   {
     slug: 'svoy-potolok-obema',
@@ -303,7 +303,7 @@ const EXTRA_COVERS = [
     kicker: 'ТРЕНИРОВКИ',
     title: ['Свой потолок', 'объёма'],
     subtitle: 'Как ограничить недельный километраж в плане',
-    art: 'peak',
+    art: 'ceiling',
   },
   {
     slug: 'chto-delaet-ii',
@@ -311,40 +311,40 @@ const EXTRA_COVERS = [
     kicker: 'МЕТОДИКА',
     title: ['Что делает ИИ'],
     subtitle: 'Где помогает, что видит и чего не делает',
-    art: 'news',
+    art: 'ai',
   },
   // Термины
-  { slug: 'best-efforts', series: 'term', kicker: 'ТЕРМИН', title: ['Best efforts'], subtitle: 'Лучшие усилия на дистанциях', art: 'forecast' },
-  { slug: 'durability', series: 'term', kicker: 'ТЕРМИН', title: ['Durability'], subtitle: 'Запас на длинной дистанции', art: 'long' },
-  { slug: 'hrmax', series: 'term', kicker: 'ТЕРМИН', title: ['HRmax'], subtitle: 'Максимальный пульс и его оценка', art: 'readiness' },
-  { slug: 'hrv', series: 'term', kicker: 'ТЕРМИН', title: ['HRV'], subtitle: 'Вариабельность сердечного ритма', art: 'form' },
-  { slug: 'readiness', series: 'term', kicker: 'ТЕРМИН', title: ['Readiness'], subtitle: 'Чем отличается от оценки готовности', art: 'readiness' },
-  { slug: 'rpe', series: 'term', kicker: 'ТЕРМИН', title: ['RPE'], subtitle: 'Воспринимаемая нагрузка 1–10', art: 'scale' },
-  { slug: 'tsb', series: 'term', kicker: 'ТЕРМИН', title: ['TSB'], subtitle: 'Баланс нагрузки и восстановления', art: 'peak' },
-  { slug: 'vo2max', series: 'term', kicker: 'ТЕРМИН', title: ['VO2max'], subtitle: 'Максимальное потребление кислорода', art: 'lactate' },
-  { slug: 'backtest', series: 'term', kicker: 'ТЕРМИН', title: ['Бэктест'], subtitle: 'Проверка прогноза на прошлом', art: 'form' },
-  { slug: 'time-window', series: 'term', kicker: 'ТЕРМИН', title: ['Временное окно', 'формы (τ)'], subtitle: '35, 90 и 220 дней в оценке формы', art: 'form' },
-  { slug: 'hill-repeats', series: 'term', kicker: 'ТЕРМИН', title: ['Горки'], subtitle: 'Серия подъёмов с восстановлением', art: 'gap' },
-  { slug: 'prediction-interval', series: 'term', kicker: 'ТЕРМИН', title: ['Интервал прогноза'], subtitle: 'Коридор вокруг расчётного времени', art: 'forecast' },
-  { slug: 'quality-session', series: 'term', kicker: 'ТЕРМИН', title: ['Качественная', 'тренировка'], subtitle: 'Интервалы, темп или фартлек', art: 'intervals' },
-  { slug: 'control-race', series: 'term', kicker: 'ТЕРМИН', title: ['Контрольный старт'], subtitle: 'Старт B как проверка формы', art: 'races' },
-  { slug: 'critical-speed', series: 'term', kicker: 'ТЕРМИН', title: ['Критическая скорость', 'и D′'], subtitle: 'Скорость на длинной и запас D′', art: 'lactate' },
-  { slug: 'karvonen', series: 'term', kicker: 'ТЕРМИН', title: ['Метод Карвонена'], subtitle: 'Зоны через резерв пульса', art: 'scale' },
-  { slug: 'sleep-score', series: 'term', kicker: 'ТЕРМИН', title: ['Оценка сна'], subtitle: 'Число 0–100 за качество сна', art: 'readiness' },
-  { slug: 'pravilo-80-20', series: 'term', kicker: 'ТЕРМИН', title: ['Правило 80/20'], subtitle: 'Большая часть объёма — легко', art: 'year' },
-  { slug: 'pre-registration', series: 'term', kicker: 'ТЕРМИН', title: ['Предрегистрация', 'прогноза'], subtitle: 'Прогноз фиксируется до старта', art: 'diary' },
-  { slug: 'prior', series: 'term', kicker: 'ТЕРМИН', title: ['Приор'], subtitle: 'Априорные веса до появления данных', art: 'form' },
-  { slug: 'progression-run', series: 'term', kicker: 'ТЕРМИН', title: ['Прогрессивная', 'пробежка'], subtitle: 'Рост темпа от начала к концу', art: 'form' },
-  { slug: 'prompt', series: 'term', kicker: 'ТЕРМИН', title: ['Промпт'], subtitle: 'Текст запроса к ИИ', art: 'news' },
-  { slug: 'resting-hr', series: 'term', kicker: 'ТЕРМИН', title: ['Пульс покоя'], subtitle: 'Утренний пульс относительно своей базы', art: 'readiness' },
-  { slug: 'deload', series: 'term', kicker: 'ТЕРМИН', title: ['Разгрузочная', 'неделя'], subtitle: 'Плановая неделя объёмом 72%', art: 'plan' },
-  { slug: 'hr-reserve', series: 'term', kicker: 'ТЕРМИН', title: ['Резерв пульса', '(HRR)'], subtitle: 'Рабочий диапазон сердца', art: 'scale' },
-  { slug: 'power-law', series: 'term', kicker: 'ТЕРМИН', title: ['Степенная', 'зависимость'], subtitle: 'Время и дистанция: T = a × D^k', art: 'forecast' },
-  { slug: 'taper', series: 'term', kicker: 'ТЕРМИН', title: ['Тейпер'], subtitle: 'Снижение объёма перед стартом', art: 'peak' },
-  { slug: 'token', series: 'term', kicker: 'ТЕРМИН', title: ['Токен (ИИ)'], subtitle: 'Единица текста для языковой модели', art: 'news' },
-  { slug: 'tanaka', series: 'term', kicker: 'ТЕРМИН', title: ['Формула Танаки'], subtitle: 'Максимальный пульс по возрасту', art: 'scale' },
-  { slug: 'heuristic-forecast', series: 'term', kicker: 'ТЕРМИН', title: ['Эвристика', 'прогноза'], subtitle: 'Запасной расчёт без модели', art: 'forecast' },
-  { slug: 'anchor', series: 'term', kicker: 'ТЕРМИН', title: ['Якорь (anchor)'], subtitle: 'Опорное усилие на дистанции', art: 'form' },
+  { slug: 'best-efforts', series: 'term', kicker: 'ТЕРМИН', title: ['Best efforts'], subtitle: 'Лучшие усилия на дистанциях', art: 'efforts' },
+  { slug: 'durability', series: 'term', kicker: 'ТЕРМИН', title: ['Durability'], subtitle: 'Запас на длинной дистанции', art: 'endurance' },
+  { slug: 'hrmax', series: 'term', kicker: 'ТЕРМИН', title: ['HRmax'], subtitle: 'Максимальный пульс и его оценка', art: 'hrmax' },
+  { slug: 'hrv', series: 'term', kicker: 'ТЕРМИН', title: ['HRV'], subtitle: 'Вариабельность сердечного ритма', art: 'rr' },
+  { slug: 'readiness', series: 'term', kicker: 'ТЕРМИН', title: ['Readiness'], subtitle: 'Чем отличается от оценки готовности', art: 'gauge' },
+  { slug: 'rpe', series: 'term', kicker: 'ТЕРМИН', title: ['RPE'], subtitle: 'Воспринимаемая нагрузка 1–10', art: 'dial' },
+  { slug: 'tsb', series: 'term', kicker: 'ТЕРМИН', title: ['TSB'], subtitle: 'Баланс нагрузки и восстановления', art: 'balance' },
+  { slug: 'vo2max', series: 'term', kicker: 'ТЕРМИН', title: ['VO2max'], subtitle: 'Максимальное потребление кислорода', art: 'oxygen' },
+  { slug: 'backtest', series: 'term', kicker: 'ТЕРМИН', title: ['Бэктест'], subtitle: 'Проверка прогноза на прошлом', art: 'backtest' },
+  { slug: 'time-window', series: 'term', kicker: 'ТЕРМИН', title: ['Временное окно', 'формы (τ)'], subtitle: '35, 90 и 220 дней в оценке формы', art: 'windows' },
+  { slug: 'hill-repeats', series: 'term', kicker: 'ТЕРМИН', title: ['Горки'], subtitle: 'Серия подъёмов с восстановлением', art: 'hills' },
+  { slug: 'prediction-interval', series: 'term', kicker: 'ТЕРМИН', title: ['Интервал прогноза'], subtitle: 'Коридор вокруг расчётного времени', art: 'rangebar' },
+  { slug: 'quality-session', series: 'term', kicker: 'ТЕРМИН', title: ['Качественная', 'тренировка'], subtitle: 'Интервалы, темп или фартлек', art: 'mix' },
+  { slug: 'control-race', series: 'term', kicker: 'ТЕРМИН', title: ['Контрольный старт'], subtitle: 'Старт B как проверка формы', art: 'checkpoint' },
+  { slug: 'critical-speed', series: 'term', kicker: 'ТЕРМИН', title: ['Критическая скорость', 'и D′'], subtitle: 'Скорость на длинной и запас D′', art: 'hyperbola' },
+  { slug: 'karvonen', series: 'term', kicker: 'ТЕРМИН', title: ['Метод Карвонена'], subtitle: 'Зоны через резерв пульса', art: 'formula' },
+  { slug: 'sleep-score', series: 'term', kicker: 'ТЕРМИН', title: ['Оценка сна'], subtitle: 'Число 0–100 за качество сна', art: 'sleep' },
+  { slug: 'pravilo-80-20', series: 'term', kicker: 'ТЕРМИН', title: ['Правило 80/20'], subtitle: 'Большая часть объёма — легко', art: 'pie' },
+  { slug: 'pre-registration', series: 'term', kicker: 'ТЕРМИН', title: ['Предрегистрация', 'прогноза'], subtitle: 'Прогноз фиксируется до старта', art: 'lock' },
+  { slug: 'prior', series: 'term', kicker: 'ТЕРМИН', title: ['Приор'], subtitle: 'Априорные веса до появления данных', art: 'bell' },
+  { slug: 'progression-run', series: 'term', kicker: 'ТЕРМИН', title: ['Прогрессивная', 'пробежка'], subtitle: 'Рост темпа от начала к концу', art: 'progression' },
+  { slug: 'prompt', series: 'term', kicker: 'ТЕРМИН', title: ['Промпт'], subtitle: 'Текст запроса к ИИ', art: 'chat' },
+  { slug: 'resting-hr', series: 'term', kicker: 'ТЕРМИН', title: ['Пульс покоя'], subtitle: 'Утренний пульс относительно своей базы', art: 'baseline' },
+  { slug: 'deload', series: 'term', kicker: 'ТЕРМИН', title: ['Разгрузочная', 'неделя'], subtitle: 'Плановая неделя объёмом 72%', art: 'deload' },
+  { slug: 'hr-reserve', series: 'term', kicker: 'ТЕРМИН', title: ['Резерв пульса', '(HRR)'], subtitle: 'Рабочий диапазон сердца', art: 'range' },
+  { slug: 'power-law', series: 'term', kicker: 'ТЕРМИН', title: ['Степенная', 'зависимость'], subtitle: 'Время и дистанция: T = a × D^k', art: 'powerlaw' },
+  { slug: 'taper', series: 'term', kicker: 'ТЕРМИН', title: ['Тейпер'], subtitle: 'Снижение объёма перед стартом', art: 'taper' },
+  { slug: 'token', series: 'term', kicker: 'ТЕРМИН', title: ['Токен (ИИ)'], subtitle: 'Единица текста для языковой модели', art: 'tokens' },
+  { slug: 'tanaka', series: 'term', kicker: 'ТЕРМИН', title: ['Формула Танаки'], subtitle: 'Максимальный пульс по возрасту', art: 'decline' },
+  { slug: 'heuristic-forecast', series: 'term', kicker: 'ТЕРМИН', title: ['Эвристика', 'прогноза'], subtitle: 'Запасной расчёт без модели', art: 'regression' },
+  { slug: 'anchor', series: 'term', kicker: 'ТЕРМИН', title: ['Якорь (anchor)'], subtitle: 'Опорное усилие на дистанции', art: 'anchor' },
 ];
 
 function rightLabel(item) {
@@ -365,6 +365,14 @@ const stroke = (d, color = C.gold, width = 6, extra = '') =>
 
 const dot = (cx, cy, r, fill = C.gold, extra = '') =>
   `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+
+const ln = (x1, y1, x2, y2, color = C.line, width = 3, extra = '') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
+
+const rc = (x, y, w, h, rx, fill, extra = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+
+const tick = (x, y1, y2, color = C.muted, width = 4) => ln(x, y1, x, y2, color, width);
 
 /** Тематическая графика в области 400×230. */
 function art(kind) {
@@ -496,6 +504,366 @@ function art(kind) {
           const fill = i === 6 || i === 7 ? C.gold : i === 9 ? C.goldSoft : C.line;
           return `<rect x="${x}" y="${210 - h}" width="24" height="${h}" rx="6" fill="${fill}"/>`;
         }).join('')}`;
+    case 'steady':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${ln(8, 126, 392, 126, C.muted, 3, 'stroke-dasharray="10 12"')}
+        ${stroke('M14 164 H386', C.gold, 8)}
+        ${dot(14, 164, 9, C.goldSoft)}
+        ${dot(386, 164, 9, C.goldSoft)}
+        ${tick(140, 180, 192, C.gold, 4)}${tick(260, 180, 192, C.gold, 4)}`;
+    case 'recovery':
+      return `
+        ${stroke('M10 136 C55 110 95 162 140 136 C185 110 225 162 270 136 C315 110 350 148 390 134', C.muted, 4)}
+        ${stroke('M10 164 C55 148 95 180 140 164 C185 148 225 180 270 164 C315 148 350 170 390 164', C.gold, 7)}
+        ${dot(326, 70, 10, C.goldSoft)}
+        ${dot(352, 88, 5, C.muted)}`;
+    case 'volume':
+      return `
+        ${ln(8, 212, 392, 212, C.line, 3)}
+        ${[72, 112, 56, 132, 86, 164, 62]
+          .map((h, i) => rc(22 + i * 49, 210 - h, 34, h, 8, i === 5 ? C.gold : i === 3 ? C.goldSoft : C.line))
+          .join('')}
+        ${dot(293, 28, 7, C.goldSoft)}`;
+    case 'record':
+      return `
+        <circle cx="200" cy="116" r="86" fill="none" stroke="${C.line}" stroke-width="4"/>
+        <circle cx="200" cy="116" r="62" fill="none" stroke="${C.gold}" stroke-width="6"/>
+        ${stroke('M170 120 L192 142 L234 92', C.goldSoft, 9)}`;
+    case 'book':
+      return `
+        ${rc(28, 34, 176, 166, 14, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        ${rc(204, 34, 168, 166, 14, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        ${ln(204, 42, 204, 192, C.goldSoft, 4)}
+        ${[74, 108, 142].map((y) => stroke(`M56 ${y} H174`, C.dim, 5)).join('')}
+        ${[74, 108, 142].map((y) => stroke(`M230 ${y} H346`, C.dim, 5)).join('')}
+        ${stroke('M262 34 V98', C.gold, 5)}`;
+    case 'revise':
+      return `
+        ${ln(14, 150, 386, 150, C.line, 5)}
+        ${[50, 150, 250, 350].map((x) => dot(x, 150, 11, C.gold, `stroke="${C.bg}" stroke-width="5"`)).join('')}
+        ${stroke('M150 122 C200 54 300 54 336 118', C.goldSoft, 5)}
+        ${stroke('M322 112 L338 122 L342 102', C.goldSoft, 5)}`;
+    case 'statuses':
+      return `
+        ${rc(42, 32, 142, 72, 16, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        ${stroke('M88 68 L104 84 L130 54', C.goldSoft, 6)}
+        ${rc(216, 32, 142, 72, 16, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        ${stroke('M268 50 L306 86 M306 50 L268 86', C.muted, 6)}
+        ${rc(42, 126, 142, 72, 16, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        <path d="M112 144 A18 18 0 1 0 122 178 A14 14 0 1 1 112 144 Z" fill="${C.muted}"/>
+        ${rc(216, 126, 142, 72, 16, C.card, `stroke="${C.line}" stroke-width="3"`)}
+        ${stroke('M264 162 H312 M298 148 L314 162 L298 176', C.gold, 6)}`;
+    case 'smooth':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${ln(12, 196, 12, 28, C.line, 3)}
+        ${stroke('M12 190 C120 186 220 150 300 94 C342 64 366 48 386 40', C.gold, 8)}
+        ${ln(12, 88, 388, 88, C.muted, 3, 'stroke-dasharray="10 12"')}
+        ${dot(300, 94, 9, C.goldSoft)}`;
+    case 'spikes':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${stroke('M12 196 L40 196 L52 84 L64 196 L110 196 L122 58 L134 196 L182 196 L194 100 L206 196 L264 196 L276 140 L288 196 L386 196', C.gold, 6)}
+        ${dot(122, 58, 8, C.goldSoft)}`;
+    case 'ratio':
+      return `
+        ${rc(20, 104, 110, 32, 16, C.line)}
+        ${rc(130, 96, 150, 48, 24, C.gold, 'opacity="0.28"')}
+        ${stroke('M130 120 H280', C.gold, 6)}
+        ${rc(280, 104, 94, 32, 16, C.line)}
+        ${ln(24, 172, 376, 172, C.line, 3)}
+        ${dot(210, 120, 12, C.goldSoft, `stroke="${C.bg}" stroke-width="5"`)}`;
+    case 'steps':
+      return `
+        ${stroke('M18 198 H82 V152 H146 V112 H210 V74 H274 V44 H344', C.gold, 7)}
+        ${stroke('M330 66 L384 28 M356 26 H386 V56', C.goldSoft, 5)}
+        ${ln(12, 204, 392, 204, C.line, 3)}`;
+    case 'vdot':
+      return `
+        ${ln(30, 42, 30, 204, C.line, 3)}
+        ${[328, 278, 228, 178, 128]
+          .map((w, i) => rc(48, 40 + i * 34, w, 18, 9, i % 2 === 0 ? C.gold : C.goldSoft, `opacity="${1 - i * 0.1}"`))
+          .join('')}`;
+    case 'rings':
+      return `
+        <g transform="rotate(-90 200 116)">
+          <circle cx="200" cy="116" r="64" fill="none" stroke="${C.gold}" stroke-width="16" pathLength="100" stroke-dasharray="29 71" stroke-dashoffset="0"/>
+          <circle cx="200" cy="116" r="64" fill="none" stroke="${C.goldSoft}" stroke-width="16" pathLength="100" stroke-dasharray="24 76" stroke-dashoffset="-31"/>
+          <circle cx="200" cy="116" r="64" fill="none" stroke="${C.gold}" stroke-width="16" opacity="0.65" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-57"/>
+          <circle cx="200" cy="116" r="64" fill="none" stroke="${C.muted}" stroke-width="16" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-73"/>
+          <circle cx="200" cy="116" r="64" fill="none" stroke="${C.dim}" stroke-width="16" pathLength="100" stroke-dasharray="14 86" stroke-dashoffset="-89"/>
+        </g>
+        ${dot(200, 116, 12, C.goldSoft)}`;
+    case 'heartbeat':
+      return `
+        <path d="M8 196 H70 L94 150 L120 208 L154 96 L184 170 L214 136 L244 196 H392 V196 H8 Z" fill="${C.gold}" opacity="0.12"/>
+        ${stroke('M8 196 H70 L94 150 L120 208 L154 96 L184 170 L214 136 L244 196 H392', C.gold, 6)}`;
+    case 'pace':
+      return `
+        ${ln(12, 70, 388, 70, C.line, 3)}
+        ${ln(12, 116, 388, 116, C.line, 3)}
+        ${ln(12, 162, 388, 162, C.line, 3)}
+        ${stroke('M60 116 H240', C.gold, 8)}
+        ${stroke('M260 116 H350', C.muted, 8)}
+        ${ln(240, 44, 240, 190, C.goldSoft, 4, 'stroke-dasharray="8 10"')}
+        ${dot(240, 116, 10, C.goldSoft)}`;
+    case 'ef':
+      return `
+        <path d="M200 194 C138 150 72 110 72 66 C72 36 102 24 128 34 C154 44 184 72 200 98 C216 72 246 44 272 34 C298 24 328 36 328 66 C328 110 262 150 200 194 Z" fill="none" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${stroke('M140 132 L246 88', C.goldSoft, 6)}
+        ${stroke('M218 84 L250 86 L238 116', C.goldSoft, 6)}`;
+    case 'decoupling':
+      return `
+        ${ln(200, 26, 200, 204, C.dim, 3, 'stroke-dasharray="8 10"')}
+        ${stroke('M16 176 L200 124', C.gold, 7)}
+        ${stroke('M200 124 L384 66', C.gold, 7)}
+        ${stroke('M200 124 L384 172', C.muted, 5, 'stroke-dasharray="10 10"')}
+        ${dot(16, 176, 8, C.goldSoft)}
+        ${dot(200, 124, 10, C.goldSoft)}
+        ${dot(384, 66, 8, C.gold)}
+        ${dot(384, 172, 8, C.muted)}`;
+    case 'key':
+      return `
+        <circle cx="120" cy="116" r="44" fill="none" stroke="${C.gold}" stroke-width="10"/>
+        ${dot(120, 116, 14, C.goldSoft)}
+        ${ln(164, 116, 356, 116, C.gold, 10)}
+        ${ln(280, 116, 280, 160, C.gold, 8)}
+        ${ln(320, 116, 320, 154, C.gold, 8)}`;
+    case 'zones':
+      return `
+        ${[0, 1, 2, 3, 4]
+          .map((i) => rc(24, 46 + i * 32, 352, 22, 8, i < 2 ? C.line : i < 4 ? C.gold : C.goldSoft, `opacity="${0.38 + i * 0.15}"`))
+          .join('')}
+        ${dot(362, 186, 7, C.goldSoft)}`;
+    case 'ceiling':
+      return `
+        ${ln(12, 198, 388, 198, C.line, 3)}
+        ${stroke('M14 192 C100 184 170 150 230 100 C272 66 306 62 350 62 H388', C.gold, 8)}
+        ${ln(12, 62, 388, 62, C.muted, 3, 'stroke-dasharray="10 12"')}
+        ${dot(350, 62, 10, C.goldSoft)}`;
+    case 'ai':
+      return `
+        ${ln(90, 70, 200, 112, C.muted, 4)}
+        ${ln(300, 56, 200, 112, C.muted, 4)}
+        ${ln(130, 170, 200, 112, C.muted, 4)}
+        ${ln(310, 164, 200, 112, C.muted, 4)}
+        ${dot(90, 70, 13, C.goldSoft)}${dot(300, 56, 13, C.goldSoft)}
+        ${dot(130, 170, 13, C.goldSoft)}${dot(310, 164, 13, C.goldSoft)}
+        <circle cx="200" cy="112" r="26" fill="${C.gold}" opacity="0.92"/>
+        ${dot(200, 112, 8, C.bg)}`;
+    case 'efforts':
+      return `
+        ${ln(12, 198, 392, 198, C.line, 3)}
+        ${stroke('M40 180 L122 164 L210 136 L300 106 L376 84', C.gold, 7)}
+        ${[40, 122, 210, 300, 376].map((x, i) => dot(x, [180, 164, 136, 106, 84][i], 9, i === 4 ? C.goldSoft : C.gold)).join('')}`;
+    case 'endurance':
+      return `
+        ${stroke('M12 138 C110 130 170 156 250 134 C310 118 350 128 388 116', C.gold, 7)}
+        ${stroke('M12 162 C110 156 170 178 250 158 C310 144 350 152 388 142', C.muted, 4, 'stroke-dasharray="10 10"')}
+        ${[60, 150, 240, 330].map((x, i) => dot(x, [138, 148, 133, 125][i], 6, i === 3 ? C.goldSoft : C.muted)).join('')}`;
+    case 'hrmax':
+      return `
+        <path d="M200 196 C140 152 78 112 78 70 C78 42 106 30 132 40 C158 50 186 76 200 100 C214 76 242 50 268 40 C294 30 322 42 322 70 C322 112 260 152 200 196 Z" fill="none" stroke="${C.gold}" stroke-width="6" stroke-linejoin="round"/>
+        ${ln(20, 48, 380, 48, C.muted, 3, 'stroke-dasharray="10 12"')}
+        ${dot(200, 100, 9, C.goldSoft)}`;
+    case 'rr':
+      return `
+        ${ln(12, 158, 388, 158, C.line, 2)}
+        ${[[30, 58], [54, 34], [86, 74], [104, 42], [142, 66], [170, 38], [190, 80], [226, 46], [262, 62], [282, 36], [318, 72], [350, 44], [376, 58]]
+          .map(([x, h]) => ln(x, 158 - h / 2, x, 158 + h / 2, C.gold, 5))
+          .join('')}
+        ${[42, 120, 210, 300, 364].map((x) => dot(x, 186, 5, C.muted)).join('')}`;
+    case 'gauge':
+      return `
+        <circle cx="200" cy="116" r="68" fill="none" stroke="${C.line}" stroke-width="16"/>
+        <circle cx="200" cy="116" r="68" fill="none" stroke="${C.gold}" stroke-width="16" pathLength="100" stroke-dasharray="76 24" transform="rotate(-90 200 116)" stroke-linecap="round"/>
+        ${dot(200, 116, 13, C.goldSoft)}`;
+    case 'dial': {
+      const ticks = Array.from({ length: 7 }, (_, i) => {
+        const a = Math.PI - (i * Math.PI) / 6;
+        return ln(
+          Math.round(200 + Math.cos(a) * 148),
+          Math.round(168 - Math.sin(a) * 148),
+          Math.round(200 + Math.cos(a) * 126),
+          Math.round(168 - Math.sin(a) * 126),
+          i >= 4 ? C.gold : C.muted,
+          4
+        );
+      }).join('');
+      return `
+        <path d="M52 168 A148 148 0 0 1 348 168" fill="none" stroke="${C.line}" stroke-width="10" stroke-linecap="round"/>
+        ${ticks}
+        ${stroke('M200 168 L272 84', C.gold, 7)}
+        ${dot(200, 168, 13, C.goldSoft)}`;
+    }
+    case 'balance':
+      return `
+        ${ln(200, 44, 200, 198, C.gold, 6)}
+        ${ln(104, 66, 296, 58, C.gold, 7)}
+        ${ln(104, 66, 64, 138, C.muted, 4)}${ln(104, 66, 144, 138, C.muted, 4)}
+        ${ln(296, 58, 256, 132, C.muted, 4)}${ln(296, 58, 336, 132, C.muted, 4)}
+        <path d="M54 138 Q104 168 154 138 Z" fill="none" stroke="${C.goldSoft}" stroke-width="5"/>
+        <path d="M246 132 Q296 162 346 132 Z" fill="none" stroke="${C.goldSoft}" stroke-width="5"/>
+        ${ln(156, 198, 244, 198, C.gold, 6)}`;
+    case 'oxygen':
+      return `
+        ${stroke('M12 176 C100 166 160 184 240 168 C300 156 340 164 388 150', C.gold, 6)}
+        ${[[112, 92, 15, 10], [220, 70, 16, 11], [312, 112, 14, 9]]
+          .map(([x, y, r1, r2]) => `<circle cx="${x}" cy="${y}" r="${r1}" fill="none" stroke="${C.goldSoft}" stroke-width="5"/><circle cx="${x + r1 + r2 + 6}" cy="${y + 8}" r="${r2}" fill="${C.gold}" opacity="0.85"/>`)
+          .join('')}`;
+    case 'backtest':
+      return `
+        ${ln(12, 190, 388, 190, C.line, 3)}
+        ${ln(180, 34, 180, 190, C.muted, 3, 'stroke-dasharray="8 10"')}
+        ${stroke('M24 154 L60 148 L96 128 L132 132 L168 108', C.gold, 6)}
+        ${stroke('M168 108 L210 96 L252 112 L300 74 L352 86', C.muted, 5, 'stroke-dasharray="10 10"')}
+        ${[24, 60, 96, 132, 168].map((x, i) => dot(x, [154, 148, 128, 132, 108][i], 7, C.goldSoft)).join('')}
+        ${[210, 252, 300, 352].map((x, i) => dot(x, [96, 112, 74, 86][i], 7, C.muted)).join('')}`;
+    case 'windows':
+      return `
+        <g transform="rotate(-90 160 116)">
+          <circle cx="160" cy="116" r="98" fill="none" stroke="${C.muted}" stroke-width="8" pathLength="100" stroke-dasharray="34 66"/>
+          <circle cx="160" cy="116" r="72" fill="none" stroke="${C.gold}" stroke-width="8" pathLength="100" stroke-dasharray="52 48"/>
+          <circle cx="160" cy="116" r="46" fill="none" stroke="${C.goldSoft}" stroke-width="8" pathLength="100" stroke-dasharray="72 28"/>
+        </g>
+        ${dot(160, 116, 12, C.goldSoft)}`;
+    case 'hills':
+      return `
+        ${stroke('M14 196 L130 84 L196 196', C.gold, 7)}
+        ${stroke('M196 196 L262 84 L328 196', C.gold, 7)}
+        ${stroke('M328 196 L360 146 L388 196', C.muted, 5)}
+        ${stroke('M148 52 C190 34 226 34 270 52', C.goldSoft, 4, 'stroke-dasharray="8 10"')}
+        ${dot(130, 84, 9, C.goldSoft)}${dot(262, 84, 9, C.goldSoft)}`;
+    case 'rangebar':
+      return `
+        ${stroke('M64 156 C64 96 80 74 200 74 C320 74 336 96 336 156', C.muted, 4, 'stroke-dasharray="10 10"')}
+        ${ln(64, 156, 336, 156, C.gold, 7)}
+        ${ln(60, 140, 60, 170, C.goldSoft, 6)}
+        ${ln(340, 140, 340, 170, C.goldSoft, 6)}
+        ${dot(200, 156, 11, C.goldSoft)}`;
+    case 'mix':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${[92, 58, 116, 70, 100, 54]
+          .map((h, i) => rc(34 + i * 52, 196 - h, 34, h, 10, i % 2 ? C.goldSoft : C.gold))
+          .join('')}
+        ${stroke('M18 150 H382', C.muted, 3, 'stroke-dasharray="8 12"')}`;
+    case 'checkpoint':
+      return `
+        ${ln(140, 44, 140, 200, C.gold, 7)}
+        ${stroke('M140 52 L246 76 L140 102 Z', C.gold, 5)}
+        ${stroke('M200 166 L226 190 L280 132', C.goldSoft, 8)}`;
+    case 'hyperbola':
+      return `
+        ${ln(16, 198, 392, 198, C.line, 3)}
+        ${ln(16, 198, 16, 22, C.line, 3)}
+        ${ln(16, 110, 392, 110, C.muted, 3, 'stroke-dasharray="10 12"')}
+        ${stroke('M40 52 C110 98 160 106 220 110 C290 114 340 112 386 112', C.gold, 8)}
+        ${dot(200, 110, 9, C.goldSoft)}`;
+    case 'formula':
+      return `
+        ${ln(40, 116, 360, 116, C.line, 12)}
+        ${ln(40, 116, 190, 116, C.muted, 12)}
+        ${ln(190, 116, 360, 116, C.gold, 12)}
+        ${ln(190, 84, 190, 148, C.goldSoft, 6)}
+        ${dot(40, 116, 11, C.muted)}${dot(360, 116, 11, C.goldSoft)}
+        ${tick(120, 58, 74, C.dim, 4)}${tick(280, 58, 74, C.dim, 4)}`;
+    case 'sleep':
+      return `
+        <path d="M120 54 A58 58 0 1 0 178 150 A44 44 0 1 1 120 54 Z" fill="${C.gold}" opacity="0.9"/>
+        ${dot(310, 80, 7, C.goldSoft)}${dot(350, 120, 5, C.goldSoft)}${dot(300, 160, 4, C.muted)}`;
+    case 'baseline':
+      return `
+        ${ln(12, 162, 388, 162, C.line, 3)}
+        ${stroke('M12 160 C80 158 110 150 160 150 C210 150 230 162 300 160 C340 159 360 156 388 156', C.gold, 7)}
+        ${dot(70, 86, 22, C.goldSoft)}
+        ${ln(70, 50, 70, 62, C.gold, 4)}${ln(38, 86, 50, 86, C.gold, 4)}${ln(90, 86, 102, 86, C.gold, 4)}`;
+    case 'pie':
+      return `
+        <g transform="rotate(-90 200 116)">
+          <circle cx="200" cy="116" r="68" fill="none" stroke="${C.line}" stroke-width="26"/>
+          <circle cx="200" cy="116" r="68" fill="none" stroke="${C.gold}" stroke-width="26" pathLength="100" stroke-dasharray="78 22"/>
+          <circle cx="200" cy="116" r="68" fill="none" stroke="${C.goldSoft}" stroke-width="26" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-81"/>
+        </g>
+        ${dot(200, 116, 10, C.goldSoft)}`;
+    case 'lock':
+      return `
+        ${rc(110, 112, 180, 110, 20, C.card, `stroke="${C.gold}" stroke-width="7"`)}
+        <path d="M148 112 V82 C148 42 252 42 252 82 V112" fill="none" stroke="${C.gold}" stroke-width="9" stroke-linecap="round"/>
+        ${dot(200, 158, 14, C.goldSoft)}
+        ${ln(200, 158, 200, 186, C.goldSoft, 7)}`;
+    case 'bell':
+      return `
+        <path d="M20 196 C90 196 110 60 200 60 C290 60 310 196 380 196 Z" fill="${C.gold}" opacity="0.12"/>
+        ${stroke('M20 196 C90 196 110 60 200 60 C290 60 310 196 380 196', C.gold, 7)}
+        ${ln(200, 60, 200, 190, C.muted, 3, 'stroke-dasharray="8 10"')}
+        ${dot(200, 60, 9, C.goldSoft)}`;
+    case 'progression':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M18 184 L140 150 L250 108 L384 44', C.gold, 7)}
+        ${[18, 140, 250, 384].map((x, i) => dot(x, [184, 150, 108, 44][i], 8, i === 3 ? C.goldSoft : C.gold)).join('')}`;
+    case 'chat':
+      return `
+        <path d="M46 50 H354 A20 20 0 0 1 374 70 V160 A20 20 0 0 1 354 180 H190 L140 220 V180 H46 A20 20 0 0 1 26 160 V70 A20 20 0 0 1 46 50 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="6" stroke-linejoin="round"/>
+        ${[86, 118, 150].map((y, i) => stroke(`M70 ${y} H${i === 2 ? 240 : 320}`, i === 0 ? C.goldSoft : C.dim, 6)).join('')}`;
+    case 'tokens':
+      return `
+        ${Array.from({ length: 12 }, (_, i) => {
+          const x = 54 + (i % 4) * 78;
+          const y = 46 + Math.floor(i / 4) * 58;
+          return rc(x, y, 56, 40, 12, i === 5 ? C.gold : i === 8 ? C.goldSoft : C.line);
+        }).join('')}`;
+    case 'decline':
+      return `
+        ${ln(16, 198, 392, 198, C.line, 3)}
+        ${ln(16, 198, 16, 22, C.line, 3)}
+        ${stroke('M30 58 C120 72 250 114 380 168', C.gold, 8)}
+        ${[70, 130, 190, 250, 310, 370].map((x, i) => dot(x, [68, 80, 98, 118, 140, 164][i], 6, C.muted)).join('')}`;
+    case 'powerlaw':
+      return `
+        ${ln(16, 198, 392, 198, C.line, 3)}
+        ${ln(16, 198, 16, 22, C.line, 3)}
+        ${stroke('M20 190 C100 186 190 160 260 118 C310 88 350 52 384 26', C.gold, 8)}
+        ${ln(60, 190, 340, 70, C.muted, 3, 'stroke-dasharray="8 10"')}
+        ${dot(260, 118, 9, C.goldSoft)}`;
+    case 'range':
+      return `
+        ${ln(118, 44, 118, 196, C.muted, 4)}
+        ${ln(282, 44, 282, 196, C.muted, 4)}
+        ${stroke('M118 196 H282', C.line, 8)}
+        ${stroke('M118 44 H282', C.gold, 7)}
+        ${dot(118, 196, 11, C.muted)}${dot(282, 44, 11, C.goldSoft)}
+        ${ln(150, 130, 250, 130, C.goldSoft, 4, 'stroke-dasharray="6 8"')}`;
+    case 'taper':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${[150, 118, 86, 56].map((h, i) => rc(40 + i * 68, 196 - h, 44, h, 10, i === 3 ? C.goldSoft : C.gold)).join('')}
+        ${ln(330, 50, 330, 196, C.goldSoft, 5)}
+        ${stroke('M330 58 L376 70 L330 82 Z', C.goldSoft, 4)}`;
+    case 'deload':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${[120, 140, 155, 92, 135, 158, 172, 196]
+          .map((h, i) => rc(22 + i * 46, 196 - h, 30, h, 7, i === 3 ? C.goldSoft : C.line))
+          .join('')}
+        ${dot(161, 76, 7, C.goldSoft)}`;
+    case 'regression':
+      return `
+        ${ln(16, 198, 392, 198, C.line, 3)}
+        ${ln(16, 198, 16, 22, C.line, 3)}
+        ${stroke('M34 178 L376 62', C.gold, 7)}
+        ${[[60, 150], [110, 166], [150, 120], [210, 132], [250, 96], [300, 108], [340, 68], [365, 84]]
+          .map(([x, y]) => dot(x, y, 7, C.goldSoft))
+          .join('')}`;
+    case 'anchor':
+      return `
+        ${stroke('M12 190 C110 180 180 150 230 100 C280 60 330 54 388 42', C.gold, 7)}
+        <circle cx="230" cy="100" r="24" fill="none" stroke="${C.goldSoft}" stroke-width="6"/>
+        ${ln(230, 60, 230, 140, C.muted, 3)}
+        ${ln(190, 100, 270, 100, C.muted, 3)}
+        ${dot(230, 100, 7, C.goldSoft)}`;
     case 'news':
     default:
       return `
