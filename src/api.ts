@@ -91,6 +91,7 @@ export interface AppConfig {
   publicAppUrl?: string;
   ultraProfilesEnabled?: boolean;
   proPlansEnabled?: boolean;
+  telegramLandingEnabled?: boolean;
 }
 
 export interface PersonalToken {
@@ -3046,6 +3047,7 @@ export const api = {
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
       trialEnabled: boolean;
+      telegramLandingEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -3057,6 +3059,7 @@ export const api = {
     ultraProfilesEnabled?: boolean;
     proPlansEnabled?: boolean;
     trialEnabled?: boolean;
+    telegramLandingEnabled?: boolean;
     authPasswordEnabled?: boolean;
     authYandexEnabled?: boolean;
     authVkEnabled?: boolean;
@@ -3068,6 +3071,7 @@ export const api = {
       ultraProfilesEnabled: boolean;
       proPlansEnabled: boolean;
       trialEnabled: boolean;
+      telegramLandingEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;

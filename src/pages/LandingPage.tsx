@@ -72,11 +72,13 @@ function writeCookie(name: string, value: string, days: number) {
 export default function LandingPage({
   brand,
   testAccessOpen,
+  telegramLandingEnabled = false,
   onLogin,
   onRegister,
 }: {
   brand: string;
   testAccessOpen: boolean;
+  telegramLandingEnabled?: boolean;
   onLogin: () => void;
   onRegister: () => void;
 }) {
@@ -443,7 +445,7 @@ export default function LandingPage({
           <AppUsageCard variant="landing" />
         </section>
 
-        {!isVkMiniApp() && (
+        {telegramLandingEnabled && !isVkMiniApp() && (
           <section className="landing-section landing-tg-onboarding">
             <div className="landing-section-head">
               <div>

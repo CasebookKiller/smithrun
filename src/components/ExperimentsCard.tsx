@@ -18,6 +18,7 @@ export default function ExperimentsCard({
   const [ultraEnabled, setUltraEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
   const [trialEnabled, setTrialEnabled] = useState(false);
+  const [telegramLandingEnabled, setTelegramLandingEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export default function ExperimentsCard({
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
     } catch {
       setError('Не удалось загрузить настройки экспериментов');
     } finally {
@@ -53,6 +55,7 @@ export default function ExperimentsCard({
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -75,6 +78,7 @@ export default function ExperimentsCard({
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -97,11 +101,37 @@ export default function ExperimentsCard({
       setUltraEnabled(res.ultraProfilesEnabled === true);
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       onChanged?.();
       setNotice(
         next
           ? 'Пробный период 30 дней включён.'
           : 'Пробный период 30 дней выключен — блок «бесплатно» не показывается.'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleTelegramLanding = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSaveExperiments({
+        telegramLandingEnabled: next,
+      });
+      setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      onChanged?.();
+      setNotice(
+        next
+          ? 'Блок «Telegram: подпишитесь на канал и запустите бота» на лендинге включён.'
+          : 'Блок Telegram-онбординга на лендинге выключен.'
       );
     } catch {
       setError('Не удалось сохранить настройку');
@@ -185,6 +215,27 @@ export default function ExperimentsCard({
               disabled={busy}
               onChange={(e) => void toggleUltra(Boolean(e.value))}
               aria-label="Включить ультра-профили"
+            />
+          </div>
+
+          <div className="account-row">
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">
+                  Telegram-блок на лендинге
+                </span>
+                <span className="owner-user-meta">
+                  Показывает на лендинге блок «Подпишитесь на канал @smthrun и
+                  запустите бота @smthrun_bot» с кнопками и проверкой подписки.
+                  В VK Mini App блок скрыт всегда.
+                </span>
+              </div>
+            </div>
+            <InputSwitch
+              checked={telegramLandingEnabled}
+              disabled={busy}
+              onChange={(e) => void toggleTelegramLanding(Boolean(e.value))}
+              aria-label="Включить Telegram-блок на лендинге"
             />
           </div>
         </>

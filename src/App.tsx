@@ -273,6 +273,7 @@ export default function App() {
   const [testAccessOpen, setTestAccessOpen] = useState(false);
   const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
+  const [telegramLandingEnabled, setTelegramLandingEnabled] = useState(false);
   const [hasProAccess, setHasProAccess] = useState(false);
   const vkMini = isVkMiniApp();
   const [vkConsent, setVkConsent] = useState(() => {
@@ -339,6 +340,7 @@ export default function App() {
         setTestAccessOpen(cfg.testAccessOpen === true);
         setUltraProfilesEnabled(cfg.ultraProfilesEnabled === true);
         setProPlansEnabled(cfg.proPlansEnabled === true);
+        setTelegramLandingEnabled(cfg.telegramLandingEnabled === true);
         if (!isTelegramWebView()) document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
@@ -1071,6 +1073,7 @@ export default function App() {
           <LandingPage
             brand={brand}
             testAccessOpen={testAccessOpen}
+            telegramLandingEnabled={telegramLandingEnabled}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />
