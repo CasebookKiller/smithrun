@@ -16,6 +16,7 @@ import AppUsageCard from '../components/AppUsageCard';
 import PlanSandbox from '../components/PlanSandbox';
 import ForecastExample from '../components/ForecastExample';
 import { learnPath, withBase } from '../lib/router';
+import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
 
@@ -790,7 +791,7 @@ export default function LandingPage({
         <span>
           {brand} · беговой журнал
         </span>
-        <ChannelLinks />
+        {!isVkMiniApp() && <ChannelLinks />}
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>

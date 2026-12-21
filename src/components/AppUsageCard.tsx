@@ -5,10 +5,14 @@
 
 import AppIcon from './AppIcon';
 import UsageBrandIcon from './UsageBrandIcon';
+import { isVkMiniApp } from '../lib/miniApp';
 
 function UsageItems() {
+  const vkOnly = isVkMiniApp();
   return (
     <div className="app-usage-list">
+      {!vkOnly && (
+        <>
       <div className="app-usage-item">
         <div className="app-usage-head">
           <UsageBrandIcon brand="site" />
@@ -81,6 +85,8 @@ function UsageItems() {
           прямо в MAX. Карточки пробежек и итогов тоже доступны.
         </p>
       </div>
+        </>
+      )}
       <div className="app-usage-item">
         <div className="app-usage-head">
           <UsageBrandIcon brand="vk" />
@@ -92,19 +98,23 @@ function UsageItems() {
           >
             сообщество
           </a>
-          <span>·</span>
-          <a
-            href="https://vk.ru/app54981713"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            мини-приложение
-          </a>
+          {!vkOnly && (
+            <>
+              <span>·</span>
+              <a
+                href="https://vk.ru/app54981713"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                мини-приложение
+              </a>
+            </>
+          )}
         </div>
         <p>
-          Вход по VK-аккаунту: дневник, форма, прогноз, план и итоги в VK Mini
-          App. После одобрения модерации приложение также появится в каталоге
-          VK.
+          {vkOnly
+            ? 'Вход по VK-аккаунту: дневник, форма, прогноз, план и итоги. Новости и обновления сервиса — в сообществе.'
+            : 'Вход по VK-аккаунту: дневник, форма, прогноз, план и итоги в VK Mini App. После одобрения модерации приложение также появится в каталоге VK.'}
         </p>
       </div>
     </div>
