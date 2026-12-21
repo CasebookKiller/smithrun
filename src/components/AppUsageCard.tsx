@@ -134,18 +134,25 @@ export default function AppUsageCard({
     );
   }
   return (
-    <section className="account-card app-usage-card">
-      <div className="account-card-head">
+    <details className="account-card app-usage-card account-fold">
+      <summary className="account-card-head">
         <span className="account-title">
           <AppIcon name="campaign" size={20} /> Где открыть СмитРан
         </span>
+        <AppIcon
+          name="expand_more"
+          size={18}
+          className="account-fold-chevron"
+        />
+      </summary>
+      <div className="account-fold-body">
+        <div className="account-hint">
+          Один аккаунт для сайта и мини-приложений. Telegram, MAX и VK можно
+          привязать в разделе «Вход и безопасность» — тогда вход в
+          мини-приложении будет автоматическим.
+        </div>
+        <UsageItems />
       </div>
-      <div className="account-hint">
-        Один аккаунт для сайта и мини-приложений. Telegram, MAX и VK можно
-        привязать в разделе «Вход и безопасность» — тогда вход в мини-приложении
-        будет автоматическим.
-      </div>
-      <UsageItems />
-    </section>
+    </details>
   );
 }
