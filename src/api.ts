@@ -162,8 +162,23 @@ export interface BillingState {
   hasProAccess?: boolean;
 }
 
+export interface MaxFunnelStatus {
+  ok: true;
+  configured: boolean;
+  linked: boolean;
+  botStarted: boolean;
+  botStartedAt: string | null;
+  channelSubscribed: boolean;
+  channelCheckedAt: string | null;
+  channelUrl: string;
+  botUrl: string;
+  botUsername: string;
+  maxUsername: string | null;
+}
+
 export interface FunnelAnalytics {
   ok: true;
+  platform: 'telegram' | 'max';
   generatedAt: string;
   steps: {
     botStarted: number;
@@ -2674,6 +2689,15 @@ export const api = {
       body: JSON.stringify({}),
     });
   },
+  async accountMaxFunnel() {
+    return request<MaxFunnelStatus>('/account/max-funnel');
+  },
+  async accountMaxFunnelCheck() {
+    return request<MaxFunnelStatus>('/account/max-funnel/check', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
   async vkLogin(rawQuery: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/vk', {
       method: 'POST',
@@ -3037,6 +3061,7 @@ export const api = {
       inviteId?: string;
       sent?: boolean;
       telegramSent?: boolean;
+      maxSent?: boolean;
       alreadyInvited?: boolean;
     }>('/admin/waitlist/invite', {
       method: 'POST',
@@ -3085,8 +3110,10 @@ export const api = {
       telegramChatId: string | null;
     }>(`/admin/service-alerts${query ? `?${query}` : ''}`);
   },
-  async adminFunnelAnalytics() {
-    return request<FunnelAnalytics>('/admin/funnel/analytics');
+  async adminFunnelAnalytics(platform: 'telegram' | 'max' = 'telegram') {
+    return request<FunnelAnalytics>(
+      `/admin/funnel/analytics?platform=${encodeURIComponent(platform)}`
+    );
   },
   async adminExperiments() {
     return request<{
@@ -3309,11 +3336,14 @@ export const api = {
         requested_at?: string | null;
         invited_at?: string | null;
         invited_telegram_at?: string | null;
+        invited_max_at?: string | null;
         created_at: string;
         test_notified_at: string | null;
         launch_notified_at: string | null;
         test_telegram_notified_at?: string | null;
         launch_telegram_notified_at?: string | null;
+        test_max_notified_at?: string | null;
+        launch_max_notified_at?: string | null;
         unsubscribed_at: string | null;
       }>;
     }>('/admin/waitlist');
@@ -3332,6 +3362,8 @@ export const api = {
       failed?: number;
       telegramSent?: number;
       telegramFailed?: number;
+      maxSent?: number;
+      maxFailed?: number;
     }>('/admin/waitlist/notify', {
       method: 'POST',
       body: JSON.stringify(input),

@@ -33,11 +33,14 @@ interface WaitlistItem {
   requested_at?: string | null;
   invited_at?: string | null;
   invited_telegram_at?: string | null;
+  invited_max_at?: string | null;
   created_at: string;
   test_notified_at: string | null;
   launch_notified_at: string | null;
   test_telegram_notified_at?: string | null;
   launch_telegram_notified_at?: string | null;
+  test_max_notified_at?: string | null;
+  launch_max_notified_at?: string | null;
   unsubscribed_at: string | null;
 }
 
@@ -114,8 +117,14 @@ export default function WaitlistPanel() {
                 res.telegramFailed ? ` (ошибок ${res.telegramFailed})` : ''
               }`
             : '';
+        const maxPart =
+          res.maxSent != null
+            ? ` · MAX: ${res.maxSent}${
+                res.maxFailed ? ` (ошибок ${res.maxFailed})` : ''
+              }`
+            : '';
         setNotice(
-          `Отправлено: ${res.sent ?? 0}, ошибок: ${res.failed ?? 0}${tgPart}.`
+          `Отправлено: ${res.sent ?? 0}, ошибок: ${res.failed ?? 0}${tgPart}${maxPart}.`
         );
         await load();
       }
@@ -150,6 +159,7 @@ export default function WaitlistPanel() {
       const channels: string[] = [];
       if (res.sent) channels.push('email');
       if (res.telegramSent) channels.push('Telegram');
+      if (res.maxSent) channels.push('MAX');
       if (res.alreadyInvited) {
         setNotice(`Приглашение уже отправлялось на ${email}.`);
       } else if (channels.length > 0) {
@@ -304,6 +314,9 @@ export default function WaitlistPanel() {
                   )}
                   {item.invited_telegram_at && (
                     <i className="is-test">TG-приглашение</i>
+                  )}
+                  {item.invited_max_at && (
+                    <i className="is-test">MAX-приглашение</i>
                   )}
                   {item.wants_test && <i className="is-test">доступ</i>}
                   {item.wants_launch && <i className="is-launch">запуск</i>}

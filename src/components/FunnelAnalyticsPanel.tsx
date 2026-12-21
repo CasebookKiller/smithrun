@@ -41,6 +41,7 @@ function fmtDay(iso: string): string {
 }
 
 export default function FunnelAnalyticsPanel() {
+  const [platform, setPlatform] = useState<'telegram' | 'max'>('telegram');
   const [data, setData] = useState<FunnelAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +50,14 @@ export default function FunnelAnalyticsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.adminFunnelAnalytics();
+      const res = await api.adminFunnelAnalytics(platform);
       setData(res);
     } catch {
       setError('Не удалось загрузить аналитику воронки.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [platform]);
 
   useEffect(() => {
     void load();
@@ -97,12 +98,31 @@ export default function FunnelAnalyticsPanel() {
     <section className="account-card funnel-analytics">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="query_stats" size={20} /> Воронка Telegram
+          <AppIcon name="query_stats" size={20} /> Воронка{' '}
+          {platform === 'telegram' ? 'Telegram' : 'MAX'}
         </span>
         <Button size="small" text disabled={loading} onClick={() => void load()}>
           <AppIcon name="refresh" size={16} />
           <span>{loading ? 'Обновляем…' : 'Обновить'}</span>
         </Button>
+      </div>
+      <div className="owner-tabs owner-subtabs" style={{ marginBottom: '0.4rem' }}>
+        <button
+          type="button"
+          className={`owner-tab${platform === 'telegram' ? ' is-active' : ''}`}
+          onClick={() => setPlatform('telegram')}
+        >
+          <AppIcon name="send" size={15} />
+          <span>Telegram</span>
+        </button>
+        <button
+          type="button"
+          className={`owner-tab${platform === 'max' ? ' is-active' : ''}`}
+          onClick={() => setPlatform('max')}
+        >
+          <AppIcon name="hub" size={15} />
+          <span>MAX</span>
+        </button>
       </div>
       <div className="account-hint">
         Конверсия по шагам: запуск бота → подписка на канал → бонус. Счёт по
@@ -120,11 +140,13 @@ export default function FunnelAnalyticsPanel() {
           <b>{data.steps.channelSubscribed}</b>
           <small>{data.conversion.startToSubscribed}% от запуска</small>
         </div>
-        <div className="funnel-stat">
-          <span>Получили бонус</span>
-          <b>{data.steps.bonusGranted}</b>
-          <small>{data.conversion.subscribedToBonus}% от подписки</small>
-        </div>
+        {platform === 'telegram' && (
+          <div className="funnel-stat">
+            <span>Получили бонус</span>
+            <b>{data.steps.bonusGranted}</b>
+            <small>{data.conversion.subscribedToBonus}% от подписки</small>
+          </div>
+        )}
         <div className="funnel-stat">
           <span>Приглашений отправлено</span>
           <b>{data.steps.invitesSent}</b>
@@ -135,12 +157,16 @@ export default function FunnelAnalyticsPanel() {
         <span>
           Запуск → подписка: <b>{data.conversion.startToSubscribed}%</b>
         </span>
-        <span>
-          Подписка → бонус: <b>{data.conversion.subscribedToBonus}%</b>
-        </span>
-        <span>
-          Запуск → бонус: <b>{data.conversion.startToBonus}%</b>
-        </span>
+        {platform === 'telegram' && (
+          <>
+            <span>
+              Подписка → бонус: <b>{data.conversion.subscribedToBonus}%</b>
+            </span>
+            <span>
+              Запуск → бонус: <b>{data.conversion.startToBonus}%</b>
+            </span>
+          </>
+        )}
       </div>
 
       <div className="account-subtitle">По дням (30 дней)</div>
@@ -160,10 +186,12 @@ export default function FunnelAnalyticsPanel() {
                   <i className="funnel-bar is-sub" style={{ width: `${Math.round((item.channelSubscribed / maxDaily) * 100)}%` }} />
                   <span>{item.channelSubscribed} подписка</span>
                 </div>
-                <div className="funnel-bar-row">
-                  <i className="funnel-bar is-bonus" style={{ width: `${Math.round((item.bonusGranted / maxDaily) * 100)}%` }} />
-                  <span>{item.bonusGranted} бонус</span>
-                </div>
+                {platform === 'telegram' && (
+                  <div className="funnel-bar-row">
+                    <i className="funnel-bar is-bonus" style={{ width: `${Math.round((item.bonusGranted / maxDaily) * 100)}%` }} />
+                    <span>{item.bonusGranted} бонус</span>
+                  </div>
+                )}
               </div>
             </div>
           ))}
