@@ -127,6 +127,79 @@ const COVERS = [
   },
 ];
 
+const TERM_COVERS = [
+  {
+    slug: 'tempovaya-trenirovka',
+    kicker: 'ТЕРМИН',
+    title: ['Темповая', 'тренировка'],
+    subtitle: 'Ровная работа в уверенно тяжёлом темпе',
+    art: 'lactate',
+  },
+  {
+    slug: 'intervalnaya-trenirovka',
+    kicker: 'ТЕРМИН',
+    title: ['Интервальная', 'тренировка'],
+    subtitle: 'Отрезки с восстановлением между ними',
+    art: 'intervals',
+  },
+  {
+    slug: 'vosstanovitelnaya-trenirovka',
+    kicker: 'ТЕРМИН',
+    title: ['Восстановительная', 'тренировка'],
+    subtitle: 'Лёгкий бег, который помогает восстановиться',
+    art: 'readiness',
+  },
+  {
+    slug: 'nedelnyy-obyom',
+    kicker: 'ТЕРМИН',
+    title: ['Недельный', 'объём'],
+    subtitle: 'Сумма километров за неделю',
+    art: 'year',
+  },
+  {
+    slug: 'lichnyy-rekord',
+    kicker: 'ТЕРМИН',
+    title: ['Личный рекорд', '(PB)'],
+    subtitle: 'Лучший результат на дистанции',
+    art: 'races',
+  },
+  {
+    slug: 'begovoy-dnevnik',
+    kicker: 'ТЕРМИН',
+    title: ['Беговой', 'дневник'],
+    subtitle: 'Короткие заметки после пробежки',
+    art: 'diary',
+  },
+  {
+    slug: 'korrektirovka-plana',
+    kicker: 'ТЕРМИН',
+    title: ['Корректировка', 'плана'],
+    subtitle: 'Пересборка плана под текущую форму',
+    art: 'plan',
+  },
+  {
+    slug: 'statusy-trenirovok-v-plane',
+    kicker: 'ТЕРМИН',
+    title: ['Статусы', 'тренировок'],
+    subtitle: 'Выполнено, пропущено, отдых, перенесено',
+    art: 'missed',
+  },
+  {
+    slug: 'pikovyy-obyom',
+    kicker: 'ТЕРМИН',
+    title: ['Пиковый', 'объём'],
+    subtitle: 'Максимальный километраж перед тейпером',
+    art: 'peak',
+  },
+  {
+    slug: 'shkala-borga',
+    kicker: 'ТЕРМИН',
+    title: ['Шкала Борга'],
+    subtitle: 'Оценка усилия по ощущениям',
+    art: 'scale',
+  },
+];
+
 function esc(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -245,6 +318,31 @@ function art(kind) {
         ${stroke('M314 184 L384 58 L398 74 L328 200 L302 206 Z', C.gold, 5)}
         ${stroke('M306 178 L334 194', C.goldSoft, 4)}
         ${stroke('M60 184 L76 198 L108 154', C.gold, 7)}`;
+    case 'intervals':
+      return `
+        ${stroke('M8 196 H392', C.line, 3)}
+        ${[34, 106, 178, 250, 322]
+          .map(
+            (x, i) =>
+              `<rect x="${x}" y="${74 - (i % 2) * 10}" width="44" height="${118 + (i % 2) * 10}" rx="13" fill="${i === 2 ? C.goldSoft : C.gold}" opacity="${i === 2 ? 1 : 0.82}"/>`
+          )
+          .join('')}
+        ${stroke('M12 210 H388', C.dim, 3, 'stroke-dasharray="6 10"')}`;
+    case 'peak':
+      return `
+        ${stroke('M8 198 H392', C.line, 3)}
+        ${stroke('M8 198 C90 194 140 160 200 112 C250 72 286 42 320 48 C356 54 372 112 394 156', C.gold, 8)}
+        <line x1="320" y1="22" x2="320" y2="198" stroke="${C.muted}" stroke-width="3" stroke-dasharray="10 12"/>
+        ${dot(320, 48, 11, C.goldSoft)}`;
+    case 'scale':
+      return `
+        ${stroke('M10 210 H392', C.line, 3)}
+        ${Array.from({ length: 10 }, (_, i) => {
+          const h = 18 + i * 17;
+          const x = 14 + i * 38;
+          const fill = i === 6 || i === 7 ? C.gold : i === 9 ? C.goldSoft : C.line;
+          return `<rect x="${x}" y="${210 - h}" width="24" height="${h}" rx="6" fill="${fill}"/>`;
+        }).join('')}`;
     case 'news':
     default:
       return `
@@ -308,7 +406,11 @@ function wideSvg(item, logoDataUri) {
   <image href="${logoDataUri}" x="60" y="40" width="42" height="47"/>
   <text x="116" y="75" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="27" font-weight="700">СмитРан</text>
   <text x="1140" y="66" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" letter-spacing="3.5">${esc(item.kicker)}</text>
-  <text x="1140" y="94" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="18" letter-spacing="1.5">${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}</text>
+  <text x="1140" y="94" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="18" letter-spacing="1.5">${
+    item.series === 'term'
+      ? 'ЭНЦИКЛОПЕДИЯ'
+      : `${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}`
+  }</text>
 
   <rect x="60" y="150" width="52" height="5" rx="2.5" fill="${C.gold}"/>
 
@@ -344,7 +446,11 @@ function tallSvg(item, logoDataUri) {
   <image href="${logoDataUri}" x="70" y="54" width="54" height="61"/>
   <text x="140" y="99" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="36" font-weight="700">СмитРан</text>
   <text x="1010" y="88" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" letter-spacing="4">${esc(item.kicker)}</text>
-  <text x="1010" y="120" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}</text>
+  <text x="1010" y="120" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${
+    item.series === 'term'
+      ? 'ЭНЦИКЛОПЕДИЯ'
+      : `${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}`
+  }</text>
 
   <rect x="72" y="240" width="58" height="6" rx="3" fill="${C.gold}"/>
 
@@ -428,6 +534,16 @@ async function main() {
       w: 1080,
       h: 1350,
       name: `${item.slug}-tall.png`,
+    });
+  }
+  for (const item of TERM_COVERS) {
+    if (only && item.slug !== only) continue;
+    jobs.push({
+      svg: wideSvg({ ...item, series: 'term' }, logoDataUri),
+      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
+      w: 1200,
+      h: 630,
+      name: `${item.slug}-wide.png`,
     });
   }
   // По 4 параллельных Chrome — быстрее и без перегрузки.
