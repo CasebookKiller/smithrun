@@ -36,6 +36,7 @@ import AnalysisSummary from '../components/AnalysisSummary';
 import TotalsPanel from '../components/TotalsPanel';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtDay, fmtShort, km } from '../lib/format';
+import { learnPath } from '../lib/router';
 import { haptic } from '../lib/haptics';
 import LogoSpinner from '../components/LogoSpinner';
 
@@ -726,6 +727,11 @@ export default function TrainingPage({
                       С RPE модель калибрует зоны и точнее прогнозирует темп.
                       Без оценки пробежка считается лёгкой по умолчанию.
                     </p>
+                    <p className="rpe-why-more">
+                      <a className="term-link" href={learnPath('rpe')}>
+                        Подробнее о RPE в энциклопедии →
+                      </a>
+                    </p>
                   </div>
                 )}
               </div>
@@ -1009,7 +1015,12 @@ export default function TrainingPage({
                 detail.summary.gapPace !== detail.summary.paceSecPerKm && (
                   <div>
                     <b>{fmt(detail.summary.gapPace)}/км</b>
-                    <span>GAP с рельефом</span>
+                    <span>
+                      <a className="term-link" href={learnPath('gap')}>
+                        GAP
+                      </a>{' '}
+                      с рельефом
+                    </span>
                   </div>
                 )}
             </div>

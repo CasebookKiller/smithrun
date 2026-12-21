@@ -16,6 +16,7 @@ import {
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 import { fmtDay, fmtSec, fmtShort } from '../lib/format';
+import { learnPath } from '../lib/router';
 
 const STANDARD_DISTANCES: Array<{ d: number; label: string }> = [
   { d: 400, label: '400 м' },
@@ -281,6 +282,14 @@ export default function BestEffortsPanel() {
             <div className="efforts-model-head">
               <AppIcon name="timeline" size={18} />
               <b>Критическая скорость и запас D′</b>
+              <a
+                className="dash-info-chip"
+                href={learnPath('critical-speed')}
+                title="Что такое критическая скорость и D′"
+                aria-label="Что такое критическая скорость и D′"
+              >
+                ?
+              </a>
               <span className="fitness-muted">
                 линейная модель D = D′ + CS·T по якорям{' '}
                 {model.anchorDistances.map(distLabel).join(', ')}

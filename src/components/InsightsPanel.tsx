@@ -16,6 +16,7 @@ import {
   type TrainingStatusData,
 } from '../api';
 import LogoSpinner from './LogoSpinner';
+import { learnPath } from '../lib/router';
 
 function fmtPace(sec: number | null): string {
   if (sec == null || !Number.isFinite(sec)) return '—';
@@ -153,8 +154,12 @@ export default function InsightsPanel({
           <div>
             <h2 className="fitness-title">Показатели формы</h2>
             <p className="fitness-sub">
-              Готовность к марафону, эффективный VO2max (VDOT), состояние
-              формы и сравнение сезонов — локальный расчёт СмитРан.
+              Готовность к марафону, эффективный{' '}
+              <a className="term-link" href={learnPath('vo2max')}>
+                VO2max
+              </a>{' '}
+              (VDOT), состояние формы и сравнение сезонов — локальный расчёт
+              СмитРан.
             </p>
           </div>
         </div>

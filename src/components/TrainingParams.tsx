@@ -13,6 +13,7 @@ import {
   type DayKey,
 } from '../api';
 import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
+import { learnPath } from '../lib/router';
 import AppIcon from './AppIcon';
 
 const ALL_DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -463,7 +464,10 @@ export default function TrainingParams({
                 ))}
               </div>
               <span className="param-hint">
-                {deloadPatternHint(settings.deloadPattern)}
+                {deloadPatternHint(settings.deloadPattern)}{' '}
+                <a className="term-link" href={learnPath('deload')}>
+                  Что такое разгрузочная неделя
+                </a>
               </span>
             </div>
 
@@ -484,9 +488,17 @@ export default function TrainingParams({
                 ))}
               </div>
               <span className="param-hint">
-                {settings.periodization === 'block'
-                  ? 'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
-                  : 'База → развитие → пик → тейпер; классическая последовательная подготовка'}
+                {settings.periodization === 'block' ? (
+                  'Блоки: накопление → трансмутация → реализация; меньше качества в накоплении, объём снижается в реализации'
+                ) : (
+                  <>
+                    База → развитие → пик →{' '}
+                    <a className="term-link" href={learnPath('taper')}>
+                      тейпер
+                    </a>
+                    ; классическая последовательная подготовка
+                  </>
+                )}
               </span>
             </div>
 

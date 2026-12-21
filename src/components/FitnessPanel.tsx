@@ -14,6 +14,7 @@ import {
 } from '../api';
 import LogoSpinner from './LogoSpinner';
 import { fmtShort } from '../lib/format';
+import { learnPath } from '../lib/router';
 
 function num(value: number, digits = 1): string {
   return value.toFixed(digits).replace('.', ',');
@@ -213,7 +214,11 @@ export default function FitnessPanel({
             <h2 className="fitness-title">Нагрузка</h2>
             <p className="fitness-sub">
               Собственный расчёт СмитРан: HRSS/TRIMP по пульсу, CTL за 42 дня,
-              ATL за 7 дней, TSB = CTL − ATL.
+              ATL за 7 дней,{' '}
+              <a className="term-link" href={learnPath('tsb')}>
+                TSB
+              </a>{' '}
+              = CTL − ATL.
             </p>
           </div>
           <div className="fitness-range" role="group" aria-label="Период">

@@ -15,6 +15,7 @@ import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import PlanBoard from '../components/PlanBoard';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
+import { learnPath } from '../lib/router';
 
 interface Props {
   isOwner: boolean;
@@ -531,7 +532,15 @@ export function GlobalPlanView({
                       <div className="plan-revise">
                         <span>
                           Пропущено {saved.progress?.missed} — скорректируем
-                          только текущую и будущие недели, без догонялок.
+                          только текущую и будущие недели, без догонялок.{' '}
+                          <a
+                            className="dash-info-chip"
+                            href={learnPath('korrektirovka-plana')}
+                            title="Что такое корректировка плана"
+                            aria-label="Что такое корректировка плана"
+                          >
+                            ?
+                          </a>
                         </span>
                         <Button
                           size="small"

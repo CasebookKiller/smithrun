@@ -158,6 +158,28 @@
   margin-bottom: 1rem;
 }
 
+/* Термин в поясняющем тексте приложения — ненавязчивая ссылка в энциклопедию */
+.term-link {
+  color: var(--sr-gold);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--sr-border-gold);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.term-link:hover,
+.term-link:focus-visible {
+  color: var(--sr-gold-hover);
+  border-bottom-color: var(--sr-gold-hover);
+}
+
+.term-link:focus-visible {
+  outline: 2px solid var(--sr-gold);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .ui-notice--success {
   border-color: var(--sr-success-border);
   background: var(--sr-success-bg);

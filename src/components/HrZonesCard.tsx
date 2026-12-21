@@ -5,7 +5,7 @@
 import { useState } from 'react';
 
 import AppIcon from './AppIcon';
-import { withBase } from '../lib/router';
+import { learnPath, withBase } from '../lib/router';
 
 // Названия зон как в Zepp: от лёгкой к МПК.
 const ZONES = [
@@ -232,8 +232,14 @@ export default function HrZonesCard({
       </div>
 
       <div className="dash-metric-note">
-        «Карвонен» = (наблюдаемый HRmax − пульс покоя) × % + пульс покоя.
-        «Танака» = простой процент от HRmax по формуле 208 − 0,7 × возраст.
+        <a className="term-link" href={learnPath('karvonen')}>
+          «Карвонен»
+        </a>{' '}
+        = (наблюдаемый HRmax − пульс покоя) × % + пульс покоя.{' '}
+        <a className="term-link" href={learnPath('tanaka')}>
+          «Танака»
+        </a>{' '}
+        = простой процент от HRmax по формуле 208 − 0,7 × возраст.
         {!showKarvonen
           ? ' Для Карвонена нужен замер пульса покоя — пока показан доступный расчёт.'
           : ''}
