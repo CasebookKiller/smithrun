@@ -81,6 +81,7 @@ export default function LandingPage({
 }) {
   const [articles, setArticles] = useState<KnowledgeItem[]>([]);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [waitlistStep, setWaitlistStep] = useState(0);
   const [waitlistEmail, setWaitlistEmail] = useState('');
   const [wantsTest, setWantsTest] = useState(true);
   const [wantsLaunch, setWantsLaunch] = useState(true);
@@ -143,15 +144,41 @@ export default function LandingPage({
   };
 
   const openWaitlist = () => {
+    setWaitlistStep(0);
     setWaitlistNotice(null);
     setWaitlistError(null);
     setWaitlistOpen(true);
     if (!challenge && !(testAccessOpen && requestSent)) void loadChallenge();
   };
 
+  const WAITLIST_STEPS = [
+    { title: 'Контакты', hint: 'Куда прислать приглашение' },
+    { title: 'Часы', hint: 'С каких устройств бегаете' },
+    { title: 'Опыт и старты', hint: 'Что уже бегали' },
+    { title: 'Тренировки', hint: 'Режим и чем можете помочь' },
+  ];
+
+  const nextWaitlistStep = () => {
+    if (
+      waitlistStep === 0 &&
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(waitlistEmail.trim())
+    ) {
+      setWaitlistError('Проверьте email.');
+      return;
+    }
+    setWaitlistError(null);
+    setWaitlistStep((value) => Math.min(WAITLIST_STEPS.length - 1, value + 1));
+  };
+
+  const prevWaitlistStep = () => {
+    setWaitlistError(null);
+    setWaitlistStep((value) => Math.max(0, value - 1));
+  };
+
   const subscribe = async () => {
     const email = waitlistEmail.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setWaitlistStep(0);
       setWaitlistError('Проверьте email.');
       return;
     }
@@ -469,163 +496,292 @@ export default function LandingPage({
           </div>
         ) : (
         <div className="landing-waitlist">
-          <p>
-            {testAccessOpen
-              ? 'Ранний доступ — тестовая волна. Расскажите о часах, опыте и стартах: так мы поймём, какие устройства проверять, и пришлём приглашение, если подходите.'
-              : 'Напишем, когда откроем ранний доступ и когда приложение запустится. Без спама.'}
-          </p>
-          <label className="landing-waitlist-field">
-            <span>Email</span>
-            <InputText
-              value={waitlistEmail}
-              onChange={(event) => setWaitlistEmail(event.target.value)}
-              placeholder="you@example.com"
-              inputMode="email"
-              autoComplete="email"
-            />
-          </label>
           {testAccessOpen ? (
             <>
-              <label className="landing-waitlist-field">
-                <span>Часы</span>
-                <Dropdown
-                  value={watchBrand}
-                  options={WATCH_OPTIONS}
-                  onChange={(event) => setWatchBrand(event.value)}
-                />
-              </label>
-              <label className="landing-waitlist-field">
-                <span>Модель (если знаете)</span>
-                <InputText
-                  value={watchModel}
-                  onChange={(event) => setWatchModel(event.target.value)}
-                  placeholder="Например, Forerunner 265"
-                />
-              </label>
-              <label className="landing-waitlist-field">
-                <span>Опыт в беге</span>
-                <Dropdown
-                  value={experience}
-                  options={EXPERIENCE_OPTIONS}
-                  onChange={(event) => setExperience(event.value)}
-                />
-              </label>
-              <div className="landing-waitlist-field">
-                <span>Старты</span>
-                <div className="survey-checks">
-                  {RACE_OPTIONS.map((option) => (
-                    <label key={option.value} className="survey-check">
-                      <Checkbox
-                        checked={races.includes(option.value)}
-                        onChange={(event) =>
-                          toggleRace(option.value, Boolean(event.checked))
-                        }
-                      />
-                      <span>{option.label}</span>
-                    </label>
-                  ))}
+              <div className="landing-waitlist-progress">
+                <div className="landing-waitlist-progress-top">
+                  <b>
+                    Шаг {waitlistStep + 1} из {WAITLIST_STEPS.length} ·{' '}
+                    {WAITLIST_STEPS[waitlistStep].title}
+                  </b>
+                  <span>{WAITLIST_STEPS[waitlistStep].hint}</span>
+                </div>
+                <div
+                  className="landing-waitlist-progress-bar"
+                  aria-hidden="true"
+                >
+                  <span
+                    style={{
+                      width: `${
+                        ((waitlistStep + 1) / WAITLIST_STEPS.length) * 100
+                      }%`,
+                    }}
+                  />
                 </div>
               </div>
-              <label className="landing-waitlist-field">
-                <span>Тренировок в неделю</span>
-                <Dropdown
-                  value={weekly}
-                  options={WEEKLY_OPTIONS}
-                  onChange={(event) => setWeekly(event.value)}
-                />
-              </label>
-              <label className="landing-waitlist-field">
-                <span>Чем можете помочь проекту</span>
-                <InputTextarea
-                  value={helpMessage}
-                  onChange={(event) => setHelpMessage(event.target.value)}
-                  rows={3}
-                  autoResize
-                  placeholder="Например: готов тестировать импорт с Polar, писать разборы, звать клуб"
-                />
-              </label>
+
+              {waitlistStep === 0 && (
+                <label className="landing-waitlist-field">
+                  <span>Email</span>
+                  <InputText
+                    value={waitlistEmail}
+                    onChange={(event) => {
+                      setWaitlistEmail(event.target.value);
+                      if (waitlistError) setWaitlistError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') nextWaitlistStep();
+                    }}
+                    placeholder="you@example.com"
+                    inputMode="email"
+                    autoComplete="email"
+                  />
+                  <small className="landing-waitlist-note">
+                    На него пришлём приглашение, когда откроется доступ.
+                  </small>
+                </label>
+              )}
+
+              {waitlistStep === 1 && (
+                <>
+                  <label className="landing-waitlist-field">
+                    <span>Часы</span>
+                    <Dropdown
+                      value={watchBrand}
+                      options={WATCH_OPTIONS}
+                      onChange={(event) => setWatchBrand(event.value)}
+                    />
+                  </label>
+                  <label className="landing-waitlist-field">
+                    <span>Модель (если знаете)</span>
+                    <InputText
+                      value={watchModel}
+                      onChange={(event) => setWatchModel(event.target.value)}
+                      placeholder="Например, Forerunner 265"
+                    />
+                  </label>
+                </>
+              )}
+
+              {waitlistStep === 2 && (
+                <>
+                  <label className="landing-waitlist-field">
+                    <span>Опыт в беге</span>
+                    <Dropdown
+                      value={experience}
+                      options={EXPERIENCE_OPTIONS}
+                      onChange={(event) => setExperience(event.value)}
+                    />
+                  </label>
+                  <div className="landing-waitlist-field">
+                    <span>Старты</span>
+                    <div className="survey-checks">
+                      {RACE_OPTIONS.map((option) => (
+                        <label key={option.value} className="survey-check">
+                          <Checkbox
+                            checked={races.includes(option.value)}
+                            onChange={(event) =>
+                              toggleRace(option.value, Boolean(event.checked))
+                            }
+                          />
+                          <span>{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {waitlistStep === 3 && (
+                <>
+                  <label className="landing-waitlist-field">
+                    <span>Тренировок в неделю</span>
+                    <Dropdown
+                      value={weekly}
+                      options={WEEKLY_OPTIONS}
+                      onChange={(event) => setWeekly(event.value)}
+                    />
+                  </label>
+                  <label className="landing-waitlist-field">
+                    <span>Чем можете помочь проекту</span>
+                    <InputTextarea
+                      value={helpMessage}
+                      onChange={(event) => setHelpMessage(event.target.value)}
+                      rows={3}
+                      autoResize
+                      placeholder="Например: готов тестировать импорт с Polar, писать разборы, звать клуб"
+                    />
+                  </label>
+                  <div className="waitlist-captcha">
+                    <span className="waitlist-captcha-label">
+                      <AppIcon name="verified_user" size={16} />
+                      Проверка «не робот»
+                    </span>
+                    {challengeLoading ? (
+                      <span className="waitlist-captcha-question">
+                        Загружаем…
+                      </span>
+                    ) : challenge ? (
+                      <div className="waitlist-captcha-row">
+                        <span className="waitlist-captcha-question">
+                          Сколько будет {challenge.question}?
+                        </span>
+                        <InputText
+                          value={challengeAnswer}
+                          onChange={(event) =>
+                            setChallengeAnswer(
+                              event.target.value.replace(/[^0-9-]/g, '')
+                            )
+                          }
+                          inputMode="numeric"
+                          aria-label="Ответ на проверку"
+                          className="waitlist-captcha-input"
+                        />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="waitlist-captcha-retry"
+                        onClick={() => void loadChallenge()}
+                      >
+                        Загрузить проверку заново
+                      </button>
+                    )}
+                  </div>
+                  <p className="landing-waitlist-privacy">
+                    Email нужен для ответа по анкете. Данные видит только
+                    команда «СмитРан».
+                  </p>
+                </>
+              )}
+
+              {waitlistNotice && (
+                <div className="landing-waitlist-ok">{waitlistNotice}</div>
+              )}
+              {waitlistError && (
+                <div className="landing-waitlist-error">{waitlistError}</div>
+              )}
+
+              <div className="landing-waitlist-actions">
+                {waitlistStep > 0 ? (
+                  <Button
+                    text
+                    onClick={prevWaitlistStep}
+                    disabled={waitlistBusy}
+                  >
+                    <AppIcon name="chevron_left" size={16} />
+                    <span>Назад</span>
+                  </Button>
+                ) : null}
+                {waitlistStep < WAITLIST_STEPS.length - 1 ? (
+                  <Button onClick={nextWaitlistStep}>
+                    <span>Далее</span>
+                    <AppIcon name="chevron_right" size={16} />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => void subscribe()}
+                    disabled={waitlistBusy}
+                  >
+                    {waitlistBusy ? 'Отправляем…' : 'Отправить анкету'}
+                  </Button>
+                )}
+                <Button
+                  text
+                  disabled={waitlistBusy}
+                  onClick={() => setWaitlistOpen(false)}
+                >
+                  Закрыть
+                </Button>
+              </div>
             </>
           ) : (
             <>
+              <p>
+                Напишем, когда откроем ранний доступ и когда приложение
+                запустится. Без спама.
+              </p>
+              <label className="landing-waitlist-field">
+                <span>Email</span>
+                <InputText
+                  value={waitlistEmail}
+                  onChange={(event) => setWaitlistEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  inputMode="email"
+                  autoComplete="email"
+                />
+              </label>
               <label className="landing-waitlist-check">
                 <Checkbox
                   checked={wantsTest}
-              onChange={(event) => setWantsTest(Boolean(event.checked))}
-            />
-            <span>Сообщить об открытии раннего доступа</span>
-          </label>
-          <label className="landing-waitlist-check">
-            <Checkbox
-              checked={wantsLaunch}
-              onChange={(event) => setWantsLaunch(Boolean(event.checked))}
-            />
-            <span>Сообщить о запуске приложения</span>
-          </label>
+                  onChange={(event) => setWantsTest(Boolean(event.checked))}
+                />
+                <span>Сообщить об открытии раннего доступа</span>
+              </label>
+              <label className="landing-waitlist-check">
+                <Checkbox
+                  checked={wantsLaunch}
+                  onChange={(event) => setWantsLaunch(Boolean(event.checked))}
+                />
+                <span>Сообщить о запуске приложения</span>
+              </label>
+              <div className="waitlist-captcha">
+                <span className="waitlist-captcha-label">
+                  <AppIcon name="verified_user" size={16} />
+                  Проверка «не робот»
+                </span>
+                {challengeLoading ? (
+                  <span className="waitlist-captcha-question">Загружаем…</span>
+                ) : challenge ? (
+                  <div className="waitlist-captcha-row">
+                    <span className="waitlist-captcha-question">
+                      Сколько будет {challenge.question}?
+                    </span>
+                    <InputText
+                      value={challengeAnswer}
+                      onChange={(event) =>
+                        setChallengeAnswer(
+                          event.target.value.replace(/[^0-9-]/g, '')
+                        )
+                      }
+                      inputMode="numeric"
+                      aria-label="Ответ на проверку"
+                      className="waitlist-captcha-input"
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="waitlist-captcha-retry"
+                    onClick={() => void loadChallenge()}
+                  >
+                    Загрузить проверку заново
+                  </button>
+                )}
+              </div>
+              <p className="landing-waitlist-privacy">
+                Email нужен только для этих писем. Отписаться можно в любом
+                письме.
+              </p>
+              {waitlistNotice && (
+                <div className="landing-waitlist-ok">{waitlistNotice}</div>
+              )}
+              {waitlistError && (
+                <div className="landing-waitlist-error">{waitlistError}</div>
+              )}
+              <div className="landing-waitlist-actions">
+                <Button
+                  onClick={() => void subscribe()}
+                  disabled={waitlistBusy}
+                >
+                  {waitlistBusy ? 'Отправляем…' : 'Подписаться'}
+                </Button>
+                <Button text onClick={() => setWaitlistOpen(false)}>
+                  Закрыть
+                </Button>
+              </div>
             </>
           )}
-          <div className="waitlist-captcha">
-            <span className="waitlist-captcha-label">
-              <AppIcon name="verified_user" size={16} />
-              Проверка «не робот»
-            </span>
-            {challengeLoading ? (
-              <span className="waitlist-captcha-question">Загружаем…</span>
-            ) : challenge ? (
-              <div className="waitlist-captcha-row">
-                <span className="waitlist-captcha-question">
-                  Сколько будет {challenge.question}?
-                </span>
-                <InputText
-                  value={challengeAnswer}
-                  onChange={(event) =>
-                    setChallengeAnswer(
-                      event.target.value.replace(/[^0-9-]/g, '')
-                    )
-                  }
-                  inputMode="numeric"
-                  aria-label="Ответ на проверку"
-                  className="waitlist-captcha-input"
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="waitlist-captcha-retry"
-                onClick={() => void loadChallenge()}
-              >
-                Загрузить проверку заново
-              </button>
-            )}
-          </div>
-          <p className="landing-waitlist-privacy">
-            {testAccessOpen
-              ? 'Email нужен для ответа по анкете. Данные видит только команда «СмитРан».'
-              : 'Email нужен только для этих писем. Отписаться можно в любом письме.'}
-          </p>
-          {waitlistNotice && (
-            <div className="landing-waitlist-ok">{waitlistNotice}</div>
-          )}
-          {waitlistError && (
-            <div className="landing-waitlist-error">{waitlistError}</div>
-          )}
-          <div className="landing-waitlist-actions">
-            <Button
-              onClick={() => void subscribe()}
-              disabled={waitlistBusy}
-            >
-              {waitlistBusy
-                ? 'Отправляем…'
-                : testAccessOpen
-                  ? 'Отправить анкету'
-                  : 'Подписаться'}
-            </Button>
-            <Button
-              text
-              onClick={() => setWaitlistOpen(false)}
-            >
-              Закрыть
-            </Button>
-          </div>
         </div>
         )}
       </Dialog>

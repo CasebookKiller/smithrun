@@ -3,6 +3,7 @@
 // Анкета раннего доступа внутри Mini App (Telegram / MAX / VK):
 // пользователь ещё не зарегистрирован, но платформа уже передала
 // проверенный идентификатор. Анкета сохраняется вместе с platform ID.
+// Заполняется по шагам — каждый шаг помещается на экран.
 
 import { useState } from 'react';
 import { Button } from 'primereact/button';
@@ -55,6 +56,13 @@ const PLATFORM_LABELS: Record<EarlyAccessPlatform, string> = {
   vk: 'VK',
 };
 
+const STEPS = [
+  { title: 'Контакты', hint: 'Куда прислать приглашение' },
+  { title: 'Часы', hint: 'С каких устройств бегаете' },
+  { title: 'Опыт и старты', hint: 'Что уже бегали' },
+  { title: 'Тренировки', hint: 'Режим и чем можете помочь' },
+];
+
 export default function MiniAppEarlyAccessDialog({
   visible,
   brand,
@@ -72,6 +80,7 @@ export default function MiniAppEarlyAccessDialog({
   onHide: () => void;
   onLogin: () => void;
 }) {
+  const [step, setStep] = useState(0);
   const [email, setEmail] = useState('');
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
@@ -93,9 +102,26 @@ export default function MiniAppEarlyAccessDialog({
     });
   };
 
+  const emailValid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+
+  const next = () => {
+    if (step === 0 && !emailValid) {
+      setError('Проверьте email.');
+      return;
+    }
+    setError(null);
+    setStep((value) => Math.min(STEPS.length - 1, value + 1));
+  };
+
+  const back = () => {
+    setError(null);
+    setStep((value) => Math.max(0, value - 1));
+  };
+
   const submit = async () => {
     const trimmed = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed)) {
+      setStep(0);
       setError('Проверьте email.');
       return;
     }
@@ -135,6 +161,13 @@ export default function MiniAppEarlyAccessDialog({
     >
       <div className="mini-access-body">
         <div className="mini-access-head">
+          <button
+            type="button"
+            className="mini-access-later"
+            onClick={onHide}
+          >
+            Позже
+          </button>
           <span className="mini-access-kicker">
             <AppIcon name="rocket_launch" size={16} /> Ранний доступ ·{' '}
             {PLATFORM_LABELS[platform]}
@@ -142,9 +175,8 @@ export default function MiniAppEarlyAccessDialog({
           <h2>{brand}: заявка на ранний доступ</h2>
           <p>
             {displayName ? `${displayName}, ` : ''}
-            расскажите о себе — мы получим ваш идентификатор в{' '}
-            {PLATFORM_LABELS[platform]} и пришлём приглашение, когда откроется
-            доступ. Логин и пароль не нужны.
+            короткая анкета в {STEPS.length} шага — пришлём приглашение, когда
+            откроется доступ. Логин и пароль не нужны.
           </p>
         </div>
 
@@ -162,97 +194,167 @@ export default function MiniAppEarlyAccessDialog({
           </div>
         ) : (
           <>
+            <div className="mini-access-progress">
+              <div className="mini-access-progress-top">
+                <b>
+                  Шаг {step + 1} из {STEPS.length} · {STEPS[step].title}
+                </b>
+                <span>{STEPS[step].hint}</span>
+              </div>
+              <div className="mini-access-progress-bar" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${((step + 1) / STEPS.length) * 100}%`,
+                  }}
+                />
+              </div>
+            </div>
+
             {error && (
               <div className="login-error" role="alert">
                 {error}
               </div>
             )}
-            <label className="mini-access-field">
-              <span>Email</span>
-              <InputText
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                inputMode="email"
-                autoComplete="email"
-                className="w-full"
-              />
-            </label>
-            <label className="mini-access-field">
-              <span>Часы</span>
-              <Dropdown
-                value={watchBrand}
-                options={WATCH_OPTIONS}
-                onChange={(event) => setWatchBrand(event.value)}
-                className="w-full"
-              />
-            </label>
-            <label className="mini-access-field">
-              <span>Модель часов (если знаете)</span>
-              <InputText
-                value={watchModel}
-                onChange={(event) => setWatchModel(event.target.value)}
-                placeholder="Например, Forerunner 265"
-                className="w-full"
-              />
-            </label>
-            <label className="mini-access-field">
-              <span>Опыт в беге</span>
-              <Dropdown
-                value={experience}
-                options={EXPERIENCE_OPTIONS}
-                onChange={(event) => setExperience(event.value)}
-                className="w-full"
-              />
-            </label>
-            <div className="mini-access-field">
-              <span>Старты</span>
-              <div className="survey-checks">
-                {RACE_OPTIONS.map((option) => (
-                  <label key={option.value} className="survey-check">
-                    <Checkbox
-                      checked={races.includes(option.value)}
-                      onChange={(event) =>
-                        toggleRace(option.value, Boolean(event.checked))
-                      }
+
+            <div className="mini-access-step">
+              {step === 0 && (
+                <label className="mini-access-field">
+                  <span>Email</span>
+                  <InputText
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      if (error) setError(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') next();
+                    }}
+                    placeholder="you@example.com"
+                    inputMode="email"
+                    autoComplete="email"
+                    className="w-full"
+                  />
+                  <small className="mini-access-note">
+                    На него пришлём приглашение, когда откроется доступ.
+                  </small>
+                </label>
+              )}
+
+              {step === 1 && (
+                <>
+                  <label className="mini-access-field">
+                    <span>Часы</span>
+                    <Dropdown
+                      value={watchBrand}
+                      options={WATCH_OPTIONS}
+                      onChange={(event) => setWatchBrand(event.value)}
+                      className="w-full"
                     />
-                    <span>{option.label}</span>
                   </label>
-                ))}
-              </div>
+                  <label className="mini-access-field">
+                    <span>Модель часов (если знаете)</span>
+                    <InputText
+                      value={watchModel}
+                      onChange={(event) => setWatchModel(event.target.value)}
+                      placeholder="Например, Forerunner 265"
+                      className="w-full"
+                    />
+                  </label>
+                </>
+              )}
+
+              {step === 2 && (
+                <>
+                  <label className="mini-access-field">
+                    <span>Опыт в беге</span>
+                    <Dropdown
+                      value={experience}
+                      options={EXPERIENCE_OPTIONS}
+                      onChange={(event) => setExperience(event.value)}
+                      className="w-full"
+                    />
+                  </label>
+                  <div className="mini-access-field">
+                    <span>Старты</span>
+                    <div className="survey-checks">
+                      {RACE_OPTIONS.map((option) => (
+                        <label key={option.value} className="survey-check">
+                          <Checkbox
+                            checked={races.includes(option.value)}
+                            onChange={(event) =>
+                              toggleRace(option.value, Boolean(event.checked))
+                            }
+                          />
+                          <span>{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {step === 3 && (
+                <>
+                  <label className="mini-access-field">
+                    <span>Тренировок в неделю</span>
+                    <Dropdown
+                      value={weekly}
+                      options={WEEKLY_OPTIONS}
+                      onChange={(event) => setWeekly(event.value)}
+                      className="w-full"
+                    />
+                  </label>
+                  <label className="mini-access-field">
+                    <span>Чем можете помочь проекту</span>
+                    <InputTextarea
+                      value={helpMessage}
+                      onChange={(event) => setHelpMessage(event.target.value)}
+                      rows={3}
+                      autoResize
+                      placeholder="Например: готов тестировать импорт с Polar, писать разборы, звать клуб"
+                      className="w-full"
+                    />
+                  </label>
+                </>
+              )}
             </div>
-            <label className="mini-access-field">
-              <span>Тренировок в неделю</span>
-              <Dropdown
-                value={weekly}
-                options={WEEKLY_OPTIONS}
-                onChange={(event) => setWeekly(event.value)}
-                className="w-full"
-              />
-            </label>
-            <label className="mini-access-field">
-              <span>Чем можете помочь проекту</span>
-              <InputTextarea
-                value={helpMessage}
-                onChange={(event) => setHelpMessage(event.target.value)}
-                rows={2}
-                autoResize
-                placeholder="Например: готов тестировать импорт с Polar, писать разборы, звать клуб"
-                className="w-full"
-              />
-            </label>
-            <div className="mini-access-actions">
-              <Button disabled={busy} onClick={() => void submit()}>
-                <AppIcon name="send" size={16} />
-                <span>{busy ? 'Отправляем…' : 'Отправить заявку'}</span>
-              </Button>
-              <Button text disabled={busy} onClick={onLogin}>
+
+            <div className="mini-access-nav">
+              {step > 0 ? (
+                <Button
+                  text
+                  disabled={busy}
+                  onClick={back}
+                >
+                  <AppIcon name="chevron_left" size={16} />
+                  <span>Назад</span>
+                </Button>
+              ) : (
+                <span />
+              )}
+              {step < STEPS.length - 1 ? (
+                <Button onClick={next}>
+                  <span>Далее</span>
+                  <AppIcon name="chevron_right" size={16} />
+                </Button>
+              ) : (
+                <Button disabled={busy} onClick={() => void submit()}>
+                  <AppIcon name="send" size={16} />
+                  <span>{busy ? 'Отправляем…' : 'Отправить заявку'}</span>
+                </Button>
+              )}
+            </div>
+
+            {step === STEPS.length - 1 && (
+              <Button
+                text
+                disabled={busy}
+                className="mini-access-login"
+                onClick={onLogin}
+              >
                 <span>У меня уже есть аккаунт — войти</span>
               </Button>
-              <Button text disabled={busy} onClick={onHide}>
-                <span>Позже</span>
-              </Button>
-            </div>
+            )}
           </>
         )}
       </div>
