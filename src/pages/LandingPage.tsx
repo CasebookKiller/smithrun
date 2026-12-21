@@ -289,26 +289,34 @@ export default function LandingPage({
   });
 
   const checkTelegramFunnel = async () => {
-  setTgBusy(true);
-  setTgNotice(null);
-  try {
-    const res = await api.accountTelegramFunnelCheck();
-    if (res.channelSubscribed && res.botStarted) {
-      setTgNotice('Готово: подписка на канал и запуск бота подтверждены.');
-    } else if (res.channelSubscribed) {
-      setTgNotice('Подписка на канал подтверждена — осталось запустить бота.');
-    } else {
-      setTgNotice('Подписка пока не подтверждена — подпишитесь на канал и проверьте ещё раз.');
+    setTgBusy(true);
+    setTgNotice(null);
+    try {
+      const res = await api.accountTelegramFunnelCheck();
+      if (res.bonusGrantedNow) {
+        setTgNotice(
+          `Готово: бонус +${res.bonusDays} дней «СмитРан Про» начислен.`
+        );
+      } else if (res.channelSubscribed && res.botStarted) {
+        setTgNotice('Готово: подписка на канал и запуск бота подтверждены.');
+      } else if (res.channelSubscribed) {
+        setTgNotice('Подписка на канал подтверждена — осталось запустить бота.');
+      } else {
+        setTgNotice(
+          'Подписка пока не подтверждена — подпишитесь на канал и проверьте ещё раз.'
+        );
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setTgNotice(
+          'Проверка подписки доступна после входа в аккаунт — войдите, чтобы сохранить шаг.'
+        );
+      } else {
+        setTgNotice('Не удалось проверить подписку. Попробуйте ещё раз позже.');
+      }
+    } finally {
+      setTgBusy(false);
     }
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      setTgNotice('Проверка подписки доступна после входа в аккаунт — войдите, чтобы сохранить шаг.');
-    } else {
-      setTgNotice('Не удалось проверить подписку. Попробуйте ещё раз позже.');
-    }
-  } finally {
-    setTgBusy(false);
-  }
   };
 
   const primaryCta =
@@ -455,7 +463,8 @@ export default function LandingPage({
             </div>
             <p className="landing-usage-lead">
               Новости и обновления — в канале @smthrun, тренировки и
-              напоминания — через бота @smthrun_bot. Это займёт меньше минуты.
+              напоминания — через бота @smthrun_bot. За подписку на канал и
+              запуск бота — <b>+30 дней «СмитРан Про»</b> один раз на аккаунт.
             </p>
             <div className="tg-funnel-steps">
               <div className="tg-funnel-step">
@@ -498,6 +507,14 @@ export default function LandingPage({
                 <AppIcon name="verified_user" size={16} />
                 <span>{tgBusy ? 'Проверяем…' : 'Проверить подписку'}</span>
               </Button>
+              <a
+                className="tg-rules-link"
+                href={withBase('/tariffs#promo')}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Правила акции
+              </a>
             </div>
             {tgNotice && <div className="account-hint">{tgNotice}</div>}
           </section>

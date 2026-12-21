@@ -10525,6 +10525,38 @@ html.max-miniapp .knowledge-page {
   color: var(--sr-gold-hover);
 }
 
+/* Бонус Telegram-воронки */
+.tg-bonus-note {
+  padding: 0.45rem 0.55rem;
+  border-radius: 9px;
+  border: 1px dashed var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-text-body);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.tg-bonus-note b {
+  color: var(--sr-gold-soft);
+}
+
+.tg-bonus-note a,
+.tg-rules-link {
+  color: var(--sr-gold-soft);
+  text-decoration: underline dashed rgba(232, 168, 56, 0.55);
+  text-underline-offset: 3px;
+}
+
+.tg-bonus-note a:hover,
+.tg-rules-link:hover {
+  color: var(--sr-gold-hover);
+  text-decoration-style: solid;
+}
+
+.tg-rules-link {
+  font-size: 0.78rem;
+}
+
 /* Онбординг Telegram: баннер в Mini App и блок на лендинге */
 .tg-onboarding-card {
   display: flex;

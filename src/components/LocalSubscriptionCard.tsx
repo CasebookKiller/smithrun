@@ -501,7 +501,9 @@ export default function LocalSubscriptionCard({
                       ? 'Подарок: «СмитРан Про»'
                       : state.source === 'code'
                         ? '«СмитРан Про» по коду активации'
-                        : 'Подписка активна'}{' '}
+                        : state.source === 'bonus'
+                          ? 'Бонус: «СмитРан Про» за Telegram'
+                          : 'Подписка активна'}{' '}
                   до {fmtDate(state.currentPeriodEnd)}.
                   {state.cancelAtPeriodEnd
                     ? ' Автопродление отключено — доступ сохранится до конца периода.'

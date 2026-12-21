@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { api, type TelegramFunnelStatus } from '../api';
+import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
 
@@ -56,14 +57,30 @@ export default function TelegramFunnelCard() {
     try {
       const res = await api.accountTelegramFunnelCheck();
       setStatus(res);
-      setNotice(
-        res.channelSubscribed
-          ? { text: 'Подписка на канал подтверждена.', ok: true }
-          : {
-              text: 'Подписка пока не подтверждена — подпишитесь на канал и нажмите «Проверить подписку» ещё раз.',
-              ok: false,
-            }
-      );
+      if (res.bonusGrantedNow) {
+        window.dispatchEvent(new Event('smithrun:billing-changed'));
+        setNotice({
+          text: `Бонус +${res.bonusDays} дней «СмитРан Про» начислен!`,
+          ok: true,
+        });
+      } else if (res.channelSubscribed && res.botStarted) {
+        setNotice({
+          text: res.bonusGranted
+            ? 'Telegram-шаг выполнен — бонус уже начислен.'
+            : 'Telegram-шаг выполнен.',
+          ok: true,
+        });
+      } else if (res.channelSubscribed) {
+        setNotice({
+          text: 'Подписка на канал подтверждена — осталось запустить бота.',
+          ok: false,
+        });
+      } else {
+        setNotice({
+          text: 'Подписка пока не подтверждена — подпишитесь на канал и нажмите «Проверить подписку» ещё раз.',
+          ok: false,
+        });
+      }
     } catch (err) {
       const code = (err as { message?: string }).message ?? '';
       setError(
@@ -109,6 +126,14 @@ export default function TelegramFunnelCard() {
         Подпишитесь на канал @{status.channelUsername} и запустите бота @
         {status.botUsername}, чтобы не пропускать новости и получать
         тренировки и напоминания в Telegram.
+      </div>
+      <div className="tg-bonus-note">
+        <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b> за подписку на
+        канал и запуск бота — один раз на аккаунт.{' '}
+        {status.bonusGranted ? 'Бонус уже начислен.' : ''}{' '}
+        <a href={withBase('/tariffs#promo')} target="_blank" rel="noreferrer">
+          Правила акции
+        </a>
       </div>
 
       <div className="tg-funnel-steps">

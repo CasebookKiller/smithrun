@@ -8,6 +8,7 @@ import { Button } from 'primereact/button';
 
 import { api, type TelegramFunnelStatus } from '../api';
 import { isTelegramMiniApp } from '../lib/miniApp';
+import { withBase } from '../lib/router';
 import AppIcon from './AppIcon';
 
 const SNOOZE_KEY = 'smithrun_tg_onboarding_snooze';
@@ -71,7 +72,10 @@ export default function TelegramOnboardingBanner() {
     try {
       const res = await api.accountTelegramFunnelCheck();
       setStatus(res);
-      if (res.channelSubscribed && res.botStarted) {
+      if (res.bonusGrantedNow) {
+        window.dispatchEvent(new Event('smithrun:billing-changed'));
+      }
+      if (res.channelSubscribed && res.botStarted && res.bonusGranted) {
         setCompleted(true);
         try {
           window.localStorage.removeItem(SNOOZE_KEY);
@@ -83,9 +87,14 @@ export default function TelegramOnboardingBanner() {
           text: 'Подписка на канал пока не подтверждена — подпишитесь и нажмите «Проверить» ещё раз.',
           ok: false,
         });
-      } else {
+      } else if (!res.botStarted) {
         setNotice({
           text: 'Подписка есть — осталось запустить бота.',
+          ok: false,
+        });
+      } else {
+        setNotice({
+          text: 'Шаги выполнены, но бонус пока не начислен — попробуйте ещё раз.',
           ok: false,
         });
       }
@@ -106,7 +115,7 @@ export default function TelegramOnboardingBanner() {
   }
 
   const allDone = status.channelSubscribed && status.botStarted;
-  if (allDone && !completed) return null;
+  if (allDone && status.bonusGranted && !completed) return null;
 
   return (
     <section className="tg-onboarding-card" aria-label="Подключение Telegram">
@@ -125,10 +134,19 @@ export default function TelegramOnboardingBanner() {
       {completed ? (
         <div className="tg-onboarding-done">
           <AppIcon name="check_circle" size={20} />
-          <span>Готово — Telegram-шаг выполнен.</span>
+          <span>
+            Готово — бонус +{status.bonusDays} дней «СмитРан Про» начислен.
+          </span>
         </div>
       ) : (
         <>
+          <div className="tg-bonus-note">
+            <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b> после
+            выполнения обоих шагов — один раз на аккаунт.{' '}
+            <a href={withBase('/tariffs#promo')} target="_blank" rel="noreferrer">
+              Правила акции
+            </a>
+          </div>
           <div className="tg-funnel-steps">
             <div
               className={`tg-funnel-step${status.channelSubscribed ? ' is-done' : ''}`}
@@ -177,7 +195,13 @@ export default function TelegramOnboardingBanner() {
           <div className="tg-onboarding-actions">
             <Button size="small" disabled={busy} onClick={() => void check()}>
               <AppIcon name="verified_user" size={16} />
-              <span>{busy ? 'Проверяем…' : 'Проверить подписку'}</span>
+              <span>
+                {busy
+                  ? 'Проверяем…'
+                  : allDone && !status.bonusGranted
+                    ? 'Получить бонус'
+                    : 'Проверить подписку'}
+              </span>
             </Button>
           </div>
 

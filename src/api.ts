@@ -202,6 +202,10 @@ export interface TelegramFunnelStatus {
   channelUsername: string;
   botUsername: string;
   telegramUsername: string | null;
+  bonusDays: number;
+  bonusGranted: boolean;
+  bonusGrantedAt: string | null;
+  bonusGrantedNow?: boolean;
 }
 
 export interface Identity {
