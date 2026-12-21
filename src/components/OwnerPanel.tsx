@@ -50,6 +50,7 @@ import BillingReceiptsCard from './BillingReceiptsCard';
 import BillingRefundsCard from './BillingRefundsCard';
 import ServiceAlertsPanel from './ServiceAlertsPanel';
 import OwnerPresentationPanel from './OwnerPresentationPanel';
+import ActivationCodesPanel from './ActivationCodesPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -76,7 +77,8 @@ type OwnerTab =
   | 'calendar'
   | 'comments'
   | 'content'
-  | 'presentation';
+  | 'presentation'
+  | 'codes';
 
 type OwnerGroupKey =
   | 'overview'
@@ -105,6 +107,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   comments: { label: 'Комментарии', icon: 'forum' },
   content: { label: 'Контент', icon: 'menu_book' },
   presentation: { label: 'Презентация', icon: 'auto_awesome' },
+  codes: { label: 'Коды', icon: 'key' },
 };
 
 const TAB_GROUPS: Array<{
@@ -118,7 +121,7 @@ const TAB_GROUPS: Array<{
     key: 'people',
     label: 'Люди',
     icon: 'group',
-    tabs: ['people', 'invites', 'waitlist'],
+    tabs: ['people', 'invites', 'waitlist', 'codes'],
   },
   {
     key: 'app',
@@ -1388,6 +1391,7 @@ export default function OwnerPanel({
       )}
 
       {tab === 'waitlist' && <WaitlistPanel />}
+      {tab === 'codes' && <ActivationCodesPanel />}
       {tab === 'publish' && <PublicationsPanel />}
       {tab === 'calendar' && <CalendarPanel />}
       {tab === 'comments' && <CommentsPanel />}

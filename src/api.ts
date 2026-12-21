@@ -161,6 +161,33 @@ export interface BillingState {
   hasProAccess?: boolean;
 }
 
+export interface ActivationCodeKindInfo {
+  kind: string;
+  title: string;
+  short: string;
+  days: number;
+  aiActions: number;
+}
+
+export interface ActivationCodeView {
+  id: string;
+  code: string | null;
+  hint: string;
+  kind: string;
+  title: string;
+  days: number;
+  aiActions: number;
+  batch: string | null;
+  status: 'unused' | 'used' | 'revoked' | 'expired';
+  expiresAt: string | null;
+  revokedAt: string | null;
+  usedBy: string | null;
+  usedByEmail: string | null;
+  usedByName: string | null;
+  usedAt: string | null;
+  createdAt: string;
+}
+
 export interface Identity {
   provider: string;
   created_at: string;
@@ -3033,6 +3060,22 @@ export const api = {
   async billingMe() {
     return request<BillingState>('/billing/me');
   },
+  async billingRedeemCode(code: string) {
+    return request<
+      {
+        ok: true;
+        kind: string;
+        title: string;
+        days: number;
+        aiActions: number;
+        endsAt: string | null;
+        state: BillingState;
+      }
+    >('/billing/codes/redeem', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    });
+  },
   async accountTokens() {
     return request<{ ok: true; items: PersonalToken[]; scopes: string[] }>(
       '/account/tokens'
@@ -4194,6 +4237,36 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ days }),
     });
+  },
+  async adminActivationCodes() {
+    return request<{
+      ok: true;
+      items: ActivationCodeView[];
+      kinds: ActivationCodeKindInfo[];
+    }>('/admin/activation-codes');
+  },
+  async adminCreateActivationCodes(input: {
+    kind: string;
+    count: number;
+    batch?: string | null;
+    expiresInDays?: number | null;
+  }) {
+    return request<{ ok: true; items: ActivationCodeView[] }>(
+      '/admin/activation-codes',
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }
+    );
+  },
+  async adminRevokeActivationCode(id: string) {
+    return request<{ ok: true }>(
+      `/admin/activation-codes/${encodeURIComponent(id)}/revoke`,
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }
+    );
   },
   async adminBillingReceipts(limit = 100) {
     return request<AdminBillingReceipts>(

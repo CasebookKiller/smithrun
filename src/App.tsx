@@ -395,18 +395,23 @@ export default function App() {
       return;
     }
     let alive = true;
-    api
-      .billingMe()
-      .then((res) => {
-        if (alive) {
-          setHasProAccess(res.hasProAccess === true || isAdmin);
-        }
-      })
-      .catch(() => {
-        if (alive) setHasProAccess(isAdmin);
-      });
+    const refresh = () => {
+      api
+        .billingMe()
+        .then((res) => {
+          if (alive) {
+            setHasProAccess(res.hasProAccess === true || isAdmin);
+          }
+        })
+        .catch(() => {
+          if (alive) setHasProAccess(isAdmin);
+        });
+    };
+    refresh();
+    window.addEventListener('smithrun:billing-changed', refresh);
     return () => {
       alive = false;
+      window.removeEventListener('smithrun:billing-changed', refresh);
     };
   }, [user, proPlansEnabled]);
 

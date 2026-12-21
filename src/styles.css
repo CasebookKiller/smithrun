@@ -10441,6 +10441,72 @@ html.max-miniapp .knowledge-page {
   color: #8b93a7;
 }
 
+/* Коды активации СмитРан Про / пакетов ИИ */
+.activation-code-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.activation-code-input.p-inputtext {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 0;
+  text-transform: uppercase;
+  font-family: var(--sr-font-mono);
+  letter-spacing: 0.05em;
+}
+
+.activation-code-form .p-button {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.activation-codes-form {
+  margin-top: 0.4rem;
+}
+
+.invite-field--short {
+  flex: 0 1 150px;
+}
+
+.activation-codes-output {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.activation-codes-output code {
+  font-family: var(--sr-font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--sr-gold-soft);
+  word-break: break-all;
+}
+
+.activation-codes-list {
+  margin-top: 0.45rem;
+}
+
+.activation-codes-list .invite-row-main b {
+  font-family: var(--sr-font-mono);
+  letter-spacing: 0.03em;
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .activation-code-form .p-button {
+    width: 100%;
+  }
+
+  .activation-codes-form .invite-field--short {
+    flex: 1 1 140px;
+  }
+}
+
 @media (max-width: 640px) {
   .register-main {
     padding: 0.75rem;

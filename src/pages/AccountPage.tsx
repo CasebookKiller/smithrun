@@ -21,6 +21,7 @@ import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
 import InviteFriendCard from '../components/InviteFriendCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
+import ActivationCodeCard from '../components/ActivationCodeCard';
 import ApiAccessCard from '../components/ApiAccessCard';
 import ShoesCard from '../components/ShoesCard';
 import BrandHome from '../components/BrandHome';
@@ -1530,6 +1531,8 @@ export default function AccountPage({
         </section>
 
         <LocalSubscriptionCard proPlansEnabled={proPlansEnabled} />
+
+        <ActivationCodeCard />
 
         <ApiAccessCard proPlansEnabled={proPlansEnabled} />
 

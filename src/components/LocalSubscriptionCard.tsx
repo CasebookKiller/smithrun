@@ -88,6 +88,14 @@ export default function LocalSubscriptionCard({
     void load();
   }, [load]);
 
+  useEffect(() => {
+    const refresh = () => {
+      void load(true);
+    };
+    window.addEventListener('smithrun:billing-changed', refresh);
+    return () => window.removeEventListener('smithrun:billing-changed', refresh);
+  }, [load]);
+
   // После возврата со страницы подтверждения ЮKassa сначала синхронизируем
   // конкретный платёж, затем ждём, пока billing/me покажет активный доступ.
   useEffect(() => {
@@ -491,7 +499,9 @@ export default function LocalSubscriptionCard({
                     ? 'Тестовый доступ «СмитРан Про»'
                     : state.source === 'gift'
                       ? 'Подарок: «СмитРан Про»'
-                      : 'Подписка активна'}{' '}
+                      : state.source === 'code'
+                        ? '«СмитРан Про» по коду активации'
+                        : 'Подписка активна'}{' '}
                   до {fmtDate(state.currentPeriodEnd)}.
                   {state.cancelAtPeriodEnd
                     ? ' Автопродление отключено — доступ сохранится до конца периода.'
