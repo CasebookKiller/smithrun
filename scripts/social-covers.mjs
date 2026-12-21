@@ -3,8 +3,14 @@
 // Фирменные обложки для статей и публикаций:
 // - горизонтальные 1200×630 (обложка статьи на сайте, og:image для превью);
 // - вертикальные 1080×1350 (пост 4:5 для Telegram / MAX / VK).
-// Запуск: node scripts/social-covers.mjs [slug]
+// Запуск: node scripts/social-covers.mjs [slug ...]
 // Результат: public/images/social/<slug>-wide.png и <slug>-tall.png
+//
+// Регламент и обязательные шаги после генерации:
+// smithrun-api/docs/CONTENT_WORKFLOW.md → «Обложки статей и терминов».
+// Вкратце: у каждого опубликованного материала должна быть фирменная
+// wide-обложка в cover_url; для соцсетей — tall-версия в attachments.
+// Новый материал вне серий добавляется в EXTRA_COVERS.
 
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -270,6 +276,83 @@ const TERM_COVERS = [
   },
 ];
 
+// Остальные статьи и термины, которые уже были в энциклопедии до появления
+// серийных обложек. Для них тоже генерируем широкие обложки, чтобы все карточки
+// в «Знаниях» были в одном стиле.
+const EXTRA_COVERS = [
+  // Статьи
+  {
+    slug: 'intervals-icu-api-key',
+    series: 'article',
+    kicker: 'ИНСТРУКЦИЯ',
+    title: ['Intervals.icu:', 'API-ключ и athlete id'],
+    subtitle: 'Как подключить Intervals.icu к СмитРан',
+    art: 'diary',
+  },
+  {
+    slug: 'pulsovye-zony-tanaka-karvonen',
+    series: 'article',
+    kicker: 'РАЗБОР',
+    title: ['Пульсовые зоны', 'без 220 минус возраст'],
+    subtitle: 'Танака, Карвонен и как построить зоны под себя',
+    art: 'scale',
+  },
+  {
+    slug: 'svoy-potolok-obema',
+    series: 'article',
+    kicker: 'ТРЕНИРОВКИ',
+    title: ['Свой потолок', 'объёма'],
+    subtitle: 'Как ограничить недельный километраж в плане',
+    art: 'peak',
+  },
+  {
+    slug: 'chto-delaet-ii',
+    series: 'article',
+    kicker: 'МЕТОДИКА',
+    title: ['Что делает ИИ'],
+    subtitle: 'Где помогает, что видит и чего не делает',
+    art: 'news',
+  },
+  // Термины
+  { slug: 'best-efforts', series: 'term', kicker: 'ТЕРМИН', title: ['Best efforts'], subtitle: 'Лучшие усилия на дистанциях', art: 'forecast' },
+  { slug: 'durability', series: 'term', kicker: 'ТЕРМИН', title: ['Durability'], subtitle: 'Запас на длинной дистанции', art: 'long' },
+  { slug: 'hrmax', series: 'term', kicker: 'ТЕРМИН', title: ['HRmax'], subtitle: 'Максимальный пульс и его оценка', art: 'readiness' },
+  { slug: 'hrv', series: 'term', kicker: 'ТЕРМИН', title: ['HRV'], subtitle: 'Вариабельность сердечного ритма', art: 'form' },
+  { slug: 'readiness', series: 'term', kicker: 'ТЕРМИН', title: ['Readiness'], subtitle: 'Чем отличается от оценки готовности', art: 'readiness' },
+  { slug: 'rpe', series: 'term', kicker: 'ТЕРМИН', title: ['RPE'], subtitle: 'Воспринимаемая нагрузка 1–10', art: 'scale' },
+  { slug: 'tsb', series: 'term', kicker: 'ТЕРМИН', title: ['TSB'], subtitle: 'Баланс нагрузки и восстановления', art: 'peak' },
+  { slug: 'vo2max', series: 'term', kicker: 'ТЕРМИН', title: ['VO2max'], subtitle: 'Максимальное потребление кислорода', art: 'lactate' },
+  { slug: 'backtest', series: 'term', kicker: 'ТЕРМИН', title: ['Бэктест'], subtitle: 'Проверка прогноза на прошлом', art: 'form' },
+  { slug: 'time-window', series: 'term', kicker: 'ТЕРМИН', title: ['Временное окно', 'формы (τ)'], subtitle: '35, 90 и 220 дней в оценке формы', art: 'form' },
+  { slug: 'hill-repeats', series: 'term', kicker: 'ТЕРМИН', title: ['Горки'], subtitle: 'Серия подъёмов с восстановлением', art: 'gap' },
+  { slug: 'prediction-interval', series: 'term', kicker: 'ТЕРМИН', title: ['Интервал прогноза'], subtitle: 'Коридор вокруг расчётного времени', art: 'forecast' },
+  { slug: 'quality-session', series: 'term', kicker: 'ТЕРМИН', title: ['Качественная', 'тренировка'], subtitle: 'Интервалы, темп или фартлек', art: 'intervals' },
+  { slug: 'control-race', series: 'term', kicker: 'ТЕРМИН', title: ['Контрольный старт'], subtitle: 'Старт B как проверка формы', art: 'races' },
+  { slug: 'critical-speed', series: 'term', kicker: 'ТЕРМИН', title: ['Критическая скорость', 'и D′'], subtitle: 'Скорость на длинной и запас D′', art: 'lactate' },
+  { slug: 'karvonen', series: 'term', kicker: 'ТЕРМИН', title: ['Метод Карвонена'], subtitle: 'Зоны через резерв пульса', art: 'scale' },
+  { slug: 'sleep-score', series: 'term', kicker: 'ТЕРМИН', title: ['Оценка сна'], subtitle: 'Число 0–100 за качество сна', art: 'readiness' },
+  { slug: 'pravilo-80-20', series: 'term', kicker: 'ТЕРМИН', title: ['Правило 80/20'], subtitle: 'Большая часть объёма — легко', art: 'year' },
+  { slug: 'pre-registration', series: 'term', kicker: 'ТЕРМИН', title: ['Предрегистрация', 'прогноза'], subtitle: 'Прогноз фиксируется до старта', art: 'diary' },
+  { slug: 'prior', series: 'term', kicker: 'ТЕРМИН', title: ['Приор'], subtitle: 'Априорные веса до появления данных', art: 'form' },
+  { slug: 'progression-run', series: 'term', kicker: 'ТЕРМИН', title: ['Прогрессивная', 'пробежка'], subtitle: 'Рост темпа от начала к концу', art: 'form' },
+  { slug: 'prompt', series: 'term', kicker: 'ТЕРМИН', title: ['Промпт'], subtitle: 'Текст запроса к ИИ', art: 'news' },
+  { slug: 'resting-hr', series: 'term', kicker: 'ТЕРМИН', title: ['Пульс покоя'], subtitle: 'Утренний пульс относительно своей базы', art: 'readiness' },
+  { slug: 'deload', series: 'term', kicker: 'ТЕРМИН', title: ['Разгрузочная', 'неделя'], subtitle: 'Плановая неделя объёмом 72%', art: 'plan' },
+  { slug: 'hr-reserve', series: 'term', kicker: 'ТЕРМИН', title: ['Резерв пульса', '(HRR)'], subtitle: 'Рабочий диапазон сердца', art: 'scale' },
+  { slug: 'power-law', series: 'term', kicker: 'ТЕРМИН', title: ['Степенная', 'зависимость'], subtitle: 'Время и дистанция: T = a × D^k', art: 'forecast' },
+  { slug: 'taper', series: 'term', kicker: 'ТЕРМИН', title: ['Тейпер'], subtitle: 'Снижение объёма перед стартом', art: 'peak' },
+  { slug: 'token', series: 'term', kicker: 'ТЕРМИН', title: ['Токен (ИИ)'], subtitle: 'Единица текста для языковой модели', art: 'news' },
+  { slug: 'tanaka', series: 'term', kicker: 'ТЕРМИН', title: ['Формула Танаки'], subtitle: 'Максимальный пульс по возрасту', art: 'scale' },
+  { slug: 'heuristic-forecast', series: 'term', kicker: 'ТЕРМИН', title: ['Эвристика', 'прогноза'], subtitle: 'Запасной расчёт без модели', art: 'forecast' },
+  { slug: 'anchor', series: 'term', kicker: 'ТЕРМИН', title: ['Якорь (anchor)'], subtitle: 'Опорное усилие на дистанции', art: 'form' },
+];
+
+function rightLabel(item) {
+  if (item.series === 'term') return 'ЭНЦИКЛОПЕДИЯ';
+  if (item.series === 'article') return 'СТАТЬЯ';
+  return `${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}`;
+}
+
 function esc(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -476,11 +559,7 @@ function wideSvg(item, logoDataUri) {
   <image href="${logoDataUri}" x="60" y="40" width="42" height="47"/>
   <text x="116" y="75" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="27" font-weight="700">СмитРан</text>
   <text x="1140" y="66" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" letter-spacing="3.5">${esc(item.kicker)}</text>
-  <text x="1140" y="94" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="18" letter-spacing="1.5">${
-    item.series === 'term'
-      ? 'ЭНЦИКЛОПЕДИЯ'
-      : `${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}`
-  }</text>
+  <text x="1140" y="94" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="18" letter-spacing="1.5">${rightLabel(item)}</text>
 
   <rect x="60" y="150" width="52" height="5" rx="2.5" fill="${C.gold}"/>
 
@@ -516,11 +595,7 @@ function tallSvg(item, logoDataUri) {
   <image href="${logoDataUri}" x="70" y="54" width="54" height="61"/>
   <text x="140" y="99" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="36" font-weight="700">СмитРан</text>
   <text x="1010" y="88" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" letter-spacing="4">${esc(item.kicker)}</text>
-  <text x="1010" y="120" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${
-    item.series === 'term'
-      ? 'ЭНЦИКЛОПЕДИЯ'
-      : `${String(item.no).padStart(2, '0')} / ${String(COVERS.length).padStart(2, '0')}`
-  }</text>
+  <text x="1010" y="120" text-anchor="end" fill="${C.dim}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="22" letter-spacing="2">${rightLabel(item)}</text>
 
   <rect x="72" y="240" width="58" height="6" rx="3" fill="${C.gold}"/>
 
@@ -587,10 +662,11 @@ async function main() {
   const chrome = await findChrome();
   const logo = await readFile(LOGO_PATH, 'utf8');
   const logoDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logo)}`;
-  const only = process.argv[2];
+  const only = process.argv.slice(2);
+  const want = (slug) => only.length === 0 || only.includes(slug);
   const jobs = [];
   for (const item of COVERS) {
-    if (only && item.slug !== only) continue;
+    if (!want(item.slug)) continue;
     jobs.push({
       svg: wideSvg(item, logoDataUri),
       out: path.join(OUT_DIR, `${item.slug}-wide.png`),
@@ -607,7 +683,7 @@ async function main() {
     });
   }
   for (const item of TERM_COVERS) {
-    if (only && item.slug !== only) continue;
+    if (!want(item.slug)) continue;
     jobs.push({
       svg: wideSvg({ ...item, series: 'term' }, logoDataUri),
       out: path.join(OUT_DIR, `${item.slug}-wide.png`),
@@ -615,6 +691,25 @@ async function main() {
       h: 630,
       name: `${item.slug}-wide.png`,
     });
+  }
+  for (const item of EXTRA_COVERS) {
+    if (!want(item.slug)) continue;
+    jobs.push({
+      svg: wideSvg(item, logoDataUri),
+      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
+      w: 1200,
+      h: 630,
+      name: `${item.slug}-wide.png`,
+    });
+    if (item.series !== 'term') {
+      jobs.push({
+        svg: tallSvg(item, logoDataUri),
+        out: path.join(OUT_DIR, `${item.slug}-tall.png`),
+        w: 1080,
+        h: 1350,
+        name: `${item.slug}-tall.png`,
+      });
+    }
   }
   // По 4 параллельных Chrome — быстрее и без перегрузки.
   let index = 0;
