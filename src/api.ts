@@ -2997,6 +2997,7 @@ export const api = {
       ok: true;
       inviteId?: string;
       sent?: boolean;
+      telegramSent?: boolean;
       alreadyInvited?: boolean;
     }>('/admin/waitlist/invite', {
       method: 'POST',
@@ -3265,9 +3266,12 @@ export const api = {
         help_message?: string | null;
         requested_at?: string | null;
         invited_at?: string | null;
+        invited_telegram_at?: string | null;
         created_at: string;
         test_notified_at: string | null;
         launch_notified_at: string | null;
+        test_telegram_notified_at?: string | null;
+        launch_telegram_notified_at?: string | null;
         unsubscribed_at: string | null;
       }>;
     }>('/admin/waitlist');
@@ -3284,6 +3288,8 @@ export const api = {
       total?: number;
       sent?: number;
       failed?: number;
+      telegramSent?: number;
+      telegramFailed?: number;
     }>('/admin/waitlist/notify', {
       method: 'POST',
       body: JSON.stringify(input),

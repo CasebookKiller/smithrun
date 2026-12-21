@@ -32,9 +32,12 @@ interface WaitlistItem {
   help_message?: string | null;
   requested_at?: string | null;
   invited_at?: string | null;
+  invited_telegram_at?: string | null;
   created_at: string;
   test_notified_at: string | null;
   launch_notified_at: string | null;
+  test_telegram_notified_at?: string | null;
+  launch_telegram_notified_at?: string | null;
   unsubscribed_at: string | null;
 }
 
@@ -105,8 +108,14 @@ export default function WaitlistPanel() {
       if (dryRun) {
         setNotice(`Получателей: ${res.total ?? 0}.`);
       } else {
+        const tgPart =
+          res.telegramSent != null
+            ? ` · Telegram: ${res.telegramSent}${
+                res.telegramFailed ? ` (ошибок ${res.telegramFailed})` : ''
+              }`
+            : '';
         setNotice(
-          `Отправлено: ${res.sent ?? 0}, ошибок: ${res.failed ?? 0}.`
+          `Отправлено: ${res.sent ?? 0}, ошибок: ${res.failed ?? 0}${tgPart}.`
         );
         await load();
       }
@@ -138,13 +147,18 @@ export default function WaitlistPanel() {
     setNotice(null);
     try {
       const res = await api.adminInviteWaitlist(email);
+      const channels: string[] = [];
+      if (res.sent) channels.push('email');
+      if (res.telegramSent) channels.push('Telegram');
       if (res.alreadyInvited) {
         setNotice(`Приглашение уже отправлялось на ${email}.`);
-      } else if (res.sent) {
-        setNotice(`Приглашение отправлено на ${email}.`);
+      } else if (channels.length > 0) {
+        setNotice(
+          `Приглашение отправлено на ${email}: ${channels.join(' + ')}.`
+        );
       } else {
         setNotice(
-          `Приглашение создано для ${email}, но письмо не ушло — проверьте почту.`
+          `Приглашение создано для ${email}, но доставка не удалась — проверьте почту и Telegram.`
         );
       }
       await load();
@@ -287,6 +301,9 @@ export default function WaitlistPanel() {
                   )}
                   {item.invited_at && (
                     <i className="is-launch">приглашён</i>
+                  )}
+                  {item.invited_telegram_at && (
+                    <i className="is-test">TG-приглашение</i>
                   )}
                   {item.wants_test && <i className="is-test">доступ</i>}
                   {item.wants_launch && <i className="is-launch">запуск</i>}
