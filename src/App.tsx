@@ -23,6 +23,7 @@ import {
   OfferPage,
   RequisitesPage,
   TariffsPage,
+  TermsPage,
 } from './pages/LegalPages';
 import ReportPage from './pages/ReportPage';
 import PlannerPage from './pages/PlannerPage';
@@ -31,6 +32,7 @@ import LoginDialog from './components/LoginDialog';
 import MiniAppEarlyAccessDialog, {
   type EarlyAccessPlatform,
 } from './components/MiniAppEarlyAccessDialog';
+import VkConsentScreen from './components/VkConsentScreen';
 import RegisterPage from './pages/RegisterPage';
 import AppIcon from './components/AppIcon';
 import { pushPath, stripBase, withBase } from './lib/router';
@@ -39,6 +41,7 @@ import { oauthErrorMessage } from './lib/oauthErrors';
 import {
   initDataParam,
   isMaxMiniApp,
+  isVkMiniApp,
   readMaxWebAppData,
 } from './lib/miniApp';
 import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
@@ -58,6 +61,7 @@ type View =
   | 'privacy'
   | 'tariffs'
   | 'offer'
+  | 'terms'
   | 'requisites'
   | 'developers'
   | 'register'
@@ -85,6 +89,7 @@ function viewFromLocation(): View {
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
   if (path === '/tariffs') return 'tariffs';
   if (path === '/offer') return 'offer';
+  if (path === '/terms') return 'terms';
   if (path === '/requisites') return 'requisites';
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   return viewFromHash();
@@ -269,7 +274,59 @@ export default function App() {
   const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
   const [hasProAccess, setHasProAccess] = useState(false);
+  const vkMini = isVkMiniApp();
+  const [vkConsent, setVkConsent] = useState(() => {
+    if (!isVkMiniApp()) return true;
+    try {
+      const uid =
+        new URLSearchParams(window.location.search).get('vk_user_id') ??
+        'anon';
+      return localStorage.getItem(`smithrun_vk_consent_${uid}_v1`) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [vkConsentBusy, setVkConsentBusy] = useState(false);
+  const [vkConsentError, setVkConsentError] = useState<string | null>(null);
   useScrollEdgeFade();
+
+  const vkConsentKey = () => {
+    const uid =
+      new URLSearchParams(window.location.search).get('vk_user_id') ?? 'anon';
+    return `smithrun_vk_consent_${uid}_v1`;
+  };
+  const hasLocalVkConsent = () => {
+    try {
+      return localStorage.getItem(vkConsentKey()) === '1';
+    } catch {
+      return false;
+    }
+  };
+  const rememberLocalVkConsent = () => {
+    try {
+      localStorage.setItem(vkConsentKey(), '1');
+    } catch {
+      /* localStorage недоступен */
+    }
+  };
+  const acceptVkConsent = async () => {
+    setVkConsentBusy(true);
+    setVkConsentError(null);
+    try {
+      if (getToken()) {
+        const res = await api.acceptConsents(['terms', 'privacy']);
+        if (!res.allAccepted) throw new Error('consent_failed');
+      }
+      rememberLocalVkConsent();
+      setVkConsent(true);
+    } catch {
+      setVkConsentError(
+        'Не удалось сохранить согласие. Проверьте соединение и попробуйте ещё раз.'
+      );
+    } finally {
+      setVkConsentBusy(false);
+    }
+  };
   const hasSeed = Boolean(
     (window as unknown as { __SMITHRUN_SEED__?: unknown }).__SMITHRUN_SEED__
   );
@@ -590,8 +647,23 @@ export default function App() {
             if (alive) {
               setUser(res.user);
               setConnectError(false);
-              setLoading(false);
             }
+            try {
+              if (hasLocalVkConsent()) {
+                await api
+                  .acceptConsents(['terms', 'privacy'])
+                  .catch(() => undefined);
+              } else {
+                const consents = await api.accountConsents();
+                if (consents.allAccepted) {
+                  rememberLocalVkConsent();
+                  if (alive) setVkConsent(true);
+                }
+              }
+            } catch {
+              /* согласие можно подтвердить на экране */
+            }
+            if (alive) setLoading(false);
             return;
           } catch (err) {
             const code = (err as { message?: string })?.message ?? '';
@@ -780,6 +852,23 @@ export default function App() {
           setConnectError(false);
           openMaxPayReturn();
         }
+        if (vkMini) {
+          try {
+            if (hasLocalVkConsent()) {
+              void api
+                .acceptConsents(['terms', 'privacy'])
+                .catch(() => undefined);
+            } else {
+              const consents = await api.accountConsents();
+              if (consents.allAccepted) {
+                rememberLocalVkConsent();
+                if (alive) setVkConsent(true);
+              }
+            }
+          } catch {
+            /* экран согласия покажется, если сервер недоступен */
+          }
+        }
       } catch (err) {
         const status = (err as { status?: number }).status;
         // Выход только при явном отказе в доступе. Обрыв сети или 5xx —
@@ -866,6 +955,17 @@ export default function App() {
     return null;
   }
 
+  if (vkMini && !vkConsent) {
+    return (
+      <VkConsentScreen
+        brand={brand}
+        busy={vkConsentBusy}
+        error={vkConsentError}
+        onAccept={() => void acceptVkConsent()}
+      />
+    );
+  }
+
   if (view === 'oauth-link') {
     return (
       <OAuthLinkPage
@@ -947,6 +1047,8 @@ export default function App() {
           <TariffsPage />
         ) : view === 'offer' ? (
           <OfferPage />
+        ) : view === 'terms' ? (
+          <TermsPage />
         ) : view === 'requisites' ? (
           <RequisitesPage />
         ) : view === 'developers' ? (
@@ -1022,6 +1124,10 @@ export default function App() {
 
   if (view === 'offer') {
     return <OfferPage authenticated />;
+  }
+
+  if (view === 'terms') {
+    return <TermsPage authenticated />;
   }
 
   if (view === 'requisites') {

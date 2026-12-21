@@ -794,6 +794,7 @@ export default function LandingPage({
         {!isVkMiniApp() && <ChannelLinks />}
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
+        <a href={withBase('/terms')}>Соглашение</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
         <a href={withBase('/developers')}>Разработчикам</a>
         <a href={learnPath(null, 'article')}>Статьи</a>

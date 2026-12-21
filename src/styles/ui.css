@@ -2787,3 +2787,91 @@ html.vk-miniapp-native .landing-header {
   font-size: 0.72rem;
   line-height: 1.35;
 }
+
+/* VK Mini App: экран согласия с документами при первом запуске */
+.vk-consent-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(24px + var(--sr-safe-top)) 16px
+    calc(24px + var(--sr-safe-bottom));
+  box-sizing: border-box;
+  background: radial-gradient(
+      900px 500px at 85% -10%,
+      rgba(232, 168, 56, 0.12),
+      transparent
+    ),
+    #0f131b;
+  color: var(--sr-text);
+}
+
+.vk-consent-card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.vk-consent-brand img {
+  height: 34px;
+}
+
+.vk-consent-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--sr-text-strong);
+}
+
+.vk-consent-card p {
+  margin: 0;
+  color: var(--sr-text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.vk-consent-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vk-consent-docs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-faint);
+  color: var(--sr-gold-soft);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.vk-consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--sr-text-body);
+  cursor: pointer;
+}
+
+.vk-consent-note {
+  font-size: 0.75rem !important;
+  color: var(--sr-text-dim) !important;
+}
+
+.vk-consent-accept {
+  width: 100%;
+  justify-content: center;
+}

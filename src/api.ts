@@ -2460,6 +2460,25 @@ export const api = {
       body: JSON.stringify({ token, password }),
     });
   },
+  async accountConsents() {
+    return request<{
+      ok: true;
+      version: string;
+      accepted: Record<string, boolean>;
+      allAccepted: boolean;
+    }>('/account/consents');
+  },
+  async acceptConsents(documents?: string[]) {
+    return request<{
+      ok: true;
+      version: string;
+      accepted: Record<string, boolean>;
+      allAccepted: boolean;
+    }>('/account/consents/accept', {
+      method: 'POST',
+      body: JSON.stringify({ documents }),
+    });
+  },
   async telegramLogin(initData: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/telegram', {
       method: 'POST',

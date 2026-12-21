@@ -133,13 +133,14 @@ function legalTabs(active) {
   const tabs = [
     ["tariffs", "Тарифы"],
     ["offer", "Оферта"],
+    ["terms", "Соглашение"],
     ["requisites", "Реквизиты"],
   ];
   return `<nav class="legal-tabs" aria-label="Документы">${tabs
     .map(([key, label]) => `<a class="legal-tab${key === active ? " is-active" : ""}" href="${base}/${key}"${key === active ? " aria-current=\"page\"" : ""}>${label}</a>`)
     .join("")}</nav>`;
 }
-const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой журнал</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const legalFooter = `<footer class="landing-footer"><span>СмитРан · беговой журнал</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/terms">Соглашение</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 function withHead({ title, description, path, type = 'article', image, jsonLd, body, seed }) {
   let html = template;
@@ -451,6 +452,26 @@ await writePage(
       inLanguage: 'ru',
     },
     body: offerBody,
+  })
+);
+
+const termsBody = `<div class="knowledge-page legal-page">${legalHeader}<main class="knowledge-main">${legalTabs("terms")}<article class="knowledge-entry"><h1>Пользовательское соглашение</h1><div class="knowledge-meta">действует с ${esc(seller.offerDate)}</div><div class="knowledge-body"><p>Настоящее соглашение регулирует использование сервиса «СмитРан» на сайте ${esc(seller.site)} и в мини-приложениях Telegram, MAX и ВКонтакте. Исполнитель — ${esc(seller.name)}, ${esc(seller.status)}, ИНН ${esc(seller.inn)}.</p><h2>1. Принятие условий</h2><p>Начиная использовать Сервис, в том числе проходя регистрацию или вход через сторонний аккаунт, пользователь подтверждает, что ознакомился и согласен с настоящим соглашением, публичной офертой и политикой конфиденциальности.</p><h2>2. Аккаунт</h2><p>Пользователь обязуется указывать достоверные данные, обеспечивать сохранность пароля и отвечать за действия в своём аккаунте. Удалить аккаунт и связанные данные можно в разделе «Аккаунт».</p><h2>3. Описание Сервиса</h2><p>Сервис предоставляет инструменты для бегового дневника, оценки формы, прогноза на дистанции и подготовки плана тренировок. Расчёты и рекомендации носят информационный характер и не являются медицинской консультацией.</p><h2>4. Платные функции</h2><p>Тарифы и состав платных функций опубликованы на странице «Тарифы». Оплата проходит через платёжного партнёра ЮKassa; условия оплаты, продления и возврата определены публичной офертой.</p><h2>5. Данные и контент</h2><p>Пользователь сохраняет права на свои данные и записи. Обработка персональных данных осуществляется в соответствии с политикой конфиденциальности. Запрещается загружать материалы, нарушающие закон или права третьих лиц, содержащие вредоносный код.</p><h2>6. Запрещённые действия</h2><p>Не допускаются обход ограничений доступа, вмешательство в работу Сервиса, массовые автоматизированные запросы и использование Сервиса для нарушения законодательства РФ.</p><h2>7. Ответственность и изменения</h2><p>Сервис предоставляется «как есть». Исполнитель вправе изменять условия соглашения, публикуя новую редакцию на этой странице; продолжение использования означает согласие с изменениями.</p><h2>8. Контакты</h2><p>Поддержка: <a href="mailto:${esc(seller.support)}">${esc(seller.support)}</a> · телефон: ${esc(seller.phone)} · адрес для корреспонденции: ${esc(seller.address)}. Документы: <a href="${base}/offer">публичная оферта</a>, <a href="${base}/privacy">политика конфиденциальности</a>, <a href="${base}/requisites">реквизиты</a>.</p></div></article></main>${legalFooter}</div>`;
+await writePage(
+  'terms',
+  withHead({
+    title: 'Пользовательское соглашение — СмитРан',
+    description:
+      'Пользовательское соглашение сервиса СмитРан: условия использования, аккаунт, платные функции, пользовательские данные и контакты.',
+    path: '/terms',
+    type: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Пользовательское соглашение',
+      url: `${SITE}/terms`,
+      inLanguage: 'ru',
+    },
+    body: termsBody,
   })
 );
 
