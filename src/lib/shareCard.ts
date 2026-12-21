@@ -5,8 +5,17 @@
 // WebApp.shareToStory.
 
 import { api } from '../api';
+import { isMaxMiniApp, isVkMiniApp } from './miniApp';
 
 export type ShareCardKind = 'run' | 'period' | 'year' | 'promo';
+
+/** Платформа, в которой открыт диалог карточки — для контекстных подсказок. */
+export function shareHintPlatform(): 'telegram' | 'max' | 'vk' | 'browser' {
+  if (getTelegramShareCaps().initData) return 'telegram';
+  if (isMaxMiniApp()) return 'max';
+  if (isVkMiniApp()) return 'vk';
+  return 'browser';
+}
 
 export function getTelegramShareCaps(): {
   app: any;

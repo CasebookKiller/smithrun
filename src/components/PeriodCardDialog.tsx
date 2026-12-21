@@ -23,6 +23,7 @@ import {
   getTelegramShareCaps,
   shareCardToTelegramChat,
   shareCardToTelegramStory,
+  shareHintPlatform,
   telegramShareErrorMessage,
 } from '../lib/shareCard';
 import AppIcon from './AppIcon';
@@ -1567,6 +1568,7 @@ export default function PeriodCardDialog({
   const tgInitData = tgCaps.initData;
   const canTelegramChatShare = tgCaps.canChat;
   const canTelegramStoryShare = tgCaps.canStory;
+  const hintPlatform = shareHintPlatform();
 
   const renderPeriodBlob = useCallback(
     async (
@@ -2015,8 +2017,25 @@ export default function PeriodCardDialog({
           </Button>
         </div>
         <div className="prep-hint share-card-hint">
-          Итоги считаются по сохранённым пробежкам и активному плану. В
-          Telegram карточку можно отправить в чат или в историю.
+          Итоги считаются по сохранённым пробежкам и активному плану.{' '}
+          {hintPlatform === 'telegram' ? (
+            <>В Telegram карточку можно отправить в чат или в историю — со ссылкой на приложение.</>
+          ) : hintPlatform === 'browser' ? (
+            <>
+              Скачай PNG или поделись карточкой. Отправка в чат и историю с
+              кнопкой доступна в Telegram Mini App.{' '}
+              <a
+                href="https://t.me/smthrun_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть @smthrun_bot
+              </a>
+              .
+            </>
+          ) : (
+            <>Скачай PNG или поделись карточкой.</>
+          )}
         </div>
       </div>
     </Dialog>

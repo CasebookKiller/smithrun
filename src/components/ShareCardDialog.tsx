@@ -23,6 +23,7 @@ import {
   getTelegramShareCaps,
   shareCardToTelegramChat,
   shareCardToTelegramStory,
+  shareHintPlatform,
   telegramShareErrorMessage,
 } from '../lib/shareCard';
 import { withBase } from '../lib/router';
@@ -1919,6 +1920,7 @@ export default function ShareCardDialog({
   const tgInitData = tgCaps.initData;
   const canTelegramChatShare = tgCaps.canChat;
   const canTelegramStoryShare = tgCaps.canStory;
+  const hintPlatform = shareHintPlatform();
 
   const renderCardBlob = useCallback(
     async (
@@ -2333,8 +2335,27 @@ export default function ShareCardDialog({
           </Button>
         </div>
         <div className="prep-hint share-card-hint">
-          В Telegram можно отправить карточку в чат или в историю — с кнопкой
-          на приложение и атрибуцией перехода.
+          {hintPlatform === 'telegram' ? (
+            <>
+              В Telegram карточку можно отправить в чат или в историю — со
+              ссылкой на приложение.
+            </>
+          ) : hintPlatform === 'browser' ? (
+            <>
+              Скачай PNG или поделись карточкой. Отправка в чат и историю с
+              кнопкой доступна в Telegram Mini App.{' '}
+              <a
+                href="https://t.me/smthrun_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть @smthrun_bot
+              </a>
+              .
+            </>
+          ) : (
+            <>Скачай PNG или поделись карточкой.</>
+          )}
           {template === 'track'
             ? ` Трек рисуется только линией — без карты, улиц и координат.${
                 hideTrackEnds && track
