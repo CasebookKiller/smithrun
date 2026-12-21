@@ -67,10 +67,13 @@
 ## Обложки знаний и соцсетей
 
 Обложки статей, терминов и публикаций в соцсетях — отдельная фирменная
-серия, а не случайные картинки. Генератор:
-`scripts/social-covers.mjs` (подробный регламент — в
+серия, а не случайные картинки. Система: манифест `brand/covers/covers.json`,
+библиотека рисунков `scripts/covers/art.mjs`, генератор
+`scripts/social-covers.mjs`, CLI `scripts/covers.mjs` (добавить тему:
+`node scripts/covers.mjs add --title ... --subtitle ... --kind article`).
+Подробный регламент — в `brand/covers/README.md` и
 `smithrun-api/docs/CONTENT_WORKFLOW.md`, раздел «Обложки статей и
-терминов»).
+терминов».
 
 - Горизонтальная обложка **1200×630** (`<slug>-wide.png`) — для карточек
   и страниц `/learn`, а также `og:image`; в карточках выводится в пропорции
