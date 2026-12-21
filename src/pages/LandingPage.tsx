@@ -8,7 +8,7 @@ import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
 
-import { api, type KnowledgeItem } from '../api';
+import { api, ApiError, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import ChannelLinks from '../components/ChannelLinks';
@@ -95,6 +95,8 @@ export default function LandingPage({
   } | null>(null);
   const [challengeAnswer, setChallengeAnswer] = useState('');
   const [challengeLoading, setChallengeLoading] = useState(false);
+  const [tgBusy, setTgBusy] = useState(false);
+  const [tgNotice, setTgNotice] = useState<string | null>(null);
   const [watchBrand, setWatchBrand] = useState('garmin');
   const [watchModel, setWatchModel] = useState('');
   const [experience, setExperience] = useState('1-3');
@@ -284,6 +286,29 @@ export default function LandingPage({
     ],
   });
 
+  const checkTelegramFunnel = async () => {
+  setTgBusy(true);
+  setTgNotice(null);
+  try {
+    const res = await api.accountTelegramFunnelCheck();
+    if (res.channelSubscribed && res.botStarted) {
+      setTgNotice('Готово: подписка на канал и запуск бота подтверждены.');
+    } else if (res.channelSubscribed) {
+      setTgNotice('Подписка на канал подтверждена — осталось запустить бота.');
+    } else {
+      setTgNotice('Подписка пока не подтверждена — подпишитесь на канал и проверьте ещё раз.');
+    }
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      setTgNotice('Проверка подписки доступна после входа в аккаунт — войдите, чтобы сохранить шаг.');
+    } else {
+      setTgNotice('Не удалось проверить подписку. Попробуйте ещё раз позже.');
+    }
+  } finally {
+    setTgBusy(false);
+  }
+  };
+
   const primaryCta =
     testAccessOpen
       ? requestSent
@@ -417,6 +442,64 @@ export default function LandingPage({
           </p>
           <AppUsageCard variant="landing" />
         </section>
+
+        {!isVkMiniApp() && (
+          <section className="landing-section landing-tg-onboarding">
+            <div className="landing-section-head">
+              <div>
+                <div className="landing-kicker">Telegram</div>
+                <h2>Подпишитесь на канал и запустите бота</h2>
+              </div>
+            </div>
+            <p className="landing-usage-lead">
+              Новости и обновления — в канале @smthrun, тренировки и
+              напоминания — через бота @smthrun_bot. Это займёт меньше минуты.
+            </p>
+            <div className="tg-funnel-steps">
+              <div className="tg-funnel-step">
+                <span className="tg-funnel-num">1</span>
+                <div className="tg-funnel-text">
+                  <b>Подписка на канал @smthrun</b>
+                  <span>Откройте канал и нажмите «Подписаться»</span>
+                </div>
+                <a
+                  className="tg-funnel-link"
+                  href="https://t.me/smthrun"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Открыть канал
+                </a>
+              </div>
+              <div className="tg-funnel-step">
+                <span className="tg-funnel-num">2</span>
+                <div className="tg-funnel-text">
+                  <b>Запуск бота @smthrun_bot</b>
+                  <span>Откройте бота и нажмите «Запустить» / Start</span>
+                </div>
+                <a
+                  className="tg-funnel-link"
+                  href="https://t.me/smthrun_bot?start=site"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Открыть бота
+                </a>
+              </div>
+            </div>
+            <div className="tg-onboarding-actions">
+              <Button
+                size="small"
+                disabled={tgBusy}
+                onClick={() => void checkTelegramFunnel()}
+              >
+                <AppIcon name="verified_user" size={16} />
+                <span>{tgBusy ? 'Проверяем…' : 'Проверить подписку'}</span>
+              </Button>
+            </div>
+            {tgNotice && <div className="account-hint">{tgNotice}</div>}
+          </section>
+        )}
 
         <section className="landing-section">
           <div className="landing-section-head">

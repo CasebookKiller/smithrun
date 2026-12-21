@@ -1,0 +1,194 @@
+// src/components/TelegramOnboardingBanner.tsx
+//
+// Шаг онбординга в Telegram Mini App: подписаться на канал и запустить бота.
+// Не блокирует приложение: можно отложить на сутки, после выполнения скрывается.
+
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+
+import { api, type TelegramFunnelStatus } from '../api';
+import { isTelegramMiniApp } from '../lib/miniApp';
+import AppIcon from './AppIcon';
+
+const SNOOZE_KEY = 'smithrun_tg_onboarding_snooze';
+
+function readSnooze(): number {
+  try {
+    return Number(window.localStorage.getItem(SNOOZE_KEY) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export default function TelegramOnboardingBanner() {
+  const inTelegram = isTelegramMiniApp();
+  const [status, setStatus] = useState<TelegramFunnelStatus | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(
+    null
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (silent = false) => {
+    if (!inTelegram) return;
+    if (!silent && readSnooze() > Date.now()) {
+      setHidden(true);
+      return;
+    }
+    try {
+      const res = await api.accountTelegramFunnel();
+      setStatus(res);
+    } catch {
+      /* баннер не критичен для работы приложения */
+    }
+  }, [inTelegram]);
+
+  useEffect(() => {
+    if (!inTelegram) return;
+    void load();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [inTelegram, load]);
+
+  const snooze = () => {
+    try {
+      window.localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+    } catch {
+      /* ignore */
+    }
+    setHidden(true);
+  };
+
+  const check = async () => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.accountTelegramFunnelCheck();
+      setStatus(res);
+      if (res.channelSubscribed && res.botStarted) {
+        setCompleted(true);
+        try {
+          window.localStorage.removeItem(SNOOZE_KEY);
+        } catch {
+          /* ignore */
+        }
+      } else if (!res.channelSubscribed) {
+        setNotice({
+          text: 'Подписка на канал пока не подтверждена — подпишитесь и нажмите «Проверить» ещё раз.',
+          ok: false,
+        });
+      } else {
+        setNotice({
+          text: 'Подписка есть — осталось запустить бота.',
+          ok: false,
+        });
+      }
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'telegram_not_linked'
+          ? 'Telegram не привязан к аккаунту.'
+          : 'Не удалось проверить подписку. Попробуйте ещё раз.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!inTelegram || hidden || !status || !status.configured || !status.linked) {
+    return null;
+  }
+
+  const allDone = status.channelSubscribed && status.botStarted;
+  if (allDone && !completed) return null;
+
+  return (
+    <section className="tg-onboarding-card" aria-label="Подключение Telegram">
+      <div className="tg-onboarding-head">
+        <div>
+          <div className="landing-kicker">Шаг онбординга</div>
+          <b>Подпишитесь на канал и запустите бота</b>
+        </div>
+        {!completed && (
+          <button type="button" className="tg-onboarding-later" onClick={snooze}>
+            Позже
+          </button>
+        )}
+      </div>
+
+      {completed ? (
+        <div className="tg-onboarding-done">
+          <AppIcon name="check_circle" size={20} />
+          <span>Готово — Telegram-шаг выполнен.</span>
+        </div>
+      ) : (
+        <>
+          <div className="tg-funnel-steps">
+            <div
+              className={`tg-funnel-step${status.channelSubscribed ? ' is-done' : ''}`}
+            >
+              <span className="tg-funnel-num">1</span>
+              <div className="tg-funnel-text">
+                <b>Подписка на канал @{status.channelUsername}</b>
+                <span>
+                  {status.channelSubscribed
+                    ? 'Подписка подтверждена'
+                    : 'Откройте канал и подпишитесь'}
+                </span>
+              </div>
+              <a
+                className="tg-funnel-link"
+                href={status.channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть канал
+              </a>
+            </div>
+            <div
+              className={`tg-funnel-step${status.botStarted ? ' is-done' : ''}`}
+            >
+              <span className="tg-funnel-num">2</span>
+              <div className="tg-funnel-text">
+                <b>Запуск бота @{status.botUsername}</b>
+                <span>
+                  {status.botStarted
+                    ? 'Бот запущен'
+                    : 'Откройте бота и нажмите «Запустить» / Start'}
+                </span>
+              </div>
+              <a
+                className="tg-funnel-link"
+                href={status.botUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть бота
+              </a>
+            </div>
+          </div>
+
+          <div className="tg-onboarding-actions">
+            <Button size="small" disabled={busy} onClick={() => void check()}>
+              <AppIcon name="verified_user" size={16} />
+              <span>{busy ? 'Проверяем…' : 'Проверить подписку'}</span>
+            </Button>
+          </div>
+
+          {notice && (
+            <div className={notice.ok ? 'account-notice' : 'account-hint'}>
+              {notice.text}
+            </div>
+          )}
+          {error && <div className="account-error">{error}</div>}
+        </>
+      )}
+    </section>
+  );
+}

@@ -3,6 +3,15 @@
 // Определение запуска внутри MAX Mini App и открытие внешних ссылок
 // через MAX Bridge.
 
+export function isTelegramMiniApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    /tgWebApp/i.test(window.location.hash + window.location.search) ||
+    Boolean((window as any).TelegramWebviewProxy) ||
+    Boolean((window as any).Telegram?.WebApp?.initData)
+  );
+}
+
 export function isVkMiniApp(): boolean {
   if (typeof window === 'undefined') return false;
   const query = window.location.search.replace(/^\?/, '');

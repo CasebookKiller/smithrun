@@ -10525,6 +10525,69 @@ html.max-miniapp .knowledge-page {
   color: var(--sr-gold-hover);
 }
 
+/* Онбординг Telegram: баннер в Mini App и блок на лендинге */
+.tg-onboarding-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}
+
+.tg-onboarding-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tg-onboarding-head b {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--sr-text-strong);
+  font-size: 0.95rem;
+}
+
+.tg-onboarding-later {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--sr-text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.25rem;
+  cursor: pointer;
+}
+
+.tg-onboarding-later:hover {
+  color: var(--sr-gold-soft);
+}
+
+.tg-onboarding-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tg-onboarding-done {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--sr-success);
+  font-size: 0.84rem;
+}
+
+.landing-tg-onboarding {
+  padding: 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}
+
 /* Коды активации СмитРан Про / пакетов ИИ */
 .activation-code-form {
   display: flex;

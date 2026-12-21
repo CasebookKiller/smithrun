@@ -12,6 +12,7 @@ import BrandLogo from '../components/BrandLogo';
 import Dashboard from '../components/Dashboard';
 import KnowledgeCard from '../components/KnowledgeCard';
 import TesterSurveyDialog from '../components/TesterSurveyDialog';
+import TelegramOnboardingBanner from '../components/TelegramOnboardingBanner';
 
 interface Props {
   user: User;
@@ -158,6 +159,7 @@ export default function TimelinePage({
       </header>
 
       <main className="timeline-main">
+        <TelegramOnboardingBanner />
         {showYearBanner && bannerYear != null && (
           <div className="year-recap-banner">
             <button
