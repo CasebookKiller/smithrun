@@ -41,7 +41,7 @@ async function loadTitles() {
     const raw = file
       ? await readFile(file, 'utf8')
       : await (await fetch(`${API_URL}/knowledge?limit=200`, {
-          signal: AbortSignal.timeout(15_000),
+          signal: AbortSignal.timeout(4_000),
         })).text();
     const data = JSON.parse(raw);
     for (const item of data.items ?? []) {

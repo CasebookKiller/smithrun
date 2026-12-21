@@ -518,6 +518,37 @@ export function art(kind, palette = PALETTES.dark) {
         ${ln(230, 60, 230, 140, C.muted, 3)}
         ${ln(190, 100, 270, 100, C.muted, 3)}
         ${dot(230, 100, 7, C.goldSoft)}`;
+    case 'start':
+      return `
+        ${stroke('M18 200 C110 190 130 130 210 122 C290 114 310 66 384 42', C.gold, 8)}
+        ${ln(18, 214, 388, 214, C.line, 3)}
+        ${dot(18, 200, 12, C.goldSoft)}
+        <path d="M112 186 C116 166 144 168 146 188 C132 194 116 194 112 186 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="4"/>
+        <path d="M158 158 C162 138 190 140 192 160 C178 166 162 166 158 158 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="4"/>
+        ${stroke('M352 28 L384 42 L354 64', C.goldSoft, 6)}`;
+    case 'runwalk':
+      return `
+        ${ln(8, 198, 392, 198, C.line, 3)}
+        ${[0, 1, 2, 3, 4, 5]
+          .map((i) => {
+            const x = 26 + i * 62;
+            const run = i % 2 === 0;
+            const h = run ? 112 : 70;
+            return rc(x, 198 - h, 42, h, 14, run ? C.gold : C.muted, `opacity="${run ? 1 : 0.7}"`);
+          })
+          .join('')}
+        ${[0, 3].map((i) => dot(47 + i * 62, 56, 7, C.goldSoft)).join('')}`;
+    case 'rhythm':
+      return `
+        ${ln(8, 196, 392, 196, C.line, 3)}
+        ${Array.from({ length: 7 }, (_, i) => {
+          const x = 32 + i * 52;
+          const active = [0, 2, 4, 6].includes(i);
+          return `<circle cx="${x}" cy="116" r="23" fill="${active ? C.gold : C.card}" stroke="${active ? C.goldSoft : C.line}" stroke-width="5"/>${
+            active ? stroke(`M${x - 9} 116 L${x - 2} 123 L${x + 10} 108`, C.bg, 5) : ''
+          }`;
+        }).join('')}
+        ${[32, 136, 240, 344].map((x) => ln(x, 196, x, 152, C.line, 3)).join('')}`;
     case 'news':
     default:
       return `
@@ -600,6 +631,9 @@ export const ART_KEYWORDS = {
   regression: 'эвристика, регрессия, прогноз, точки',
   anchor: 'якорь, опорное усилие, цель, прицел',
   news: 'новости, что нового, изменения, анонс, обновление',
+  start: 'старт, начать, новичок, с нуля, первые шаги, дорожка',
+  runwalk: 'бег-ходьба, чередование, ходьба, темп новичка, разговорный темп',
+  rhythm: 'регулярность, частота, неделя, дни тренировок, режим, привычка',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

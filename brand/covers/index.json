@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-21T19:17:35.825Z",
+  "generatedAt": "2026-12-21T19:21:04.563Z",
   "source": "public/images/social",
-  "count": 68,
+  "count": 71,
   "items": [
     {
       "slug": "acwr",
@@ -198,6 +198,14 @@
     {
       "slug": "itogi-goda-v-begu",
       "title": "Итоги года в беге: что посмотреть в своих данных",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "kak-nachat-begat",
+      "title": "Как начать бегать с нуля: первые четыре недели без спешки",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -428,6 +436,14 @@
       "tallLight": false
     },
     {
+      "slug": "skolko-begat-novichku",
+      "title": "Сколько раз в неделю бегать новичку и как не перегореть",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "sleep-score",
       "title": "Оценка сна (score)",
       "wideDark": true,
@@ -474,6 +490,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "temp-dlya-novichka",
+      "title": "Темп для новичка: разговорный бег, пульс и метод бег-ходьба",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "temp-usilie-gap",

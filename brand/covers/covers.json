@@ -1065,6 +1065,45 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "kak-nachat-begat",
+      "kind": "article",
+      "kicker": "ГАЙД",
+      "title": "Как начать бегать|с нуля",
+      "subtitle": "Первые четыре недели без спешки",
+      "art": "start",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "temp-dlya-novichka",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Темп для новичка",
+      "subtitle": "Разговорный бег, пульс и бег-ходьба",
+      "art": "runwalk",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "skolko-begat-novichku",
+      "kind": "article",
+      "kicker": "ТРЕНИРОВКИ",
+      "title": "Сколько раз|бегать новичку",
+      "subtitle": "Как не перегореть и закрепить привычку",
+      "art": "rhythm",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
