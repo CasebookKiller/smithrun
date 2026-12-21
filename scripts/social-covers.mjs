@@ -3,14 +3,16 @@
 // Фирменные обложки для статей и публикаций:
 // - горизонтальные 1200×630 (обложка статьи на сайте, og:image для превью);
 // - вертикальные 1080×1350 (пост 4:5 для Telegram / MAX / VK).
-// Запуск: node scripts/social-covers.mjs [slug ...]
-// Результат: public/images/social/<slug>-wide.png и <slug>-tall.png
+// Обе темы генерируются сразу:
+// - тёмная: public/images/social/<slug>-wide.png и <slug>-tall.png
+// - светлая: public/images/social/light/<slug>-wide.png и <slug>-tall.png
+// Запуск: node scripts/social-covers.mjs [--dark|--light] [slug ...]
 //
 // Регламент и обязательные шаги после генерации:
 // smithrun-api/docs/CONTENT_WORKFLOW.md → «Обложки статей и терминов».
-// Вкратце: у каждого опубликованного материала должна быть фирменная
-// wide-обложка в cover_url; для соцсетей — tall-версия в attachments.
-// Новый материал вне серий добавляется в EXTRA_COVERS.
+// Вкратце: у каждого опубликованного материала должны быть фирменные
+// wide-обложки для тёмной и светлой темы; для соцсетей — tall-версия в
+// attachments. Новый материал вне серий добавляется в EXTRA_COVERS.
 
 import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -22,17 +24,45 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT_DIR = path.join(ROOT, 'public/images/social');
 const LOGO_PATH = path.join(ROOT, 'public/logo-mark.svg');
 
-const C = {
-  bg: '#12161f',
-  bgDeep: '#0c1017',
-  text: '#eef0f4',
-  muted: '#9aa3b5',
-  dim: '#6f7789',
-  gold: '#e8a838',
-  goldSoft: '#f1c675',
-  line: '#2a2f3a',
-  card: '#171c26',
+// Две палитры для одной и той же графики: тёмная тема и светлая.
+// Обложки для обеих тем генерируются сразу, чтобы при появлении
+// переключателя темы не перерисовывать иллюстрации.
+const PALETTES = {
+  dark: {
+    bg: '#12161f',
+    bgDeep: '#0c1017',
+    bgTop: '#161c28',
+    text: '#eef0f4',
+    muted: '#9aa3b5',
+    dim: '#6f7789',
+    gold: '#e8a838',
+    goldSoft: '#f1c675',
+    line: '#2a2f3a',
+    card: '#171c26',
+    blue: '#4a7fb5',
+    glowStrong: 0.26,
+    glowSoft: 0.07,
+    glowBlue: 0.18,
+  },
+  light: {
+    bg: '#f8f4ea',
+    bgDeep: '#efe7d7',
+    bgTop: '#fffdf8',
+    text: '#1c212b',
+    muted: '#6b7280',
+    dim: '#8b857a',
+    gold: '#b97914',
+    goldSoft: '#94600d',
+    line: '#d8cfbf',
+    card: '#fffdf8',
+    blue: '#7da4c8',
+    glowStrong: 0.16,
+    glowSoft: 0.05,
+    glowBlue: 0.1,
+  },
 };
+
+let C = PALETTES.dark;
 
 const COVERS = [
   {
@@ -893,18 +923,18 @@ function art(kind) {
 function defs() {
   return `<defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#161c28"/>
+      <stop offset="0" stop-color="${C.bgTop}"/>
       <stop offset="0.55" stop-color="${C.bg}"/>
       <stop offset="1" stop-color="${C.bgDeep}"/>
     </linearGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="${C.gold}" stop-opacity="0.26"/>
-      <stop offset="0.55" stop-color="${C.gold}" stop-opacity="0.07"/>
+      <stop offset="0" stop-color="${C.gold}" stop-opacity="${C.glowStrong}"/>
+      <stop offset="0.55" stop-color="${C.gold}" stop-opacity="${C.glowSoft}"/>
       <stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#4a7fb5" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#4a7fb5" stop-opacity="0"/>
+      <stop offset="0" stop-color="${C.blue}" stop-opacity="${C.glowBlue}"/>
+      <stop offset="1" stop-color="${C.blue}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="${C.gold}" stop-opacity="0.75"/>
@@ -1009,11 +1039,11 @@ async function findChrome() {
   throw new Error('Chrome не найден');
 }
 
-async function renderPng(svg, outFile, chrome, width, height) {
+async function renderPng(svg, outFile, chrome, width, height, bgColor) {
   const tmp = await mkdtemp(path.join(tmpdir(), 'sr-cover-'));
   const htmlPath = path.join(tmp, 'cover.html');
   const pngPath = path.join(tmp, 'cover.png');
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${C.bg};}svg{display:block}</style></head><body>${svg}</body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${bgColor};}svg{display:block}</style></head><body>${svg}</body></html>`;
   await writeFile(htmlPath, html);
   try {
     await new Promise((resolve, reject) => {
@@ -1042,56 +1072,52 @@ async function renderPng(svg, outFile, chrome, width, height) {
 
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(path.join(OUT_DIR, 'light'), { recursive: true });
   const chrome = await findChrome();
   const logo = await readFile(LOGO_PATH, 'utf8');
   const logoDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logo)}`;
-  const only = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const themeArgs = args.filter((arg) => arg.startsWith('--'));
+  const themes = themeArgs.length > 0
+    ? themeArgs
+        .map((arg) => arg.replace(/^--/, ''))
+        .filter((theme) => theme in PALETTES)
+    : ['dark', 'light'];
+  if (themes.length === 0) {
+    throw new Error('Неизвестная тема. Доступно: --dark, --light');
+  }
+  const only = args.filter((arg) => !arg.startsWith('--'));
   const want = (slug) => only.length === 0 || only.includes(slug);
+  const entries = [
+    ...COVERS.map((item) => ({ item, tall: true })),
+    ...TERM_COVERS.map((item) => ({ item: { ...item, series: 'term' }, tall: false })),
+    ...EXTRA_COVERS.map((item) => ({ item, tall: item.series !== 'term' })),
+  ];
   const jobs = [];
-  for (const item of COVERS) {
+  for (const { item, tall } of entries) {
     if (!want(item.slug)) continue;
-    jobs.push({
-      svg: wideSvg(item, logoDataUri),
-      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
-      w: 1200,
-      h: 630,
-      name: `${item.slug}-wide.png`,
-    });
-    jobs.push({
-      svg: tallSvg(item, logoDataUri),
-      out: path.join(OUT_DIR, `${item.slug}-tall.png`),
-      w: 1080,
-      h: 1350,
-      name: `${item.slug}-tall.png`,
-    });
-  }
-  for (const item of TERM_COVERS) {
-    if (!want(item.slug)) continue;
-    jobs.push({
-      svg: wideSvg({ ...item, series: 'term' }, logoDataUri),
-      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
-      w: 1200,
-      h: 630,
-      name: `${item.slug}-wide.png`,
-    });
-  }
-  for (const item of EXTRA_COVERS) {
-    if (!want(item.slug)) continue;
-    jobs.push({
-      svg: wideSvg(item, logoDataUri),
-      out: path.join(OUT_DIR, `${item.slug}-wide.png`),
-      w: 1200,
-      h: 630,
-      name: `${item.slug}-wide.png`,
-    });
-    if (item.series !== 'term') {
+    for (const theme of themes) {
+      C = PALETTES[theme];
+      const dir = theme === 'light' ? path.join(OUT_DIR, 'light') : OUT_DIR;
+      const prefix = theme === 'light' ? 'light/' : '';
       jobs.push({
-        svg: tallSvg(item, logoDataUri),
-        out: path.join(OUT_DIR, `${item.slug}-tall.png`),
-        w: 1080,
-        h: 1350,
-        name: `${item.slug}-tall.png`,
+        svg: wideSvg(item, logoDataUri),
+        out: path.join(dir, `${item.slug}-wide.png`),
+        w: 1200,
+        h: 630,
+        bg: C.bg,
+        name: `${prefix}${item.slug}-wide.png`,
       });
+      if (tall) {
+        jobs.push({
+          svg: tallSvg(item, logoDataUri),
+          out: path.join(dir, `${item.slug}-tall.png`),
+          w: 1080,
+          h: 1350,
+          bg: C.bg,
+          name: `${prefix}${item.slug}-tall.png`,
+        });
+      }
     }
   }
   // По 4 параллельных Chrome — быстрее и без перегрузки.
@@ -1099,7 +1125,7 @@ async function main() {
   const workers = Array.from({ length: Math.min(4, jobs.length) }, async () => {
     while (index < jobs.length) {
       const job = jobs[index++];
-      await renderPng(job.svg, job.out, chrome, job.w, job.h);
+      await renderPng(job.svg, job.out, chrome, job.w, job.h, job.bg);
       console.log(`cover: ${job.name}`);
     }
   });
