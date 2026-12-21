@@ -154,6 +154,10 @@
   line-height: 1.45;
 }
 
+.tariff-notice {
+  margin-bottom: 1rem;
+}
+
 .ui-notice--success {
   border-color: var(--sr-success-border);
   background: var(--sr-success-bg);

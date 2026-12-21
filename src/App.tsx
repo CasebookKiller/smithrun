@@ -1051,7 +1051,10 @@ export default function App() {
         ) : view === 'privacy' ? (
           <PrivacyPage brand={brand} />
         ) : view === 'tariffs' ? (
-          <TariffsPage telegramLandingEnabled={telegramLandingEnabled} />
+          <TariffsPage
+            telegramLandingEnabled={telegramLandingEnabled}
+            proPlansEnabled={proPlansEnabled}
+          />
         ) : view === 'offer' ? (
           <OfferPage />
         ) : view === 'terms' ? (
@@ -1131,6 +1134,7 @@ export default function App() {
       <TariffsPage
         authenticated
         telegramLandingEnabled={telegramLandingEnabled}
+        proPlansEnabled={proPlansEnabled}
       />
     );
   }

@@ -86,9 +86,11 @@ function LegalShell({
 export function TariffsPage({
   authenticated = false,
   telegramLandingEnabled = false,
+  proPlansEnabled = false,
 }: {
   authenticated?: boolean;
   telegramLandingEnabled?: boolean;
+  proPlansEnabled?: boolean;
 }) {
   useSeo({
     title: 'Тарифы — СмитРан',
@@ -106,6 +108,12 @@ export function TariffsPage({
           действуют с {seller.offerDate}
         </div>
         <div className="knowledge-body">
+          {!proPlansEnabled && (
+            <div className="tariff-notice ui-notice">
+              Сейчас идёт ранний доступ: оплата «СмитРан Про» откроется позже.
+              Цены и условия ниже — для будущего запуска.
+            </div>
+          )}
           <p className="knowledge-excerpt">
             Бесплатный дневник, синхронизация с часами и базовый прогноз — для
             всех. «СмитРан Про» добавляет больше планов, ИИ-тренера, глубокую
