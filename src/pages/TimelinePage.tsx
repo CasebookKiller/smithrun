@@ -17,6 +17,7 @@ import TelegramOnboardingBanner from '../components/TelegramOnboardingBanner';
 interface Props {
   user: User;
   brand: string;
+  telegramBonusEnabled?: boolean;
   onOpenAccount: () => void;
   onOpenRace: () => void;
   onOpenPrepare: (raceId?: string) => void;
@@ -31,6 +32,7 @@ interface Props {
 export default function TimelinePage({
   user,
   brand,
+  telegramBonusEnabled = true,
   onOpenAccount,
   onOpenRace,
   onOpenPrepare,
@@ -159,7 +161,7 @@ export default function TimelinePage({
       </header>
 
       <main className="timeline-main">
-        <TelegramOnboardingBanner />
+        <TelegramOnboardingBanner bonusEnabled={telegramBonusEnabled} />
         {showYearBanner && bannerYear != null && (
           <div className="year-recap-banner">
             <button

@@ -1051,7 +1051,7 @@ export default function App() {
         ) : view === 'privacy' ? (
           <PrivacyPage brand={brand} />
         ) : view === 'tariffs' ? (
-          <TariffsPage />
+          <TariffsPage telegramLandingEnabled={telegramLandingEnabled} />
         ) : view === 'offer' ? (
           <OfferPage />
         ) : view === 'terms' ? (
@@ -1127,7 +1127,12 @@ export default function App() {
   }
 
   if (view === 'tariffs') {
-    return <TariffsPage authenticated />;
+    return (
+      <TariffsPage
+        authenticated
+        telegramLandingEnabled={telegramLandingEnabled}
+      />
+    );
   }
 
   if (view === 'offer') {
@@ -1320,6 +1325,7 @@ export default function App() {
         onOpenTraining={() => navigate('training')}
         onOpenYear={() => navigate('year')}
         proPlansEnabled={proPlansEnabled}
+        telegramBonusEnabled={telegramLandingEnabled}
         focusImport={accountFocusImport}
         initialNotice={accountNotice}
       />
@@ -1330,6 +1336,7 @@ export default function App() {
     <TimelinePage
       user={user}
       brand={brand}
+      telegramBonusEnabled={telegramLandingEnabled}
       onOpenAccount={() => navigate('account')}
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}

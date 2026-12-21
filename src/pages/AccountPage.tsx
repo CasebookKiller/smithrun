@@ -45,6 +45,7 @@ interface Props {
   onOpenTraining: () => void;
   onOpenYear: () => void;
   proPlansEnabled?: boolean;
+  telegramBonusEnabled?: boolean;
   /** Открыть раздел «Устройства» при переходе из «Данных для прогноза». */
   focusImport?: boolean;
   /** Сообщение после возврата с OAuth-привязки. */
@@ -128,6 +129,7 @@ export default function AccountPage({
   onOpenTraining,
   onOpenYear,
   proPlansEnabled = false,
+  telegramBonusEnabled = true,
   focusImport = false,
   initialNotice = null,
 }: Props) {
@@ -1515,7 +1517,7 @@ export default function AccountPage({
 
         <InviteFriendCard />
 
-        <TelegramFunnelCard />
+        <TelegramFunnelCard bonusEnabled={telegramBonusEnabled} />
 
         <section className="account-card">
           <div className="account-card-head">

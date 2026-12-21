@@ -24,7 +24,11 @@ function fmtDateTime(iso: string | null): string {
   });
 }
 
-export default function TelegramFunnelCard() {
+export default function TelegramFunnelCard({
+  bonusEnabled = true,
+}: {
+  bonusEnabled?: boolean;
+}) {
   const [status, setStatus] = useState<TelegramFunnelStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -60,7 +64,9 @@ export default function TelegramFunnelCard() {
       if (res.bonusGrantedNow) {
         window.dispatchEvent(new Event('smithrun:billing-changed'));
         setNotice({
-          text: `Бонус +${res.bonusDays} дней «СмитРан Про» начислен!`,
+          text: bonusEnabled
+            ? `Бонус +${res.bonusDays} дней «СмитРан Про» начислен!`
+            : 'Telegram-шаг выполнен.',
           ok: true,
         });
       } else if (res.channelSubscribed && res.botStarted) {
@@ -127,14 +133,16 @@ export default function TelegramFunnelCard() {
         {status.botUsername}, чтобы не пропускать новости и получать
         тренировки и напоминания в Telegram.
       </div>
-      <div className="tg-bonus-note">
-        <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b> за подписку на
-        канал и запуск бота — один раз на аккаунт.{' '}
-        {status.bonusGranted ? 'Бонус уже начислен.' : ''}{' '}
-        <a href={withBase('/tariffs#promo')} target="_blank" rel="noreferrer">
-          Правила акции
-        </a>
-      </div>
+      {bonusEnabled && (
+        <div className="tg-bonus-note">
+          <b>Бонус +{status.bonusDays} дней «СмитРан Про»</b> за подписку на
+          канал и запуск бота — один раз на аккаунт.{' '}
+          {status.bonusGranted ? 'Бонус уже начислен.' : ''}{' '}
+          <a href={withBase('/tariffs#promo')} target="_blank" rel="noreferrer">
+            Правила акции
+          </a>
+        </div>
+      )}
 
       <div className="tg-funnel-steps">
         <div

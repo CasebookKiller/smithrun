@@ -130,8 +130,8 @@ export default function ExperimentsCard({
       onChanged?.();
       setNotice(
         next
-          ? 'Блок «Telegram: подпишитесь на канал и запустите бота» на лендинге включён.'
-          : 'Блок Telegram-онбординга на лендинге выключен.'
+          ? 'Telegram-акция включена: блок на лендинге, правила в тарифах и начисление бонуса.'
+          : 'Telegram-акция выключена: публичные упоминания скрыты, новые бонусы не начисляются.'
       );
     } catch {
       setError('Не удалось сохранить настройку');
@@ -222,12 +222,13 @@ export default function ExperimentsCard({
             <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
               <div className="owner-user-text">
                 <span className="owner-user-name">
-                  Telegram-блок на лендинге
+                  Telegram-акция: бонус +30 дней «Про»
                 </span>
                 <span className="owner-user-meta">
-                  Показывает на лендинге блок «Подпишитесь на канал @smthrun и
-                  запустите бота @smthrun_bot» с кнопками и проверкой подписки.
-                  В VK Mini App блок скрыт всегда.
+                  Включает блок на лендинге, правила акции в «Тарифах» и
+                  начисление бонуса +30 дней «СмитРан Про» за подписку на
+                  канал @smthrun и запуск бота @smthrun_bot. Пока выключено —
+                  публичные упоминания скрыты, новые бонусы не начисляются.
                 </span>
               </div>
             </div>
