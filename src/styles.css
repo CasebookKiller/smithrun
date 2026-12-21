@@ -10441,6 +10441,90 @@ html.max-miniapp .knowledge-page {
   color: #8b93a7;
 }
 
+/* Telegram-воронка в Аккаунте */
+.tg-funnel-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.tg-funnel-step {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-faint);
+}
+
+.tg-funnel-step.is-done {
+  border-color: var(--sr-success-border);
+  background: var(--sr-success-bg);
+}
+
+.tg-funnel-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tg-funnel-step.is-done .tg-funnel-num {
+  border-color: var(--sr-success-border);
+  background: var(--sr-success-bg);
+  color: var(--sr-success);
+}
+
+.tg-funnel-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.tg-funnel-text b {
+  color: var(--sr-text-strong);
+  font-size: 0.84rem;
+}
+
+.tg-funnel-text span {
+  color: var(--sr-text-muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.tg-funnel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tg-funnel-link:hover {
+  border-color: var(--sr-gold);
+  color: var(--sr-gold-hover);
+}
+
 /* Коды активации СмитРан Про / пакетов ИИ */
 .activation-code-form {
   display: flex;

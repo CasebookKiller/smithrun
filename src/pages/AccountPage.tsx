@@ -22,6 +22,7 @@ import AppUsageCard from '../components/AppUsageCard';
 import InviteFriendCard from '../components/InviteFriendCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
 import ActivationCodeCard from '../components/ActivationCodeCard';
+import TelegramFunnelCard from '../components/TelegramFunnelCard';
 import ApiAccessCard from '../components/ApiAccessCard';
 import ShoesCard from '../components/ShoesCard';
 import BrandHome from '../components/BrandHome';
@@ -1513,6 +1514,8 @@ export default function AccountPage({
         <ShoesCard />
 
         <InviteFriendCard />
+
+        <TelegramFunnelCard />
 
         <section className="account-card">
           <div className="account-card-head">

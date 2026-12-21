@@ -188,6 +188,21 @@ export interface ActivationCodeView {
   createdAt: string;
 }
 
+export interface TelegramFunnelStatus {
+  ok: true;
+  configured: boolean;
+  linked: boolean;
+  botStarted: boolean;
+  botStartedAt: string | null;
+  channelSubscribed: boolean;
+  channelCheckedAt: string | null;
+  channelUrl: string;
+  botUrl: string;
+  channelUsername: string;
+  botUsername: string;
+  telegramUsername: string | null;
+}
+
 export interface Identity {
   provider: string;
   created_at: string;
@@ -2605,6 +2620,15 @@ export const api = {
       '/account/identities/telegram/link-token',
       { method: 'POST' }
     );
+  },
+  async accountTelegramFunnel() {
+    return request<TelegramFunnelStatus>('/account/telegram-funnel');
+  },
+  async accountTelegramFunnelCheck() {
+    return request<TelegramFunnelStatus>('/account/telegram-funnel/check', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
   },
   async vkLogin(rawQuery: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/vk', {
