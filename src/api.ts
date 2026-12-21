@@ -162,6 +162,45 @@ export interface BillingState {
   hasProAccess?: boolean;
 }
 
+export interface FunnelAnalytics {
+  ok: true;
+  generatedAt: string;
+  steps: {
+    botStarted: number;
+    channelSubscribed: number;
+    bonusGranted: number;
+    invitesSent: number;
+  };
+  conversion: {
+    startToSubscribed: number;
+    subscribedToBonus: number;
+    startToBonus: number;
+  };
+  daily: Array<{
+    date: string;
+    botStarted: number;
+    channelSubscribed: number;
+    bonusGranted: number;
+  }>;
+  sources: Array<{
+    source: string;
+    botStarted: number;
+    channelSubscribed: number;
+    bonusGranted: number;
+  }>;
+  recent: Array<{
+    id: string;
+    event: string;
+    platform: string;
+    userId: string | null;
+    telegramUserId: string | null;
+    userName: string | null;
+    source: string | null;
+    meta: Record<string, unknown>;
+    createdAt: string;
+  }>;
+}
+
 export interface ActivationCodeKindInfo {
   kind: string;
   title: string;
@@ -3045,6 +3084,9 @@ export const api = {
       monitors: string[];
       telegramChatId: string | null;
     }>(`/admin/service-alerts${query ? `?${query}` : ''}`);
+  },
+  async adminFunnelAnalytics() {
+    return request<FunnelAnalytics>('/admin/funnel/analytics');
   },
   async adminExperiments() {
     return request<{

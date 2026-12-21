@@ -2874,3 +2874,42 @@ html.vk-miniapp-native .landing-header {
   width: 100%;
   justify-content: center;
 }
+
+/* Лендинг: все текстовые ссылки и акцентные иконки в одном золоте */
+.landing-nav a,
+.landing-section-head a,
+.landing-link,
+.landing-hero-invite,
+.landing-footer a,
+.landing-cta .p-button-text,
+.app-usage-head a,
+.tg-funnel-link,
+.tg-rules-link,
+.tg-bonus-note a {
+  color: var(--sr-gold);
+}
+
+.landing-nav a:hover,
+.landing-section-head a:hover,
+.landing-link:hover,
+.landing-hero-invite:hover,
+.landing-footer a:hover,
+.landing-cta .p-button-text:hover,
+.app-usage-head a:hover,
+.tg-funnel-link:hover,
+.tg-rules-link:hover,
+.tg-bonus-note a:hover {
+  color: var(--sr-gold-hover);
+}
+
+.landing-hero .p-button.p-button-outlined {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-gold);
+}
+
+.landing-hero .p-button.p-button-outlined:hover {
+  border-color: var(--sr-gold);
+  background: var(--sr-gold-bg-strong);
+  color: var(--sr-gold-hover);
+}

@@ -10441,6 +10441,121 @@ html.max-miniapp .knowledge-page {
   color: #8b93a7;
 }
 
+/* Аналитика воронки в ЛК владельца */
+.funnel-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.funnel-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-faint);
+}
+
+.funnel-stat span {
+  color: var(--sr-text-muted);
+  font-size: 0.74rem;
+}
+
+.funnel-stat b {
+  color: var(--sr-gold);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.funnel-stat small {
+  color: var(--sr-text-dim);
+  font-size: 0.7rem;
+}
+
+.funnel-conversion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+  color: var(--sr-text-muted);
+  font-size: 0.78rem;
+}
+
+.funnel-conversion b {
+  color: var(--sr-gold-soft);
+}
+
+.funnel-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.funnel-day {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.45rem 0.55rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--sr-border);
+}
+
+.funnel-day-date {
+  flex: 0 0 42px;
+  color: var(--sr-text-dim);
+  font-size: 0.74rem;
+}
+
+.funnel-day-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.funnel-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--sr-text-muted);
+}
+
+.funnel-bar-row span {
+  flex: none;
+  min-width: 86px;
+}
+
+.funnel-bar {
+  display: block;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 999px;
+  background: var(--sr-gold);
+}
+
+.funnel-bar.is-start {
+  background: var(--sr-gold);
+}
+
+.funnel-bar.is-sub {
+  background: var(--sr-gold-soft);
+}
+
+.funnel-bar.is-bonus {
+  background: var(--sr-success);
+}
+
 /* Telegram-воронка в Аккаунте */
 .tg-funnel-steps {
   display: flex;
