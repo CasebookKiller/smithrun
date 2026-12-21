@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обложки статей и терминов — СмитРан</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4efe3; color: #1c212b; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  header { padding: 26px 28px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  p.lead { margin: 0; color: #6b7280; max-width: 860px; line-height: 1.45; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 28px 4px; }
+  .toolbar input { flex: 1 1 240px; max-width: 360px; padding: 9px 12px; border: 1px solid #d8cfbf; border-radius: 10px; background: #fffdf8; font: inherit; color: inherit; }
+  .seg { display: inline-flex; border: 1px solid #d8cfbf; border-radius: 10px; overflow: hidden; background: #fffdf8; }
+  .seg button { border: 0; background: transparent; padding: 8px 12px; font: inherit; font-size: 13px; color: #5f6675; cursor: pointer; }
+  .seg button + button { border-left: 1px solid #e2d9c8; }
+  .seg button.is-active { background: #b97914; color: #fffdf8; }
+  .count { color: #6b7280; font-size: 13px; margin-left: auto; }
+  h2 { margin: 22px 28px 10px; font-size: 19px; }
+  .grid { display: grid; gap: 16px; padding: 0 28px 36px; }
+  .wide-grid { grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); }
+  .tall-grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .pair-card { margin: 0; background: #fffdf8; border: 1px solid #e2d9c8; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(80, 60, 20, .07); }
+  .pair { display: grid; gap: 1px; background: #e2d9c8; }
+  .pair.is-both { grid-template-columns: 1fr 1fr; }
+  .pair a { position: relative; display: block; background: #f4efe3; }
+  .pair img { display: block; width: 100%; height: auto; }
+  .tag { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+  .tag-light { background: #fffaf0; color: #8a5a10; border: 1px solid #d9b56b; }
+  .tag-dark { background: rgba(18,22,31,.82); color: #f1c675; border: 1px solid rgba(241,198,117,.35); }
+  figcaption { padding: 9px 12px 11px; }
+  figcaption b { display: block; font-size: 13px; color: #1c212b; font-weight: 600; margin-bottom: 3px; }
+  figcaption span { display: block; font-size: 11px; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .empty { margin: 24px 28px; padding: 18px; border: 1px dashed #cfc4b0; border-radius: 12px; color: #6b7280; }
+  @media (max-width: 700px) {
+    .wide-grid, .tall-grid { grid-template-columns: 1fr; padding-inline: 14px; }
+    header { padding: 20px 14px 4px; }
+    .toolbar { padding-inline: 14px; }
+    h2 { margin-inline: 14px; }
+    .count { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Обложки статей и терминов</h1>
+  <p class="lead">Единая графика для СмитРан: слева светлая версия, справа тёмная. Клик по картинке открывает её в полном размере. Галерея открывается навыком <code>smithrun-covers</code> или локальным сервером из папки <code>brand/covers</code>.</p>
+</header>
+<div class="toolbar">
+  <input id="search" type="search" placeholder="Поиск по названию или slug" aria-label="Поиск по обложкам">
+  <div class="seg" id="themeSeg" role="group" aria-label="Тема">
+    <button type="button" data-theme="both" class="is-active">Светлая + тёмная</button>
+    <button type="button" data-theme="light">Светлая</button>
+    <button type="button" data-theme="dark">Тёмная</button>
+  </div>
+  <div class="seg" id="formatSeg" role="group" aria-label="Формат">
+    <button type="button" data-format="both" class="is-active">Все форматы</button>
+    <button type="button" data-format="wide">Горизонтальные</button>
+    <button type="button" data-format="tall">Вертикальные</button>
+  </div>
+  <span class="count" id="count"></span>
+</div>
+<main id="content"></main>
+<script>
+const state = {
+  items: [],
+  q: '',
+  theme: 'both',
+  format: 'both',
+  slugs: null,
+};
+const params = new URLSearchParams(location.search);
+state.q = (params.get('q') || '').trim().toLowerCase();
+state.theme = ['both', 'light', 'dark'].includes(params.get('theme')) ? params.get('theme') : 'both';
+state.format = ['both', 'wide', 'tall'].includes(params.get('format')) ? params.get('format') : 'both';
+if (params.get('slugs')) state.slugs = new Set(params.get('slugs').split(',').map(s => s.trim()).filter(Boolean));
+
+const searchEl = document.getElementById('search');
+searchEl.value = params.get('q') || '';
+const content = document.getElementById('content');
+const countEl = document.getElementById('count');
+
+function syncButtons() {
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.theme === state.theme));
+  document.querySelectorAll('#formatSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.format === state.format));
+}
+
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (state.q) p.set('q', state.q);
+  if (state.theme !== 'both') p.set('theme', state.theme);
+  if (state.format !== 'both') p.set('format', state.format);
+  if (state.slugs) p.set('slugs', [...state.slugs].join(','));
+  const qs = p.toString();
+  history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+}
+
+function imgUrl(slug, kind, theme, size) {
+  const themePath = theme === 'light' ? 'light/' : '';
+  return `/public/images/social/${themePath}${slug}-${size}.png`;
+}
+
+function card(item, size) {
+  const themes = state.theme === 'both' ? ['light', 'dark'] : [state.theme];
+  const links = themes.map(theme => {
+    const url = imgUrl(item.slug, 'article', theme, size) + `?v=${encodeURIComponent(item.slug)}`;
+    const label = theme === 'light' ? 'Светлая' : 'Тёмная';
+    return `<a href="${url}" target="_blank" rel="noopener">
+      <img src="${url}" alt="${label} обложка: ${escapeHtml(item.title || item.slug)}" loading="lazy">
+      <span class="tag tag-${theme}">${label}</span>
+    </a>`;
+  }).join('');
+  return `<figure class="pair-card">
+    <div class="pair${themes.length > 1 ? ' is-both' : ''}">${links}</div>
+    <figcaption>
+      <b>${escapeHtml(item.title || item.slug)}</b>
+      <span>${escapeHtml(item.slug)}</span>
+    </figcaption>
+  </figure>`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function filtered() {
+  return state.items.filter(item => {
+    if (state.slugs && !state.slugs.has(item.slug)) return false;
+    if (state.q) {
+      const hay = `${item.slug} ${item.title || ''}`.toLowerCase();
+      if (!state.q.split(/\s+/).every(token => hay.includes(token))) return false;
+    }
+    if ((state.format === 'wide' || state.format === 'both') && !(item.wideLight || item.wideDark)) return false;
+    if (state.format === 'tall' && !(item.tallLight || item.tallDark)) return false;
+    if (state.theme === 'light') {
+      if (state.format === 'tall' && !item.tallLight) return false;
+      if (state.format !== 'tall' && !item.wideLight) return false;
+    }
+    if (state.theme === 'dark') {
+      if (state.format === 'tall' && !item.tallDark) return false;
+      if (state.format !== 'tall' && !item.wideDark) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  syncButtons();
+  const items = filtered();
+  const showWide = state.format === 'wide' || state.format === 'both';
+  const showTall = state.format === 'tall' || state.format === 'both';
+  const wideItems = showWide ? items.filter(i => i.wideLight || i.wideDark) : [];
+  const tallItems = showTall ? items.filter(i => i.tallLight || i.tallDark) : [];
+  const totalCards = wideItems.length + tallItems.length;
+  countEl.textContent = `Показано: ${totalCards} карточек${state.theme === 'both' ? ' (пары)' : ''}`;
+  if (totalCards === 0) {
+    content.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить запрос или фильтр.</div>';
+    return;
+  }
+  let html = '';
+  if (showWide && wideItems.length > 0) {
+    html += `<h2>Горизонтальные 1200×630 — ${wideItems.length}</h2>
+      <div class="grid wide-grid">${wideItems.map(i => card(i, 'wide')).join('')}</div>`;
+  }
+  if (showTall && tallItems.length > 0) {
+    html += `<h2>Вертикальные 1080×1350 — ${tallItems.length}</h2>
+      <div class="grid tall-grid">${tallItems.map(i => card(i, 'tall')).join('')}</div>`;
+  }
+  content.innerHTML = html;
+}
+
+searchEl.addEventListener('input', () => {
+  state.q = searchEl.value.trim().toLowerCase();
+  syncUrl();
+  render();
+});
+document.getElementById('themeSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-theme]');
+  if (!btn) return;
+  state.theme = btn.dataset.theme;
+  syncUrl();
+  render();
+});
+document.getElementById('formatSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-format]');
+  if (!btn) return;
+  state.format = btn.dataset.format;
+  syncUrl();
+  render();
+});
+
+fetch('index.json', { cache: 'no-store' })
+  .then(r => r.json())
+  .then(data => {
+    state.items = data.items || [];
+    render();
+  })
+  .catch(err => {
+    content.innerHTML = `<div class="empty">Не удалось загрузить index.json: ${escapeHtml(err.message)}</div>`;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+{
+  "generatedAt": "2026-12-21T19:14:09.905Z",
+  "source": "public/images/social",
+  "count": 68,
+  "items": [
+    {
+      "slug": "acwr",
+      "title": "ACWR — отношение острой нагрузки к привычной",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "anchor",
+      "title": "Якорь (anchor)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "atl",
+      "title": "ATL — усталость (острая нагрузка)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "backtest",
+      "title": "Бэктест — проверка прогноза на прошлом",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "begovoy-dnevnik",
+      "title": "Беговой дневник",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "best-efforts",
+      "title": "Best efforts — лучшие усилия",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "chto-delaet-ii",
+      "title": "Что делает ИИ",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "chto-novogo-v-smithrun",
+      "title": "Что нового в СмитРан",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "control-race",
+      "title": "Контрольный старт",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "critical-speed",
+      "title": "Критическая скорость (CS) и D′",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "ctl",
+      "title": "CTL — форма (хроническая нагрузка)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "decoupling",
+      "title": "Decoupling — кардиальный дрейф",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "deload",
+      "title": "Разгрузочная неделя (deload)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "dlinnaya-trenirovka",
+      "title": "Длинная пробежка (long run)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "dnevnik-posle-probezhki",
+      "title": "Дневник после пробежки: какие заметки помогают видеть динамику",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "durability",
+      "title": "Durability — запас на длинной",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "efficiency-factor",
+      "title": "Efficiency Factor (EF) — эффективность бега",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "heuristic-forecast",
+      "title": "Эвристика прогноза",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "hill-repeats",
+      "title": "Горки (бег в гору)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "hr-reserve",
+      "title": "Резерв пульса (HRR)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "hrmax",
+      "title": "HRmax — максимальный пульс",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "hrv",
+      "title": "HRV — вариабельность сердечного ритма",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "intervalnaya-trenirovka",
+      "title": "Интервальная тренировка (интервалы)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "intervals-icu-api-key",
+      "title": "Intervals.icu: как получить API-ключ и athlete id",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "itogi-goda-v-begu",
+      "title": "Итоги года в беге: что посмотреть в своих данных",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "kak-schitaetsya-gotovnost",
+      "title": "Как считается оценка готовности",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "karvonen",
+      "title": "Метод Карвонена",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "korrektirovka-plana",
+      "title": "Корректировка плана (пересборка)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "laktatnyy-porog-bez-formul",
+      "title": "Лактатный порог (LT1 и LT2)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "lichnyy-rekord",
+      "title": "Личный рекорд (PB)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "marathon-shape",
+      "title": "Marathon Shape — готовность к старту",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "nedelnyy-obyom",
+      "title": "Недельный объём",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "ocenka-begovoy-formy",
+      "title": "Как мы оцениваем форму",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "pace-load",
+      "title": "Pace load — нагрузка по темпу",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "pikovyy-obyom",
+      "title": "Пиковый объём",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "plan-k-vesennemu-startu",
+      "title": "Как строится план к старту",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "power-law",
+      "title": "Степенная зависимость времени и дистанции",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "pravilo-80-20",
+      "title": "Правило 80/20",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "pre-registration",
+      "title": "Предрегистрация прогноза",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "prediction-interval",
+      "title": "Интервал прогноза",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "prior",
+      "title": "Приор — априорные веса",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "prognoz-s-intervalom",
+      "title": "Как строится прогноз",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "progression-run",
+      "title": "Прогрессивная пробежка",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "prompt",
+      "title": "Промпт",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "propustil-trenirovku",
+      "title": "Что делать, если пропустил тренировку плана",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "puls-v-bege",
+      "title": "Пульс в беге: как его читать и какие мифы о нём мешают тренироваться",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "pulsovye-zony-tanaka-karvonen",
+      "title": "Пульсовые зоны: почему 220 минус возраст не работает",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "quality-session",
+      "title": "Качественная тренировка",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "ramp-rate",
+      "title": "Ramp rate — прирост нагрузки",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "readiness",
+      "title": "Readiness и оценка готовности",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "resting-hr",
+      "title": "Пульс покоя",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "rpe",
+      "title": "RPE — воспринимаемая нагрузка",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "shkala-borga",
+      "title": "Шкала Борга",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "sleep-score",
+      "title": "Оценка сна (score)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "starty-b-i-c",
+      "title": "Приоритет старта (A/B/C)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "statusy-trenirovok-v-plane",
+      "title": "Статусы тренировок в плане",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "svoy-potolok-obema",
+      "title": "Свой потолок объёма",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "tanaka",
+      "title": "Формула Танаки",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "taper",
+      "title": "Тейпер (taper)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "temp-usilie-gap",
+      "title": "GAP — темп с поправкой на рельеф",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "tempovaya-trenirovka",
+      "title": "Темповая тренировка (tempo run)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "time-window",
+      "title": "Временное окно формы (τ)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "token",
+      "title": "Токен (ИИ)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "trimp-hrss",
+      "title": "TRIMP и HRSS — нагрузка по пульсу",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "tsb",
+      "title": "TSB — баланс тренировочной нагрузки",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "vdot",
+      "title": "VDOT — эффективный VO2max и темпы",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "vo2max",
+      "title": "VO2max — максимальное потребление кислорода",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    },
+    {
+      "slug": "vosstanovitelnaya-trenirovka",
+      "title": "Восстановительная тренировка (recovery run)",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": false,
+      "tallLight": false
+    }
+  ]
+}
