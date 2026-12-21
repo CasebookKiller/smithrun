@@ -237,6 +237,31 @@ function availableChartMetrics(run: TrainingRunDetail): ChartMetric[] {
   return metrics;
 }
 
+function percentile(sorted: number[], p: number): number {
+  if (!sorted.length) return 0;
+  const idx = Math.max(0, Math.min(sorted.length - 1, (sorted.length - 1) * p));
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+}
+
+/** Робастные границы: отсекает выбросы (остановки и пики GPS), чтобы
+ * колебания темпа были видны, а не сжимались в прямую линию. */
+function robustBounds(
+  nums: number[],
+  lowQ = 0.03,
+  highQ = 0.97
+): { min: number; max: number } {
+  const sorted = [...nums].sort((a, b) => a - b);
+  let min = percentile(sorted, lowQ);
+  let max = percentile(sorted, highQ);
+  if (!(max > min)) {
+    min = sorted[0];
+    max = sorted[sorted.length - 1];
+  }
+  return { min, max };
+}
+
 function buildLineChart(
   run: TrainingRunDetail,
   metric: ChartMetric
@@ -272,8 +297,7 @@ function buildLineChart(
     const nums = values.filter(
       (v): v is number => v != null && Number.isFinite(v)
     );
-    const min = Math.min(...nums);
-    const max = Math.max(...nums);
+    const { min, max } = robustBounds(nums, 0.03, 0.97);
     const avg =
       run.summary.paceSecPerKm != null
         ? run.summary.paceSecPerKm
@@ -611,9 +635,10 @@ function drawChartPanel(
     for (let i = 0; i < total; i += step) {
       const value = chart.values[i];
       if (value == null || !Number.isFinite(value)) continue;
-      const ratio = chart.invertY
+      const rawRatio = chart.invertY
         ? (hi - value) / (hi - lo)
         : (value - lo) / (hi - lo);
+      const ratio = Math.max(0, Math.min(1, rawRatio));
       points.push({
         x: plotX + (i / (total - 1)) * plotW,
         y: plotBottom - ratio * plotH,
@@ -1641,20 +1666,37 @@ export default function ShareCardDialog({
   }, [visible]);
 
   // Мобильные браузеры могут очищать canvas при уходе в фон. При возврате
-  // в браузер перерисовываем карточку из состояния диалога.
+  // перерисовываем карточку из состояния диалога, в том числе при
+  // восстановлении потерянного GPU-контекста.
   useEffect(() => {
     if (!visible) return;
-    const bump = () => setRepaintTick((value) => value + 1);
+    let timers: number[] = [];
+    const schedule = () => {
+      setRepaintTick((value) => value + 1);
+      timers.push(
+        window.setTimeout(() => setRepaintTick((value) => value + 1), 180)
+      );
+    };
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') bump();
+      if (document.visibilityState === 'visible') schedule();
     };
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pageshow', bump);
-    window.addEventListener('focus', bump);
+    window.addEventListener('pageshow', schedule);
+    window.addEventListener('focus', schedule);
+    document.addEventListener('resume', schedule);
+    const canvas = canvasRef.current;
+    const onLost = (event: Event) => event.preventDefault();
+    canvas?.addEventListener('contextlost', onLost);
+    canvas?.addEventListener('contextrestored', schedule);
     return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers = [];
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pageshow', bump);
-      window.removeEventListener('focus', bump);
+      window.removeEventListener('pageshow', schedule);
+      window.removeEventListener('focus', schedule);
+      document.removeEventListener('resume', schedule);
+      canvas?.removeEventListener('contextlost', onLost);
+      canvas?.removeEventListener('contextrestored', schedule);
     };
   }, [visible]);
 
@@ -1770,10 +1812,48 @@ export default function ShareCardDialog({
     : 'smthrun-card';
 
   const toBlob = useCallback(async (): Promise<Blob | null> => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  }, []);
+    if (!run) return null;
+    try {
+      await document.fonts.ready;
+    } catch {
+      /* шрифт не критичен */
+    }
+    const logo = await loadLogo();
+    const bgImage =
+      background.photo ??
+      (background.src ? await loadImage(background.src) : null);
+    const canvas = document.createElement('canvas');
+    drawCard(
+      canvas,
+      run,
+      format,
+      template,
+      chart,
+      displayTrack,
+      logo,
+      bgImage,
+      cardTitle,
+      minimalInfo,
+      allowHideLogo && withoutLogo
+    );
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/png')
+    );
+    canvas.width = 0;
+    canvas.height = 0;
+    return blob;
+  }, [
+    run,
+    format,
+    template,
+    chart,
+    displayTrack,
+    background,
+    cardTitle,
+    minimalInfo,
+    allowHideLogo,
+    withoutLogo,
+  ]);
 
   const download = useCallback(async () => {
     setBusy(true);
@@ -1847,38 +1927,35 @@ export default function ShareCardDialog({
       quality = 0.9
     ): Promise<Blob | null> => {
       if (!run) return null;
-      const main = canvasRef.current;
-      if (!main) return null;
-      let canvas = main;
-      if (desiredFormat !== format) {
-        try {
-          await document.fonts.ready;
-        } catch {
-          /* шрифт не критичен */
-        }
-        const logo = await loadLogo();
-        const bgImage =
-          background.photo ??
-          (background.src ? await loadImage(background.src) : null);
-        const offscreen = document.createElement('canvas');
-        drawCard(
-          offscreen,
-          run,
-          desiredFormat,
-          template,
-          chart,
-          displayTrack,
-          logo,
-          bgImage,
-          cardTitle,
-          minimalInfo,
-          allowHideLogo && withoutLogo
-        );
-        canvas = offscreen;
+      try {
+        await document.fonts.ready;
+      } catch {
+        /* шрифт не критичен */
       }
-      return new Promise((resolve) => {
-        canvas.toBlob(resolve, mime, quality);
-      });
+      const logo = await loadLogo();
+      const bgImage =
+        background.photo ??
+        (background.src ? await loadImage(background.src) : null);
+      const canvas = document.createElement('canvas');
+      drawCard(
+        canvas,
+        run,
+        desiredFormat,
+        template,
+        chart,
+        displayTrack,
+        logo,
+        bgImage,
+        cardTitle,
+        minimalInfo,
+        allowHideLogo && withoutLogo
+      );
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mime, quality)
+      );
+      canvas.width = 0;
+      canvas.height = 0;
+      return blob;
     },
     [
       run,

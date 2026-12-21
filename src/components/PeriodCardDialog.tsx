@@ -1323,20 +1323,37 @@ export default function PeriodCardDialog({
   }, [visible]);
 
   // Мобильные браузеры могут очищать canvas при уходе в фон. При возврате
-  // в браузер перерисовываем карточку из состояния диалога.
+  // перерисовываем карточку из состояния диалога, в том числе при
+  // восстановлении потерянного GPU-контекста.
   useEffect(() => {
     if (!visible) return;
-    const bump = () => setRepaintTick((value) => value + 1);
+    let timers: number[] = [];
+    const schedule = () => {
+      setRepaintTick((value) => value + 1);
+      timers.push(
+        window.setTimeout(() => setRepaintTick((value) => value + 1), 180)
+      );
+    };
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') bump();
+      if (document.visibilityState === 'visible') schedule();
     };
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pageshow', bump);
-    window.addEventListener('focus', bump);
+    window.addEventListener('pageshow', schedule);
+    window.addEventListener('focus', schedule);
+    document.addEventListener('resume', schedule);
+    const canvas = canvasRef.current;
+    const onLost = (event: Event) => event.preventDefault();
+    canvas?.addEventListener('contextlost', onLost);
+    canvas?.addEventListener('contextrestored', schedule);
     return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers = [];
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pageshow', bump);
-      window.removeEventListener('focus', bump);
+      window.removeEventListener('pageshow', schedule);
+      window.removeEventListener('focus', schedule);
+      document.removeEventListener('resume', schedule);
+      canvas?.removeEventListener('contextlost', onLost);
+      canvas?.removeEventListener('contextrestored', schedule);
     };
   }, [visible]);
 
@@ -1447,10 +1464,44 @@ export default function PeriodCardDialog({
     : `smthrun-recap-${period}-${formatSlug[format]}`;
 
   const toBlob = useCallback(async (): Promise<Blob | null> => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  }, []);
+    if (!recap) return null;
+    try {
+      await document.fonts.ready;
+    } catch {
+      /* шрифт не критичен */
+    }
+    const logo = await loadImage(withBase('/logo-smithrun.svg'));
+    const bgImage =
+      background.photo ??
+      (background.src ? await loadImage(background.src) : null);
+    const canvas = document.createElement('canvas');
+    drawPeriodCard(
+      canvas,
+      recap,
+      format,
+      view,
+      logo,
+      bgImage,
+      cardTitle,
+      minimalInfo,
+      allowHideLogo && withoutLogo
+    );
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/png')
+    );
+    canvas.width = 0;
+    canvas.height = 0;
+    return blob;
+  }, [
+    recap,
+    format,
+    view,
+    background,
+    cardTitle,
+    minimalInfo,
+    allowHideLogo,
+    withoutLogo,
+  ]);
 
   const download = useCallback(async () => {
     setBusy(true);
@@ -1524,36 +1575,33 @@ export default function PeriodCardDialog({
       quality = 0.9
     ): Promise<Blob | null> => {
       if (!recap) return null;
-      const main = canvasRef.current;
-      if (!main) return null;
-      let canvas = main;
-      if (desiredFormat !== format) {
-        try {
-          await document.fonts.ready;
-        } catch {
-          /* шрифт не критичен */
-        }
-        const logo = await loadImage(withBase('/logo-smithrun.svg'));
-        const bgImage =
-          background.photo ??
-          (background.src ? await loadImage(background.src) : null);
-        const offscreen = document.createElement('canvas');
-        drawPeriodCard(
-          offscreen,
-          recap,
-          desiredFormat,
-          view,
-          logo,
-          bgImage,
-          cardTitle,
-          minimalInfo,
-          allowHideLogo && withoutLogo
-        );
-        canvas = offscreen;
+      try {
+        await document.fonts.ready;
+      } catch {
+        /* шрифт не критичен */
       }
-      return new Promise((resolve) => {
-        canvas.toBlob(resolve, mime, quality);
-      });
+      const logo = await loadImage(withBase('/logo-smithrun.svg'));
+      const bgImage =
+        background.photo ??
+        (background.src ? await loadImage(background.src) : null);
+      const canvas = document.createElement('canvas');
+      drawPeriodCard(
+        canvas,
+        recap,
+        desiredFormat,
+        view,
+        logo,
+        bgImage,
+        cardTitle,
+        minimalInfo,
+        allowHideLogo && withoutLogo
+      );
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mime, quality)
+      );
+      canvas.width = 0;
+      canvas.height = 0;
+      return blob;
     },
     [
       recap,
