@@ -1312,6 +1312,188 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "zachem-beguinu-api-i-agenty",
+      "kind": "article",
+      "kicker": "АГЕНТЫ",
+      "title": "Зачем бегуну|API и агенты",
+      "subtitle": "Что можно спросить у своих данных",
+      "art": "why_api",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "podklyuchaem-smithrun-k-opencode",
+      "kind": "article",
+      "kicker": "ПОДКЛЮЧЕНИЕ",
+      "title": "СмитРан в OpenCode|за 5 минут",
+      "subtitle": "Токен, MCP и первый запрос",
+      "art": "opencode_connect",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "pervyy-razgovor-s-agentom",
+      "kind": "article",
+      "kicker": "ПРАКТИКА",
+      "title": "Первый разговор|с агентом",
+      "subtitle": "Недельный разбор, форма и прогноз",
+      "art": "first_chat",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "agent-i-plan",
+      "kind": "article",
+      "kicker": "ПЛАН",
+      "title": "Агент и план",
+      "subtitle": "Собрать неделю и адаптироваться к жизни",
+      "art": "agent_plan",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "chto-vidit-agent-v-probezhke",
+      "kind": "article",
+      "kicker": "АНАЛИТИКА",
+      "title": "Что видит агент|в пробежке",
+      "subtitle": "RPE, GAP, погода и интервалы",
+      "art": "activity_insight",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "avtomatizaciya-bez-chata",
+      "kind": "article",
+      "kicker": "АВТОМАТИЗАЦИЯ",
+      "title": "Автоматизация|без чата",
+      "subtitle": "Утренняя сводка и недельный отчёт",
+      "art": "morning_report",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "mcp-dlya-razrabotchikov",
+      "kind": "article",
+      "kicker": "РАЗРАБОТЧИКАМ",
+      "title": "MCP|для разработчиков",
+      "subtitle": "Инструменты, ресурсы, промпты и скоупы",
+      "art": "mcp_dev",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "bezopasnost-agentov",
+      "kind": "article",
+      "kicker": "БЕЗОПАСНОСТЬ",
+      "title": "Безопасность|агентов",
+      "subtitle": "Что можно менять, а что нельзя",
+      "art": "agent_security",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "sezon-v-cifrah",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Сезон в цифрах",
+      "subtitle": "Сравнение годов и поиск ограничителя",
+      "art": "season_limits",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "svoi-scenarii-10-promptov",
+      "kind": "article",
+      "kicker": "ШПАРГАЛКА",
+      "title": "10 промптов|для OpenCode и CLI",
+      "subtitle": "Готовые сценарии для бегуна",
+      "art": "prompt_sheet",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "zachem-beguinu-ii",
+      "kind": "article",
+      "kicker": "ИИ",
+      "title": "Зачем бегуну ИИ",
+      "subtitle": "Помощник в тренировках и обычной жизни",
+      "art": "ai_intro",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "kak-pravilno-prosit-ii",
+      "kind": "article",
+      "kicker": "ИИ",
+      "title": "Как правильно|просить ИИ",
+      "subtitle": "Контекст, уточнения и проверка фактов",
+      "art": "ai_prompt",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "ii-v-povsednevnyh-zadachah",
+      "kind": "article",
+      "kicker": "ИИ",
+      "title": "ИИ в быту бегуна",
+      "subtitle": "Неделя, покупки, документы, поездка",
+      "art": "ai_everyday",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "oshibki-i-bezopasnost-v-ii",
+      "kind": "article",
+      "kicker": "ИИ",
+      "title": "Ошибки и безопасность|в работе с ИИ",
+      "subtitle": "Что нельзя доверять и как перепроверять",
+      "art": "ai_mistakes",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

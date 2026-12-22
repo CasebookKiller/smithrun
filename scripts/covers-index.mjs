@@ -37,6 +37,19 @@ async function loadTitles() {
     // индекса ещё нет
   }
   try {
+    const manifest = JSON.parse(
+      await readFile(path.join(ROOT, 'brand/covers/covers.json'), 'utf8')
+    );
+    for (const item of manifest.items ?? []) {
+      if (!item.slug || !item.title) continue;
+      titles[item.slug] = Array.isArray(item.title)
+        ? item.title.join(' ')
+        : String(item.title);
+    }
+  } catch {
+    // манифест может отсутствовать
+  }
+  try {
     const file = argValue('--api-json');
     const raw = file
       ? await readFile(file, 'utf8')

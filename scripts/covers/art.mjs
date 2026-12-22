@@ -718,6 +718,174 @@ export function art(kind, palette = PALETTES.dark) {
         ${stroke('M44 156 C60 136 84 132 100 148', C.muted, 4)}
         ${stroke('M300 148 C316 132 340 136 356 156', C.muted, 4)}
         ${dot(40, 190, 5, C.muted)}${dot(360, 190, 5, C.muted)}`;
+    case 'why_api':
+      return `
+        ${dot(86, 56, 18, C.gold)}
+        ${stroke('M86 78 V142', C.gold, 8)}
+        ${stroke('M86 96 L58 122 M86 96 L116 118', C.goldSoft, 6)}
+        ${stroke('M86 142 L60 190 M86 142 L118 188', C.goldSoft, 6)}
+        ${stroke('M108 70 C158 58 178 72 214 74', C.muted, 4, 'stroke-dasharray="6 8"')}
+        ${stroke('M108 100 C156 112 178 118 214 118', C.muted, 4, 'stroke-dasharray="6 8"')}
+        ${rc(224, 42, 150, 42, 12, C.card, `stroke="${C.gold}" stroke-width="4"`)}
+        ${stroke('M240 72 L260 60 L280 66 L302 48 L326 54 L354 40', C.goldSoft, 4)}
+        ${rc(224, 98, 150, 42, 12, C.card, `stroke="${C.line}" stroke-width="4"`)}
+        ${[0, 1, 2, 3].map((i) => rc(240 + i * 28, 110, 18, 18, 4, i === 2 ? C.gold : C.line)).join('')}
+        ${rc(224, 154, 150, 42, 12, C.card, `stroke="${C.line}" stroke-width="4"`)}
+        ${stroke('M242 184 H260 L270 168 L282 194 L294 176 H354', C.gold, 4)}`;
+    case 'opencode_connect':
+      return `
+        ${rc(30, 36, 226, 154, 16, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        ${rc(30, 36, 226, 30, 16, C.line)}
+        ${[52, 70, 88].map((x, i) => dot(x, 51, 4, i === 0 ? C.gold : C.muted)).join('')}
+        <text x="52" y="104" fill="${C.gold}" font-family="monospace" font-size="18" font-weight="700">&gt; opencode</text>
+        <text x="52" y="134" fill="${C.goldSoft}" font-family="monospace" font-size="18" font-weight="700">mcp list</text>
+        <text x="52" y="166" fill="${C.muted}" font-family="monospace" font-size="15">smithrun  ✓</text>
+        ${stroke('M256 112 C286 112 292 96 310 96', C.gold, 7)}
+        ${rc(304, 74, 54, 44, 12, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        ${stroke('M322 86 V106 M334 86 V106', C.goldSoft, 4)}
+        ${dot(384, 96, 10, C.goldSoft)}
+        ${stroke('M340 154 L364 178 L392 142', C.gold, 7)}`;
+    case 'first_chat':
+      return `
+        ${rc(26, 34, 174, 82, 18, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        <path d="M56 116 L58 140 L84 116 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="5" stroke-linejoin="round"/>
+        ${[0, 1, 2, 3].map((i) => stroke(`M46 ${96 - i * 14} H${130 + (i % 2) * 34}`, i === 0 ? C.gold : C.muted, 5)).join('')}
+        ${rc(188, 118, 184, 82, 18, C.card, `stroke="${C.goldSoft}" stroke-width="5"`)}
+        <path d="M340 118 L354 98 L362 118 Z" fill="${C.card}" stroke="${C.goldSoft}" stroke-width="5" stroke-linejoin="round"/>
+        ${[42, 78, 58, 96, 70].map((h, i) => rc(208 + i * 28, 190 - h, 16, h, 4, i === 3 ? C.gold : C.line)).join('')}
+        ${stroke('M214 132 H324', C.muted, 3, 'stroke-dasharray="5 7"')}
+        ${dot(354, 48, 12, C.gold)}`;
+    case 'agent_plan':
+      return `
+        ${rc(36, 28, 304, 174, 16, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        ${rc(36, 28, 304, 36, 16, C.gold)}
+        ${[0, 1, 2, 3, 4, 5, 6].map((i) => ln(84 + i * 40, 76, 84 + i * 40, 188, C.line, 2)).join('')}
+        ${[0, 1, 2].map((i) => ln(50, 96 + i * 34, 326, 96 + i * 34, C.line, 2)).join('')}
+        ${rc(92, 102, 66, 22, 7, C.gold, 'opacity="0.9"')}
+        ${rc(172, 136, 66, 22, 7, C.goldSoft, 'opacity="0.75"')}
+        ${stroke('M128 148 C152 156 154 168 174 170', C.goldSoft, 4, 'stroke-dasharray="5 6"')}
+        ${dot(128, 148, 8, C.gold)}
+        ${stroke('M258 154 L276 172 L306 134', C.gold, 7)}`;
+    case 'activity_insight':
+      return `
+        ${stroke('M12 198 C70 198 82 164 136 170 C190 176 210 132 268 138 C318 142 348 112 392 104', C.gold, 6)}
+        ${ln(12, 204, 392, 204, C.line, 3)}
+        ${[0, 1, 2, 3, 4, 5].map((i) => rc(36 + i * 56, 156 - (i % 2 === 0 ? 44 : 20), 28, i % 2 === 0 ? 44 : 20, 8, i % 2 === 0 ? C.gold : C.goldSoft, `opacity="${i % 2 === 0 ? 0.9 : 0.45}"`)).join('')}
+        <circle cx="322" cy="60" r="22" fill="none" stroke="${C.goldSoft}" stroke-width="4"/>
+        ${Array.from({ length: 8 }, (_, i) => {
+          const a = (i * Math.PI) / 4;
+          return ln(322 + Math.cos(a) * 28, 60 + Math.sin(a) * 28, 322 + Math.cos(a) * 36, 60 + Math.sin(a) * 36, C.goldSoft, 3);
+        }).join('')}
+        <path d="M88 70 C96 54 118 54 126 70 C136 56 158 58 164 74 L70 74 C68 64 76 58 88 70 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="3"/>`;
+    case 'morning_report':
+      return `
+        <path d="M34 130 A62 62 0 0 1 126 130 Z" fill="${C.gold}" opacity="0.22"/>
+        <path d="M34 130 A62 62 0 0 1 126 130" fill="none" stroke="${C.goldSoft}" stroke-width="5"/>
+        ${ln(18, 130, 142, 130, C.line, 4)}
+        ${stroke('M80 68 V50 M52 82 L40 70 M108 82 L120 70', C.goldSoft, 4)}
+        ${rc(156, 28, 142, 174, 14, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        ${[0, 1, 2, 3, 4, 5].map((i) => ln(176, 58 + i * 22, 276 - (i % 2) * 24, 58 + i * 22, i === 0 ? C.gold : C.muted, 4)).join('')}
+        ${rc(176, 162, 44, 12, 4, C.goldSoft)}
+        <circle cx="334" cy="122" r="42" fill="none" stroke="${C.line}" stroke-width="6"/>
+        ${stroke('M334 122 L334 94', C.gold, 6)}
+        ${stroke('M334 122 L354 136', C.goldSoft, 6)}
+        ${dot(334, 122, 7, C.goldSoft)}
+        ${stroke('M370 66 L386 82 M380 56 L396 72', C.muted, 4)}`;
+    case 'mcp_dev':
+      return `
+        ${[0, 1, 2].map((i) => {
+          const x = [44, 250, 44][i];
+          const y = [36, 96, 152][i];
+          return `<g><rect x="${x}" y="${y}" width="110" height="42" rx="12" fill="${C.card}" stroke="${i === 1 ? C.gold : C.line}" stroke-width="4"/><text x="${x + 18}" y="${y + 28}" fill="${i === 1 ? C.gold : C.goldSoft}" font-family="monospace" font-size="18" font-weight="700">${['{ }', '</>', 'tools'][i]}</text></g>`;
+        }).join('')}
+        ${stroke('M154 58 C186 58 196 82 208 92', C.muted, 4)}
+        ${stroke('M154 174 C186 174 198 146 210 130', C.muted, 4)}
+        ${stroke('M250 118 H222', C.muted, 4)}
+        ${dot(210, 110, 18, C.gold)}
+        ${rc(276, 150, 92, 48, 14, C.card, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${[0, 1, 2].map((i) => dot(298 + i * 24, 174, 6, C.goldSoft)).join('')}`;
+    case 'agent_security':
+      return `
+        <path d="M200 24 L302 58 V128 C302 170 254 200 200 212 C146 200 98 170 98 128 V58 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${rc(172, 112, 56, 46, 10, C.bg, `stroke="${C.goldSoft}" stroke-width="6"`)}
+        ${stroke('M182 112 V94 C182 72 218 72 218 94 V112', C.goldSoft, 6)}
+        ${dot(200, 134, 7, C.gold)}
+        ${dot(62, 86, 22, C.bg, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${stroke('M52 86 L60 94 L74 76', C.goldSoft, 5)}
+        ${dot(338, 86, 22, C.bg, `stroke="${C.muted}" stroke-width="4"`)}
+        ${stroke('M330 78 L346 94 M346 78 L330 94', C.muted, 5)}
+        ${dot(62, 162, 14, C.muted)}${dot(338, 162, 14, C.muted)}`;
+    case 'season_limits':
+      return `
+        ${ln(24, 198, 374, 198, C.line, 4)}
+        ${[0, 1, 2, 3, 4].map((i) => rc(54 + i * 34, 198 - [84, 126, 104, 152, 136][i], 22, [84, 126, 104, 152, 136][i], 6, i === 3 ? C.gold : C.line)).join('')}
+        ${[0, 1, 2, 3, 4].map((i) => rc(226 + i * 34, 198 - [98, 164, 148, 182, 170][i], 22, [98, 164, 148, 182, 170][i], 6, i === 4 ? C.goldSoft : C.muted)).join('')}
+        ${stroke('M312 34 L312 78 M304 70 L312 78 L320 70', C.gold, 5)}
+        <circle cx="170" cy="104" r="46" fill="none" stroke="${C.goldSoft}" stroke-width="6"/>
+        ${stroke('M202 136 L236 170', C.goldSoft, 6)}
+        ${stroke('M150 104 H190', C.muted, 4, 'stroke-dasharray="5 6"')}
+        ${[0, 1, 2].map((i) => ln(288 + i * 20, 42 + i * 28, 352, 42 + i * 28, C.muted, 4)).join('')}`;
+    case 'prompt_sheet':
+      return `
+        ${rc(52, 24, 220, 184, 16, C.card, `stroke="${C.gold}" stroke-width="5"`)}
+        ${rc(118, 16, 88, 24, 10, C.gold)}
+        ${[0, 1, 2, 3, 4].map((i) => {
+          const y = 66 + i * 26;
+          const active = i === 1 || i === 3;
+          return `${dot(80, y, 10, active ? C.gold : C.bg, `stroke="${active ? C.goldSoft : C.muted}" stroke-width="4"`)}${ln(102, y, 236 - (i % 2) * 30, y, active ? C.goldSoft : C.line, 5)}`;
+        }).join('')}
+        ${rc(288, 46, 76, 46, 12, C.card, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        <text x="304" y="76" fill="${C.gold}" font-family="monospace" font-size="22" font-weight="700">10</text>
+        ${stroke('M352 110 L364 134 L392 144 L364 154 L352 180 L340 154 L312 144 L340 134 Z', C.gold, 4)}`;
+    case 'ai_intro':
+      return `
+        ${rc(110, 58, 180, 132, 28, C.card, `stroke="${C.gold}" stroke-width="6"`)}
+        ${rc(146, 96, 34, 34, 10, C.bg, `stroke="${C.goldSoft}" stroke-width="5"`)}
+        ${rc(220, 96, 34, 34, 10, C.bg, `stroke="${C.goldSoft}" stroke-width="5"`)}
+        ${dot(163, 113, 7, C.gold)}${dot(237, 113, 7, C.gold)}
+        ${stroke('M170 158 C188 172 212 172 230 158', C.goldSoft, 5)}
+        ${stroke('M200 58 V34', C.gold, 5)}
+        ${dot(200, 28, 8, C.goldSoft)}
+        ${stroke('M84 78 L60 62 M316 78 L340 62 M84 172 L60 188 M316 172 L340 188', C.muted, 4)}
+        ${stroke('M34 144 C48 132 62 140 70 152', C.goldSoft, 4)}
+        ${stroke('M330 136 L348 120 L366 134', C.goldSoft, 4)}`;
+    case 'ai_prompt':
+      return `
+        ${rc(30, 86, 268, 62, 18, C.card, `stroke="${C.gold}" stroke-width="6"`)}
+        ${stroke('M54 118 H116 M132 118 H214', C.gold, 5)}
+        ${dot(258, 118, 11, C.goldSoft)}
+        ${[0, 1, 2].map((i) => rc(64 + i * 84, 26, 68, 32, 10, i === 1 ? C.gold : C.line, `opacity="${i === 1 ? 0.9 : 0.8}"`)).join('')}
+        ${stroke('M82 42 H114 M166 42 H198 M250 42 H282', C.bg, 4)}
+        ${stroke('M78 178 C106 160 132 194 160 174 C188 154 214 190 242 170 C270 152 300 184 328 164', C.goldSoft, 5)}
+        ${stroke('M318 42 L342 66 L386 22', C.gold, 7)}`;
+    case 'ai_everyday':
+      return `
+        ${[0, 1].map((r) => [0, 1].map((c) => {
+          const x = 30 + c * 184;
+          const y = 26 + r * 98;
+          return rc(x, y, 156, 78, 16, C.card, `stroke="${r === 0 && c === 0 ? C.gold : C.line}" stroke-width="4"`);
+        }).join('')).join('')}
+        ${rc(52, 42, 76, 46, 8, C.bg, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${[0, 1, 2].map((i) => [0, 1, 2].map((j) => rc(60 + j * 20, 52 + i * 12, 12, 8, 2, i === 1 && j === 2 ? C.gold : C.line)).join('')).join('')}
+        ${stroke('M270 42 H302 L296 62 C302 80 270 80 276 62 Z', C.goldSoft, 4)}
+        ${stroke('M274 42 C272 32 280 28 288 34 C294 26 304 32 302 42', C.goldSoft, 4)}
+        ${rc(74, 132, 64, 46, 8, C.bg, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${[0, 1, 2].map((i) => ln(86, 144 + i * 10, 126 - (i % 2) * 14, 144 + i * 10, C.muted, 4)).join('')}
+        ${rc(254, 142, 64, 40, 10, C.bg, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${stroke('M274 142 V132 C274 118 298 118 298 132 V142', C.goldSoft, 4)}
+        ${ln(286, 132, 286, 182, C.line, 3)}`;
+    case 'ai_mistakes':
+      return `
+        <path d="M200 26 L326 188 H74 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${stroke('M200 84 V134', C.gold, 9)}
+        ${dot(200, 160, 9, C.gold)}
+        ${[0, 1, 2].map((i) => ln(42 + i * 0, 50 + i * 30, 88, 50 + i * 30, C.muted, 4)).join('')}
+        <circle cx="86" cy="154" r="34" fill="none" stroke="${C.goldSoft}" stroke-width="5"/>
+        ${stroke('M110 178 L140 206', C.goldSoft, 6)}
+        ${stroke('M72 154 H100', C.muted, 4)}
+        ${dot(342, 62, 20, C.bg, `stroke="${C.muted}" stroke-width="4"`)}
+        ${stroke('M334 54 L350 70 M350 54 L334 70', C.muted, 5)}
+        ${stroke('M318 150 L338 170 L376 126', C.goldSoft, 6)}`;
     case 'news':
     default:
       return `
@@ -819,6 +987,20 @@ export const ART_KEYWORDS = {
   siberia: 'сибирский марафон, омск, иртыш, тайга, сибирь, марафон',
   roadlife: 'дорога жизни, блокада, ленинград, зимний марафон, ладога',
   boston: 'бостонский марафон, бостон, 1897, world marathon majors, марафон',
+  why_api: 'api, агенты, зачем бегуну, данные, вопросы к данным, автоматизация',
+  opencode_connect: 'opencode, подключение, mcp, токен, инструкция, 5 минут',
+  first_chat: 'первый разговор, агент, недельный разбор, форма, прогноз, чат',
+  agent_plan: 'агент и план, неделя, сдвинуть тренировки, адаптация, календарь',
+  activity_insight: 'пробежка, rpe, gap, погода, интервалы, аналитика',
+  morning_report: 'автоматизация, сводка, отчёт, cron, утренняя сводка, без чата',
+  mcp_dev: 'mcp, разработчики, инструменты, ресурсы, промпты, скоупы',
+  agent_security: 'безопасность, агенты, скоупы, токены, что можно менять',
+  season_limits: 'сезон, сравнение годов, ограничитель, цифры, марафон shape',
+  prompt_sheet: 'промпты, сценарии, opencode, cli, шпаргалка, 10 промптов',
+  ai_intro: 'зачем бегуну ии, нейросеть, помощник, тренировки, обычная жизнь',
+  ai_prompt: 'как просить ии, промпт, контекст, уточнения, проверка фактов',
+  ai_everyday: 'ии в повседневных задачах, неделя, покупки, документы, поездка',
+  ai_mistakes: 'ошибки ии, безопасность, галлюцинации, проверка, нельзя доверять',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

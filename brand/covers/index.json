@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-21T19:58:08.158Z",
+  "generatedAt": "2026-12-22T08:43:12.217Z",
   "source": "public/images/social",
-  "count": 87,
+  "count": 101,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -20,6 +20,14 @@
       "tallLight": false
     },
     {
+      "slug": "agent-i-plan",
+      "title": "Агент и план",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "anchor",
       "title": "Якорь (anchor)",
       "wideDark": true,
@@ -34,6 +42,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "avtomatizaciya-bez-chata",
+      "title": "Автоматизация|без чата",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "backtest",
@@ -68,6 +84,14 @@
       "tallLight": false
     },
     {
+      "slug": "bezopasnost-agentov",
+      "title": "Безопасность|агентов",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "bostonskiy-marafon",
       "title": "Бостонский марафон: старейший ежегодный марафон мира",
       "wideDark": true,
@@ -86,6 +110,14 @@
     {
       "slug": "chto-novogo-v-smithrun",
       "title": "Что нового в СмитРан",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "chto-vidit-agent-v-probezhke",
+      "title": "Что видит агент|в пробежке",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -220,6 +252,14 @@
       "tallLight": false
     },
     {
+      "slug": "ii-v-povsednevnyh-zadachah",
+      "title": "ИИ в быту бегуна",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "intervalnaya-trenirovka",
       "title": "Интервальная тренировка (интервалы)",
       "wideDark": true,
@@ -246,6 +286,14 @@
     {
       "slug": "kak-nachat-begat",
       "title": "Как начать бегать с нуля: первые четыре недели без спешки",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "kak-pravilno-prosit-ii",
+      "title": "Как правильно|просить ИИ",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -316,6 +364,14 @@
       "tallLight": false
     },
     {
+      "slug": "mcp-dlya-razrabotchikov",
+      "title": "MCP|для разработчиков",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "moskovskiy-marafon",
       "title": "Московский марафон: история, трасса и что важно знать участнику",
       "wideDark": true,
@@ -340,6 +396,14 @@
       "tallLight": true
     },
     {
+      "slug": "oshibki-i-bezopasnost-v-ii",
+      "title": "Ошибки и безопасность|в работе с ИИ",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "paavo-nurmi",
       "title": "Пааво Нурми: «Летучий финн» и девять олимпийских золотых",
       "wideDark": true,
@@ -354,6 +418,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "pervyy-razgovor-s-agentom",
+      "title": "Первый разговор|с агентом",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "pikovyy-obyom",
@@ -374,6 +446,14 @@
     {
       "slug": "plan-k-vesennemu-startu",
       "title": "Как строится план к старту",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "podklyuchaem-smithrun-k-opencode",
+      "title": "СмитРан в OpenCode|за 5 минут",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -532,6 +612,14 @@
       "tallLight": false
     },
     {
+      "slug": "sezon-v-cifrah",
+      "title": "Сезон в цифрах",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "shkala-borga",
       "title": "Шкала Борга",
       "wideDark": true,
@@ -578,6 +666,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "svoi-scenarii-10-promptov",
+      "title": "10 промптов|для OpenCode и CLI",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "svoy-potolok-obema",
@@ -694,6 +790,22 @@
     {
       "slug": "vosstanovlenie-posle-bega",
       "title": "Восстановление после бега: сон, лёгкие дни и что действительно помогает",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "zachem-beguinu-api-i-agenty",
+      "title": "Зачем бегуну|API и агенты",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "zachem-beguinu-ii",
+      "title": "Зачем бегуну ИИ",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
