@@ -104,48 +104,65 @@ function titleBlock(lines, { x, firstY, lineHeight, fontSize }) {
 
 /**
  * Фоновый собирательный образ «Алекс Смит» для тем OpenCode / MCP / API.
- * Рисуется отдельным слоем под текстом и основной иллюстрацией, поэтому
- * карточка и её содержимое остаются без изменений.
+ * Рисованный, не фотографический образ: смахивающая назад причёска, тёмные
+ * прямоугольные очки, гарнитура, строгий костюм и галстук. Слой лежит под
+ * текстом и основной иллюстрацией, поэтому содержимое карточки не меняется.
  */
 function agentBackdrop(palette, variant) {
   const c = palette;
   const wide = variant === 'wide';
   const rainXs = wide
-    ? [760, 800, 842, 884, 926, 968, 1010, 1052, 1094, 1136, 1178]
-    : [640, 690, 740, 790, 840, 890, 940, 990, 1040];
+    ? [530, 574, 618, 662, 706, 750, 794, 838, 882, 926, 970, 1014, 1058, 1102, 1146, 1190]
+    : [360, 410, 460, 510, 560, 610, 660, 710, 760, 810, 860, 910, 960, 1010];
   const rainBottom = wide ? 600 : 1280;
   const rain = rainXs
     .map((x, index) => {
       const top = (index * 53) % (wide ? 170 : 240);
       const bottom = rainBottom - ((index * 41) % (wide ? 120 : 190));
       const dash = `${3 + (index % 3)} ${10 + (index % 4) * 5}`;
-      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${c.goldSoft}" stroke-width="${wide ? 2.4 : 2.8}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.22 + (index % 3) * 0.05}"/>`;
+      const nodeY = top + 24 + ((index * 37) % 140);
+      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${c.goldSoft}" stroke-width="${wide ? 2.2 : 2.6}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.16 + (index % 3) * 0.04}"/><rect x="${x - 2}" y="${nodeY}" width="4" height="4" fill="${c.goldSoft}" opacity="0.34"/>`;
     })
     .join('');
   const figure = `
-    <path d="M10 548 C16 430 54 370 114 348 L206 348 C266 370 304 430 310 548 Z" fill="${c.blue}" fill-opacity="0.34" stroke="${c.gold}" stroke-width="3" stroke-opacity="0.55"/>
-    <path d="M120 348 L160 446 L200 348 Z" fill="${c.bgTop}" fill-opacity="0.25"/>
-    <path d="M114 348 L158 464 L128 478 L80 384 Z" fill="${c.bg}" fill-opacity="0.42" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.55"/>
-    <path d="M206 348 L162 464 L192 478 L240 384 Z" fill="${c.bg}" fill-opacity="0.42" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.55"/>
-    <path d="M149 370 L171 370 L177 400 L160 460 L143 400 Z" fill="${c.gold}" fill-opacity="0.68"/>
-    <path d="M132 296 L188 296 L191 356 L160 376 L129 356 Z" fill="${c.gold}" fill-opacity="0.32"/>
-    <path d="M160 136 C207 136 228 178 224 232 C220 288 195 320 160 320 C125 320 100 288 96 232 C92 178 113 136 160 136 Z" fill="${c.gold}" fill-opacity="0.34"/>
-    <path d="M104 192 C101 140 131 112 162 112 C197 112 224 140 218 198 C205 167 184 154 160 154 C136 154 118 167 104 192 Z" fill="${c.bgDeep}" fill-opacity="0.52"/>
-    <rect x="110" y="210" width="46" height="22" rx="5" fill="${c.bgDeep}" fill-opacity="0.92"/>
-    <rect x="164" y="210" width="46" height="22" rx="5" fill="${c.bgDeep}" fill-opacity="0.92"/>
-    <path d="M156 219 H164" stroke="${c.bgDeep}" stroke-width="4"/>
-    <path d="M110 219 H95 M210 219 H225" stroke="${c.bgDeep}" stroke-width="4"/>
-    <path d="M219 230 C234 236 234 254 219 260 L206 266" fill="none" stroke="${c.goldSoft}" stroke-width="3" opacity="0.85"/>
-    <circle cx="206" cy="266" r="4.5" fill="${c.goldSoft}" fill-opacity="0.95"/>
-    <path d="M160 246 L153 264 L167 264" fill="none" stroke="${c.bgDeep}" stroke-width="3" opacity="0.52"/>
-    <path d="M143 286 C153 293 167 293 177 286" fill="none" stroke="${c.bgDeep}" stroke-width="3" opacity="0.48"/>
+    <path d="M8 560 C18 436 62 372 116 350 L134 340 L186 340 L204 350 C258 372 302 436 312 560 Z" fill="${c.blue}" fill-opacity="0.34" stroke="${c.gold}" stroke-width="3" stroke-opacity="0.62"/>
+    <path d="M132 340 L160 438 L188 340 Z" fill="${c.bgTop}" fill-opacity="0.3"/>
+    <path d="M116 350 L160 466 L126 486 L70 386 Z" fill="${c.bgDeep}" fill-opacity="0.55" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.68"/>
+    <path d="M204 350 L160 466 L194 486 L250 386 Z" fill="${c.bgDeep}" fill-opacity="0.55" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.68"/>
+    <path d="M132 340 L150 368 L160 352 L170 368 L188 340" fill="none" stroke="${c.bgTop}" stroke-width="2.5" opacity="0.58"/>
+    <path d="M150 370 L170 370 L176 400 L160 470 L144 400 Z" fill="${c.bgDeep}" fill-opacity="0.88" stroke="${c.goldSoft}" stroke-width="2" stroke-opacity="0.62"/>
+    <path d="M131 286 L189 286 L190 350 L160 372 L130 350 Z" fill="${c.gold}" fill-opacity="0.32"/>
+    <path d="M160 116 C196 110 222 136 222 186 C222 218 217 246 209 266 C200 292 184 314 160 320 C136 314 120 292 111 266 C103 246 98 218 98 186 C98 136 124 110 160 116 Z" fill="${c.gold}" fill-opacity="0.38"/>
+    <path d="M97 196 C88 192 86 216 98 228" fill="${c.gold}" fill-opacity="0.28" stroke="${c.goldSoft}" stroke-width="2" stroke-opacity="0.55"/>
+    <path d="M223 196 C232 192 234 216 222 228" fill="${c.gold}" fill-opacity="0.28" stroke="${c.goldSoft}" stroke-width="2" stroke-opacity="0.55"/>
+    <path d="M98 190 C92 150 112 110 150 102 C184 94 216 112 222 148 C210 132 188 124 166 126 C138 128 116 150 104 188 Z" fill="${c.bgDeep}" fill-opacity="0.88"/>
+    <path d="M118 142 C136 118 178 110 204 128 C186 118 150 120 126 146 Z" fill="${c.goldSoft}" fill-opacity="0.42"/>
+    <path d="M100 190 C106 204 108 220 104 236 L98 230 C100 214 98 202 96 196 Z" fill="${c.bgDeep}" fill-opacity="0.72"/>
+    <rect x="108" y="199" width="45" height="21" rx="4" fill="${c.bgDeep}" fill-opacity="0.96" stroke="${c.goldSoft}" stroke-width="1.8" stroke-opacity="0.75"/>
+    <rect x="167" y="199" width="45" height="21" rx="4" fill="${c.bgDeep}" fill-opacity="0.96" stroke="${c.goldSoft}" stroke-width="1.8" stroke-opacity="0.75"/>
+    <path d="M153 207 C157 205 163 205 167 207" stroke="${c.bgDeep}" stroke-width="5"/>
+    <path d="M108 206 L96 210 M212 206 L224 210" stroke="${c.bgDeep}" stroke-width="4"/>
+    <path d="M115 205 L132 203 M174 205 L191 203" stroke="${c.bgTop}" stroke-width="2" opacity="0.3"/>
+    <path d="M160 220 C159 234 154 244 150 252 C155 258 165 258 170 252" fill="none" stroke="${c.bgDeep}" stroke-width="2.5" opacity="0.52"/>
+    <path d="M126 238 C130 256 136 268 146 278 M194 238 C190 256 184 268 174 278" fill="none" stroke="${c.bgDeep}" stroke-width="2" opacity="0.34"/>
+    <path d="M124 282 C136 304 150 314 160 316 C170 314 184 304 196 282" fill="none" stroke="${c.goldSoft}" stroke-width="2" opacity="0.38"/>
+    <path d="M144 284 C153 280 167 280 176 284 C169 290 151 290 144 284 Z" fill="${c.bgDeep}" fill-opacity="0.6"/>
+    <path d="M140 282 L136 280 M180 282 L184 280" stroke="${c.bgDeep}" stroke-width="2" opacity="0.48"/>
+    <path d="M224 200 C238 204 242 224 234 242 C228 256 220 266 214 280 L208 346" fill="none" stroke="${c.goldSoft}" stroke-width="2.8" opacity="0.88"/>
+    <path d="M233 216 C229 226 225 234 221 242" fill="none" stroke="${c.goldSoft}" stroke-width="2" opacity="0.55"/>
+    <circle cx="206" cy="286" r="3.5" fill="${c.goldSoft}" fill-opacity="0.95"/>
+    <circle cx="160" cy="506" r="4" fill="${c.goldSoft}" fill-opacity="0.42"/>
+    <circle cx="160" cy="530" r="4" fill="${c.goldSoft}" fill-opacity="0.42"/>
+    <line x1="0" y1="154" x2="320" y2="154" stroke="${c.goldSoft}" stroke-width="1.4" stroke-dasharray="16 8 4 8" opacity="0.45"/>
+    <line x1="0" y1="334" x2="320" y2="334" stroke="${c.goldSoft}" stroke-width="1.4" stroke-dasharray="10 6 22 9" opacity="0.4"/>
   `;
+  // Смещаем фигуру ближе к центру обложки; текст и иллюстрации остаются сверху.
   const transform = wide
-    ? 'translate(820 10) scale(1.12)'
-    : 'translate(610 590) scale(1.27)';
+    ? 'translate(418 4) scale(1.14)'
+    : 'translate(335 582) scale(1.28)';
   return `<g class="agent-smith-backdrop" aria-hidden="true">
-    <g opacity="0.24">${rain}</g>
-    <g transform="${transform}" opacity="0.36">${figure}</g>
+    <g opacity="0.26">${rain}</g>
+    <g transform="${transform}" opacity="0.4">${figure}</g>
   </g>`;
 }
 
