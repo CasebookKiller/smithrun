@@ -38,10 +38,22 @@
         background: rgba(23, 28, 38, 0.9);
         text-align: center;
       }
+      .logo-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        padding: 0;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
       img {
+        display: block;
         height: 44px;
         width: auto;
-        margin-bottom: 18px;
+        margin: 0;
       }
       .code {
         font-size: 13px;
@@ -66,7 +78,7 @@
         gap: 10px;
         justify-content: center;
       }
-      a {
+      .actions a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -79,7 +91,7 @@
         text-decoration: none;
         font-size: 14px;
       }
-      a.secondary {
+      .actions a.secondary {
         border-color: rgba(255, 255, 255, 0.14);
         background: transparent;
         color: #d7dbe4;
@@ -88,7 +100,7 @@
   </head>
   <body>
     <main>
-      <a href="/" aria-label="СмитРан — на главную">
+      <a class="logo-link" href="/" aria-label="СмитРан — на главную">
         <img src="/logo-smithrun.svg" alt="СмитРан" />
       </a>
       <div class="code">Ошибка 404</div>
