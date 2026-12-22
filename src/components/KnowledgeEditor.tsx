@@ -62,6 +62,65 @@ function slugify(value: string): string {
     .slice(0, 80);
 }
 
+type GalleryPrefs = {
+  typeFilter: 'all' | KnowledgeType;
+  rubricFilter: 'all' | KnowledgeRubric;
+  approvalFilter: 'all' | 'approved' | 'pending';
+  sortBy: 'oldest' | 'newest' | 'title';
+};
+
+const GALLERY_PREFS_KEY = 'smithrun_knowledge_gallery_prefs_v1';
+const DEFAULT_PREFS: GalleryPrefs = {
+  typeFilter: 'all',
+  rubricFilter: 'all',
+  approvalFilter: 'all',
+  sortBy: 'oldest',
+};
+
+function loadGalleryPrefs(): GalleryPrefs {
+  try {
+    const raw = localStorage.getItem(GALLERY_PREFS_KEY);
+    if (!raw) return { ...DEFAULT_PREFS };
+    const data = JSON.parse(raw) as Partial<GalleryPrefs>;
+    const types: Array<'all' | KnowledgeType> = [
+      'all',
+      ...(Object.keys(TYPE_LABELS) as KnowledgeType[]),
+    ];
+    const rubrics: Array<'all' | KnowledgeRubric> = [
+      'all',
+      ...(Object.keys(RUBRIC_LABELS) as KnowledgeRubric[]),
+    ];
+    const approvals: Array<'all' | 'approved' | 'pending'> = [
+      'all',
+      'approved',
+      'pending',
+    ];
+    const sorts: Array<'oldest' | 'newest' | 'title'> = [
+      'oldest',
+      'newest',
+      'title',
+    ];
+    return {
+      typeFilter: types.includes(data.typeFilter as 'all' | KnowledgeType)
+        ? (data.typeFilter as 'all' | KnowledgeType)
+        : DEFAULT_PREFS.typeFilter,
+      rubricFilter: rubrics.includes(data.rubricFilter as 'all' | KnowledgeRubric)
+        ? (data.rubricFilter as 'all' | KnowledgeRubric)
+        : DEFAULT_PREFS.rubricFilter,
+      approvalFilter: approvals.includes(
+        data.approvalFilter as 'all' | 'approved' | 'pending'
+      )
+        ? (data.approvalFilter as 'all' | 'approved' | 'pending')
+        : DEFAULT_PREFS.approvalFilter,
+      sortBy: sorts.includes(data.sortBy as 'oldest' | 'newest' | 'title')
+        ? (data.sortBy as 'oldest' | 'newest' | 'title')
+        : DEFAULT_PREFS.sortBy,
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
 const EMPTY: KnowledgeInput = {
   type: 'article',
   slug: '',
@@ -91,14 +150,30 @@ export default function KnowledgeEditor() {
   const [editorOpen, setEditorOpen] = useState(false);
 
   const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | KnowledgeType>('all');
-  const [rubricFilter, setRubricFilter] = useState<'all' | KnowledgeRubric>('all');
-  const [approvalFilter, setApprovalFilter] = useState<
-    'all' | 'approved' | 'pending'
-  >('all');
-  const [sortBy, setSortBy] = useState<'oldest' | 'newest' | 'title'>(
-    'oldest'
-  );
+  const [prefs, setPrefs] = useState<GalleryPrefs>(loadGalleryPrefs);
+  const { typeFilter, rubricFilter, approvalFilter, sortBy } = prefs;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(GALLERY_PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      /* localStorage может быть недоступен */
+    }
+  }, [prefs]);
+
+  const setTypeFilter = (value: 'all' | KnowledgeType) =>
+    setPrefs((prev) => ({ ...prev, typeFilter: value }));
+  const setRubricFilter = (value: 'all' | KnowledgeRubric) =>
+    setPrefs((prev) => ({ ...prev, rubricFilter: value }));
+  const setApprovalFilter = (value: 'all' | 'approved' | 'pending') =>
+    setPrefs((prev) => ({ ...prev, approvalFilter: value }));
+  const setSortBy = (value: 'oldest' | 'newest' | 'title') =>
+    setPrefs((prev) => ({ ...prev, sortBy: value }));
+
+  const resetFilters = () => {
+    setPrefs({ ...DEFAULT_PREFS });
+    setQuery('');
+  };
 
   const load = useCallback(async () => {
     setError(null);
@@ -342,6 +417,18 @@ export default function KnowledgeEditor() {
           <option value="newest">Сначала новые</option>
           <option value="title">По названию</option>
         </select>
+        {((typeFilter !== 'all') ||
+          (rubricFilter !== 'all') ||
+          (approvalFilter !== 'all') ||
+          sortBy !== DEFAULT_PREFS.sortBy) && (
+          <button
+            type="button"
+            className="knowledge-gallery-reset"
+            onClick={resetFilters}
+          >
+            Сбросить фильтры
+          </button>
+        )}
         <span className="knowledge-gallery-count">
           Показано: {filtered.length}
         </span>

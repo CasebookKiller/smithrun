@@ -22541,3 +22541,17 @@ a.race-public-item:hover {
   font-style: normal;
   line-height: 1.4;
 }
+
+.knowledge-gallery-reset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.knowledge-gallery-reset:hover {
+  text-decoration: underline;
+}
