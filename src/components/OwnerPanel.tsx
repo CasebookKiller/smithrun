@@ -36,6 +36,7 @@ import PublicationsPanel from './PublicationsPanel';
 import CalendarPanel from './CalendarPanel';
 import CommentsPanel from './CommentsPanel';
 import KnowledgeEditor from './KnowledgeEditor';
+import RaceCatalogPanel from './RaceCatalogPanel';
 import WaitlistPanel from './WaitlistPanel';
 import SurveyAdminCard from './SurveyAdminCard';
 import TestAccessCard from './TestAccessCard';
@@ -78,6 +79,7 @@ type OwnerTab =
   | 'calendar'
   | 'comments'
   | 'content'
+  | 'races'
   | 'presentation'
   | 'codes'
   | 'funnel';
@@ -108,6 +110,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   calendar: { label: 'Календарь', icon: 'calendar_month' },
   comments: { label: 'Комментарии', icon: 'forum' },
   content: { label: 'Контент', icon: 'menu_book' },
+  races: { label: 'Забеги', icon: 'event' },
   presentation: { label: 'Презентация', icon: 'auto_awesome' },
   codes: { label: 'Коды', icon: 'key' },
   funnel: { label: 'Воронка', icon: 'query_stats' },
@@ -136,7 +139,7 @@ const TAB_GROUPS: Array<{
     key: 'content',
     label: 'Контент',
     icon: 'campaign',
-    tabs: ['publish', 'calendar', 'comments', 'content', 'presentation'],
+    tabs: ['publish', 'calendar', 'comments', 'content', 'races', 'presentation'],
   },
   {
     key: 'method',
@@ -1486,6 +1489,7 @@ export default function OwnerPanel({
       {tab === 'comments' && <CommentsPanel />}
 
       {tab === 'content' && <KnowledgeEditor />}
+      {tab === 'races' && <RaceCatalogPanel />}
 
       {tab === 'people' && (
         <>

@@ -614,6 +614,47 @@ await writePage(
   })
 );
 
+// Календарь предстоящих забегов (только одобренные в кабинете)
+let races = [];
+try {
+  const data = await fetchJson(`${API}/race-calendar?limit=200`);
+  races = Array.isArray(data.items) ? data.items : [];
+} catch (error) {
+  console.warn('prerender: календарь забегов недоступен', error.message);
+}
+const raceRows = races
+  .map((item) => {
+    const place = [item.city, item.region].filter(Boolean).join(', ') || 'Россия';
+    const meta = [place, item.distances].filter(Boolean).join(' · ');
+    const title = item.url
+      ? `<a href="${esc(item.url)}">${esc(item.title)}</a>`
+      : esc(item.title);
+    return `<li><b>${fmtDate(item.date)}</b> — ${title}<br><span>${esc(meta)}</span></li>`;
+  })
+  .join('\n');
+const racesBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main">
+  <div class="knowledge-head"><div><div class="landing-kicker">Календарь</div><h1>Предстоящие забеги</h1></div></div>
+  ${races.length > 0 ? `<ul>${raceRows}</ul>` : '<p>Одобренные забеги пока не опубликованы.</p>'}
+</main>${knowledgeFooter}</div>`;
+await writePage(
+  'races',
+  withHead({
+    title: 'Календарь забегов России — СмитРан',
+    description:
+      'Предстоящие беговые старты России: даты, города, дистанции и ссылки на официальные страницы событий.',
+    path: '/races',
+    type: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Календарь забегов России',
+      url: `${SITE}/races`,
+      inLanguage: 'ru',
+    },
+    body: racesBody,
+  })
+);
+
 // Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
 const homeLinks = items
   .slice(0, 5)

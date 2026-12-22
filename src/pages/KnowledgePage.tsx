@@ -399,6 +399,7 @@ export default function KnowledgePage({
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
+          <a href={withBase('/races')}>Забеги</a>
         </nav>
         {authenticated ? (
           <button type="button" className="landing-login" onClick={onBack}>

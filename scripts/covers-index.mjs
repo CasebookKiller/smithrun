@@ -61,26 +61,40 @@ function hasFile(set, name) {
 }
 
 async function main() {
-  const dark = new Set(await readdir(SOCIAL));
-  let light = new Set();
-  try {
-    light = new Set(await readdir(path.join(SOCIAL, 'light')));
-  } catch {
-    // светлой папки может не быть
+  const rootEntries = await readdir(SOCIAL, { withFileTypes: true });
+  const dark = new Set(
+    rootEntries.filter((e) => e.isFile()).map((e) => e.name)
+  );
+  const themeDirs = {};
+  for (const entry of rootEntries) {
+    if (!entry.isDirectory()) continue;
+    themeDirs[entry.name] = new Set(
+      await readdir(path.join(SOCIAL, entry.name))
+    );
   }
+  const light = themeDirs.light ?? new Set();
+  const extraThemes = Object.keys(themeDirs).filter((t) => t !== 'light');
   const titles = await loadTitles();
   const slugs = [...dark]
     .filter((name) => name.endsWith('-wide.png'))
     .map((name) => name.replace(/-wide\.png$/, ''))
     .sort((a, b) => a.localeCompare(b, 'ru'));
-  const items = slugs.map((slug) => ({
-    slug,
-    title: titles[slug] || FALLBACK_TITLES[slug] || null,
-    wideDark: hasFile(dark, `${slug}-wide.png`),
-    wideLight: hasFile(light, `${slug}-wide.png`),
-    tallDark: hasFile(dark, `${slug}-tall.png`),
-    tallLight: hasFile(light, `${slug}-tall.png`),
-  }));
+  const items = slugs.map((slug) => {
+    const item = {
+      slug,
+      title: titles[slug] || FALLBACK_TITLES[slug] || null,
+      wideDark: hasFile(dark, `${slug}-wide.png`),
+      wideLight: hasFile(light, `${slug}-wide.png`),
+      tallDark: hasFile(dark, `${slug}-tall.png`),
+      tallLight: hasFile(light, `${slug}-tall.png`),
+    };
+    for (const theme of extraThemes) {
+      const set = themeDirs[theme];
+      item[`wide${theme[0].toUpperCase()}${theme.slice(1)}`] = hasFile(set, `${slug}-wide.png`);
+      item[`tall${theme[0].toUpperCase()}${theme.slice(1)}`] = hasFile(set, `${slug}-tall.png`);
+    }
+    return item;
+  });
   await mkdir(path.dirname(OUT), { recursive: true });
   await writeFile(
     OUT,

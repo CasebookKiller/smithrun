@@ -51,6 +51,29 @@ node scripts/social-covers.mjs --wide --dark   # только wide в тёмно
 
 - тёмная тема: `public/images/social/<slug>-wide.png` и `<slug>-tall.png`
 - светлая тема: `public/images/social/light/<slug>-wide.png` и `-tall.png`
+- любая дополнительная палитра `<name>`: `public/images/social/<name>/...`
+
+## Другая цветовая гамма
+
+Все шаблоны, рисунки и тексты хранятся отдельно от цветов, поэтому новая
+гамма делается без перерисовки обложек:
+
+1. Добавьте палитру в `scripts/covers/palettes.mjs` (например, `mint` или
+   `sand`) — скопируйте блок `dark` и поменяйте цвета `bg`, `gold`, `text`,
+   `line`, `card`.
+2. Пересоберите обложки в новой гамме:
+   ```sh
+   node scripts/social-covers.mjs --theme mint            # все темы
+   node scripts/social-covers.mjs puls-v-bege --theme mint
+   ```
+   Файлы появятся в `public/images/social/mint/`. Можно перечислить
+   несколько палитр: `--theme dark,light,mint`.
+3. `node scripts/covers-index.mjs` добавит новые файлы в индекс галереи
+   (дополнительные поля `wideMint` / `tallMint`). Старые `--dark` и
+   `--light` продолжают работать как псевдонимы.
+
+Тексты и заголовки темы лежат в `brand/covers/covers.json`, графика — в
+`scripts/covers/art.mjs`, сетка и шрифты — в `scripts/covers/svg.mjs`.
 
 ## После генерации
 

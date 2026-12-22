@@ -580,6 +580,144 @@ export function art(kind, palette = PALETTES.dark) {
         ${rc(148, 104, 52, 50, 10, C.gold)}
         ${rc(214, 104, 52, 50, 10, C.line)}
         ${stroke('M112 62 L132 38 H162 L140 62 Z', C.goldSoft, 4)}`;
+    case 'nurmi':
+      return `
+        <circle cx="200" cy="122" r="78" fill="${C.card}" stroke="${C.gold}" stroke-width="8"/>
+        ${rc(182, 26, 36, 20, 6, C.gold)}
+        ${stroke('M200 44 V56', C.gold, 7)}
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          const x1 = 200 + Math.sin(a) * 62;
+          const y1 = 122 - Math.cos(a) * 62;
+          const x2 = 200 + Math.sin(a) * 70;
+          const y2 = 122 - Math.cos(a) * 70;
+          return ln(x1, y1, x2, y2, C.muted, 3);
+        }).join('')}
+        ${stroke('M200 122 L200 78', C.gold, 7)}
+        ${stroke('M200 122 L236 140', C.goldSoft, 7)}
+        ${dot(200, 122, 9, C.goldSoft)}
+        ${stroke('M56 200 C74 160 82 126 66 90', C.muted, 4)}
+        ${stroke('M344 200 C326 160 318 126 334 90', C.muted, 4)}
+        ${[0, 1, 2, 3].map((i) => dot(66 + (i % 2) * 8, 106 + i * 24, 5, C.goldSoft)).join('')}
+        ${[0, 1, 2, 3].map((i) => dot(334 - (i % 2) * 8, 106 + i * 24, 5, C.goldSoft)).join('')}`;
+    case 'zatopek':
+      return `
+        ${stroke('M18 202 H382', C.line, 4)}
+        <path d="M62 174 H318 L350 142 H208 L178 112 H110 L92 142 H62 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${rc(88, 118, 70, 26, 5, C.gold)}
+        ${[116, 178, 248, 310].map((x) => `<circle cx="${x}" cy="176" r="17" fill="${C.bg}" stroke="${C.goldSoft}" stroke-width="6"/>`).join('')}
+        ${[86, 62, 38].map((r, i) => `<circle cx="${34 + i * 26}" cy="${96 - i * 22}" r="${r / 3}" fill="none" stroke="${C.muted}" stroke-width="4"/>`).join('')}
+        ${[0, 1, 2].map((i) => `<circle cx="${310 + i * 30}" cy="${44 + (i === 1 ? 0 : 18)}" r="13" fill="${C.goldSoft}"/><text x="${310 + i * 30}" y="${49 + (i === 1 ? 0 : 18)}" text-anchor="middle" fill="${C.bg}" font-family="sans-serif" font-size="16" font-weight="700">${i + 1}</text>`).join('')}`;
+    case 'bikila':
+      return `
+        <circle cx="330" cy="58" r="34" fill="none" stroke="${C.goldSoft}" stroke-width="5"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          return stroke(`M${330 + Math.cos(a) * 42} ${58 + Math.sin(a) * 42} L${330 + Math.cos(a) * 50} ${58 + Math.sin(a) * 50}`, C.goldSoft, 4);
+        }).join('')}
+        <path d="M116 44 C128 82 112 126 122 168 C128 196 150 216 176 210 C202 204 198 172 190 146 C180 112 188 78 176 44 C166 20 128 20 116 44 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7"/>
+        <path d="M108 196 C140 212 176 218 210 202 C242 188 266 162 286 130" fill="none" stroke="${C.goldSoft}" stroke-width="7" stroke-linecap="round"/>
+        ${[0, 1, 2, 3].map((i) => dot(96 + i * 25, 54 - Math.sin(i) * 14, 10 - i, C.goldSoft)).join('')}
+        ${[0, 1, 2, 3, 4].map((i) => dot(98 + i * 24, 30 + (i === 2 ? -4 : 4), 9 - (i > 2 ? 2 : 0), C.gold)).join('')}`;
+    case 'bannister':
+      return `
+        <circle cx="200" cy="122" r="86" fill="${C.card}" stroke="${C.gold}" stroke-width="8"/>
+        <circle cx="200" cy="122" r="70" fill="none" stroke="${C.line}" stroke-width="3"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          const x1 = 200 + Math.sin(a) * 60;
+          const y1 = 122 - Math.cos(a) * 60;
+          const x2 = 200 + Math.sin(a) * 68;
+          const y2 = 122 - Math.cos(a) * 68;
+          return ln(x1, y1, x2, y2, i % 3 === 0 ? C.goldSoft : C.muted, i % 3 === 0 ? 5 : 3);
+        }).join('')}
+        <text x="200" y="132" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="54" font-weight="700">3:59</text>
+        ${stroke('M184 26 H216', C.gold, 8)}
+        ${stroke('M200 26 V40', C.gold, 8)}
+        ${stroke('M40 184 C84 170 126 176 162 204', C.goldSoft, 5)}
+        ${stroke('M360 184 C316 170 274 176 238 204', C.goldSoft, 5)}`;
+    case 'kuts':
+      return `
+        ${stroke('M26 200 H150', C.line, 4)}
+        <path d="M66 62 C52 90 58 114 76 124 L76 172" fill="none" stroke="${C.muted}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M100 62 C114 90 108 114 90 124 L90 172" fill="none" stroke="${C.muted}" stroke-width="5" stroke-linecap="round"/>
+        ${stroke('M64 124 C78 138 88 138 102 124', C.muted, 5)}
+        ${stroke('M88 48 C104 62 112 68 124 72', C.goldSoft, 5)}
+        ${stroke('M88 156 L62 190 M88 156 L116 190', C.gold, 6)}
+        ${stroke('M150 118 L184 90 L218 146 L252 70 L286 156 L320 96 L354 132 L386 58', C.gold, 8)}
+        ${[184, 252, 320, 386].map((x, i) => dot(x, [90, 70, 96, 58][i], 8, C.goldSoft)).join('')}
+        ${stroke('M150 206 H386', C.line, 3)}`;
+    case 'bolotnikov':
+      return `
+        <ellipse cx="200" cy="132" rx="146" ry="78" fill="none" stroke="${C.line}" stroke-width="8"/>
+        <ellipse cx="200" cy="132" rx="118" ry="58" fill="none" stroke="${C.muted}" stroke-width="4" stroke-dasharray="10 12"/>
+        <ellipse cx="200" cy="132" rx="78" ry="34" fill="none" stroke="${C.gold}" stroke-width="5"/>
+        <text x="200" y="144" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="46" font-weight="700">10 000</text>
+        ${stroke('M40 44 C68 34 96 36 122 50', C.goldSoft, 5)}
+        ${stroke('M360 44 C332 34 304 36 278 50', C.goldSoft, 5)}
+        ${dot(200, 44, 10, C.goldSoft)}`;
+    case 'moscow':
+      return `
+        ${stroke('M18 204 H382', C.line, 4)}
+        <path d="M92 204 V94 H108 V70 L124 54 L140 70 V94 H156 V204 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="6" stroke-linejoin="round"/>
+        ${stroke('M124 54 V30', C.gold, 5)}
+        ${stroke('M114 32 L124 20 L134 32 Z', C.gold, 4)}
+        <path d="M156 204 V128 H246 V204 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="4"/>
+        ${[176, 200, 224].map((x) => rc(x, 142, 16, 62, 6, 'none', `stroke="${C.muted}" stroke-width="3"`)).join('')}
+        ${stroke('M262 204 C300 190 322 160 346 126 C360 108 374 100 388 96', C.gold, 8)}
+        ${dot(262, 204, 11, C.goldSoft)}
+        ${dot(388, 96, 11, C.gold)}
+        ${[282, 318, 354].map((x, i) => ln(x, 204, x, 176 - i * 4, C.muted, 3)).join('')}`;
+    case 'kazan':
+      return `
+        ${stroke('M18 204 H382', C.line, 4)}
+        <path d="M118 204 V122 H282 V204 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="4"/>
+        <path d="M160 122 C160 84 240 84 240 122 Z" fill="${C.gold}" opacity="0.86"/>
+        ${stroke('M200 84 V50', C.gold, 6)}
+        ${dot(200, 42, 8, C.goldSoft)}
+        ${[136, 264].map((x) => `<path d="M${x - 10} 204 V104 L${x} 80 L${x + 10} 104 V204 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/><rect x="${x - 16}" y="74" width="32" height="8" rx="4" fill="${C.gold}"/>`).join('')}
+        ${stroke('M104 204 H296', C.goldSoft, 4)}
+        ${stroke('M122 204 C120 180 134 170 148 170 H252 C266 170 280 180 278 204', C.line, 5)}
+        ${[0, 1, 2].map((i) => dot(154 + i * 46, 132, 6, C.goldSoft)).join('')}`;
+    case 'whitenights':
+      return `
+        ${stroke('M18 204 H382', C.line, 4)}
+        <circle cx="200" cy="70" r="38" fill="${C.gold}" opacity="0.22" stroke="${C.goldSoft}" stroke-width="5"/>
+        ${stroke('M18 154 H382', C.muted, 5)}
+        ${stroke('M278 154 L278 78 L372 96', C.muted, 5)}
+        ${stroke('M122 154 L122 78 L28 96', C.muted, 5)}
+        ${stroke('M122 154 C160 120 240 120 278 154', C.gold, 7)}
+        ${[0, 1, 2, 3].map((i) => ln(40 + i * 70, 190, 100 + i * 70, 190, C.line, 4)).join('')}
+        ${dot(200, 70, 10, C.goldSoft)}`;
+    case 'siberia':
+      return `
+        ${stroke('M18 204 H382', C.line, 4)}
+        ${[52, 86, 120].map((x, i) => `<path d="M${x} 196 L${x + 22} ${98 + i * 18} L${x + 44} 196 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="5" stroke-linejoin="round"/>`).join('')}
+        <path d="M178 140 C232 108 302 108 372 140" fill="none" stroke="${C.muted}" stroke-width="6"/>
+        ${[196, 238, 280, 322, 360].map((x, i) => ln(x, 132 - (i === 2 ? 12 : 6), x, 190, C.muted, 4)).join('')}
+        ${stroke('M178 160 H372', C.gold, 6)}
+        ${stroke('M290 204 C316 192 346 188 382 190', C.goldSoft, 5)}
+        ${dot(232, 56, 10, C.goldSoft)}`;
+    case 'roadlife':
+      return `
+        ${stroke('M18 206 H382', C.line, 4)}
+        <path d="M200 204 C170 156 150 116 126 62 L150 62 C170 104 192 142 212 166 C238 130 262 94 282 62 L308 62 C288 114 254 156 200 204 Z" fill="${C.line}" opacity="0.55"/>
+        ${stroke('M200 204 C172 158 152 118 130 66', C.gold, 5, 'stroke-dasharray="10 12"')}
+        ${stroke('M128 62 L152 62 M282 62 L306 62', C.goldSoft, 5)}
+        ${[0, 1, 2, 3].map((i) => `<path d="M${130 + i * 50} ${56 - (i % 2) * 10} v-18 M${122 + i * 50} ${47 - (i % 2) * 10} h16 M${125 + i * 50} ${42 - (i % 2) * 10} l10 10 M${135 + i * 50} ${42 - (i % 2) * 10} l-10 10" fill="none" stroke="${C.muted}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+        ${dot(220, 74, 9, C.gold)}`;
+    case 'boston':
+      return `
+        ${stroke('M18 204 H382', C.line, 4)}
+        <path d="M74 204 V96 C74 46 326 46 326 96 V204" fill="none" stroke="${C.gold}" stroke-width="8"/>
+        ${[88, 112, 136, 160, 184].map((y) => ln(74, y, 92, y, C.goldSoft, 4)).join('')}
+        <rect x="144" y="58" width="112" height="38" rx="10" fill="${C.card}" stroke="${C.goldSoft}" stroke-width="4"/>
+        <text x="200" y="84" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="25" font-weight="700">1897</text>
+        ${stroke('M150 204 C170 176 196 168 220 172 C246 176 270 190 300 176 C320 166 338 152 352 132', C.goldSoft, 5)}
+        ${dot(150, 204, 9, C.goldSoft)}${dot(352, 132, 9, C.gold)}
+        ${stroke('M44 156 C60 136 84 132 100 148', C.muted, 4)}
+        ${stroke('M300 148 C316 132 340 136 356 156', C.muted, 4)}
+        ${dot(40, 190, 5, C.muted)}${dot(360, 190, 5, C.muted)}`;
     case 'news':
     default:
       return `
@@ -669,6 +807,18 @@ export const ART_KEYWORDS = {
   shoe: 'обувь, кроссовки, беговые кроссовки, выбор обуви, экипировка',
   plate: 'питание, еда, рацион, белок, углеводы, вода, после пробежки',
   recharge: 'восстановление, сон, отдых, заряд, батарея, восстановление после бега',
+  nurmi: 'нурми, пааво нурми, финляндия, летучий финн, олимпиада 1924, стайер',
+  zatopek: 'затопек, эмиль затопек, чешский локомотив, хельсинки 1952, три золота',
+  bikila: 'бикила, абэбе бикила, эфиопия, марафон 1960, босиком',
+  bannister: 'баннистер, роджер баннистер, миля, 4 минуты, 1954, оксфорд',
+  kuts: 'куц, владимир куц, мельбурн 1956, советский стайер, рваный бег',
+  bolotnikov: 'болотников, пётр болотников, рим 1960, 10000 метров, советский стайер',
+  moscow: 'московский марафон, москва, кремль, лужники, марафон россии',
+  kazan: 'казанский марафон, казань, кул-шариф, татарстан, марафон',
+  whitenights: 'белые ночи, санкт-петербург, питер, разводной мост, нева, марафон',
+  siberia: 'сибирский марафон, омск, иртыш, тайга, сибирь, марафон',
+  roadlife: 'дорога жизни, блокада, ленинград, зимний марафон, ладога',
+  boston: 'бостонский марафон, бостон, 1897, world marathon majors, марафон',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

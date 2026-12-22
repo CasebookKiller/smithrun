@@ -6,6 +6,7 @@ import { Button } from 'primereact/button';
 import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
 import RacePage from './pages/RacePage';
+import RaceCalendarPage from './pages/RaceCalendarPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
@@ -58,6 +59,7 @@ type View =
   | 'methodology'
   | 'year'
   | 'learn'
+  | 'races'
   | 'privacy'
   | 'tariffs'
   | 'offer'
@@ -86,6 +88,7 @@ function viewFromLocation(): View {
   const path = stripBase(window.location.pathname);
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
+  if (path === '/races' || path.startsWith('/races/')) return 'races';
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
   if (path === '/tariffs') return 'tariffs';
   if (path === '/offer') return 'offer';
@@ -158,6 +161,7 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/owner')) return 'owner';
   if (window.location.hash === '#/methodology') return 'methodology';
   if (window.location.hash.startsWith('#/learn')) return 'learn';
+  if (window.location.hash.startsWith('#/races')) return 'races';
   return 'timeline';
 }
 
@@ -443,6 +447,7 @@ export default function App() {
       const isPublic =
         path === '/' ||
         path.startsWith('/learn') ||
+        path.startsWith('/races') ||
         path.startsWith('/privacy') ||
         path === '/tariffs' ||
         path === '/offer' ||
@@ -911,6 +916,14 @@ export default function App() {
       setFocusRaceId(null);
       return;
     }
+    if (next === 'races') {
+      pushPath('/races');
+      setView('races');
+      setFocusRaceId(null);
+      setLearnSlug(null);
+      setLearnType(null);
+      return;
+    }
     const hash =
       next === 'account'
         ? '#/account'
@@ -1063,6 +1076,13 @@ export default function App() {
           <RequisitesPage />
         ) : view === 'developers' ? (
           <DevelopersPage />
+        ) : view === 'races' ? (
+          <RaceCalendarPage
+            brand={brand}
+            authenticated={false}
+            onLogin={() => setLoginOpen(true)}
+            onBack={() => setLoginOpen(true)}
+          />
         ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
@@ -1153,6 +1173,17 @@ export default function App() {
 
   if (view === 'developers') {
     return <DevelopersPage authenticated />;
+  }
+
+  if (view === 'races') {
+    return (
+      <RaceCalendarPage
+        brand={brand}
+        authenticated={true}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
   }
 
   if (view === 'learn') {

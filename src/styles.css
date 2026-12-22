@@ -21939,3 +21939,510 @@ html.max-miniapp .knowledge-page {
     padding-inline: 1rem;
   }
 }
+
+/* Редакционная галерея материалов */
+.knowledge-gallery-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.knowledge-gallery-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.knowledge-gallery-head b {
+  color: #e7e9ee;
+  font-size: 0.95rem;
+}
+
+.knowledge-gallery-head-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.knowledge-gallery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.knowledge-gallery-filters .knowledge-gallery-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.knowledge-gallery-filters select {
+  padding: 0.5rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171c26;
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.knowledge-gallery-count {
+  margin-left: auto;
+  color: #8b93a7;
+  font-size: 0.74rem;
+}
+
+.knowledge-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 0.75rem;
+}
+
+.knowledge-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #12161f;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.knowledge-card-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  padding: 0;
+  border: 0;
+  background: #0c1017;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.knowledge-card-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.knowledge-card-no-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #6f7789;
+  font-size: 0.75rem;
+}
+
+.knowledge-card-type,
+.knowledge-card-approved-mark {
+  position: absolute;
+  top: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.knowledge-card-type {
+  left: 8px;
+  background: rgba(18, 22, 31, 0.82);
+  color: #f1c675;
+  border: 1px solid rgba(241, 198, 117, 0.35);
+}
+
+.knowledge-card-approved-mark {
+  right: 8px;
+  background: #1f6b45;
+  color: #dff5e8;
+  border: 1px solid rgba(160, 235, 195, 0.45);
+}
+
+.knowledge-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.7rem 0.7rem;
+  min-width: 0;
+}
+
+.knowledge-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.knowledge-card-rubric {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.13);
+  color: #e8a838;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.knowledge-card-status {
+  color: #8b93a7;
+  font-size: 0.64rem;
+}
+
+.knowledge-card-status.is-published {
+  color: #86c9a4;
+}
+
+.knowledge-card-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #eef0f4;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.knowledge-card-title:hover {
+  color: #f1c675;
+}
+
+.knowledge-card-excerpt {
+  margin: 0;
+  color: #9aa3b5;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.knowledge-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.knowledge-card-tags span {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #8b93a7;
+  font-size: 0.6rem;
+}
+
+.knowledge-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.knowledge-approve-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7ccd8;
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.knowledge-approve-btn:hover:not(:disabled) {
+  border-color: rgba(232, 168, 56, 0.5);
+  color: #f1c675;
+}
+
+.knowledge-approve-btn.is-approved {
+  border-color: rgba(126, 214, 165, 0.45);
+  background: rgba(31, 107, 69, 0.28);
+  color: #bdebd0;
+}
+
+.knowledge-approve-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.knowledge-card-link {
+  color: #e8a838;
+  font-size: 0.7rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.knowledge-card-link:hover {
+  text-decoration: underline;
+}
+
+.knowledge-editor-dialog .p-dialog-content {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.knowledge-editor-cover-preview {
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.knowledge-editor-cover-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Каталог предстоящих забегов (owner) */
+.race-catalog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.race-catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.race-catalog-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.race-catalog-tab span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.64rem;
+}
+
+.race-catalog-tab.is-active {
+  border-color: rgba(232, 168, 56, 0.55);
+  background: rgba(232, 168, 56, 0.12);
+  color: #f1c675;
+}
+
+.race-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.race-catalog-item {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #12161f;
+}
+
+.race-catalog-item.is-approved {
+  border-color: rgba(126, 214, 165, 0.28);
+}
+
+.race-catalog-item.is-rejected {
+  opacity: 0.72;
+}
+
+.race-catalog-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.74rem;
+  color: #e7e9ee;
+}
+
+.race-catalog-date small {
+  color: #8b93a7;
+  font-size: 0.68rem;
+}
+
+.race-catalog-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.race-catalog-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.race-catalog-title-row b {
+  color: #eef0f4;
+  font-size: 0.82rem;
+}
+
+.race-catalog-source,
+.race-catalog-status {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.race-catalog-source {
+  background: rgba(74, 127, 181, 0.18);
+  color: #9cc2e8;
+}
+
+.race-catalog-status.is-pending {
+  background: rgba(232, 168, 56, 0.14);
+  color: #e8a838;
+}
+
+.race-catalog-status.is-approved {
+  background: rgba(31, 107, 69, 0.34);
+  color: #bdebd0;
+}
+
+.race-catalog-status.is-rejected {
+  background: rgba(255, 139, 139, 0.14);
+  color: #ff9b9b;
+}
+
+.race-catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  color: #8b93a7;
+  font-size: 0.7rem;
+}
+
+.race-catalog-meta a {
+  color: #e8a838;
+  text-decoration: none;
+}
+
+.race-catalog-meta a:hover {
+  text-decoration: underline;
+}
+
+.race-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .race-catalog-item {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .race-catalog-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Публичный календарь забегов */
+.race-calendar-lead {
+  max-width: 760px;
+  margin: 0.25rem 0 0;
+  line-height: 1.45;
+}
+
+.race-public-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.race-public-group h2 {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+  text-transform: capitalize;
+}
+
+.race-public-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.race-public-item {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #12161f;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.race-public-item:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+}
+
+.race-public-date {
+  color: #e8a838;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.race-public-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.race-public-main b {
+  color: #eef0f4;
+  font-size: 0.84rem;
+}
+
+.race-public-main span {
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+
+.race-public-link {
+  color: #e8a838;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .race-public-item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

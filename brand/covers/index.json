@@ -1,8 +1,16 @@
 {
-  "generatedAt": "2026-12-21T19:28:33.525Z",
+  "generatedAt": "2026-12-21T19:58:08.158Z",
   "source": "public/images/social",
-  "count": 75,
+  "count": 87,
   "items": [
+    {
+      "slug": "abebe-bikila",
+      "title": "Абебе Бикила: олимпийский марафон босиком и два золота подряд",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
     {
       "slug": "acwr",
       "title": "ACWR — отношение острой нагрузки к привычной",
@@ -44,12 +52,28 @@
       "tallLight": false
     },
     {
+      "slug": "belye-nochi-marafon",
+      "title": "Марафон «Белые ночи»: петербургский старт с вечерним финишем",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "best-efforts",
       "title": "Best efforts — лучшие усилия",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "bostonskiy-marafon",
+      "title": "Бостонский марафон: старейший ежегодный марафон мира",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "chto-delaet-ii",
@@ -124,6 +148,14 @@
       "tallLight": true
     },
     {
+      "slug": "doroga-zhizni-marafon",
+      "title": "Марафон «Дорога жизни»: зимний старт памяти о блокаде Ленинграда",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "durability",
       "title": "Durability — запас на длинной",
       "wideDark": true,
@@ -138,6 +170,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "emil-zatopek",
+      "title": "Эмиль Затопек: «Чешский локомотив» и три золота Хельсинки-1952",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "heuristic-forecast",
@@ -228,6 +268,14 @@
       "tallLight": false
     },
     {
+      "slug": "kazanskiy-marafon",
+      "title": "Казанский марафон: весенний старт в Татарстане и его особенности",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "korrektirovka-plana",
       "title": "Корректировка плана (пересборка)",
       "wideDark": true,
@@ -268,6 +316,14 @@
       "tallLight": false
     },
     {
+      "slug": "moskovskiy-marafon",
+      "title": "Московский марафон: история, трасса и что важно знать участнику",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "nedelnyy-obyom",
       "title": "Недельный объём",
       "wideDark": true,
@@ -278,6 +334,14 @@
     {
       "slug": "ocenka-begovoy-formy",
       "title": "Как мы оцениваем форму",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "paavo-nurmi",
+      "title": "Пааво Нурми: «Летучий финн» и девять олимпийских золотых",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -404,6 +468,14 @@
       "tallLight": true
     },
     {
+      "slug": "pyotr-bolotnikov",
+      "title": "Пётр Болотников: олимпийское золото Рима-1960 и рекорд на 10 000 метров",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "quality-session",
       "title": "Качественная тренировка",
       "wideDark": true,
@@ -444,6 +516,14 @@
       "tallLight": false
     },
     {
+      "slug": "roger-bannister",
+      "title": "Роджер Баннистер: первая миля быстрее четырёх минут",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "rpe",
       "title": "RPE — воспринимаемая нагрузка",
       "wideDark": true,
@@ -458,6 +538,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "sibirskiy-mezhdunarodnyy-marafon",
+      "title": "Сибирский международный марафон в Омске: история и особенности",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "skolko-begat-novichku",
@@ -578,6 +666,14 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "vladimir-kuts",
+      "title": "Владимир Куц: рваный бег и две победы на Олимпиаде 1956 года",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "vo2max",

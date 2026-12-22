@@ -1156,6 +1156,162 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "paavo-nurmi",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Пааво Нурми|Летучий финн",
+      "subtitle": "Девять золотых и 22 мировых рекорда",
+      "art": "nurmi",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "emil-zatopek",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Эмиль Затопек|Чешский локомотив",
+      "subtitle": "Три золота на Олимпиаде 1952 года",
+      "art": "zatopek",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "abebe-bikila",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Абебе Бикила|Марафон босиком",
+      "subtitle": "Два олимпийских золота подряд",
+      "art": "bikila",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "roger-bannister",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Роджер Баннистер|Миля из 4 минут",
+      "subtitle": "6 мая 1954 года, Оксфорд",
+      "art": "bannister",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "vladimir-kuts",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Владимир Куц|Рваный бег",
+      "subtitle": "Две победы на Олимпиаде 1956 года",
+      "art": "kuts",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "pyotr-bolotnikov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Пётр Болотников|Золото Рима",
+      "subtitle": "Олимпийский чемпион 1960 года на 10 000 м",
+      "art": "bolotnikov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "moskovskiy-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Московский|марафон",
+      "subtitle": "История, трасса и что знать участнику",
+      "art": "moscow",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "kazanskiy-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Казанский|марафон",
+      "subtitle": "Весенний старт в Татарстане",
+      "art": "kazan",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "belye-nochi-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Белые ночи|в Петербурге",
+      "subtitle": "Марафон с вечерним стартом",
+      "art": "whitenights",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "sibirskiy-mezhdunarodnyy-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Сибирский|марафон",
+      "subtitle": "Омск: история и особенности старта",
+      "art": "siberia",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "doroga-zhizni-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Марафон|«Дорога жизни»",
+      "subtitle": "Зимний старт памяти о блокаде",
+      "art": "roadlife",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "bostonskiy-marafon",
+      "kind": "event",
+      "kicker": "СОБЫТИЕ",
+      "title": "Бостонский|марафон",
+      "subtitle": "Старейший ежегодный марафон мира",
+      "art": "boston",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

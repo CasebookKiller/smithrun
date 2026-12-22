@@ -23,6 +23,9 @@ const RUBRIC_LABELS: Record<string, string> = {
   afisha: 'Афиша',
   news: 'Новость',
   training: 'Тренировка',
+  beginner: 'Новичкам',
+  person: 'Личность',
+  event: 'Событие',
   other: 'Другое',
 };
 

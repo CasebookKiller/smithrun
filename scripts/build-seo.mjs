@@ -44,6 +44,7 @@ if (isMirror) {
   const urls = [
     { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${SITE}/learn`, priority: '0.8', changefreq: 'weekly' },
+    { loc: `${SITE}/races`, priority: '0.7', changefreq: 'weekly' },
     { loc: `${SITE}/tariffs`, priority: '0.6', changefreq: 'monthly' },
     { loc: `${SITE}/offer`, priority: '0.4', changefreq: 'yearly' },
     { loc: `${SITE}/requisites`, priority: '0.4', changefreq: 'yearly' },

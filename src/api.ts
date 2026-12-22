@@ -29,6 +29,16 @@ export interface ReferralInfo {
 
 export type KnowledgeType = 'article' | 'term' | 'event' | 'person';
 export type KnowledgeStatus = 'draft' | 'published';
+export type KnowledgeRubric =
+  | 'training'
+  | 'beginner'
+  | 'analysis'
+  | 'person'
+  | 'event'
+  | 'term'
+  | 'news'
+  | 'afisha'
+  | 'other';
 
 export interface Announcement {
   id: string;
@@ -49,8 +59,10 @@ export interface KnowledgeItem {
   body?: string;
   cover_url: string | null;
   tags: string[];
+  rubric: KnowledgeRubric;
   status: KnowledgeStatus;
   published_at: string | null;
+  editorial_approved_at: string | null;
   updated_at: string;
   seo_title?: string | null;
   seo_description?: string | null;
@@ -66,12 +78,60 @@ export interface KnowledgeInput {
   body: string;
   coverUrl: string;
   tags: string;
+  rubric: KnowledgeRubric;
   status: KnowledgeStatus;
   publishedAt: string;
   seoTitle: string;
   seoDescription: string;
   socialTitle: string;
   socialText: string;
+}
+
+export interface RaceCatalogItem {
+  id: string;
+  source: string;
+  external_id: string;
+  title: string;
+  date: string;
+  city: string | null;
+  region: string | null;
+  distances: string | null;
+  event_type: string | null;
+  url: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  approved_at: string | null;
+  rejected_at: string | null;
+  fetched_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RaceCatalogStats {
+  pending: number;
+  approved: number;
+  rejected: number;
+  all: number;
+}
+
+export interface RaceCatalogFetchResult {
+  source: string;
+  ok: boolean;
+  found: number;
+  inserted: number;
+  updated: number;
+  error?: string;
+}
+
+export interface PublicRaceItem {
+  id: string;
+  title: string;
+  date: string;
+  city: string | null;
+  region: string | null;
+  distances: string | null;
+  event_type: string | null;
+  url: string | null;
+  source: string;
 }
 
 export interface Tag {
@@ -4311,6 +4371,71 @@ export const api = {
     return request<{ ok: true }>(
       `/knowledge/admin/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
+    );
+  },
+  async knowledgeSetApproval(id: string, approved: boolean) {
+    return request<{ ok: true; item: KnowledgeItem }>(
+      `/knowledge/admin/${encodeURIComponent(id)}/approval`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ approved }),
+      }
+    );
+  },
+  async adminRaceCatalog(params: {
+    status?: string;
+    q?: string;
+    from?: string;
+    to?: string;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.q) qs.set('q', params.q);
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    const suffix = qs.toString();
+    return request<{
+      ok: true;
+      items: RaceCatalogItem[];
+      stats: RaceCatalogStats;
+    }>(`/admin/race-catalog${suffix ? `?${suffix}` : ''}`);
+  },
+  async adminRaceCatalogFetch(sources?: string[]) {
+    return request<{
+      ok: true;
+      results: RaceCatalogFetchResult[];
+      stats: RaceCatalogStats;
+    }>('/admin/race-catalog/fetch', {
+      method: 'POST',
+      body: JSON.stringify(sources ? { sources } : {}),
+    });
+  },
+  async adminRaceCatalogSetStatus(
+    id: string,
+    status: 'pending' | 'approved' | 'rejected'
+  ) {
+    return request<{ ok: true; item: RaceCatalogItem }>(
+      `/admin/race-catalog/${encodeURIComponent(id)}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      }
+    );
+  },
+  async raceCalendarUpcoming(params: {
+    from?: string;
+    to?: string;
+    q?: string;
+    limit?: number;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    if (params.q) qs.set('q', params.q);
+    if (params.limit) qs.set('limit', String(params.limit));
+    const suffix = qs.toString();
+    return request<{ ok: true; generatedAt: string; items: PublicRaceItem[] }>(
+      `/race-calendar${suffix ? `?${suffix}` : ''}`
     );
   },
   async appConfig() {

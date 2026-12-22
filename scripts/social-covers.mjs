@@ -7,8 +7,9 @@
 //   (для статей/событий/серий; терминам обычно достаточно wide)
 //
 // Запуск:
-//   node scripts/social-covers.mjs [slug ...] [--dark|--light] [--wide|--tall]
-// Без аргументов пересобирает все обложки обеих тем.
+//   node scripts/social-covers.mjs [slug ...] [--theme dark,light,<своя>] [--wide|--tall]
+//   (--dark / --light — старые псевдонимы --theme dark / --theme light)
+// Без аргументов пересобирает все обложки всех палитр из palettes.mjs.
 // Добавить новую тему и сразу получить обложки:
 //   node scripts/covers.mjs add --title "..." --subtitle "..." --kind article
 // Полный регламент: brand/covers/README.md.
@@ -73,20 +74,50 @@ async function renderPng(svg, outFile, chrome, width, height, bgColor) {
 }
 
 function parseArgs(argv) {
-  const flags = argv.filter((arg) => arg.startsWith('--'));
-  const slugs = argv.filter((arg) => !arg.startsWith('--'));
-  const allowed = new Set(['--dark', '--light', '--wide', '--tall']);
-  const unknown = flags.filter((flag) => !allowed.has(flag));
-  if (unknown.length > 0) {
-    throw new Error(`Неизвестные параметры: ${unknown.join(', ')}`);
+  const slugs = [];
+  const themes = [];
+  const formats = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith('--')) {
+      slugs.push(arg);
+      continue;
+    }
+    if (arg === '--wide' || arg === '--tall') {
+      formats.push(arg.slice(2));
+      continue;
+    }
+    if (arg === '--dark' || arg === '--light') {
+      themes.push(arg.slice(2));
+      continue;
+    }
+    if (arg === '--theme' || arg === '--themes') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('--')) {
+        throw new Error(`Для ${arg} нужно имя палитры (${Object.keys(PALETTES).join(', ')})`);
+      }
+      themes.push(...value.split(',').map((s) => s.trim()).filter(Boolean));
+      i += 1;
+      continue;
+    }
+    throw new Error(`Неизвестный параметр: ${arg}`);
   }
-  const themeFlags = flags.filter((flag) => flag === '--dark' || flag === '--light');
-  const formatFlags = flags.filter((flag) => flag === '--wide' || flag === '--tall');
+  const unknownThemes = themes.filter((name) => !(name in PALETTES));
+  if (unknownThemes.length > 0) {
+    throw new Error(
+      `Неизвестная палитра: ${unknownThemes.join(', ')}. Доступно: ${Object.keys(PALETTES).join(', ')}`
+    );
+  }
   return {
     slugs,
-    themes: themeFlags.length > 0 ? themeFlags.map((flag) => flag.slice(2)) : ['dark', 'light'],
-    formats: formatFlags.length > 0 ? formatFlags.map((flag) => flag.slice(2)) : ['wide', 'tall'],
+    themes: themes.length > 0 ? [...new Set(themes)] : Object.keys(PALETTES),
+    formats: formats.length > 0 ? [...new Set(formats)] : ['wide', 'tall'],
   };
+}
+
+function themeDir(theme) {
+  if (theme === 'dark') return { dir: OUT_DIR, prefix: '' };
+  return { dir: path.join(OUT_DIR, theme), prefix: `${theme}/` };
 }
 
 async function main() {
@@ -94,7 +125,9 @@ async function main() {
     process.argv.slice(2)
   );
   await mkdir(OUT_DIR, { recursive: true });
-  await mkdir(path.join(OUT_DIR, 'light'), { recursive: true });
+  for (const theme of wantedThemes) {
+    await mkdir(themeDir(theme).dir, { recursive: true });
+  }
   const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
   const allItems = Array.isArray(manifest.items) ? manifest.items : [];
   if (allItems.length === 0) {
@@ -116,12 +149,10 @@ async function main() {
   const logoDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logo)}`;
   const jobs = [];
   for (const item of items) {
-    const itemThemes = Array.isArray(item.themes) ? item.themes : ['dark', 'light'];
+    // Палитры глобальные: новая гамма (например, --theme mint) применима ко всем темам.
     for (const theme of wantedThemes) {
-      if (!itemThemes.includes(theme) || !(theme in PALETTES)) continue;
       const palette = PALETTES[theme];
-      const dir = theme === 'light' ? path.join(OUT_DIR, 'light') : OUT_DIR;
-      const prefix = theme === 'light' ? 'light/' : '';
+      const { dir, prefix } = themeDir(theme);
       if (wantedFormats.includes('wide')) {
         jobs.push({
           svg: wideSvg(item, logoDataUri, palette),
