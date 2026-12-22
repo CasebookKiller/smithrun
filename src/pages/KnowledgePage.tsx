@@ -99,6 +99,10 @@ function splitMarkdownBlocks(body: string): string[] {
       }
       continue;
     }
+    if (!inFence && /^#{1,6}\s/.test(line) && current.length > 0) {
+      blocks.push(current.join('\n'));
+      current = [];
+    }
     current.push(line);
   }
   if (current.length > 0) blocks.push(current.join('\n'));
