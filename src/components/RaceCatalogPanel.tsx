@@ -33,12 +33,14 @@ const STATUS_LABELS: Record<RaceCatalogStatus, string> = {
 
 type StatusTab = 'queue' | 'approved' | 'rejected' | 'archived' | 'all';
 
+const PAGE_SIZE = 25;
+
 function fmtDate(date: string): string {
   const d = new Date(`${date}T00:00:00`);
   if (Number.isNaN(d.getTime())) return date;
   return d.toLocaleDateString('ru-RU', {
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric',
     weekday: 'short',
   });
@@ -151,6 +153,7 @@ function RaceCatalogCard({
 
   return (
     <article className={`race-catalog-item is-${item.status}`}>
+      <div className="race-catalog-head">
       <div className="race-catalog-date">
         <span>{fmtDate(item.date)}</span>
         <small>{item.city ?? item.region ?? '—'}</small>
@@ -249,6 +252,8 @@ function RaceCatalogCard({
             </div>
           )
         )}
+      </div>
+      </div>
         <div className="race-catalog-editor">
           <InputTextarea
             value={note}
@@ -276,7 +281,6 @@ function RaceCatalogCard({
             {savingNote ? 'Сохраняем…' : 'Сохранить заметку'}
           </Button>
         </div>
-      </div>
       <div className="race-catalog-actions">
         {item.status !== 'approved' && (
           <Button
@@ -377,6 +381,7 @@ export default function RaceCatalogPanel() {
   const [reviewMode, setReviewMode] = useState<'single' | 'list'>('list');
   const [reviewSort, setReviewSort] = useState<'date' | 'score'>('date');
   const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
+  const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
@@ -477,11 +482,17 @@ export default function RaceCatalogPanel() {
   const currentItem = queueReview
     ? sortedItems.find((item) => !skippedIds.has(item.id)) ?? null
     : null;
+  const totalPages = Math.max(1, Math.ceil(sortedItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = sortedItems.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
   const renderedItems = queueReview
     ? currentItem
       ? [currentItem]
       : []
-    : sortedItems;
+    : pageItems;
 
   const skipCurrent = () => {
     if (!currentItem) return;
@@ -542,6 +553,7 @@ export default function RaceCatalogPanel() {
             onClick={() => {
               setStatusFilter(tab.key);
               setSkippedIds(new Set());
+              setPage(1);
             }}
           >
             {tab.label} <span>{tab.count}</span>
@@ -555,14 +567,20 @@ export default function RaceCatalogPanel() {
             <button
               type="button"
               className={`race-catalog-mode-btn${reviewMode === 'single' ? ' is-active' : ''}`}
-              onClick={() => setReviewMode('single')}
+              onClick={() => {
+                setReviewMode('single');
+                setPage(1);
+              }}
             >
               По одному
             </button>
             <button
               type="button"
               className={`race-catalog-mode-btn${reviewMode === 'list' ? ' is-active' : ''}`}
-              onClick={() => setReviewMode('list')}
+              onClick={() => {
+                setReviewMode('list');
+                setPage(1);
+              }}
             >
               Списком
             </button>
@@ -603,6 +621,7 @@ export default function RaceCatalogPanel() {
           onChange={(event) => {
             setQuery(event.target.value);
             setSkippedIds(new Set());
+            setPage(1);
           }}
           placeholder="Поиск: название, город, дистанция, заметка"
           aria-label="Поиск по забегам"
@@ -613,7 +632,7 @@ export default function RaceCatalogPanel() {
             ? currentItem
               ? `Осталось в очереди: ${stats.queue}`
               : 'Очередь'
-            : `Показано: ${renderedItems.length} из ${items.length}`}
+            : `Найдено: ${items.length}`}
         </span>
       </div>
 
@@ -640,19 +659,48 @@ export default function RaceCatalogPanel() {
           )}
         </div>
       ) : (
-        <div className="race-catalog-list">
-          {renderedItems.map((item) => (
-            <RaceCatalogCard
-              key={item.id}
-              item={item}
-              busy={busyId === item.id}
-              reviewMode={queueReview}
-              onSkip={queueReview ? skipCurrent : undefined}
-              onStatus={(row, status) => void changeStatus(row, status)}
-              onEditorial={saveEditorial}
-            />
-          ))}
-        </div>
+        <>
+          <div className="race-catalog-list">
+            {renderedItems.map((item) => (
+              <RaceCatalogCard
+                key={item.id}
+                item={item}
+                busy={busyId === item.id}
+                reviewMode={queueReview}
+                onSkip={queueReview ? skipCurrent : undefined}
+                onStatus={(row, status) => void changeStatus(row, status)}
+                onEditorial={saveEditorial}
+              />
+            ))}
+          </div>
+          {!queueReview && sortedItems.length > PAGE_SIZE && (
+            <div className="race-catalog-pagination">
+              <Button
+                size="small"
+                text
+                disabled={safePage <= 1}
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+              >
+                ← Назад
+              </Button>
+              <span>
+                {safePage * PAGE_SIZE - PAGE_SIZE + 1}–
+                {Math.min(safePage * PAGE_SIZE, sortedItems.length)} из{' '}
+                {sortedItems.length} · стр. {safePage} из {totalPages}
+              </span>
+              <Button
+                size="small"
+                text
+                disabled={safePage >= totalPages}
+                onClick={() =>
+                  setPage((value) => Math.min(totalPages, value + 1))
+                }
+              >
+                Вперёд →
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
