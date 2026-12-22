@@ -1595,6 +1595,20 @@
         "light"
       ],
       "topic": "OpenCode / MCP / API"
+    },
+    {
+      "slug": "kak-poluchit-token-deepseek",
+      "kind": "article",
+      "kicker": "НАСТРОЙКА",
+      "title": "Токен DeepSeek|для OpenCode",
+      "subtitle": "Получить, оплатить и подключить",
+      "art": "deepseek_key",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "OpenCode / MCP / API"
     }
   ]
 }

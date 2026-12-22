@@ -105,17 +105,114 @@ function splitMarkdownBlocks(body: string): string[] {
   return blocks;
 }
 
+function codeLanguageLabel(language: string): string {
+  const key = language.trim().toLowerCase();
+  const labels: Record<string, string> = {
+    sh: 'Shell',
+    bash: 'Shell',
+    shell: 'Shell',
+    zsh: 'Shell',
+    powershell: 'PowerShell',
+    ps1: 'PowerShell',
+    cmd: 'CMD',
+    bat: 'Batch',
+    json: 'JSON',
+    jsonc: 'JSONC',
+    js: 'JavaScript',
+    javascript: 'JavaScript',
+    ts: 'TypeScript',
+    typescript: 'TypeScript',
+    py: 'Python',
+    python: 'Python',
+    html: 'HTML',
+    css: 'CSS',
+    yaml: 'YAML',
+    yml: 'YAML',
+    sql: 'SQL',
+  };
+  return labels[key] ?? (language ? language.toUpperCase() : 'Код');
+}
+
+function CodeBlock({ code, language }: { code: string; language: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    const done = () => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    };
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        done();
+        return;
+      }
+    } catch {
+      /* попробуем запасной способ */
+    }
+    const area = document.createElement('textarea');
+    area.value = code;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand('copy');
+      done();
+    } catch {
+      /* игнорируем */
+    }
+    document.body.removeChild(area);
+  };
+  return (
+    <div className="knowledge-code-block">
+      <div className="knowledge-code-head">
+        <span className="knowledge-code-lang">
+          {codeLanguageLabel(language)}
+        </span>
+        <button
+          type="button"
+          className={`knowledge-code-copy${copied ? ' is-copied' : ''}`}
+          onClick={() => void copy()}
+          aria-label="Скопировать код"
+        >
+          {copied ? 'Скопировано' : 'Копировать'}
+        </button>
+      </div>
+      <pre className="knowledge-code">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
 function renderBody(body: string) {
   const blocks = splitMarkdownBlocks(body);
   return blocks.map((block, index) => {
     const text = block.trim();
     if (!text) return null;
-    const fenced = text.match(/^```[a-zA-Z0-9_-]*\n([\s\S]*?)\n```$/);
+    const fenced = text.match(/^```([a-zA-Z0-9_-]*)\n([\s\S]*?)\n```$/);
     if (fenced) {
       return (
-        <pre key={index} className="knowledge-code">
-          <code>{fenced[1]}</code>
-        </pre>
+        <CodeBlock
+          key={index}
+          code={fenced[2]}
+          language={fenced[1]}
+        />
+      );
+    }
+    if (text.split('\n').every((line) => line.trim().startsWith('>'))) {
+      const lines = text
+        .split('\n')
+        .map((line) => line.trim().replace(/^>\s?/, ''));
+      return (
+        <blockquote key={index} className="knowledge-quote">
+          {lines.map((line, i) => (
+            <span key={i}>
+              {renderInline(line)}
+              {i < lines.length - 1 && <br />}
+            </span>
+          ))}
+        </blockquote>
       );
     }
     if (text.startsWith('## ')) {

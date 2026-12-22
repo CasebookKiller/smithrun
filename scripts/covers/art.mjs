@@ -277,6 +277,19 @@ export function art(kind, palette = PALETTES.dark) {
         ${dot(200, 124, 10, C.goldSoft)}
         ${dot(384, 66, 8, C.gold)}
         ${dot(384, 172, 8, C.muted)}`;
+    case 'deepseek_key':
+      return `
+        <circle cx="112" cy="118" r="42" fill="none" stroke="${C.gold}" stroke-width="10"/>
+        ${dot(112, 118, 13, C.goldSoft)}
+        ${ln(158, 118, 346, 118, C.gold, 10)}
+        ${ln(270, 118, 270, 158, C.gold, 8)}
+        ${ln(320, 118, 320, 150, C.gold, 8)}
+        <path d="M 318 42 L 326 58 L 344 62 L 326 70 L 320 88 L 314 70 L 296 64 L 314 58 Z" fill="${C.goldSoft}"/>
+        ${ln(42, 60, 84, 60, C.muted, 4)}
+        ${ln(42, 76, 70, 76, C.muted, 4)}
+        ${dot(356, 180, 6, C.goldSoft)}${dot(286, 190, 5, C.muted)}
+        ${ln(210, 168, 210, 196, C.line, 4)}
+        ${ln(192, 182, 228, 182, C.line, 4)}`;
     case 'key':
       return `
         <circle cx="120" cy="116" r="44" fill="none" stroke="${C.gold}" stroke-width="10"/>
@@ -933,6 +946,7 @@ export const ART_KEYWORDS = {
   ef: 'ef, efficiency factor, эффективность, сердце, экономичность',
   decoupling: 'decoupling, дрейф, половины, пульс, устойчивость',
   key: 'ключ, api, доступ, подключение, intervals.icu, инструкция',
+  deepseek_key: 'deepseek, токен deepseek, api key deepseek, оплата, пополнить, opencode.ai, byok',
   zones: 'пульсовые зоны, зоны, пульс, интенсивность',
   ceiling: 'потолок объёма, лимит, ограничение, предел',
   ai: 'ии, нейросеть, агент, помощник, модель',

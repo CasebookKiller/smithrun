@@ -131,7 +131,7 @@ function agentBackdrop(palette, variant) {
       const bottom = rainBottom - ((index * 41) % (wide ? 120 : 130));
       const dash = `${3 + (index % 3)} ${10 + (index % 4) * 5}`;
       const nodeY = top + 24 + ((index * 37) % 140);
-      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${line}" stroke-width="${wide ? 2 : 2.4}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.1 + (index % 3) * 0.025}"/><rect x="${x - 2}" y="${nodeY}" width="4" height="4" fill="${line}" opacity="0.22"/>`;
+      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${line}" stroke-width="${wide ? 2 : 2.4}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.06 + (index % 3) * 0.015}"/><rect x="${x - 2}" y="${nodeY}" width="4" height="4" fill="${line}" opacity="0.14"/>`;
     })
     .join('');
   const icon = `
@@ -145,8 +145,8 @@ function agentBackdrop(palette, variant) {
              C 304 136 336 146 342 162
              C 333 185 278 197 200 197
              C 122 197 67 185 58 162 Z"
-          fill="${fill}" fill-opacity="0.11" stroke="${line}" stroke-width="3.2" stroke-opacity="0.46" stroke-linejoin="round"/>
-    <g fill="none" stroke="${line}" stroke-width="2" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">
+          fill="${fill}" fill-opacity="0.06" stroke="${line}" stroke-width="2.6" stroke-opacity="0.24" stroke-linejoin="round"/>
+    <g fill="none" stroke="${line}" stroke-width="1.7" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round">
       <path d="M 143 141 C 159 155 178 161 200 161 C 222 161 241 155 257 141"/>
       <path d="M 196 77 C 199 83 201 83 204 77"/>
       <path d="M 83 159 C 98 180 143 191 200 191 C 257 191 302 180 317 159"/>
@@ -170,8 +170,8 @@ function agentBackdrop(palette, variant) {
              L 116 232
              C 111 232 108 229 108 225
              Z"
-          fill="${fill}" fill-opacity="0.11" stroke="${line}" stroke-width="3" stroke-opacity="0.46" stroke-linejoin="round"/>
-    <g fill="none" stroke="${line}" stroke-width="1.9" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">
+          fill="${fill}" fill-opacity="0.06" stroke="${line}" stroke-width="2.5" stroke-opacity="0.24" stroke-linejoin="round"/>
+    <g fill="none" stroke="${line}" stroke-width="1.6" stroke-opacity="0.18" stroke-linecap="round" stroke-linejoin="round">
       <path d="M 130 234 C 132 250 142 262 158 262 C 174 262 186 251 190 235"/>
       <path d="M 210 235 C 214 251 226 262 242 262 C 258 262 268 250 270 234"/>
       <path d="M 195 228 C 197 224 203 224 205 228"/>
@@ -181,8 +181,8 @@ function agentBackdrop(palette, variant) {
     ? 'translate(240 9) scale(1.8)'
     : 'translate(10 654) scale(1.45)';
   return `<g class="agent-smith-backdrop" aria-hidden="true">
-    <g opacity="0.8">${rain}</g>
-    <g transform="${transform}" opacity="0.9">${icon}</g>
+    <g opacity="0.5">${rain}</g>
+    <g transform="${transform}" opacity="0.55">${icon}</g>
   </g>`;
 }
 

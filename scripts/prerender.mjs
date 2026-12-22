@@ -97,14 +97,35 @@ function splitMarkdownBlocks(body) {
   return blocks;
 }
 
+function codeLanguageLabel(language) {
+  const key = String(language || '').trim().toLowerCase();
+  const labels = {
+    sh: 'Shell', bash: 'Shell', shell: 'Shell', zsh: 'Shell',
+    powershell: 'PowerShell', ps1: 'PowerShell',
+    cmd: 'CMD', bat: 'Batch',
+    json: 'JSON', jsonc: 'JSONC',
+    js: 'JavaScript', javascript: 'JavaScript',
+    ts: 'TypeScript', typescript: 'TypeScript',
+    py: 'Python', python: 'Python',
+    html: 'HTML', css: 'CSS', yaml: 'YAML', yml: 'YAML', sql: 'SQL',
+  };
+  return labels[key] || (key ? key.toUpperCase() : 'Код');
+}
+
 function markdownToHtml(body) {
   const blocks = splitMarkdownBlocks(body);
   return blocks
     .map((block) => {
       const text = block.trim();
       if (!text) return '';
-      const fenced = text.match(/^```[a-zA-Z0-9_-]*\n([\s\S]*?)\n```$/);
-      if (fenced) return `<pre class="knowledge-code"><code>${esc(fenced[1])}</code></pre>`;
+      const fenced = text.match(/^```([a-zA-Z0-9_-]*)\n([\s\S]*?)\n```$/);
+      if (fenced) {
+        return `<div class="knowledge-code-block"><div class="knowledge-code-head"><span class="knowledge-code-lang">${esc(codeLanguageLabel(fenced[1]))}</span><button type="button" class="knowledge-code-copy" data-code-copy>Копировать</button></div><pre class="knowledge-code"><code>${esc(fenced[2])}</code></pre></div>`;
+      }
+      if (text.split('\n').every((line) => line.trim().startsWith('>'))) {
+        const lines = text.split('\n').map((line) => line.trim().replace(/^>\s?/, ''));
+        return `<blockquote class="knowledge-quote">${lines.map((line) => inline(line)).join('<br>')}</blockquote>`;
+      }
       if (text.startsWith('## ')) return `<h2>${inline(text.slice(3))}</h2>`;
       if (text.startsWith('# ')) return `<h2>${inline(text.slice(2))}</h2>`;
       const blockMath = text.match(/^\$\$([\s\S]+?)\$\$$/);
@@ -219,6 +240,10 @@ function withHead({ title, description, path, type = 'article', image, jsonLd, b
       '</body>',
       () => `<script>window.__SMITHRUN_SEED__=${json};</script>\n</body>`
     );
+  }
+  if (html.includes('data-code-copy')) {
+    const copyScript = `<script>(function(){document.addEventListener('click',function(e){var btn=e.target.closest('[data-code-copy]');if(!btn)return;var block=btn.closest('.knowledge-code-block');var code=block&&block.querySelector('pre code');if(!code)return;var text=code.textContent||'';function done(){var old=btn.textContent;btn.textContent='Скопировано';btn.classList.add('is-copied');setTimeout(function(){btn.textContent=old;btn.classList.remove('is-copied');},1500);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){});}else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(err){}document.body.removeChild(ta);}});})();</script>`;
+    html = html.replace('</body>', () => `${copyScript}\n</body>`);
   }
   return html;
 }
