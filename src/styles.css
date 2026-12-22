@@ -22953,3 +22953,9 @@ a.race-public-item:hover {
     flex-basis: 100%;
   }
 }
+
+.race-catalog-editor .race-catalog-note-input,
+.race-catalog-editor .p-inputtextarea {
+  flex: 1 1 190px;
+  width: auto;
+}
