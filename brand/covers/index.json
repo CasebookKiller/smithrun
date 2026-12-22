@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:43:58.436Z",
+  "generatedAt": "2026-12-22T14:09:37.491Z",
   "source": "public/images/social",
   "count": 103,
   "items": [
@@ -50,7 +50,7 @@
     },
     {
       "slug": "avtomatizaciya-bez-chata",
-      "title": "Автоматизация|без чата",
+      "title": "Автоматизация без чата: утренняя сводка и недельный отчёт",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -284,7 +284,7 @@
     },
     {
       "slug": "ii-v-povsednevnyh-zadachah",
-      "title": "ИИ в быту бегуна",
+      "title": "ИИ в быту бегуна: неделя, покупки, документы, поездка",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -338,7 +338,7 @@
     },
     {
       "slug": "kak-pravilno-prosit-ii",
-      "title": "Как правильно|просить ИИ",
+      "title": "Как правильно просить ИИ: контекст, уточнения и проверка фактов",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -428,7 +428,7 @@
     },
     {
       "slug": "mcp-dlya-razrabotchikov",
-      "title": "MCP|для разработчиков",
+      "title": "MCP для разработчиков: инструменты, ресурсы, промпты и скоупы",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -464,7 +464,7 @@
     },
     {
       "slug": "oshibki-i-bezopasnost-v-ii",
-      "title": "Ошибки и безопасность|в работе с ИИ",
+      "title": "Ошибки и безопасность в работе с ИИ: что нельзя доверять и как перепроверять",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -770,7 +770,7 @@
     },
     {
       "slug": "svoi-scenarii-10-promptov",
-      "title": "10 промптов|для OpenCode и CLI",
+      "title": "Свои сценарии: 10 промптов для OpenCode и CLI",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -923,7 +923,7 @@
     },
     {
       "slug": "zachem-beguinu-ii",
-      "title": "Зачем бегуну ИИ",
+      "title": "Зачем бегуну ИИ: помощник в тренировках и обычной жизни",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
