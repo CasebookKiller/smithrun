@@ -277,6 +277,24 @@ export function art(kind, palette = PALETTES.dark) {
         ${dot(200, 124, 10, C.goldSoft)}
         ${dot(384, 66, 8, C.gold)}
         ${dot(384, 172, 8, C.muted)}`;
+    case 'world_card':
+      return `
+        <rect x="30" y="42" width="280" height="164" rx="18" fill="${C.card}" stroke="${C.gold}" stroke-width="6"/>
+        <rect x="52" y="78" width="44" height="32" rx="7" fill="${C.goldSoft}"/>
+        ${ln(60, 90, 88, 90, C.bg, 3)}
+        ${ln(60, 100, 88, 100, C.bg, 3)}
+        <path d="M112 84 a14 14 0 0 1 0 24 M122 76 a24 24 0 0 1 0 40 M132 68 a34 34 0 0 1 0 56" fill="none" stroke="${C.gold}" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="232" cy="128" r="38" fill="none" stroke="${C.goldSoft}" stroke-width="4"/>
+        <ellipse cx="232" cy="128" rx="15" ry="38" fill="none" stroke="${C.goldSoft}" stroke-width="3"/>
+        ${ln(194, 128, 270, 128, C.goldSoft, 3)}
+        ${ln(202, 108, 262, 108, C.goldSoft, 3)}
+        ${ln(202, 148, 262, 148, C.goldSoft, 3)}
+        ${ln(54, 180, 158, 180, C.line, 5)}
+        ${ln(54, 192, 114, 192, C.muted, 4)}
+        ${dot(356, 58, 9, C.goldSoft)}
+        ${ln(342, 88, 372, 88, C.muted, 3)}
+        ${ln(350, 102, 364, 102, C.muted, 3)}
+        ${dot(356, 190, 5, C.gold)}`;
     case 'deepseek_key':
       return `
         <circle cx="112" cy="118" r="42" fill="none" stroke="${C.gold}" stroke-width="10"/>
@@ -947,6 +965,7 @@ export const ART_KEYWORDS = {
   decoupling: 'decoupling, дрейф, половины, пульс, устойчивость',
   key: 'ключ, api, доступ, подключение, intervals.icu, инструкция',
   deepseek_key: 'deepseek, токен deepseek, api key deepseek, оплата, пополнить, opencode.ai, byok',
+  world_card: 'карта, плати по всему миру, оплата, пополнение, deepseek, виртуальная карта, сбп',
   zones: 'пульсовые зоны, зоны, пульс, интенсивность',
   ceiling: 'потолок объёма, лимит, ограничение, предел',
   ai: 'ии, нейросеть, агент, помощник, модель',

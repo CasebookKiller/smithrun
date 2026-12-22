@@ -1609,6 +1609,20 @@
         "light"
       ],
       "topic": "OpenCode / MCP / API"
+    },
+    {
+      "slug": "karta-plati-po-vsemu-miru-dlya-deepseek",
+      "kind": "article",
+      "kicker": "ОПЛАТА",
+      "title": "Карта «Плати по всему миру»|для оплаты DeepSeek",
+      "subtitle": "Выпуск, пополнение и оплата API",
+      "art": "world_card",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "OpenCode / MCP / API"
     }
   ]
 }
