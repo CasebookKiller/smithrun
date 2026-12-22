@@ -118,6 +118,13 @@ function RaceCatalogCard({
 
   const dirty = note.trim() !== (item.editor_note ?? '').trim();
   const linkUrl = item.official_url ?? item.url;
+  const linkLabel = !linkUrl
+    ? ''
+    : /marathonec\.ru/i.test(linkUrl)
+      ? 'Страница события на Марафонце ↗'
+      : /reg\.russiarunning\.com|myrace\.info/i.test(linkUrl)
+        ? 'Страница регистрации / события ↗'
+        : 'Официальная страница ↗';
   const checks = verificationChecks(item);
   const issues = checks.filter((check) => !check.ok);
 
@@ -181,7 +188,7 @@ function RaceCatalogCard({
           {item.editor_pick && <span>отобрано вручную</span>}
           {linkUrl && (
             <a href={linkUrl} target="_blank" rel="noreferrer">
-              Официальная страница ↗
+              {linkLabel}
             </a>
           )}
           {item.verified_at && item.status === 'approved' && (
@@ -228,7 +235,7 @@ function RaceCatalogCard({
                 target="_blank"
                 rel="noreferrer"
               >
-                Открыть официальную страницу и сверить данные ↗
+                {linkLabel ? `Открыть: ${linkLabel.replace(' ↗', '')} ↗` : 'Открыть страницу ↗'}
               </a>
             )}
           </div>
