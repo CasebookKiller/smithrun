@@ -36,6 +36,7 @@ export default function PrivacyPage({
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
+          <a href={withBase('/races')}>Забеги</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
           <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />

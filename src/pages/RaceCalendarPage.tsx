@@ -105,6 +105,7 @@ export default function RaceCalendarPage({
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={withBase('/learn?type=article')}>Статьи</a>
           <a href={withBase('/learn?type=term')}>Энциклопедия</a>
+          <a href={withBase('/races')}>Забеги</a>
         </nav>
         {authenticated ? (
           <button type="button" className="landing-login" onClick={onBack}>

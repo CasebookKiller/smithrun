@@ -55,6 +55,7 @@ const ERROR_LABELS: Record<string, string> = {
   vk_not_configured: 'Не задан VK_COMMUNITY_TOKEN на сервере',
   vk_community_not_found: 'Сообщество VK не найдено',
   vk_api_error: 'VK не принял запрос — проверь права ключа (wall, photos)',
+  vk_telegram_promo_forbidden: 'В посте для VK нельзя упоминать Telegram — уберите ссылку или воронку',
   max_not_configured: 'MAX-бот не настроен',
   channel_empty: 'Укажи канал',
 };

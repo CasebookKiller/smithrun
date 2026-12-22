@@ -367,6 +367,7 @@ export default function LandingPage({
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
+          <a href={withBase('/races')}>Забеги</a>
         </nav>
         <button type="button" className="landing-login" onClick={onLogin}>
           <AppIcon name="login" size={17} />
@@ -478,8 +479,9 @@ export default function LandingPage({
             </div>
           </div>
           <p className="landing-usage-lead">
-            Один аккаунт для сайта и мини-приложений. Открывайте дневник,
-            прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.
+            {isVkMiniApp()
+              ? 'Один аккаунт для сайта и ВКонтакте. Открывайте дневник, прогноз и план там, где удобно.'
+              : 'Один аккаунт для сайта и мини-приложений. Открывайте дневник, прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.'}
           </p>
           <AppUsageCard variant="landing" />
         </section>

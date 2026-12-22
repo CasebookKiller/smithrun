@@ -30,6 +30,7 @@ import BrandHome from '../components/BrandHome';
 import DateField from '../components/DateField';
 import SlideToConfirm from '../components/SlideToConfirm';
 import { learnPath, withBase } from '../lib/router';
+import { isVkMiniApp } from '../lib/miniApp';
 import { fmtTarget, todayIso } from '../lib/format';
 import {
   fetchAuthProviders,
@@ -1518,9 +1519,12 @@ export default function AccountPage({
 
         <InviteFriendCard />
 
-        <TelegramFunnelCard bonusEnabled={telegramBonusEnabled} />
-
-        <MaxFunnelCard />
+        {!isVkMiniApp() && (
+          <>
+            <TelegramFunnelCard bonusEnabled={telegramBonusEnabled} />
+            <MaxFunnelCard />
+          </>
+        )}
 
         <section className="account-card">
           <div className="account-card-head">
@@ -1607,7 +1611,7 @@ export default function AccountPage({
           </Button>
 
           <div className="account-subtitle">Соцсети</div>
-          {SOCIALS.map((s) => {
+          {SOCIALS.filter((s) => !isVkMiniApp() || (s.provider !== 'telegram' && s.provider !== 'max')).map((s) => {
             const linked = identities.find((i) => i.provider === s.provider);
             const available = authProviders.some((p) => p.id === s.provider);
             const isTelegram = s.provider === 'telegram';

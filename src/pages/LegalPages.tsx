@@ -10,6 +10,7 @@ import legal from '../content/legal.json';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import ChannelLinks from '../components/ChannelLinks';
+import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { learnPath, withBase } from '../lib/router';
 
@@ -46,6 +47,7 @@ function LegalShell({
           <a href={withBase('/tariffs')}>Тарифы</a>
           <a href={learnPath(null, 'article')}>Статьи</a>
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
+          <a href={withBase('/races')}>Забеги</a>
         </nav>
         <a className="landing-login" href={withBase('/#/')}>
           <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
@@ -234,7 +236,7 @@ export function TariffsPage({
           отключаются; ничего не удаляется.
         </p>
 
-        {telegramLandingEnabled && (
+        {telegramLandingEnabled && !isVkMiniApp() && (
           <section id="promo">
             <h2>Акция «Telegram-бонус»</h2>
             <p>
