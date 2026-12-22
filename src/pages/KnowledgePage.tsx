@@ -82,11 +82,42 @@ function renderInline(text: string) {
   });
 }
 
+function splitMarkdownBlocks(body: string): string[] {
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let inFence = false;
+  for (const line of body.split('\n')) {
+    if (line.trim().startsWith('```')) {
+      inFence = !inFence;
+      current.push(line);
+      continue;
+    }
+    if (!inFence && line.trim() === '') {
+      if (current.length > 0) {
+        blocks.push(current.join('\n'));
+        current = [];
+      }
+      continue;
+    }
+    current.push(line);
+  }
+  if (current.length > 0) blocks.push(current.join('\n'));
+  return blocks;
+}
+
 function renderBody(body: string) {
-  const blocks = body.split(/\n{2,}/);
+  const blocks = splitMarkdownBlocks(body);
   return blocks.map((block, index) => {
     const text = block.trim();
     if (!text) return null;
+    const fenced = text.match(/^```[a-zA-Z0-9_-]*\n([\s\S]*?)\n```$/);
+    if (fenced) {
+      return (
+        <pre key={index} className="knowledge-code">
+          <code>{fenced[1]}</code>
+        </pre>
+      );
+    }
     if (text.startsWith('## ')) {
       return <h2 key={index}>{renderInline(text.slice(3))}</h2>;
     }

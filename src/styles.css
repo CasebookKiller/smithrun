@@ -22555,3 +22555,25 @@ a.race-public-item:hover {
 .knowledge-gallery-reset:hover {
   text-decoration: underline;
 }
+
+/* Кодовые блоки в статьях */
+.knowledge-body .knowledge-code {
+  margin: 0.85rem 0;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0f131b;
+  color: #e7e9ee;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.knowledge-body .knowledge-code code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
