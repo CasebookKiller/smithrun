@@ -22651,3 +22651,107 @@ a.race-public-item:hover {
   font-size: 0.86rem;
   line-height: 1.5;
 }
+
+/* Простая проверка забегов по одному */
+.race-catalog-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.race-catalog-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.race-catalog-mode-btn {
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.race-catalog-mode-btn.is-active {
+  border-color: rgba(232, 168, 56, 0.55);
+  background: rgba(232, 168, 56, 0.12);
+  color: #f1c675;
+}
+
+.race-catalog-check {
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.race-catalog-check-title {
+  margin-bottom: 0.3rem;
+  color: #e7e9ee;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.race-catalog-check ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.race-catalog-check li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.race-catalog-check li.is-ok {
+  color: #bdebd0;
+}
+
+.race-catalog-check li.is-bad {
+  color: #ffb4b4;
+}
+
+.race-catalog-check li.is-note {
+  color: #9aa3b5;
+}
+
+.race-catalog-check-link {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: #e8a838;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.race-catalog-check-link:hover {
+  text-decoration: underline;
+}
+
+.race-catalog-issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.race-catalog-issues span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 139, 139, 0.12);
+  color: #ffb4b4;
+  font-size: 0.62rem;
+}

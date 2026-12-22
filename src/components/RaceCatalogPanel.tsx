@@ -15,6 +15,7 @@ import {
   type RaceCatalogStatus,
 } from '../api';
 import AppIcon from './AppIcon';
+import { withBase } from '../lib/router';
 
 const SOURCE_LABELS: Record<string, string> = {
   russiarunning: 'RussiaRunning',
@@ -51,14 +52,57 @@ function itemSources(item: RaceCatalogItem): string[] {
   return [...new Set(list)];
 }
 
+function verificationChecks(
+  item: RaceCatalogItem
+): Array<{ ok: boolean; text: string }> {
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    {
+      ok: Boolean(item.date) && item.date >= today,
+      text:
+        item.date && item.date >= today
+          ? 'Дата в будущем'
+          : 'Дата уже прошла',
+    },
+    {
+      ok: Boolean(item.city || item.region),
+      text:
+        item.city || item.region
+          ? 'Город или регион указан'
+          : 'Не указан город/регион',
+    },
+    {
+      ok: Boolean(item.distances),
+      text: item.distances ? 'Дистанции указаны' : 'Не указаны дистанции',
+    },
+    {
+      ok: Boolean(item.official_url || item.url),
+      text:
+        item.official_url || item.url
+          ? 'Ссылка на событие есть'
+          : 'Нет ссылки на событие',
+    },
+    {
+      ok: !item.missing_at,
+      text: item.missing_at
+        ? 'Событие пропало из источника'
+        : 'Событие есть в источнике',
+    },
+  ];
+}
+
 function RaceCatalogCard({
   item,
   busy,
+  reviewMode = false,
+  onSkip,
   onStatus,
   onEditorial,
 }: {
   item: RaceCatalogItem;
   busy: boolean;
+  reviewMode?: boolean;
+  onSkip?: () => void;
   onStatus: (item: RaceCatalogItem, status: RaceCatalogStatus) => void;
   onEditorial: (
     item: RaceCatalogItem,
@@ -74,6 +118,8 @@ function RaceCatalogCard({
 
   const dirty = note.trim() !== (item.editor_note ?? '').trim();
   const linkUrl = item.official_url ?? item.url;
+  const checks = verificationChecks(item);
+  const issues = checks.filter((check) => !check.ok);
 
   const saveNote = async () => {
     setSavingNote(true);
@@ -152,6 +198,50 @@ function RaceCatalogCard({
             Исчезло из источника {item.missing_at.slice(0, 10)}
           </div>
         )}
+        {reviewMode ? (
+          <div className="race-catalog-check">
+            <div className="race-catalog-check-title">
+              Проверка перед публикацией
+            </div>
+            <ul>
+              {checks.map((check) => (
+                <li
+                  key={check.text}
+                  className={check.ok ? 'is-ok' : 'is-bad'}
+                >
+                  <AppIcon
+                    name={check.ok ? 'check_circle' : 'error'}
+                    size={13}
+                  />{' '}
+                  {check.text}
+                </li>
+              ))}
+              <li className="is-note">
+                <AppIcon name="info" size={13} /> Убедитесь, что это не дубль
+                другого забега в тот же день
+              </li>
+            </ul>
+            {linkUrl && (
+              <a
+                className="race-catalog-check-link"
+                href={linkUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Открыть официальную страницу и сверить данные ↗
+              </a>
+            )}
+          </div>
+        ) : (
+          issues.length > 0 &&
+          (item.status === 'candidate' || item.status === 'needs_review') && (
+            <div className="race-catalog-issues">
+              {issues.map((issue) => (
+                <span key={issue.text}>{issue.text}</span>
+              ))}
+            </div>
+          )
+        )}
         <div className="race-catalog-editor">
           <InputTextarea
             value={note}
@@ -186,10 +276,18 @@ function RaceCatalogCard({
             size="small"
             disabled={busy}
             onClick={() => onStatus(item, 'approved')}
+            title="Событие сразу появится в публичном календаре /races"
           >
-            <AppIcon name="verified" size={15} /> Одобрить
+            <AppIcon name="public" size={15} /> Опубликовать
           </Button>
         )}
+        {reviewMode &&
+          onSkip &&
+          (item.status === 'candidate' || item.status === 'needs_review') && (
+            <Button size="small" text disabled={busy} onClick={onSkip}>
+              Пропустить
+            </Button>
+          )}
         {item.status === 'candidate' && (
           <>
             <Button
@@ -229,7 +327,7 @@ function RaceCatalogCard({
             disabled={busy}
             onClick={() => onStatus(item, 'needs_review')}
           >
-            Снять одобрение
+            Снять с публикации
           </Button>
         )}
         {item.status === 'rejected' && (
@@ -269,6 +367,9 @@ export default function RaceCatalogPanel() {
     all: 0,
   });
   const [statusFilter, setStatusFilter] = useState<StatusTab>('queue');
+  const [reviewMode, setReviewMode] = useState<'single' | 'list'>('single');
+  const [reviewSort, setReviewSort] = useState<'date' | 'score'>('date');
+  const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
@@ -328,7 +429,16 @@ export default function RaceCatalogPanel() {
     setNotice(null);
     try {
       await api.adminRaceCatalogSetStatus(item.id, status);
-      setNotice(`«${item.title}» — ${STATUS_LABELS[status].toLowerCase()}.`);
+      setSkippedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(item.id);
+        return next;
+      });
+      setNotice(
+        status === 'approved'
+          ? `«${item.title}» опубликован — виден на /races.`
+          : `«${item.title}» — ${STATUS_LABELS[status].toLowerCase()}.`
+      );
       await load();
     } catch {
       setError('Не удалось изменить статус забега.');
@@ -350,6 +460,27 @@ export default function RaceCatalogPanel() {
     }
   };
 
+  const sortedItems = [...items].sort((a, b) => {
+    if (reviewSort === 'date') {
+      return a.date.localeCompare(b.date) || b.score - a.score;
+    }
+    return b.score - a.score || a.date.localeCompare(b.date);
+  });
+  const queueReview = statusFilter === 'queue' && reviewMode === 'single';
+  const currentItem = queueReview
+    ? sortedItems.find((item) => !skippedIds.has(item.id)) ?? null
+    : null;
+  const renderedItems = queueReview
+    ? currentItem
+      ? [currentItem]
+      : []
+    : items;
+
+  const skipCurrent = () => {
+    if (!currentItem) return;
+    setSkippedIds((prev) => new Set(prev).add(currentItem.id));
+  };
+
   const statusTabs: Array<{ key: StatusTab; label: string; count: number }> = [
     { key: 'queue', label: 'Очередь на проверку', count: stats.queue },
     { key: 'approved', label: 'Одобрены', count: stats.approved },
@@ -362,11 +493,15 @@ export default function RaceCatalogPanel() {
     <div className="race-catalog-panel">
       <div className="knowledge-gallery-head">
         <div>
-          <b>Забеги: очередь редакции</b>
+          <b>Забеги: проверка и публикация</b>
           <div className="account-hint">
-            Сначала кандидаты попадают в очередь, а публикуются только после
-            проверки и одобрения. Отклонённые и архивные события на сайт не
-            попадают. Полезные ссылки и заметки редакции видны в карточке.
+            Проверяйте события по одному: дата, город, дистанции и
+            официальная ссылка. Кнопка «Опубликовать» сразу открывает событие
+            в публичном календаре{' '}
+            <a href={withBase('/races')} target="_blank" rel="noreferrer">
+              /races ↗
+            </a>
+            . «Отклонить» — событие не попадёт на сайт.
           </div>
         </div>
         <div className="knowledge-gallery-head-actions">
@@ -397,42 +532,115 @@ export default function RaceCatalogPanel() {
             role="tab"
             aria-selected={statusFilter === tab.key}
             className={`race-catalog-tab${statusFilter === tab.key ? ' is-active' : ''}`}
-            onClick={() => setStatusFilter(tab.key)}
+            onClick={() => {
+              setStatusFilter(tab.key);
+              setSkippedIds(new Set());
+            }}
           >
             {tab.label} <span>{tab.count}</span>
           </button>
         ))}
       </div>
 
+      {statusFilter === 'queue' && (
+        <div className="race-catalog-review-bar">
+          <div className="race-catalog-mode">
+            <button
+              type="button"
+              className={`race-catalog-mode-btn${reviewMode === 'single' ? ' is-active' : ''}`}
+              onClick={() => setReviewMode('single')}
+            >
+              По одному
+            </button>
+            <button
+              type="button"
+              className={`race-catalog-mode-btn${reviewMode === 'list' ? ' is-active' : ''}`}
+              onClick={() => setReviewMode('list')}
+            >
+              Списком
+            </button>
+          </div>
+          {reviewMode === 'single' && (
+            <div className="race-catalog-mode">
+              <button
+                type="button"
+                className={`race-catalog-mode-btn${reviewSort === 'date' ? ' is-active' : ''}`}
+                onClick={() => setReviewSort('date')}
+              >
+                Сначала ближайшие
+              </button>
+              <button
+                type="button"
+                className={`race-catalog-mode-btn${reviewSort === 'score' ? ' is-active' : ''}`}
+                onClick={() => setReviewSort('score')}
+              >
+                Сначала приоритетные
+              </button>
+              {skippedIds.size > 0 && (
+                <button
+                  type="button"
+                  className="knowledge-gallery-reset"
+                  onClick={() => setSkippedIds(new Set())}
+                >
+                  Сбросить пропущенные ({skippedIds.size})
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="knowledge-gallery-filters">
         <InputText
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSkippedIds(new Set());
+          }}
           placeholder="Поиск: название, город, дистанция, заметка"
           aria-label="Поиск по забегам"
           className="knowledge-gallery-search"
         />
         <span className="knowledge-gallery-count">
-          Показано: {items.length}
+          {queueReview
+            ? currentItem
+              ? `Осталось в очереди: ${stats.queue}`
+              : 'Очередь'
+            : `Показано: ${items.length}`}
         </span>
       </div>
 
       {notice && <div className="prep-params-ok">{notice}</div>}
       {error && <div className="prep-error">{error}</div>}
 
-      {items.length === 0 && !loading ? (
+      {renderedItems.length === 0 && !loading ? (
         <div className="account-hint">
-          {statusFilter === 'queue'
-            ? 'Очередь пуста. Нажмите «Загрузить из источников», чтобы обновить кандидатов.'
-            : 'В этой вкладке забегов нет.'}
+          {queueReview && items.length > 0 ? (
+            <>
+              Все оставшиеся в очереди пропущены.{' '}
+              <button
+                type="button"
+                className="knowledge-gallery-reset"
+                onClick={() => setSkippedIds(new Set())}
+              >
+                Сбросить пропущенные
+              </button>
+            </>
+          ) : statusFilter === 'queue' ? (
+            'Очередь пуста. Нажмите «Загрузить из источников», чтобы обновить кандидатов.'
+          ) : (
+            'В этой вкладке забегов нет.'
+          )}
         </div>
       ) : (
         <div className="race-catalog-list">
-          {items.map((item) => (
+          {renderedItems.map((item) => (
             <RaceCatalogCard
               key={item.id}
               item={item}
               busy={busyId === item.id}
+              reviewMode={queueReview}
+              onSkip={queueReview ? skipCurrent : undefined}
               onStatus={(row, status) => void changeStatus(row, status)}
               onEditorial={saveEditorial}
             />
