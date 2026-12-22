@@ -374,7 +374,7 @@ export default function RaceCatalogPanel() {
     all: 0,
   });
   const [statusFilter, setStatusFilter] = useState<StatusTab>('queue');
-  const [reviewMode, setReviewMode] = useState<'single' | 'list'>('single');
+  const [reviewMode, setReviewMode] = useState<'single' | 'list'>('list');
   const [reviewSort, setReviewSort] = useState<'date' | 'score'>('date');
   const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
@@ -481,7 +481,7 @@ export default function RaceCatalogPanel() {
     ? currentItem
       ? [currentItem]
       : []
-    : items;
+    : sortedItems;
 
   const skipCurrent = () => {
     if (!currentItem) return;
@@ -613,7 +613,7 @@ export default function RaceCatalogPanel() {
             ? currentItem
               ? `Осталось в очереди: ${stats.queue}`
               : 'Очередь'
-            : `Показано: ${items.length}`}
+            : `Показано: ${renderedItems.length} из ${items.length}`}
         </span>
       </div>
 
