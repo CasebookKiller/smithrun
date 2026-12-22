@@ -126,6 +126,8 @@ function markdownToHtml(body) {
         const lines = text.split('\n').map((line) => line.trim().replace(/^>\s?/, ''));
         return `<blockquote class="knowledge-quote">${lines.map((line) => inline(line)).join('<br>')}</blockquote>`;
       }
+      if (text.startsWith('#### ')) return `<h4>${inline(text.slice(5))}</h4>`;
+      if (text.startsWith('### ')) return `<h3>${inline(text.slice(4))}</h3>`;
       if (text.startsWith('## ')) return `<h2>${inline(text.slice(3))}</h2>`;
       if (text.startsWith('# ')) return `<h2>${inline(text.slice(2))}</h2>`;
       const blockMath = text.match(/^\$\$([\s\S]+?)\$\$$/);
@@ -142,7 +144,8 @@ function markdownToHtml(body) {
       }
       const lines = text.split('\n').map((line) => line.trim());
       if (lines.every((line) => /^\d+\.\s/.test(line))) {
-        return `<ol>${lines
+        const start = Number(lines[0].match(/^(\d+)\./)?.[1] ?? 1);
+        return `<ol${start > 1 ? ` start="${start}"` : ''}>${lines
           .map((line) => `<li>${inline(line.replace(/^\d+\.\s*/, ''))}</li>`)
           .join('')}</ol>`;
       }

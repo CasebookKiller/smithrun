@@ -215,6 +215,12 @@ function renderBody(body: string) {
         </blockquote>
       );
     }
+    if (text.startsWith('#### ')) {
+      return <h4 key={index}>{renderInline(text.slice(5))}</h4>;
+    }
+    if (text.startsWith('### ')) {
+      return <h3 key={index}>{renderInline(text.slice(4))}</h3>;
+    }
     if (text.startsWith('## ')) {
       return <h2 key={index}>{renderInline(text.slice(3))}</h2>;
     }
@@ -294,8 +300,10 @@ function renderBody(body: string) {
       );
     }
     if (text.split('\n').every((line) => /^\d+\.\s/.test(line.trim()))) {
+      const firstLine = text.split('\n')[0].trim();
+      const start = Number(firstLine.match(/^(\d+)\./)?.[1] ?? 1);
       return (
-        <ol key={index}>
+        <ol key={index} start={start > 1 ? start : undefined}>
           {text.split('\n').map((line) => (
             <li key={line}>
               {renderInline(line.trim().replace(/^\d+\.\s*/, ''))}
