@@ -96,6 +96,9 @@ export default function KnowledgeEditor() {
   const [approvalFilter, setApprovalFilter] = useState<
     'all' | 'approved' | 'pending'
   >('all');
+  const [sortBy, setSortBy] = useState<'oldest' | 'newest' | 'title'>(
+    'oldest'
+  );
 
   const load = useCallback(async () => {
     setError(null);
@@ -113,7 +116,7 @@ export default function KnowledgeEditor() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
+    const list = items.filter((item) => {
       if (typeFilter !== 'all' && item.type !== typeFilter) return false;
       if (rubricFilter !== 'all' && item.rubric !== rubricFilter) return false;
       if (approvalFilter === 'approved' && !item.editorial_approved_at) {
@@ -128,7 +131,17 @@ export default function KnowledgeEditor() {
       }
       return true;
     });
-  }, [items, query, typeFilter, rubricFilter, approvalFilter]);
+    const stamp = (item: KnowledgeItem) =>
+      item.created_at ?? item.updated_at ?? '';
+    return [...list].sort((a, b) => {
+      if (sortBy === 'title') {
+        return a.title.localeCompare(b.title, 'ru');
+      }
+      const diff = stamp(a).localeCompare(stamp(b));
+      if (diff !== 0) return sortBy === 'oldest' ? diff : -diff;
+      return a.id.localeCompare(b.id);
+    });
+  }, [items, query, typeFilter, rubricFilter, approvalFilter, sortBy]);
 
   const approvedCount = useMemo(
     () => items.filter((item) => Boolean(item.editorial_approved_at)).length,
@@ -317,6 +330,17 @@ export default function KnowledgeEditor() {
           <option value="all">Все статусы</option>
           <option value="approved">Одобрены</option>
           <option value="pending">Не одобрены</option>
+        </select>
+        <select
+          value={sortBy}
+          onChange={(event) =>
+            setSortBy(event.target.value as 'oldest' | 'newest' | 'title')
+          }
+          aria-label="Сортировка материалов"
+        >
+          <option value="oldest">Сначала добавленные раньше</option>
+          <option value="newest">Сначала новые</option>
+          <option value="title">По названию</option>
         </select>
         <span className="knowledge-gallery-count">
           Показано: {filtered.length}
