@@ -69,6 +69,21 @@ async function loadTitles() {
   return titles;
 }
 
+async function loadTopics() {
+  const topics = {};
+  try {
+    const manifest = JSON.parse(
+      await readFile(path.join(ROOT, 'brand/covers/covers.json'), 'utf8')
+    );
+    for (const item of manifest.items ?? []) {
+      if (item.slug) topics[item.slug] = item.topic || 'Другие';
+    }
+  } catch {
+    // манифест может отсутствовать
+  }
+  return topics;
+}
+
 function hasFile(set, name) {
   return set.has(name);
 }
@@ -88,6 +103,7 @@ async function main() {
   const light = themeDirs.light ?? new Set();
   const extraThemes = Object.keys(themeDirs).filter((t) => t !== 'light');
   const titles = await loadTitles();
+  const topics = await loadTopics();
   const slugs = [...dark]
     .filter((name) => name.endsWith('-wide.png'))
     .map((name) => name.replace(/-wide\.png$/, ''))
@@ -96,6 +112,7 @@ async function main() {
     const item = {
       slug,
       title: titles[slug] || FALLBACK_TITLES[slug] || null,
+      topic: topics[slug] || 'Другие',
       wideDark: hasFile(dark, `${slug}-wide.png`),
       wideLight: hasFile(light, `${slug}-wide.png`),
       tallDark: hasFile(dark, `${slug}-tall.png`),

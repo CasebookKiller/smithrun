@@ -17,7 +17,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "itogi-goda-v-begu",
@@ -34,7 +35,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "plan-k-vesennemu-startu",
@@ -51,7 +53,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "kak-schitaetsya-gotovnost",
@@ -68,7 +71,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "laktatnyy-porog-bez-formul",
@@ -85,7 +89,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "dlinnaya-trenirovka",
@@ -102,7 +107,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "temp-usilie-gap",
@@ -119,7 +125,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "propustil-trenirovku",
@@ -136,7 +143,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "prognoz-s-intervalom",
@@ -152,7 +160,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "starty-b-i-c",
@@ -168,7 +177,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "dnevnik-posle-probezhki",
@@ -185,7 +195,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "chto-novogo-v-smithrun",
@@ -202,7 +213,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "tempovaya-trenirovka",
@@ -218,7 +230,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "intervalnaya-trenirovka",
@@ -234,7 +247,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "vosstanovitelnaya-trenirovka",
@@ -250,7 +264,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "nedelnyy-obyom",
@@ -266,7 +281,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "lichnyy-rekord",
@@ -282,7 +298,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "begovoy-dnevnik",
@@ -298,7 +315,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "korrektirovka-plana",
@@ -314,7 +332,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "statusy-trenirovok-v-plane",
@@ -330,7 +349,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pikovyy-obyom",
@@ -346,7 +366,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "shkala-borga",
@@ -361,7 +382,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "ctl",
@@ -376,7 +398,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "atl",
@@ -391,7 +414,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "acwr",
@@ -406,7 +430,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "ramp-rate",
@@ -421,7 +446,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "vdot",
@@ -436,7 +462,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "marathon-shape",
@@ -451,7 +478,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "trimp-hrss",
@@ -466,7 +494,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pace-load",
@@ -481,7 +510,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "efficiency-factor",
@@ -496,7 +526,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "decoupling",
@@ -511,7 +542,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "intervals-icu-api-key",
@@ -527,7 +559,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pulsovye-zony-tanaka-karvonen",
@@ -543,7 +576,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "svoy-potolok-obema",
@@ -559,7 +593,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "chto-delaet-ii",
@@ -574,7 +609,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "puls-v-bege",
@@ -590,7 +626,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "best-efforts",
@@ -605,7 +642,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "durability",
@@ -620,7 +658,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "hrmax",
@@ -635,7 +674,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "hrv",
@@ -650,7 +690,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "readiness",
@@ -665,7 +706,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "rpe",
@@ -680,7 +722,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "tsb",
@@ -695,7 +738,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "vo2max",
@@ -710,7 +754,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "backtest",
@@ -725,7 +770,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "time-window",
@@ -741,7 +787,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "hill-repeats",
@@ -756,7 +803,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "prediction-interval",
@@ -771,7 +819,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "quality-session",
@@ -787,7 +836,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "control-race",
@@ -802,7 +852,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "critical-speed",
@@ -818,7 +869,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "karvonen",
@@ -833,7 +885,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "sleep-score",
@@ -848,7 +901,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pravilo-80-20",
@@ -863,7 +917,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pre-registration",
@@ -879,7 +934,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "prior",
@@ -894,7 +950,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "progression-run",
@@ -910,7 +967,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "prompt",
@@ -925,7 +983,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "resting-hr",
@@ -940,7 +999,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "deload",
@@ -956,7 +1016,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "hr-reserve",
@@ -972,7 +1033,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "power-law",
@@ -988,7 +1050,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "taper",
@@ -1003,7 +1066,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "token",
@@ -1018,7 +1082,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "tanaka",
@@ -1033,7 +1098,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "heuristic-forecast",
@@ -1049,7 +1115,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "anchor",
@@ -1064,7 +1131,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "kak-nachat-begat",
@@ -1077,7 +1145,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "temp-dlya-novichka",
@@ -1090,7 +1159,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "skolko-begat-novichku",
@@ -1103,7 +1173,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "razminka-pered-begom",
@@ -1116,7 +1187,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "krossovki-dlya-novichka",
@@ -1129,7 +1201,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "vosstanovlenie-posle-bega",
@@ -1142,7 +1215,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pitanie-bega-novichka",
@@ -1155,7 +1229,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "paavo-nurmi",
@@ -1168,7 +1243,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "emil-zatopek",
@@ -1181,7 +1257,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "abebe-bikila",
@@ -1194,7 +1271,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "roger-bannister",
@@ -1207,7 +1285,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "vladimir-kuts",
@@ -1220,7 +1299,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "pyotr-bolotnikov",
@@ -1233,7 +1313,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "moskovskiy-marafon",
@@ -1246,7 +1327,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "kazanskiy-marafon",
@@ -1259,7 +1341,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "belye-nochi-marafon",
@@ -1272,7 +1355,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "sibirskiy-mezhdunarodnyy-marafon",
@@ -1285,7 +1369,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "doroga-zhizni-marafon",
@@ -1298,7 +1383,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "bostonskiy-marafon",
@@ -1311,7 +1397,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "Другие"
     },
     {
       "slug": "zachem-beguinu-api-i-agenty",
@@ -1324,7 +1411,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "podklyuchaem-smithrun-k-opencode",
@@ -1337,7 +1425,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "pervyy-razgovor-s-agentom",
@@ -1350,7 +1439,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "agent-i-plan",
@@ -1363,7 +1453,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "chto-vidit-agent-v-probezhke",
@@ -1376,7 +1467,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "avtomatizaciya-bez-chata",
@@ -1389,7 +1481,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "mcp-dlya-razrabotchikov",
@@ -1402,7 +1495,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "bezopasnost-agentov",
@@ -1415,7 +1509,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "sezon-v-cifrah",
@@ -1428,7 +1523,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "svoi-scenarii-10-promptov",
@@ -1441,7 +1537,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "zachem-beguinu-ii",
@@ -1454,7 +1551,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "kak-pravilno-prosit-ii",
@@ -1467,7 +1565,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "ii-v-povsednevnyh-zadachah",
@@ -1480,7 +1579,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     },
     {
       "slug": "oshibki-i-bezopasnost-v-ii",
@@ -1493,7 +1593,8 @@
       "themes": [
         "dark",
         "light"
-      ]
+      ],
+      "topic": "OpenCode / MCP / API"
     }
   ]
 }

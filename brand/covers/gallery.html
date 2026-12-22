@@ -12,6 +12,7 @@
   p.lead { margin: 0; color: #6b7280; max-width: 860px; line-height: 1.45; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 16px 28px 4px; }
   .toolbar input { flex: 1 1 240px; max-width: 360px; padding: 9px 12px; border: 1px solid #d8cfbf; border-radius: 10px; background: #fffdf8; font: inherit; color: inherit; }
+  .toolbar select { padding: 9px 12px; border: 1px solid #d8cfbf; border-radius: 10px; background: #fffdf8; font: inherit; font-size: 13px; color: inherit; max-width: 240px; }
   .seg { display: inline-flex; border: 1px solid #d8cfbf; border-radius: 10px; overflow: hidden; background: #fffdf8; }
   .seg button { border: 0; background: transparent; padding: 8px 12px; font: inherit; font-size: 13px; color: #5f6675; cursor: pointer; }
   .seg button + button { border-left: 1px solid #e2d9c8; }
@@ -49,6 +50,9 @@
 </header>
 <div class="toolbar">
   <input id="search" type="search" placeholder="Поиск по названию или slug" aria-label="Поиск по обложкам">
+  <select id="topicFilter" aria-label="Тема">
+    <option value="">Все темы</option>
+  </select>
   <div class="seg" id="themeSeg" role="group" aria-label="Тема">
     <button type="button" data-theme="both" class="is-active">Светлая + тёмная</button>
     <button type="button" data-theme="light">Светлая</button>
@@ -66,18 +70,21 @@
 const state = {
   items: [],
   q: '',
+  topic: '',
   theme: 'both',
   format: 'both',
   slugs: null,
 };
 const params = new URLSearchParams(location.search);
 state.q = (params.get('q') || '').trim().toLowerCase();
+state.topic = (params.get('topic') || '').trim();
 state.theme = ['both', 'light', 'dark'].includes(params.get('theme')) ? params.get('theme') : 'both';
 state.format = ['both', 'wide', 'tall'].includes(params.get('format')) ? params.get('format') : 'both';
 if (params.get('slugs')) state.slugs = new Set(params.get('slugs').split(',').map(s => s.trim()).filter(Boolean));
 
 const searchEl = document.getElementById('search');
 searchEl.value = params.get('q') || '';
+const topicEl = document.getElementById('topicFilter');
 const content = document.getElementById('content');
 const countEl = document.getElementById('count');
 
@@ -89,6 +96,7 @@ function syncButtons() {
 function syncUrl() {
   const p = new URLSearchParams();
   if (state.q) p.set('q', state.q);
+  if (state.topic) p.set('topic', state.topic);
   if (state.theme !== 'both') p.set('theme', state.theme);
   if (state.format !== 'both') p.set('format', state.format);
   if (state.slugs) p.set('slugs', [...state.slugs].join(','));
@@ -115,7 +123,7 @@ function card(item, size) {
     <div class="pair${themes.length > 1 ? ' is-both' : ''}">${links}</div>
     <figcaption>
       <b>${escapeHtml(item.title || item.slug)}</b>
-      <span>${escapeHtml(item.slug)}</span>
+      <span>${escapeHtml(item.slug)} · ${escapeHtml(item.topic || 'Другие')}</span>
     </figcaption>
   </figure>`;
 }
@@ -127,6 +135,7 @@ function escapeHtml(value) {
 function filtered() {
   return state.items.filter(item => {
     if (state.slugs && !state.slugs.has(item.slug)) return false;
+    if (state.topic && (item.topic || 'Другие') !== state.topic) return false;
     if (state.q) {
       const hay = `${item.slug} ${item.title || ''}`.toLowerCase();
       if (!state.q.split(/\s+/).every(token => hay.includes(token))) return false;
@@ -175,6 +184,11 @@ searchEl.addEventListener('input', () => {
   syncUrl();
   render();
 });
+topicEl.addEventListener('change', () => {
+  state.topic = topicEl.value;
+  syncUrl();
+  render();
+});
 document.getElementById('themeSeg').addEventListener('click', e => {
   const btn = e.target.closest('button[data-theme]');
   if (!btn) return;
@@ -194,6 +208,21 @@ fetch('index.json', { cache: 'no-store' })
   .then(r => r.json())
   .then(data => {
     state.items = data.items || [];
+    const topics = [...new Set(state.items.map(item => item.topic || 'Другие'))];
+    topics.sort((a, b) => {
+      if (a === 'OpenCode / MCP / API') return -1;
+      if (b === 'OpenCode / MCP / API') return 1;
+      if (a === 'Другие') return 1;
+      if (b === 'Другие') return -1;
+      return a.localeCompare(b, 'ru');
+    });
+    topicEl.innerHTML = '<option value="">Все темы</option>' +
+      topics.map(topic => `<option value="${escapeHtml(topic)}">${escapeHtml(topic)}</option>`).join('');
+    if (state.topic && !topics.includes(state.topic)) {
+      state.topic = '';
+      syncUrl();
+    }
+    topicEl.value = state.topic;
     render();
   })
   .catch(err => {

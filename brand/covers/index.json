@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-22T08:43:12.217Z",
+  "generatedAt": "2026-12-22T08:55:47.738Z",
   "source": "public/images/social",
   "count": 101,
   "items": [
     {
       "slug": "abebe-bikila",
       "title": "Абебе Бикила: олимпийский марафон босиком и два золота подряд",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -14,6 +15,7 @@
     {
       "slug": "acwr",
       "title": "ACWR — отношение острой нагрузки к привычной",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -22,6 +24,7 @@
     {
       "slug": "agent-i-plan",
       "title": "Агент и план",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -30,6 +33,7 @@
     {
       "slug": "anchor",
       "title": "Якорь (anchor)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -38,6 +42,7 @@
     {
       "slug": "atl",
       "title": "ATL — усталость (острая нагрузка)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -46,6 +51,7 @@
     {
       "slug": "avtomatizaciya-bez-chata",
       "title": "Автоматизация|без чата",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -54,6 +60,7 @@
     {
       "slug": "backtest",
       "title": "Бэктест — проверка прогноза на прошлом",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -62,6 +69,7 @@
     {
       "slug": "begovoy-dnevnik",
       "title": "Беговой дневник",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -70,6 +78,7 @@
     {
       "slug": "belye-nochi-marafon",
       "title": "Марафон «Белые ночи»: петербургский старт с вечерним финишем",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -78,6 +87,7 @@
     {
       "slug": "best-efforts",
       "title": "Best efforts — лучшие усилия",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -86,6 +96,7 @@
     {
       "slug": "bezopasnost-agentov",
       "title": "Безопасность|агентов",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -94,6 +105,7 @@
     {
       "slug": "bostonskiy-marafon",
       "title": "Бостонский марафон: старейший ежегодный марафон мира",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -102,6 +114,7 @@
     {
       "slug": "chto-delaet-ii",
       "title": "Что делает ИИ",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -110,6 +123,7 @@
     {
       "slug": "chto-novogo-v-smithrun",
       "title": "Что нового в СмитРан",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -118,6 +132,7 @@
     {
       "slug": "chto-vidit-agent-v-probezhke",
       "title": "Что видит агент|в пробежке",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -126,6 +141,7 @@
     {
       "slug": "control-race",
       "title": "Контрольный старт",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -134,6 +150,7 @@
     {
       "slug": "critical-speed",
       "title": "Критическая скорость (CS) и D′",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -142,6 +159,7 @@
     {
       "slug": "ctl",
       "title": "CTL — форма (хроническая нагрузка)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -150,6 +168,7 @@
     {
       "slug": "decoupling",
       "title": "Decoupling — кардиальный дрейф",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -158,6 +177,7 @@
     {
       "slug": "deload",
       "title": "Разгрузочная неделя (deload)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -166,6 +186,7 @@
     {
       "slug": "dlinnaya-trenirovka",
       "title": "Длинная пробежка (long run)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -174,6 +195,7 @@
     {
       "slug": "dnevnik-posle-probezhki",
       "title": "Дневник после пробежки: какие заметки помогают видеть динамику",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -182,6 +204,7 @@
     {
       "slug": "doroga-zhizni-marafon",
       "title": "Марафон «Дорога жизни»: зимний старт памяти о блокаде Ленинграда",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -190,6 +213,7 @@
     {
       "slug": "durability",
       "title": "Durability — запас на длинной",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -198,6 +222,7 @@
     {
       "slug": "efficiency-factor",
       "title": "Efficiency Factor (EF) — эффективность бега",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -206,6 +231,7 @@
     {
       "slug": "emil-zatopek",
       "title": "Эмиль Затопек: «Чешский локомотив» и три золота Хельсинки-1952",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -214,6 +240,7 @@
     {
       "slug": "heuristic-forecast",
       "title": "Эвристика прогноза",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -222,6 +249,7 @@
     {
       "slug": "hill-repeats",
       "title": "Горки (бег в гору)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -230,6 +258,7 @@
     {
       "slug": "hr-reserve",
       "title": "Резерв пульса (HRR)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -238,6 +267,7 @@
     {
       "slug": "hrmax",
       "title": "HRmax — максимальный пульс",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -246,6 +276,7 @@
     {
       "slug": "hrv",
       "title": "HRV — вариабельность сердечного ритма",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -254,6 +285,7 @@
     {
       "slug": "ii-v-povsednevnyh-zadachah",
       "title": "ИИ в быту бегуна",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -262,6 +294,7 @@
     {
       "slug": "intervalnaya-trenirovka",
       "title": "Интервальная тренировка (интервалы)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -270,6 +303,7 @@
     {
       "slug": "intervals-icu-api-key",
       "title": "Intervals.icu: как получить API-ключ и athlete id",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -278,6 +312,7 @@
     {
       "slug": "itogi-goda-v-begu",
       "title": "Итоги года в беге: что посмотреть в своих данных",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -286,6 +321,7 @@
     {
       "slug": "kak-nachat-begat",
       "title": "Как начать бегать с нуля: первые четыре недели без спешки",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -294,6 +330,7 @@
     {
       "slug": "kak-pravilno-prosit-ii",
       "title": "Как правильно|просить ИИ",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -302,6 +339,7 @@
     {
       "slug": "kak-schitaetsya-gotovnost",
       "title": "Как считается оценка готовности",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -310,6 +348,7 @@
     {
       "slug": "karvonen",
       "title": "Метод Карвонена",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -318,6 +357,7 @@
     {
       "slug": "kazanskiy-marafon",
       "title": "Казанский марафон: весенний старт в Татарстане и его особенности",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -326,6 +366,7 @@
     {
       "slug": "korrektirovka-plana",
       "title": "Корректировка плана (пересборка)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -334,6 +375,7 @@
     {
       "slug": "krossovki-dlya-novichka",
       "title": "Кроссовки для новичка: как выбрать удобную обувь без лишних трат",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -342,6 +384,7 @@
     {
       "slug": "laktatnyy-porog-bez-formul",
       "title": "Лактатный порог (LT1 и LT2)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -350,6 +393,7 @@
     {
       "slug": "lichnyy-rekord",
       "title": "Личный рекорд (PB)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -358,6 +402,7 @@
     {
       "slug": "marathon-shape",
       "title": "Marathon Shape — готовность к старту",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -366,6 +411,7 @@
     {
       "slug": "mcp-dlya-razrabotchikov",
       "title": "MCP|для разработчиков",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -374,6 +420,7 @@
     {
       "slug": "moskovskiy-marafon",
       "title": "Московский марафон: история, трасса и что важно знать участнику",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -382,6 +429,7 @@
     {
       "slug": "nedelnyy-obyom",
       "title": "Недельный объём",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -390,6 +438,7 @@
     {
       "slug": "ocenka-begovoy-formy",
       "title": "Как мы оцениваем форму",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -398,6 +447,7 @@
     {
       "slug": "oshibki-i-bezopasnost-v-ii",
       "title": "Ошибки и безопасность|в работе с ИИ",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -406,6 +456,7 @@
     {
       "slug": "paavo-nurmi",
       "title": "Пааво Нурми: «Летучий финн» и девять олимпийских золотых",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -414,6 +465,7 @@
     {
       "slug": "pace-load",
       "title": "Pace load — нагрузка по темпу",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -422,6 +474,7 @@
     {
       "slug": "pervyy-razgovor-s-agentom",
       "title": "Первый разговор|с агентом",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -430,6 +483,7 @@
     {
       "slug": "pikovyy-obyom",
       "title": "Пиковый объём",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -438,6 +492,7 @@
     {
       "slug": "pitanie-bega-novichka",
       "title": "Питание бегуна-новичка: что есть до и после пробежки",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -446,6 +501,7 @@
     {
       "slug": "plan-k-vesennemu-startu",
       "title": "Как строится план к старту",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -454,6 +510,7 @@
     {
       "slug": "podklyuchaem-smithrun-k-opencode",
       "title": "СмитРан в OpenCode|за 5 минут",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -462,6 +519,7 @@
     {
       "slug": "power-law",
       "title": "Степенная зависимость времени и дистанции",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -470,6 +528,7 @@
     {
       "slug": "pravilo-80-20",
       "title": "Правило 80/20",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -478,6 +537,7 @@
     {
       "slug": "pre-registration",
       "title": "Предрегистрация прогноза",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -486,6 +546,7 @@
     {
       "slug": "prediction-interval",
       "title": "Интервал прогноза",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -494,6 +555,7 @@
     {
       "slug": "prior",
       "title": "Приор — априорные веса",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -502,6 +564,7 @@
     {
       "slug": "prognoz-s-intervalom",
       "title": "Как строится прогноз",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -510,6 +573,7 @@
     {
       "slug": "progression-run",
       "title": "Прогрессивная пробежка",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -518,6 +582,7 @@
     {
       "slug": "prompt",
       "title": "Промпт",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -526,6 +591,7 @@
     {
       "slug": "propustil-trenirovku",
       "title": "Что делать, если пропустил тренировку плана",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -534,6 +600,7 @@
     {
       "slug": "puls-v-bege",
       "title": "Пульс в беге: как его читать и какие мифы о нём мешают тренироваться",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -542,6 +609,7 @@
     {
       "slug": "pulsovye-zony-tanaka-karvonen",
       "title": "Пульсовые зоны: почему 220 минус возраст не работает",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -550,6 +618,7 @@
     {
       "slug": "pyotr-bolotnikov",
       "title": "Пётр Болотников: олимпийское золото Рима-1960 и рекорд на 10 000 метров",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -558,6 +627,7 @@
     {
       "slug": "quality-session",
       "title": "Качественная тренировка",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -566,6 +636,7 @@
     {
       "slug": "ramp-rate",
       "title": "Ramp rate — прирост нагрузки",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -574,6 +645,7 @@
     {
       "slug": "razminka-pered-begom",
       "title": "Разминка перед бегом: зачем она нужна и что делать за 5 минут",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -582,6 +654,7 @@
     {
       "slug": "readiness",
       "title": "Readiness и оценка готовности",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -590,6 +663,7 @@
     {
       "slug": "resting-hr",
       "title": "Пульс покоя",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -598,6 +672,7 @@
     {
       "slug": "roger-bannister",
       "title": "Роджер Баннистер: первая миля быстрее четырёх минут",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -606,6 +681,7 @@
     {
       "slug": "rpe",
       "title": "RPE — воспринимаемая нагрузка",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -614,6 +690,7 @@
     {
       "slug": "sezon-v-cifrah",
       "title": "Сезон в цифрах",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -622,6 +699,7 @@
     {
       "slug": "shkala-borga",
       "title": "Шкала Борга",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -630,6 +708,7 @@
     {
       "slug": "sibirskiy-mezhdunarodnyy-marafon",
       "title": "Сибирский международный марафон в Омске: история и особенности",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -638,6 +717,7 @@
     {
       "slug": "skolko-begat-novichku",
       "title": "Сколько раз в неделю бегать новичку и как не перегореть",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -646,6 +726,7 @@
     {
       "slug": "sleep-score",
       "title": "Оценка сна (score)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -654,6 +735,7 @@
     {
       "slug": "starty-b-i-c",
       "title": "Приоритет старта (A/B/C)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -662,6 +744,7 @@
     {
       "slug": "statusy-trenirovok-v-plane",
       "title": "Статусы тренировок в плане",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -670,6 +753,7 @@
     {
       "slug": "svoi-scenarii-10-promptov",
       "title": "10 промптов|для OpenCode и CLI",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -678,6 +762,7 @@
     {
       "slug": "svoy-potolok-obema",
       "title": "Свой потолок объёма",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -686,6 +771,7 @@
     {
       "slug": "tanaka",
       "title": "Формула Танаки",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -694,6 +780,7 @@
     {
       "slug": "taper",
       "title": "Тейпер (taper)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -702,6 +789,7 @@
     {
       "slug": "temp-dlya-novichka",
       "title": "Темп для новичка: разговорный бег, пульс и метод бег-ходьба",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -710,6 +798,7 @@
     {
       "slug": "temp-usilie-gap",
       "title": "GAP — темп с поправкой на рельеф",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -718,6 +807,7 @@
     {
       "slug": "tempovaya-trenirovka",
       "title": "Темповая тренировка (tempo run)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -726,6 +816,7 @@
     {
       "slug": "time-window",
       "title": "Временное окно формы (τ)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -734,6 +825,7 @@
     {
       "slug": "token",
       "title": "Токен (ИИ)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -742,6 +834,7 @@
     {
       "slug": "trimp-hrss",
       "title": "TRIMP и HRSS — нагрузка по пульсу",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -750,6 +843,7 @@
     {
       "slug": "tsb",
       "title": "TSB — баланс тренировочной нагрузки",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -758,6 +852,7 @@
     {
       "slug": "vdot",
       "title": "VDOT — эффективный VO2max и темпы",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -766,6 +861,7 @@
     {
       "slug": "vladimir-kuts",
       "title": "Владимир Куц: рваный бег и две победы на Олимпиаде 1956 года",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -774,6 +870,7 @@
     {
       "slug": "vo2max",
       "title": "VO2max — максимальное потребление кислорода",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -782,6 +879,7 @@
     {
       "slug": "vosstanovitelnaya-trenirovka",
       "title": "Восстановительная тренировка (recovery run)",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
@@ -790,6 +888,7 @@
     {
       "slug": "vosstanovlenie-posle-bega",
       "title": "Восстановление после бега: сон, лёгкие дни и что действительно помогает",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -798,6 +897,7 @@
     {
       "slug": "zachem-beguinu-api-i-agenty",
       "title": "Зачем бегуну|API и агенты",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -806,6 +906,7 @@
     {
       "slug": "zachem-beguinu-ii",
       "title": "Зачем бегуну ИИ",
+      "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
