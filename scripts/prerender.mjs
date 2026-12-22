@@ -142,6 +142,32 @@ function markdownToHtml(body) {
         }
         return `<figure><img src="${image[2]}" alt="${esc(image[1])}" loading="lazy" />${caption}</figure>`;
       }
+      const tableRows = text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      if (
+        tableRows.length >= 2 &&
+        tableRows.every((line) => line.startsWith('|') && line.endsWith('|'))
+      ) {
+        const cells = (line) =>
+          line
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map((cell) => cell.trim());
+        const separator = /^\|?[\s:|-]+\|?$/;
+        const header = cells(tableRows[0]);
+        const bodyRows = tableRows.slice(1).filter((line) => !separator.test(line)).map(cells);
+        return `<div class="knowledge-table-wrap"><table class="knowledge-table"><thead><tr>${header
+          .map((cell) => `<th>${inline(cell)}</th>`)
+          .join('')}</tr></thead><tbody>${bodyRows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`
+          )
+          .join('')}</tbody></table></div>`;
+      }
       const lines = text.split('\n').map((line) => line.trim());
       if (lines.every((line) => /^\d+\.\s/.test(line))) {
         const start = Number(lines[0].match(/^(\d+)\./)?.[1] ?? 1);

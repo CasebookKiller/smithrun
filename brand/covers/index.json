@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:52:15.879Z",
+  "generatedAt": "2026-12-22T13:43:58.436Z",
   "source": "public/images/social",
   "count": 103,
   "items": [
@@ -23,7 +23,7 @@
     },
     {
       "slug": "agent-i-plan",
-      "title": "Агент и план",
+      "title": "Агент и план: собрать неделю, сдвинуть тренировки, адаптироваться к жизни",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -131,7 +131,7 @@
     },
     {
       "slug": "chto-vidit-agent-v-probezhke",
-      "title": "Что видит агент|в пробежке",
+      "title": "Что видит агент в пробежке: RPE, GAP, погода, интервалы и оценка плана",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
@@ -707,7 +707,7 @@
     },
     {
       "slug": "sezon-v-cifrah",
-      "title": "Сезон в цифрах",
+      "title": "Сезон в цифрах: сравнение годов и поиск ограничителя",
       "topic": "OpenCode / MCP / API",
       "wideDark": true,
       "wideLight": true,
