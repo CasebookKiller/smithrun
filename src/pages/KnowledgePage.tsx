@@ -321,7 +321,9 @@ function renderBody(body: string) {
         </ul>
       );
     }
-    const related = text.startsWith('**Связанные термины:**');
+    const related =
+      text.startsWith('**Связанные термины:**') ||
+      text.startsWith('**Связанные материалы:**');
     return (
       <p key={index} className={related ? 'knowledge-related' : undefined}>
         {renderInline(text)}

@@ -154,9 +154,11 @@ function markdownToHtml(body) {
           .map((line) => `<li>${inline(line.replace(/^-\s*/, ''))}</li>`)
           .join('')}</ul>`;
       }
-      const cls = text.startsWith('**Связанные термины:**')
-        ? ' class="knowledge-related"'
-        : '';
+      const cls =
+        text.startsWith('**Связанные термины:**') ||
+        text.startsWith('**Связанные материалы:**')
+          ? ' class="knowledge-related"'
+          : '';
       return `<p${cls}>${inline(text.replace(/\n/g, ' '))}</p>`;
     })
     .join('\n');
