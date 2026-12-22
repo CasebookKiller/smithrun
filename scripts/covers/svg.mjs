@@ -102,6 +102,53 @@ function titleBlock(lines, { x, firstY, lineHeight, fontSize }) {
     .join('');
 }
 
+/**
+ * Фоновый собирательный образ «Алекс Смит» для тем OpenCode / MCP / API.
+ * Рисуется отдельным слоем под текстом и основной иллюстрацией, поэтому
+ * карточка и её содержимое остаются без изменений.
+ */
+function agentBackdrop(palette, variant) {
+  const c = palette;
+  const wide = variant === 'wide';
+  const rainXs = wide
+    ? [760, 800, 842, 884, 926, 968, 1010, 1052, 1094, 1136, 1178]
+    : [640, 690, 740, 790, 840, 890, 940, 990, 1040];
+  const rainBottom = wide ? 600 : 1280;
+  const rain = rainXs
+    .map((x, index) => {
+      const top = (index * 53) % (wide ? 170 : 240);
+      const bottom = rainBottom - ((index * 41) % (wide ? 120 : 190));
+      const dash = `${3 + (index % 3)} ${10 + (index % 4) * 5}`;
+      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${c.goldSoft}" stroke-width="${wide ? 2.4 : 2.8}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.22 + (index % 3) * 0.05}"/>`;
+    })
+    .join('');
+  const figure = `
+    <path d="M10 548 C16 430 54 370 114 348 L206 348 C266 370 304 430 310 548 Z" fill="${c.blue}" fill-opacity="0.34" stroke="${c.gold}" stroke-width="3" stroke-opacity="0.55"/>
+    <path d="M120 348 L160 446 L200 348 Z" fill="${c.bgTop}" fill-opacity="0.25"/>
+    <path d="M114 348 L158 464 L128 478 L80 384 Z" fill="${c.bg}" fill-opacity="0.42" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.55"/>
+    <path d="M206 348 L162 464 L192 478 L240 384 Z" fill="${c.bg}" fill-opacity="0.42" stroke="${c.gold}" stroke-width="2.5" stroke-opacity="0.55"/>
+    <path d="M149 370 L171 370 L177 400 L160 460 L143 400 Z" fill="${c.gold}" fill-opacity="0.68"/>
+    <path d="M132 296 L188 296 L191 356 L160 376 L129 356 Z" fill="${c.gold}" fill-opacity="0.32"/>
+    <path d="M160 136 C207 136 228 178 224 232 C220 288 195 320 160 320 C125 320 100 288 96 232 C92 178 113 136 160 136 Z" fill="${c.gold}" fill-opacity="0.34"/>
+    <path d="M104 192 C101 140 131 112 162 112 C197 112 224 140 218 198 C205 167 184 154 160 154 C136 154 118 167 104 192 Z" fill="${c.bgDeep}" fill-opacity="0.52"/>
+    <rect x="110" y="210" width="46" height="22" rx="5" fill="${c.bgDeep}" fill-opacity="0.92"/>
+    <rect x="164" y="210" width="46" height="22" rx="5" fill="${c.bgDeep}" fill-opacity="0.92"/>
+    <path d="M156 219 H164" stroke="${c.bgDeep}" stroke-width="4"/>
+    <path d="M110 219 H95 M210 219 H225" stroke="${c.bgDeep}" stroke-width="4"/>
+    <path d="M219 230 C234 236 234 254 219 260 L206 266" fill="none" stroke="${c.goldSoft}" stroke-width="3" opacity="0.85"/>
+    <circle cx="206" cy="266" r="4.5" fill="${c.goldSoft}" fill-opacity="0.95"/>
+    <path d="M160 246 L153 264 L167 264" fill="none" stroke="${c.bgDeep}" stroke-width="3" opacity="0.52"/>
+    <path d="M143 286 C153 293 167 293 177 286" fill="none" stroke="${c.bgDeep}" stroke-width="3" opacity="0.48"/>
+  `;
+  const transform = wide
+    ? 'translate(820 10) scale(1.12)'
+    : 'translate(610 590) scale(1.27)';
+  return `<g class="agent-smith-backdrop" aria-hidden="true">
+    <g opacity="0.24">${rain}</g>
+    <g transform="${transform}" opacity="0.36">${figure}</g>
+  </g>`;
+}
+
 /** Горизонтальная обложка 1200×630: для статьи на сайте и og:image. */
 export function wideSvg(item, logoDataUri, palette = PALETTES.dark) {
   C = palette;
@@ -122,6 +169,7 @@ export function wideSvg(item, logoDataUri, palette = PALETTES.dark) {
   <circle cx="70" cy="620" r="300" fill="url(#glow2)"/>
   <circle cx="930" cy="430" r="270" fill="none" stroke="${C.gold}" stroke-opacity="0.09" stroke-width="2"/>
   <circle cx="930" cy="430" r="200" fill="none" stroke="${C.gold}" stroke-opacity="0.07" stroke-width="2"/>
+  ${item.topic === 'OpenCode / MCP / API' ? agentBackdrop(palette, 'wide') : ''}
 
   <image href="${logoDataUri}" x="60" y="40" width="42" height="47"/>
   <text x="116" y="75" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="27" font-weight="700">СмитРан</text>
@@ -163,6 +211,7 @@ export function tallSvg(item, logoDataUri, palette = PALETTES.dark) {
   <circle cx="70" cy="1280" r="420" fill="url(#glow2)"/>
   <circle cx="780" cy="920" r="330" fill="none" stroke="${C.gold}" stroke-opacity="0.09" stroke-width="2"/>
   <circle cx="780" cy="920" r="245" fill="none" stroke="${C.gold}" stroke-opacity="0.07" stroke-width="2"/>
+  ${item.topic === 'OpenCode / MCP / API' ? agentBackdrop(palette, 'tall') : ''}
 
   <image href="${logoDataUri}" x="70" y="54" width="54" height="61"/>
   <text x="140" y="99" fill="${C.text}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="36" font-weight="700">СмитРан</text>

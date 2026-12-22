@@ -74,6 +74,7 @@ const state = {
   theme: 'both',
   format: 'both',
   slugs: null,
+  version: '',
 };
 const params = new URLSearchParams(location.search);
 state.q = (params.get('q') || '').trim().toLowerCase();
@@ -112,7 +113,7 @@ function imgUrl(slug, kind, theme, size) {
 function card(item, size) {
   const themes = state.theme === 'both' ? ['light', 'dark'] : [state.theme];
   const links = themes.map(theme => {
-    const url = imgUrl(item.slug, 'article', theme, size) + `?v=${encodeURIComponent(item.slug)}`;
+    const url = imgUrl(item.slug, 'article', theme, size) + `?v=${encodeURIComponent(state.version || item.slug)}`;
     const label = theme === 'light' ? 'Светлая' : 'Тёмная';
     return `<a href="${url}" target="_blank" rel="noopener">
       <img src="${url}" alt="${label} обложка: ${escapeHtml(item.title || item.slug)}" loading="lazy">
@@ -208,6 +209,7 @@ fetch('index.json', { cache: 'no-store' })
   .then(r => r.json())
   .then(data => {
     state.items = data.items || [];
+    state.version = data.generatedAt || '';
     const topics = [...new Set(state.items.map(item => item.topic || 'Другие'))];
     topics.sort((a, b) => {
       if (a === 'OpenCode / MCP / API') return -1;
