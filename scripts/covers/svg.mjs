@@ -103,108 +103,86 @@ function titleBlock(lines, { x, firstY, lineHeight, fontSize }) {
 }
 
 /**
- * Фоновый рисованный образ «Алекс Смит» для темы OpenCode / MCP / API.
- * Ориентир — классический агент в тёмных очках: высокий лоб, зачёсанные
- * назад тёмные волосы, узкие прямоугольные очки, гарнитура, строгий костюм
- * с белым воротником и чёрным галстуком. Слой лежит под текстом и основной
- * иллюстрацией, поэтому содержимое карточки не меняется.
+ * Фоновый значок «Алекс Смит» для темы OpenCode / MCP / API:
+ * шляпа-федора и очки, полупрозрачная заливка, наружный контур и
+ * внутренние линии. Цвета берутся из палитры, поэтому значок
+ * вписывается и в тёмную, и в светлую тему. Слой лежит под текстом
+ * и основной иллюстрацией.
  */
 function agentBackdrop(palette, variant) {
   const c = palette;
   const wide = variant === 'wide';
-  const uid = wide ? 'W' : 'T';
+  // Светлый фон палитры — используем более тёмное золото для линий.
+  const toRgb = (hex) => {
+    const h = String(hex).replace('#', '');
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) || 0);
+  };
+  const [r, g, b] = toRgb(c.bg);
+  const lightBg = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55;
+  const line = lightBg ? c.gold : c.goldSoft;
+  const fill = c.gold;
   const rainXs = wide
-    ? [530, 574, 618, 662, 706, 750, 794, 838, 882, 926, 970, 1014, 1058, 1102, 1146, 1190]
+    ? [560, 604, 648, 692, 736, 780, 824, 868, 912, 956, 1000, 1044, 1088, 1132, 1176]
     : [110, 160, 210, 260, 310, 360, 410, 460, 510, 560, 610, 660, 710, 760, 810, 860, 910, 960, 1010];
   const rainBottom = wide ? 600 : 1170;
   const rain = rainXs
     .map((x, index) => {
-      const top = wide
-        ? (index * 53) % 170
-        : 590 + ((index * 37) % 60);
+      const top = wide ? (index * 53) % 170 : 590 + ((index * 37) % 60);
       const bottom = rainBottom - ((index * 41) % (wide ? 120 : 130));
       const dash = `${3 + (index % 3)} ${10 + (index % 4) * 5}`;
       const nodeY = top + 24 + ((index * 37) % 140);
-      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${c.goldSoft}" stroke-width="${wide ? 2.2 : 2.6}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.16 + (index % 3) * 0.04}"/><rect x="${x - 2}" y="${nodeY}" width="4" height="4" fill="${c.goldSoft}" opacity="0.34"/>`;
+      return `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${line}" stroke-width="${wide ? 2 : 2.4}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${0.1 + (index % 3) * 0.025}"/><rect x="${x - 2}" y="${nodeY}" width="4" height="4" fill="${line}" opacity="0.22"/>`;
     })
     .join('');
-  const defs = `<defs>
-    <linearGradient id="alexFace${uid}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${c.goldSoft}"/>
-      <stop offset="0.55" stop-color="${c.gold}"/>
-      <stop offset="1" stop-color="${c.blue}"/>
-    </linearGradient>
-    <linearGradient id="alexSuit${uid}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${c.blue}"/>
-      <stop offset="1" stop-color="${c.bgDeep}"/>
-    </linearGradient>
-  </defs>`;
-  const figure = `
-    <!-- костюм и плечи -->
-    <path d="M26 560 C34 474 84 420 138 398 L146 388 L174 388 L182 398 C236 420 286 474 294 560 Z" fill="url(#alexSuit${uid})" fill-opacity="0.8" stroke="${c.gold}" stroke-width="2.8" stroke-opacity="0.68"/>
-    <!-- белая рубашка и воротник -->
-    <path d="M136 392 L160 444 L184 392 L198 400 L160 476 L122 400 Z" fill="${c.bgTop}" fill-opacity="0.82"/>
-    <path d="M136 388 L160 412 L184 388 L197 400 L160 430 L123 400 Z" fill="${c.bgTop}" fill-opacity="0.9"/>
-    <!-- галстук -->
-    <path d="M151 408 L169 408 L175 434 L160 490 L145 434 Z" fill="${c.bgDeep}" fill-opacity="0.95" stroke="${c.goldSoft}" stroke-width="1.8" stroke-opacity="0.65"/>
-    <path d="M151 408 L169 408 L166 422 L154 422 Z" fill="${c.bgDeep}" fill-opacity="0.95"/>
-    <!-- лацканы -->
-    <path d="M123 400 L160 490 L126 512 L78 436 Z" fill="${c.bgDeep}" fill-opacity="0.68" stroke="${c.gold}" stroke-width="2.3" stroke-opacity="0.68"/>
-    <path d="M197 400 L160 490 L194 512 L242 436 Z" fill="${c.bgDeep}" fill-opacity="0.68" stroke="${c.gold}" stroke-width="2.3" stroke-opacity="0.68"/>
-    <!-- шея -->
-    <path d="M137 326 L183 326 L185 388 L160 410 L135 388 Z" fill="url(#alexFace${uid})" fill-opacity="0.72"/>
-    <path d="M137 350 C148 362 172 362 183 350 L184 372 C172 380 148 380 136 372 Z" fill="${c.blue}" fill-opacity="0.32"/>
-    <!-- уши -->
-    <path d="M84 230 C73 225 70 254 86 270 Z" fill="url(#alexFace${uid})" fill-opacity="0.85" stroke="${c.goldSoft}" stroke-width="1.8" stroke-opacity="0.6"/>
-    <path d="M236 230 C247 225 250 254 234 270 Z" fill="url(#alexFace${uid})" fill-opacity="0.85" stroke="${c.goldSoft}" stroke-width="1.8" stroke-opacity="0.6"/>
-    <!-- лицо: вытянутое, высокий лоб, узкий подбородок -->
-    <path d="M160 96 C204 92 232 126 236 188 C239 238 230 292 210 334 C196 358 180 374 160 380 C140 374 124 358 110 334 C90 292 81 238 84 188 C88 126 116 92 160 96 Z" fill="url(#alexFace${uid})" fill-opacity="0.9"/>
-    <!-- светотень на лице -->
-    <path d="M160 96 C204 92 232 126 236 188 C238 220 235 250 228 276 C218 236 214 190 196 154 C184 130 172 110 160 96 Z" fill="${c.bgTop}" fill-opacity="0.22"/>
-    <path d="M84 188 C82 238 90 292 110 334 C124 358 140 374 160 380 C142 350 128 310 122 258 C118 216 124 170 144 128 C112 142 88 160 84 188 Z" fill="${c.blue}" fill-opacity="0.3"/>
-    <path d="M106 254 C112 280 120 304 132 322 M214 254 C208 280 200 304 188 322" fill="none" stroke="${c.blue}" stroke-width="2.2" opacity="0.52" stroke-linecap="round"/>
-    <path d="M142 292 C136 304 134 314 138 324 M178 292 C184 304 186 314 182 324" fill="none" stroke="${c.bgDeep}" stroke-width="1.8" opacity="0.3"/>
-    <!-- зачёсанные назад волосы, высокий лоб -->
-    <path d="M84 198 C74 150 92 104 134 88 C160 78 190 80 212 92 C238 108 248 150 236 200 C228 170 212 150 190 144 C174 140 158 146 144 154 C122 166 104 182 94 210 Z" fill="${c.bgDeep}" fill-opacity="0.96"/>
-    <path d="M84 198 C86 216 88 238 84 256 L76 244 C80 228 78 212 76 202 Z" fill="${c.bgDeep}" fill-opacity="0.9"/>
-    <path d="M236 198 C234 216 232 238 236 256 L244 244 C240 228 242 212 244 202 Z" fill="${c.bgDeep}" fill-opacity="0.9"/>
-    <path d="M112 124 C136 100 176 92 204 106 C178 98 144 104 120 134 Z" fill="${c.blue}" fill-opacity="0.55"/>
-    <path d="M124 112 C146 92 180 86 206 98" fill="none" stroke="${c.goldSoft}" stroke-width="2" opacity="0.28"/>
-    <!-- брови -->
-    <path d="M108 202 C122 196 138 196 150 201 M172 201 C184 196 200 196 214 202" fill="none" stroke="${c.bgDeep}" stroke-width="3.2" opacity="0.58" stroke-linecap="round"/>
-    <!-- узкие прямоугольные очки -->
-    <rect x="102" y="211" width="50" height="23" rx="7" fill="${c.bgDeep}" fill-opacity="0.97" stroke="${c.goldSoft}" stroke-width="1.7" stroke-opacity="0.62"/>
-    <rect x="168" y="211" width="50" height="23" rx="7" fill="${c.bgDeep}" fill-opacity="0.97" stroke="${c.goldSoft}" stroke-width="1.7" stroke-opacity="0.62"/>
-    <path d="M152 221 C156 217 164 217 168 221" fill="none" stroke="${c.bgDeep}" stroke-width="6"/>
-    <path d="M102 220 L90 225 M218 220 L230 225" stroke="${c.bgDeep}" stroke-width="4"/>
-    <path d="M111 217 L128 215 M177 217 L194 215" stroke="${c.bgTop}" stroke-width="2" opacity="0.26"/>
-    <!-- нос -->
-    <path d="M160 232 C159 252 155 268 149 282 C156 289 166 289 173 282" fill="none" stroke="${c.bgDeep}" stroke-width="2.8" opacity="0.58" stroke-linecap="round"/>
-    <path d="M164 238 C163 254 161 268 159 277" fill="none" stroke="${c.bgTop}" stroke-width="1.8" opacity="0.28" stroke-linecap="round"/>
-    <!-- тонкие губы и подбородок -->
-    <path d="M144 322 C152 318 168 318 176 322 C168 326 152 326 144 322 Z" fill="${c.bgDeep}" fill-opacity="0.68"/>
-    <path d="M140 320 L136 318 M180 320 L184 318" stroke="${c.bgDeep}" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
-    <path d="M150 344 C156 348 164 348 170 344" fill="none" stroke="${c.blue}" stroke-width="2" opacity="0.34" stroke-linecap="round"/>
-    <!-- контур челюсти -->
-    <path d="M110 334 C124 358 140 374 160 380 C180 374 196 358 210 334" fill="none" stroke="${c.bgDeep}" stroke-width="2.2" opacity="0.35"/>
-    <!-- гарнитура справа -->
-    <path d="M236 234 C251 240 254 262 246 280 C240 294 232 306 228 322 L222 388" fill="none" stroke="${c.goldSoft}" stroke-width="2.8" stroke-linecap="round"/>
-    <path d="M247 254 C242 260 240 268 242 276" fill="none" stroke="${c.goldSoft}" stroke-width="2" opacity="0.7"/>
-    <circle cx="245" cy="262" r="3.6" fill="${c.goldSoft}" fill-opacity="0.95"/>
-    <!-- блики -->
-    <path d="M84 188 C82 238 90 292 110 334" fill="none" stroke="${c.goldSoft}" stroke-width="2.2" opacity="0.5" stroke-linecap="round"/>
-    <path d="M236 188 C238 238 232 286 214 326" fill="none" stroke="${c.blue}" stroke-width="2.2" opacity="0.7" stroke-linecap="round"/>
-    <line x1="0" y1="154" x2="320" y2="154" stroke="${c.goldSoft}" stroke-width="1.2" stroke-dasharray="16 8 4 8" opacity="0.35"/>
-    <line x1="0" y1="336" x2="320" y2="336" stroke="${c.goldSoft}" stroke-width="1.2" stroke-dasharray="10 6 22 9" opacity="0.32"/>
-  `;
+  const icon = `
+    <path d="M 58 162
+             C 64 146 96 136 139 133
+             C 141 111 150 89 164 77
+             C 173 69 185 68 195 76
+             C 199 79 201 79 205 76
+             C 215 68 227 69 236 77
+             C 250 89 259 111 261 133
+             C 304 136 336 146 342 162
+             C 333 185 278 197 200 197
+             C 122 197 67 185 58 162 Z"
+          fill="${fill}" fill-opacity="0.11" stroke="${line}" stroke-width="3.2" stroke-opacity="0.46" stroke-linejoin="round"/>
+    <g fill="none" stroke="${line}" stroke-width="2" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 143 141 C 159 155 178 161 200 161 C 222 161 241 155 257 141"/>
+      <path d="M 196 77 C 199 83 201 83 204 77"/>
+      <path d="M 83 159 C 98 180 143 191 200 191 C 257 191 302 180 317 159"/>
+    </g>
+    <path d="M 108 216
+             L 113 214
+             L 194 214
+             C 197 214 200 216 200 220
+             C 200 216 203 214 206 214
+             L 287 214
+             L 292 216
+             L 292 225
+             C 292 229 289 232 284 232
+             L 278 232
+             C 276 252 263 271 242 271
+             C 223 271 211 259 207 242
+             C 205 235 203 232 200 232
+             C 197 232 195 235 193 242
+             C 189 259 177 271 158 271
+             C 137 271 124 252 122 232
+             L 116 232
+             C 111 232 108 229 108 225
+             Z"
+          fill="${fill}" fill-opacity="0.11" stroke="${line}" stroke-width="3" stroke-opacity="0.46" stroke-linejoin="round"/>
+    <g fill="none" stroke="${line}" stroke-width="1.9" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 130 234 C 132 250 142 262 158 262 C 174 262 186 251 190 235"/>
+      <path d="M 210 235 C 214 251 226 262 242 262 C 258 262 268 250 270 234"/>
+      <path d="M 195 228 C 197 224 203 224 205 228"/>
+    </g>`;
   // Wide — по центру обложки; tall — в свободной левой нижней области.
   const transform = wide
-    ? 'translate(437 -4) scale(1.02)'
-    : 'translate(124 548) scale(1.1)';
+    ? 'translate(240 9) scale(1.8)'
+    : 'translate(10 654) scale(1.45)';
   return `<g class="agent-smith-backdrop" aria-hidden="true">
-    ${defs}
-    <g opacity="0.26">${rain}</g>
-    <g transform="${transform}" opacity="0.42">${figure}</g>
+    <g opacity="0.8">${rain}</g>
+    <g transform="${transform}" opacity="0.9">${icon}</g>
   </g>`;
 }
 
