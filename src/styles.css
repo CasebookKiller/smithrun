@@ -22446,3 +22446,98 @@ a.race-public-item:hover {
     gap: 0.25rem;
   }
 }
+
+/* Редакционная очередь забегов */
+.race-catalog-status.is-candidate {
+  background: rgba(154, 163, 181, 0.16);
+  color: #c7ccd8;
+}
+
+.race-catalog-status.is-needs_review {
+  background: rgba(232, 168, 56, 0.16);
+  color: #e8a838;
+}
+
+.race-catalog-status.is-archived {
+  background: rgba(255, 255, 255, 0.06);
+  color: #8b93a7;
+}
+
+.race-catalog-pick,
+.race-catalog-score {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.race-catalog-pick {
+  background: rgba(232, 168, 56, 0.18);
+  color: #f1c675;
+}
+
+.race-catalog-score {
+  background: rgba(255, 255, 255, 0.08);
+  color: #aeb5c4;
+  min-width: 26px;
+  text-align: center;
+}
+
+.race-catalog-reason {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #e8a838;
+  font-size: 0.7rem;
+}
+
+.race-catalog-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.race-catalog-editor .race-catalog-note-input {
+  flex: 1 1 280px;
+  min-width: 200px;
+  font-size: 0.74rem;
+}
+
+.race-catalog-pick-btn {
+  padding: 0.34rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font: inherit;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.race-catalog-pick-btn.is-active {
+  border-color: rgba(232, 168, 56, 0.55);
+  background: rgba(232, 168, 56, 0.14);
+  color: #f1c675;
+}
+
+.race-catalog-pick-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.race-catalog-source.is-russiarunning {
+  background: rgba(232, 168, 56, 0.14);
+  color: #f1c675;
+}
+
+.race-public-note {
+  display: block;
+  margin-top: 0.2rem;
+  color: #c7ccd8;
+  font-size: 0.72rem;
+  font-style: normal;
+  line-height: 1.4;
+}

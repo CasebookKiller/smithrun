@@ -180,7 +180,10 @@ export default function RaceCalendarPage({
                           {fmtDate(item.date)}
                         </div>
                         <div className="race-public-main">
-                          <b>{item.title}</b>
+                          <b>
+                            {item.editor_pick ? '★ ' : ''}
+                            {item.title}
+                          </b>
                           <span>
                             {[item.city, item.region]
                               .filter(Boolean)
@@ -191,7 +194,13 @@ export default function RaceCalendarPage({
                               : item.event_type === 'shosse'
                                 ? ' · шоссе'
                                 : ''}
+                            {item.verified_at ? ' · проверено редакцией' : ''}
                           </span>
+                          {item.editor_note && (
+                            <em className="race-public-note">
+                              {item.editor_note}
+                            </em>
+                          )}
                         </div>
                         {item.url && (
                           <span className="race-public-link">Сайт ↗</span>

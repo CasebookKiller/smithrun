@@ -1,29 +1,36 @@
 // src/components/RaceCatalogPanel.tsx
 //
-// Owner-инструмент: предстоящие забеги из российских источников,
-// модерация и одобрение к публикации.
+// Owner-инструмент: очередь проверки предстоящих забегов, редакционные
+// заметки и модерация. Публично попадают только одобренные события.
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
 
 import {
   api,
   type RaceCatalogItem,
   type RaceCatalogStats,
+  type RaceCatalogStatus,
 } from '../api';
 import AppIcon from './AppIcon';
 
 const SOURCE_LABELS: Record<string, string> = {
+  russiarunning: 'RussiaRunning',
   marathonec: 'Марафонец',
   myrace: 'Myrace',
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'На модерации',
+const STATUS_LABELS: Record<RaceCatalogStatus, string> = {
+  candidate: 'Кандидат',
+  needs_review: 'На проверке',
   approved: 'Одобрено',
   rejected: 'Отклонено',
+  archived: 'Архив',
 };
+
+type StatusTab = 'queue' | 'approved' | 'rejected' | 'archived' | 'all';
 
 function fmtDate(date: string): string {
   const d = new Date(`${date}T00:00:00`);
@@ -36,17 +43,232 @@ function fmtDate(date: string): string {
   });
 }
 
+function itemSources(item: RaceCatalogItem): string[] {
+  const list =
+    Array.isArray(item.source_links) && item.source_links.length > 0
+      ? item.source_links.map((link) => link.source)
+      : [item.source];
+  return [...new Set(list)];
+}
+
+function RaceCatalogCard({
+  item,
+  busy,
+  onStatus,
+  onEditorial,
+}: {
+  item: RaceCatalogItem;
+  busy: boolean;
+  onStatus: (item: RaceCatalogItem, status: RaceCatalogStatus) => void;
+  onEditorial: (
+    item: RaceCatalogItem,
+    patch: { editorNote?: string | null; editorPick?: boolean }
+  ) => Promise<void>;
+}) {
+  const [note, setNote] = useState(item.editor_note ?? '');
+  const [savingNote, setSavingNote] = useState(false);
+
+  useEffect(() => {
+    setNote(item.editor_note ?? '');
+  }, [item.editor_note]);
+
+  const dirty = note.trim() !== (item.editor_note ?? '').trim();
+  const linkUrl = item.official_url ?? item.url;
+
+  const saveNote = async () => {
+    setSavingNote(true);
+    try {
+      await onEditorial(item, { editorNote: note.trim() || null });
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  const togglePick = async () => {
+    setSavingNote(true);
+    try {
+      await onEditorial(item, {
+        editorPick: !item.editor_pick,
+        editorNote: note.trim() || null,
+      });
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
+  return (
+    <article className={`race-catalog-item is-${item.status}`}>
+      <div className="race-catalog-date">
+        <span>{fmtDate(item.date)}</span>
+        <small>{item.city ?? item.region ?? '—'}</small>
+      </div>
+      <div className="race-catalog-main">
+        <div className="race-catalog-title-row">
+          {item.editor_pick && (
+            <span className="race-catalog-pick">★ Выбор редакции</span>
+          )}
+          <b>{item.title}</b>
+          {itemSources(item).map((source) => (
+            <span
+              key={source}
+              className={`race-catalog-source is-${source}`}
+            >
+              {SOURCE_LABELS[source] ?? source}
+            </span>
+          ))}
+          <span className={`race-catalog-status is-${item.status}`}>
+            {STATUS_LABELS[item.status]}
+          </span>
+          {item.status === 'candidate' && (
+            <span className="race-catalog-score" title="Приоритет проверки">
+              {item.score}
+            </span>
+          )}
+        </div>
+        <div className="race-catalog-meta">
+          {item.distances && <span>{item.distances}</span>}
+          {item.event_type && (
+            <span>
+              {item.event_type === 'trejl' ? 'трейл' : 'шоссе'}
+            </span>
+          )}
+          {item.editor_pick && <span>отобрано вручную</span>}
+          {linkUrl && (
+            <a href={linkUrl} target="_blank" rel="noreferrer">
+              Официальная страница ↗
+            </a>
+          )}
+          {item.verified_at && item.status === 'approved' && (
+            <span>проверено {item.verified_at.slice(0, 10)}</span>
+          )}
+        </div>
+        {item.needs_review_reason && (
+          <div className="race-catalog-reason">
+            <AppIcon name="info" size={14} /> {item.needs_review_reason}
+          </div>
+        )}
+        {item.missing_at && item.status !== 'archived' && (
+          <div className="race-catalog-reason">
+            Исчезло из источника {item.missing_at.slice(0, 10)}
+          </div>
+        )}
+        <div className="race-catalog-editor">
+          <InputTextarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={1}
+            autoResize
+            placeholder="Заметка редакции для сайта: почему стоит внимания"
+            aria-label="Заметка редакции"
+            className="race-catalog-note-input"
+          />
+          <button
+            type="button"
+            className={`race-catalog-pick-btn${item.editor_pick ? ' is-active' : ''}`}
+            disabled={busy || savingNote}
+            onClick={() => void togglePick()}
+          >
+            ★ Выбор редакции
+          </button>
+          <Button
+            size="small"
+            text
+            disabled={!dirty || busy || savingNote}
+            onClick={() => void saveNote()}
+          >
+            {savingNote ? 'Сохраняем…' : 'Сохранить заметку'}
+          </Button>
+        </div>
+      </div>
+      <div className="race-catalog-actions">
+        {item.status !== 'approved' && (
+          <Button
+            size="small"
+            disabled={busy}
+            onClick={() => onStatus(item, 'approved')}
+          >
+            <AppIcon name="verified" size={15} /> Одобрить
+          </Button>
+        )}
+        {item.status === 'candidate' && (
+          <>
+            <Button
+              size="small"
+              text
+              disabled={busy}
+              onClick={() => onStatus(item, 'needs_review')}
+            >
+              На проверку
+            </Button>
+            <Button
+              size="small"
+              text
+              severity="danger"
+              disabled={busy}
+              onClick={() => onStatus(item, 'rejected')}
+            >
+              Отклонить
+            </Button>
+          </>
+        )}
+        {item.status === 'needs_review' && (
+          <Button
+            size="small"
+            text
+            severity="danger"
+            disabled={busy}
+            onClick={() => onStatus(item, 'rejected')}
+          >
+            Отклонить
+          </Button>
+        )}
+        {item.status === 'approved' && (
+          <Button
+            size="small"
+            text
+            disabled={busy}
+            onClick={() => onStatus(item, 'needs_review')}
+          >
+            Снять одобрение
+          </Button>
+        )}
+        {item.status === 'rejected' && (
+          <Button
+            size="small"
+            text
+            disabled={busy}
+            onClick={() => onStatus(item, 'candidate')}
+          >
+            В очередь
+          </Button>
+        )}
+        {item.status === 'archived' && (
+          <Button
+            size="small"
+            text
+            disabled={busy}
+            onClick={() => onStatus(item, 'candidate')}
+          >
+            В очередь
+          </Button>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function RaceCatalogPanel() {
   const [items, setItems] = useState<RaceCatalogItem[]>([]);
   const [stats, setStats] = useState<RaceCatalogStats>({
-    pending: 0,
+    candidate: 0,
+    needs_review: 0,
     approved: 0,
     rejected: 0,
+    archived: 0,
+    queue: 0,
     all: 0,
   });
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'pending' | 'approved' | 'rejected'
-  >('pending');
+  const [statusFilter, setStatusFilter] = useState<StatusTab>('queue');
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
@@ -84,7 +306,7 @@ export default function RaceCatalogPanel() {
       const parts = res.results.map((r) => {
         const label = SOURCE_LABELS[r.source] ?? r.source;
         return r.ok
-          ? `${label}: найдено ${r.found}, новых ${r.inserted}, обновлено ${r.updated}`
+          ? `${label}: найдено ${r.found}, отфильтровано ${r.filtered}, новых ${r.inserted}, обновлено ${r.updated}`
           : `${label}: ошибка — ${r.error ?? 'нет связи'}`;
       });
       setNotice(parts.join(' · '));
@@ -99,7 +321,7 @@ export default function RaceCatalogPanel() {
 
   const changeStatus = async (
     item: RaceCatalogItem,
-    status: 'pending' | 'approved' | 'rejected'
+    status: RaceCatalogStatus
   ) => {
     setBusyId(item.id);
     setError(null);
@@ -115,14 +337,24 @@ export default function RaceCatalogPanel() {
     }
   };
 
-  const statusTabs: Array<{
-    key: 'pending' | 'approved' | 'rejected' | 'all';
-    label: string;
-    count: number;
-  }> = [
-    { key: 'pending', label: 'На модерации', count: stats.pending },
+  const saveEditorial = async (
+    item: RaceCatalogItem,
+    patch: { editorNote?: string | null; editorPick?: boolean }
+  ) => {
+    setError(null);
+    try {
+      await api.adminRaceCatalogUpdateEditorial(item.id, patch);
+      await load();
+    } catch {
+      setError('Не удалось сохранить редакционную заметку.');
+    }
+  };
+
+  const statusTabs: Array<{ key: StatusTab; label: string; count: number }> = [
+    { key: 'queue', label: 'Очередь на проверку', count: stats.queue },
     { key: 'approved', label: 'Одобрены', count: stats.approved },
     { key: 'rejected', label: 'Отклонены', count: stats.rejected },
+    { key: 'archived', label: 'Архив', count: stats.archived },
     { key: 'all', label: 'Все', count: stats.all },
   ];
 
@@ -130,10 +362,11 @@ export default function RaceCatalogPanel() {
     <div className="race-catalog-panel">
       <div className="knowledge-gallery-head">
         <div>
-          <b>Предстоящие забеги</b>
+          <b>Забеги: очередь редакции</b>
           <div className="account-hint">
-            События подтягиваются из календаря «Марафонца» и Myrace. Публикуются
-            только одобренные — остальные ждут модерации.
+            Сначала кандидаты попадают в очередь, а публикуются только после
+            проверки и одобрения. Отклонённые и архивные события на сайт не
+            попадают. Полезные ссылки и заметки редакции видны в карточке.
           </div>
         </div>
         <div className="knowledge-gallery-head-actions">
@@ -175,7 +408,7 @@ export default function RaceCatalogPanel() {
         <InputText
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Поиск: название, город, дистанция"
+          placeholder="Поиск: название, город, дистанция, заметка"
           aria-label="Поиск по забегам"
           className="knowledge-gallery-search"
         />
@@ -189,88 +422,20 @@ export default function RaceCatalogPanel() {
 
       {items.length === 0 && !loading ? (
         <div className="account-hint">
-          {statusFilter === 'pending'
-            ? 'На модерации пока ничего нет. Нажмите «Загрузить из источников».'
+          {statusFilter === 'queue'
+            ? 'Очередь пуста. Нажмите «Загрузить из источников», чтобы обновить кандидатов.'
             : 'В этой вкладке забегов нет.'}
         </div>
       ) : (
         <div className="race-catalog-list">
           {items.map((item) => (
-            <article
+            <RaceCatalogCard
               key={item.id}
-              className={`race-catalog-item is-${item.status}`}
-            >
-              <div className="race-catalog-date">
-                <span>{fmtDate(item.date)}</span>
-                <small>{item.city ?? item.region ?? '—'}</small>
-              </div>
-              <div className="race-catalog-main">
-                <div className="race-catalog-title-row">
-                  <b>{item.title}</b>
-                  <span className={`race-catalog-source is-${item.source}`}>
-                    {SOURCE_LABELS[item.source] ?? item.source}
-                  </span>
-                  <span className={`race-catalog-status is-${item.status}`}>
-                    {STATUS_LABELS[item.status]}
-                  </span>
-                </div>
-                <div className="race-catalog-meta">
-                  {item.distances && <span>{item.distances}</span>}
-                  {item.event_type && (
-                    <span>
-                      {item.event_type === 'trejl' ? 'трейл' : 'шоссе'}
-                    </span>
-                  )}
-                  {item.url && (
-                    <a href={item.url} target="_blank" rel="noreferrer">
-                      Источник ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-              <div className="race-catalog-actions">
-                {item.status !== 'approved' && (
-                  <Button
-                    size="small"
-                    disabled={busyId === item.id}
-                    onClick={() => void changeStatus(item, 'approved')}
-                  >
-                    <AppIcon name="verified" size={15} /> Одобрить
-                  </Button>
-                )}
-                {item.status === 'pending' && (
-                  <Button
-                    size="small"
-                    text
-                    severity="danger"
-                    disabled={busyId === item.id}
-                    onClick={() => void changeStatus(item, 'rejected')}
-                  >
-                    Отклонить
-                  </Button>
-                )}
-                {item.status === 'approved' && (
-                  <Button
-                    size="small"
-                    text
-                    disabled={busyId === item.id}
-                    onClick={() => void changeStatus(item, 'pending')}
-                  >
-                    Снять одобрение
-                  </Button>
-                )}
-                {item.status === 'rejected' && (
-                  <Button
-                    size="small"
-                    text
-                    disabled={busyId === item.id}
-                    onClick={() => void changeStatus(item, 'pending')}
-                  >
-                    Вернуть в ожидание
-                  </Button>
-                )}
-              </div>
-            </article>
+              item={item}
+              busy={busyId === item.id}
+              onStatus={(row, status) => void changeStatus(row, status)}
+              onEditorial={saveEditorial}
+            />
           ))}
         </div>
       )}

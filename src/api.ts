@@ -87,29 +87,58 @@ export interface KnowledgeInput {
   socialText: string;
 }
 
+export type RaceCatalogStatus =
+  | 'candidate'
+  | 'needs_review'
+  | 'approved'
+  | 'rejected'
+  | 'archived';
+
+export interface RaceSourceLink {
+  source: string;
+  external_id: string;
+  url: string | null;
+}
+
 export interface RaceCatalogItem {
   id: string;
   source: string;
   external_id: string;
   title: string;
   date: string;
+  date_end: string | null;
   city: string | null;
   region: string | null;
   distances: string | null;
   event_type: string | null;
   url: string | null;
-  status: 'pending' | 'approved' | 'rejected';
+  official_url: string | null;
+  status: RaceCatalogStatus;
+  source_links: RaceSourceLink[];
+  fingerprint: string | null;
+  editor_note: string | null;
+  editor_pick: boolean;
+  score: number;
+  verified_at: string | null;
+  verified_by: string | null;
+  needs_review_reason: string | null;
   approved_at: string | null;
   rejected_at: string | null;
   fetched_at: string;
+  last_seen_at: string | null;
+  missing_at: string | null;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface RaceCatalogStats {
-  pending: number;
+  candidate: number;
+  needs_review: number;
   approved: number;
   rejected: number;
+  archived: number;
+  queue: number;
   all: number;
 }
 
@@ -117,6 +146,7 @@ export interface RaceCatalogFetchResult {
   source: string;
   ok: boolean;
   found: number;
+  filtered: number;
   inserted: number;
   updated: number;
   error?: string;
@@ -132,6 +162,9 @@ export interface PublicRaceItem {
   event_type: string | null;
   url: string | null;
   source: string;
+  editor_note: string | null;
+  editor_pick: boolean;
+  verified_at: string | null;
 }
 
 export interface Tag {
@@ -4412,13 +4445,26 @@ export const api = {
   },
   async adminRaceCatalogSetStatus(
     id: string,
-    status: 'pending' | 'approved' | 'rejected'
+    status: RaceCatalogStatus,
+    reason?: string | null
   ) {
     return request<{ ok: true; item: RaceCatalogItem }>(
       `/admin/race-catalog/${encodeURIComponent(id)}`,
       {
         method: 'PUT',
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, reason: reason ?? null }),
+      }
+    );
+  },
+  async adminRaceCatalogUpdateEditorial(
+    id: string,
+    patch: { editorNote?: string | null; editorPick?: boolean }
+  ) {
+    return request<{ ok: true; item: RaceCatalogItem }>(
+      `/admin/race-catalog/${encodeURIComponent(id)}/editorial`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(patch),
       }
     );
   },

@@ -625,11 +625,21 @@ try {
 const raceRows = races
   .map((item) => {
     const place = [item.city, item.region].filter(Boolean).join(', ') || 'Россия';
-    const meta = [place, item.distances].filter(Boolean).join(' · ');
+    const meta = [
+      place,
+      item.distances,
+      item.verified_at ? 'проверено редакцией' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const label = `${item.editor_pick ? '★ ' : ''}${item.title}`;
     const title = item.url
-      ? `<a href="${esc(item.url)}">${esc(item.title)}</a>`
-      : esc(item.title);
-    return `<li><b>${fmtDate(item.date)}</b> — ${title}<br><span>${esc(meta)}</span></li>`;
+      ? `<a href="${esc(item.url)}">${esc(label)}</a>`
+      : esc(label);
+    const note = item.editor_note
+      ? `<br><em>${esc(item.editor_note)}</em>`
+      : '';
+    return `<li><b>${fmtDate(item.date)}</b> — ${title}${note}<br><span>${esc(meta)}</span></li>`;
   })
   .join('\n');
 const racesBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main">
