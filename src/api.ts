@@ -185,6 +185,7 @@ export interface SocialDiscoveryStats {
   all: number;
   byStatus: Record<string, number>;
   byPlatform: Record<string, number>;
+  friendsEdges?: number;
   capabilities: {
     vkUserToken: boolean;
     vkUserMeta?: {
@@ -4674,6 +4675,25 @@ export const api = {
       redirectUri: string;
       appConfigured: boolean;
     }>('/admin/social/vk/status');
+  },
+  async adminSocialSyncFriends(limit = 10, maxFriends = 100) {
+    return request<{
+      ok: true;
+      result: {
+        accountsProcessed: number;
+        mutual: number;
+        skipped: number;
+        edgesFound: number;
+        edgesAdded: number;
+        candidatesAdded: number;
+        candidatesUpdated: number;
+        errors: Array<{ id: string; title: string | null; error: string }>;
+      };
+      stats: SocialDiscoveryStats;
+    }>('/admin/social/vk/sync-friends', {
+      method: 'POST',
+      body: JSON.stringify({ limit, maxFriends }),
+    });
   },
   async adminSocialVkOAuthStart() {
     return request<{ ok: true; url: string; redirectUri: string }>(

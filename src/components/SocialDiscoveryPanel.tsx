@@ -21,6 +21,7 @@ import { isVkMiniApp } from '../lib/miniApp';
 const SOURCE_LABELS: Record<string, string> = {
   probeg_clubs: 'клубы ПроБЕГ',
   vk_search: 'поиск VK',
+  vk_friends: 'друзья подписанных',
   manual: 'вручную',
 };
 
@@ -387,6 +388,32 @@ export default function SocialDiscoveryPanel() {
     }
   };
 
+  const syncFriends = async () => {
+    setBusy('sync-friends');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialSyncFriends(10, 100);
+      apply(res.stats);
+      const r = res.result;
+      setNotice(
+        `Друзья: обработано ${r.accountsProcessed}, взаимных ${r.mutual}, связей найдено ${r.edgesFound}, новых ${r.candidatesAdded}${
+          r.errors.length ? `, ошибок ${r.errors.length}` : ''
+        }`
+      );
+      await load();
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'vk_user_token_required'
+          ? 'Нужен рабочий VK API токен.'
+          : 'Не удалось обойти друзей подписанных.'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const exportManual = async () => {
     setBusy('export');
     setError(null);
@@ -602,6 +629,20 @@ export default function SocialDiscoveryPanel() {
           <Button
             size="small"
             outlined
+            disabled={busy != null || !vkApiReady}
+            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
+            onClick={() => void syncFriends()}
+          >
+            <AppIcon name="diversity_3" size={16} />
+            <span>
+              {busy === 'sync-friends'
+                ? 'Обходим друзей…'
+                : 'Обойти друзей подписанных'}
+            </span>
+          </Button>
+          <Button
+            size="small"
+            outlined
             disabled={busy != null}
             onClick={() => void exportManual()}
           >
@@ -665,6 +706,9 @@ export default function SocialDiscoveryPanel() {
           <span>
             Не подписываться:{' '}
             <b>{stats?.byStatus.rejected ?? 0}</b>
+          </span>
+          <span>
+            Связи друзей: <b>{stats?.friendsEdges ?? 0}</b>
           </span>
           <span>
             VK: <b>{stats?.byPlatform.vk ?? 0}</b>
