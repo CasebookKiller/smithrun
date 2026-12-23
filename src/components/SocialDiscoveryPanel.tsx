@@ -254,7 +254,7 @@ export default function SocialDiscoveryPanel() {
     setError(null);
     setNotice(null);
     try {
-      if (item.platform === 'vk' && vkApiReady) {
+      if (item.platform === 'vk' && vkApiReady && item.kind === 'club') {
         const res = await api.adminSocialFollow(item.id);
         apply(res.stats);
         setNotice(`Подписка отправлена: ${item.title ?? item.handle}`);
@@ -278,7 +278,9 @@ export default function SocialDiscoveryPanel() {
             ? 'Дневной лимит подписок исчерпан (50).'
             : code === 'follow_manual_only'
               ? 'Для этой площадки автоподписка недоступна — открой профиль вручную.'
-              : 'Не удалось подписаться. Проверь токен и попробуй ещё раз.'
+              : code === 'vk_friends_add_unavailable'
+                ? 'VK больше не позволяет добавлять друзей через API — открой профиль, подпишись вручную и нажми «Подписался».'
+                : 'Не удалось подписаться. Проверь токен и попробуй ещё раз.'
       );
     } finally {
       setBusy(null);
@@ -1291,7 +1293,9 @@ export default function SocialDiscoveryPanel() {
                         disabled={busy === item.id}
                         onClick={() => void followOne(item)}
                       >
-                        {item.platform === 'vk' && vkApiReady
+                        {item.platform === 'vk' &&
+                        vkApiReady &&
+                        item.kind === 'club'
                           ? 'Подписаться'
                           : 'Подписался'}
                       </Button>
