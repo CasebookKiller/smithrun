@@ -562,6 +562,70 @@ function chartInterval() {
   );
 }
 
+function chartVdot() {
+  const vdot = 45;
+  const zones = [
+    { key: 'E', label: 'лёгкий', min: 59, max: 74, color: C.green },
+    { key: 'M', label: 'марафонский', min: 75, max: 84, color: C.blue },
+    { key: 'T', label: 'пороговый', min: 83, max: 88, color: C.gold },
+    { key: 'I', label: 'интервалы', min: 97, max: 100, color: C.red },
+    { key: 'R', label: 'повторения', min: 105, max: 110, color: '#c58ee8' },
+  ];
+  const speedForVo2 = (target) => {
+    const a = 0.000104;
+    const b = 0.182258;
+    const c = -(4.6 + target);
+    return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+  };
+  const paceAt = (pct) => 60000 / speedForVo2((vdot * pct) / 100);
+
+  const left = 166;
+  const right = W - 40;
+  const top = PAD.top + 38;
+  const bottom = H - PAD.bottom + 6;
+  const paceMin = 3.5 * 60; // 3:30 — быстрее всего
+  const paceMax = 6.7 * 60; // 6:42 — медленнее всего
+  const x = (sec) =>
+    left + ((sec - paceMin) / (paceMax - paceMin)) * (right - left);
+  const rowH = (bottom - top) / zones.length;
+  const barH = 26;
+
+  let grid = '';
+  for (const sec of [3.5, 4, 4.5, 5, 5.5, 6, 6.5].map((m) => m * 60)) {
+    grid += `<line x1="${x(sec)}" y1="${top - 6}" x2="${x(sec)}" y2="${bottom}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="2 5"/>`;
+    grid += `<text x="${x(sec)}" y="${bottom + 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${fmtPace(sec)}</text>`;
+  }
+  grid += `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="${C.axis}" stroke-width="1"/>`;
+  grid += `<text x="${(left + right) / 2}" y="${bottom + 36}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">темп, мин/км</text>`;
+
+  let rows = '';
+  zones.forEach((zone, index) => {
+    const cy = top + rowH * index + rowH / 2;
+    const fast = paceAt(zone.max);
+    const slow = paceAt(zone.min);
+    const bx = x(fast);
+    const bw = Math.max(6, x(slow) - bx);
+    rows += `<text x="${left - 14}" y="${cy - 2}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="end">${zone.key} — ${esc(zone.label)}</text>`;
+    rows += `<text x="${left - 14}" y="${cy + 13}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9" text-anchor="end">${zone.min}–${zone.max}% VDOT</text>`;
+    rows += `<rect x="${bx.toFixed(1)}" y="${(cy - barH / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${barH}" rx="6" fill="${zone.color}" opacity="0.88"/>`;
+    const range = `${fmtPace(fast)}–${fmtPace(slow)}`;
+    if (bw < 78) {
+      rows += `<text x="${(bx + bw + 8).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="10" font-weight="600" text-anchor="start">${range}</text>`;
+    } else {
+      rows += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#14161b" font-family="system-ui, sans-serif" font-size="10" font-weight="700" text-anchor="middle">${range}</text>`;
+    }
+  });
+
+  return svg(
+    frame(
+      'Темпы по VDOT 45: пять тренировочных зон',
+      'Границы зон по формуле Дэниелса; с ростом VDOT вся лестница сдвигается к быстрым темпам.'
+    ) +
+      grid +
+      rows
+  );
+}
+
 await mkdir(OUT, { recursive: true });
 const files = {
   'model-pace-distance.svg': chartPace(),
@@ -573,6 +637,7 @@ const files = {
   'model-critical-speed.svg': chartCriticalSpeed(),
   'model-prior.svg': chartPrior(),
   'model-readiness.svg': chartReadiness(),
+  'model-vdot-paces.svg': chartVdot(),
 };
 for (const [name, content] of Object.entries(files)) {
   await writeFile(`${OUT}${name}`, content, 'utf8');
