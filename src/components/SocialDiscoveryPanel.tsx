@@ -83,6 +83,13 @@ export default function SocialDiscoveryPanel() {
   const [gender, setGender] = useState(savedFilters.gender);
   const [query, setQuery] = useState(savedFilters.query);
   const [vkQuery, setVkQuery] = useState('беговой клуб');
+  const [vkOnlyNew, setVkOnlyNew] = useState(() => {
+    try {
+      return localStorage.getItem('smithrun_vk_only_new') !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [manualText, setManualText] = useState('');
   const [vkToken, setVkToken] = useState('');
   const [vkOauthUrl, setVkOauthUrl] = useState<string | null>(null);
@@ -146,6 +153,14 @@ export default function SocialDiscoveryPanel() {
   }, [status, platform, gender, query]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem('smithrun_vk_only_new', vkOnlyNew ? '1' : '0');
+    } catch {
+      /* localStorage может быть недоступен */
+    }
+  }, [vkOnlyNew]);
+
+  useEffect(() => {
     void load();
   }, [load]);
 
@@ -184,6 +199,7 @@ export default function SocialDiscoveryPanel() {
       const res = await api.adminSocialDiscover({
         source,
         query: source === 'vk_search' ? vkQuery : undefined,
+        onlyNew: source === 'vk_search' ? vkOnlyNew : undefined,
         text: source === 'manual' ? manualText : undefined,
       });
       apply(res.stats);
@@ -1028,6 +1044,20 @@ export default function SocialDiscoveryPanel() {
                   onChange={(e) => setVkQuery(e.target.value)}
                   placeholder="Например: беговой клуб или бег Москва"
                 />
+                <div className="social-switch-row social-only-new">
+                  <div className="social-switch-text">
+                    <b>Только новые</b>
+                    <span>
+                      Пропускать аккаунты, которые уже есть в базе, — в том
+                      числе подписанные и отклонённые
+                    </span>
+                  </div>
+                  <InputSwitch
+                    checked={vkOnlyNew}
+                    onChange={(event) => setVkOnlyNew(Boolean(event.value))}
+                    aria-label="Только новые аккаунты"
+                  />
+                </div>
               </div>
             )}
 

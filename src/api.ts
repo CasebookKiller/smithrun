@@ -4706,6 +4706,7 @@ export const api = {
     source: 'probeg_clubs' | 'manual' | 'vk_search';
     text?: string;
     query?: string;
+    onlyNew?: boolean;
   }) {
     return request<{
       ok: true;
