@@ -193,9 +193,7 @@ export default function SocialDiscoveryPanel() {
       } else {
         const res = await api.adminSocialUpdate(item.id, { status: 'followed' });
         apply(res.stats);
-        setNotice(
-          `Отмечено как подписанное: ${item.title ?? item.handle}. Открой профиль и подпишись.`
-        );
+        setNotice(`Подписка отмечена: ${item.title ?? item.handle}.`);
         setItems((prev) =>
           prev.map((row) => (row.id === item.id ? res.item : row))
         );
