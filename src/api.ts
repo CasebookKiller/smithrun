@@ -184,7 +184,10 @@ export interface SocialDiscoveryStats {
   all: number;
   byStatus: Record<string, number>;
   byPlatform: Record<string, number>;
-  capabilities: { vkUserToken: boolean };
+  capabilities: {
+    vkUserToken: boolean;
+    vkUserMeta?: { userId?: string | null; name?: string | null } | null;
+  };
 }
 
 export interface PublicRaceItem {
@@ -4647,6 +4650,48 @@ export const api = {
     }>(`/admin/social/${encodeURIComponent(id)}/follow`, {
       method: 'POST',
     });
+  },
+  async adminSocialVkStatus() {
+    return request<{
+      ok: true;
+      configured: boolean;
+      meta: { userId?: string | null; name?: string | null } | null;
+      redirectUri: string;
+      appConfigured: boolean;
+    }>('/admin/social/vk/status');
+  },
+  async adminSocialVkOAuthStart() {
+    return request<{ ok: true; url: string; redirectUri: string }>(
+      '/admin/social/vk/oauth/start',
+      { method: 'POST' }
+    );
+  },
+  async adminSocialVkSaveToken(token: string) {
+    return request<{ ok: true; stats: SocialDiscoveryStats }>(
+      '/admin/social/vk/token',
+      { method: 'PUT', body: JSON.stringify({ token }) }
+    );
+  },
+  async adminSocialVkClearToken() {
+    return request<{ ok: true; stats: SocialDiscoveryStats }>(
+      '/admin/social/vk/token',
+      { method: 'DELETE' }
+    );
+  },
+  async adminSocialExport(platforms = 'instagram,telegram') {
+    return request<{
+      ok: true;
+      items: Array<{
+        id: string;
+        platform: string;
+        url: string;
+        title: string | null;
+        city: string | null;
+        status: string;
+        score: number;
+      }>;
+      text: string;
+    }>(`/admin/social/export?platforms=${encodeURIComponent(platforms)}`);
   },
   async adminSocialFollowApproved(limit = 10) {
     return request<{

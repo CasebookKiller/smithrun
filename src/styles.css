@@ -23599,3 +23599,48 @@ a.race-public-item:hover {
     grid-column: 1 / -1;
   }
 }
+
+.social-vk-box {
+  margin: 0.7rem 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.social-vk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  color: #eef0f4;
+  font-size: 0.82rem;
+}
+
+.social-vk-row,
+.social-vk-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.social-vk-manual input {
+  flex: 1 1 260px;
+  min-height: 34px;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.social-vk-redirect {
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+  overflow-wrap: anywhere;
+}
+
+.social-vk-redirect code {
+  color: #f1c675;
+}

@@ -55,6 +55,13 @@ export default function SocialDiscoveryPanel() {
   const [query, setQuery] = useState('');
   const [vkQuery, setVkQuery] = useState('бег Москва');
   const [manualText, setManualText] = useState('');
+  const [vkToken, setVkToken] = useState('');
+  const [vkStatus, setVkStatus] = useState<{
+    configured: boolean;
+    meta: { userId?: string | null; name?: string | null } | null;
+    redirectUri: string;
+    appConfigured: boolean;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +91,24 @@ export default function SocialDiscoveryPanel() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    api
+      .adminSocialVkStatus()
+      .then((res) => setVkStatus(res))
+      .catch(() => undefined);
+    const hash = window.location.hash;
+    if (hash.includes('vk_token=ok')) {
+      setNotice('VK_USER_TOKEN получен и сохранён.');
+    } else if (hash.includes('vk_token=error')) {
+      const params = new URLSearchParams(hash.split('?')[1] ?? '');
+      setError(
+        `Не удалось получить VK-токен${
+          params.get('vk_reason') ? `: ${params.get('vk_reason')}` : ''
+        }.`
+      );
+    }
+  }, []);
 
   const discover = async (
     source: 'probeg_clubs' | 'race_links' | 'manual' | 'vk_search'
@@ -209,6 +234,95 @@ export default function SocialDiscoveryPanel() {
     }
   };
 
+  const refreshAfterVk = async (nextStats?: SocialDiscoveryStats) => {
+    if (nextStats) apply(nextStats);
+    const res = await api.adminSocialVkStatus().catch(() => null);
+    if (res) setVkStatus(res);
+  };
+
+  const startVkOAuth = async () => {
+    setBusy('vk-oauth');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialVkOAuthStart();
+      if (res.redirectUri) {
+        setVkStatus((prev) =>
+          prev ? { ...prev, redirectUri: res.redirectUri } : prev
+        );
+      }
+      window.location.href = res.url;
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'vk_oauth_not_configured'
+          ? 'VK OAuth не настроен: проверь VK_APP_ID и VK_APP_SECRET на сервере.'
+          : 'Не удалось начать авторизацию VK.'
+      );
+      setBusy(null);
+    }
+  };
+
+  const saveManualVk = async () => {
+    const token = vkToken.trim();
+    if (!token) return;
+    setBusy('vk-token');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialVkSaveToken(token);
+      setVkToken('');
+      apply(res.stats);
+      await refreshAfterVk(res.stats);
+      setNotice('VK_USER_TOKEN проверен и сохранён.');
+    } catch {
+      setError('Токен не принят VK. Проверь, что он действует и скопирован целиком.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const clearVk = async () => {
+    setBusy('vk-token');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialVkClearToken();
+      apply(res.stats);
+      await refreshAfterVk(res.stats);
+      setNotice('VK_USER_TOKEN удалён.');
+    } catch {
+      setError('Не удалось удалить VK-токен.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const exportManual = async () => {
+    setBusy('export');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialExport('instagram,telegram');
+      const blob = new Blob([res.text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'smithrun-social-links.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setNotice(
+        `Список ссылок для ручной подписки: ${res.items.length} аккаунтов (файл smithrun-social-links.txt).`
+      );
+    } catch {
+      setError('Не удалось выгрузить список ссылок.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const vkReady = stats?.capabilities.vkUserToken === true;
 
   return (
@@ -229,6 +343,70 @@ export default function SocialDiscoveryPanel() {
           с правами <code>friends, groups</code>. Для Instagram и Telegram
           автоподписка недоступна через официальный API — такие аккаунты
           ставятся в очередь и отмечаются вручную.
+        </div>
+
+        <div className="social-vk-box">
+          <div className="social-vk-head">
+            <b>VK_USER_TOKEN</b>
+            <span className={`social-status${vkReady ? ' is-approved' : ''}`}>
+              {vkReady
+                ? `подключён${
+                    stats?.capabilities.vkUserMeta?.name
+                      ? ` · ${stats.capabilities.vkUserMeta.name}`
+                      : ''
+                  }`
+                : 'не подключён'}
+            </span>
+          </div>
+          <div className="account-hint">
+            Токен хранится в базе в зашифрованном виде. Для автоподписки нужны
+            права <code>friends</code> и <code>groups</code>.
+          </div>
+          <div className="social-vk-row">
+            <Button
+              size="small"
+              disabled={busy != null}
+              onClick={() => void startVkOAuth()}
+            >
+              <AppIcon name="login" size={16} />
+              <span>
+                {busy === 'vk-oauth' ? 'Переходим в VK…' : 'Получить через VK ID'}
+              </span>
+            </Button>
+            {vkReady && (
+              <Button
+                size="small"
+                text
+                severity="danger"
+                disabled={busy != null}
+                onClick={() => void clearVk()}
+              >
+                Удалить токен
+              </Button>
+            )}
+          </div>
+          {vkStatus?.redirectUri && (
+            <div className="social-vk-redirect">
+              Redirect URI для приложения VK:{' '}
+              <code>{vkStatus.redirectUri}</code>
+            </div>
+          )}
+          <div className="social-vk-manual">
+            <InputText
+              type="password"
+              value={vkToken}
+              onChange={(e) => setVkToken(e.target.value)}
+              placeholder="Или вставить готовый VK user token"
+            />
+            <Button
+              size="small"
+              outlined
+              disabled={busy != null || !vkToken.trim()}
+              onClick={() => void saveManualVk()}
+            >
+              Сохранить токен
+            </Button>
+          </div>
         </div>
 
         <div className="social-actions">
@@ -277,6 +455,19 @@ export default function SocialDiscoveryPanel() {
               {busy === 'follow-approved'
                 ? 'Подписываемся…'
                 : 'Подписаться на одобренные'}
+            </span>
+          </Button>
+          <Button
+            size="small"
+            outlined
+            disabled={busy != null}
+            onClick={() => void exportManual()}
+          >
+            <AppIcon name="download" size={16} />
+            <span>
+              {busy === 'export'
+                ? 'Готовим файл…'
+                : 'Скачать Instagram + Telegram'}
             </span>
           </Button>
         </div>
