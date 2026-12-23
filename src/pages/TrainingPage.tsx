@@ -3,7 +3,13 @@
 // «Тренировки»: параметры атлета, общий план подготовки и пробежки Zepp.
 // Список листается из базы, детали пробежки (пульс, темп, сплиты) — по запросу.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
@@ -39,6 +45,34 @@ import { fmtDay, fmtShort, km } from '../lib/format';
 import { learnPath } from '../lib/router';
 import { haptic } from '../lib/haptics';
 import LogoSpinner from '../components/LogoSpinner';
+
+async function fileToPhotoDataUrl(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('image_load_failed'));
+      el.src = url;
+    });
+    const maxSide = 2400;
+    const scale = Math.min(
+      1,
+      maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1)
+    );
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas_unavailable');
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export type TrainingTab =
   | 'plan'
@@ -267,6 +301,11 @@ export default function TrainingPage({
   const streamRunningRef = useRef(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [periodCardOpen, setPeriodCardOpen] = useState(false);
+  const runPhotoInputRef = useRef<HTMLInputElement>(null);
+  const [runPhotoUrl, setRunPhotoUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
   const rpeRun = rpeFor
@@ -490,11 +529,29 @@ export default function TrainingPage({
     setDetail(null);
     setDetailError(null);
     setDetailLoading(true);
+    setPhotoNotice(null);
+    setPhotoError(null);
+    setRunPhotoUrl((prev) => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
     try {
       const res = await api.trainingRunDetail(run.trackId);
       setDetail(res);
       if (res.error) {
         setDetailError('Детали пробежки временно недоступны.');
+      }
+      if (isOwner) {
+        void api
+          .trainingRunPhoto(run.trackId)
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            setRunPhotoUrl((prev) => {
+              if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+              return url;
+            });
+          })
+          .catch(() => undefined);
       }
     } catch {
       setDetailError('Не удалось загрузить детали пробежки.');
@@ -509,6 +566,75 @@ export default function TrainingPage({
     setDetailError(null);
     setShoeNotice(null);
     setCardOpen(false);
+    setPhotoNotice(null);
+    setPhotoError(null);
+    setRunPhotoUrl((prev) => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+  };
+
+  const handleRunPhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !detail) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Нужен файл изображения (JPG или PNG).');
+      return;
+    }
+    setPhotoBusy(true);
+    setPhotoError(null);
+    setPhotoNotice(null);
+    try {
+      const dataUrl = await fileToPhotoDataUrl(file);
+      const trackId = detail.summary.trackId;
+      const res = await api.uploadTrainingRunPhoto(
+        trackId,
+        dataUrl,
+        new Date(file.lastModified || Date.now()).toISOString()
+      );
+      setRunPhotoUrl((prev) => {
+        if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return dataUrl;
+      });
+      const pub = res.publication;
+      if (res.publishError) {
+        setPhotoError(
+          `Фото добавлено, но карточки в VK не поставлены в очередь: ${res.publishError}`
+        );
+      } else if (pub?.status === 'queued') {
+        const mins = pub.scheduledAt
+          ? Math.max(
+              0,
+              Math.round((Date.parse(pub.scheduledAt) - Date.now()) / 60000)
+            )
+          : null;
+        setPhotoNotice(
+          `Фото добавлено. В VK уйдут карточки 4:5${
+            pub.cards?.length ? ` (${pub.cards.join(', ')})` : ''
+          } и история 9:16${mins ? ` — через ${mins} мин.` : '.'}`
+        );
+      } else if (pub?.status === 'already_published') {
+        setPhotoNotice(
+          'Фото добавлено. Пробежка уже опубликована в VK — повторно не отправляю.'
+        );
+      } else if (pub?.status === 'skipped' && pub.reason === 'autopost_disabled') {
+        setPhotoNotice(
+          'Фото добавлено. Автопубликация в VK выключена в ЛК → Соцсети.'
+        );
+      } else {
+        setPhotoNotice('Фото добавлено.');
+      }
+    } catch (err) {
+      const code = (err as { message?: string }).message;
+      setPhotoError(
+        code === 'bad_photo'
+          ? 'Не удалось обработать фото (слишком большое или неподдерживаемый формат).'
+          : 'Не удалось загрузить фото пробежки.'
+      );
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   const changeDetailShoe = async (shoeId: string) => {
@@ -977,9 +1103,46 @@ export default function TrainingPage({
                   <AppIcon name="share" size={16} />
                   Карточка для соцсетей
                 </Button>
+                <Button
+                  size="small"
+                  outlined
+                  disabled={photoBusy}
+                  onClick={() => runPhotoInputRef.current?.click()}
+                >
+                  <AppIcon name="add_photo_alternate" size={16} />
+                  <span>
+                    {photoBusy
+                      ? 'Загружаем фото…'
+                      : runPhotoUrl
+                        ? 'Заменить фото'
+                        : 'Фото пробежки'}
+                  </span>
+                </Button>
+                <input
+                  ref={runPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(event) => void handleRunPhotoChange(event)}
+                />
                 <span className="prep-hint">
-                  Сторис и лента из данных пробежки
+                  Фото для карточек и автопубликации в VK
                 </span>
+              </div>
+            )}
+            {isOwner && runPhotoUrl && (
+              <div className="run-detail-photo">
+                <img src={runPhotoUrl} alt="Фото пробежки" />
+              </div>
+            )}
+            {isOwner && photoNotice && (
+              <div className="account-notice run-detail-photo-msg">
+                {photoNotice}
+              </div>
+            )}
+            {isOwner && photoError && (
+              <div className="account-error run-detail-photo-msg">
+                {photoError}
               </div>
             )}
             <div className="run-detail-stats">
@@ -1686,6 +1849,7 @@ export default function TrainingPage({
         visible={cardOpen && detail != null}
         onHide={() => setCardOpen(false)}
         run={detail}
+        initialPhotoSrc={runPhotoUrl}
         allowHideLogo={isOwner || proAccess || !proPlansEnabled}
       />
 

@@ -181,6 +181,66 @@ export interface SocialAccount {
   updated_at: string;
 }
 
+export interface VkAutopostSettings {
+  enabled: boolean;
+  runCards: boolean;
+  weekly: boolean;
+  monthly: boolean;
+  wall: boolean;
+  story: boolean;
+  delayMinutes: number;
+  publishHour: number;
+}
+
+export interface VkAutopostOverview {
+  ok: true;
+  settings: VkAutopostSettings;
+  recentRuns: Array<{
+    id: string;
+    trackId: string;
+    date: string;
+    distanceKm: number | null;
+    status: string;
+    scheduledAt: string;
+    sentAt: string | null;
+    wallStatus: string | null;
+    wallError: string | null;
+    storyStatus: string | null;
+    storyError: string | null;
+    wallPostId: string | null;
+  }>;
+  recentPeriods: Array<{
+    id: string;
+    kind: string;
+    periodKey: string;
+    label: string;
+    status: string;
+    scheduledAt: string;
+    sentAt: string | null;
+    wallStatus: string | null;
+    wallError: string | null;
+    storyStatus: string | null;
+    storyError: string | null;
+  }>;
+}
+
+export interface RunPhotoInfo {
+  trackId: string;
+  mime: string;
+  bytes: number;
+  takenAt: string;
+  uploadedAt: string;
+}
+
+export interface RunPublicationInfo {
+  status: 'queued' | 'already_published' | 'skipped';
+  reason?: string;
+  publicationId?: string;
+  scheduledAt?: string;
+  cards?: string[];
+  scheduledCount?: number;
+}
+
 export interface SocialDiscoveryStats {
   all: number;
   byStatus: Record<string, number>;
@@ -2348,6 +2408,18 @@ export function getToken(): string | null {
 export function setToken(token: string | null): void {
   if (token) localStorage.setItem(TOKEN_KEY, token);
   else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function requestBlob(path: string): Promise<Blob> {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  if (!res.ok) {
+    if (res.status === 401) setToken(null);
+    throw new ApiError(res.status, `HTTP ${res.status}`, null);
+  }
+  return res.blob();
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -4693,6 +4765,62 @@ export const api = {
     }>('/admin/social/vk/sync-friends', {
       method: 'POST',
       body: JSON.stringify({ limit, maxFriends }),
+    });
+  },
+  async adminSocialVkAutopost() {
+    return request<VkAutopostOverview>('/admin/social/vk/autopost');
+  },
+  async saveAdminSocialVkAutopost(patch: Partial<VkAutopostSettings>) {
+    return request<{ ok: true; settings: VkAutopostSettings }>(
+      '/admin/social/vk/autopost',
+      { method: 'PUT', body: JSON.stringify(patch) }
+    );
+  },
+  async adminSocialVkPublishPeriod(
+    kind: 'week' | 'month',
+    anchor?: string
+  ) {
+    return request<{ ok: true; kind: string; queued: boolean; periodKey: string }>(
+      '/admin/social/vk/autopost/period',
+      {
+        method: 'POST',
+        body: JSON.stringify({ kind, anchor }),
+      }
+    );
+  },
+  async adminSocialVkPublishRun(trackId: string, force = true) {
+    return request<{ ok: true; publication: RunPublicationInfo }>(
+      `/admin/social/vk/autopost/run/${encodeURIComponent(trackId)}`,
+      { method: 'POST', body: JSON.stringify({ force }) }
+    );
+  },
+  async trainingRunPhoto(trackId: string) {
+    return requestBlob(`/training/runs/${encodeURIComponent(trackId)}/photo`);
+  },
+  async uploadTrainingRunPhoto(
+    trackId: string,
+    dataUrl: string,
+    takenAt?: string | null
+  ) {
+    return request<{
+      ok: true;
+      photo: RunPhotoInfo;
+      publication: RunPublicationInfo | null;
+      publishError?: string | null;
+    }>(`/training/runs/${encodeURIComponent(trackId)}/photo`, {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl, takenAt: takenAt ?? null }),
+    });
+  },
+  async uploadTrainingRunPhotoAuto(dataUrl: string, takenAt?: string | null) {
+    return request<{
+      ok: true;
+      photo: RunPhotoInfo;
+      matchedBy: string;
+      publication: RunPublicationInfo | null;
+    }>('/training/runs/photo/auto', {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl, takenAt: takenAt ?? null }),
     });
   },
   async adminSocialVkOAuthStart() {

@@ -1593,11 +1593,13 @@ export default function ShareCardDialog({
   onHide,
   run,
   allowHideLogo = false,
+  initialPhotoSrc = null,
 }: {
   visible: boolean;
   onHide: () => void;
   run: TrainingRunDetail | null;
   allowHideLogo?: boolean;
+  initialPhotoSrc?: string | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -1767,6 +1769,21 @@ export default function ShareCardDialog({
       }
     }
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible || !initialPhotoSrc) return;
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      setPhoto(img);
+      setBgChoice('custom');
+    };
+    img.src = initialPhotoSrc;
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, initialPhotoSrc]);
 
   useEffect(
     () => () => {

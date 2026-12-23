@@ -13,6 +13,8 @@ import {
   api,
   type SocialAccount,
   type SocialDiscoveryStats,
+  type VkAutopostOverview,
+  type VkAutopostSettings,
 } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
@@ -87,6 +89,9 @@ export default function SocialDiscoveryPanel() {
     appConfigured: boolean;
   } | null>(null);
   const vkMini = isVkMiniApp();
+  const [autopost, setAutopost] = useState<VkAutopostOverview | null>(null);
+  const [autopostSettings, setAutopostSettings] =
+    useState<VkAutopostSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +142,13 @@ export default function SocialDiscoveryPanel() {
     api
       .adminSocialVkStatus()
       .then((res) => setVkStatus(res))
+      .catch(() => undefined);
+    api
+      .adminSocialVkAutopost()
+      .then((res) => {
+        setAutopost(res);
+        setAutopostSettings(res.settings);
+      })
       .catch(() => undefined);
     const hash = window.location.hash;
     if (hash.includes('vk_token=ok')) {
@@ -414,6 +426,40 @@ export default function SocialDiscoveryPanel() {
     }
   };
 
+  const updateAutopost = async (patch: Partial<VkAutopostSettings>) => {
+    if (!autopostSettings) return;
+    setAutopostSettings({ ...autopostSettings, ...patch });
+    setError(null);
+    try {
+      const res = await api.saveAdminSocialVkAutopost(patch);
+      setAutopostSettings(res.settings);
+      setNotice('Настройки автопубликации сохранены.');
+    } catch {
+      setError('Не удалось сохранить настройки автопубликации.');
+    }
+  };
+
+  const publishPeriod = async (kind: 'week' | 'month') => {
+    setBusy(`period-${kind}`);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialVkPublishPeriod(kind);
+      setNotice(
+        `${
+          kind === 'week' ? 'Итоги недели' : 'Итоги месяца'
+        } поставлены в очередь VK (${res.periodKey}).`
+      );
+      const overview = await api.adminSocialVkAutopost();
+      setAutopost(overview);
+      setAutopostSettings(overview.settings);
+    } catch {
+      setError('Не удалось поставить итоги периода в очередь VK.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const exportManual = async () => {
     setBusy('export');
     setError(null);
@@ -442,6 +488,11 @@ export default function SocialDiscoveryPanel() {
   const vkReady = stats?.capabilities.vkUserToken === true;
   const vkLimited = vkReady && vkStatus?.apiAccess === false;
   const vkApiReady = vkReady && vkStatus?.apiAccess === true;
+  const vkExpired = Boolean(
+    vkLimited &&
+      /(?:^|\D)5\D/.test(vkStatus?.apiError ?? '') &&
+      /expired/i.test(vkStatus?.apiError ?? '')
+  );
 
   return (
     <div className="social-panel">
@@ -467,16 +518,18 @@ export default function SocialDiscoveryPanel() {
           ставятся в очередь и отмечаются вручную.
         </div>
 
-        <div className="social-vk-box">
-          <div className="social-vk-head">
+        <details className="social-vk-box social-vk-fold">
+          <summary className="social-vk-head">
             <b>VK_USER_TOKEN</b>
             <span
               className={`social-status${
                 vkReady && !vkLimited ? ' is-approved' : ''
               }`}
             >
-              {vkLimited
-                ? 'токен ограничен (1051)'
+              {vkExpired
+                ? 'токен истёк — войти заново'
+                : vkLimited
+                ? 'токен ограничен'
                 : vkReady
                   ? `подключён${
                       stats?.capabilities.vkUserMeta?.name
@@ -494,7 +547,13 @@ export default function SocialDiscoveryPanel() {
                     }`
                   : 'не подключён'}
             </span>
-          </div>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="social-vk-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
           {(vkStatus?.meta?.source || vkStatus?.meta?.userId) && (
             <div className="social-vk-redirect">
               Профиль: {vkStatus?.meta?.name ?? '—'}
@@ -512,7 +571,9 @@ export default function SocialDiscoveryPanel() {
             автоподписки нужен VK API-токен с правами <code>friends</code> и{' '}
             <code>groups</code>.
             {vkLimited
-              ? ` Сейчас токен ограничен (${vkStatus?.apiError ?? 'ошибка API 1051'}) — нужен токен с расширенными доступами.`
+              ? vkExpired
+                ? ` Токен истёк (${vkStatus?.apiError ?? 'access_token has expired'}). Нажми «Получить через VK ID» — новый токен будет обновляться автоматически.`
+                : ` Сейчас токен ограничен (${vkStatus?.apiError ?? 'ошибка API 1051'}) — нужен токен с расширенными доступами.`
               : vkApiReady
                 ? ' Доступ к VK API активен: можно искать людей в беговых сообществах VK и отправлять заявки.'
                 : ''}
@@ -601,6 +662,176 @@ export default function SocialDiscoveryPanel() {
               Сохранить токен
             </Button>
           </div>
+          </div>
+        </details>
+
+        <div className="social-vk-box social-autopost">
+          <div className="social-vk-head">
+            <b>Автопубликация пробежек в VK</b>
+            <span
+              className={`social-status${
+                autopostSettings?.enabled ? ' is-approved' : ''
+              }`}
+            >
+              {autopostSettings?.enabled ? 'включена' : 'выключена'}
+            </span>
+          </div>
+          <div className="account-hint">
+            После загрузки фото к пробежке: пост 4:5 — «Цифры», «График»,
+            «Трек»; история 9:16 — «Цифры» с минимумом цифр и фото. В субботу
+            выходит хитмэп недели, в конце месяца (после последней пробежки
+            месяца по плану) — хитмэп недели и месяца.
+          </div>
+          {autopostSettings && (
+            <>
+              <div className="social-autopost-grid">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.enabled}
+                    onChange={(e) =>
+                      void updateAutopost({ enabled: e.target.checked })
+                    }
+                  />
+                  Автопубликация включена
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.runCards}
+                    onChange={(e) =>
+                      void updateAutopost({ runCards: e.target.checked })
+                    }
+                  />
+                  Карточки пробежек
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.wall}
+                    onChange={(e) =>
+                      void updateAutopost({ wall: e.target.checked })
+                    }
+                  />
+                  Пост на стену 4:5
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.story}
+                    onChange={(e) =>
+                      void updateAutopost({ story: e.target.checked })
+                    }
+                  />
+                  История 9:16
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.weekly}
+                    onChange={(e) =>
+                      void updateAutopost({ weekly: e.target.checked })
+                    }
+                  />
+                  Хитмэп недели (суббота)
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={autopostSettings.monthly}
+                    onChange={(e) =>
+                      void updateAutopost({ monthly: e.target.checked })
+                    }
+                  />
+                  Хитмэп месяца
+                </label>
+                <label>
+                  <span>Задержка</span>
+                  <select
+                    value={autopostSettings.delayMinutes}
+                    onChange={(e) =>
+                      void updateAutopost({
+                        delayMinutes: Number(e.target.value),
+                      })
+                    }
+                  >
+                    <option value={0}>сразу</option>
+                    <option value={5}>5 мин</option>
+                    <option value={15}>15 мин</option>
+                    <option value={30}>30 мин</option>
+                    <option value={60}>1 час</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Итоги периода (МСК)</span>
+                  <select
+                    value={autopostSettings.publishHour}
+                    onChange={(e) =>
+                      void updateAutopost({
+                        publishHour: Number(e.target.value),
+                      })
+                    }
+                  >
+                    {[12, 15, 18, 19, 20, 21, 22].map((hour) => (
+                      <option key={hour} value={hour}>
+                        {String(hour).padStart(2, '0')}:00
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="social-actions">
+                <Button
+                  size="small"
+                  outlined
+                  disabled={busy != null}
+                  onClick={() => void publishPeriod('week')}
+                >
+                  <AppIcon name="event" size={16} />
+                  <span>
+                    {busy === 'period-week'
+                      ? 'Ставим в очередь…'
+                      : 'Итоги недели'}
+                  </span>
+                </Button>
+                <Button
+                  size="small"
+                  outlined
+                  disabled={busy != null}
+                  onClick={() => void publishPeriod('month')}
+                >
+                  <AppIcon name="calendar_month" size={16} />
+                  <span>
+                    {busy === 'period-month'
+                      ? 'Ставим в очередь…'
+                      : 'Итоги месяца'}
+                  </span>
+                </Button>
+              </div>
+            </>
+          )}
+          {autopost &&
+            (autopost.recentRuns.length > 0 ||
+              autopost.recentPeriods.length > 0) && (
+              <div className="social-autopost-recent">
+                {autopost.recentRuns.slice(0, 4).map((item) => (
+                  <div key={item.id}>
+                    Пробежка {item.date}: <b>{item.status}</b>
+                    {item.wallError || item.storyError
+                      ? ` — ${(item.wallError || item.storyError || '').slice(0, 120)}`
+                      : ''}
+                  </div>
+                ))}
+                {autopost.recentPeriods.slice(0, 3).map((item) => (
+                  <div key={item.id}>
+                    {item.label}: <b>{item.status}</b>
+                    {item.wallError || item.storyError
+                      ? ` — ${(item.wallError || item.storyError || '').slice(0, 120)}`
+                      : ''}
+                  </div>
+                ))}
+              </div>
+            )}
         </div>
 
         <div className="social-actions">
