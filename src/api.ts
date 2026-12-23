@@ -153,6 +153,40 @@ export interface RaceCatalogFetchResult {
   error?: string;
 }
 
+export interface SocialAccount {
+  id: string;
+  platform: 'vk' | 'instagram' | 'telegram' | 'facebook' | string;
+  external_id: string;
+  handle: string | null;
+  url: string;
+  title: string | null;
+  city: string | null;
+  kind: string;
+  source: string;
+  source_url: string | null;
+  score: number;
+  status:
+    | 'candidate'
+    | 'approved'
+    | 'rejected'
+    | 'followed'
+    | 'follow_back'
+    | 'skipped';
+  note: string | null;
+  raw: Record<string, unknown>;
+  followed_at: string | null;
+  last_checked_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocialDiscoveryStats {
+  all: number;
+  byStatus: Record<string, number>;
+  byPlatform: Record<string, number>;
+  capabilities: { vkUserToken: boolean };
+}
+
 export interface PublicRaceItem {
   id: string;
   title: string;
@@ -4560,6 +4594,73 @@ export const api = {
       '/admin/about',
       { method: 'PUT', body: JSON.stringify(payload) }
     );
+  },
+  async adminSocial(params: {
+    status?: string;
+    platform?: string;
+    q?: string;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.platform) qs.set('platform', params.platform);
+    if (params.q) qs.set('q', params.q);
+    const suffix = qs.toString();
+    return request<{
+      ok: true;
+      items: SocialAccount[];
+      stats: SocialDiscoveryStats;
+    }>(`/admin/social${suffix ? `?${suffix}` : ''}`);
+  },
+  async adminSocialDiscover(payload: {
+    source: 'probeg_clubs' | 'race_links' | 'manual' | 'vk_search';
+    text?: string;
+    query?: string;
+  }) {
+    return request<{
+      ok: true;
+      result: Record<string, number>;
+      stats: SocialDiscoveryStats;
+    }>('/admin/social/discover', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminSocialUpdate(
+    id: string,
+    payload: { status?: SocialAccount['status']; note?: string | null }
+  ) {
+    return request<{
+      ok: true;
+      item: SocialAccount;
+      stats: SocialDiscoveryStats;
+    }>(`/admin/social/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminSocialFollow(id: string) {
+    return request<{
+      ok: true;
+      item: SocialAccount;
+      action: string;
+      stats: SocialDiscoveryStats;
+    }>(`/admin/social/${encodeURIComponent(id)}/follow`, {
+      method: 'POST',
+    });
+  },
+  async adminSocialFollowApproved(limit = 10) {
+    return request<{
+      ok: true;
+      result: {
+        processed: number;
+        followed: number;
+        errors: Array<{ id: string; title: string | null; error: string }>;
+      };
+      stats: SocialDiscoveryStats;
+    }>('/admin/social/follow-approved', {
+      method: 'POST',
+      body: JSON.stringify({ limit }),
+    });
   },
   async changePassword(currentPassword: string, newPassword: string) {
     return request<{ ok: true }>('/auth/password', {

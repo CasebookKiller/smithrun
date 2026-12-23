@@ -1,0 +1,473 @@
+// src/components/SocialDiscoveryPanel.tsx
+//
+// Поиск аккаунтов бегунов, клубов и организаторов забегов в соцсетях.
+// Кандидаты собираются из публичных страниц ПроБЕГ и ссылок забегов,
+// скорингятся и ставятся в очередь на подписку.
+
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from 'primereact/button';
+import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
+
+import {
+  api,
+  type SocialAccount,
+  type SocialDiscoveryStats,
+} from '../api';
+import AppIcon from './AppIcon';
+import LogoSpinner from './LogoSpinner';
+
+const SOURCE_LABELS: Record<string, string> = {
+  probeg_clubs: 'клубы ПроБЕГ',
+  race_links: 'ссылки забегов',
+  vk_search: 'поиск VK',
+  manual: 'вручную',
+};
+
+const PLATFORM_LABELS: Record<string, string> = {
+  vk: 'VK',
+  instagram: 'Instagram',
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  candidate: 'Кандидат',
+  approved: 'Одобрен',
+  rejected: 'Отклонён',
+  followed: 'Подписан',
+  follow_back: 'Взаимный',
+  skipped: 'Пропущен',
+};
+
+const KIND_LABELS: Record<string, string> = {
+  club: 'клуб',
+  race: 'забег',
+  person: 'человек',
+  unknown: 'аккаунт',
+};
+
+export default function SocialDiscoveryPanel() {
+  const [items, setItems] = useState<SocialAccount[]>([]);
+  const [stats, setStats] = useState<SocialDiscoveryStats | null>(null);
+  const [status, setStatus] = useState('candidate');
+  const [platform, setPlatform] = useState('all');
+  const [query, setQuery] = useState('');
+  const [vkQuery, setVkQuery] = useState('бег Москва');
+  const [manualText, setManualText] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const apply = useCallback(
+    (nextStats?: SocialDiscoveryStats) => {
+      if (nextStats) setStats(nextStats);
+    },
+    []
+  );
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.adminSocial({ status, platform, q: query });
+      setItems(res.items);
+      apply(res.stats);
+    } catch {
+      setError('Не удалось загрузить очередь аккаунтов.');
+    } finally {
+      setLoading(false);
+    }
+  }, [status, platform, query, apply]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const discover = async (
+    source: 'probeg_clubs' | 'race_links' | 'manual' | 'vk_search'
+  ) => {
+    setBusy(source);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialDiscover({
+        source,
+        query: source === 'vk_search' ? vkQuery : undefined,
+        text: source === 'manual' ? manualText : undefined,
+      });
+      apply(res.stats);
+      const r = res.result;
+      const parts = [
+        Object.prototype.hasOwnProperty.call(r, 'found') ? `найдено ${r.found}` : null,
+        Object.prototype.hasOwnProperty.call(r, 'added') ? `новых ${r.added}` : null,
+        Object.prototype.hasOwnProperty.call(r, 'updated') ? `обновлено ${r.updated}` : null,
+        Object.prototype.hasOwnProperty.call(r, 'skipped') ? `пропущено ${r.skipped}` : null,
+      ].filter(Boolean);
+      setNotice(parts.join(' · ') || 'Готово');
+      if (source === 'manual') setManualText('');
+      await load();
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'vk_user_token_required'
+          ? 'Для поиска в VK нужен VK_USER_TOKEN в окружении API.'
+          : code === 'query_required'
+            ? 'Введите поисковый запрос.'
+            : 'Не удалось выполнить поиск.'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const changeStatus = async (
+    item: SocialAccount,
+    next: SocialAccount['status']
+  ) => {
+    setBusy(item.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialUpdate(item.id, { status: next });
+      apply(res.stats);
+      setItems((prev) =>
+        next === status
+          ? prev.map((row) => (row.id === item.id ? res.item : row))
+          : prev.filter((row) => row.id !== item.id)
+      );
+    } catch {
+      setError('Не удалось изменить статус аккаунта.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const followOne = async (item: SocialAccount) => {
+    setBusy(item.id);
+    setError(null);
+    setNotice(null);
+    try {
+      if (item.platform === 'vk' && stats?.capabilities.vkUserToken) {
+        const res = await api.adminSocialFollow(item.id);
+        apply(res.stats);
+        setNotice(`Подписка отправлена: ${item.title ?? item.handle}`);
+        setItems((prev) =>
+          prev.map((row) => (row.id === item.id ? res.item : row))
+        );
+      } else {
+        const res = await api.adminSocialUpdate(item.id, { status: 'followed' });
+        apply(res.stats);
+        setNotice(
+          `Отмечено как подписанное: ${item.title ?? item.handle}. Открой профиль и подпишись.`
+        );
+        setItems((prev) =>
+          prev.map((row) => (row.id === item.id ? res.item : row))
+        );
+      }
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'vk_user_token_required'
+          ? 'Для автоподписки в VK нужен VK_USER_TOKEN.'
+          : code === 'daily_follow_limit_reached'
+            ? 'Дневной лимит подписок исчерпан (50).'
+            : code === 'follow_manual_only'
+              ? 'Для этой площадки автоподписка недоступна — открой профиль вручную.'
+              : 'Не удалось подписаться. Проверь токен и попробуй ещё раз.'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const followApproved = async () => {
+    setBusy('follow-approved');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialFollowApproved(10);
+      apply(res.stats);
+      setNotice(
+        `Обработано ${res.result.processed}, подписок ${res.result.followed}${
+          res.result.errors.length
+            ? `, ошибок ${res.result.errors.length}`
+            : ''
+        }`
+      );
+      await load();
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setError(
+        code === 'vk_user_token_required'
+          ? 'Для автоподписки в VK нужен VK_USER_TOKEN.'
+          : 'Не удалось выполнить пакетную подписку.'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const vkReady = stats?.capabilities.vkUserToken === true;
+
+  return (
+    <div className="social-panel">
+      <section className="account-card">
+        <div className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="group_add" size={20} /> Аккаунты бегунов в соцсетях
+          </span>
+          <span className={`survey-state${vkReady ? ' is-on' : ''}`}>
+            {vkReady ? 'VK API готов' : 'VK без user-токена'}
+          </span>
+        </div>
+        <div className="account-hint">
+          Алгоритм собирает публичные аккаунты клубов и организаторов из
+          ПроБЕГ и ссылок забегов, убирает дубли и сортирует по релевантности.
+          Для поиска людей и автоподписки в VK нужен <code>VK_USER_TOKEN</code>{' '}
+          с правами <code>friends, groups</code>. Для Instagram и Telegram
+          автоподписка недоступна через официальный API — такие аккаунты
+          ставятся в очередь и отмечаются вручную.
+        </div>
+
+        <div className="social-actions">
+          <Button
+            size="small"
+            disabled={busy != null}
+            onClick={() => void discover('probeg_clubs')}
+          >
+            <AppIcon name="groups" size={16} />
+            <span>
+              {busy === 'probeg_clubs' ? 'Собираем…' : 'Клубы ПроБЕГ'}
+            </span>
+          </Button>
+          <Button
+            size="small"
+            outlined
+            disabled={busy != null}
+            onClick={() => void discover('race_links')}
+          >
+            <AppIcon name="link" size={16} />
+            <span>
+              {busy === 'race_links' ? 'Собираем…' : 'Ссылки забегов'}
+            </span>
+          </Button>
+          <Button
+            size="small"
+            outlined
+            disabled={busy != null || !vkReady}
+            title={vkReady ? undefined : 'Нужен VK_USER_TOKEN'}
+            onClick={() => void discover('vk_search')}
+          >
+            <AppIcon name="person_search" size={16} />
+            <span>
+              {busy === 'vk_search' ? 'Ищем…' : 'Найти людей в VK'}
+            </span>
+          </Button>
+          <Button
+            size="small"
+            outlined
+            disabled={busy != null || !vkReady}
+            title={vkReady ? undefined : 'Нужен VK_USER_TOKEN'}
+            onClick={() => void followApproved()}
+          >
+            <AppIcon name="done_all" size={16} />
+            <span>
+              {busy === 'follow-approved'
+                ? 'Подписываемся…'
+                : 'Подписаться на одобренные'}
+            </span>
+          </Button>
+        </div>
+
+        {vkReady && (
+          <div className="social-vk-search">
+            <InputText
+              value={vkQuery}
+              onChange={(e) => setVkQuery(e.target.value)}
+              placeholder="Запрос для VK: бег Москва"
+            />
+          </div>
+        )}
+
+        <div className="social-manual">
+          <InputTextarea
+            value={manualText}
+            onChange={(e) => setManualText(e.target.value)}
+            rows={3}
+            placeholder="Ссылки вручную: https://vk.com/…, https://instagram.com/…, https://t.me/…"
+          />
+          <Button
+            size="small"
+            text
+            disabled={busy != null || !manualText.trim()}
+            onClick={() => void discover('manual')}
+          >
+            <AppIcon name="add_link" size={16} />
+            <span>Добавить ссылки</span>
+          </Button>
+        </div>
+
+        {notice && <div className="account-notice">{notice}</div>}
+        {error && <div className="account-error">{error}</div>}
+      </section>
+
+      <section className="account-card">
+        <div className="social-stats">
+          <span>
+            Всего: <b>{stats?.all ?? 0}</b>
+          </span>
+          <span>
+            Кандидаты: <b>{stats?.byStatus.candidate ?? 0}</b>
+          </span>
+          <span>
+            Одобрены: <b>{stats?.byStatus.approved ?? 0}</b>
+          </span>
+          <span>
+            Подписаны: <b>{stats?.byStatus.followed ?? 0}</b>
+          </span>
+          <span>
+            VK: <b>{stats?.byPlatform.vk ?? 0}</b>
+          </span>
+          <span>
+            Instagram: <b>{stats?.byPlatform.instagram ?? 0}</b>
+          </span>
+        </div>
+
+        <div className="social-filters">
+          <label>
+            <span>Статус</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="candidate">Кандидаты</option>
+              <option value="approved">Одобренные</option>
+              <option value="followed">Подписанные</option>
+              <option value="rejected">Отклонённые</option>
+              <option value="all">Все</option>
+            </select>
+          </label>
+          <label>
+            <span>Площадка</span>
+            <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
+              <option value="all">Все</option>
+              <option value="vk">VK</option>
+              <option value="instagram">Instagram</option>
+              <option value="telegram">Telegram</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label className="social-filter-q">
+            <span>Поиск</span>
+            <InputText
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Название, город, ник"
+            />
+          </label>
+        </div>
+
+        {loading ? (
+          <div className="account-hint">
+            <LogoSpinner /> Загружаем…
+          </div>
+        ) : items.length === 0 ? (
+          <div className="account-hint">В этой выборке пока пусто.</div>
+        ) : (
+          <div className="social-list">
+            {items.map((item) => (
+              <article className="social-item" key={item.id}>
+                <div className="social-item-main">
+                  <div className="social-item-title">
+                    <span className={`social-platform is-${item.platform}`}>
+                      {PLATFORM_LABELS[item.platform] ?? item.platform}
+                    </span>
+                    <b>{item.title ?? item.handle ?? 'Без названия'}</b>
+                    <span className="social-score" title="Релевантность">
+                      {item.score}
+                    </span>
+                    <span className={`social-status is-${item.status}`}>
+                      {STATUS_LABELS[item.status] ?? item.status}
+                    </span>
+                  </div>
+                  <div className="social-item-meta">
+                    {item.city && <span>{item.city}</span>}
+                    <span>{KIND_LABELS[item.kind] ?? item.kind}</span>
+                    <span>{SOURCE_LABELS[item.source] ?? item.source}</span>
+                    {item.handle && <span>@{item.handle}</span>}
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      Открыть профиль ↗
+                    </a>
+                  </div>
+                </div>
+                <div className="social-item-actions">
+                  {(item.status === 'candidate' || item.status === 'skipped') && (
+                    <>
+                      <Button
+                        size="small"
+                        disabled={busy === item.id}
+                        onClick={() => void changeStatus(item, 'approved')}
+                      >
+                        Одобрить
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        severity="danger"
+                        disabled={busy === item.id}
+                        onClick={() => void changeStatus(item, 'rejected')}
+                      >
+                        Отклонить
+                      </Button>
+                    </>
+                  )}
+                  {item.status === 'approved' && (
+                    <>
+                      <Button
+                        size="small"
+                        disabled={busy === item.id}
+                        onClick={() => void followOne(item)}
+                      >
+                        {item.platform === 'vk' && vkReady
+                          ? 'Подписаться'
+                          : 'Отметить подписанным'}
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        severity="danger"
+                        disabled={busy === item.id}
+                        onClick={() => void changeStatus(item, 'rejected')}
+                      >
+                        Отклонить
+                      </Button>
+                    </>
+                  )}
+                  {(item.status === 'followed' || item.status === 'follow_back') && (
+                    <Button
+                      size="small"
+                      text
+                      disabled={busy === item.id}
+                      onClick={() => void changeStatus(item, 'approved')}
+                    >
+                      Вернуть в одобренные
+                    </Button>
+                  )}
+                  {item.status === 'rejected' && (
+                    <Button
+                      size="small"
+                      text
+                      disabled={busy === item.id}
+                      onClick={() => void changeStatus(item, 'candidate')}
+                    >
+                      Вернуть в кандидаты
+                    </Button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
