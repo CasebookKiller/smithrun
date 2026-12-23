@@ -2143,11 +2143,18 @@ html.vk-miniapp-native .p-dialog-mask {
 }
 
 /* Нативные кнопки VK (панель «⋯ / ✕») висят в правом верхнем углу поверх
-   приложения. Вместо пустой полосы сверху резервируем место под них справа
-   в шапке: кнопки сдвигаются левее, а панель VK выглядит частью шапки. */
-html.vk-miniapp-native .timeline-header,
-html.vk-miniapp-native .landing-header {
+   приложения. В шапке приложения резервируем место под них справа, а на
+   публичных страницах начинаем шапку ниже нативной панели — тогда логотип
+   и кнопка «В приложение» спокойно помещаются в одну строку во всю ширину. */
+html.vk-miniapp-native .timeline-header {
   padding-right: calc(104px + var(--vk-inset-right, 0px));
+}
+
+html.vk-miniapp-native .landing-header {
+  padding-top: calc(var(--vk-inset-top, 60px) + 0.4rem);
+  padding-right: max(1rem, var(--vk-inset-right, 0px));
+  padding-left: max(1rem, var(--vk-inset-left, 0px));
+  row-gap: 0.35rem;
 }
 
 @media (max-width: 640px) {
@@ -2161,16 +2168,29 @@ html.vk-miniapp-native .landing-header {
     padding: 0;
     justify-content: center;
   }
+
+  html.vk-miniapp-native .landing-header {
+    padding-top: calc(var(--vk-inset-top, 60px) + 0.35rem);
+  }
+
+  html.vk-miniapp-native .landing-nav {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+  }
 }
 
 @media (max-width: 350px) {
-  html.vk-miniapp-native .timeline-header,
-  html.vk-miniapp-native .landing-header {
+  html.vk-miniapp-native .timeline-header {
     padding-right: calc(92px + var(--vk-inset-right, 0px));
   }
 
   html.vk-miniapp-native .timeline-header .header-nav-btn {
     width: 2rem;
+  }
+
+  html.vk-miniapp-native .landing-header {
+    padding-left: max(0.75rem, var(--vk-inset-left, 0px));
+    padding-right: max(0.75rem, var(--vk-inset-right, 0px));
   }
 }
 
