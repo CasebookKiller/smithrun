@@ -8628,7 +8628,7 @@ button.dash-bar-col {
 
 @media (max-width: 640px) {
   .plan-ready-dot {
-    right: 4.15rem;
+    flex-basis: 24px;
     width: 24px;
     height: 24px;
     font-size: 0.58rem;
