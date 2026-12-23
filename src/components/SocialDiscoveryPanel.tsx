@@ -701,9 +701,6 @@ export default function SocialDiscoveryPanel() {
                     <span>{KIND_LABELS[item.kind] ?? item.kind}</span>
                     <span>{SOURCE_LABELS[item.source] ?? item.source}</span>
                     {item.handle && <span>@{item.handle}</span>}
-                    <a href={item.url} target="_blank" rel="noreferrer">
-                      Открыть профиль ↗
-                    </a>
                   </div>
                 </div>
                 <div className="social-item-actions">
