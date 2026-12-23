@@ -484,16 +484,20 @@ export default function SocialDiscoveryPanel() {
                 Открыть СмитРан в VK Mini App ↗ и получить API-токен там
               </a>
             )}
-            <Button
-              size="small"
-              disabled={busy != null}
-              onClick={() => void startVkOAuth()}
-            >
-              <AppIcon name="login" size={16} />
-              <span>
-                {busy === 'vk-oauth' ? 'Переходим в VK…' : 'Получить через VK ID'}
-              </span>
-            </Button>
+            {!vkMini && (
+              <Button
+                size="small"
+                disabled={busy != null}
+                onClick={() => void startVkOAuth()}
+              >
+                <AppIcon name="login" size={16} />
+                <span>
+                  {busy === 'vk-oauth'
+                    ? 'Переходим в VK…'
+                    : 'Получить через VK ID'}
+                </span>
+              </Button>
+            )}
             {vkReady && (
               <Button
                 size="small"
