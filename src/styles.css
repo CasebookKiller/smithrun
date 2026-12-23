@@ -8586,11 +8586,8 @@ button.dash-bar-col {
 
 /* Точка готовности у сегодняшнего дня */
 .plan-ready-dot {
-  position: absolute;
-  right: 4.15rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 4;
+  position: relative;
+  flex: 0 0 26px;
   width: 26px;
   height: 26px;
   display: inline-flex;
@@ -8612,18 +8609,6 @@ button.dash-bar-col {
   position: absolute;
   inset: -9px;
   border-radius: 50%;
-}
-
-.plan-ready-dot::after {
-  content: '';
-  position: absolute;
-  right: -9px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.16);
-  pointer-events: none;
 }
 
 .plan-ready-dot.is-ready {

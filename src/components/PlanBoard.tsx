@@ -775,6 +775,22 @@ export default function PlanBoard({
                             </span>
                           )}
                         </span>
+                        {day.date === today &&
+                          readiness?.score != null &&
+                          dismissed !== today && (
+                            <button
+                              type="button"
+                              className={`plan-ready-dot is-${
+                                readiness.status?.key ?? 'medium'
+                              }`}
+                              title={`Готовность ${readiness.score} · ${
+                                readiness.status?.label ?? ''
+                              }`}
+                              onClick={() => setReadyOpen((open) => !open)}
+                            >
+                              {readiness.score}
+                            </button>
+                          )}
                         {day.workoutId ? (
                           <button
                             type="button"
@@ -813,22 +829,6 @@ export default function PlanBoard({
                           </span>
                         )}
                       </div>
-                      {day.date === today &&
-                        readiness?.score != null &&
-                        dismissed !== today && (
-                          <button
-                            type="button"
-                            className={`plan-ready-dot is-${
-                              readiness.status?.key ?? 'medium'
-                            }`}
-                            title={`Готовность ${readiness.score} · ${
-                              readiness.status?.label ?? ''
-                            }`}
-                            onClick={() => setReadyOpen((open) => !open)}
-                          >
-                            {readiness.score}
-                          </button>
-                        )}
                       {day.date === today &&
                         readyOpen &&
                         readiness?.score != null &&
