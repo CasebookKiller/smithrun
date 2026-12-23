@@ -24080,3 +24080,11 @@ a.race-public-item:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #9aa2b5;
 }
+
+.social-switch-row .p-inputswitch {
+  flex: 0 0 auto;
+}
+
+.social-switch-row .social-switch-text {
+  flex: 1 1 auto;
+}
