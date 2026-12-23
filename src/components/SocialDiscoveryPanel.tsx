@@ -50,9 +50,24 @@ const KIND_LABELS: Record<string, string> = {
 export default function SocialDiscoveryPanel() {
   const [items, setItems] = useState<SocialAccount[]>([]);
   const [stats, setStats] = useState<SocialDiscoveryStats | null>(null);
-  const [status, setStatus] = useState('candidate');
-  const [platform, setPlatform] = useState('all');
-  const [query, setQuery] = useState('');
+  const savedFilters = (() => {
+    try {
+      const raw = localStorage.getItem('smithrun_social_filters');
+      const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      return {
+        status: typeof parsed.status === 'string' ? parsed.status : 'candidate',
+        platform: typeof parsed.platform === 'string' ? parsed.platform : 'all',
+        gender: typeof parsed.gender === 'string' ? parsed.gender : 'all',
+        query: typeof parsed.query === 'string' ? parsed.query : '',
+      };
+    } catch {
+      return { status: 'candidate', platform: 'all', gender: 'all', query: '' };
+    }
+  })();
+  const [status, setStatus] = useState(savedFilters.status);
+  const [platform, setPlatform] = useState(savedFilters.platform);
+  const [gender, setGender] = useState(savedFilters.gender);
+  const [query, setQuery] = useState(savedFilters.query);
   const [vkQuery, setVkQuery] = useState('беговой клуб');
   const [manualText, setManualText] = useState('');
   const [vkToken, setVkToken] = useState('');
@@ -87,7 +102,12 @@ export default function SocialDiscoveryPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.adminSocial({ status, platform, q: query });
+      const res = await api.adminSocial({
+        status,
+        platform,
+        gender,
+        q: query,
+      });
       setItems(res.items);
       apply(res.stats);
     } catch {
@@ -95,7 +115,18 @@ export default function SocialDiscoveryPanel() {
     } finally {
       setLoading(false);
     }
-  }, [status, platform, query, apply]);
+  }, [status, platform, gender, query, apply]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'smithrun_social_filters',
+        JSON.stringify({ status, platform, gender, query })
+      );
+    } catch {
+      /* localStorage может быть недоступен */
+    }
+  }, [status, platform, gender, query]);
 
   useEffect(() => {
     void load();
@@ -661,6 +692,14 @@ export default function SocialDiscoveryPanel() {
               <option value="instagram">Instagram</option>
               <option value="telegram">Telegram</option>
               <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label>
+            <span>Пол</span>
+            <select value={gender} onChange={(e) => setGender(e.target.value)}>
+              <option value="all">Любой</option>
+              <option value="female">Женщины</option>
+              <option value="male">Мужчины</option>
             </select>
           </label>
           <label className="social-filter-q">

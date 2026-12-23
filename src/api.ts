@@ -161,6 +161,7 @@ export interface SocialAccount {
   url: string;
   title: string | null;
   city: string | null;
+  gender: string | null;
   kind: string;
   source: string;
   source_url: string | null;
@@ -4606,11 +4607,13 @@ export const api = {
   async adminSocial(params: {
     status?: string;
     platform?: string;
+    gender?: string;
     q?: string;
   } = {}) {
     const qs = new URLSearchParams();
     if (params.status) qs.set('status', params.status);
     if (params.platform) qs.set('platform', params.platform);
+    if (params.gender) qs.set('gender', params.gender);
     if (params.q) qs.set('q', params.q);
     const suffix = qs.toString();
     return request<{
