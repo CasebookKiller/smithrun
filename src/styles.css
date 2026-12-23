@@ -23644,3 +23644,11 @@ a.race-public-item:hover {
 .social-vk-redirect code {
   color: #f1c675;
 }
+
+.social-vk-open-link {
+  color: #f1c675;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

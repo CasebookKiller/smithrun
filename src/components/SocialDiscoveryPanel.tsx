@@ -56,6 +56,7 @@ export default function SocialDiscoveryPanel() {
   const [vkQuery, setVkQuery] = useState('бег Москва');
   const [manualText, setManualText] = useState('');
   const [vkToken, setVkToken] = useState('');
+  const [vkOauthUrl, setVkOauthUrl] = useState<string | null>(null);
   const [vkStatus, setVkStatus] = useState<{
     configured: boolean;
     meta: { userId?: string | null; name?: string | null } | null;
@@ -244,6 +245,11 @@ export default function SocialDiscoveryPanel() {
     setBusy('vk-oauth');
     setError(null);
     setNotice(null);
+    setVkOauthUrl(null);
+    // Открываем окно сразу по жесту пользователя, чтобы браузер не заблокировал
+    // переход после асинхронного запроса. Если всплывающее окно запрещено —
+    // покажем прямую ссылку в панели.
+    const preOpened = window.open('', '_blank');
     try {
       const res = await api.adminSocialVkOAuthStart();
       if (res.redirectUri) {
@@ -251,14 +257,27 @@ export default function SocialDiscoveryPanel() {
           prev ? { ...prev, redirectUri: res.redirectUri } : prev
         );
       }
-      window.location.href = res.url;
+      setVkOauthUrl(res.url);
+      if (preOpened) {
+        preOpened.location.href = res.url;
+      } else {
+        setNotice(
+          'Браузер не открыл новую вкладку — нажми «Открыть страницу VK ID» ниже.'
+        );
+      }
     } catch (err) {
+      try {
+        preOpened?.close();
+      } catch {
+        /* ignore */
+      }
       const code = (err as { message?: string }).message ?? '';
       setError(
         code === 'vk_oauth_not_configured'
           ? 'VK OAuth не настроен: проверь VK_APP_ID и VK_APP_SECRET на сервере.'
           : 'Не удалось начать авторизацию VK.'
       );
+    } finally {
       setBusy(null);
     }
   };
@@ -385,6 +404,18 @@ export default function SocialDiscoveryPanel() {
               </Button>
             )}
           </div>
+          {vkOauthUrl && (
+            <div className="social-vk-redirect">
+              <a
+                className="social-vk-open-link"
+                href={vkOauthUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Открыть страницу VK ID ↗
+              </a>
+            </div>
+          )}
           {vkStatus?.redirectUri && (
             <div className="social-vk-redirect">
               Redirect URI для приложения VK:{' '}
