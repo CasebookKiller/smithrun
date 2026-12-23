@@ -191,7 +191,10 @@ export default function AboutPage({
 
             <section className="about-sections">
               {content.sections.map((section, index) => (
-                <article className="about-section" key={index}>
+                <article
+                  className={`about-section${index === 0 ? ' is-wide' : ''}`}
+                  key={index}
+                >
                   <h2>{section.title}</h2>
                   <Paragraphs text={section.body} />
                 </article>

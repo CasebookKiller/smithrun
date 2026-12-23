@@ -23194,6 +23194,10 @@ a.race-public-item:hover {
   background: rgba(255, 255, 255, 0.025);
 }
 
+.about-section.is-wide {
+  grid-column: 1 / -1;
+}
+
 .about-section h2,
 .about-tech h2 {
   margin: 0 0 0.6rem;
