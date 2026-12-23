@@ -41,10 +41,24 @@ if (isMirror) {
     console.warn('sitemap: не удалось получить материалы', error.message);
   }
 
+  let aboutEnabled = false;
+  try {
+    const aboutRes = await fetch(`${API}/about`);
+    if (aboutRes.ok) {
+      const aboutData = await aboutRes.json();
+      aboutEnabled = Boolean(aboutData?.ok && aboutData?.content);
+    }
+  } catch {
+    /* если API недоступен — просто не добавляем страницу */
+  }
+
   const urls = [
     { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${SITE}/learn`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${SITE}/races`, priority: '0.7', changefreq: 'weekly' },
+    ...(aboutEnabled
+      ? [{ loc: `${SITE}/about`, priority: '0.5', changefreq: 'monthly' }]
+      : []),
     { loc: `${SITE}/tariffs`, priority: '0.6', changefreq: 'monthly' },
     { loc: `${SITE}/offer`, priority: '0.4', changefreq: 'yearly' },
     { loc: `${SITE}/requisites`, priority: '0.4', changefreq: 'yearly' },
