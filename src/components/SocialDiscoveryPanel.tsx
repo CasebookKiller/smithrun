@@ -25,6 +25,7 @@ const SOURCE_LABELS: Record<string, string> = {
   probeg_clubs: 'клубы ПроБЕГ',
   vk_search: 'поиск VK',
   vk_friends: 'друзья подписанных',
+  vk_club_members: 'участники подписанных клубов',
   manual: 'вручную',
 };
 
@@ -438,7 +439,7 @@ export default function SocialDiscoveryPanel() {
       apply(res.stats);
       const r = res.result;
       setNotice(
-        `Друзья: обработано ${r.accountsProcessed}, взаимных ${r.mutual}, связей найдено ${r.edgesFound}, новых ${r.candidatesAdded}${
+        `Люди: обработано ${r.accountsProcessed}, взаимных ${r.mutual}, связей ${r.edgesFound}; клубы: обработано ${r.clubsProcessed}, участников ${r.clubMembersFound}; новых ${r.candidatesAdded}${
           r.errors.length ? `, ошибок ${r.errors.length}` : ''
         }`
       );
@@ -981,8 +982,9 @@ export default function SocialDiscoveryPanel() {
           <div className="account-fold-body">
             <div className="account-hint">
               «Клубы ПроБЕГ» собирает беговые клубы, «Найти людей в VK»
-              обходит участников беговых сообществ, «Обойти друзей»
-              добавляет друзей уже подписанных аккаунтов.
+              обходит участников беговых сообществ, «Обойти друзей и
+              участников клубов» добавляет друзей подписанных людей и
+              открытых участников подписанных клубов.
             </div>
             <div className="social-actions">
               <Button
@@ -1017,8 +1019,8 @@ export default function SocialDiscoveryPanel() {
                 <AppIcon name="diversity_3" size={16} />
                 <span>
                   {busy === 'sync-friends'
-                    ? 'Обходим друзей…'
-                    : 'Обойти друзей подписанных'}
+                    ? 'Обходим…'
+                    : 'Обойти друзей и участников клубов'}
                 </span>
               </Button>
               <Button

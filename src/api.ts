@@ -4767,6 +4767,10 @@ export const api = {
         edgesAdded: number;
         candidatesAdded: number;
         candidatesUpdated: number;
+        clubsProcessed: number;
+        clubMembersFound: number;
+        clubCandidatesAdded: number;
+        clubCandidatesUpdated: number;
         errors: Array<{ id: string; title: string | null; error: string }>;
       };
       stats: SocialDiscoveryStats;
