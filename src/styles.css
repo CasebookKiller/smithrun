@@ -24070,3 +24070,13 @@ a.race-public-item:hover {
 .social-only-new {
   margin-top: 0.4rem;
 }
+
+.social-status.is-no_follow_back {
+  background: rgba(255, 170, 60, 0.16);
+  color: #ffd08a;
+}
+
+.social-status.is-unfollowed {
+  background: rgba(255, 255, 255, 0.06);
+  color: #9aa2b5;
+}

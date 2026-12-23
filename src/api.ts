@@ -172,6 +172,8 @@ export interface SocialAccount {
     | 'rejected'
     | 'followed'
     | 'follow_back'
+    | 'no_follow_back'
+    | 'unfollowed'
     | 'skipped';
   note: string | null;
   raw: Record<string, unknown>;
@@ -4755,6 +4757,16 @@ export const api = {
       redirectUri: string;
       appConfigured: boolean;
     }>('/admin/social/vk/status');
+  },
+  async adminSocialCheckFollows(days = 30) {
+    return request<{
+      ok: true;
+      result: { checked: number; mutual: number; noFollowBack: number };
+      stats: SocialDiscoveryStats;
+    }>('/admin/social/check-follows', {
+      method: 'POST',
+      body: JSON.stringify({ days }),
+    });
   },
   async adminSocialSyncFriends(limit = 10, maxFriends = 100) {
     return request<{

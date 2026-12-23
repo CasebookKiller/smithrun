@@ -42,6 +42,8 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'Отклонён',
   followed: 'Подписан',
   follow_back: 'Взаимный',
+  no_follow_back: 'Не подписался',
+  unfollowed: 'Отписан',
   skipped: 'Пропущен',
 };
 
@@ -466,6 +468,25 @@ export default function SocialDiscoveryPanel() {
       setNotice('Настройки автопубликации сохранены.');
     } catch {
       setError('Не удалось сохранить настройки автопубликации.');
+    }
+  };
+
+  const checkFollows = async () => {
+    setBusy('check-follows');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialCheckFollows(30);
+      apply(res.stats);
+      const r = res.result;
+      setNotice(
+        `Проверка подписок: проверено ${r.checked}, взаимных ${r.mutual}, не подписались за 30 дней ${r.noFollowBack}.`
+      );
+      await load();
+    } catch {
+      setError('Не удалось проверить подписки в VK.');
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -1026,6 +1047,24 @@ export default function SocialDiscoveryPanel() {
               <Button
                 size="small"
                 outlined
+                disabled={busy != null || !vkApiReady}
+                title={
+                  vkApiReady
+                    ? 'Проверить, кто из подписанных людей VK не подписался в ответ за 30 дней'
+                    : 'Нужен рабочий VK API токен'
+                }
+                onClick={() => void checkFollows()}
+              >
+                <AppIcon name="how_to_reg" size={16} />
+                <span>
+                  {busy === 'check-follows'
+                    ? 'Проверяем подписки…'
+                    : 'Проверить подписки (30 дней)'}
+                </span>
+              </Button>
+              <Button
+                size="small"
+                outlined
                 disabled={busy != null}
                 onClick={() => void exportManual()}
               >
@@ -1122,6 +1161,14 @@ export default function SocialDiscoveryPanel() {
             <b>{stats?.byStatus.rejected ?? 0}</b>
           </span>
           <span className="social-stat">
+            <span>Не подписались</span>
+            <b>{stats?.byStatus.no_follow_back ?? 0}</b>
+          </span>
+          <span className="social-stat">
+            <span>Отписаны</span>
+            <b>{stats?.byStatus.unfollowed ?? 0}</b>
+          </span>
+          <span className="social-stat">
             <span>Связи друзей</span>
             <b>{stats?.friendsEdges ?? 0}</b>
           </span>
@@ -1143,6 +1190,8 @@ export default function SocialDiscoveryPanel() {
                 [
                   ['candidate', 'К подписке'],
                   ['followed', 'Подписанные'],
+                  ['no_follow_back', 'Не подписались'],
+                  ['unfollowed', 'Отписаны'],
                   ['rejected', 'Не подписываться'],
                   ['all', 'Все'],
                 ] as Array<[string, string]>
@@ -1312,17 +1361,30 @@ export default function SocialDiscoveryPanel() {
                       </Button>
                     </>
                   )}
-                  {(item.status === 'followed' || item.status === 'follow_back') && (
-                    <Button
-                      size="small"
-                      text
-                      disabled={busy === item.id}
-                      onClick={() => void changeStatus(item, 'candidate')}
-                    >
-                      Вернуть в очередь
-                    </Button>
+                  {item.status === 'no_follow_back' && (
+                    <>
+                      <Button
+                        size="small"
+                        severity="warning"
+                        outlined
+                        disabled={busy === item.id}
+                        onClick={() => changeStatus(item, 'unfollowed')}
+                      >
+                        Отписался
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        disabled={busy === item.id}
+                        onClick={() => void changeStatus(item, 'candidate')}
+                      >
+                        Вернуть в очередь
+                      </Button>
+                    </>
                   )}
-                  {item.status === 'rejected' && (
+                  {['followed', 'follow_back', 'rejected', 'unfollowed'].includes(
+                    item.status
+                  ) && (
                     <Button
                       size="small"
                       text
