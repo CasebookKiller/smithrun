@@ -23133,11 +23133,13 @@ a.race-public-item:hover {
 }
 
 .about-photo {
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
+  width: 100%;
+  max-width: 210px;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
   object-fit: cover;
-  border: 2px solid rgba(232, 168, 56, 0.55);
+  border: 1px solid rgba(232, 168, 56, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 .about-hero-card b {
@@ -23247,11 +23249,18 @@ a.race-public-item:hover {
     text-align: left;
   }
 
-  .about-monogram,
-  .about-photo {
+  .about-monogram {
     width: 72px;
     height: 72px;
     font-size: 1.25rem;
+  }
+
+  .about-photo {
+    width: 78px;
+    max-width: 78px;
+    height: 104px;
+    aspect-ratio: auto;
+    flex: 0 0 78px;
   }
 
   .about-sections {
