@@ -23181,9 +23181,15 @@ a.race-public-item:hover {
 }
 
 .about-sections {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.9rem;
+}
+
+.about-section {
+  flex: 1 1 280px;
+  min-width: 0;
 }
 
 .about-section,
@@ -23195,7 +23201,7 @@ a.race-public-item:hover {
 }
 
 .about-section.is-wide {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
 }
 
 .about-section h2,
@@ -23267,8 +23273,8 @@ a.race-public-item:hover {
     flex: 0 0 78px;
   }
 
-  .about-sections {
-    grid-template-columns: 1fr;
+  .about-section {
+    flex-basis: 100%;
   }
 }
 
