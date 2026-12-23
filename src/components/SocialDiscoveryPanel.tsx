@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { InputSwitch } from 'primereact/inputswitch';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 
@@ -42,6 +43,16 @@ const STATUS_LABELS: Record<string, string> = {
   follow_back: 'Взаимный',
   skipped: 'Пропущен',
 };
+
+function fmtIsoDateRu(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  if (!y || !m || !d) return iso.slice(0, 10);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
 
 const KIND_LABELS: Record<string, string> = {
   club: 'клуб',
@@ -493,29 +504,51 @@ export default function SocialDiscoveryPanel() {
       /(?:^|\D)5\D/.test(vkStatus?.apiError ?? '') &&
       /expired/i.test(vkStatus?.apiError ?? '')
   );
+  const filtersActive =
+    status !== 'candidate' ||
+    platform !== 'all' ||
+    gender !== 'all' ||
+    query.trim() !== '';
+  const resetFilters = () => {
+    setStatus('candidate');
+    setPlatform('all');
+    setGender('all');
+    setQuery('');
+  };
 
   return (
     <div className="social-panel">
-      <section className="account-card">
+      <div className="social-panel-notices" aria-live="polite">
+        {notice && <div className="account-notice">{notice}</div>}
+        {error && <div className="account-error">{error}</div>}
+      </div>
+
+      <section className="account-card social-setup-card">
         <div className="account-card-head">
           <span className="account-title">
-            <AppIcon name="group_add" size={20} /> Аккаунты бегунов в соцсетях
+            <AppIcon name="tune" size={20} /> Подключение и автопубликация
           </span>
-          <span className={`survey-state${vkReady && !vkLimited ? ' is-on' : ''}`}>
+          <span
+            className={`social-status${
+              vkReady && !vkLimited
+                ? ' is-approved'
+                : vkLimited
+                  ? ' is-rejected'
+                  : ''
+            }`}
+          >
             {vkLimited
-              ? 'токен без доступа к API'
+              ? vkExpired
+                ? 'токен истёк'
+                : 'нужен доступ к API'
               : vkReady
                 ? 'VK API готов'
-                : 'VK без user-токена'}
+                : 'VK не подключён'}
           </span>
         </div>
         <div className="account-hint">
-          Алгоритм собирает публичные аккаунты клубов и организаторов из
-          ПроБЕГ и ссылок забегов, убирает дубли и сортирует по релевантности.
-          Для поиска людей и автоподписки в VK нужен <code>VK_USER_TOKEN</code>{' '}
-          с правами <code>friends, groups</code>. Для Instagram и Telegram
-          автоподписка недоступна через официальный API — такие аккаунты
-          ставятся в очередь и отмечаются вручную.
+          Подключите VK и настройте автопубликацию карточек пробежек и итогов
+          периода. Сбор аккаунтов и очередь подписок — ниже.
         </div>
 
         <details className="social-vk-box social-vk-fold">
@@ -665,8 +698,8 @@ export default function SocialDiscoveryPanel() {
           </div>
         </details>
 
-        <div className="social-vk-box social-autopost">
-          <div className="social-vk-head">
+        <details className="social-vk-box social-vk-fold social-autopost">
+          <summary className="social-vk-head">
             <b>Автопубликация пробежек в VK</b>
             <span
               className={`social-status${
@@ -675,110 +708,146 @@ export default function SocialDiscoveryPanel() {
             >
               {autopostSettings?.enabled ? 'включена' : 'выключена'}
             </span>
-          </div>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="social-vk-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
           <div className="account-hint">
-            После загрузки фото к пробежке: пост 4:5 — «Цифры», «График»,
-            «Трек»; история 9:16 — «Цифры» с минимумом цифр и фото. В субботу
-            выходит хитмэп недели, в конце месяца (после последней пробежки
-            месяца по плану) — хитмэп недели и месяца.
+            Пост 4:5 — «Цифры», «График», «Трек»; история 9:16 — «Цифры» с
+            минимумом цифр. Если фото пробежки загружено, оно становится
+            фоном. Если «Только если загружено фото» выключено, пробежка
+            публикуется и без фото — на случайном фоне из набора карточек. В
+            субботу выходит хитмэп недели, в конце месяца (после последней
+            пробежки месяца по плану) — хитмэп недели и месяца.
           </div>
+          {autopost?.latestRun && (
+            <div className="social-actions">
+              <Button
+                size="small"
+                outlined
+                onClick={() => {
+                  const id = autopost.latestRun?.trackId;
+                  if (!id) return;
+                  window.location.hash = `#/training?tab=runs&run=${encodeURIComponent(id)}`;
+                }}
+              >
+                <AppIcon name="open_in_new" size={16} />
+                <span>Открыть детали последней пробежки</span>
+              </Button>
+              <span className="prep-hint">
+                {fmtIsoDateRu(autopost.latestRun.date)}
+                {autopost.latestRun.distanceKm != null
+                  ? ` · ${String(autopost.latestRun.distanceKm).replace('.', ',')} км`
+                  : ''}
+                {autopost.latestRun.hasPhoto
+                  ? ' · фото добавлено'
+                  : ' · фото ещё не загружено'}
+              </span>
+            </div>
+          )}
           {autopostSettings && (
             <>
-              <div className="social-autopost-grid">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.enabled}
-                    onChange={(e) =>
-                      void updateAutopost({ enabled: e.target.checked })
-                    }
-                  />
-                  Автопубликация включена
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.runCards}
-                    onChange={(e) =>
-                      void updateAutopost({ runCards: e.target.checked })
-                    }
-                  />
-                  Карточки пробежек
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.wall}
-                    onChange={(e) =>
-                      void updateAutopost({ wall: e.target.checked })
-                    }
-                  />
-                  Пост на стену 4:5
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.story}
-                    onChange={(e) =>
-                      void updateAutopost({ story: e.target.checked })
-                    }
-                  />
-                  История 9:16
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.weekly}
-                    onChange={(e) =>
-                      void updateAutopost({ weekly: e.target.checked })
-                    }
-                  />
-                  Хитмэп недели (суббота)
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={autopostSettings.monthly}
-                    onChange={(e) =>
-                      void updateAutopost({ monthly: e.target.checked })
-                    }
-                  />
-                  Хитмэп месяца
-                </label>
-                <label>
-                  <span>Задержка</span>
-                  <select
-                    value={autopostSettings.delayMinutes}
-                    onChange={(e) =>
-                      void updateAutopost({
-                        delayMinutes: Number(e.target.value),
-                      })
-                    }
-                  >
-                    <option value={0}>сразу</option>
-                    <option value={5}>5 мин</option>
-                    <option value={15}>15 мин</option>
-                    <option value={30}>30 мин</option>
-                    <option value={60}>1 час</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Итоги периода (МСК)</span>
-                  <select
-                    value={autopostSettings.publishHour}
-                    onChange={(e) =>
-                      void updateAutopost({
-                        publishHour: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[12, 15, 18, 19, 20, 21, 22].map((hour) => (
-                      <option key={hour} value={hour}>
-                        {String(hour).padStart(2, '0')}:00
-                      </option>
+              <div className="social-switch-grid">
+                {(
+                  [
+                    ['enabled', 'Автопубликация', 'Главный переключатель'],
+                    [
+                      'runCards',
+                      'Карточки пробежек',
+                      'После синхронизации пробежки',
+                    ],
+                    [
+                      'requirePhoto',
+                      'Только если загружено фото',
+                      'Выключено — публиковать и без фото, на случайном фоне',
+                    ],
+                    [
+                      'wall',
+                      'Пост на стену 4:5',
+                      'Цифры, график и трек в одном посте',
+                    ],
+                    ['story', 'История 9:16', 'Минимум цифр и фото'],
+                    ['weekly', 'Хитмэп недели', 'В субботу вечером'],
+                    [
+                      'monthly',
+                      'Хитмэп месяца',
+                      'После последней пробежки месяца по плану',
+                    ],
+                  ] as Array<[keyof VkAutopostSettings, string, string]>
+                ).map(([key, title, hint]) => (
+                  <div className="social-switch-row" key={key}>
+                    <div className="social-switch-text">
+                      <b>{title}</b>
+                      <span>{hint}</span>
+                    </div>
+                    <InputSwitch
+                      checked={Boolean(autopostSettings[key])}
+                      onChange={(event) =>
+                        void updateAutopost({ [key]: Boolean(event.value) })
+                      }
+                      aria-label={title}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="social-choice-row">
+                <div className="social-choice-group">
+                  <span className="social-choice-label">
+                    Задержка перед публикацией
+                  </span>
+                  <div className="prep-chips">
+                    {[0, 5, 15, 30, 60].map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        className={`prep-chip${
+                          autopostSettings.delayMinutes === minutes
+                            ? ' is-active'
+                            : ''
+                        }`}
+                        aria-pressed={
+                          autopostSettings.delayMinutes === minutes
+                        }
+                        onClick={() =>
+                          void updateAutopost({ delayMinutes: minutes })
+                        }
+                      >
+                        {minutes === 0
+                          ? 'сразу'
+                          : minutes === 60
+                            ? '1 час'
+                            : `${minutes} мин`}
+                      </button>
                     ))}
-                  </select>
-                </label>
+                  </div>
+                </div>
+                <div className="social-choice-group">
+                  <span className="social-choice-label">
+                    Итоги периода (МСК)
+                  </span>
+                  <div className="prep-chips">
+                    {[12, 15, 18, 19, 20, 21, 22].map((hour) => (
+                      <button
+                        key={hour}
+                        type="button"
+                        className={`prep-chip${
+                          autopostSettings.publishHour === hour
+                            ? ' is-active'
+                            : ''
+                        }`}
+                        aria-pressed={autopostSettings.publishHour === hour}
+                        onClick={() =>
+                          void updateAutopost({ publishHour: hour })
+                        }
+                      >
+                        {String(hour).padStart(2, '0')}:00
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="social-actions">
                 <Button
@@ -791,7 +860,7 @@ export default function SocialDiscoveryPanel() {
                   <span>
                     {busy === 'period-week'
                       ? 'Ставим в очередь…'
-                      : 'Итоги недели'}
+                      : 'Опубликовать итоги недели'}
                   </span>
                 </Button>
                 <Button
@@ -804,7 +873,7 @@ export default function SocialDiscoveryPanel() {
                   <span>
                     {busy === 'period-month'
                       ? 'Ставим в очередь…'
-                      : 'Итоги месяца'}
+                      : 'Опубликовать итоги месяца'}
                   </span>
                 </Button>
               </div>
@@ -815,188 +884,344 @@ export default function SocialDiscoveryPanel() {
               autopost.recentPeriods.length > 0) && (
               <div className="social-autopost-recent">
                 {autopost.recentRuns.slice(0, 4).map((item) => (
-                  <div key={item.id}>
-                    Пробежка {item.date}: <b>{item.status}</b>
-                    {item.wallError || item.storyError
-                      ? ` — ${(item.wallError || item.storyError || '').slice(0, 120)}`
-                      : ''}
+                  <div
+                    key={item.id}
+                    className={`social-publication is-${
+                      item.status === 'sent' || item.status === 'partial'
+                        ? 'ok'
+                        : item.status === 'failed'
+                          ? 'fail'
+                          : 'pending'
+                    }`}
+                  >
+                    <span>Пробежка {fmtIsoDateRu(item.date)}</span>
+                    <b>
+                      {item.status === 'sent'
+                        ? 'опубликовано'
+                        : item.status === 'partial'
+                          ? 'частично'
+                          : item.status === 'failed'
+                            ? 'ошибка'
+                            : item.status === 'sending'
+                              ? 'отправляется'
+                              : 'в очереди'}
+                    </b>
+                    {(item.wallError || item.storyError) && (
+                      <span className="social-publication-error">
+                        {(item.wallError || item.storyError || '').slice(0, 120)}
+                      </span>
+                    )}
                   </div>
                 ))}
                 {autopost.recentPeriods.slice(0, 3).map((item) => (
-                  <div key={item.id}>
-                    {item.label}: <b>{item.status}</b>
-                    {item.wallError || item.storyError
-                      ? ` — ${(item.wallError || item.storyError || '').slice(0, 120)}`
-                      : ''}
+                  <div
+                    key={item.id}
+                    className={`social-publication is-${
+                      item.status === 'sent' || item.status === 'partial'
+                        ? 'ok'
+                        : item.status === 'failed'
+                          ? 'fail'
+                          : 'pending'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <b>
+                      {item.status === 'sent'
+                        ? 'опубликовано'
+                        : item.status === 'partial'
+                          ? 'частично'
+                          : item.status === 'failed'
+                            ? 'ошибка'
+                            : item.status === 'sending'
+                              ? 'отправляется'
+                              : 'в очереди'}
+                    </b>
+                    {(item.wallError || item.storyError) && (
+                      <span className="social-publication-error">
+                        {(item.wallError || item.storyError || '').slice(0, 120)}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
             )}
-        </div>
-
-        <div className="social-actions">
-          <Button
-            size="small"
-            disabled={busy != null}
-            onClick={() => void discover('probeg_clubs')}
-          >
-            <AppIcon name="groups" size={16} />
-            <span>
-              {busy === 'probeg_clubs' ? 'Собираем…' : 'Клубы ПроБЕГ'}
-            </span>
-          </Button>
-          <Button
-            size="small"
-            outlined
-            disabled={busy != null || !vkApiReady}
-            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
-            onClick={() => void discover('vk_search')}
-          >
-            <AppIcon name="person_search" size={16} />
-            <span>
-              {busy === 'vk_search' ? 'Ищем…' : 'Найти людей в VK'}
-            </span>
-          </Button>
-          <Button
-            size="small"
-            outlined
-            disabled={busy != null || !vkApiReady}
-            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
-            onClick={() => void syncFriends()}
-          >
-            <AppIcon name="diversity_3" size={16} />
-            <span>
-              {busy === 'sync-friends'
-                ? 'Обходим друзей…'
-                : 'Обойти друзей подписанных'}
-            </span>
-          </Button>
-          <Button
-            size="small"
-            outlined
-            disabled={busy != null}
-            onClick={() => void exportManual()}
-          >
-            <AppIcon name="download" size={16} />
-            <span>
-              {busy === 'export'
-                ? 'Готовим файл…'
-                : 'Скачать VK + Instagram + Telegram'}
-            </span>
-          </Button>
-        </div>
-
-        {vkReady && (
-          <div className="social-vk-search">
-            <InputText
-              value={vkQuery}
-              onChange={(e) => setVkQuery(e.target.value)}
-              placeholder="Запрос для VK: бег Москва"
-            />
           </div>
-        )}
+        </details>
 
-        <div className="social-manual">
-          <InputTextarea
-            value={manualText}
-            onChange={(e) => setManualText(e.target.value)}
-            rows={3}
-            placeholder="Ссылки вручную: https://vk.com/…, https://instagram.com/…, https://t.me/…"
-          />
-          <Button
-            size="small"
-            text
-            disabled={busy != null || !manualText.trim()}
-            onClick={() => void discover('manual')}
-          >
-            <AppIcon name="add_link" size={16} />
-            <span>Добавить ссылки</span>
-          </Button>
-        </div>
+        <details className="social-vk-box social-vk-fold social-collect">
+          <summary className="social-vk-head">
+            <b>Сбор и импорт аккаунтов</b>
+            <span className="social-status">
+              клубы, поиск людей, ссылки
+            </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="social-vk-fold-chevron"
+            />
+          </summary>
+          <div className="account-fold-body">
+            <div className="account-hint">
+              «Клубы ПроБЕГ» собирает беговые клубы, «Найти людей в VK»
+              обходит участников беговых сообществ, «Обойти друзей»
+              добавляет друзей уже подписанных аккаунтов.
+            </div>
+            <div className="social-actions">
+              <Button
+                size="small"
+                disabled={busy != null}
+                onClick={() => void discover('probeg_clubs')}
+              >
+                <AppIcon name="groups" size={16} />
+                <span>
+                  {busy === 'probeg_clubs' ? 'Собираем…' : 'Клубы ПроБЕГ'}
+                </span>
+              </Button>
+              <Button
+                size="small"
+                outlined
+                disabled={busy != null || !vkApiReady}
+                title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
+                onClick={() => void discover('vk_search')}
+              >
+                <AppIcon name="person_search" size={16} />
+                <span>
+                  {busy === 'vk_search' ? 'Ищем…' : 'Найти людей в VK'}
+                </span>
+              </Button>
+              <Button
+                size="small"
+                outlined
+                disabled={busy != null || !vkApiReady}
+                title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
+                onClick={() => void syncFriends()}
+              >
+                <AppIcon name="diversity_3" size={16} />
+                <span>
+                  {busy === 'sync-friends'
+                    ? 'Обходим друзей…'
+                    : 'Обойти друзей подписанных'}
+                </span>
+              </Button>
+              <Button
+                size="small"
+                outlined
+                disabled={busy != null}
+                onClick={() => void exportManual()}
+              >
+                <AppIcon name="download" size={16} />
+                <span>
+                  {busy === 'export'
+                    ? 'Готовим файл…'
+                    : 'Скачать VK + Instagram + Telegram'}
+                </span>
+              </Button>
+            </div>
 
-        {notice && <div className="account-notice">{notice}</div>}
-        {error && <div className="account-error">{error}</div>}
+            {vkReady && (
+              <div className="social-field">
+                <span className="social-choice-label">
+                  Запрос для поиска людей в VK
+                </span>
+                <InputText
+                  value={vkQuery}
+                  onChange={(e) => setVkQuery(e.target.value)}
+                  placeholder="Например: беговой клуб или бег Москва"
+                />
+              </div>
+            )}
+
+            <div className="social-field">
+              <span className="social-choice-label">
+                Добавить ссылки вручную
+              </span>
+              <InputTextarea
+                value={manualText}
+                onChange={(e) => setManualText(e.target.value)}
+                rows={2}
+                placeholder="https://vk.com/…, https://instagram.com/…, https://t.me/…"
+              />
+              <div>
+                <Button
+                  size="small"
+                  outlined
+                  disabled={busy != null || !manualText.trim()}
+                  onClick={() => void discover('manual')}
+                >
+                  <AppIcon name="add_link" size={16} />
+                  <span>Добавить ссылки</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
 
-      <section className="account-card">
-        <div className="social-stats">
-          <span>
-            Всего: <b>{stats?.all ?? 0}</b>
+      <section className="account-card social-queue-card">
+        <div className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="group_add" size={20} /> Аккаунты бегунов
           </span>
-          <span>
-            К подписке:{' '}
+          {stats && (
+            <span className="social-count">{stats.all} в базе</span>
+          )}
+        </div>
+        <div className="social-stats">
+          <span className="social-stat">
+            <span>Всего</span>
+            <b>{stats?.all ?? 0}</b>
+          </span>
+          <span className="social-stat">
+            <span>К подписке</span>
             <b>
               {(stats?.byStatus.candidate ?? 0) +
                 (stats?.byStatus.approved ?? 0) +
                 (stats?.byStatus.skipped ?? 0)}
             </b>
           </span>
-          <span>
-            Подписаны: <b>{stats?.byStatus.followed ?? 0}</b>
+          <span className="social-stat">
+            <span>Подписаны</span>
+            <b>{stats?.byStatus.followed ?? 0}</b>
           </span>
-          <span>
-            Не подписываться:{' '}
+          <span className="social-stat">
+            <span>Не подписываться</span>
             <b>{stats?.byStatus.rejected ?? 0}</b>
           </span>
-          <span>
-            Связи друзей: <b>{stats?.friendsEdges ?? 0}</b>
+          <span className="social-stat">
+            <span>Связи друзей</span>
+            <b>{stats?.friendsEdges ?? 0}</b>
           </span>
-          <span>
-            VK: <b>{stats?.byPlatform.vk ?? 0}</b>
+          <span className="social-stat">
+            <span>VK</span>
+            <b>{stats?.byPlatform.vk ?? 0}</b>
           </span>
-          <span>
-            Instagram: <b>{stats?.byPlatform.instagram ?? 0}</b>
+          <span className="social-stat">
+            <span>Instagram</span>
+            <b>{stats?.byPlatform.instagram ?? 0}</b>
           </span>
         </div>
 
-        <div className="social-filters">
-          <label>
-            <span>Статус</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="candidate">К подписке</option>
-              <option value="followed">Подписанные</option>
-              <option value="rejected">Не подписываться</option>
-              <option value="all">Все</option>
-            </select>
-          </label>
-          <label>
-            <span>Площадка</span>
-            <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
-              <option value="all">Все</option>
-              <option value="vk">VK</option>
-              <option value="instagram">Instagram</option>
-              <option value="telegram">Telegram</option>
-              <option value="facebook">Facebook</option>
-            </select>
-          </label>
-          <label>
-            <span>Пол</span>
-            <select value={gender} onChange={(e) => setGender(e.target.value)}>
-              <option value="all">Любой</option>
-              <option value="female">Женщины</option>
-              <option value="male">Мужчины</option>
-            </select>
-          </label>
-          <label className="social-filter-q">
-            <span>Поиск</span>
-            <InputText
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Название, город, ник"
-            />
-          </label>
+        <div className="social-filter-bar">
+          <div className="social-filter-group">
+            <span className="social-choice-label">Статус</span>
+            <div className="prep-chips">
+              {(
+                [
+                  ['candidate', 'К подписке'],
+                  ['followed', 'Подписанные'],
+                  ['rejected', 'Не подписываться'],
+                  ['all', 'Все'],
+                ] as Array<[string, string]>
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`prep-chip${status === value ? ' is-active' : ''}`}
+                  aria-pressed={status === value}
+                  onClick={() => setStatus(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="social-filter-group">
+            <span className="social-choice-label">Площадка</span>
+            <div className="prep-chips">
+              {[
+                ['all', 'Все'],
+                ['vk', 'VK'],
+                ['instagram', 'Instagram'],
+                ['telegram', 'Telegram'],
+                ['facebook', 'Facebook'],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`prep-chip${platform === value ? ' is-active' : ''}`}
+                  aria-pressed={platform === value}
+                  onClick={() => setPlatform(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="social-filter-group">
+            <span className="social-choice-label">Пол</span>
+            <div className="prep-chips">
+              {[
+                ['all', 'Любой'],
+                ['female', 'Женщины'],
+                ['male', 'Мужчины'],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`prep-chip${gender === value ? ' is-active' : ''}`}
+                  aria-pressed={gender === value}
+                  onClick={() => setGender(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="social-filter-group social-filter-search">
+            <span className="social-choice-label">Поиск</span>
+            <div className="social-search-row">
+              <span className="social-search-input">
+                <AppIcon name="search" size={16} />
+                <InputText
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Название, город, ник"
+                  aria-label="Поиск по аккаунтам"
+                />
+              </span>
+              {filtersActive && (
+                <Button
+                  size="small"
+                  text
+                  onClick={resetFilters}
+                >
+                  Сбросить
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
 
         {loading ? (
-          <div className="account-hint">
-            <LogoSpinner /> Загружаем…
+          <div className="account-hint social-loading">
+            <LogoSpinner /> Загружаем очередь аккаунтов…
           </div>
         ) : items.length === 0 ? (
-          <div className="account-hint">В этой выборке пока пусто.</div>
+          <div className="social-empty">
+            <AppIcon name="person_search" size={26} />
+            <b>В этой выборке пока пусто</b>
+            <span>
+              {filtersActive
+                ? 'Попробуйте сбросить фильтры или изменить запрос.'
+                : 'Соберите аккаунты в блоке «Сбор и импорт аккаунтов» выше.'}
+            </span>
+            {filtersActive && (
+              <Button size="small" outlined onClick={resetFilters}>
+                Сбросить фильтры
+              </Button>
+            )}
+          </div>
         ) : (
           <div className="social-list">
             {items.map((item) => (
               <article className="social-item" key={item.id}>
+                <div className="social-item-info">
+                <div className="social-item-avatar" aria-hidden="true">
+                  {(item.title ?? item.handle ?? '?')
+                    .trim()
+                    .charAt(0)
+                    .toUpperCase() || '?'}
+                </div>
                 <div className="social-item-main">
                   <div className="social-item-title">
                     <span className={`social-platform is-${item.platform}`}>
@@ -1016,6 +1241,7 @@ export default function SocialDiscoveryPanel() {
                     <span>{SOURCE_LABELS[item.source] ?? item.source}</span>
                     {item.handle && <span>@{item.handle}</span>}
                   </div>
+                </div>
                 </div>
                 <div className="social-item-actions">
                   {item.status !== 'followed' && item.status !== 'follow_back' && (

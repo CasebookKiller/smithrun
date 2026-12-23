@@ -143,6 +143,12 @@ function trainingTabFromHash(): TrainingTab | null {
   return null;
 }
 
+function trainingRunFromHash(): string | null {
+  if (!window.location.hash.startsWith('#/training')) return null;
+  const raw = window.location.hash.split('?')[1] ?? '';
+  return new URLSearchParams(raw).get('run') || null;
+}
+
 function viewFromHash(): View {
   if (window.location.hash.startsWith('#/print/planner')) return 'planner';
   if (window.location.hash.startsWith('#/print/report')) return 'report';
@@ -252,6 +258,9 @@ export default function App() {
   const [focusTrainingCurrentWeek, setFocusTrainingCurrentWeek] = useState(false);
   const [trainingTab, setTrainingTab] = useState<TrainingTab | null>(
     trainingTabFromHash
+  );
+  const [trainingRunId, setTrainingRunId] = useState<string | null>(
+    trainingRunFromHash
   );
   // Переход из онбординга: сразу открыть форму нового старта.
   const [prepareAutoCreate, setPrepareAutoCreate] = useState(false);
@@ -504,6 +513,7 @@ export default function App() {
       setView(viewFromLocation());
       setFocusRaceId(focusRaceFromHash());
       setTrainingTab(trainingTabFromHash());
+      setTrainingRunId(trainingRunFromHash());
       setLearnSlug(learnSlugFromLocation());
       setLearnType(learnTypeFromLocation());
     };
@@ -956,7 +966,10 @@ export default function App() {
     // и приложение застревает на странице знаний.
     window.history.pushState({ from: window.location.href }, '', `${withBase('/')}${hash}`);
     setFocusRaceId(next === 'prepare' ? raceId ?? null : null);
-    if (next === 'training') setTrainingTab(null);
+    if (next === 'training') {
+      setTrainingTab(null);
+      setTrainingRunId(null);
+    }
     setLearnSlug(null);
     setLearnType(null);
     setView(next);
@@ -971,6 +984,7 @@ export default function App() {
     );
     setFocusRaceId(null);
     setTrainingTab(tab);
+    setTrainingRunId(null);
     setLearnSlug(null);
     setLearnType(null);
     setView('training');
@@ -1311,6 +1325,7 @@ export default function App() {
         focusCurrentWeek={focusTrainingCurrentWeek}
         onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
         initialTab={trainingTab}
+        initialRunTrackId={trainingRunId}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenImport={() => {

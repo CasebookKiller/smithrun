@@ -184,6 +184,7 @@ export interface SocialAccount {
 export interface VkAutopostSettings {
   enabled: boolean;
   runCards: boolean;
+  requirePhoto: boolean;
   weekly: boolean;
   monthly: boolean;
   wall: boolean;
@@ -195,6 +196,12 @@ export interface VkAutopostSettings {
 export interface VkAutopostOverview {
   ok: true;
   settings: VkAutopostSettings;
+  latestRun: {
+    trackId: string;
+    date: string;
+    distanceKm: number | null;
+    hasPhoto: boolean;
+  } | null;
   recentRuns: Array<{
     id: string;
     trackId: string;

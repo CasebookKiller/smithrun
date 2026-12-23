@@ -93,6 +93,8 @@ interface Props {
   onFocusCurrentWeekHandled?: () => void;
   /** Вкладка, открытая по ссылке/кнопке с главной (например, fitness/totals). */
   initialTab?: TrainingTab | null;
+  /** Пробежка, детали которой нужно открыть сразу (deep link из ЛК). */
+  initialRunTrackId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenImport: () => void;
@@ -196,6 +198,7 @@ export default function TrainingPage({
   focusCurrentWeek = false,
   onFocusCurrentWeekHandled,
   initialTab = null,
+  initialRunTrackId = null,
   onBack,
   onOpenAccount,
   onOpenImport,
@@ -302,6 +305,7 @@ export default function TrainingPage({
   const [cardOpen, setCardOpen] = useState(false);
   const [periodCardOpen, setPeriodCardOpen] = useState(false);
   const runPhotoInputRef = useRef<HTMLInputElement>(null);
+  const autoOpenedRunRef = useRef<string | null>(null);
   const [runPhotoUrl, setRunPhotoUrl] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
@@ -573,6 +577,15 @@ export default function TrainingPage({
       return null;
     });
   };
+
+  useEffect(() => {
+    if (!initialRunTrackId || autoOpenedRunRef.current === initialRunTrackId) {
+      return;
+    }
+    autoOpenedRunRef.current = initialRunTrackId;
+    void openDetail({ trackId: initialRunTrackId } as TrainingRun);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRunTrackId]);
 
   const handleRunPhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
