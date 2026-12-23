@@ -77,12 +77,14 @@ export default function LandingPage({
   brand,
   testAccessOpen,
   telegramLandingEnabled = false,
+  aboutEnabled = false,
   onLogin,
   onRegister,
 }: {
   brand: string;
   testAccessOpen: boolean;
   telegramLandingEnabled?: boolean;
+  aboutEnabled?: boolean;
   onLogin: () => void;
   onRegister: () => void;
 }) {
@@ -934,6 +936,7 @@ export default function LandingPage({
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/terms')}>Соглашение</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
+        {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
         <a href={withBase('/developers')}>Разработчикам</a>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>

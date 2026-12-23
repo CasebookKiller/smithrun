@@ -186,6 +186,31 @@ export interface AppConfig {
   ultraProfilesEnabled?: boolean;
   proPlansEnabled?: boolean;
   telegramLandingEnabled?: boolean;
+  aboutPageEnabled?: boolean;
+}
+
+export interface AboutSection {
+  title: string;
+  body: string;
+}
+
+export interface AboutTimelineItem {
+  label: string;
+  text: string;
+}
+
+export interface AboutContent {
+  kicker: string;
+  title: string;
+  subtitle: string;
+  lead: string;
+  photoUrl: string | null;
+  sections: AboutSection[];
+  timeline: AboutTimelineItem[];
+  techTitle: string;
+  techText: string;
+  closing: string;
+  updatedAt?: string | null;
 }
 
 export interface PersonalToken {
@@ -3263,6 +3288,7 @@ export const api = {
       proPlansEnabled: boolean;
       trialEnabled: boolean;
       telegramLandingEnabled: boolean;
+      aboutPageEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -3275,6 +3301,7 @@ export const api = {
     proPlansEnabled?: boolean;
     trialEnabled?: boolean;
     telegramLandingEnabled?: boolean;
+    aboutPageEnabled?: boolean;
     authPasswordEnabled?: boolean;
     authYandexEnabled?: boolean;
     authVkEnabled?: boolean;
@@ -3287,6 +3314,7 @@ export const api = {
       proPlansEnabled: boolean;
       trialEnabled: boolean;
       telegramLandingEnabled: boolean;
+      aboutPageEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -4515,6 +4543,23 @@ export const api = {
   },
   async appConfig() {
     return request<AppConfig>('/app-config', { cache: 'no-store' });
+  },
+  async aboutPage() {
+    return request<{ ok: true; content: AboutContent }>('/about');
+  },
+  async adminAboutPage() {
+    return request<{ ok: true; enabled: boolean; content: AboutContent }>(
+      '/admin/about'
+    );
+  },
+  async adminSaveAboutPage(payload: {
+    enabled?: boolean;
+    content?: AboutContent;
+  }) {
+    return request<{ ok: true; enabled: boolean; content: AboutContent }>(
+      '/admin/about',
+      { method: 'PUT', body: JSON.stringify(payload) }
+    );
   },
   async changePassword(currentPassword: string, newPassword: string) {
     return request<{ ok: true }>('/auth/password', {

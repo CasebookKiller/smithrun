@@ -791,4 +791,14 @@ const homeHtml = withHead({
 });
 await writeFile(join(DIST, 'index.html'), homeHtml);
 
+// «Об авторе»: всегда отдаём SPA-оболочку по /about, содержимое и доступ
+// проверяются через API (владелец включает страницу свитчером в ЛК).
+const aboutShell = template
+  .replace(/<title>[\s\S]*?<\/title>/, '<title>Об авторе — СмитРан</title>')
+  .replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    '<meta name="description" content="Кто делает СмитРан: разработчик, юрист и марафонец." />'
+  );
+await writePage('about', aboutShell);
+
 console.log(`prerender: ${pages} материалов + список + главная`);

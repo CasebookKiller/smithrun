@@ -29,6 +29,7 @@ import {
 import ReportPage from './pages/ReportPage';
 import PlannerPage from './pages/PlannerPage';
 import DevelopersPage from './pages/DevelopersPage';
+import AboutPage from './pages/AboutPage';
 import LoginDialog from './components/LoginDialog';
 import MiniAppEarlyAccessDialog, {
   type EarlyAccessPlatform,
@@ -66,6 +67,7 @@ type View =
   | 'terms'
   | 'requisites'
   | 'developers'
+  | 'about'
   | 'register'
   | 'reset'
   | 'oauth-link'
@@ -95,6 +97,7 @@ function viewFromLocation(): View {
   if (path === '/terms') return 'terms';
   if (path === '/requisites') return 'requisites';
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
+  if (path === '/about' || path.startsWith('/about/')) return 'about';
   return viewFromHash();
 }
 
@@ -278,6 +281,7 @@ export default function App() {
   const [ultraProfilesEnabled, setUltraProfilesEnabled] = useState(false);
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
   const [telegramLandingEnabled, setTelegramLandingEnabled] = useState(false);
+  const [aboutPageEnabled, setAboutPageEnabled] = useState(false);
   const [hasProAccess, setHasProAccess] = useState(false);
   const vkMini = isVkMiniApp();
   const [vkConsent, setVkConsent] = useState(() => {
@@ -345,6 +349,7 @@ export default function App() {
         setUltraProfilesEnabled(cfg.ultraProfilesEnabled === true);
         setProPlansEnabled(cfg.proPlansEnabled === true);
         setTelegramLandingEnabled(cfg.telegramLandingEnabled === true);
+        setAboutPageEnabled(cfg.aboutPageEnabled === true);
         if (!isTelegramWebView()) document.title = cfg.brandName;
         localStorage.setItem('smithrun_brand', cfg.brandName);
         return;
@@ -453,6 +458,7 @@ export default function App() {
         path === '/offer' ||
         path === '/requisites' ||
         path === '/developers' ||
+        path === '/about' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -1063,19 +1069,26 @@ export default function App() {
           />
         ) : view === 'privacy' ? (
           <PrivacyPage brand={brand} />
+        ) : view === 'about' ? (
+          <AboutPage
+            brand={brand}
+            onLogin={() => setLoginOpen(true)}
+            onBack={() => setLoginOpen(true)}
+          />
         ) : view === 'tariffs' ? (
           <TariffsPage
             telegramLandingEnabled={telegramLandingEnabled}
             proPlansEnabled={proPlansEnabled}
+            aboutEnabled={aboutPageEnabled}
           />
         ) : view === 'offer' ? (
-          <OfferPage />
+          <OfferPage aboutEnabled={aboutPageEnabled} />
         ) : view === 'terms' ? (
-          <TermsPage />
+          <TermsPage aboutEnabled={aboutPageEnabled} />
         ) : view === 'requisites' ? (
-          <RequisitesPage />
+          <RequisitesPage aboutEnabled={aboutPageEnabled} />
         ) : view === 'developers' ? (
-          <DevelopersPage />
+          <DevelopersPage aboutEnabled={aboutPageEnabled} />
         ) : view === 'races' ? (
           <RaceCalendarPage
             brand={brand}
@@ -1097,6 +1110,7 @@ export default function App() {
             brand={brand}
             testAccessOpen={testAccessOpen}
             telegramLandingEnabled={telegramLandingEnabled}
+            aboutEnabled={aboutPageEnabled}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />
@@ -1149,30 +1163,43 @@ export default function App() {
     return <PrivacyPage brand={brand} authenticated />;
   }
 
+  if (view === 'about') {
+    return (
+      <AboutPage
+        brand={brand}
+        authenticated
+        isOwner={user?.role === 'owner'}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
+  }
+
   if (view === 'tariffs') {
     return (
       <TariffsPage
         authenticated
         telegramLandingEnabled={telegramLandingEnabled}
         proPlansEnabled={proPlansEnabled}
+        aboutEnabled={aboutPageEnabled}
       />
     );
   }
 
   if (view === 'offer') {
-    return <OfferPage authenticated />;
+    return <OfferPage authenticated aboutEnabled={aboutPageEnabled} />;
   }
 
   if (view === 'terms') {
-    return <TermsPage authenticated />;
+    return <TermsPage authenticated aboutEnabled={aboutPageEnabled} />;
   }
 
   if (view === 'requisites') {
-    return <RequisitesPage authenticated />;
+    return <RequisitesPage authenticated aboutEnabled={aboutPageEnabled} />;
   }
 
   if (view === 'developers') {
-    return <DevelopersPage authenticated />;
+    return <DevelopersPage authenticated aboutEnabled={aboutPageEnabled} />;
   }
 
   if (view === 'races') {

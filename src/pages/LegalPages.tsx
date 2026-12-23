@@ -32,10 +32,12 @@ function LegalShell({
   children,
   authenticated = false,
   active,
+  aboutEnabled = false,
 }: {
   children: ReactNode;
   authenticated?: boolean;
   active: 'tariffs' | 'offer' | 'terms' | 'requisites';
+  aboutEnabled?: boolean;
 }) {
   return (
     <div className="knowledge-page legal-page">
@@ -76,6 +78,7 @@ function LegalShell({
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/terms')}>Соглашение</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
+        {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
         <a href={withBase('/developers')}>Разработчикам</a>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>
@@ -89,10 +92,12 @@ export function TariffsPage({
   authenticated = false,
   telegramLandingEnabled = false,
   proPlansEnabled = false,
+  aboutEnabled = false,
 }: {
   authenticated?: boolean;
   telegramLandingEnabled?: boolean;
   proPlansEnabled?: boolean;
+  aboutEnabled?: boolean;
 }) {
   useSeo({
     title: 'Тарифы — СмитРан',
@@ -102,7 +107,11 @@ export function TariffsPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated} active="tariffs">
+    <LegalShell
+      authenticated={authenticated}
+      active="tariffs"
+      aboutEnabled={aboutEnabled}
+    >
       <article className="knowledge-entry tariffs-page">
         <div className="landing-kicker">Тарифы</div>
         <h1>Тарифы СмитРан</h1>
@@ -293,8 +302,10 @@ export function TariffsPage({
 
 export function OfferPage({
   authenticated = false,
+  aboutEnabled = false,
 }: {
   authenticated?: boolean;
+  aboutEnabled?: boolean;
 }) {
   useSeo({
     title: 'Публичная оферта — СмитРан',
@@ -304,7 +315,11 @@ export function OfferPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated} active="offer">
+    <LegalShell
+      authenticated={authenticated}
+      active="offer"
+      aboutEnabled={aboutEnabled}
+    >
       <article className="knowledge-entry">
         <h1>Публичная оферта</h1>
         <div className="knowledge-meta">
@@ -334,8 +349,10 @@ export function OfferPage({
 
 export function TermsPage({
   authenticated = false,
+  aboutEnabled = false,
 }: {
   authenticated?: boolean;
+  aboutEnabled?: boolean;
 }) {
   useSeo({
     title: 'Пользовательское соглашение — СмитРан',
@@ -345,7 +362,11 @@ export function TermsPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated} active="terms">
+    <LegalShell
+      authenticated={authenticated}
+      active="terms"
+      aboutEnabled={aboutEnabled}
+    >
       <article className="knowledge-entry">
         <h1>Пользовательское соглашение</h1>
         <div className="knowledge-meta">действует с {seller.offerDate}</div>
@@ -430,8 +451,10 @@ export function TermsPage({
 
 export function RequisitesPage({
   authenticated = false,
+  aboutEnabled = false,
 }: {
   authenticated?: boolean;
+  aboutEnabled?: boolean;
 }) {
   useSeo({
     title: 'Реквизиты — СмитРан',
@@ -441,7 +464,11 @@ export function RequisitesPage({
   });
 
   return (
-    <LegalShell authenticated={authenticated} active="requisites">
+    <LegalShell
+      authenticated={authenticated}
+      active="requisites"
+      aboutEnabled={aboutEnabled}
+    >
       <article className="knowledge-entry">
         <h1>Реквизиты</h1>
         <div className="knowledge-meta">

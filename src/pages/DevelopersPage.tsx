@@ -108,8 +108,10 @@ const SCOPES = [
 
 export default function DevelopersPage({
   authenticated = false,
+  aboutEnabled = false,
 }: {
   authenticated?: boolean;
+  aboutEnabled?: boolean;
 }) {
   useSeo({
     title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
@@ -325,6 +327,7 @@ export default function DevelopersPage({
         <a href={withBase('/tariffs')}>Тарифы</a>
         <a href={withBase('/offer')}>Оферта</a>
         <a href={withBase('/requisites')}>Реквизиты</a>
+        {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
         <a href={withBase('/developers')}>Разработчикам</a>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>

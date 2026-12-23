@@ -51,6 +51,7 @@ import BillingReceiptsCard from './BillingReceiptsCard';
 import BillingRefundsCard from './BillingRefundsCard';
 import ServiceAlertsPanel from './ServiceAlertsPanel';
 import OwnerPresentationPanel from './OwnerPresentationPanel';
+import AboutOwnerPanel from './AboutOwnerPanel';
 import ActivationCodesPanel from './ActivationCodesPanel';
 import FunnelAnalyticsPanel from './FunnelAnalyticsPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -81,6 +82,7 @@ type OwnerTab =
   | 'content'
   | 'races'
   | 'presentation'
+  | 'about'
   | 'codes'
   | 'funnel';
 
@@ -112,6 +114,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   content: { label: 'Контент', icon: 'menu_book' },
   races: { label: 'Забеги', icon: 'event' },
   presentation: { label: 'Презентация', icon: 'auto_awesome' },
+  about: { label: 'Обо мне', icon: 'person' },
   codes: { label: 'Коды', icon: 'key' },
   funnel: { label: 'Воронка', icon: 'query_stats' },
 };
@@ -139,7 +142,15 @@ const TAB_GROUPS: Array<{
     key: 'content',
     label: 'Контент',
     icon: 'campaign',
-    tabs: ['publish', 'calendar', 'comments', 'content', 'races', 'presentation'],
+    tabs: [
+      'publish',
+      'calendar',
+      'comments',
+      'content',
+      'races',
+      'presentation',
+      'about',
+    ],
   },
   {
     key: 'method',
@@ -1185,6 +1196,8 @@ export default function OwnerPanel({
       {tab === 'alerts' && <ServiceAlertsPanel />}
 
       {tab === 'presentation' && <OwnerPresentationPanel />}
+
+      {tab === 'about' && <AboutOwnerPanel onChanged={onConfigChanged} />}
 
       {tab === 'form' && <FormV2Card />}
       {tab === 'scenario' && <PlanScenario />}
