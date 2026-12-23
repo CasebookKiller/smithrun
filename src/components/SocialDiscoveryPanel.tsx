@@ -573,20 +573,6 @@ export default function SocialDiscoveryPanel() {
           <Button
             size="small"
             outlined
-            disabled={busy != null || !vkApiReady}
-            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
-            onClick={() => void followApproved()}
-          >
-            <AppIcon name="done_all" size={16} />
-            <span>
-              {busy === 'follow-approved'
-                ? 'Подписываемся…'
-                : 'Подписаться на одобренные'}
-            </span>
-          </Button>
-          <Button
-            size="small"
-            outlined
             disabled={busy != null}
             onClick={() => void exportManual()}
           >
@@ -637,13 +623,19 @@ export default function SocialDiscoveryPanel() {
             Всего: <b>{stats?.all ?? 0}</b>
           </span>
           <span>
-            Кандидаты: <b>{stats?.byStatus.candidate ?? 0}</b>
-          </span>
-          <span>
-            Одобрены: <b>{stats?.byStatus.approved ?? 0}</b>
+            К подписке:{' '}
+            <b>
+              {(stats?.byStatus.candidate ?? 0) +
+                (stats?.byStatus.approved ?? 0) +
+                (stats?.byStatus.skipped ?? 0)}
+            </b>
           </span>
           <span>
             Подписаны: <b>{stats?.byStatus.followed ?? 0}</b>
+          </span>
+          <span>
+            Не подписываться:{' '}
+            <b>{stats?.byStatus.rejected ?? 0}</b>
           </span>
           <span>
             VK: <b>{stats?.byPlatform.vk ?? 0}</b>
@@ -657,10 +649,9 @@ export default function SocialDiscoveryPanel() {
           <label>
             <span>Статус</span>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="candidate">Кандидаты</option>
-              <option value="approved">Одобренные</option>
+              <option value="candidate">К подписке</option>
               <option value="followed">Подписанные</option>
-              <option value="rejected">Отклонённые</option>
+              <option value="rejected">Не подписываться</option>
               <option value="all">Все</option>
             </select>
           </label>
@@ -718,27 +709,17 @@ export default function SocialDiscoveryPanel() {
                   </div>
                 </div>
                 <div className="social-item-actions">
-                  {(item.status === 'candidate' || item.status === 'skipped') && (
-                    <>
-                      <Button
-                        size="small"
-                        disabled={busy === item.id}
-                        onClick={() => void changeStatus(item, 'approved')}
-                      >
-                        Одобрить
-                      </Button>
-                      <Button
-                        size="small"
-                        text
-                        severity="danger"
-                        disabled={busy === item.id}
-                        onClick={() => void changeStatus(item, 'rejected')}
-                      >
-                        Отклонить
-                      </Button>
-                    </>
+                  {item.status !== 'followed' && item.status !== 'follow_back' && (
+                    <a
+                      className="social-open-btn"
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Открыть профиль ↗
+                    </a>
                   )}
-                  {item.status === 'approved' && (
+                  {['candidate', 'approved', 'skipped'].includes(item.status) && (
                     <>
                       <Button
                         size="small"
@@ -747,7 +728,7 @@ export default function SocialDiscoveryPanel() {
                       >
                         {item.platform === 'vk' && vkApiReady
                           ? 'Подписаться'
-                          : 'Отметить подписанным'}
+                          : 'Подписался'}
                       </Button>
                       <Button
                         size="small"
@@ -756,7 +737,7 @@ export default function SocialDiscoveryPanel() {
                         disabled={busy === item.id}
                         onClick={() => void changeStatus(item, 'rejected')}
                       >
-                        Отклонить
+                        Не подписываться
                       </Button>
                     </>
                   )}
@@ -765,9 +746,9 @@ export default function SocialDiscoveryPanel() {
                       size="small"
                       text
                       disabled={busy === item.id}
-                      onClick={() => void changeStatus(item, 'approved')}
+                      onClick={() => void changeStatus(item, 'candidate')}
                     >
-                      Вернуть в одобренные
+                      Вернуть в очередь
                     </Button>
                   )}
                   {item.status === 'rejected' && (
@@ -777,7 +758,7 @@ export default function SocialDiscoveryPanel() {
                       disabled={busy === item.id}
                       onClick={() => void changeStatus(item, 'candidate')}
                     >
-                      Вернуть в кандидаты
+                      Вернуть в очередь
                     </Button>
                   )}
                 </div>

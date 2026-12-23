@@ -23652,3 +23652,22 @@ a.race-public-item:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.social-open-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 168, 56, 0.4);
+  color: #f1c675;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.social-open-btn:hover {
+  border-color: #e8a838;
+  color: #ffe0a3;
+}
