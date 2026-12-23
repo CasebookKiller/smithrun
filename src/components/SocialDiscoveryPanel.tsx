@@ -20,7 +20,6 @@ import { isVkMiniApp } from '../lib/miniApp';
 
 const SOURCE_LABELS: Record<string, string> = {
   probeg_clubs: 'клубы ПроБЕГ',
-  race_links: 'ссылки забегов',
   vk_search: 'поиск VK',
   manual: 'вручную',
 };
@@ -116,7 +115,7 @@ export default function SocialDiscoveryPanel() {
   }, []);
 
   const discover = async (
-    source: 'probeg_clubs' | 'race_links' | 'manual' | 'vk_search'
+    source: 'probeg_clubs' | 'manual' | 'vk_search'
   ) => {
     setBusy(source);
     setError(null);
@@ -523,17 +522,6 @@ export default function SocialDiscoveryPanel() {
             <AppIcon name="groups" size={16} />
             <span>
               {busy === 'probeg_clubs' ? 'Собираем…' : 'Клубы ПроБЕГ'}
-            </span>
-          </Button>
-          <Button
-            size="small"
-            outlined
-            disabled={busy != null}
-            onClick={() => void discover('race_links')}
-          >
-            <AppIcon name="link" size={16} />
-            <span>
-              {busy === 'race_links' ? 'Собираем…' : 'Ссылки забегов'}
             </span>
           </Button>
           <Button

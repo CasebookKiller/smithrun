@@ -4615,7 +4615,7 @@ export const api = {
     }>(`/admin/social${suffix ? `?${suffix}` : ''}`);
   },
   async adminSocialDiscover(payload: {
-    source: 'probeg_clubs' | 'race_links' | 'manual' | 'vk_search';
+    source: 'probeg_clubs' | 'manual' | 'vk_search';
     text?: string;
     query?: string;
   }) {
