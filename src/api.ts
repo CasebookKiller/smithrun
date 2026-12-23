@@ -4656,6 +4656,8 @@ export const api = {
       ok: true;
       configured: boolean;
       meta: { userId?: string | null; name?: string | null } | null;
+      apiAccess?: boolean | null;
+      apiError?: string | null;
       redirectUri: string;
       appConfigured: boolean;
     }>('/admin/social/vk/status');

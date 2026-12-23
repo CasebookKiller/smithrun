@@ -16,6 +16,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import LogoSpinner from './LogoSpinner';
+import { isVkMiniApp } from '../lib/miniApp';
 
 const SOURCE_LABELS: Record<string, string> = {
   probeg_clubs: 'клубы ПроБЕГ',
@@ -60,9 +61,12 @@ export default function SocialDiscoveryPanel() {
   const [vkStatus, setVkStatus] = useState<{
     configured: boolean;
     meta: { userId?: string | null; name?: string | null } | null;
+    apiAccess?: boolean | null;
+    apiError?: string | null;
     redirectUri: string;
     appConfigured: boolean;
   } | null>(null);
+  const vkMini = isVkMiniApp();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -282,6 +286,39 @@ export default function SocialDiscoveryPanel() {
     }
   };
 
+  const getVkMiniToken = async () => {
+    setBusy('vk-mini');
+    setError(null);
+    setNotice(null);
+    try {
+      const mod = await import('@vkontakte/vk-bridge');
+      const bridge = mod.default;
+      const appIdRaw =
+        new URLSearchParams(window.location.search).get('vk_app_id') ||
+        '54981713';
+      const appId = Number(appIdRaw) || 54981713;
+      const data = (await bridge.send('VKWebAppGetAuthToken', {
+        app_id: appId,
+        scope: 'friends,groups',
+      })) as { access_token?: string };
+      const token = String(data?.access_token ?? '').trim();
+      if (!token) throw new Error('empty_token');
+      const res = await api.adminSocialVkSaveToken(token);
+      apply(res.stats);
+      await refreshAfterVk(res.stats);
+      setNotice('VK API токен из Mini App сохранён.');
+    } catch (err) {
+      const message = (err as { message?: string })?.message ?? '';
+      setError(
+        message === 'empty_token'
+          ? 'VK не вернул токен. Попробуй ещё раз и разреши доступ.'
+          : 'Не удалось получить токен через VK Mini App. Открой приложение внутри VK и разреши доступ friends/groups.'
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const saveManualVk = async () => {
     const token = vkToken.trim();
     if (!token) return;
@@ -343,6 +380,7 @@ export default function SocialDiscoveryPanel() {
   };
 
   const vkReady = stats?.capabilities.vkUserToken === true;
+  const vkLimited = vkReady && vkStatus?.apiAccess === false;
 
   return (
     <div className="social-panel">
@@ -351,8 +389,12 @@ export default function SocialDiscoveryPanel() {
           <span className="account-title">
             <AppIcon name="group_add" size={20} /> Аккаунты бегунов в соцсетях
           </span>
-          <span className={`survey-state${vkReady ? ' is-on' : ''}`}>
-            {vkReady ? 'VK API готов' : 'VK без user-токена'}
+          <span className={`survey-state${vkReady && !vkLimited ? ' is-on' : ''}`}>
+            {vkLimited
+              ? 'токен без доступа к API'
+              : vkReady
+                ? 'VK API готов'
+                : 'VK без user-токена'}
           </span>
         </div>
         <div className="account-hint">
@@ -367,21 +409,53 @@ export default function SocialDiscoveryPanel() {
         <div className="social-vk-box">
           <div className="social-vk-head">
             <b>VK_USER_TOKEN</b>
-            <span className={`social-status${vkReady ? ' is-approved' : ''}`}>
-              {vkReady
-                ? `подключён${
-                    stats?.capabilities.vkUserMeta?.name
-                      ? ` · ${stats.capabilities.vkUserMeta.name}`
-                      : ''
-                  }`
-                : 'не подключён'}
+            <span
+              className={`social-status${
+                vkReady && !vkLimited ? ' is-approved' : ''
+              }`}
+            >
+              {vkLimited
+                ? 'VK ID-токен ограничен (1051)'
+                : vkReady
+                  ? `подключён${
+                      stats?.capabilities.vkUserMeta?.name
+                        ? ` · ${stats.capabilities.vkUserMeta.name}`
+                        : ''
+                    }`
+                  : 'не подключён'}
             </span>
           </div>
           <div className="account-hint">
-            Токен хранится в базе в зашифрованном виде. Для автоподписки нужны
-            права <code>friends</code> и <code>groups</code>.
+            Токен хранится в базе в зашифрованном виде. Для поиска людей и
+            автоподписки нужен VK API-токен с правами <code>friends</code> и{' '}
+            <code>groups</code>. Токен, полученный через VK ID, даёт только
+            профиль ({vkStatus?.apiError ?? 'ошибка API 1051'}), поэтому для
+            API его нужно получить внутри VK Mini App.
           </div>
           <div className="social-vk-row">
+            {vkMini ? (
+              <Button
+                size="small"
+                disabled={busy != null}
+                onClick={() => void getVkMiniToken()}
+              >
+                <AppIcon name="key" size={16} />
+                <span>
+                  {busy === 'vk-mini'
+                    ? 'Получаем токен…'
+                    : 'Получить VK API токен (Mini App)'}
+                </span>
+              </Button>
+            ) : (
+              <a
+                className="social-vk-open-link"
+                href="https://vk.ru/app54981713"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Открыть СмитРан в VK Mini App ↗ и получить API-токен там
+              </a>
+            )}
             <Button
               size="small"
               disabled={busy != null}
