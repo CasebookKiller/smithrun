@@ -791,14 +791,103 @@ const homeHtml = withHead({
 });
 await writeFile(join(DIST, 'index.html'), homeHtml);
 
-// «Об авторе»: всегда отдаём SPA-оболочку по /about, содержимое и доступ
-// проверяются через API (владелец включает страницу свитчером в ЛК).
-const aboutShell = template
-  .replace(/<title>[\s\S]*?<\/title>/, '<title>Об авторе — СмитРан</title>')
-  .replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-    '<meta name="description" content="Кто делает СмитРан: разработчик, юрист и марафонец." />'
-  );
-await writePage('about', aboutShell);
+// «Об авторе»: если страница включена в API, отдаём полноценный статический
+// текст для поисковиков; иначе — SPA-оболочку.
+function aboutParagraphs(text) {
+  return String(text || '')
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => `<p>${inline(part)}</p>`)
+    .join('');
+}
+
+let aboutHtml = null;
+try {
+  const aboutData = await fetchJson(`${API}/about`);
+  const content = aboutData?.content;
+  if (aboutData?.ok && content) {
+    const sections = Array.isArray(content.sections) ? content.sections : [];
+    const timeline = Array.isArray(content.timeline) ? content.timeline : [];
+    const aboutBody = `<div class="knowledge-page about-page">${knowledgeHeader}<main class="about-main">
+      <section class="about-hero">
+        <div class="about-hero-copy">
+          <div class="landing-kicker">${esc(content.kicker ?? 'Об авторе')}</div>
+          <h1>${esc(content.title ?? 'Кто делает СмитРан')}</h1>
+          <div class="about-subtitle">${esc(content.subtitle ?? '')}</div>
+          <div class="about-lead">${aboutParagraphs(content.lead)}</div>
+        </div>
+        ${
+          content.photoUrl
+            ? `<div class="about-hero-card"><img src="${esc(content.photoUrl)}" alt="${esc(content.subtitle ?? 'Алексей Кузнецов')}" class="about-photo" /><b>Алексей Кузнецов</b><span>разработчик · юрист · марафонец</span></div>`
+            : ''
+        }
+      </section>
+      ${
+        timeline.length > 0
+          ? `<section class="about-timeline" aria-label="Коротко обо мне">${timeline
+              .map(
+                (item) =>
+                  `<div class="about-timeline-item"><b>${esc(item.label)}</b><span>${esc(item.text)}</span></div>`
+              )
+              .join('')}</section>`
+          : ''
+      }
+      <section class="about-sections">${sections
+        .map(
+          (section, index) =>
+            `<article class="about-section${index === 0 ? ' is-wide' : ''}"><h2>${esc(section.title)}</h2>${aboutParagraphs(section.body)}</article>`
+        )
+        .join('')}</section>
+      <section class="about-tech"><h2>${esc(content.techTitle ?? 'Из чего сделан СмитРан')}</h2>${aboutParagraphs(content.techText)}</section>
+      ${content.closing ? `<blockquote class="about-closing">${esc(content.closing)}</blockquote>` : ''}
+      <div class="about-links">
+        <a href="${base}/developers">API и MCP для агентов</a>
+        <a href="${base}/learn?type=article">Статьи о беге</a>
+        <a href="${base}/requisites">Реквизиты</a>
+        <a href="mailto:i@casebookkiller.ru">Написать автору</a>
+      </div>
+    </main>${knowledgeFooter}</div>`;
+    aboutHtml = withHead({
+      title: `${content.title ?? 'Кто делает СмитРан'} — СмитРан`,
+      description:
+        content.subtitle ||
+        'Кто делает СмитРан: разработчик, юрист и марафонец.',
+      path: '/about',
+      type: 'profile',
+      image: content.photoUrl || undefined,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: content.title ?? 'Кто делает СмитРан',
+        description: content.subtitle ?? '',
+        url: `${SITE}/about`,
+        inLanguage: 'ru',
+        mainEntity: {
+          '@type': 'Person',
+          name: 'Алексей Кузнецов',
+          jobTitle: 'Разработчик, юрист, марафонец',
+          url: `${SITE}/about`,
+          image: content.photoUrl || undefined,
+        },
+      },
+      body: aboutBody,
+    });
+  }
+} catch {
+  /* страница выключена или API недоступен — оставим SPA-оболочку */
+}
+if (!aboutHtml) {
+  aboutHtml = template
+    .replace(
+      /<title>[\s\S]*?<\/title>/,
+      '<title>Об авторе — СмитРан</title>'
+    )
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+      '<meta name="description" content="Кто делает СмитРан: разработчик, юрист и марафонец." />'
+    );
+}
+await writePage('about', aboutHtml);
 
 console.log(`prerender: ${pages} материалов + список + главная`);
