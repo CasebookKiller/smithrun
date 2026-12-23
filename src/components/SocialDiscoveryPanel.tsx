@@ -59,7 +59,12 @@ export default function SocialDiscoveryPanel() {
   const [vkOauthUrl, setVkOauthUrl] = useState<string | null>(null);
   const [vkStatus, setVkStatus] = useState<{
     configured: boolean;
-    meta: { userId?: string | null; name?: string | null } | null;
+    meta: {
+      userId?: string | null;
+      name?: string | null;
+      screenName?: string | null;
+      source?: string | null;
+    } | null;
     apiAccess?: boolean | null;
     apiError?: string | null;
     redirectUri: string;
@@ -302,7 +307,7 @@ export default function SocialDiscoveryPanel() {
       })) as { access_token?: string };
       const token = String(data?.access_token ?? '').trim();
       if (!token) throw new Error('empty_token');
-      const res = await api.adminSocialVkSaveToken(token);
+      const res = await api.adminSocialVkSaveToken(token, 'mini_app');
       apply(res.stats);
       await refreshAfterVk(res.stats);
       setNotice('VK API токен из Mini App сохранён.');
@@ -325,7 +330,7 @@ export default function SocialDiscoveryPanel() {
     setError(null);
     setNotice(null);
     try {
-      const res = await api.adminSocialVkSaveToken(token);
+      const res = await api.adminSocialVkSaveToken(token, 'manual');
       setVkToken('');
       apply(res.stats);
       await refreshAfterVk(res.stats);
@@ -414,22 +419,46 @@ export default function SocialDiscoveryPanel() {
               }`}
             >
               {vkLimited
-                ? 'VK ID-токен ограничен (1051)'
+                ? 'токен ограничен (1051)'
                 : vkReady
                   ? `подключён${
                       stats?.capabilities.vkUserMeta?.name
                         ? ` · ${stats.capabilities.vkUserMeta.name}`
                         : ''
+                    }${
+                      (vkStatus?.meta ?? stats?.capabilities.vkUserMeta)
+                        ?.screenName
+                        ? ` (@${
+                            (vkStatus?.meta ??
+                              stats?.capabilities.vkUserMeta
+                            )?.screenName
+                          })`
+                        : ''
                     }`
                   : 'не подключён'}
             </span>
           </div>
+          {(vkStatus?.meta?.source || vkStatus?.meta?.userId) && (
+            <div className="social-vk-redirect">
+              Профиль: {vkStatus?.meta?.name ?? '—'}
+              {vkStatus?.meta?.screenName
+                ? ` (@${vkStatus.meta.screenName})`
+                : ''}
+              {vkStatus?.meta?.userId ? ` · id ${vkStatus.meta.userId}` : ''}
+              {vkStatus?.meta?.source
+                ? ` · источник: ${vkStatus.meta.source}`
+                : ''}
+            </div>
+          )}
           <div className="account-hint">
             Токен хранится в базе в зашифрованном виде. Для поиска людей и
             автоподписки нужен VK API-токен с правами <code>friends</code> и{' '}
             <code>groups</code>. Токен, полученный через VK ID, даёт только
             профиль ({vkStatus?.apiError ?? 'ошибка API 1051'}), поэтому для
-            API его нужно получить внутри VK Mini App.
+            API его нужно получить внутри VK Mini App под основным профилем{' '}
+            <b>@alexvkuznetsov</b> (не под @smthrun). Если VK не показывает
+            окно с разрешениями — значит, приложение уже получило доступ или
+            открыт другой профиль.
           </div>
           <div className="social-vk-row">
             {vkMini ? (

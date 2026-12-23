@@ -186,7 +186,12 @@ export interface SocialDiscoveryStats {
   byPlatform: Record<string, number>;
   capabilities: {
     vkUserToken: boolean;
-    vkUserMeta?: { userId?: string | null; name?: string | null } | null;
+    vkUserMeta?: {
+      userId?: string | null;
+      name?: string | null;
+      screenName?: string | null;
+      source?: string | null;
+    } | null;
   };
 }
 
@@ -4655,7 +4660,12 @@ export const api = {
     return request<{
       ok: true;
       configured: boolean;
-      meta: { userId?: string | null; name?: string | null } | null;
+      meta: {
+        userId?: string | null;
+        name?: string | null;
+        screenName?: string | null;
+        source?: string | null;
+      } | null;
       apiAccess?: boolean | null;
       apiError?: string | null;
       redirectUri: string;
@@ -4668,10 +4678,13 @@ export const api = {
       { method: 'POST' }
     );
   },
-  async adminSocialVkSaveToken(token: string) {
+  async adminSocialVkSaveToken(
+    token: string,
+    source: 'mini_app' | 'manual' = 'manual'
+  ) {
     return request<{ ok: true; stats: SocialDiscoveryStats }>(
       '/admin/social/vk/token',
-      { method: 'PUT', body: JSON.stringify({ token }) }
+      { method: 'PUT', body: JSON.stringify({ token, source }) }
     );
   },
   async adminSocialVkClearToken() {
