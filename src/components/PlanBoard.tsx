@@ -171,11 +171,14 @@ function qualityPaceHint(
     lower.includes('интервал') ||
     lower.includes('отрез') ||
     lower.includes('горк');
+  const tempo = lower.includes('темп');
   return {
     warmup: easy
       ? `Разминка/заминка: легко, ${easy}/км`
       : 'Разминка/заминка: легко',
-    segment: `${fast ? 'Быстрые отрезки' : 'Темповый отрезок'}: ${range}/км`,
+    segment: `${
+      fast ? 'Быстрые отрезки' : tempo ? 'Темповый отрезок' : 'Рабочий темп'
+    }: ${range}/км`,
   };
 }
 
