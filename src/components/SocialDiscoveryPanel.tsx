@@ -53,7 +53,7 @@ export default function SocialDiscoveryPanel() {
   const [status, setStatus] = useState('candidate');
   const [platform, setPlatform] = useState('all');
   const [query, setQuery] = useState('');
-  const [vkQuery, setVkQuery] = useState('бег Москва');
+  const [vkQuery, setVkQuery] = useState('беговой клуб');
   const [manualText, setManualText] = useState('');
   const [vkToken, setVkToken] = useState('');
   const [vkOauthUrl, setVkOauthUrl] = useState<string | null>(null);
@@ -452,12 +452,12 @@ export default function SocialDiscoveryPanel() {
           <div className="account-hint">
             Токен хранится в базе в зашифрованном виде. Для поиска людей и
             автоподписки нужен VK API-токен с правами <code>friends</code> и{' '}
-            <code>groups</code>. Токен, полученный через VK ID, даёт только
-            профиль ({vkStatus?.apiError ?? 'ошибка API 1051'}), поэтому для
-            API его нужно получить внутри VK Mini App под основным профилем{' '}
-            <b>@alexvkuznetsov</b> (не под @smthrun). Если VK не показывает
-            окно с разрешениями — значит, приложение уже получило доступ или
-            открыт другой профиль.
+            <code>groups</code>.
+            {vkLimited
+              ? ` Сейчас токен ограничен (${vkStatus?.apiError ?? 'ошибка API 1051'}) — нужен токен с расширенными доступами.`
+              : vkApiReady
+                ? ' Доступ к VK API активен: можно искать людей в беговых сообществах VK и отправлять заявки.'
+                : ''}
           </div>
           <div className="social-vk-row">
             {vkMini ? (
