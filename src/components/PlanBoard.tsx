@@ -170,7 +170,8 @@ function qualityPaceHint(
   const fast =
     lower.includes('интервал') ||
     lower.includes('отрез') ||
-    lower.includes('горк');
+    lower.includes('горк') ||
+    /\d+\s*[×xх]\s*\d+\s*м/.test(lower);
   const tempo = lower.includes('темп');
   return {
     warmup: easy
