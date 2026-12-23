@@ -183,7 +183,7 @@ export default function SocialDiscoveryPanel() {
     setError(null);
     setNotice(null);
     try {
-      if (item.platform === 'vk' && stats?.capabilities.vkUserToken) {
+      if (item.platform === 'vk' && vkApiReady) {
         const res = await api.adminSocialFollow(item.id);
         apply(res.stats);
         setNotice(`Подписка отправлена: ${item.title ?? item.handle}`);
@@ -363,7 +363,7 @@ export default function SocialDiscoveryPanel() {
     setError(null);
     setNotice(null);
     try {
-      const res = await api.adminSocialExport('instagram,telegram');
+      const res = await api.adminSocialExport('vk,instagram,telegram');
       const blob = new Blob([res.text], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -385,6 +385,7 @@ export default function SocialDiscoveryPanel() {
 
   const vkReady = stats?.capabilities.vkUserToken === true;
   const vkLimited = vkReady && vkStatus?.apiAccess === false;
+  const vkApiReady = vkReady && vkStatus?.apiAccess === true;
 
   return (
     <div className="social-panel">
@@ -560,8 +561,8 @@ export default function SocialDiscoveryPanel() {
           <Button
             size="small"
             outlined
-            disabled={busy != null || !vkReady}
-            title={vkReady ? undefined : 'Нужен VK_USER_TOKEN'}
+            disabled={busy != null || !vkApiReady}
+            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
             onClick={() => void discover('vk_search')}
           >
             <AppIcon name="person_search" size={16} />
@@ -572,8 +573,8 @@ export default function SocialDiscoveryPanel() {
           <Button
             size="small"
             outlined
-            disabled={busy != null || !vkReady}
-            title={vkReady ? undefined : 'Нужен VK_USER_TOKEN'}
+            disabled={busy != null || !vkApiReady}
+            title={vkApiReady ? undefined : 'Нужен рабочий VK API токен'}
             onClick={() => void followApproved()}
           >
             <AppIcon name="done_all" size={16} />
@@ -593,7 +594,7 @@ export default function SocialDiscoveryPanel() {
             <span>
               {busy === 'export'
                 ? 'Готовим файл…'
-                : 'Скачать Instagram + Telegram'}
+                : 'Скачать VK + Instagram + Telegram'}
             </span>
           </Button>
         </div>
@@ -744,7 +745,7 @@ export default function SocialDiscoveryPanel() {
                         disabled={busy === item.id}
                         onClick={() => void followOne(item)}
                       >
-                        {item.platform === 'vk' && vkReady
+                        {item.platform === 'vk' && vkApiReady
                           ? 'Подписаться'
                           : 'Отметить подписанным'}
                       </Button>
