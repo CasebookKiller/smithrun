@@ -6576,6 +6576,33 @@ body:has(.p-dialog-mask) {
   color: #8b93a7;
 }
 
+.rpe-prompt-run {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rpe-prompt-run > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.rpe-prompt-run b {
+  font-size: 0.88rem;
+  color: #eef0f4;
+}
+
+.rpe-prompt-run span {
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+
 .rpe-dialog-scale {
   display: flex;
   flex-direction: column;
@@ -7705,8 +7732,29 @@ button.dash-bar-col {
 .plan-day-desc {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   color: #d8dce6;
   overflow-wrap: anywhere;
+}
+
+.plan-day-pace {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: #8b93a7;
+}
+
+.plan-day-pace em {
+  font-style: normal;
+}
+
+.plan-day-pace b {
+  color: #e8a838;
+  font-weight: 600;
 }
 
 .plan-day-status {
@@ -22546,6 +22594,11 @@ a.race-public-item:hover {
 .race-catalog-source.is-russiarunning {
   background: rgba(232, 168, 56, 0.14);
   color: #f1c675;
+}
+
+.race-catalog-source.is-probeg {
+  background: rgba(85, 180, 140, 0.16);
+  color: #9fe0c2;
 }
 
 .race-public-note {

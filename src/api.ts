@@ -1532,9 +1532,16 @@ export interface PlanWorkout {
   distance_km: string | null;
   duration_sec: number | null;
   target_pace_sec: number | null;
+  target_pace_min_sec?: number | null;
+  target_pace_max_sec?: number | null;
   status: 'planned' | 'done' | 'skipped' | 'missed' | 'moved';
   run_external_id: string | null;
   note: string | null;
+}
+
+export interface PlanPaceRange {
+  minSecPerKm: number;
+  maxSecPerKm: number;
 }
 
 export interface SavedPlan {
@@ -1544,6 +1551,11 @@ export interface SavedPlan {
   mainRaceId: string | null;
   plan: GlobalPlan;
   workouts: PlanWorkout[];
+  paces?: {
+    easy: PlanPaceRange | null;
+    tempo: PlanPaceRange | null;
+    intervals: PlanPaceRange | null;
+  } | null;
   progress?: {
     total: number;
     done: number;
@@ -1590,6 +1602,17 @@ export interface RunNutrition {
   fluid?: number | null;
   sodium?: number | null;
   gi?: boolean;
+}
+
+export interface PendingRpeRun {
+  source: string;
+  trackId: string;
+  date: string;
+  name: string | null;
+  distanceKm: number | null;
+  durationSec: number | null;
+  paceSecPerKm: number | null;
+  effort: string | null;
 }
 
 export interface RunFeedback {
@@ -3811,6 +3834,11 @@ export const api = {
       items: TrainingRun[];
       nextBefore: string | null;
     }>(`/training/runs?${query.toString()}`);
+  },
+  async trainingRpePending() {
+    return request<{ ok: true; items: PendingRpeRun[] }>(
+      '/training/rpe-pending'
+    );
   },
   async confirmRunQuality(
     trackId: string,

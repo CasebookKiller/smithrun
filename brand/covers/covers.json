@@ -1623,6 +1623,45 @@
         "light"
       ],
       "topic": "OpenCode / MCP / API"
+    },
+    {
+      "slug": "temp-i-puls-elity",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Темп и пульс элиты",
+      "subtitle": "Что меняется от 5 км до марафона",
+      "art": "elite_zones",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "s-pyatki-ili-s-noska",
+      "kind": "article",
+      "kicker": "ТЕХНИКА",
+      "title": "С пятки или с носка",
+      "subtitle": "Что важнее в технике бега",
+      "art": "footstrike",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "kak-ne-nado-uvelichivat-obem",
+      "kind": "article",
+      "kicker": "ТРЕНИРОВКИ",
+      "title": "Как не надо увеличивать объём",
+      "subtitle": "Правила прогрессии без перегрузки",
+      "art": "volume_guard",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

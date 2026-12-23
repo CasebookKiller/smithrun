@@ -917,6 +917,34 @@ export function art(kind, palette = PALETTES.dark) {
         ${dot(342, 62, 20, C.bg, `stroke="${C.muted}" stroke-width="4"`)}
         ${stroke('M334 54 L350 70 M350 54 L334 70', C.muted, 5)}
         ${stroke('M318 150 L338 170 L376 126', C.goldSoft, 6)}`;
+    case 'elite_zones':
+      return `
+        ${stroke('M14 212 H392', C.line, 3)}
+        ${[40, 110, 190, 290].map((h, i) => `<rect x="${34 + i * 88}" y="${212 - h}" width="46" height="${h}" rx="9" fill="${i === 3 ? C.gold : C.line}" opacity="${i === 3 ? 0.85 : 0.75}"/>`).join('')}
+        ${stroke('M28 168 C110 146 190 126 282 104 C330 92 366 72 390 56', C.goldSoft, 6)}
+        ${[57, 145, 239, 313].map((x, i) => dot(x, 168 - i * 30, 9, C.goldSoft)).join('')}
+        <circle cx="336" cy="42" r="24" fill="${C.bg}" stroke="${C.gold}" stroke-width="5"/>
+        ${stroke('M326 42 H330 L334 32 L340 52 L344 42 H348', C.gold, 4)}`;
+    case 'footstrike':
+      return `
+        ${stroke('M12 190 H392', C.line, 5)}
+        ${stroke('M58 190 C52 156 74 132 108 126 C136 121 160 138 172 166 C178 180 168 190 150 190 Z', C.card, 4)}
+        ${stroke('M58 190 C84 170 116 166 148 178', C.line, 3)}
+        ${dot(76, 184, 11, C.gold)}
+        ${stroke('M220 190 C216 152 238 128 274 122 C304 117 330 136 344 164 C352 180 338 190 318 190 Z', C.card, 4)}
+        ${stroke('M220 190 C252 168 296 166 330 182', C.line, 3)}
+        ${dot(334, 180, 11, C.goldSoft)}
+        <path d="M86 100 C84 76 92 54 108 36" fill="none" stroke="${C.goldSoft}" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 10"/>
+        <path d="M258 96 C258 70 268 48 286 30" fill="none" stroke="${C.gold}" stroke-width="5" stroke-linecap="round"/>
+        ${stroke('M34 64 H112 M34 64 L48 50 M34 64 L48 78', C.muted, 4)}
+        ${stroke('M212 62 H292 M292 62 L278 48 M292 62 L278 76', C.goldSoft, 4)}`;
+    case 'volume_guard':
+      return `
+        ${stroke('M14 212 H392', C.line, 3)}
+        ${[52, 88, 132, 176, 150, 168].map((h, i) => `<rect x="${36 + i * 52}" y="${212 - h}" width="32" height="${h}" rx="7" fill="${i === 3 ? C.gold : i > 3 ? C.line : C.muted}" opacity="${i > 3 ? 0.55 : 0.9}"/>`).join('')}
+        <line x1="18" y1="64" x2="388" y2="64" stroke="${C.goldSoft}" stroke-width="4" stroke-dasharray="10 12"/>
+        <path d="M330 96 L372 82 L374 124 C374 150 352 166 330 174 C308 166 286 150 286 124 L288 82 Z" fill="${C.bg}" stroke="${C.gold}" stroke-width="5"/>
+        ${stroke('M312 128 L326 142 L350 110', C.goldSoft, 6)}`;
     case 'news':
     default:
       return `
@@ -967,6 +995,9 @@ export const ART_KEYWORDS = {
   deepseek_key: 'deepseek, токен deepseek, api key deepseek, оплата, пополнить, opencode.ai, byok',
   world_card: 'карта, плати по всему миру, оплата, пополнение, deepseek, виртуальная карта, сбп',
   zones: 'пульсовые зоны, зоны, пульс, интенсивность',
+  elite_zones: 'элита, темп и пульс, дистанции, 5 км, 10 км, марафон, мировые рекорды',
+  footstrike: 'с пятки, с носка, техника бега, приземление, стопа, cadence, каденс',
+  volume_guard: 'как не надо увеличивать объём, объём, прогрессия, перегрузка, правило 10 процентов',
   ceiling: 'потолок объёма, лимит, ограничение, предел',
   ai: 'ии, нейросеть, агент, помощник, модель',
   efforts: 'best efforts, лучшие усилия, дистанции',

@@ -19,6 +19,7 @@ import { withBase } from '../lib/router';
 
 const SOURCE_LABELS: Record<string, string> = {
   russiarunning: 'RussiaRunning',
+  probeg: 'ПроБЕГ',
   marathonec: 'Марафонец',
   myrace: 'Myrace',
 };
@@ -124,9 +125,11 @@ function RaceCatalogCard({
     ? ''
     : /marathonec\.ru/i.test(linkUrl)
       ? 'Страница события на Марафонце ↗'
-      : /reg\.russiarunning\.com|myrace\.info/i.test(linkUrl)
-        ? 'Страница регистрации / события ↗'
-        : 'Официальная страница ↗';
+      : /probeg\.org\/event\//i.test(linkUrl)
+        ? 'Страница события на ПроБЕГ ↗'
+        : /reg\.russiarunning\.com|myrace\.info/i.test(linkUrl)
+          ? 'Страница регистрации / события ↗'
+          : 'Официальная страница ↗';
   const checks = verificationChecks(item);
   const issues = checks.filter((check) => !check.ok);
 

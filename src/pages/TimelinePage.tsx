@@ -11,6 +11,7 @@ import AnnouncementBell from '../components/AnnouncementBell';
 import BrandLogo from '../components/BrandLogo';
 import Dashboard from '../components/Dashboard';
 import KnowledgeCard from '../components/KnowledgeCard';
+import RpePromptDialog from '../components/RpePromptDialog';
 import TesterSurveyDialog from '../components/TesterSurveyDialog';
 import TelegramOnboardingBanner from '../components/TelegramOnboardingBanner';
 
@@ -205,6 +206,10 @@ export default function TimelinePage({
         open={surveyOpen}
         prefill={surveyPrefill}
         onClose={() => setSurveyOpen(false)}
+      />
+      <RpePromptDialog
+        userId={user.id}
+        onOpenTraining={() => onOpenTraining()}
       />
     </div>
   );

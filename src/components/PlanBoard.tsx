@@ -9,6 +9,7 @@ import type {
   GlobalPlan,
   MorningReadiness,
   PlanSession,
+  PlanWorkout,
   PlanWeek,
   SavedPlan,
 } from '../api';
@@ -82,6 +83,11 @@ interface WeekStats {
   qualityDone: number;
 }
 
+interface PaceHint {
+  warmup: string;
+  segment: string;
+}
+
 interface DayRow {
   day: string;
   date: string;
@@ -92,6 +98,7 @@ interface DayRow {
   status?: 'done' | 'partial' | 'missed' | 'skipped';
   workoutId?: string;
   easier?: boolean;
+  paceHints?: PaceHint[];
 }
 
 function dateFor(weekStart: string, day: string): string {
@@ -129,6 +136,47 @@ function sessionsFor(week: PlanWeek): PlanSession[] {
 
 function fmtNum(value: number): string {
   return value.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+}
+
+function fmtPace(sec: number): string {
+  const total = Math.round(sec);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function qualityPaceHint(
+  workout: PlanWorkout,
+  label: string,
+  paces: SavedPlan['paces'] | undefined
+): PaceHint | null {
+  const target = workout.target_pace_sec;
+  const min = workout.target_pace_min_sec ?? null;
+  const max = workout.target_pace_max_sec ?? null;
+  if (!target && !min && !max) return null;
+  const range =
+    min && max
+      ? min === max
+        ? fmtPace(min)
+        : `${fmtPace(min)}–${fmtPace(max)}`
+      : fmtPace(target as number);
+  const easy =
+    paces?.easy && paces.easy.minSecPerKm > 0 && paces.easy.maxSecPerKm > 0
+      ? paces.easy.minSecPerKm === paces.easy.maxSecPerKm
+        ? fmtPace(paces.easy.minSecPerKm)
+        : `${fmtPace(paces.easy.minSecPerKm)}–${fmtPace(
+            paces.easy.maxSecPerKm
+          )}`
+      : null;
+  const lower = label.toLowerCase();
+  const fast =
+    lower.includes('интервал') ||
+    lower.includes('отрез') ||
+    lower.includes('горк');
+  return {
+    warmup: easy
+      ? `Разминка/заминка: легко, ${easy}/км`
+      : 'Разминка/заминка: легко',
+    segment: `${fast ? 'Быстрые отрезки' : 'Темповый отрезок'}: ${range}/км`,
+  };
 }
 
 function statusMark(status?: DayRow['status']): string {
@@ -502,11 +550,12 @@ export default function PlanBoard({
           easy: 3,
           strength: 4,
         };
-        type GroupedDay = Omit<DayRow, 'km' | 'actualKm' | 'label'> & {
+        type GroupedDay = Omit<DayRow, 'km' | 'actualKm' | 'label' | 'paceHints'> & {
           km: number;
           actualKm: number | null;
           label: string;
           labels: string[];
+          paceHints: PaceHint[];
         };
         const byDay = new Map<string, GroupedDay>();
 
@@ -523,6 +572,7 @@ export default function PlanBoard({
             status: undefined,
             workoutId: undefined,
             easier: false,
+            paceHints: [],
           };
           if (session.km != null) entry.km += session.km;
           if (session.actualKm != null) {
@@ -548,6 +598,23 @@ export default function PlanBoard({
             }
             if (savedWorkout.note?.startsWith('легче по готовности')) {
               entry.easier = true;
+            }
+            if (session.type === 'quality') {
+              const paceHint = qualityPaceHint(
+                savedWorkout,
+                label,
+                saved?.paces ?? undefined
+              );
+              if (
+                paceHint &&
+                !entry.paceHints.some(
+                  (item) =>
+                    item.warmup === paceHint.warmup &&
+                    item.segment === paceHint.segment
+                )
+              ) {
+                entry.paceHints.push(paceHint);
+              }
             }
           }
           byDay.set(date, entry);
@@ -678,17 +745,29 @@ export default function PlanBoard({
                           {day.km != null ? `${day.km} км` : '—'}
                         </span>
                         <span className="plan-day-desc">
-                          {day.label}
-                          {day.easier && (
-                            <span className="plan-day-tag">легче</span>
-                          )}
-                          {(day.type === 'race' ||
-                            (day.km ?? 0) >= 18) && (
-                            <span
-                              className="plan-day-tag is-nutrition"
-                              title="Питание: подсказки в блоке «Питание»"
-                            >
-                              питание
+                          <span>
+                            {day.label}
+                            {day.easier && (
+                              <span className="plan-day-tag">легче</span>
+                            )}
+                            {(day.type === 'race' ||
+                              (day.km ?? 0) >= 18) && (
+                              <span
+                                className="plan-day-tag is-nutrition"
+                                title="Питание: подсказки в блоке «Питание»"
+                              >
+                                питание
+                              </span>
+                            )}
+                          </span>
+                          {day.paceHints && day.paceHints.length > 0 && (
+                            <span className="plan-day-pace">
+                              {day.paceHints.map((hint, index) => (
+                                <span key={index}>
+                                  <em>{hint.warmup}</em>
+                                  <b>{hint.segment}</b>
+                                </span>
+                              ))}
                             </span>
                           )}
                         </span>

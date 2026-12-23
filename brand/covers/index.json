@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T15:17:09.923Z",
+  "generatedAt": "2026-12-23T05:36:04.226Z",
   "source": "public/images/social",
-  "count": 103,
+  "count": 106,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -321,6 +321,15 @@
     {
       "slug": "kak-nachat-begat",
       "title": "Как начать бегать: первые четыре недели без спешки",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "kak-ne-nado-uvelichivat-obem",
+      "title": "Как не надо увеличивать объём",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -706,6 +715,15 @@
       "tallLight": false
     },
     {
+      "slug": "s-pyatki-ili-s-noska",
+      "title": "С пятки или с носка",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "sezon-v-cifrah",
       "title": "Сезон в цифрах: сравнение годов и поиск ограничителя",
       "topic": "OpenCode / MCP / API",
@@ -807,6 +825,15 @@
     {
       "slug": "temp-dlya-novichka",
       "title": "Темп первых пробежек: разговорный бег, пульс и метод бег-ходьба",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "temp-i-puls-elity",
+      "title": "Темп и пульс элиты",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
