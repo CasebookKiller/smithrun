@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T05:36:04.226Z",
+  "generatedAt": "2026-12-23T20:49:08.953Z",
   "source": "public/images/social",
-  "count": 106,
+  "count": 107,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -329,7 +329,7 @@
     },
     {
       "slug": "kak-ne-nado-uvelichivat-obem",
-      "title": "Как не надо увеличивать объём",
+      "title": "Как не надо увеличивать объём: правила, которые реально работают",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -716,7 +716,7 @@
     },
     {
       "slug": "s-pyatki-ili-s-noska",
-      "title": "С пятки или с носка",
+      "title": "С пятки или с носка: что важнее в технике бега",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -753,6 +753,15 @@
     {
       "slug": "skolko-begat-novichku",
       "title": "Сколько раз в неделю бегать: как войти в ритм и не перегореть",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "skolko-nedel-v-marafonskom-bloke",
+      "title": "Сколько недель в марафонском блоке",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -833,7 +842,7 @@
     },
     {
       "slug": "temp-i-puls-elity",
-      "title": "Темп и пульс элиты",
+      "title": "Темп и пульс элиты: что меняется от 5 км до марафона",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,

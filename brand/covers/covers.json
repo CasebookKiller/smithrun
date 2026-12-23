@@ -1662,6 +1662,19 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "skolko-nedel-v-marafonskom-bloke",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Сколько недель в марафонском блоке",
+      "subtitle": "12, 16, 18, 24 — откуда берутся длины и почему у нас 12",
+      "art": "windows",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
