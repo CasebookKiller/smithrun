@@ -53,6 +53,7 @@ import ServiceAlertsPanel from './ServiceAlertsPanel';
 import OwnerPresentationPanel from './OwnerPresentationPanel';
 import AboutOwnerPanel from './AboutOwnerPanel';
 import SocialDiscoveryPanel from './SocialDiscoveryPanel';
+import VideoRenderPanel from './VideoRenderPanel';
 import ActivationCodesPanel from './ActivationCodesPanel';
 import FunnelAnalyticsPanel from './FunnelAnalyticsPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -85,6 +86,7 @@ type OwnerTab =
   | 'presentation'
   | 'about'
   | 'social'
+  | 'videos'
   | 'codes'
   | 'funnel';
 
@@ -118,6 +120,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   presentation: { label: 'Презентация', icon: 'auto_awesome' },
   about: { label: 'Обо мне', icon: 'person' },
   social: { label: 'Соцсети', icon: 'group_add' },
+  videos: { label: 'Видео', icon: 'movie' },
   codes: { label: 'Коды', icon: 'key' },
   funnel: { label: 'Воронка', icon: 'query_stats' },
 };
@@ -154,6 +157,7 @@ const TAB_GROUPS: Array<{
       'presentation',
       'about',
       'social',
+      'videos',
     ],
   },
   {
@@ -1204,6 +1208,7 @@ export default function OwnerPanel({
       {tab === 'about' && <AboutOwnerPanel onChanged={onConfigChanged} />}
 
       {tab === 'social' && <SocialDiscoveryPanel />}
+      {tab === 'videos' && <VideoRenderPanel />}
 
       {tab === 'form' && <FormV2Card />}
       {tab === 'scenario' && <PlanScenario />}

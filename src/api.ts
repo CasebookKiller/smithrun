@@ -1478,6 +1478,33 @@ export interface PeriodRecap {
   months: PeriodRecapMonth[];
 }
 
+export interface VideoRenderVideo {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  theme?: 'dark' | 'light' | 'tiktok' | string;
+  file: string;
+  poster: string;
+  url: string;
+  posterUrl: string;
+  durationSec?: number;
+  tags?: string[];
+}
+export interface VideoRenderJob {
+  id: string;
+  kind: 'run' | 'week' | 'month' | 'year';
+  params: Record<string, unknown>;
+  themes: string[];
+  status: 'queued' | 'rendering' | 'done' | 'failed' | string;
+  progress: number;
+  result: { baseUrl?: string; videos?: VideoRenderVideo[] } | null;
+  error: string | null;
+  worker: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
 export interface YearRecapPersona {
   key: string;
   title: string;
@@ -4803,6 +4830,26 @@ export const api = {
     }>('/admin/social/vk/sync-friends', {
       method: 'POST',
       body: JSON.stringify({ limit, maxFriends }),
+    });
+  },
+  async adminVideoJobs() {
+    return request<{ ok: true; items: VideoRenderJob[] }>('/admin/videos');
+  },
+  async adminVideoCreate(payload: {
+    kind: 'run' | 'week' | 'month' | 'year';
+    themes?: Array<'dark' | 'light' | 'tiktok'>;
+    year?: number;
+    anchor?: string;
+    trackId?: string;
+  }) {
+    return request<{ ok: true; item: VideoRenderJob }>('/admin/videos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminVideoDelete(id: string) {
+    return request<{ ok: true }>(`/admin/videos/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     });
   },
   async adminSocialVkAutopost() {
