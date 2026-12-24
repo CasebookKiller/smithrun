@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T05:46:04.717Z",
+  "generatedAt": "2026-12-24T06:03:18.480Z",
   "source": "public/images/social",
-  "count": 107,
+  "count": 117,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -38,6 +38,15 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "arturo-casado",
+      "title": "Артуро Касадо|Периодизация",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "atl",
@@ -105,6 +114,15 @@
     {
       "slug": "bostonskiy-marafon",
       "title": "Бостонский марафон: старейший ежегодный марафон мира",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "brett-toresdahl",
+      "title": "Бретт Торесдал|Сила и травмы",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -238,6 +256,24 @@
       "tallLight": true
     },
     {
+      "slug": "hal-higdon",
+      "title": "Хэл Хигдон|Планы для марафона",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "hansons",
+      "title": "Хансоны и Люк Хамфри|Метод 16 недель",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "heuristic-forecast",
       "title": "Эвристика прогноза",
       "topic": "Другие",
@@ -292,6 +328,15 @@
       "tallLight": true
     },
     {
+      "slug": "inarota-laily",
+      "title": "Инарота Лайли|Сердце и марафон",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "intervalnaya-trenirovka",
       "title": "Интервальная тренировка (интервалы)",
       "topic": "Другие",
@@ -312,6 +357,24 @@
     {
       "slug": "itogi-goda-v-begu",
       "title": "Итоги года в беге: что посмотреть в своих данных",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "jack-daniels",
+      "title": "Джек Дэниелс|Формула бега",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "jonathan-esteve-lanao",
+      "title": "Хонатан Эстеве-Ланао|Прогноз марафона",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -502,6 +565,15 @@
       "slug": "pervyy-razgovor-s-agentom",
       "title": "Первый разговор с агентом: недельный разбор, форма и прогноз",
       "topic": "OpenCode / MCP / API",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "pete-pfitzinger",
+      "title": "Пит Пфитцингер|Олимпиец и физиолог",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -724,6 +796,15 @@
       "tallLight": true
     },
     {
+      "slug": "scott-douglas",
+      "title": "Скотт Даглас|Соавтор планов",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "sezon-v-cifrah",
       "title": "Сезон в цифрах: сравнение годов и поиск ограничителя",
       "topic": "OpenCode / MCP / API",
@@ -866,6 +947,15 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "thomas-haugen",
+      "title": "Томас Хауген|80/20 и объём",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "time-window",

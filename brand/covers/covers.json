@@ -1675,6 +1675,146 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "hal-higdon",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Хэл Хигдон|Планы для марафона",
+      "subtitle": "18, 24 и 30 недель: от новичка до базы",
+      "art": "higdon",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "pete-pfitzinger",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Пит Пфитцингер|Олимпиец и физиолог",
+      "subtitle": "12 и 18 недель в Advanced Marathoning",
+      "art": "pfitzinger",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "scott-douglas",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Скотт Даглас|Соавтор планов",
+      "subtitle": "Писатель и редактор о беге",
+      "art": "douglas",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "jack-daniels",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Джек Дэниелс|Формула бега",
+      "subtitle": "VDOT, темпы и 31 план подготовки",
+      "art": "daniels",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "hansons",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Хансоны и Люк Хамфри|Метод 16 недель",
+      "subtitle": "Три тренировки в неделю и высокая база",
+      "art": "hansons",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "jonathan-esteve-lanao",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Хонатан Эстеве-Ланао|Прогноз марафона",
+      "subtitle": "16-недельный макроцикл и темпы порогов",
+      "art": "esteve_lanao",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "brett-toresdahl",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Бретт Торесдал|Сила и травмы",
+      "subtitle": "12 недель силовой подготовки к марафону",
+      "art": "toresdahl",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "inarota-laily",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Инарота Лайли|Сердце и марафон",
+      "subtitle": "Что показало МРТ после первого марафона",
+      "art": "laily",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "arturo-casado",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Артуро Касадо|Периодизация",
+      "subtitle": "Обзор подготовки элитных стайеров",
+      "art": "casado",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
+    },
+    {
+      "slug": "thomas-haugen",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Томас Хауген|80/20 и объём",
+      "subtitle": "Тренировки бегунов мирового уровня",
+      "art": "haugen",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "topic": "Другие"
     }
   ]
 }

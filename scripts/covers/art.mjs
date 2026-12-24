@@ -945,6 +945,90 @@ export function art(kind, palette = PALETTES.dark) {
         <line x1="18" y1="64" x2="388" y2="64" stroke="${C.goldSoft}" stroke-width="4" stroke-dasharray="10 12"/>
         <path d="M330 96 L372 82 L374 124 C374 150 352 166 330 174 C308 166 286 150 286 124 L288 82 Z" fill="${C.bg}" stroke="${C.gold}" stroke-width="5"/>
         ${stroke('M312 128 L326 142 L350 110', C.goldSoft, 6)}`;
+    case 'pfitzinger':
+      return `
+        ${stroke('M24 198 H376', C.line, 4)}
+        <circle cx="200" cy="112" r="68" fill="${C.card}" stroke="${C.gold}" stroke-width="7"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          return ln(200 + Math.sin(a) * 54, 112 - Math.cos(a) * 54, 200 + Math.sin(a) * 64, 112 - Math.cos(a) * 64, i % 3 === 0 ? C.goldSoft : C.muted, i % 3 === 0 ? 5 : 3);
+        }).join('')}
+        <text x="200" y="130" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="56" font-weight="700">12</text>
+        ${stroke('M200 44 V24', C.gold, 8)}
+        ${stroke('M42 170 C104 142 168 150 230 170 C282 188 326 178 358 156', C.goldSoft, 6)}
+        ${dot(358, 156, 9, C.gold)}`;
+    case 'higdon':
+      return `
+        ${[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => {
+          const hot = r === 2 && c === 4;
+          return rc(46 + c * 44, 40 + r * 42, 32, 30, 6, hot ? C.gold : C.card, `stroke="${hot ? C.goldSoft : C.line}" stroke-width="3"`);
+        }).join('')).join('')}
+        ${stroke('M46 28 H322', C.goldSoft, 5)}
+        ${stroke('M50 172 H350', C.line, 3)}
+        <text x="200" y="218" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="44" font-weight="700">18 / 24 / 30</text>`;
+    case 'daniels':
+      return `
+        ${stroke('M54 28 V194 H356', C.line, 5)}
+        ${[0, 1, 2, 3].map((i) => stroke(`M54 ${168 - i * 36} H356`, C.card, 2)).join('')}
+        ${stroke('M72 170 C128 150 172 116 214 84 C254 56 294 44 334 38', C.gold, 7)}
+        ${[100, 152, 204, 256, 308].map((x, i) => dot(x, [158, 128, 96, 66, 48][i], 8, C.goldSoft)).join('')}
+        <text x="292" y="104" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="36" font-weight="700">VDOT</text>
+        ${stroke('M74 56 C106 72 128 92 146 118', C.muted, 4, 'stroke-dasharray="7 9"')}`;
+    case 'hansons':
+      return `
+        ${stroke('M24 200 H376', C.line, 4)}
+        ${[0, 1, 2].map((i) => `<path d="M${74 + i * 94} 166 L${118 + i * 94} 72 L${162 + i * 94} 166" fill="none" stroke="${i === 1 ? C.gold : C.goldSoft}" stroke-width="${i === 1 ? 9 : 6}" stroke-linejoin="round" opacity="${1 - i * 0.2}"/>`).join('')}
+        ${[0, 1, 2].map((i) => dot(118 + i * 94, 64, 10, i === 1 ? C.gold : C.goldSoft)).join('')}
+        <text x="200" y="232" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="46" font-weight="700">16</text>`;
+    case 'douglas':
+      return `
+        <path d="M200 70 C154 46 102 44 54 62 V196 C102 178 154 180 200 204 C246 180 298 178 346 196 V62 C298 44 246 46 200 70 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="6" stroke-linejoin="round"/>
+        ${stroke('M200 70 V204', C.goldSoft, 5)}
+        ${[0, 1, 2].map((i) => stroke(`M80 ${92 + i * 26} H166`, i === 0 ? C.gold : C.muted, 4)).join('')}
+        ${[0, 1, 2].map((i) => stroke(`M234 ${92 + i * 26} H320`, i === 0 ? C.gold : C.muted, 4)).join('')}
+        ${stroke('M44 176 C92 156 140 164 184 188', C.goldSoft, 5, 'stroke-dasharray="8 10"')}
+        ${dot(342, 46, 9, C.gold)}`;
+    case 'esteve_lanao':
+      return `
+        ${stroke('M40 194 H368', C.line, 4)}
+        ${stroke('M40 28 V194', C.line, 4)}
+        ${stroke('M58 166 C112 158 164 134 214 104 C258 78 302 60 346 48', C.gold, 7)}
+        ${[58, 132, 206, 280, 346].map((x, i) => dot(x, [166, 140, 106, 70, 48][i], 8, C.goldSoft)).join('')}
+        ${stroke('M40 62 H368', C.muted, 3, 'stroke-dasharray="7 10"')}
+        <text x="86" y="52" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="30" font-weight="700">16 недель</text>
+        ${stroke('M320 36 V166 M320 36 L300 50 M320 36 L340 50', C.goldSoft, 4)}`;
+    case 'toresdahl':
+      return `
+        <path d="M200 26 L304 62 V126 C304 166 258 194 200 214 C142 194 96 166 96 126 V62 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${stroke('M124 116 H168 M232 116 H276', C.gold, 8)}
+        ${rc(160, 96, 20, 40, 6, C.gold)}
+        ${rc(220, 96, 20, 40, 6, C.gold)}
+        ${stroke('M180 116 H220', C.gold, 8)}
+        ${stroke('M164 154 C178 168 194 174 200 174 C206 174 222 168 236 154', C.goldSoft, 5)}
+        <text x="200" y="92" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="30" font-weight="700">12</text>`;
+    case 'laily':
+      return `
+        <path d="M200 174 C148 138 110 106 110 72 C110 46 130 30 154 30 C174 30 190 42 200 58 C210 42 226 30 246 30 C270 30 290 46 290 72 C290 106 252 138 200 174 Z" fill="${C.card}" stroke="${C.gold}" stroke-width="7" stroke-linejoin="round"/>
+        ${[44, 32, 20].map((r) => `<circle cx="200" cy="100" r="${r}" fill="none" stroke="${C.goldSoft}" stroke-width="3" opacity="${0.35 + (44 - r) / 80}"/>`).join('')}
+        ${stroke('M200 100 L200 66', C.gold, 6)}
+        ${stroke('M200 100 L232 114', C.goldSoft, 6)}
+        ${dot(200, 100, 7, C.gold)}
+        <text x="200" y="214" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="30" font-weight="700">16 недель</text>`;
+    case 'casado':
+      return `
+        ${stroke('M40 198 H368', C.line, 4)}
+        ${[60, 110, 160, 210, 260, 310].map((x, i) => `<rect x="${x}" y="${198 - [42, 70, 104, 138, 112, 84][i]}" width="34" height="${[42, 70, 104, 138, 112, 84][i]}" rx="7" fill="${i === 3 ? C.gold : i > 3 ? C.goldSoft : C.line}" opacity="${i === 3 ? 0.95 : 0.75}"/>`).join('')}
+        ${stroke('M46 70 C108 86 160 118 220 130 C274 140 322 132 360 112', C.goldSoft, 6)}
+        ${[90, 180, 270].map((x, i) => dot(x, [78, 128, 134][i], 8, C.gold)).join('')}`;
+    case 'haugen':
+      return `
+        <circle cx="150" cy="112" r="84" fill="${C.card}" stroke="${C.gold}" stroke-width="7"/>
+        <path d="M150 112 L150 28 A84 84 0 0 1 230 146 Z" fill="${C.gold}" opacity="0.85"/>
+        <path d="M150 112 L230 146 A84 84 0 1 1 150 28 Z" fill="${C.line}" opacity="0.75"/>
+        <text x="150" y="122" text-anchor="middle" fill="${C.bg}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="34" font-weight="700">80/20</text>
+        ${[0, 1, 2, 3].map((i) => stroke(`M286 ${72 + i * 34} H366`, i === 0 ? C.gold : C.muted, 6)).join('')}
+        ${[0, 1, 2].map((i) => dot(278, 72 + i * 34, 7, C.goldSoft)).join('')}
+        ${stroke('M286 190 C310 176 338 176 366 190', C.goldSoft, 5)}`;
     case 'news':
     default:
       return `
@@ -1031,6 +1115,16 @@ export const ART_KEYWORDS = {
   deload: 'разгрузочная неделя, разгрузка, восстановление',
   regression: 'эвристика, регрессия, прогноз, точки',
   anchor: 'якорь, опорное усилие, цель, прицел',
+  pfitzinger: 'пит пфитцингер, pfitzinger, advanced marathoning, олимпийский марафонец, физиолог',
+  higdon: 'хэл хигдон, hal higdon, novices, планы марафона, 18 недель, 24 недели, 30 недель',
+  daniels: 'джек дэниелс, jack daniels, vdot, daniels running formula, тренер, физиолог',
+  hansons: 'хансоны, хансон, люк хамфри, hansons, marathon method, 16 недель',
+  douglas: 'скотт даглас, scott douglas, advanced marathoning, писатель, соавтор',
+  esteve_lanao: 'эстеве ланао, esteve-lanao, марафон, прогноз, макроцикл, исследование',
+  toresdahl: 'торесдал, toresdahl, силовая подготовка, марафон, травмы, исследование',
+  laily: 'лайли, laily, сердце, мрт, марафон, исследование, кардиология',
+  casado: 'касадо, casado, периодизация, интенсивность, обзор, элита',
+  haugen: 'хауген, haugen, 80/20, объём, элита, норвегия, обзор',
   news: 'новости, что нового, изменения, анонс, обновление',
   start: 'старт, начать, новичок, с нуля, первые шаги, дорожка',
   runwalk: 'бег-ходьба, чередование, ходьба, темп новичка, разговорный темп',
