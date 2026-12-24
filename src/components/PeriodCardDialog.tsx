@@ -1266,6 +1266,7 @@ export default function PeriodCardDialog({
   const [error, setError] = useState<string | null>(null);
   const [format, setFormat] = useState<CardFormat>('story');
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  const [photoData, setPhotoData] = useState<string | null>(null);
   const [bgChoice, setBgChoice] = useState<string>(DEFAULT_BG);
   const [minimalInfo, setMinimalInfo] = useState(false);
   const [withoutLogo, setWithoutLogo] = useState(false);
@@ -1370,6 +1371,7 @@ export default function PeriodCardDialog({
       setNotice(null);
       setBgChoice(DEFAULT_BG);
       setPhoto(null);
+      setPhotoData(null);
       setWithoutLogo(false);
       setCustomTitle(null);
       if (photoUrlRef.current) {
@@ -1453,6 +1455,22 @@ export default function PeriodCardDialog({
       setPhoto(img);
       setBgChoice('custom');
       setNotice(null);
+      try {
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+        const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          setPhotoData(canvas.toDataURL('image/jpeg', 0.86));
+        }
+      } catch {
+        setPhotoData(null);
+      }
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -1589,6 +1607,8 @@ export default function PeriodCardDialog({
               format,
               minimalInfo,
               withoutLogo,
+              background: bgChoice,
+              photo: photoData ?? undefined,
               title: customTitle?.trim() || undefined,
             });
       setVideoJob(res.item);

@@ -4847,6 +4847,7 @@ export const api = {
     format?: string;
     view?: string;
     background?: string;
+    photo?: string;
     title?: string;
     minimalInfo?: boolean;
     withoutLogo?: boolean;

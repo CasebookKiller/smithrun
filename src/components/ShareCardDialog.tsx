@@ -1959,6 +1959,25 @@ export default function ShareCardDialog({
     setVideoNotice(null);
     setVideoError(null);
     try {
+      let photoForVideo: string | undefined;
+      if (photo && photo.naturalWidth > 0 && photo.naturalHeight > 0) {
+        try {
+          const maxSide = 1600;
+          const scale = Math.min(1, maxSide / Math.max(photo.naturalWidth, photo.naturalHeight));
+          const w = Math.max(1, Math.round(photo.naturalWidth * scale));
+          const h = Math.max(1, Math.round(photo.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(photo, 0, 0, w, h);
+            photoForVideo = canvas.toDataURL('image/jpeg', 0.86);
+          }
+        } catch {
+          /* если не удалось — сервер возьмёт фото пробежки с сайта */
+        }
+      }
       await api.adminVideoCreate({
         kind: 'run',
         trackId: run.summary.trackId,
@@ -1970,6 +1989,7 @@ export default function ShareCardDialog({
         withoutLogo,
         hideTrackEnds,
         background: bgChoice,
+        photo: photoForVideo,
         title: customTitle?.trim() || undefined,
       });
       setVideoNotice(
