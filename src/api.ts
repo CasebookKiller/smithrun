@@ -179,6 +179,8 @@ export interface SocialAccount {
   raw: Record<string, unknown>;
   followed_at: string | null;
   last_checked_at: string | null;
+  last_post_at: string | null;
+  activity_checked_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -4690,12 +4692,14 @@ export const api = {
     status?: string;
     platform?: string;
     gender?: string;
+    activeOnly?: boolean;
     q?: string;
   } = {}) {
     const qs = new URLSearchParams();
     if (params.status) qs.set('status', params.status);
     if (params.platform) qs.set('platform', params.platform);
     if (params.gender) qs.set('gender', params.gender);
+    if (params.activeOnly) qs.set('activeOnly', '1');
     if (params.q) qs.set('q', params.q);
     const suffix = qs.toString();
     return request<{
@@ -4757,6 +4761,16 @@ export const api = {
       redirectUri: string;
       appConfigured: boolean;
     }>('/admin/social/vk/status');
+  },
+  async adminSocialCheckActivity(limit = 25) {
+    return request<{
+      ok: true;
+      result: { checked: number; withRecentPosts: number; errors: number };
+      stats: SocialDiscoveryStats;
+    }>('/admin/social/check-activity', {
+      method: 'POST',
+      body: JSON.stringify({ limit }),
+    });
   },
   async adminSocialCheckFollows(days = 30) {
     return request<{
@@ -4824,7 +4838,8 @@ export const api = {
   async uploadTrainingRunPhoto(
     trackId: string,
     dataUrl: string,
-    takenAt?: string | null
+    takenAt?: string | null,
+    cards?: { post?: string[]; story?: string[] }
   ) {
     return request<{
       ok: true;
@@ -4833,7 +4848,7 @@ export const api = {
       publishError?: string | null;
     }>(`/training/runs/${encodeURIComponent(trackId)}/photo`, {
       method: 'POST',
-      body: JSON.stringify({ dataUrl, takenAt: takenAt ?? null }),
+      body: JSON.stringify({ dataUrl, takenAt: takenAt ?? null, cards }),
     });
   },
   async uploadTrainingRunPhotoAuto(dataUrl: string, takenAt?: string | null) {

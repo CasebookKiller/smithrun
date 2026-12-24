@@ -1588,6 +1588,72 @@ function loadLogo(): Promise<HTMLImageElement | null> {
   return loadImage(withBase('/logo-smithrun.svg'));
 }
 
+/**
+ * Рисует карточку пробежки тем же движком и шаблонами, что и диалог
+ * «Карточка для соцсетей» (векторный логотип, шрифты, фон из деталей).
+ * Используется для автопубликации в VK: браузер готовит картинки и отдаёт
+ * их на сервер в очередь.
+ */
+export async function renderRunCardBlob(input: {
+  run: TrainingRunDetail;
+  format: CardFormat;
+  template?: CardTemplate;
+  photoSrc?: string | null;
+  minimalInfo?: boolean;
+  withoutLogo?: boolean;
+}): Promise<Blob | null> {
+  const { run, format } = input;
+  const template = input.template ?? 'stats';
+  try {
+    await document.fonts.ready;
+    await Promise.all(
+      [500, 600, 700, 800].map((weight) =>
+        document.fonts.load(`${weight} 64px Inter`).catch(() => null)
+      )
+    );
+  } catch {
+    /* шрифт не критичен */
+  }
+  const logo = await loadLogo();
+  let photo: HTMLImageElement | null = null;
+  if (input.photoSrc) {
+    photo = await new Promise<HTMLImageElement | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = input.photoSrc as string;
+    });
+  }
+  const metrics = availableChartMetrics(run);
+  const metric = metrics[0] ?? null;
+  const chart = template === 'chart' ? buildChart(run, metric) : null;
+  if (template === 'chart' && !chart) return null;
+  const rawTrack = template === 'track' ? normalizeTrack(run.detail?.latlng) : null;
+  const track = rawTrack ? trimTrackEnds(rawTrack) : null;
+  if (template === 'track' && !track) return null;
+  const background = photo ?? (await loadImage(withBase(CARD_BACKGROUNDS[0].src)));
+  const canvas = document.createElement('canvas');
+  drawCard(
+    canvas,
+    run,
+    format,
+    template,
+    chart,
+    track,
+    logo,
+    background,
+    defaultCardTitle(run),
+    Boolean(input.minimalInfo),
+    Boolean(input.withoutLogo)
+  );
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.92)
+  );
+  canvas.width = 0;
+  canvas.height = 0;
+  return blob;
+}
+
 export default function ShareCardDialog({
   visible,
   onHide,

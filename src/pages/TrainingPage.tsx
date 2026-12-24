@@ -26,7 +26,10 @@ import {
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import RunQualityAsk from '../components/RunQualityAsk';
-import ShareCardDialog from '../components/ShareCardDialog';
+import ShareCardDialog, {
+  renderRunCardBlob,
+} from '../components/ShareCardDialog';
+import { blobToDataUrl } from '../lib/shareCard';
 import PeriodCardDialog from '../components/PeriodCardDialog';
 import AnnouncementBell from '../components/AnnouncementBell';
 import BrandHome from '../components/BrandHome';
@@ -601,10 +604,35 @@ export default function TrainingPage({
     try {
       const dataUrl = await fileToPhotoDataUrl(file);
       const trackId = detail.summary.trackId;
+      const cards: { post: string[]; story: string[] } = {
+        post: [],
+        story: [],
+      };
+      try {
+        for (const template of ['stats', 'chart', 'track'] as const) {
+          for (const variant of [
+            { format: 'portrait' as const, minimalInfo: false, target: 'post' as const },
+            { format: 'story' as const, minimalInfo: true, target: 'story' as const },
+          ]) {
+            const blob = await renderRunCardBlob({
+              run: detail,
+              format: variant.format,
+              template,
+              photoSrc: dataUrl,
+              minimalInfo: variant.minimalInfo,
+            });
+            if (blob) cards[variant.target].push(await blobToDataUrl(blob));
+          }
+        }
+      } catch {
+        /* если браузер не смог нарисовать карточки — сервер соберёт запасной вариант */
+      }
+      const hasCards = cards.post.length > 0 || cards.story.length > 0;
       const res = await api.uploadTrainingRunPhoto(
         trackId,
         dataUrl,
-        new Date(file.lastModified || Date.now()).toISOString()
+        new Date(file.lastModified || Date.now()).toISOString(),
+        hasCards ? cards : undefined
       );
       setRunPhotoUrl((prev) => {
         if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
@@ -623,9 +651,9 @@ export default function TrainingPage({
             )
           : null;
         setPhotoNotice(
-          `Фото добавлено. В VK уйдут карточки 4:5${
-            pub.cards?.length ? ` (${pub.cards.join(', ')})` : ''
-          } и история 9:16${mins ? ` — через ${mins} мин.` : '.'}`
+          `Фото добавлено. В VK уйдут набором: пост 4:5 — цифры, график, трек; истории 9:16 — тот же набор${
+            mins ? ` — через ${mins} мин.` : '.'
+          }`
         );
       } else if (pub?.status === 'already_published') {
         setPhotoNotice(

@@ -75,15 +75,23 @@ export default function SocialDiscoveryPanel() {
         status: typeof parsed.status === 'string' ? parsed.status : 'candidate',
         platform: typeof parsed.platform === 'string' ? parsed.platform : 'all',
         gender: typeof parsed.gender === 'string' ? parsed.gender : 'all',
+        activeOnly: parsed.activeOnly === true,
         query: typeof parsed.query === 'string' ? parsed.query : '',
       };
     } catch {
-      return { status: 'candidate', platform: 'all', gender: 'all', query: '' };
+      return {
+        status: 'candidate',
+        platform: 'all',
+        gender: 'all',
+        activeOnly: false,
+        query: '',
+      };
     }
   })();
   const [status, setStatus] = useState(savedFilters.status);
   const [platform, setPlatform] = useState(savedFilters.platform);
   const [gender, setGender] = useState(savedFilters.gender);
+  const [activeOnly, setActiveOnly] = useState(savedFilters.activeOnly);
   const [query, setQuery] = useState(savedFilters.query);
   const [vkQuery, setVkQuery] = useState('беговой клуб');
   const [vkOnlyNew, setVkOnlyNew] = useState(() => {
@@ -133,6 +141,7 @@ export default function SocialDiscoveryPanel() {
         status,
         platform,
         gender,
+        activeOnly,
         q: query,
       });
       setItems(res.items);
@@ -142,18 +151,18 @@ export default function SocialDiscoveryPanel() {
     } finally {
       setLoading(false);
     }
-  }, [status, platform, gender, query, apply]);
+  }, [status, platform, gender, activeOnly, query, apply]);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         'smithrun_social_filters',
-        JSON.stringify({ status, platform, gender, query })
+        JSON.stringify({ status, platform, gender, activeOnly, query })
       );
     } catch {
       /* localStorage может быть недоступен */
     }
-  }, [status, platform, gender, query]);
+  }, [status, platform, gender, activeOnly, query]);
 
   useEffect(() => {
     try {
@@ -471,6 +480,27 @@ export default function SocialDiscoveryPanel() {
     }
   };
 
+  const checkActivity = async () => {
+    setBusy('check-activity');
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSocialCheckActivity(25);
+      apply(res.stats);
+      const r = res.result;
+      setNotice(
+        `Проверка постов: просмотрено ${r.checked}, с постами за год ${r.withRecentPosts}${
+          r.errors ? `, недоступно ${r.errors}` : ''
+        }. Следующие пачки проверяются в фоне.`
+      );
+      await load();
+    } catch {
+      setError('Не удалось проверить активность в VK.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const checkFollows = async () => {
     setBusy('check-follows');
     setError(null);
@@ -548,11 +578,13 @@ export default function SocialDiscoveryPanel() {
     status !== 'candidate' ||
     platform !== 'all' ||
     gender !== 'all' ||
+    activeOnly ||
     query.trim() !== '';
   const resetFilters = () => {
     setStatus('candidate');
     setPlatform('all');
     setGender('all');
+    setActiveOnly(false);
     setQuery('');
   };
 
@@ -1050,6 +1082,24 @@ export default function SocialDiscoveryPanel() {
                 disabled={busy != null || !vkApiReady}
                 title={
                   vkApiReady
+                    ? 'Проверить, были ли посты на стене за последний год'
+                    : 'Нужен рабочий VK API токен'
+                }
+                onClick={() => void checkActivity()}
+              >
+                <AppIcon name="history" size={16} />
+                <span>
+                  {busy === 'check-activity'
+                    ? 'Проверяем посты…'
+                    : 'Проверить посты за год'}
+                </span>
+              </Button>
+              <Button
+                size="small"
+                outlined
+                disabled={busy != null || !vkApiReady}
+                title={
+                  vkApiReady
                     ? 'Проверить, кто из подписанных людей VK не подписался в ответ за 30 дней'
                     : 'Нужен рабочий VK API токен'
                 }
@@ -1250,6 +1300,19 @@ export default function SocialDiscoveryPanel() {
               ))}
             </div>
           </div>
+          <div className="social-filter-group">
+            <span className="social-choice-label">Активность</span>
+            <div className="prep-chips">
+              <button
+                type="button"
+                className={`prep-chip${activeOnly ? ' is-active' : ''}`}
+                aria-pressed={activeOnly}
+                onClick={() => setActiveOnly((value) => !value)}
+              >
+                С постами за последний год
+              </button>
+            </div>
+          </div>
           <div className="social-filter-group social-filter-search">
             <span className="social-choice-label">Поиск</span>
             <div className="social-search-row">
@@ -1323,6 +1386,11 @@ export default function SocialDiscoveryPanel() {
                     <span>{KIND_LABELS[item.kind] ?? item.kind}</span>
                     <span>{SOURCE_LABELS[item.source] ?? item.source}</span>
                     {item.handle && <span>@{item.handle}</span>}
+                    {item.last_post_at ? (
+                      <span>пост {fmtIsoDateRu(item.last_post_at)}</span>
+                    ) : item.activity_checked_at ? (
+                      <span>нет постов за год</span>
+                    ) : null}
                   </div>
                 </div>
                 </div>
