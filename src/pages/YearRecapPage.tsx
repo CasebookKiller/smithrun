@@ -16,6 +16,7 @@ import YearStorySlides from '../components/YearStorySlides';
 interface Props {
   year?: number;
   allowHideLogo?: boolean;
+  isOwner?: boolean;
   onBack: () => void;
   onHome: () => void;
 }
@@ -23,6 +24,7 @@ interface Props {
 export default function YearRecapPage({
   year,
   allowHideLogo = false,
+  isOwner = false,
   onBack,
   onHome,
 }: Props) {
@@ -81,7 +83,7 @@ export default function YearRecapPage({
 
         {!loading && !error && recap && (
           <>
-            <YearStorySlides recap={recap} />
+            <YearStorySlides recap={recap} isOwner={isOwner} />
 
             <section className="account-card year-card-extra">
               <div className="account-card-head">

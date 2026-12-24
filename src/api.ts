@@ -4839,6 +4839,7 @@ export const api = {
     kind: 'run' | 'week' | 'month' | 'year';
     themes?: Array<'dark' | 'light' | 'tiktok'>;
     year?: number;
+    slide?: string;
     anchor?: string;
     trackId?: string;
   }) {

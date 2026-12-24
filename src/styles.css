@@ -4207,6 +4207,50 @@ body::before {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
+.year-slide-item {
+  flex: 0 0 var(--ys-w);
+  width: var(--ys-w);
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.year-slide-item .year-slide {
+  flex: none;
+  width: 100%;
+  scroll-snap-align: unset;
+}
+
+.year-slide-video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.year-slide-video-links {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.year-slide-video-links a {
+  color: #f1c675;
+  text-decoration: none;
+}
+
+.year-slide-video-links a:hover {
+  text-decoration: underline;
+}
+
+.year-slide-video-err {
+  font-size: 0.72rem;
+  color: #ff9b9b;
+}
+
 .ys-slide-cover {
   background: linear-gradient(160deg, #1a2233 0%, #12161f 55%, #2a1f10 100%);
 }

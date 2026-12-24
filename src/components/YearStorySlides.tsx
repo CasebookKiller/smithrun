@@ -15,7 +15,7 @@ import { Button } from 'primereact/button';
 
 import QRCode from 'qrcode';
 
-import { api, type ReferralInfo, type YearRecap } from '../api';
+import { api, type ReferralInfo, type VideoRenderJob, type YearRecap } from '../api';
 import AppIcon from './AppIcon';
 import { fmtSec, fmtShort } from '../lib/format';
 import {
@@ -29,6 +29,7 @@ const APP_URL = 'https://smthrun.ru';
 
 interface Props {
   recap: YearRecap;
+  isOwner?: boolean;
 }
 
 const PERSONA_ICONS: Record<string, string> = {
@@ -175,7 +176,7 @@ function SlideShell({
   );
 }
 
-export default function YearStorySlides({ recap }: Props) {
+export default function YearStorySlides({ recap, isOwner = false }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
   const [active, setActive] = useState(0);
@@ -184,6 +185,8 @@ export default function YearStorySlides({ recap }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [referral, setReferral] = useState<ReferralInfo | null>(null);
   const [inviteQr, setInviteQr] = useState('');
+  const [videoJobs, setVideoJobs] = useState<VideoRenderJob[]>([]);
+  const [videoBusyKey, setVideoBusyKey] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -197,6 +200,74 @@ export default function YearStorySlides({ recap }: Props) {
       alive = false;
     };
   }, []);
+
+  const loadVideoJobs = useCallback(async () => {
+    if (!isOwner) return;
+    try {
+      const res = await api.adminVideoJobs();
+      setVideoJobs(res.items);
+    } catch {
+      /* очередь видео не критична для слайдов */
+    }
+  }, [isOwner]);
+
+  useEffect(() => {
+    if (!isOwner) return;
+    void loadVideoJobs();
+  }, [isOwner, loadVideoJobs]);
+
+  const hasActiveVideo = useMemo(
+    () =>
+      videoJobs.some(
+        (job) =>
+          (job.status === 'queued' || job.status === 'rendering') &&
+          job.kind === 'year' &&
+          Number(job.params?.year) === recap.year
+      ),
+    [videoJobs, recap.year]
+  );
+
+  useEffect(() => {
+    if (!isOwner || !hasActiveVideo) return;
+    const timer = window.setInterval(() => {
+      void loadVideoJobs();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isOwner, hasActiveVideo, loadVideoJobs]);
+
+  const slideVideoJob = useCallback(
+    (slideKey: string) =>
+      videoJobs.find(
+        (job) =>
+          job.kind === 'year' &&
+          String(job.params?.slide ?? '') === slideKey &&
+          Number(job.params?.year) === recap.year
+      ) ?? null,
+    [videoJobs, recap.year]
+  );
+
+  const createSlideVideo = async (slideKey: string, slideLabel: string) => {
+    if (!isOwner || videoBusyKey) return;
+    setVideoBusyKey(slideKey);
+    setNotice(null);
+    setError(null);
+    try {
+      await api.adminVideoCreate({
+        kind: 'year',
+        year: recap.year,
+        slide: slideKey,
+        themes: ['dark', 'light', 'tiktok'],
+      });
+      setNotice(
+        `Видео для слайда «${slideLabel}» поставлено в очередь: тёмная, светлая и TikTok-версии.`
+      );
+      await loadVideoJobs();
+    } catch {
+      setError('Не удалось поставить видео слайда в очередь.');
+    } finally {
+      setVideoBusyKey(null);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -1204,19 +1275,72 @@ export default function YearStorySlides({ recap }: Props) {
           onScroll={onScroll}
           aria-label="Слайды итогов года"
         >
-          {slides.map((slide, index) => (
-            <section
-              key={slide.key}
-              ref={(el) => {
-                slideRefs.current[index] = el;
-              }}
-              className={`year-slide ys-slide-${slide.theme}`}
-              aria-roledescription="slide"
-              aria-label={`${index + 1} из ${slides.length}: ${slide.label}`}
-            >
-              {slide.node}
-            </section>
-          ))}
+          {slides.map((slide, index) => {
+            const job = isOwner ? slideVideoJob(slide.key) : null;
+            const jobBusy =
+              job?.status === 'queued' || job?.status === 'rendering';
+            const videos = job?.result?.videos ?? [];
+            return (
+              <div className="year-slide-item" key={slide.key}>
+                <section
+                  ref={(el) => {
+                    slideRefs.current[index] = el;
+                  }}
+                  className={`year-slide ys-slide-${slide.theme}`}
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} из ${slides.length}: ${slide.label}`}
+                >
+                  {slide.node}
+                </section>
+                {isOwner && (
+                  <div className="year-slide-video">
+                    <Button
+                      size="small"
+                      outlined
+                      loading={videoBusyKey === slide.key}
+                      disabled={Boolean(videoBusyKey) || jobBusy}
+                      onClick={() => void createSlideVideo(slide.key, slide.label)}
+                    >
+                      <AppIcon name="movie" size={15} />
+                      <span>
+                        {jobBusy
+                          ? job?.status === 'rendering'
+                            ? 'Рендерим видео…'
+                            : 'Видео в очереди…'
+                          : job?.status === 'done'
+                            ? 'Создать видео ещё раз'
+                            : 'Создать видео'}
+                      </span>
+                    </Button>
+                    {job?.status === 'done' && videos.length > 0 && (
+                      <div className="year-slide-video-links">
+                        {videos.map((video) => (
+                          <a
+                            key={video.slug}
+                            href={video.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {video.theme === 'light'
+                              ? 'светлая'
+                              : video.theme === 'tiktok'
+                                ? 'TikTok'
+                                : 'тёмная'}{' '}
+                            MP4
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    {job?.status === 'failed' && (
+                      <span className="year-slide-video-err">
+                        Ошибка рендера — можно повторить
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
         <button
           type="button"

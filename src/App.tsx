@@ -1291,6 +1291,7 @@ export default function App() {
     return (
       <YearRecapPage
         year={yearFromHash()}
+        isOwner={user?.role === 'owner'}
         allowHideLogo={
           !proPlansEnabled ||
           hasProAccess ||
