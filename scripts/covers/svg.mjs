@@ -223,7 +223,7 @@ export function wideSvg(item, logoDataUri, palette = PALETTES.dark) {
   </g>
 
   <rect x="60" y="565" width="1080" height="2" fill="url(#rule)"/>
-  <text x="60" y="606" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="21">СмитРан · ранний доступ</text>
+  <text x="60" y="606" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="21">СмитРан</text>
   <text x="1140" y="606" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="21" font-weight="600">smthrun.ru</text>
 </svg>`;
 }
@@ -265,7 +265,7 @@ export function tallSvg(item, logoDataUri, palette = PALETTES.dark) {
   </g>
 
   <rect x="72" y="1198" width="936" height="2" fill="url(#rule)"/>
-  <text x="72" y="1250" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25">СмитРан · ранний доступ</text>
+  <text x="72" y="1250" fill="${C.muted}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25">СмитРан</text>
   <text x="1008" y="1250" text-anchor="end" fill="${C.goldSoft}" font-family="'Roboto', 'DejaVu Sans', sans-serif" font-size="25" font-weight="600">smthrun.ru</text>
 </svg>`;
 }
