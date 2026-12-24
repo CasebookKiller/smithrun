@@ -16,7 +16,7 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 
-import { api, type PeriodRecap, type RecapPeriod } from '../api';
+import { api, type PeriodRecap, type RecapPeriod, type VideoRenderJob } from '../api';
 import { shortKm, todayIso } from '../lib/format';
 import { withBase } from '../lib/router';
 import {
@@ -1246,12 +1246,14 @@ export default function PeriodCardDialog({
   initialPeriod = 'week',
   initialAnchor,
   allowHideLogo = false,
+  isOwner = false,
 }: {
   visible: boolean;
   onHide: () => void;
   initialPeriod?: RecapPeriod;
   initialAnchor?: string;
   allowHideLogo?: boolean;
+  isOwner?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -1270,6 +1272,11 @@ export default function PeriodCardDialog({
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoDeleteBusy, setVideoDeleteBusy] = useState(false);
+  const [videoJob, setVideoJob] = useState<VideoRenderJob | null>(null);
+  const [videoNotice, setVideoNotice] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [repaintTick, setRepaintTick] = useState(0);
 
   const defaultTitle = recap?.label ?? '';
@@ -1503,6 +1510,112 @@ export default function PeriodCardDialog({
     allowHideLogo,
     withoutLogo,
   ]);
+
+  const loadVideoJob = useCallback(async () => {
+    if (!isOwner || !recap) return;
+    try {
+      const res = await api.adminVideoJobs();
+      const year = Number(recap.start.slice(0, 4));
+      const match = res.items.find((job) => {
+        if (period === 'year') {
+          return (
+            job.kind === 'year' &&
+            Number(job.params?.year) === year &&
+            !job.params?.slide
+          );
+        }
+        return (
+          job.kind === period &&
+          String(job.params?.anchor ?? '') === recap.start
+        );
+      });
+      setVideoJob(match ?? null);
+    } catch {
+      /* очередь видео не критична для диалога */
+    }
+  }, [isOwner, recap, period]);
+
+  useEffect(() => {
+    if (!visible || !isOwner || !recap) return;
+    void loadVideoJob();
+  }, [visible, isOwner, recap, loadVideoJob]);
+
+  useEffect(() => {
+    if (
+      !visible ||
+      !isOwner ||
+      !videoJob ||
+      (videoJob.status !== 'queued' && videoJob.status !== 'rendering')
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      void loadVideoJob();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [visible, isOwner, videoJob, loadVideoJob]);
+
+  const createVideo = async () => {
+    if (!recap || videoBusy || !isOwner) return;
+    const kind =
+      period === 'week' ||
+      period === 'month' ||
+      period === 'quarter' ||
+      period === 'half' ||
+      period === 'year'
+        ? period
+        : null;
+    setVideoBusy(true);
+    setVideoNotice(null);
+    setVideoError(null);
+    if (!kind) {
+      setVideoError('Видео пока недоступно для этого периода.');
+      setVideoBusy(false);
+      return;
+    }
+    try {
+      const res =
+        kind === 'year'
+          ? await api.adminVideoCreate({
+              kind: 'year',
+              year: Number(recap.start.slice(0, 4)),
+              themes: ['dark', 'light', 'tiktok'],
+            })
+          : await api.adminVideoCreate({
+              kind,
+              anchor: recap.start,
+              themes: ['dark', 'light', 'tiktok'],
+              view,
+              format,
+              minimalInfo,
+              withoutLogo,
+              title: customTitle?.trim() || undefined,
+            });
+      setVideoJob(res.item);
+      setVideoNotice(
+        'Видео поставлено в очередь: тёмная, светлая и TikTok-версии.'
+      );
+    } catch {
+      setVideoError('Не удалось поставить видео в очередь.');
+    } finally {
+      setVideoBusy(false);
+    }
+  };
+
+  const deleteVideo = async () => {
+    if (!videoJob || videoDeleteBusy) return;
+    setVideoDeleteBusy(true);
+    setVideoError(null);
+    try {
+      await api.adminVideoDelete(videoJob.id);
+      setVideoJob(null);
+      setVideoNotice('Видео удалено с сервера.');
+    } catch {
+      setVideoError('Не удалось удалить видео (возможно, оно ещё рендерится).');
+    } finally {
+      setVideoDeleteBusy(false);
+    }
+  };
 
   const download = useCallback(async () => {
     setBusy(true);
@@ -1970,6 +2083,31 @@ export default function PeriodCardDialog({
         </div>
 
         {notice && <div className="prep-hint">{notice}</div>}
+        {videoNotice && <div className="prep-hint">{videoNotice}</div>}
+        {videoError && <div className="prep-hint">{videoError}</div>}
+        {isOwner && videoJob && (
+          <div className="prep-hint" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <span>
+              Видео: {videoJob.status === 'queued' ? 'в очереди' : videoJob.status === 'rendering' ? `рендерится ${videoJob.progress}%` : videoJob.status === 'done' ? 'готово' : 'ошибка'}
+            </span>
+            {(videoJob.result?.videos ?? []).map((video) => (
+              <a key={video.slug} href={video.url} target="_blank" rel="noreferrer">
+                {video.theme === 'light' ? 'светлая' : video.theme === 'tiktok' ? 'TikTok' : 'тёмная'} MP4
+              </a>
+            ))}
+            <Button
+              size="small"
+              text
+              severity="danger"
+              icon="pi pi-trash"
+              loading={videoDeleteBusy}
+              disabled={videoDeleteBusy || videoJob.status === 'rendering'}
+              onClick={() => void deleteVideo()}
+            >
+              Удалить видео
+            </Button>
+          </div>
+        )}
 
         <div className="share-card-actions">
           <Button
@@ -1980,6 +2118,27 @@ export default function PeriodCardDialog({
             <AppIcon name="download" size={16} />
             Скачать PNG
           </Button>
+          {isOwner && (
+            <Button
+              size="small"
+              outlined
+              loading={videoBusy}
+              disabled={
+                busy ||
+                loading ||
+                !recap ||
+                videoBusy ||
+                videoJob?.status === 'queued' ||
+                videoJob?.status === 'rendering'
+              }
+              onClick={() => void createVideo()}
+            >
+              <AppIcon name="movie" size={16} />
+              {videoJob?.status === 'queued' || videoJob?.status === 'rendering'
+                ? 'Видео в очереди…'
+                : 'Создать видео'}
+            </Button>
+          )}
           {canTelegramChatShare && (
             <Button
               size="small"

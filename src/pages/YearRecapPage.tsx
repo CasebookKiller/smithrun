@@ -115,6 +115,7 @@ export default function YearRecapPage({
           initialPeriod="year"
           initialAnchor={`${recap.year}-12-31`}
           allowHideLogo={allowHideLogo}
+          isOwner={isOwner}
         />
       )}
     </div>

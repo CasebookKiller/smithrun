@@ -1493,7 +1493,7 @@ export interface VideoRenderVideo {
 }
 export interface VideoRenderJob {
   id: string;
-  kind: 'run' | 'week' | 'month' | 'year';
+  kind: 'run' | 'week' | 'month' | 'quarter' | 'half' | 'year';
   params: Record<string, unknown>;
   themes: string[];
   status: 'queued' | 'rendering' | 'done' | 'failed' | string;
@@ -4836,12 +4836,21 @@ export const api = {
     return request<{ ok: true; items: VideoRenderJob[] }>('/admin/videos');
   },
   async adminVideoCreate(payload: {
-    kind: 'run' | 'week' | 'month' | 'year';
+    kind: 'run' | 'week' | 'month' | 'quarter' | 'half' | 'year';
     themes?: Array<'dark' | 'light' | 'tiktok'>;
     year?: number;
     slide?: string;
     anchor?: string;
     trackId?: string;
+    template?: string;
+    metric?: string;
+    format?: string;
+    view?: string;
+    background?: string;
+    title?: string;
+    minimalInfo?: boolean;
+    withoutLogo?: boolean;
+    hideTrackEnds?: boolean;
   }) {
     return request<{ ok: true; item: VideoRenderJob }>('/admin/videos', {
       method: 'POST',

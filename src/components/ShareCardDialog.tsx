@@ -17,7 +17,7 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 
-import type { TrainingRunDetail } from '../api';
+import { api, type TrainingRunDetail } from '../api';
 import { shortKm } from '../lib/format';
 import {
   getTelegramShareCaps,
@@ -1660,12 +1660,14 @@ export default function ShareCardDialog({
   run,
   allowHideLogo = false,
   initialPhotoSrc = null,
+  isOwner = false,
 }: {
   visible: boolean;
   onHide: () => void;
   run: TrainingRunDetail | null;
   allowHideLogo?: boolean;
   initialPhotoSrc?: string | null;
+  isOwner?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -1681,6 +1683,9 @@ export default function ShareCardDialog({
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoNotice, setVideoNotice] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [repaintTick, setRepaintTick] = useState(0);
 
   const defaultTitle = run ? defaultCardTitle(run) : '';
@@ -1938,6 +1943,35 @@ export default function ShareCardDialog({
     allowHideLogo,
     withoutLogo,
   ]);
+
+  const createVideo = async () => {
+    if (!run || videoBusy || !isOwner) return;
+    setVideoBusy(true);
+    setVideoNotice(null);
+    setVideoError(null);
+    try {
+      await api.adminVideoCreate({
+        kind: 'run',
+        trackId: run.summary.trackId,
+        themes: ['dark', 'light', 'tiktok'],
+        template,
+        metric: activeMetric ?? undefined,
+        format,
+        minimalInfo,
+        withoutLogo,
+        hideTrackEnds,
+        background: bgChoice,
+        title: customTitle?.trim() || undefined,
+      });
+      setVideoNotice(
+        'Видео поставлено в очередь: тёмная, светлая и TikTok-версии. Готовые файлы появятся в ЛК → Видео.'
+      );
+    } catch {
+      setVideoError('Не удалось поставить видео в очередь.');
+    } finally {
+      setVideoBusy(false);
+    }
+  };
 
   const download = useCallback(async () => {
     setBusy(true);
@@ -2371,6 +2405,8 @@ export default function ShareCardDialog({
         </div>
 
         {notice && <div className="prep-hint">{notice}</div>}
+        {videoNotice && <div className="prep-hint">{videoNotice}</div>}
+        {videoError && <div className="prep-hint">{videoError}</div>}
 
         <div className="share-card-actions">
           <Button
@@ -2381,6 +2417,18 @@ export default function ShareCardDialog({
             <AppIcon name="download" size={16} />
             Скачать PNG
           </Button>
+          {isOwner && (
+            <Button
+              size="small"
+              outlined
+              loading={videoBusy}
+              disabled={busy || videoBusy}
+              onClick={() => void createVideo()}
+            >
+              <AppIcon name="movie" size={16} />
+              Создать видео
+            </Button>
+          )}
           {canTelegramChatShare && (
             <Button
               size="small"

@@ -187,6 +187,7 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
   const [inviteQr, setInviteQr] = useState('');
   const [videoJobs, setVideoJobs] = useState<VideoRenderJob[]>([]);
   const [videoBusyKey, setVideoBusyKey] = useState<string | null>(null);
+  const [videoDeleteKey, setVideoDeleteKey] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -245,6 +246,22 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
       ) ?? null,
     [videoJobs, recap.year]
   );
+
+  const deleteSlideVideo = async (slideKey: string, jobId: string) => {
+    if (!isOwner || videoDeleteKey) return;
+    setVideoDeleteKey(slideKey);
+    setNotice(null);
+    setError(null);
+    try {
+      await api.adminVideoDelete(jobId);
+      setNotice('Видео слайда удалено с сервера.');
+      await loadVideoJobs();
+    } catch {
+      setError('Не удалось удалить видео (возможно, оно ещё рендерится).');
+    } finally {
+      setVideoDeleteKey(null);
+    }
+  };
 
   const createSlideVideo = async (slideKey: string, slideLabel: string) => {
     if (!isOwner || videoBusyKey) return;
@@ -1335,6 +1352,19 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
                       <span className="year-slide-video-err">
                         Ошибка рендера — можно повторить
                       </span>
+                    )}
+                    {job && job.status !== 'rendering' && (
+                      <Button
+                        size="small"
+                        text
+                        severity="danger"
+                        icon="pi pi-trash"
+                        loading={videoDeleteKey === slide.key}
+                        disabled={videoDeleteKey != null}
+                        onClick={() => void deleteSlideVideo(slide.key, job.id)}
+                      >
+                        Удалить видео
+                      </Button>
                     )}
                   </div>
                 )}
