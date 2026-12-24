@@ -47,6 +47,18 @@ const STATUS_LABELS: Record<string, string> = {
   skipped: 'Пропущен',
 };
 
+function fmtDateTimeRu(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  return d.toLocaleString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function fmtIsoDateRu(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return iso.slice(0, 10);
@@ -966,7 +978,14 @@ export default function SocialDiscoveryPanel() {
                           : 'pending'
                     }`}
                   >
-                    <span>Пробежка {fmtIsoDateRu(item.date)}</span>
+                    <span>
+                      Пробежка {fmtIsoDateRu(item.date)}
+                      {item.status === 'queued' && item.scheduledAt
+                        ? ` · отправка ${fmtDateTimeRu(item.scheduledAt)}`
+                        : item.status === 'sent' && item.sentAt
+                          ? ` · отправлено ${fmtDateTimeRu(item.sentAt)}`
+                          : ''}
+                    </span>
                     <b>
                       {item.status === 'sent'
                         ? 'опубликовано'
@@ -996,7 +1015,14 @@ export default function SocialDiscoveryPanel() {
                           : 'pending'
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span>
+                      {item.label}
+                      {item.status === 'queued' && item.scheduledAt
+                        ? ` · отправка ${fmtDateTimeRu(item.scheduledAt)}`
+                        : item.status === 'sent' && item.sentAt
+                          ? ` · отправлено ${fmtDateTimeRu(item.sentAt)}`
+                          : ''}
+                    </span>
                     <b>
                       {item.status === 'sent'
                         ? 'опубликовано'
