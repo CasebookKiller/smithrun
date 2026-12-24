@@ -307,7 +307,6 @@ export default function TrainingPage({
   const streamRunningRef = useRef(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [periodCardOpen, setPeriodCardOpen] = useState(false);
-  const runPhotoInputRef = useRef<HTMLInputElement>(null);
   const autoOpenedRunRef = useRef<string | null>(null);
   const [runPhotoUrl, setRunPhotoUrl] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -590,9 +589,7 @@ export default function TrainingPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRunTrackId]);
 
-  const handleRunPhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const handleRunPhotoFile = async (file: File) => {
     if (!file || !detail) return;
     if (!file.type.startsWith('image/')) {
       setPhotoError('Нужен файл изображения (JPG или PNG).');
@@ -1144,46 +1141,6 @@ export default function TrainingPage({
                   <AppIcon name="share" size={16} />
                   Карточка для соцсетей
                 </Button>
-                <Button
-                  size="small"
-                  outlined
-                  disabled={photoBusy}
-                  onClick={() => runPhotoInputRef.current?.click()}
-                >
-                  <AppIcon name="add_photo_alternate" size={16} />
-                  <span>
-                    {photoBusy
-                      ? 'Загружаем фото…'
-                      : runPhotoUrl
-                        ? 'Заменить фото'
-                        : 'Фото пробежки'}
-                  </span>
-                </Button>
-                <input
-                  ref={runPhotoInputRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(event) => void handleRunPhotoChange(event)}
-                />
-                <span className="prep-hint">
-                  Фото для карточек и автопубликации в VK
-                </span>
-              </div>
-            )}
-            {isOwner && runPhotoUrl && (
-              <div className="run-detail-photo">
-                <img src={runPhotoUrl} alt="Фото пробежки" />
-              </div>
-            )}
-            {isOwner && photoNotice && (
-              <div className="account-notice run-detail-photo-msg">
-                {photoNotice}
-              </div>
-            )}
-            {isOwner && photoError && (
-              <div className="account-error run-detail-photo-msg">
-                {photoError}
               </div>
             )}
             <div className="run-detail-stats">
@@ -1893,6 +1850,10 @@ export default function TrainingPage({
         initialPhotoSrc={runPhotoUrl}
         allowHideLogo={isOwner || proAccess || !proPlansEnabled}
         isOwner={isOwner}
+        runPhotoBusy={photoBusy}
+        runPhotoNotice={photoNotice}
+        runPhotoError={photoError}
+        onRunPhotoFile={(file) => void handleRunPhotoFile(file)}
       />
 
       {isOwner && (

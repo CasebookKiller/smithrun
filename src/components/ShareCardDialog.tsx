@@ -1661,6 +1661,10 @@ export default function ShareCardDialog({
   allowHideLogo = false,
   initialPhotoSrc = null,
   isOwner = false,
+  runPhotoBusy = false,
+  runPhotoNotice = null,
+  runPhotoError = null,
+  onRunPhotoFile,
 }: {
   visible: boolean;
   onHide: () => void;
@@ -1668,9 +1672,14 @@ export default function ShareCardDialog({
   allowHideLogo?: boolean;
   initialPhotoSrc?: string | null;
   isOwner?: boolean;
+  runPhotoBusy?: boolean;
+  runPhotoNotice?: string | null;
+  runPhotoError?: string | null;
+  onRunPhotoFile?: (file: File) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const runPhotoInputRef = useRef<HTMLInputElement>(null);
   const photoUrlRef = useRef<string | null>(null);
   const [format, setFormat] = useState<CardFormat>('story');
   const [template, setTemplate] = useState<CardTemplate>('stats');
@@ -2399,6 +2408,45 @@ export default function ShareCardDialog({
             />
           </div>
         </div>
+
+        {isOwner && (
+          <div className="share-card-group share-card-group--wide" style={{ marginTop: '0.6rem' }}>
+            <span>Фото для карточек и автопубликации в VK</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <Button
+                size="small"
+                outlined
+                disabled={runPhotoBusy}
+                onClick={() => runPhotoInputRef.current?.click()}
+              >
+                <AppIcon name="add_photo_alternate" size={16} />
+                <span>
+                  {runPhotoBusy
+                    ? 'Загружаем фото…'
+                    : initialPhotoSrc
+                      ? 'Заменить фото'
+                      : 'Загрузить фото'}
+                </span>
+              </Button>
+              <span className="prep-hint">
+                Это же фото идёт в карточки и автопубликации
+              </span>
+            </div>
+            <input
+              ref={runPhotoInputRef}
+              type="file"
+              accept="image/*"
+              className="share-card-file"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file && onRunPhotoFile) onRunPhotoFile(file);
+              }}
+            />
+            {runPhotoNotice && <div className="prep-hint">{runPhotoNotice}</div>}
+            {runPhotoError && <div className="account-error">{runPhotoError}</div>}
+          </div>
+        )}
 
         <div className={`share-card-preview is-${format}`}>
           <canvas ref={canvasRef} aria-label="Предпросмотр карточки" />
