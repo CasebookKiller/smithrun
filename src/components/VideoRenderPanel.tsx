@@ -1,7 +1,8 @@
 // src/components/VideoRenderPanel.tsx
 //
-// Owner-only генератор видео: создаёт задачу в API, локальный render-worker
-// на ноутбуке владельца забирает её, рендерит MP4 и загружает на сайт.
+// Owner-only генератор видео: создаёт задачу в API. По умолчанию её рендерит
+// облачный рендер на сервере; для задач со звуком можно выбрать локальный
+// render-worker на ноутбуке владельца.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -17,9 +18,16 @@ const THEME_LABELS: Record<string, string> = {
 
 const KIND_LABELS: Record<string, string> = {
   year: 'Итоги года',
+  half: 'Итоги полугодия',
+  quarter: 'Итоги квартала',
   month: 'Итоги месяца',
   week: 'Итоги недели',
   run: 'Пробежка',
+};
+
+const RENDERER_LABELS: Record<string, string> = {
+  cloud: 'облако',
+  local: 'ноутбук',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -47,6 +55,7 @@ export default function VideoRenderPanel() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [themes, setThemes] = useState<string[]>(['dark', 'light', 'tiktok']);
+  const [renderer, setRenderer] = useState<'cloud' | 'local'>('cloud');
 
   const load = useCallback(async () => {
     try {
@@ -86,7 +95,9 @@ export default function VideoRenderPanel() {
     );
   };
 
-  const createJob = async (kind: 'year' | 'week' | 'month' | 'run') => {
+  const createJob = async (
+    kind: 'year' | 'half' | 'quarter' | 'week' | 'month' | 'run'
+  ) => {
     setBusy(kind);
     setError(null);
     setNotice(null);
@@ -94,13 +105,18 @@ export default function VideoRenderPanel() {
       const year = new Date().getFullYear();
       const res = await api.adminVideoCreate({
         kind,
+        renderer,
         themes: themes as Array<'dark' | 'light' | 'tiktok'>,
         ...(kind === 'year' ? { year } : {}),
       });
       setNotice(
         `Задача создана: ${KIND_LABELS[kind]} (${res.item.themes
           .map((t) => THEME_LABELS[t] ?? t)
-          .join(', ')}). Локальный worker заберёт её при следующем опросе.`
+          .join(', ')}). ${
+          (res.item.renderer ?? renderer) === 'local'
+            ? 'Локальный worker заберёт её при следующем опросе.'
+            : 'Рендер начнётся в облаке на сервере автоматически.'
+        }`
       );
       await load();
     } catch (err) {
@@ -140,9 +156,9 @@ export default function VideoRenderPanel() {
               <AppIcon name="movie" size={18} /> Генератор видео
             </b>
             <div className="account-hint">
-              Рендер идёт локально на ноутбуке владельца (Chrome + ffmpeg).
-              Облачный сервер только хранит задачу и результат. Нужен
-              запущенный <code>worker.mjs</code>.
+              По умолчанию ролик рендерится в облаке на сервере (Chrome +
+              ffmpeg) — без запущенного ноутбука. Для задач со звуковым рядом
+              выберите ноутбук: тогда нужен запущенный <code>worker.mjs</code>.
             </div>
           </div>
           <Button
@@ -172,6 +188,29 @@ export default function VideoRenderPanel() {
           </div>
         </div>
 
+        <div style={{ marginTop: 14 }}>
+          <div className="account-hint" style={{ marginBottom: 8 }}>
+            Где рендерить:
+          </div>
+          <div className="prep-chips">
+            {(
+              [
+                ['cloud', 'Облако (сайт)'],
+                ['local', 'Ноутбук (со звуком)'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={`prep-chip${renderer === value ? ' is-active' : ''}`}
+                onClick={() => setRenderer(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
           <Button
             size="small"
@@ -180,6 +219,24 @@ export default function VideoRenderPanel() {
             loading={busy === 'year'}
             disabled={busy != null}
             onClick={() => void createJob('year')}
+          />
+          <Button
+            size="small"
+            outlined
+            icon="pi pi-calendar-minus"
+            label="Итоги полугодия"
+            loading={busy === 'half'}
+            disabled={busy != null}
+            onClick={() => void createJob('half')}
+          />
+          <Button
+            size="small"
+            outlined
+            icon="pi pi-calendar-minus"
+            label="Итоги квартала"
+            loading={busy === 'quarter'}
+            disabled={busy != null}
+            onClick={() => void createJob('quarter')}
           />
           <Button
             size="small"
@@ -210,8 +267,8 @@ export default function VideoRenderPanel() {
           />
         </div>
         <div className="account-hint" style={{ marginTop: 10 }}>
-          Год — текущий, неделя — последняя завершённая, месяц — предыдущий
-          завершённый, пробежка — последняя с фото и данными из дневника. Задача появится в списке ниже; после рендера видео
+          Год — текущий, неделя, месяц, квартал и полугодие — последние
+          завершённые, пробежка — последняя с фото и данными из дневника. Задача появится в списке ниже; после рендера видео
           можно смотреть и скачивать отсюда.
         </div>
       </section>
@@ -256,6 +313,7 @@ export default function VideoRenderPanel() {
                       <span className="account-hint">
                         {' '}
                         · {job.themes.map((t) => THEME_LABELS[t] ?? t).join(', ')} ·{' '}
+                        {RENDERER_LABELS[job.renderer ?? 'cloud'] ?? job.renderer} ·{' '}
                         {fmtDate(job.created_at)}
                       </span>
                     </div>
