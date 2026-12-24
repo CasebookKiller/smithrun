@@ -312,6 +312,9 @@ export default function TrainingPage({
   const [runPhotoUrl, setRunPhotoUrl] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoNotice, setVideoNotice] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
@@ -675,6 +678,32 @@ export default function TrainingPage({
       );
     } finally {
       setPhotoBusy(false);
+    }
+  };
+
+  const handleRunVideoClick = async () => {
+    if (!detail || videoBusy) return;
+    setVideoBusy(true);
+    setVideoError(null);
+    setVideoNotice(null);
+    try {
+      await api.adminVideoCreate({
+        kind: 'run',
+        trackId: detail.summary.trackId,
+        themes: ['dark', 'light', 'tiktok'],
+      });
+      setVideoNotice(
+        'Видео поставлено в очередь: тёмная, светлая и TikTok-версии. Готовые файлы появятся в ЛК → Видео, когда локальный worker отрендерит задачу.'
+      );
+    } catch (err) {
+      const code = (err as { message?: string }).message ?? '';
+      setVideoError(
+        code === 'forbidden' || code === 'owner_only'
+          ? 'Генератор видео доступен только владельцу.'
+          : 'Не удалось поставить видео в очередь. Проверьте, что API доступен.'
+      );
+    } finally {
+      setVideoBusy(false);
     }
   };
 
@@ -1147,6 +1176,16 @@ export default function TrainingPage({
                 <Button
                   size="small"
                   outlined
+                  loading={videoBusy}
+                  disabled={videoBusy}
+                  onClick={() => void handleRunVideoClick()}
+                >
+                  <AppIcon name="movie" size={16} />
+                  Видео для соцсетей
+                </Button>
+                <Button
+                  size="small"
+                  outlined
                   disabled={photoBusy}
                   onClick={() => runPhotoInputRef.current?.click()}
                 >
@@ -1179,6 +1218,16 @@ export default function TrainingPage({
             {isOwner && photoNotice && (
               <div className="account-notice run-detail-photo-msg">
                 {photoNotice}
+              </div>
+            )}
+            {isOwner && videoNotice && (
+              <div className="account-notice run-detail-photo-msg">
+                {videoNotice}
+              </div>
+            )}
+            {isOwner && videoError && (
+              <div className="timeline-error run-detail-photo-msg">
+                {videoError}
               </div>
             )}
             {isOwner && photoError && (
