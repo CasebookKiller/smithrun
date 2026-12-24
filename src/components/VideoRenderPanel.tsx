@@ -86,7 +86,7 @@ export default function VideoRenderPanel() {
     );
   };
 
-  const createJob = async (kind: 'year' | 'week' | 'month') => {
+  const createJob = async (kind: 'year' | 'week' | 'month' | 'run') => {
     setBusy(kind);
     setError(null);
     setNotice(null);
@@ -199,10 +199,19 @@ export default function VideoRenderPanel() {
             disabled={busy != null}
             onClick={() => void createJob('week')}
           />
+          <Button
+            size="small"
+            outlined
+            icon="pi pi-directions-run"
+            label="Последняя пробежка"
+            loading={busy === 'run'}
+            disabled={busy != null}
+            onClick={() => void createJob('run')}
+          />
         </div>
         <div className="account-hint" style={{ marginTop: 10 }}>
           Год — текущий, неделя — последняя завершённая, месяц — предыдущий
-          завершённый. Задача появится в списке ниже; после рендера видео
+          завершённый, пробежка — последняя с фото и данными из дневника. Задача появится в списке ниже; после рендера видео
           можно смотреть и скачивать отсюда.
         </div>
       </section>
