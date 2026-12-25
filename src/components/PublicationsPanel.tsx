@@ -26,7 +26,9 @@ import LogoSpinner from './LogoSpinner';
 
 const STATUS_LABELS: Record<Publication['status'], string> = {
   draft: 'черновик',
-  scheduled: 'по расписанию',
+  pending_approval: 'на утверждении',
+  revision: 'на доработке',
+  scheduled: 'в очереди',
   sending: 'отправляется',
   sent: 'опубликовано',
   failed: 'ошибка',
@@ -78,13 +80,35 @@ function fmtDate(value: string | null): string {
   });
 }
 
-function toAttachments(raw: string): PublicationAttachment[] {
-  return raw
+function toAttachments(
+  raw: string,
+  videoUrl = '',
+  linkUrl = '',
+  linkText = 'Открыть статью'
+): PublicationAttachment[] {
+  const images: PublicationAttachment[] = raw
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => /^https?:\/\//i.test(line))
     .slice(0, 12)
     .map((url) => ({ type: 'image', payload: { url } }));
+  const result: PublicationAttachment[] = [];
+  const video = videoUrl.trim();
+  if (/^https?:\/\//i.test(video)) {
+    result.push({ type: 'video', payload: { url: video } });
+  }
+  result.push(...images);
+  const link = linkUrl.trim();
+  if (/^https?:\/\//i.test(link)) {
+    result.push({
+      type: 'inline_keyboard',
+      payload: {
+        text: linkText.trim() || 'Открыть статью',
+        url: link,
+      },
+    });
+  }
+  return result;
 }
 
 function channelLabel(channel: PublicationChannel): string {
@@ -112,6 +136,9 @@ export default function PublicationsPanel() {
 
   const [text, setText] = useState('');
   const [images, setImages] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkText, setLinkText] = useState('Открыть статью');
   const [scheduledAt, setScheduledAt] = useState('');
 
   const load = useCallback(async () => {
@@ -167,7 +194,8 @@ export default function PublicationsPanel() {
 
   const canPost =
     selectedChannels.length > 0 &&
-    (text.trim().length > 0 || toAttachments(images).length > 0);
+    (text.trim().length > 0 ||
+      toAttachments(images, videoUrl, linkUrl, linkText).length > 0);
 
   const insertCta = () => {
     const platforms = new Set(selectedChannels.map((channel) => channel.platform));
@@ -196,7 +224,7 @@ export default function PublicationsPanel() {
     });
   };
 
-  const create = async (mode: 'draft' | 'schedule' | 'now') => {
+  const create = async (mode: 'draft' | 'approval') => {
     if (!canPost) return;
     setBusy(true);
     setError(null);
@@ -204,12 +232,11 @@ export default function PublicationsPanel() {
     const targets = selectedChannels;
     const failures: string[] = [];
     let saved = 0;
-    let published = 0;
-    const attachments = toAttachments(images);
-    const scheduledIso =
-      mode === 'schedule' && scheduledAt
-        ? new Date(scheduledAt).toISOString()
-        : null;
+    let failedApproval = 0;
+    const attachments = toAttachments(images, videoUrl, linkUrl, linkText);
+    const scheduledIso = scheduledAt
+      ? new Date(scheduledAt).toISOString()
+      : null;
     for (const channel of targets) {
       try {
         const result = await api.adminCreatePublication({
@@ -217,32 +244,28 @@ export default function PublicationsPanel() {
           text: text.trim(),
           attachments,
           scheduledAt: scheduledIso,
+          forApproval: mode === 'approval',
         });
         saved += 1;
-        if (mode === 'now') {
-          const publishedRes = await api.adminPublishPublication(
-            result.item.id
+        if (mode === 'approval' && result.approvalSent === false) {
+          failedApproval += 1;
+          failures.push(
+            `${channelLabel(channel)}: не отправлено в Telegram (${result.approvalError ?? 'ошибка'})`
           );
-          if (publishedRes.ok) {
-            published += 1;
-          } else {
-            failures.push(
-              `${channelLabel(channel)}: ${publishedRes.error ?? 'ошибка отправки'}`
-            );
-          }
         }
       } catch (err) {
         failures.push(`${channelLabel(channel)}: ${errorText(err)}`);
       }
     }
     if (failures.length > 0) {
-      setError(`Не всё прошло: ${failures.join('; ')}`);
+      setError(`Замечания: ${failures.join('; ')}`);
     }
     if (saved > 0) {
-      if (mode === 'now') {
-        setNotice(`Опубликовано: ${published} из ${targets.length}`);
-      } else if (mode === 'schedule') {
-        setNotice(`Запланировано в ${saved} из ${targets.length} каналов`);
+      if (mode === 'approval') {
+        setNotice(
+          `Отправлено на утверждение: ${saved - failedApproval} из ${targets.length} каналов. ` +
+            'Одобрите публикацию в Telegram-боте или здесь — и она встанет в очередь.'
+        );
       } else {
         setNotice(`Черновики сохранены: ${saved} из ${targets.length}`);
       }
@@ -250,10 +273,59 @@ export default function PublicationsPanel() {
     if (failures.length === 0) {
       setText('');
       setImages('');
+      setVideoUrl('');
+      setLinkUrl('');
+      setLinkText('Открыть статью');
       setScheduledAt('');
     }
     await load();
     setBusy(false);
+  };
+
+  const approve = async (item: Publication) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.adminApprovePublication(item.id);
+      setNotice('Публикация одобрена и поставлена в очередь рассылки');
+      await load();
+    } catch (err) {
+      setError(`Не удалось одобрить: ${errorText(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revise = async (item: Publication) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.adminRevisePublication(item.id, '');
+      setNotice('Публикация возвращена на доработку');
+      await load();
+    } catch (err) {
+      setError(`Не удалось вернуть на доработку: ${errorText(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const requestApproval = async (item: Publication) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api.adminRequestPublicationApproval(item.id);
+      setNotice(
+        res.error
+          ? `Отправлено на утверждение, но Telegram: ${res.error}`
+          : 'Отправлено на утверждение в Telegram-бот'
+      );
+      await load();
+    } catch (err) {
+      setError(`Не удалось отправить на утверждение: ${errorText(err)}`);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const publish = async (item: Publication) => {
@@ -556,6 +628,40 @@ export default function PublicationsPanel() {
           </div>
 
           <label className="pub-field">
+            <span>Видео-тизер (ссылка на MP4)</span>
+            <InputText
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="Вставьте полную ссылку MP4 из вкладки «Видео» (кнопка «Скопировать ссылку»)"
+              aria-label="Ссылка на видео"
+              className="w-full"
+            />
+          </label>
+
+          <label className="pub-field">
+            <span>Ссылка на статью (кнопка под постом)</span>
+            <InputText
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder="https://smthrun.ru/learn/slug"
+              aria-label="Ссылка на статью для кнопки"
+              className="w-full"
+            />
+          </label>
+          {linkUrl.trim() && (
+            <label className="pub-field">
+              <span>Текст кнопки</span>
+              <InputText
+                value={linkText}
+                onChange={(e) => setLinkText(e.target.value)}
+                maxLength={64}
+                aria-label="Текст кнопки-ссылки"
+                className="w-full"
+              />
+            </label>
+          )}
+
+          <label className="pub-field">
             <span>Картинки (по одной ссылке на строку)</span>
             <InputTextarea
               value={images}
@@ -578,27 +684,24 @@ export default function PublicationsPanel() {
             />
           </label>
 
+          <div className="account-hint">
+            Публикация сначала уходит на утверждение: видео/карточка и текст
+            придут в Telegram-бот с кнопками «Одобрено» / «На доработку».
+            В очередь рассылки пост попадёт только после одобрения в боте или
+            здесь на сайте.
+          </div>
           <div className="account-actions">
             <Button
               disabled={busy || !canPost}
-              onClick={() => void create('now')}
+              onClick={() => void create('approval')}
             >
               <AppIcon name="send" size={17} />
               <span>
-                Опубликовать сейчас
+                Отправить на утверждение
                 {selectedChannels.length > 1
                   ? ` (${selectedChannels.length})`
                   : ''}
               </span>
-            </Button>
-            <Button
-              severity="secondary"
-              outlined
-              disabled={busy || !canPost || !scheduledAt}
-              onClick={() => void create('schedule')}
-            >
-              <AppIcon name="schedule" size={17} />
-              <span>Запланировать</span>
             </Button>
             <Button
               text
@@ -646,22 +749,76 @@ export default function PublicationsPanel() {
               <div className="pub-row-text">
                 {item.text || (item.attachments.length > 0 ? 'Без текста' : '—')}
               </div>
+              {item.approval_comment && (
+                <div className="pub-bad">
+                  Комментарий: {item.approval_comment}
+                </div>
+              )}
               {item.error && (
                 <div className="pub-bad">Ошибка: {item.error}</div>
               )}
             </div>
             <div className="pub-row-actions">
-              {item.status !== 'sent' && item.status !== 'sending' && (
+              {(item.status === 'pending_approval' ||
+                item.status === 'revision') && (
+                <>
+                  <Button
+                    size="small"
+                    text
+                    disabled={busy}
+                    onClick={() => void approve(item)}
+                  >
+                    <AppIcon name="check" size={15} />
+                    <span>Одобрить</span>
+                  </Button>
+                  <Button
+                    size="small"
+                    text
+                    disabled={busy}
+                    onClick={() => void requestApproval(item)}
+                  >
+                    <AppIcon name="send" size={15} />
+                    <span>В бота</span>
+                  </Button>
+                </>
+              )}
+              {item.status === 'pending_approval' && (
                 <Button
                   size="small"
                   text
                   disabled={busy}
-                  onClick={() => void publish(item)}
+                  onClick={() => void revise(item)}
                 >
-                  <AppIcon name="send" size={15} />
-                  <span>Отправить</span>
+                  <AppIcon name="edit" size={15} />
+                  <span>На доработку</span>
                 </Button>
               )}
+              {(item.status === 'draft' || item.status === 'failed') && (
+                <Button
+                  size="small"
+                  text
+                  disabled={busy}
+                  onClick={() => void requestApproval(item)}
+                >
+                  <AppIcon name="send" size={15} />
+                  <span>На утверждение</span>
+                </Button>
+              )}
+              {item.status !== 'sent' &&
+                item.status !== 'sending' &&
+                item.status !== 'pending_approval' &&
+                item.status !== 'revision' &&
+                item.approval_status === 'approved' && (
+                  <Button
+                    size="small"
+                    text
+                    disabled={busy}
+                    onClick={() => void publish(item)}
+                  >
+                    <AppIcon name="send" size={15} />
+                    <span>Отправить</span>
+                  </Button>
+                )}
               {item.status !== 'sent' && item.status !== 'sending' && (
                 <Button
                   size="small"

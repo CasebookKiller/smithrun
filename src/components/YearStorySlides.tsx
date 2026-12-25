@@ -78,6 +78,16 @@ function fmtKm(value: number): string {
     : rounded.toFixed(1).replace('.', ',');
 }
 
+function pluralRu(value: number, forms: [string, string, string]): string {
+  const n = Math.abs(Math.round(Number(value) || 0));
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  if (mod100 > 10 && mod100 < 20) return forms[2];
+  if (mod10 === 1) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4) return forms[1];
+  return forms[2];
+}
+
 function fmtLongDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return '0 мин';
   const total = Math.round(seconds);
@@ -543,10 +553,14 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
             {fmtKmBig(recap.km)} <small>км</small>
           </div>
           <p className="ys-text ys-text-strong">
-            {recap.runs} пробежек · {fmtLongDuration(recap.seconds)}
+            {recap.runs}{' '}
+            {pluralRu(recap.runs, ['пробежка', 'пробежки', 'пробежек'])} ·{' '}
+            {fmtLongDuration(recap.seconds)}
           </p>
           <p className="ys-text ys-text-muted">
-            {recap.activeDays} дней с бегом из {recap.daysTotal}
+            {recap.activeDays}{' '}
+            {pluralRu(recap.activeDays, ['день', 'дня', 'дней'])} с бегом из{' '}
+            {recap.daysTotal}
           </p>
         </SlideShell>
       ),
@@ -569,7 +583,10 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
           <h2 className="ys-title ys-title-lg">{recap.persona.title}</h2>
           <p className="ys-text">{recap.persona.subtitle}</p>
           <div className="ys-chip-row">
-            <span className="ys-chip">{recap.runs} пробежек</span>
+            <span className="ys-chip">
+              {recap.runs}{' '}
+              {pluralRu(recap.runs, ['пробежка', 'пробежки', 'пробежек'])}
+            </span>
             <span className="ys-chip">{fmtKm(recap.km)} км</span>
           </div>
         </SlideShell>
@@ -662,7 +679,10 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
       node: (
         <SlideShell recap={recap} theme="heatmap">
           <span className="ys-eyebrow">Календарь года</span>
-          <h2 className="ys-title">{recap.activeDays} дней с бегом</h2>
+          <h2 className="ys-title">
+            {recap.activeDays}{' '}
+            {pluralRu(recap.activeDays, ['день', 'дня', 'дней'])} с бегом
+          </h2>
           <div className="ys-heatmap">
             {heatmap.map((month) => (
               <div className="ys-heat-month" key={month.month}>
@@ -712,13 +732,25 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
       node: (
         <SlideShell recap={recap} theme="rhythm">
           <span className="ys-eyebrow">Ритм года</span>
-          <h2 className="ys-title">{recap.activeDays} дней с бегом</h2>
+          <h2 className="ys-title">
+            {recap.activeDays}{' '}
+            {pluralRu(recap.activeDays, ['день', 'дня', 'дней'])} с бегом
+          </h2>
           <p className="ys-text ys-text-muted">
             {recap.activeDays > 0
-              ? `Примерно каждый ${Math.max(
-                  1,
-                  Math.round(recap.daysTotal / recap.activeDays)
-                )}-й день года`
+              ? (() => {
+                  const every = Math.max(
+                    1,
+                    Math.round(recap.daysTotal / recap.activeDays)
+                  );
+                  return every <= 1
+                    ? 'Каждый день года'
+                    : `Примерно раз в ${every} ${pluralRu(every, [
+                        'день',
+                        'дня',
+                        'дней',
+                      ])}`;
+                })()
               : ''}
           </p>
           <div className="ys-grid">
@@ -884,7 +916,7 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
             <span className="ys-eyebrow">Старты года</span>
             <h2 className="ys-title">
               {recap.races.length}{' '}
-              {recap.races.length === 1 ? 'старт' : 'старта'}
+              {pluralRu(recap.races.length, ['старт', 'старта', 'стартов'])}
             </h2>
             <div className="ys-races">
               {recap.races.slice(0, 5).map((race) => (
@@ -908,7 +940,12 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
               ))}
               {recap.races.length > 5 && (
                 <span className="ys-text ys-text-muted">
-                  и ещё {recap.races.length - 5} стартов
+                  и ещё {recap.races.length - 5}{' '}
+                  {pluralRu(recap.races.length - 5, [
+                    'старт',
+                    'старта',
+                    'стартов',
+                  ])}
                 </span>
               )}
             </div>
@@ -1140,7 +1177,13 @@ export default function YearStorySlides({ recap, isOwner = false }: Props) {
     return `Итоги ${recap.year}${label ? ` · ${label}` : ''}`;
   };
   const slideShareDescription = () =>
-    `Итоги года ${recap.year}: ${fmtKmBig(recap.km)} км, ${recap.runs} пробежек, ${recap.activeDays} дней с бегом.`;
+    `Итоги года ${recap.year}: ${fmtKmBig(recap.km)} км, ${recap.runs} ${pluralRu(
+      recap.runs,
+      ['пробежка', 'пробежки', 'пробежек']
+    )}, ${recap.activeDays} ${pluralRu(
+      recap.activeDays,
+      ['день', 'дня', 'дней']
+    )} с бегом.`;
 
   const makeChatFrame = async (
     story: { blob: Blob; width: number; height: number }

@@ -1598,6 +1598,13 @@ export default function PeriodCardDialog({
               kind: 'year',
               year: Number(recap.start.slice(0, 4)),
               themes: ['dark', 'light', 'tiktok'],
+              view,
+              format,
+              minimalInfo,
+              withoutLogo,
+              background: bgChoice,
+              photo: photoData ?? undefined,
+              title: cardTitle || undefined,
             })
           : await api.adminVideoCreate({
               kind,
@@ -1609,7 +1616,7 @@ export default function PeriodCardDialog({
               withoutLogo,
               background: bgChoice,
               photo: photoData ?? undefined,
-              title: customTitle?.trim() || undefined,
+              title: cardTitle || undefined,
             });
       setVideoJob(res.item);
       setVideoNotice(

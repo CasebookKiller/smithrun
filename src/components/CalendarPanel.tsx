@@ -8,12 +8,13 @@ import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
+import { MultiSelect } from 'primereact/multiselect';
 
 import {
   api,
   type CalendarPost,
   type ContentTopic,
-  type MaxStatus,
+  type PublicationChannelsStatus,
 } from '../api';
 import AppIcon from './AppIcon';
 
@@ -31,11 +32,19 @@ const RUBRIC_LABELS: Record<string, string> = {
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'черновик',
-  scheduled: 'запланирован',
+  pending_approval: 'на утверждении',
+  revision: 'на доработке',
+  scheduled: 'в очереди',
   sending: 'отправляется',
   sent: 'опубликован',
   failed: 'ошибка',
   published: 'на сайте',
+};
+
+const PLATFORM_LABELS: Record<string, string> = {
+  telegram: 'Telegram',
+  max: 'MAX',
+  vk: 'VK',
 };
 
 const SITE_LABELS: Record<string, string> = {
@@ -69,7 +78,10 @@ export default function CalendarPanel() {
   });
   const [posts, setPosts] = useState<CalendarPost[]>([]);
   const [topics, setTopics] = useState<ContentTopic[]>([]);
-  const [maxStatus, setMaxStatus] = useState<MaxStatus | null>(null);
+  const [channelsStatus, setChannelsStatus] =
+    useState<PublicationChannelsStatus | null>(null);
+  const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([]);
+  const [channelsInitialized, setChannelsInitialized] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -98,14 +110,14 @@ export default function CalendarPanel() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [cal, topicList, status] = await Promise.all([
+      const [cal, topicList, chStatus] = await Promise.all([
         api.adminCalendar(iso(range.start), iso(range.end)),
         api.adminTopics(),
-        api.adminMaxStatus().catch(() => null),
+        api.adminPublicationChannels().catch(() => null),
       ]);
       setPosts(cal.items);
       setTopics(topicList.items);
-      if (status) setMaxStatus(status);
+      if (chStatus) setChannelsStatus(chStatus);
     } catch {
       setError('Не удалось загрузить календарь');
     }
@@ -143,10 +155,21 @@ export default function CalendarPanel() {
     return map;
   }, [posts]);
 
-  const channelId = useMemo(() => {
-    const channels = (maxStatus?.channels ?? []).filter((c) => !c.removed_at);
-    return channels.length > 0 ? Number(channels[0].chat_id) : null;
-  }, [maxStatus]);
+  const channels = useMemo(
+    () => (channelsStatus?.channels ?? []).filter((c) => !c.removed_at),
+    [channelsStatus]
+  );
+  const channelOptions = channels.map((channel) => ({
+    label: `${PLATFORM_LABELS[channel.platform] ?? channel.platform} · ${
+      channel.title ?? (channel.username ? `@${channel.username}` : channel.external_id)
+    }`,
+    value: channel.id,
+  }));
+  useEffect(() => {
+    if (!channelsStatus || channelsInitialized) return;
+    setSelectedChannelIds(channels.map((c) => c.id));
+    setChannelsInitialized(true);
+  }, [channelsStatus, channels, channelsInitialized]);
 
   const openDay = (key: string) => {
     setDay(key);
@@ -158,9 +181,11 @@ export default function CalendarPanel() {
     setNotice(null);
   };
 
-  const createPost = async (mode: 'draft' | 'schedule' | 'now') => {
-    if (!day || !channelId) {
-      setError('Сначала подключи канал в разделе «Публикации».');
+  const createPost = async (mode: 'draft' | 'approval') => {
+    if (!day) return;
+    const targets = channels.filter((c) => selectedChannelIds.includes(c.id));
+    if (targets.length === 0) {
+      setError('Сначала подключи и выбери каналы в разделе «Публикации».');
       return;
     }
     if (!text.trim()) {
@@ -169,31 +194,39 @@ export default function CalendarPanel() {
     }
     setBusy(true);
     setError(null);
-    try {
-      const chosenTopic = topics.find((t) => t.id === topicId);
-      const item = await api.adminCreatePublication({
-        channelId,
-        topicId,
-        rubric: chosenTopic?.rubric ?? rubric,
-        plannedDate: day,
-        text: text.trim(),
-        scheduledAt: time ? new Date(`${day}T${time}`).toISOString() : null,
-      });
-      if (mode === 'now') {
-        await api.adminPublishPublication(item.item.id);
-        setNotice('Опубликовано');
-      } else if (mode === 'schedule' && time) {
-        setNotice('Запланировано');
-      } else {
-        setNotice('Черновик в календаре');
+    const chosenTopic = topics.find((t) => t.id === topicId);
+    const scheduledAt = time ? new Date(`${day}T${time}`).toISOString() : null;
+    let saved = 0;
+    let failed = 0;
+    for (const channel of targets) {
+      try {
+        const res = await api.adminCreatePublication({
+          channelId: Number(channel.id),
+          topicId,
+          rubric: chosenTopic?.rubric ?? rubric,
+          plannedDate: day,
+          text: text.trim(),
+          scheduledAt,
+          forApproval: mode === 'approval',
+        });
+        saved += 1;
+        if (mode === 'approval' && res.approvalSent === false) failed += 1;
+      } catch {
+        failed += 1;
       }
-      setDay(null);
-      await load();
-    } catch {
-      setError('Не удалось сохранить пост');
-    } finally {
-      setBusy(false);
     }
+    if (saved > 0) {
+      setNotice(
+        mode === 'approval'
+          ? `Отправлено на утверждение: ${saved - failed} из ${targets.length} каналов${failed ? ` (${failed} с ошибкой)` : ''}`
+          : `Черновики сохранены: ${saved} из ${targets.length} каналов`
+      );
+    } else {
+      setError('Не удалось сохранить пост');
+    }
+    if (saved > 0) setDay(null);
+    await load();
+    setBusy(false);
   };
 
   const publishPost = async (post: CalendarPost) => {
@@ -204,6 +237,49 @@ export default function CalendarPanel() {
       await load();
     } catch {
       setError('Не удалось опубликовать');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const approvePost = async (post: CalendarPost) => {
+    setBusy(true);
+    try {
+      await api.adminApprovePublication(post.id);
+      setNotice('Одобрено — в очереди рассылки');
+      await load();
+    } catch {
+      setError('Не удалось одобрить');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revisePost = async (post: CalendarPost) => {
+    setBusy(true);
+    try {
+      await api.adminRevisePublication(post.id, '');
+      setNotice('Возвращено на доработку');
+      await load();
+    } catch {
+      setError('Не удалось вернуть на доработку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const requestApprovalPost = async (post: CalendarPost) => {
+    setBusy(true);
+    try {
+      const res = await api.adminRequestPublicationApproval(post.id);
+      setNotice(
+        res.error
+          ? `Отправлено, но Telegram: ${res.error}`
+          : 'Отправлено на утверждение в Telegram-бот'
+      );
+      await load();
+    } catch {
+      setError('Не удалось отправить на утверждение');
     } finally {
       setBusy(false);
     }
@@ -295,9 +371,9 @@ export default function CalendarPanel() {
         </div>
       )}
 
-      {!channelId && (
+      {channels.length === 0 && (
         <div className="account-hint">
-          Канал ещё не подключён. Это можно сделать в разделе «Публикации».
+          Каналы ещё не подключены. Это можно сделать в разделе «Публикации».
         </div>
       )}
 
@@ -352,7 +428,7 @@ export default function CalendarPanel() {
 
       <div className="cal-legend">
         <span className="cal-post is-draft">черновик</span>
-        <span className="cal-post is-scheduled">запланирован</span>
+        <span className="cal-post is-scheduled">в очереди</span>
         <span className="cal-post is-sent">опубликован</span>
         <span className="cal-post is-failed">ошибка</span>
         <span className="cal-post is-site">сайт</span>
@@ -480,7 +556,39 @@ export default function CalendarPanel() {
                       )
                     ) : (
                       <>
-                        {post.status !== 'sent' && (
+                        {post.status === 'pending_approval' && (
+                          <>
+                            <Button
+                              size="small"
+                              text
+                              disabled={busy}
+                              onClick={() => void approvePost(post)}
+                            >
+                              Одобрить
+                            </Button>
+                            <Button
+                              size="small"
+                              text
+                              disabled={busy}
+                              onClick={() => void revisePost(post)}
+                            >
+                              На доработку
+                            </Button>
+                          </>
+                        )}
+                        {(post.status === 'revision' ||
+                          post.status === 'draft' ||
+                          post.status === 'failed') && (
+                          <Button
+                            size="small"
+                            text
+                            disabled={busy}
+                            onClick={() => void requestApprovalPost(post)}
+                          >
+                            На утверждение
+                          </Button>
+                        )}
+                        {post.status === 'scheduled' && (
                           <Button
                             size="small"
                             text
@@ -490,7 +598,7 @@ export default function CalendarPanel() {
                             Отправить
                           </Button>
                         )}
-                        {post.status !== 'sent' && (
+                        {post.status !== 'sent' && post.status !== 'sending' && (
                           <Button
                             size="small"
                             text
@@ -551,7 +659,20 @@ export default function CalendarPanel() {
           </label>
 
           <label className="pub-field">
-            <span>Время (пусто — черновик без отправки)</span>
+            <span>Каналы (Telegram / MAX / VK — одна публикация в каждый)</span>
+            <MultiSelect
+              value={selectedChannelIds}
+              options={channelOptions}
+              onChange={(e) => setSelectedChannelIds(e.value ?? [])}
+              display="chip"
+              placeholder="Выбери каналы"
+              aria-label="Каналы публикации"
+              className="w-full"
+            />
+          </label>
+
+          <label className="pub-field">
+            <span>Время (пусто — отправить сразу после одобрения)</span>
             <InputText
               type="time"
               value={time}
@@ -560,26 +681,22 @@ export default function CalendarPanel() {
             />
           </label>
 
+          <div className="account-hint">
+            Пост уйдёт на утверждение в Telegram-бот с кнопками «Одобрено /
+            На доработку». В очередь рассылки попадёт только после одобрения в
+            боте или здесь. Для всех выбранных каналов время публикации одно.
+          </div>
           <div className="account-actions">
             <Button
-              disabled={busy || !text.trim() || !channelId}
-              onClick={() => void createPost('now')}
+              disabled={busy || !text.trim() || selectedChannelIds.length === 0}
+              onClick={() => void createPost('approval')}
             >
               <AppIcon name="send" size={16} />
-              <span>Опубликовать</span>
-            </Button>
-            <Button
-              severity="secondary"
-              outlined
-              disabled={busy || !text.trim() || !time}
-              onClick={() => void createPost('schedule')}
-            >
-              <AppIcon name="schedule" size={16} />
-              <span>Запланировать</span>
+              <span>Отправить на утверждение</span>
             </Button>
             <Button
               text
-              disabled={busy || !text.trim()}
+              disabled={busy || !text.trim() || selectedChannelIds.length === 0}
               onClick={() => void createPost('draft')}
             >
               <span>В черновик</span>

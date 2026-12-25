@@ -1990,7 +1990,7 @@ export default function ShareCardDialog({
         hideTrackEnds,
         background: bgChoice,
         photo: photoForVideo,
-        title: customTitle?.trim() || undefined,
+        title: cardTitle || undefined,
       });
       setVideoNotice(
         'Видео поставлено в очередь: тёмная, светлая и TikTok-версии. Готовые файлы появятся в ЛК → Видео.'

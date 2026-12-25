@@ -1815,6 +1815,227 @@
         "light"
       ],
       "topic": "Другие"
+    },
+    {
+      "slug": "apple-watch-healthfit-intervals",
+      "kind": "article",
+      "kicker": "ИНСТРУКЦИЯ",
+      "title": "Apple Watch → HealthFit или Intervals → СмитРан",
+      "subtitle": "Как перенести пробежки с часов в сервис",
+      "art": "key",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "gunnar-borg",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Гуннар Борг|Шкала усилия",
+      "subtitle": "RPE 6–20 и оценка нагрузки по ощущениям",
+      "art": "scale",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "beg-i-birzhevaya-torgovlya",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Бег и биржа|Нагрузка и риск",
+      "subtitle": "Что общего у марафона и трейдинга",
+      "art": "crossing",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "sergey-popov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Сергей Попов|Рекорд 1958 года",
+      "subtitle": "Чемпион Европы и 2:15:17 в Стокгольме",
+      "art": "popov58",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "feodosiy-vanin",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Феодосий Ванин|Рекорд 1942 года",
+      "subtitle": "20 000 метров быстрее мирового рекорда",
+      "art": "vanin42",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "viktor-baykov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Виктор Байков|Четыре титула",
+      "subtitle": "Чемпион СССР в марафоне и бронза ЧЕ-1962",
+      "art": "baykov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "satymkul-dzhumanazarov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Сатымкул Джуманазаров|Бронза Москвы-1980",
+      "subtitle": "Олимпийский марафон и 2:11:35",
+      "art": "dzhumanazarov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "leonid-moseev",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Леонид Мосеев|Чемпион Европы",
+      "subtitle": "Марафон 1978 года и топ-5 Олимпиад",
+      "art": "moseev",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "raisa-smekhnova",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Раиса Смехнова|Бронза ЧМ-1983",
+      "subtitle": "Марафон, кросс и рекорды СССР",
+      "art": "smekhnova",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "valentina-egorova",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Валентина Егорова|Золото Барселоны",
+      "subtitle": "Олимпийский марафон-1992 и серебро Атланты",
+      "art": "egorova",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "tatyana-arkhipova",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Татьяна Архипова|Бронза Лондона-2012",
+      "subtitle": "От стипльчеза к марафону за 2:23:29",
+      "art": "arkhipova",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "dmitriy-safronov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Дмитрий Сафронов|Бронза ЧЕ-2010",
+      "subtitle": "2:09:35 в Лондоне и возвращение в призы",
+      "art": "safronov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "aleksey-reunkov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Алексей Реунков|14-й на Олимпиаде",
+      "subtitle": "Лондон-2012, 2:13:49 и бронза ЧЕ-2014",
+      "art": "reunkov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "ravil-kashapov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Равиль Кашапов|Олимпиец и 450 км",
+      "subtitle": "Сеул-1988, марафон 2:11:07 и суперобъёмы",
+      "art": "kashapov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "stepan-kiselev",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Степан Киселёв|Двукратный чемпион",
+      "subtitle": "Марафон России 2017 и 2019",
+      "art": "kiselev",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "iskander-yadgarov",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Искандер Ядгаров|Программист-марафонец",
+      "subtitle": "Победы в Москве-2019 и 2022",
+      "art": "yadgarov",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "kashapov-450-km-v-nedelyu",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "450 км в неделю|Что известно",
+      "subtitle": "Объёмы Равиля Кашапова и границы аналогии",
+      "art": "volume450",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

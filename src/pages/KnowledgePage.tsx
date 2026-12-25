@@ -316,6 +316,26 @@ function renderBody(body: string) {
         </ol>
       );
     }
+    const checklistLines = text.split('\n').map((line) => line.trim());
+    if (checklistLines.every((line) => /^-\s+\[[ xX]\]\s?/.test(line))) {
+      return (
+        <ul key={index} className="knowledge-checklist">
+          {checklistLines.map((line, itemIndex) => {
+            const match = line.match(/^-\s+\[([ xX])\]\s?(.*)$/);
+            const checked = match ? match[1].toLowerCase() === 'x' : false;
+            const label = match ? match[2] : line.replace(/^-\s*/, '');
+            return (
+              <li key={itemIndex} className="knowledge-checklist-item">
+                <label>
+                  <input type="checkbox" checked={checked} disabled readOnly />
+                  <span>{renderInline(label)}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      );
+    }
     if (text.split('\n').every((line) => line.trim().startsWith('- '))) {
       return (
         <ul key={index}>

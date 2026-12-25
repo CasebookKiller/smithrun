@@ -730,6 +730,7 @@ export interface AdminSystem {
   memFreeBytes: number;
   diskTotalBytes: number;
   diskFreeBytes: number;
+  diskBreakdown?: Array<{ key: string; label: string; bytes: number }>;
   api: { uptimeSec: number; rssBytes: number; heapUsedBytes: number };
   db: { sizeBytes: number; connections: number; startedAt: string | null };
   counts: { users: number; entries: number; aiCalls: number };
@@ -1506,6 +1507,140 @@ export interface VideoRenderJob {
   started_at: string | null;
   finished_at: string | null;
 }
+export interface OwnerStudioTemplateField {
+  key: string;
+  label?: string;
+  default?: string;
+  multiline?: boolean;
+  auto?: boolean;
+}
+
+export interface OwnerStudioTemplate {
+  id: string;
+  group?: string;
+  title?: string;
+  description?: string;
+  kind?: string;
+  layout?: string;
+  period?: string;
+  autoFill?: string;
+  music?: string;
+  musicGain?: number;
+  voice?: { voice?: string; lengthScale?: number; deep?: boolean };
+  text?: string;
+  fields?: OwnerStudioTemplateField[];
+}
+
+export interface OwnerStudioMusic {
+  slug: string;
+  title: string;
+  mood?: string;
+  bpm?: number | null;
+  duration?: number | null;
+}
+
+export interface OwnerStudioVoiceItem {
+  id: string;
+  file: string;
+  url: string;
+  templateId: string;
+  text: string;
+  duration: number;
+  voice: string;
+  music: string;
+  deep: boolean;
+  lengthScale: number;
+  musicGain: number;
+  createdAt: string;
+}
+
+export interface OwnerYearSlide {
+  key: string;
+  label: string;
+  text: string;
+  defaultText?: string;
+  selected: boolean;
+}
+
+export interface OwnerYearSlidesPayload {
+  ok: true;
+  year: number;
+  recap: Record<string, unknown>;
+  slides: OwnerYearSlide[];
+  options: Record<string, unknown>;
+  voice: {
+    sessionId: string;
+    totalDuration: number;
+    previewUrl: string;
+    slides: Array<{ key: string; text: string; slideDuration: number }>;
+  } | null;
+  voiceDirty: boolean;
+  videos: Array<{
+    file: string;
+    url: string;
+    theme: string;
+    duration: number;
+    withVoice: boolean;
+    createdAt?: string;
+  }>;
+  updatedAt?: string | null;
+}
+
+export interface OwnerStudioVoiceFile {
+  id: string;
+  file: string;
+  url: string;
+  templateId: string;
+  music: string;
+  duration: number;
+  createdAt: string;
+  sizeBytes: number;
+  text: string;
+  active: boolean;
+}
+
+export interface OwnerStudioVideoItem {
+  theme: string;
+  file: string;
+  url: string;
+  duration: number;
+}
+
+export interface OwnerStudioVideoJob {
+  id: string;
+  template_id: string;
+  templateTitle?: string;
+  params: Record<string, unknown>;
+  themes: string[];
+  status: 'queued' | 'rendering' | 'done' | 'failed' | string;
+  progress: number;
+  result: {
+    jobId?: string;
+    templateId?: string;
+    audioFile?: string;
+    baseUrl?: string;
+    videos?: OwnerStudioVideoItem[];
+  } | null;
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface OwnerStudioOptions {
+  ok: true;
+  version: number;
+  templates: OwnerStudioTemplate[];
+  catalog: Record<string, unknown>;
+  music: OwnerStudioMusic[];
+  defaults: {
+    voice: string;
+    lengthScale: number;
+    musicGain: number;
+    deep: boolean;
+  };
+}
+
 export interface YearRecapPersona {
   key: string;
   title: string;
@@ -2549,7 +2684,18 @@ export interface Publication {
   planned_date: string | null;
   text: string;
   attachments: PublicationAttachment[];
-  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed';
+  status:
+    | 'draft'
+    | 'pending_approval'
+    | 'revision'
+    | 'scheduled'
+    | 'sending'
+    | 'sent'
+    | 'failed';
+  approval_status?: 'pending' | 'approved' | 'revision';
+  approval_comment?: string | null;
+  approval_requested_at?: string | null;
+  approved_at?: string | null;
   scheduled_at: string | null;
   published_at: string | null;
   external_message_id: string | null;
@@ -2766,7 +2912,15 @@ export interface CalendarPost {
   rubric: string | null;
   planned_date: string | null;
   text: string;
-  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'failed' | 'published';
+  status:
+    | 'draft'
+    | 'pending_approval'
+    | 'revision'
+    | 'scheduled'
+    | 'sending'
+    | 'sent'
+    | 'failed'
+    | 'published';
   scheduled_at: string | null;
   published_at: string | null;
   error: string | null;
@@ -3342,8 +3496,14 @@ export const api = {
     text: string;
     attachments?: PublicationAttachment[];
     scheduledAt?: string | null;
+    forApproval?: boolean;
   }) {
-    return request<{ ok: true; item: Publication }>('/admin/publications', {
+    return request<{
+      ok: true;
+      item: Publication;
+      approvalSent?: boolean;
+      approvalError?: string | null;
+    }>('/admin/publications', {
       method: 'POST',
       body: JSON.stringify(input),
     });
@@ -3373,6 +3533,27 @@ export const api = {
   async adminPublishPublication(id: string) {
     return request<{ ok: true; error?: string }>(
       `/admin/publications/${id}/publish`,
+      { method: 'POST' }
+    );
+  },
+  async adminApprovePublication(id: string) {
+    return request<{ ok: true }>(
+      `/admin/publications/${id}/approve`,
+      { method: 'POST' }
+    );
+  },
+  async adminRevisePublication(id: string, comment = '') {
+    return request<{ ok: true }>(
+      `/admin/publications/${id}/revise`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ comment }),
+      }
+    );
+  },
+  async adminRequestPublicationApproval(id: string) {
+    return request<{ ok: true; error?: string }>(
+      `/admin/publications/${id}/request-approval`,
       { method: 'POST' }
     );
   },
@@ -4851,6 +5032,7 @@ export const api = {
     background?: string;
     photo?: string;
     title?: string;
+    music?: string;
     minimalInfo?: boolean;
     withoutLogo?: boolean;
     hideTrackEnds?: boolean;
@@ -4864,6 +5046,128 @@ export const api = {
     return request<{ ok: true }>(`/admin/videos/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
+  },
+  async adminOwnerStudioOptions() {
+    return request<OwnerStudioOptions>('/admin/owner-studio/options');
+  },
+  async adminOwnerStudioAutofill(payload: { templateId: string; mode?: string }) {
+    return request<{
+      ok: true;
+      templateId: string;
+      fields: Record<string, string>;
+      asOf: string;
+      summary: string;
+    }>('/admin/owner-studio/autofill', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminOwnerStudioVoice(payload: {
+    templateId: string;
+    text: string;
+    music: string;
+    deep: boolean;
+    lengthScale: number;
+    musicGain: number;
+  }) {
+    return request<{ ok: true; item: OwnerStudioVoiceItem }>(
+      '/admin/owner-studio/voice',
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+  },
+  async adminOwnerStudioVideos() {
+    return request<{ ok: true; items: OwnerStudioVideoJob[] }>(
+      '/admin/owner-studio/videos'
+    );
+  },
+  async adminOwnerStudioYearRecap(year: number) {
+    return request<OwnerYearSlidesPayload>(
+      `/admin/owner-studio/year-slides/recap?year=${encodeURIComponent(year)}`
+    );
+  },
+  async adminOwnerStudioYearDraft(payload: {
+    year: number;
+    selected: Record<string, boolean>;
+    texts: Record<string, string>;
+    options: Record<string, unknown>;
+  }) {
+    return request<{ ok: true; year: number; updatedAt: string }>(
+      '/admin/owner-studio/year-slides/draft',
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+  },
+  async adminOwnerStudioYearVoice(payload: {
+    year: number;
+    slides: Array<{ key: string; text: string }>;
+    deep: boolean;
+    lengthScale: number;
+  }) {
+    return request<{
+      ok: true;
+      sessionId: string;
+      totalDuration: number;
+      previewUrl: string;
+      slides: Array<{
+        key: string;
+        label: string;
+        duration: number;
+        slideDuration: number;
+        url: string;
+      }>;
+    }>('/admin/owner-studio/year-slides/voice', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async adminOwnerStudioVoices() {
+    return request<{
+      ok: true;
+      items: OwnerStudioVoiceFile[];
+      totalBytes: number;
+    }>('/admin/owner-studio/voices');
+  },
+  async adminOwnerStudioDeleteVoice(file: string) {
+    return request<{ ok: true; deletedBytes: number }>(
+      `/admin/owner-studio/voices/${encodeURIComponent(file)}`,
+      { method: 'DELETE' }
+    );
+  },
+  async adminOwnerStudioCleanupVoices() {
+    return request<{
+      ok: true;
+      deleted: number;
+      kept: number;
+      freedBytes: number;
+    }>('/admin/owner-studio/voices/cleanup', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+  async adminOwnerStudioBuildVideo(payload: {
+    templateId: string;
+    audioFile: string;
+    withVoice?: boolean;
+    music?: string;
+    musicGain?: number;
+    fields: Record<string, string>;
+    finalText: string;
+    title?: string;
+    themes: string[];
+    outputName?: string;
+    year?: number;
+    sessionId?: string;
+    slides?: string[];
+  }) {
+    return request<{ ok: true; item: OwnerStudioVideoJob }>(
+      '/admin/owner-studio/videos',
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+  },
+  async adminOwnerStudioDeleteVideo(id: string) {
+    return request<{ ok: true }>(
+      `/admin/owner-studio/videos/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
   },
   async adminSocialVkAutopost() {
     return request<VkAutopostOverview>('/admin/social/vk/autopost');

@@ -5751,6 +5751,167 @@ body::before {
   color: #e8a838;
 }
 
+.owner-disk-body {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+}
+
+.owner-disk-chart {
+  width: 148px;
+  height: 148px;
+  flex: 0 0 auto;
+}
+
+.owner-disk-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.owner-disk-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: #c3c8d4;
+}
+
+.owner-disk-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.owner-disk-legend-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-disk-legend-val {
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.owner-disk-total {
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: #8b93a7;
+}
+
+/* Студия роликов владельца */
+.owner-studio-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.owner-studio-picker-title {
+  margin: 0.15rem 0 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f2f4f8;
+}
+
+.owner-studio-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.owner-studio-group {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.owner-studio-template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  margin-bottom: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.owner-studio-template:hover {
+  border-color: rgba(232, 168, 56, 0.35);
+}
+
+.owner-studio-template.is-active {
+  border-color: rgba(232, 168, 56, 0.65);
+  background: rgba(232, 168, 56, 0.12);
+}
+
+.owner-studio-template b {
+  font-size: 0.86rem;
+  color: #f2f4f8;
+}
+
+.owner-studio-template .account-hint {
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.owner-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem;
+}
+
+.owner-studio-row3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.owner-studio-row3 .p-inputnumber,
+.pub-field .p-inputnumber {
+  width: 100%;
+}
+
+.owner-studio-row3 .p-inputnumber-input {
+  width: 100%;
+}
+
+.owner-studio-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+  color: #c3c8d4;
+  cursor: pointer;
+}
+
 .owner-actions {
   display: flex;
   gap: 0.4rem;
@@ -9613,6 +9774,60 @@ html.max-miniapp .knowledge-page {
 .knowledge-body ol {
   margin: 0;
   padding-left: 1.2rem;
+}
+
+.knowledge-body ul.knowledge-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0.1rem;
+  padding: 0;
+}
+
+.knowledge-body .knowledge-checklist-item {
+  margin: 0;
+  padding: 0;
+}
+
+.knowledge-body .knowledge-checklist-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #d9deea;
+  line-height: 1.45;
+  cursor: default;
+}
+
+.knowledge-body .knowledge-checklist-item input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 1.05rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.1rem 0 0;
+  border: 1.5px solid rgba(232, 168, 56, 0.55);
+  border-radius: 0.3rem;
+  background: rgba(232, 168, 56, 0.06);
+  position: relative;
+  pointer-events: none;
+}
+
+.knowledge-body .knowledge-checklist-item input[type='checkbox']:checked {
+  background: linear-gradient(135deg, #e8a838, #d18b21);
+  border-color: #e8a838;
+}
+
+.knowledge-body .knowledge-checklist-item input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  left: 0.3rem;
+  top: 0.08rem;
+  width: 0.27rem;
+  height: 0.55rem;
+  border: solid #151008;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .knowledge-cta {

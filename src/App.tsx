@@ -810,6 +810,23 @@ export default function App() {
       const maxStartParam =
         maxApp?.initDataUnsafe?.start_param ||
         initDataParam(maxInitData, 'start_param');
+      const startParamAny =
+        maxStartParam ||
+        initDataParam(initData, 'start_param') ||
+        (typeof tg?.initDataUnsafe?.start_param === 'string'
+          ? tg.initDataUnsafe.start_param
+          : '');
+      const learnStart = /^learn_([a-z0-9-]+)$/i.exec(String(startParamAny));
+      if (learnStart) {
+        const slug = learnStart[1];
+        const target = withBase(`/learn/${slug}`);
+        if (`${window.location.pathname}${window.location.search}` !== target) {
+          window.history.replaceState(null, '', target);
+        }
+        setLearnSlug(slug);
+        setLearnType(null);
+        setView('learn');
+      }
       const maxPayReturn = maxStartParam === 'pay_return';
       const openMaxPayReturn = () => {
         if (!maxPayReturn) return;

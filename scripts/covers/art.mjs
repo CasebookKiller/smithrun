@@ -405,6 +405,23 @@ export function art(kind, palette = PALETTES.dark) {
         ${stroke('M168 108 L210 96 L252 112 L300 74 L352 86', C.muted, 5, 'stroke-dasharray="10 10"')}
         ${[24, 60, 96, 132, 168].map((x, i) => dot(x, [154, 148, 128, 132, 108][i], 7, C.goldSoft)).join('')}
         ${[210, 252, 300, 352].map((x, i) => dot(x, [96, 112, 74, 86][i], 7, C.muted)).join('')}`;
+    case 'crossing':
+      return `
+        ${stroke('M6 208 C70 168 118 158 174 196', C.line, 5)}
+        ${stroke('M6 190 C66 146 120 138 180 174', C.line, 3, 'opacity="0.75"')}
+        ${stroke('M6 172 C62 124 124 118 186 152', C.line, 3, 'opacity="0.5"')}
+        ${[246, 280, 314, 348, 382]
+          .map((x, i) => {
+            const h = [34, 58, 42, 76, 64][i];
+            return `<line x1="${x}" y1="${210 - h}" x2="${x}" y2="210" stroke="${C.line}" stroke-width="9" stroke-linecap="round" opacity="0.85"/>`;
+          })
+          .join('')}
+        ${stroke('M226 204 L392 204', C.line, 2, 'opacity="0.8"')}
+        ${stroke('M14 176 C88 172 140 150 198 116 C252 84 304 86 386 56', C.gold, 7)}
+        ${stroke('M14 60 C88 74 144 94 198 116 C256 140 318 156 386 186', C.goldSoft, 7)}
+        <circle cx="198" cy="116" r="22" fill="${C.gold}" opacity="0.18"/>
+        <circle cx="198" cy="116" r="12" fill="${C.bg}" stroke="${C.goldSoft}" stroke-width="7"/>
+        ${dot(198, 116, 4, C.gold)}`;
     case 'windows':
       return `
         <g transform="rotate(-90 160 116)">
@@ -1029,6 +1046,141 @@ export function art(kind, palette = PALETTES.dark) {
         ${[0, 1, 2, 3].map((i) => stroke(`M286 ${72 + i * 34} H366`, i === 0 ? C.gold : C.muted, 6)).join('')}
         ${[0, 1, 2].map((i) => dot(278, 72 + i * 34, 7, C.goldSoft)).join('')}
         ${stroke('M286 190 C310 176 338 176 366 190', C.goldSoft, 5)}`;
+    case 'popov58':
+      return `
+        ${stroke('M18 206 H382', C.line, 4)}
+        ${stroke('M60 206 L150 58 M340 206 L250 58', C.muted, 4)}
+        ${stroke('M105 135 H295 M84 166 H316 M70 190 H330', C.line, 3, 'stroke-dasharray="14 12"')}
+        ${stroke('M150 58 L250 58', C.gold, 6)}
+        ${rc(118, 22, 164, 42, 12, C.card, `stroke="${C.gold}" stroke-width="4"`)}
+        <text x="200" y="51" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="25" font-weight="700">2:15:17</text>
+        ${dot(112, 148, 8, C.goldSoft)}
+        ${dot(288, 148, 8, C.goldSoft)}`;
+    case 'vanin42':
+      return `
+        <circle cx="200" cy="124" r="82" fill="${C.card}" stroke="${C.gold}" stroke-width="8"/>
+        <circle cx="200" cy="124" r="66" fill="none" stroke="${C.line}" stroke-width="3"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          const x1 = 200 + Math.sin(a) * 54;
+          const y1 = 124 - Math.cos(a) * 54;
+          const x2 = 200 + Math.sin(a) * 64;
+          const y2 = 124 - Math.cos(a) * 64;
+          return ln(x1, y1, x2, y2, i % 3 === 0 ? C.goldSoft : C.muted, i % 3 === 0 ? 5 : 3);
+        }).join('')}
+        <text x="200" y="120" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="34" font-weight="700">1:03:51</text>
+        <text x="200" y="148" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto', sans-serif" font-size="15" font-weight="600">20 000 м · 1942</text>
+        ${stroke('M180 24 H220', C.gold, 8)}
+        ${stroke('M200 24 V38', C.gold, 8)}
+        ${stroke('M38 198 C90 184 132 188 172 202', C.goldSoft, 5)}
+        ${dot(38, 198, 8, C.goldSoft)}`;
+    case 'baykov':
+      return `
+        ${stroke('M24 204 C120 180 170 140 230 110 C284 82 332 86 380 64', C.gold, 7)}
+        ${[64, 126, 188, 250].map((x, i) => {
+          const y = 74 + (i % 2) * 10;
+          const col = i === 0 ? C.gold : C.goldSoft;
+          return `<circle cx="${x}" cy="${y}" r="24" fill="${C.card}" stroke="${col}" stroke-width="4"/><path d="M${x - 8} ${y} L${x - 2} ${y + 6} L${x + 10} ${y - 8}" fill="none" stroke="${col}" stroke-width="4"/>`;
+        }).join('')}
+        ${dot(380, 64, 9, C.goldSoft)}
+        ${stroke('M24 204 H380', C.line, 3)}`;
+    case 'dzhumanazarov':
+      return `
+        <path d="M14 196 L98 78 L150 142 L208 54 L290 196 Z" fill="${C.line}" opacity="0.55"/>
+        <path d="M208 54 L236 96 L216 92 L204 106 L190 86 Z" fill="${C.goldSoft}" opacity="0.8"/>
+        ${stroke('M208 54 L250 196', C.gold, 7)}
+        ${stroke('M120 196 C170 170 240 170 300 196', C.muted, 4)}
+        <circle cx="326" cy="78" r="30" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/>
+        <text x="326" y="90" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="28" font-weight="700">3</text>
+        ${stroke('M310 48 L326 32 L342 48', C.goldSoft, 4)}
+        ${stroke('M300 196 H388', C.line, 4)}`;
+    case 'moseev':
+      return `
+        <path d="M16 196 L84 112 L136 156 L194 84 L258 196 Z" fill="${C.line}" opacity="0.5"/>
+        <rect x="256" y="52" width="94" height="124" rx="16" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/>
+        <text x="303" y="94" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="27" font-weight="700">1978</text>
+        <text x="303" y="126" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="23" font-weight="700">ЧЕ</text>
+        ${stroke('M282 150 H324', C.goldSoft, 5)}
+        ${dot(303, 170, 8, C.gold)}
+        ${stroke('M20 196 H380', C.line, 3)}`;
+    case 'smekhnova':
+      return `
+        ${stroke('M18 200 C90 188 150 196 220 184 C290 172 330 182 384 170', C.line, 4)}
+        ${[48, 92, 136].map((x, i) => `<path d="M${x} 170 L${x + 16} ${116 - i * 10} L${x + 32} 170 Z" fill="${C.card}" stroke="${C.muted}" stroke-width="4"/><line x1="${x + 16}" y1="170" x2="${x + 16}" y2="186" stroke="${C.muted}" stroke-width="4"/>`).join('')}
+        ${stroke('M220 184 C250 160 290 150 330 156', C.goldSoft, 5)}
+        <circle cx="326" cy="84" r="30" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/>
+        <text x="326" y="94" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="26" font-weight="700">83</text>
+        ${stroke('M326 54 V34', C.goldSoft, 4)}`;
+    case 'egorova':
+      return `
+        ${stroke('M26 204 H374', C.line, 4)}
+        ${rc(156, 112, 88, 92, 6, C.gold, 'opacity="0.9"')}
+        ${rc(80, 146, 76, 58, 6, C.card, `stroke="${C.goldSoft}" stroke-width="4"`)}
+        ${rc(244, 160, 76, 44, 6, C.card, `stroke="${C.muted}" stroke-width="4"`)}
+        <text x="200" y="174" text-anchor="middle" fill="${C.bg}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="58" font-weight="700">1</text>
+        ${[0, 1, 2].map((i) => `<path d="M40 ${40 + i * 18} Q200 ${0 + i * 18} 360 ${40 + i * 18}" fill="none" stroke="${i === 2 ? C.gold : C.line}" stroke-width="4"/>`).join('')}
+        ${dot(200, 64, 10, C.goldSoft)}`;
+    case 'arkhipova':
+      return `
+        ${stroke('M20 200 H380', C.line, 4)}
+        ${[58, 106].map((x, i) => `<line x1="${x}" y1="${104 + i * 10}" x2="${x}" y2="196" stroke="${C.muted}" stroke-width="5"/><line x1="${x - 16}" y1="${104 + i * 10}" x2="${x + 44}" y2="${104 + i * 10}" stroke="${C.goldSoft}" stroke-width="5"/>`).join('')}
+        ${stroke('M150 196 C210 176 260 152 310 112 C334 94 356 86 380 82', C.gold, 7)}
+        <circle cx="336" cy="54" r="26" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/>
+        <text x="336" y="64" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="26" font-weight="700">3</text>`;
+    case 'safronov':
+      return `
+        ${stroke('M18 202 H382', C.line, 4)}
+        ${stroke('M40 190 C110 150 170 168 220 128 C270 88 318 110 372 66', C.goldSoft, 7)}
+        <circle cx="292" cy="86" r="36" fill="${C.card}" stroke="${C.gold}" stroke-width="6"/>
+        <text x="292" y="96" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="23" font-weight="700">2:09</text>
+        ${dot(292, 86, 5, C.gold)}
+        ${stroke('M48 66 H152', C.goldSoft, 6)}
+        <text x="100" y="58" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="20" font-weight="700">2010</text>`;
+    case 'reunkov':
+      return `
+        ${stroke('M18 202 H382', C.line, 4)}
+        ${stroke('M70 202 C120 140 170 96 220 54 C250 84 300 140 340 202', C.muted, 4, 'stroke-dasharray="14 12"')}
+        ${stroke('M84 202 C132 148 178 108 222 70 C256 96 300 146 330 202', C.gold, 7)}
+        <circle cx="330" cy="56" r="32" fill="${C.card}" stroke="${C.goldSoft}" stroke-width="5"/>
+        <text x="330" y="68" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="28" font-weight="700">14</text>
+        <circle cx="60" cy="64" r="12" fill="none" stroke="${C.muted}" stroke-width="4"/>
+        <circle cx="82" cy="64" r="12" fill="none" stroke="${C.muted}" stroke-width="4"/>
+        <circle cx="71" cy="84" r="12" fill="none" stroke="${C.muted}" stroke-width="4"/>`;
+    case 'kashapov':
+      return `
+        ${stroke('M18 202 H382', C.line, 4)}
+        ${Array.from({ length: 7 }, (_, i) => {
+          const h = [44, 58, 38, 66, 48, 62, 32][i];
+          return `<rect x="${42 + i * 48}" y="${200 - h}" width="30" height="${h}" rx="6" fill="${i === 3 ? C.gold : C.line}" opacity="${i === 3 ? 0.95 : 0.8}"/>`;
+        }).join('')}
+        <text x="200" y="84" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="56" font-weight="700">450</text>
+        <text x="200" y="114" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto', sans-serif" font-size="19" font-weight="600">км в неделю</text>`;
+    case 'kiselev':
+      return `
+        ${stroke('M18 202 H382', C.line, 4)}
+        ${[112, 288].map((x, i) => `<path d="M${x - 28} 150 H${x + 28} V118 H${x + 40} V96 H${x - 40} V118 H${x - 28} Z" fill="${C.card}" stroke="${C.gold}" stroke-width="5"/><line x1="${x}" y1="150" x2="${x}" y2="186" stroke="${C.goldSoft}" stroke-width="6"/><rect x="${x - 34}" y="186" width="68" height="14" rx="5" fill="${C.goldSoft}"/>`).join('')}
+        <text x="112" y="138" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="25" font-weight="700">17</text>
+        <text x="288" y="138" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="25" font-weight="700">19</text>
+        ${stroke('M34 70 C120 54 200 90 280 60 C320 46 352 44 380 52', C.goldSoft, 5)}`;
+    case 'yadgarov':
+      return `
+        <rect x="28" y="36" width="230" height="158" rx="16" fill="${C.card}" stroke="${C.line}" stroke-width="4"/>
+        <circle cx="54" cy="60" r="6" fill="${C.gold}"/>
+        <circle cx="74" cy="60" r="6" fill="${C.muted}"/>
+        <circle cx="94" cy="60" r="6" fill="${C.muted}"/>
+        <text x="66" y="142" fill="${C.gold}" font-family="monospace" font-size="46" font-weight="700">&lt;/&gt;</text>
+        ${stroke('M288 190 C310 160 334 146 366 108', C.goldSoft, 6, 'stroke-dasharray="10 10"')}
+        ${dot(288, 190, 9, C.gold)}
+        ${dot(366, 108, 9, C.gold)}
+        <text x="304" y="74" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="34" font-weight="700">2:14</text>`;
+    case 'volume450':
+      return `
+        ${stroke('M24 200 H376', C.line, 4)}
+        ${[64, 116, 168].map((x, i) => `<rect x="${x}" y="${200 - [52, 64, 46][i]}" width="38" height="${[52, 64, 46][i]}" rx="7" fill="${C.line}"/>`).join('')}
+        ${stroke('M252 200 V92 M252 92 L356 48', C.gold, 8)}
+        ${dot(356, 48, 9, C.goldSoft)}
+        <text x="300" y="140" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="42" font-weight="700">450</text>
+        <text x="300" y="172" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto', sans-serif" font-size="17" font-weight="600">км/нед</text>`;
     case 'news':
     default:
       return `
@@ -1093,6 +1245,7 @@ export const ART_KEYWORDS = {
   balance: 'tsb, баланс, нагрузка, восстановление',
   oxygen: 'vo2max, кислород, мпк, молекулы',
   backtest: 'бэктест, проверка, прогноз, прошлое',
+  crossing: 'бег и торговля, биржа, трейдер, биржевая торговля, пересечение, риск, аналогия',
   windows: 'временное окно, окна, 35, 90, 220 дней, форма',
   hills: 'горки, подъёмы, бег в гору, повторы',
   rangebar: 'интервал прогноза, коридор, диапазон',
@@ -1125,6 +1278,20 @@ export const ART_KEYWORDS = {
   laily: 'лайли, laily, сердце, мрт, марафон, исследование, кардиология',
   casado: 'касадо, casado, периодизация, интенсивность, обзор, элита',
   haugen: 'хауген, haugen, 80/20, объём, элита, норвегия, обзор',
+  popov58: 'попов, сергей попов, 1958, марафон, чемпион европы',
+  vanin42: 'ванин, феодосий ванин, 1942, рекорд, марафон, ссср',
+  baykov: 'байков, виктор байков, чемпион ссср, марафон, 1962',
+  dzhumanazarov: 'джуманазаров, сатымкул, олимпиада 1980, марафон, киргизия',
+  moseev: 'мосеев, леонид мосеев, чемпион европы 1978, марафон, челябинск',
+  smekhnova: 'смехнова, раиса смехнова, марафон, чемпионат мира 1983, кросс',
+  egorova: 'егорова, валентина егорова, олимпиада 1992, марафон, барселона',
+  arkhipova: 'архипова, татьяна архипова, стипльчез, марафон, лондон 2012',
+  safronov: 'сафронов, дмитрий сафронов, чемпионат европы 2010, марафон',
+  reunkov: 'реунков, алексей реунков, олимпиада 2012, марафон, 2:13',
+  kashapov: 'кашапов, равиль кашапов, 450 км, объём, марафон, олимпиада 1988',
+  kiselev: 'киселёв, степан киселёв, чемпион россии, марафон, казань',
+  yadgarov: 'ядгаров, искандер ядгаров, программист, марафон, москва',
+  volume450: '450 км в неделю, объём, кашапов, нагрузка, марафон',
   news: 'новости, что нового, изменения, анонс, обновление',
   start: 'старт, начать, новичок, с нуля, первые шаги, дорожка',
   runwalk: 'бег-ходьба, чередование, ходьба, темп новичка, разговорный темп',

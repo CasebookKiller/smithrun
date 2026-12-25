@@ -1,8 +1,8 @@
 // src/components/VideoRenderPanel.tsx
 //
-// Owner-only генератор видео: создаёт задачу в API. По умолчанию её рендерит
-// облачный рендер на сервере; для задач со звуком можно выбрать локальный
-// render-worker на ноутбуке владельца.
+// Общий архив всех готовых и рендерящихся видео владельца: задачи старого
+// генератора (video_render_jobs) и ролики «Студии роликов» (studio_video_jobs).
+// Создание новых видео — в «Студии роликов» и в диалогах карточек.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -37,6 +37,11 @@ const STATUS_LABELS: Record<string, string> = {
   failed: 'Ошибка',
 };
 
+type UnifiedVideoJob = VideoRenderJob & {
+  source: 'generator' | 'studio';
+  displayTitle: string;
+};
+
 function fmtDate(iso: string): string {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return iso;
@@ -48,21 +53,78 @@ function fmtDate(iso: string): string {
   });
 }
 
+function aspectForJob(job: UnifiedVideoJob): string {
+  if (job.source === 'studio') {
+    return job.params?.layout === 'wide' ? '1200 / 630' : '9 / 16';
+  }
+  const format = String(job.params?.format ?? 'story');
+  if (format === 'portrait') return '4 / 5';
+  if (format === 'square') return '1 / 1';
+  if (format === 'landscape') return '1080 / 566';
+  return '9 / 16';
+}
+
 export default function VideoRenderPanel() {
-  const [jobs, setJobs] = useState<VideoRenderJob[]>([]);
+  const [jobs, setJobs] = useState<UnifiedVideoJob[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [themes, setThemes] = useState<string[]>(['dark', 'light', 'tiktok']);
-  const [renderer, setRenderer] = useState<'cloud' | 'local'>('cloud');
 
   const load = useCallback(async () => {
     try {
-      const res = await api.adminVideoJobs();
-      setJobs(res.items);
+      const [genRes, studioRes] = await Promise.all([
+        api.adminVideoJobs(),
+        api
+          .adminOwnerStudioVideos()
+          .catch(() => ({ ok: true as const, items: [] })),
+      ]);
+      const generated: UnifiedVideoJob[] = genRes.items.map((job) => ({
+        ...job,
+        source: 'generator',
+        displayTitle: KIND_LABELS[job.kind] ?? job.kind,
+      }));
+      const studio: UnifiedVideoJob[] = studioRes.items.map((job) => {
+        const videos = (job.result?.videos ?? []).map((video) => ({
+          slug: `${job.id}-${video.theme}`,
+          title: job.templateTitle ?? job.template_id,
+          theme: video.theme,
+          file: video.file,
+          poster: '',
+          url: video.url,
+          posterUrl: '',
+          durationSec: video.duration,
+        }));
+        const customTitle = String(job.params?.title ?? '').trim();
+        return {
+          id: job.id,
+          kind: 'studio' as unknown as VideoRenderJob['kind'],
+          renderer: 'cloud',
+          params: { ...job.params, templateId: job.template_id },
+          themes: job.themes,
+          status: job.status,
+          progress: job.progress,
+          result: job.result
+            ? { baseUrl: job.result.baseUrl, videos }
+            : null,
+          error: job.error,
+          worker: 'studio',
+          created_at: job.created_at,
+          started_at: job.started_at,
+          finished_at: job.finished_at,
+          source: 'studio',
+          displayTitle:
+            customTitle || job.templateTitle || job.template_id || 'Видео',
+        };
+      });
+      const all = [...generated, ...studio].sort(
+        (a, b) =>
+          (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)
+      );
+      setJobs(all);
+      setError(null);
     } catch {
-      setError('Не удалось загрузить очередь видео.');
+      setError('Не удалось загрузить список видео.');
     } finally {
       setLoading(false);
     }
@@ -73,7 +135,8 @@ export default function VideoRenderPanel() {
   }, [load]);
 
   const hasActive = useMemo(
-    () => jobs.some((job) => job.status === 'queued' || job.status === 'rendering'),
+    () =>
+      jobs.some((job) => job.status === 'queued' || job.status === 'rendering'),
     [jobs]
   );
 
@@ -85,60 +148,31 @@ export default function VideoRenderPanel() {
     return () => window.clearInterval(timer);
   }, [hasActive, load]);
 
-  const toggleTheme = (theme: string) => {
-    setThemes((prev) =>
-      prev.includes(theme)
-        ? prev.length > 1
-          ? prev.filter((t) => t !== theme)
-          : prev
-        : [...prev, theme]
-    );
-  };
-
-  const createJob = async (
-    kind: 'year' | 'half' | 'quarter' | 'week' | 'month' | 'run'
-  ) => {
-    setBusy(kind);
-    setError(null);
-    setNotice(null);
+  const copyVideoUrl = async (url: string) => {
+    const absolute = new URL(url, window.location.origin).href;
     try {
-      const year = new Date().getFullYear();
-      const res = await api.adminVideoCreate({
-        kind,
-        renderer,
-        themes: themes as Array<'dark' | 'light' | 'tiktok'>,
-        ...(kind === 'year' ? { year } : {}),
-      });
-      setNotice(
-        `Задача создана: ${KIND_LABELS[kind]} (${res.item.themes
-          .map((t) => THEME_LABELS[t] ?? t)
-          .join(', ')}). ${
-          (res.item.renderer ?? renderer) === 'local'
-            ? 'Локальный worker заберёт её при следующем опросе.'
-            : 'Рендер начнётся в облаке на сервере автоматически.'
-        }`
-      );
-      await load();
-    } catch (err) {
-      const code = (err as { message?: string }).message ?? '';
-      setError(
-        code === 'bad_kind'
-          ? 'Неизвестный тип видео.'
-          : 'Не удалось создать задачу рендера.'
-      );
-    } finally {
-      setBusy(null);
+      await navigator.clipboard.writeText(absolute);
+      setCopied(absolute);
+      window.setTimeout(() => {
+        setCopied((prev) => (prev === absolute ? null : prev));
+      }, 2000);
+    } catch {
+      window.prompt('Скопируйте ссылку на видео:', absolute);
     }
   };
 
-  const deleteJob = async (id: string) => {
-    setBusy(id);
+  const deleteJob = async (job: UnifiedVideoJob) => {
+    setBusy(job.id);
     setError(null);
     try {
-      await api.adminVideoDelete(id);
+      if (job.source === 'studio') {
+        await api.adminOwnerStudioDeleteVideo(job.id);
+      } else {
+        await api.adminVideoDelete(job.id);
+      }
       await load();
     } catch {
-      setError('Не удалось удалить задачу (возможно, она уже рендерится).');
+      setError('Не удалось удалить видео (возможно, оно уже рендерится).');
     } finally {
       setBusy(null);
     }
@@ -147,18 +181,17 @@ export default function VideoRenderPanel() {
   return (
     <div className="video-panel">
       {error && <div className="timeline-error">{error}</div>}
-      {notice && <div className="account-notice">{notice}</div>}
 
       <section className="account-card">
         <div className="account-card-head">
           <div>
             <b>
-              <AppIcon name="movie" size={18} /> Генератор видео
+              <AppIcon name="movie" size={18} /> Все видео
             </b>
             <div className="account-hint">
-              По умолчанию ролик рендерится в облаке на сервере (Chrome +
-              ffmpeg) — без запущенного ноутбука. Для задач со звуковым рядом
-              выберите ноутбук: тогда нужен запущенный <code>worker.mjs</code>.
+              Здесь собраны все ролики: из «Студии роликов» и из карточек для
+              соцсетей (пробежки, итоги периодов и года). Новые видео
+              создаются в «Студии роликов» и в диалогах карточек.
             </div>
           </div>
           <Button
@@ -170,129 +203,28 @@ export default function VideoRenderPanel() {
           />
         </div>
 
-        <div style={{ marginTop: 14 }}>
-          <div className="account-hint" style={{ marginBottom: 8 }}>
-            Версии ролика:
-          </div>
-          <div className="prep-chips">
-            {(['dark', 'light', 'tiktok'] as const).map((theme) => (
-              <button
-                key={theme}
-                type="button"
-                className={`prep-chip${themes.includes(theme) ? ' is-active' : ''}`}
-                onClick={() => toggleTheme(theme)}
-              >
-                {THEME_LABELS[theme]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ marginTop: 14 }}>
-          <div className="account-hint" style={{ marginBottom: 8 }}>
-            Где рендерить:
-          </div>
-          <div className="prep-chips">
-            {(
-              [
-                ['cloud', 'Облако (сайт)'],
-                ['local', 'Ноутбук (со звуком)'],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={`prep-chip${renderer === value ? ' is-active' : ''}`}
-                onClick={() => setRenderer(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-          <Button
-            size="small"
-            icon="pi pi-calendar"
-            label="Итоги года"
-            loading={busy === 'year'}
-            disabled={busy != null}
-            onClick={() => void createJob('year')}
-          />
-          <Button
-            size="small"
-            outlined
-            icon="pi pi-calendar-minus"
-            label="Итоги полугодия"
-            loading={busy === 'half'}
-            disabled={busy != null}
-            onClick={() => void createJob('half')}
-          />
-          <Button
-            size="small"
-            outlined
-            icon="pi pi-calendar-minus"
-            label="Итоги квартала"
-            loading={busy === 'quarter'}
-            disabled={busy != null}
-            onClick={() => void createJob('quarter')}
-          />
-          <Button
-            size="small"
-            outlined
-            icon="pi pi-calendar-minus"
-            label="Итоги месяца"
-            loading={busy === 'month'}
-            disabled={busy != null}
-            onClick={() => void createJob('month')}
-          />
-          <Button
-            size="small"
-            outlined
-            icon="pi pi-calendar-times"
-            label="Итоги недели"
-            loading={busy === 'week'}
-            disabled={busy != null}
-            onClick={() => void createJob('week')}
-          />
-          <Button
-            size="small"
-            outlined
-            icon="pi pi-directions-run"
-            label="Последняя пробежка"
-            loading={busy === 'run'}
-            disabled={busy != null}
-            onClick={() => void createJob('run')}
-          />
-        </div>
-        <div className="account-hint" style={{ marginTop: 10 }}>
-          Год — текущий, неделя, месяц, квартал и полугодие — последние
-          завершённые, пробежка — последняя с фото и данными из дневника. Задача появится в списке ниже; после рендера видео
-          можно смотреть и скачивать отсюда.
-        </div>
-      </section>
-
-      <section className="account-card" style={{ marginTop: 16 }}>
-        <div className="account-card-head">
-          <b>Очередь и готовые ролики</b>
-          <span className="account-hint">{jobs.length} задач</span>
-        </div>
         {loading ? (
-          <div className="account-hint" style={{ marginTop: 12 }}>
-            Загружаем очередь…
-          </div>
+          <div className="account-hint">Загружаем видео…</div>
         ) : jobs.length === 0 ? (
-          <div className="account-hint" style={{ marginTop: 12 }}>
-            Пока нет задач. Нажмите «Итоги года», чтобы запустить серию.
+          <div className="account-hint">
+            Пока нет видео. Соберите ролик в «Студии роликов» или создайте
+            видео из карточки для соцсетей.
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              marginTop: 4,
+            }}
+          >
+            <span className="account-hint">{jobs.length} задач</span>
             {jobs.map((job) => {
               const videos = job.result?.videos ?? [];
               return (
                 <article
-                  key={job.id}
+                  key={`${job.source}-${job.id}`}
                   style={{
                     border: '1px solid var(--line, rgba(255,255,255,.1))',
                     borderRadius: 16,
@@ -309,7 +241,7 @@ export default function VideoRenderPanel() {
                     }}
                   >
                     <div>
-                      <b>{KIND_LABELS[job.kind] ?? job.kind}</b>
+                      <b>{job.displayTitle}</b>
                       <span className="account-hint">
                         {' '}
                         · {job.themes.map((t) => THEME_LABELS[t] ?? t).join(', ')} ·{' '}
@@ -317,7 +249,13 @@ export default function VideoRenderPanel() {
                         {fmtDate(job.created_at)}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                      }}
+                    >
                       <span
                         style={{
                           fontSize: 12,
@@ -334,7 +272,9 @@ export default function VideoRenderPanel() {
                         }}
                       >
                         {STATUS_LABELS[job.status] ?? job.status}
-                        {job.status === 'rendering' ? ` · ${job.progress}%` : ''}
+                        {job.status === 'rendering'
+                          ? ` · ${job.progress}%`
+                          : ''}
                       </span>
                       {job.status !== 'rendering' && (
                         <Button
@@ -343,13 +283,16 @@ export default function VideoRenderPanel() {
                           severity="danger"
                           icon="pi pi-trash"
                           disabled={busy === job.id}
-                          onClick={() => void deleteJob(job.id)}
+                          onClick={() => void deleteJob(job)}
                         />
                       )}
                     </div>
                   </div>
                   {job.error && (
-                    <div className="account-hint" style={{ color: '#ef8a7a', marginTop: 8 }}>
+                    <div
+                      className="account-hint"
+                      style={{ color: '#ef8a7a', marginTop: 8 }}
+                    >
                       {job.error}
                     </div>
                   )}
@@ -357,7 +300,8 @@ export default function VideoRenderPanel() {
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+                        gridTemplateColumns:
+                          'repeat(auto-fill, minmax(150px, 1fr))',
                         gap: 12,
                         marginTop: 12,
                       }}
@@ -366,13 +310,13 @@ export default function VideoRenderPanel() {
                         <div key={video.slug}>
                           <video
                             src={video.url}
-                            poster={video.posterUrl}
+                            poster={video.posterUrl || undefined}
                             controls
                             playsInline
                             preload="none"
                             style={{
                               width: '100%',
-                              aspectRatio: '9 / 16',
+                              aspectRatio: aspectForJob(job),
                               borderRadius: 10,
                               background: '#000',
                               display: 'block',
@@ -385,23 +329,50 @@ export default function VideoRenderPanel() {
                                 ? 'TikTok'
                                 : 'тёмная'}
                           </div>
-                          <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              gap: 8,
+                              marginTop: 2,
+                              flexWrap: 'wrap',
+                            }}
+                          >
                             <a
                               href={video.url}
                               target="_blank"
                               rel="noreferrer"
+                              download
                               style={{ fontSize: 12 }}
                             >
                               MP4
                             </a>
-                            <a
-                              href={video.posterUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              style={{ fontSize: 12 }}
-                            >
-                              постер
-                            </a>
+                            <Button
+                              size="small"
+                              text
+                              icon={
+                                copied ===
+                                new URL(video.url, window.location.origin).href
+                                  ? 'pi pi-check'
+                                  : 'pi pi-copy'
+                              }
+                              label={
+                                copied ===
+                                new URL(video.url, window.location.origin).href
+                                  ? 'Ссылка скопирована'
+                                  : 'Скопировать ссылку'
+                              }
+                              onClick={() => void copyVideoUrl(video.url)}
+                            />
+                            {video.posterUrl && (
+                              <a
+                                href={video.posterUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ fontSize: 12 }}
+                              >
+                                постер
+                              </a>
+                            )}
                           </div>
                         </div>
                       ))}

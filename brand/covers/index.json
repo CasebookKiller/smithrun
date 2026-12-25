@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T06:03:18.480Z",
+  "generatedAt": "2026-12-25T19:25:49.843Z",
   "source": "public/images/social",
-  "count": 117,
+  "count": 134,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -31,6 +31,15 @@
       "tallLight": true
     },
     {
+      "slug": "aleksey-reunkov",
+      "title": "Алексей Реунков|14-й на Олимпиаде",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "anchor",
       "title": "Якорь (anchor)",
       "topic": "Другие",
@@ -40,8 +49,17 @@
       "tallLight": false
     },
     {
+      "slug": "apple-watch-healthfit-intervals",
+      "title": "Apple Watch: как перенести пробежки в СмитРан через HealthFit или Intervals.icu",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "arturo-casado",
-      "title": "Артуро Касадо|Периодизация",
+      "title": "Артуро Касадо: систематический обзор периодизации стайеров",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -74,6 +92,15 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "beg-i-birzhevaya-torgovlya",
+      "title": "Что общего между бегом на длинные дистанции и биржевой торговлей",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "begovoy-dnevnik",
@@ -122,7 +149,7 @@
     },
     {
       "slug": "brett-toresdahl",
-      "title": "Бретт Торесдал|Сила и травмы",
+      "title": "Бретт Торесдал: 12 недель силовой подготовки перед марафоном",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -211,6 +238,15 @@
       "tallLight": true
     },
     {
+      "slug": "dmitriy-safronov",
+      "title": "Дмитрий Сафронов|Бронза ЧЕ-2010",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "dnevnik-posle-probezhki",
       "title": "Дневник после пробежки: какие заметки помогают видеть динамику",
       "topic": "Другие",
@@ -256,8 +292,26 @@
       "tallLight": true
     },
     {
+      "slug": "feodosiy-vanin",
+      "title": "Феодосий Ванин|Рекорд 1942 года",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "gunnar-borg",
+      "title": "Гуннар Борг: шкала воспринимаемого усилия и RPE",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "hal-higdon",
-      "title": "Хэл Хигдон|Планы для марафона",
+      "title": "Хэл Хигдон: планы для марафона на 18, 24 и 30 недель",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -266,7 +320,7 @@
     },
     {
       "slug": "hansons",
-      "title": "Хансоны и Люк Хамфри|Метод 16 недель",
+      "title": "Хансоны и Люк Хамфри: метод 16-недельной подготовки",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -329,7 +383,7 @@
     },
     {
       "slug": "inarota-laily",
-      "title": "Инарота Лайли|Сердце и марафон",
+      "title": "Инарота Лайли: что МРТ показала после первого марафона",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -355,6 +409,15 @@
       "tallLight": true
     },
     {
+      "slug": "iskander-yadgarov",
+      "title": "Искандер Ядгаров|Программист-марафонец",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "itogi-goda-v-begu",
       "title": "Итоги года в беге: что посмотреть в своих данных",
       "topic": "Другие",
@@ -365,7 +428,7 @@
     },
     {
       "slug": "jack-daniels",
-      "title": "Джек Дэниелс|Формула бега",
+      "title": "Джек Дэниелс: VDOT, темпы и «Daniels’ Running Formula»",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -374,7 +437,7 @@
     },
     {
       "slug": "jonathan-esteve-lanao",
-      "title": "Хонатан Эстеве-Ланао|Прогноз марафона",
+      "title": "Хонатан Эстеве-Ланао: исследование 16-недельного марафонского цикла",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -445,6 +508,15 @@
       "tallLight": false
     },
     {
+      "slug": "kashapov-450-km-v-nedelyu",
+      "title": "450 км в неделю|Что известно",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "kazanskiy-marafon",
       "title": "Казанский марафон: весенний старт в Татарстане и его особенности",
       "topic": "Другие",
@@ -455,7 +527,7 @@
     },
     {
       "slug": "korrektirovka-plana",
-      "title": "Корректировка плана (пересборка)",
+      "title": "Корректировка плана (перестройка)",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -474,6 +546,15 @@
     {
       "slug": "laktatnyy-porog-bez-formul",
       "title": "Лактатный порог (LT1 и LT2)",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "leonid-moseev",
+      "title": "Леонид Мосеев|Чемпион Европы",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -572,7 +653,7 @@
     },
     {
       "slug": "pete-pfitzinger",
-      "title": "Пит Пфитцингер|Олимпиец и физиолог",
+      "title": "Пит Пфитцингер: олимпийский марафонец и автор Advanced Marathoning",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -733,6 +814,15 @@
       "tallLight": false
     },
     {
+      "slug": "raisa-smekhnova",
+      "title": "Раиса Смехнова|Бронза ЧМ-1983",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "ramp-rate",
       "title": "Ramp rate — прирост нагрузки",
       "topic": "Другие",
@@ -740,6 +830,15 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "ravil-kashapov",
+      "title": "Равиль Кашапов|Олимпиец и 450 км",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "razminka-pered-begom",
@@ -796,8 +895,26 @@
       "tallLight": true
     },
     {
+      "slug": "satymkul-dzhumanazarov",
+      "title": "Сатымкул Джуманазаров|Бронза Москвы-1980",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "scott-douglas",
-      "title": "Скотт Даглас|Соавтор планов",
+      "title": "Скотт Даглас: писатель и соавтор марафонских планов",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "sergey-popov",
+      "title": "Сергей Попов|Рекорд 1958 года",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -877,6 +994,15 @@
       "tallLight": false
     },
     {
+      "slug": "stepan-kiselev",
+      "title": "Степан Киселёв|Двукратный чемпион",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "svoi-scenarii-10-promptov",
       "title": "Свои сценарии: 10 промптов для OpenCode и CLI",
       "topic": "OpenCode / MCP / API",
@@ -905,12 +1031,21 @@
     },
     {
       "slug": "taper",
-      "title": "Тейпер (taper)",
+      "title": "Тейпер (подводка)",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "tatyana-arkhipova",
+      "title": "Татьяна Архипова|Бронза Лондона-2012",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "temp-dlya-novichka",
@@ -950,7 +1085,7 @@
     },
     {
       "slug": "thomas-haugen",
-      "title": "Томас Хауген|80/20 и объём",
+      "title": "Томас Хауген: 160–220 км в неделю и 80% низкой интенсивности",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -994,6 +1129,15 @@
       "tallLight": false
     },
     {
+      "slug": "valentina-egorova",
+      "title": "Валентина Егорова|Золото Барселоны",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "vdot",
       "title": "VDOT — эффективный VO2max и темпы",
       "topic": "Другие",
@@ -1001,6 +1145,15 @@
       "wideLight": true,
       "tallDark": false,
       "tallLight": false
+    },
+    {
+      "slug": "viktor-baykov",
+      "title": "Виктор Байков|Четыре титула",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
     },
     {
       "slug": "vladimir-kuts",

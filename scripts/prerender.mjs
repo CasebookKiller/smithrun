@@ -179,6 +179,16 @@ function markdownToHtml(body) {
           .map((line) => `<li>${inline(line.replace(/^\d+\.\s*/, ''))}</li>`)
           .join('')}</ol>`;
       }
+      if (lines.every((line) => /^-\s+\[[ xX]\]\s?/.test(line))) {
+        return `<ul class="knowledge-checklist">${lines
+          .map((line) => {
+            const match = line.match(/^-\s+\[([ xX])\]\s?(.*)$/);
+            const checked = match ? match[1].toLowerCase() === 'x' : false;
+            const label = match ? match[2] : line.replace(/^-\s*/, '');
+            return `<li class="knowledge-checklist-item"><label><input type="checkbox" disabled${checked ? ' checked' : ''} /><span>${inline(label)}</span></label></li>`;
+          })
+          .join('')}</ul>`;
+      }
       if (lines.every((line) => line.startsWith('- '))) {
         return `<ul>${lines
           .map((line) => `<li>${inline(line.replace(/^-\s*/, ''))}</li>`)
