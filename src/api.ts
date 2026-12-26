@@ -2281,6 +2281,7 @@ export interface TrainingLoadPoint {
   ctl: number;
   atl: number;
   tsb: number;
+  rampRate: number;
 }
 
 export interface TrainingLoad {
