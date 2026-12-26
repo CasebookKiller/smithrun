@@ -250,7 +250,7 @@ function LoadChart({
       className={className}
       viewBox={`${viewX} 0 ${viewWidth} ${height}`}
       preserveAspectRatio="none"
-      aria-label="Тренированность и усталость"
+      aria-label="Форма (CTL) и усталость (ATL)"
     >
       <polyline className="load-line is-ctl" points={path('ctl')} />
       <polyline className="load-line is-atl" points={path('atl')} />
@@ -357,15 +357,15 @@ function LoadPanel({
       <div className="dash-load-stats">
         <div>
           <b>{fmtNum(load.current?.ctl ?? 0)}</b>
-          <span>Тренированность · 45 дн</span>
+          <span>Форма (CTL) · 42 дн</span>
         </div>
         <div>
           <b>{fmtNum(load.current?.atl ?? 0)}</b>
-          <span>Усталость · 12 дн</span>
+          <span>Усталость (ATL) · 7 дн</span>
         </div>
         <div>
           <b>{fmtNum(load.current?.tsb ?? 0)}</b>
-          <span>Форма</span>
+          <span>Баланс (TSB)</span>
         </div>
       </div>
       <div
@@ -427,19 +427,19 @@ function LoadPanel({
         <div className="load-point">
           <b>{fmtDay(point.date)}</b>
           <span>
-            Тренированность <b>{fmtNum(point.ctl)}</b>
+            Форма (CTL) <b>{fmtNum(point.ctl)}</b>
           </span>
           <span>
-            Усталость <b>{fmtNum(point.atl)}</b>
+            Усталость (ATL) <b>{fmtNum(point.atl)}</b>
           </span>
           <span>
-            Форма <b>{fmtNum(point.tsb)}</b>
+            Баланс (TSB) <b>{fmtNum(point.tsb)}</b>
           </span>
         </div>
       )}
       <div className="dash-load-legend">
-        <span className="is-ctl">Тренированность</span>
-        <span className="is-atl">Усталость</span>
+        <span className="is-ctl">Форма (CTL)</span>
+        <span className="is-atl">Усталость (ATL)</span>
         <span className="dash-load-days">90 дней</span>
       </div>
       <div className="account-hint">
@@ -1524,15 +1524,15 @@ export default function Dashboard({
             <div className="dash-load-stats">
               <div>
                 <b>{fmtNum(load.current.ctl)}</b>
-                <span>Тренированность · 45 дн</span>
+                <span>Форма (CTL) · 42 дн</span>
               </div>
               <div>
                 <b>{fmtNum(load.current.atl)}</b>
-                <span>Усталость · 12 дн</span>
+                <span>Усталость (ATL) · 7 дн</span>
               </div>
               <div>
                 <b>{fmtNum(load.current.tsb)}</b>
-                <span>Форма</span>
+                <span>Баланс (TSB)</span>
               </div>
             </div>
             {load.series.length > 1 && (
@@ -1558,8 +1558,8 @@ export default function Dashboard({
               </div>
             )}
             <div className="dash-load-legend">
-              <span className="is-ctl">Тренированность</span>
-              <span className="is-atl">Усталость</span>
+              <span className="is-ctl">Форма (CTL)</span>
+              <span className="is-atl">Усталость (ATL)</span>
               <span className="dash-load-days">90 дней</span>
             </div>
             {sleep?.available && (
