@@ -46,8 +46,10 @@ function toneClass(tone: string): string {
 
 export default function AnalysisSummary({
   onOpenForm,
+  onOpenLoad,
 }: {
   onOpenForm: () => void;
+  onOpenLoad?: () => void;
 }) {
   const [shape, setShape] = useState<MarathonShapeData | null>(null);
   const [status, setStatus] = useState<TrainingStatusData | null>(null);
@@ -268,7 +270,7 @@ export default function AnalysisSummary({
               <button
                 type="button"
                 className="analysis-more-btn"
-                onClick={onOpenForm}
+                onClick={onOpenLoad ?? onOpenForm}
               >
                 Подробнее о нагрузке →
               </button>

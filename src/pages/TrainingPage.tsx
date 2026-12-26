@@ -248,7 +248,7 @@ export default function TrainingPage({
   useEffect(() => {
     if (initialTab) {
       setTab(resolveTab(initialTab));
-      if (initialTab === 'totals') setAnalysisSection('load');
+      if (initialTab === 'totals') setAnalysisSection('totals');
       else if (initialTab === 'best') setAnalysisSection('efforts');
       else if (initialTab === 'stats') setAnalysisSection('summary');
     }
@@ -256,10 +256,10 @@ export default function TrainingPage({
   }, [initialTab, canSeeAnalytics]);
 
   const [analysisSection, setAnalysisSection] = useState<
-    'summary' | 'load' | 'form' | 'efforts'
+    'summary' | 'load' | 'totals' | 'form' | 'efforts'
   >(() =>
     initialTab === 'totals'
-      ? 'load'
+      ? 'totals'
       : initialTab === 'best'
         ? 'efforts'
         : 'summary'
@@ -781,6 +781,7 @@ export default function TrainingPage({
                 [
                   ['summary', 'Сводка'],
                   ['load', 'Нагрузка'],
+                  ['totals', 'Итоги'],
                   ['form', 'Форма'],
                   ['efforts', 'Отрезки и темпы'],
                 ] as const
@@ -803,9 +804,13 @@ export default function TrainingPage({
             {analysisSection === 'summary' && (
               <AnalysisSummary
                 onOpenForm={() => setAnalysisSection('form')}
+                onOpenLoad={() => setAnalysisSection('load')}
               />
             )}
             {analysisSection === 'load' && (
+              <FitnessPanel refreshKey={fitnessRefresh} />
+            )}
+            {analysisSection === 'totals' && (
               <TotalsPanel
                 headerAction={
                   isOwner ? (

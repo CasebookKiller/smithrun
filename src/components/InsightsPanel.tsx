@@ -267,35 +267,10 @@ export default function InsightsPanel({
                   />
                 )}
               </div>
-              <div className="insights-load-grid">
-                <div title="CTL — накопленная тренировочная нагрузка (форма)">
-                  <span>Форма (CTL)</span>
-                  <b>{status.load.ctl ?? '—'}</b>
-                </div>
-                <div title="TSB — баланс нагрузки и восстановления">
-                  <span>Баланс (TSB)</span>
-                  <b>
-                    {status.load.tsb == null
-                      ? '—'
-                      : signed(status.load.tsb, 1)}
-                  </b>
-                </div>
-                <div title="ACWR — отношение острой нагрузки к привычной">
-                  <span>Нагрузка (ACWR)</span>
-                  <b>{status.load.acwr ?? '—'}</b>
-                </div>
-                <div title="ramp rate — прирост нагрузки за неделю">
-                  <span>Прирост (ramp)</span>
-                  <b>
-                    {status.load.rampRate == null
-                      ? '—'
-                      : signed(status.load.rampRate, 1)}
-                  </b>
-                </div>
-              </div>
               {status.load.acwrZone && (
                 <div className="insights-note">
-                  Нагрузка: {status.load.acwrZone} · острая за 7 дней{' '}
+                  Нагрузка (ACWR) {status.load.acwr ?? '—'}:{' '}
+                  {status.load.acwrZone} · острая за 7 дней{' '}
                   {Math.round(status.load.acute7)} при привычной{' '}
                   {Math.round(status.load.chronicWeekly)} в неделю.
                 </div>
