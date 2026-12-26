@@ -9,10 +9,10 @@ import { Button } from 'primereact/button';
 import {
   api,
   type FitnessData,
-  type FitnessPoint,
   type FormProjectionData,
 } from '../api';
 import LogoSpinner from './LogoSpinner';
+import FitnessLoadChart from './FitnessLoadChart';
 import { fmtShort } from '../lib/format';
 import { learnPath } from '../lib/router';
 
@@ -41,102 +41,6 @@ function fmtDuration(sec: number): string {
   return h > 0
     ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
     : `${m}:${String(ss).padStart(2, '0')}`;
-}
-
-function FitnessChart({ series }: { series: FitnessPoint[] }) {
-  if (series.length < 2) {
-    return (
-      <div className="fitness-empty">
-        Пока мало данных для графика — нужны пробежки минимум за два дня.
-      </div>
-    );
-  }
-  const W = 600;
-  const H = 190;
-  const padX = 6;
-  const padTop = 12;
-  const padBottom = 16;
-  const n = series.length;
-  const maxValue =
-    Math.max(1, ...series.map((p) => Math.max(p.ctl, p.atl))) * 1.12;
-  const maxLoad = Math.max(1, ...series.map((p) => p.load));
-  const x = (i: number) => padX + (i / (n - 1)) * (W - 2 * padX);
-  const y = (v: number) =>
-    H - padBottom - (v / maxValue) * (H - padTop - padBottom);
-  const line = (key: 'ctl' | 'atl') =>
-    series
-      .map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`)
-      .join(' ');
-  const barW = Math.max(1, (W - 2 * padX) / n - 1);
-
-  return (
-    <div className="fitness-chart">
-      <div className="fitness-chart-legend">
-        <span className="fitness-legend fitness-legend--ctl">
-          Форма (CTL)
-        </span>
-        <span className="fitness-legend fitness-legend--atl">
-          Усталость (ATL)
-        </span>
-        <span className="fitness-legend fitness-legend--load">
-          Нагрузка за день
-        </span>
-      </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        className="fitness-chart-svg"
-        role="img"
-        aria-label="График формы и усталости"
-      >
-        {[0.25, 0.5, 0.75].map((ratio) => (
-          <line
-            key={ratio}
-            x1={padX}
-            x2={W - padX}
-            y1={padTop + (H - padTop - padBottom) * ratio}
-            y2={padTop + (H - padTop - padBottom) * ratio}
-            stroke="rgba(255,255,255,0.07)"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        {series.map((p, i) =>
-          p.load > 0 ? (
-            <rect
-              key={p.date}
-              x={x(i) - barW / 2}
-              y={H - padBottom - (p.load / maxLoad) * 34}
-              width={barW}
-              height={Math.max(1, (p.load / maxLoad) * 34)}
-              fill="rgba(232, 168, 56, 0.18)"
-            />
-          ) : null
-        )}
-        <polyline
-          points={line('atl')}
-          fill="none"
-          stroke="#7fb3ff"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-          strokeLinejoin="round"
-        />
-        <polyline
-          points={line('ctl')}
-          fill="none"
-          stroke="#f1c675"
-          strokeWidth="2.1"
-          vectorEffect="non-scaling-stroke"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <div className="fitness-chart-dates">
-        <span>{fmtShort(series[0].date)}</span>
-        <span>{fmtShort(series[Math.floor(n / 2)].date)}</span>
-        <span>{fmtShort(series[n - 1].date)}</span>
-      </div>
-    </div>
-  );
 }
 
 export default function FitnessPanel({
@@ -276,7 +180,7 @@ export default function FitnessPanel({
               </div>
             </div>
 
-            <FitnessChart series={data.series} />
+            <FitnessLoadChart series={data.series} days={days} />
 
             <div className="fitness-summary-row">
               <span>
