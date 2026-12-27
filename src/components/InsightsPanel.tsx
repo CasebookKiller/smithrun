@@ -718,6 +718,32 @@ export default function InsightsPanel({
                   <span>/100</span>
                 </div>
               </div>
+
+              {viewMode === 'radar' && shape.components.length >= 3 ? (
+                <InsightRadar components={shape.components} />
+              ) : (
+                <div className="insights-bars">
+                  {shape.components.map((item) => (
+                    <div className="insights-bar-row" key={item.key}>
+                      <div className="insights-bar-head">
+                        <span>{item.label}</span>
+                        <b>{item.score}</b>
+                      </div>
+                      <div className="insights-bar-track">
+                        <div
+                          className="insights-bar-fill"
+                          style={{
+                            width: `${Math.max(2, item.score)}%`,
+                            background: scoreColor(item.score),
+                          }}
+                        />
+                      </div>
+                      <div className="insights-bar-detail">{item.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="insights-status-line">
                 <span className="insights-badge is-gold">{shape.status}</span>
                 {shape.confidence && (
@@ -739,31 +765,6 @@ export default function InsightsPanel({
                   </span>
                 )}
               </div>
-
-              {viewMode === 'radar' && shape.components.length >= 3 ? (
-                <InsightRadar components={shape.components} />
-              ) : (
-                <div className="insights-bars">
-                  {shape.components.map((item) => (
-                    <div className="insights-bar-row" key={item.key}>
-                      <div className="insights-bar-head">
-                        <span>{item.label}</span>
-                        <b>{item.score}</b>
-                      </div>
-                      <div className="insights-bar-track">
-                        <div
-                          className="insights-bar-fill"
-                          style={{
-                          width: `${Math.max(2, item.score)}%`,
-                          background: scoreColor(item.score),
-                        }}
-                        />
-                      </div>
-                      <div className="insights-bar-detail">{item.detail}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
 
               {shape.limitingFactor && (
                 <div className="insights-note">
@@ -805,6 +806,38 @@ export default function InsightsPanel({
                   <span>/100</span>
                 </div>
               </div>
+
+              {viewMode === 'radar' && status.components.length >= 3 ? (
+                <InsightRadar components={status.components} />
+              ) : (
+                <div className="insights-components">
+                  {status.components.map((item) => (
+                    <div className="insights-factor" key={item.key}>
+                      <div className="insights-bar-head">
+                        <span>{item.label}</span>
+                        <b>
+                          {item.score}
+                          <small>
+                            {' '}
+                            · {item.value ?? '—'} {item.unit}
+                          </small>
+                        </b>
+                      </div>
+                      <div className="insights-bar-track">
+                        <div
+                          className="insights-bar-fill"
+                          style={{
+                            width: `${Math.max(2, item.score)}%`,
+                            background: scoreColor(item.score),
+                          }}
+                        />
+                      </div>
+                      <div className="insights-bar-detail">{item.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <div className="insights-status-line">
                 <span
                   className={`insights-badge ${toneClass(
@@ -829,36 +862,6 @@ export default function InsightsPanel({
                   {status.load.acwrZone} · острая за 7 дней{' '}
                   {Math.round(status.load.acute7)} при привычной{' '}
                   {Math.round(status.load.chronicWeekly)} в неделю.
-                </div>
-              )}
-              {viewMode === 'radar' && status.components.length >= 3 ? (
-                <InsightRadar components={status.components} />
-              ) : (
-                <div className="insights-components">
-                  {status.components.map((item) => (
-                    <div className="insights-factor" key={item.key}>
-                      <div className="insights-bar-head">
-                        <span>{item.label}</span>
-                        <b>
-                          {item.score}
-                          <small>
-                            {' '}
-                            · {item.value ?? '—'} {item.unit}
-                          </small>
-                        </b>
-                      </div>
-                      <div className="insights-bar-track">
-                        <div
-                          className="insights-bar-fill"
-                          style={{
-                          width: `${Math.max(2, item.score)}%`,
-                          background: scoreColor(item.score),
-                        }}
-                        />
-                      </div>
-                      <div className="insights-bar-detail">{item.detail}</div>
-                    </div>
-                  ))}
                 </div>
               )}
               <ul className="insights-list">
