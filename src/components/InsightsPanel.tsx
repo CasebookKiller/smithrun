@@ -92,62 +92,161 @@ function ConfidenceBadge({
   );
 }
 
-function RadialGauge({
-  label,
-  score,
-  detail,
-  sub,
+const SHORT_INSIGHT_LABELS: Record<string, string> = {
+  aerobic: 'Аэробная база',
+  long: 'Длинные',
+  quality: 'Качество',
+  volume: 'Объём',
+  freshness: 'Свежесть',
+  sleep: 'Сон',
+  restingHr: 'Пульс покоя',
+  tsb: 'TSB',
+  acwr: 'ACWR',
+  wellbeing: 'Самочувствие',
+};
+
+function InsightRadar({
+  components,
 }: {
-  label: string;
-  score: number;
-  detail: string;
-  sub?: string;
+  components: Array<{
+    key: string;
+    label: string;
+    score: number;
+    detail?: string;
+  }>;
 }) {
-  const value = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
-  const radius = 26;
-  const circumference = 2 * Math.PI * radius;
-  const dash = (value / 100) * circumference;
-  const color =
-    value >= 70 ? '#f1c675' : value >= 50 ? '#e8a838' : '#ff8f8f';
+  const n = components.length;
+  if (n < 3) return null;
+  const W = 320;
+  const H = 240;
+  const cx = W / 2;
+  const cy = 125;
+  const R = 72;
+  const labelR = 82;
+  const point = (index: number, ratio: number) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / n;
+    return {
+      angle,
+      x: cx + Math.cos(angle) * R * ratio,
+      y: cy + Math.sin(angle) * R * ratio,
+    };
+  };
+  const polygon = (ratio: number) =>
+    components
+      .map((_, index) => {
+        const p = point(index, ratio);
+        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      })
+      .join(' ');
+  const scorePolygon = components
+    .map((item, index) => {
+      const ratio = Math.max(0, Math.min(100, item.score)) / 100;
+      const p = point(index, ratio);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    })
+    .join(' ');
+  const colorFor = (score: number) =>
+    score >= 70 ? '#f1c675' : score >= 50 ? '#e8a838' : '#ff8f8f';
+  const summary = components
+    .map((item) => `${SHORT_INSIGHT_LABELS[item.key] ?? item.label}: ${item.score}`)
+    .join(', ');
+
   return (
-    <div
-      className="insights-radial-item"
-      title={`${label}: ${score}/100${sub ? ` · ${sub}` : ''}. ${detail}`}
-    >
-      <div className="insights-radial-ring">
-        <svg
-          viewBox="0 0 64 64"
-          role="img"
-          aria-label={`${label}: ${score} из 100`}
-        >
-          <circle
-            cx="32"
-            cy="32"
-            r={radius}
+    <div className="insights-radar-wrap">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="insights-radar-svg"
+        role="img"
+        aria-label={`Радар показателей: ${summary}`}
+      >
+        {[0.25, 0.5, 0.75, 1].map((ratio) => (
+          <polygon
+            key={ratio}
+            points={polygon(ratio)}
             fill="none"
-            stroke="rgba(255,255,255,0.08)"
-            strokeWidth="5"
+            stroke={
+              ratio === 1
+                ? 'rgba(255,255,255,0.16)'
+                : 'rgba(255,255,255,0.07)'
+            }
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
           />
-          <circle
-            cx="32"
-            cy="32"
-            r={radius}
-            fill="none"
-            stroke={color}
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${circumference}`}
-            transform="rotate(-90 32 32)"
-          />
-        </svg>
-        <div className="insights-radial-center" aria-hidden="true">
-          <b>{score}</b>
-          <span>/100</span>
-        </div>
-      </div>
-      <div className="insights-radial-label">{label}</div>
-      {sub && <div className="insights-radial-sub">{sub}</div>}
-      <div className="insights-radial-detail">{detail}</div>
+        ))}
+        {components.map((item, index) => {
+          const p = point(index, 1);
+          return (
+            <line
+              key={item.key}
+              x1={cx}
+              y1={cy}
+              x2={p.x}
+              y2={p.y}
+              stroke="rgba(255,255,255,0.1)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          );
+        })}
+        <polygon
+          points={scorePolygon}
+          fill="rgba(232, 168, 56, 0.22)"
+          stroke="#f1c675"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        {components.map((item, index) => {
+          const ratio = Math.max(0, Math.min(100, item.score)) / 100;
+          const p = point(index, ratio);
+          const labelAngle = -Math.PI / 2 + (index * 2 * Math.PI) / n;
+          const lx = cx + Math.cos(labelAngle) * labelR;
+          const ly = cy + Math.sin(labelAngle) * labelR;
+          const anchor =
+            Math.cos(labelAngle) > 0.35
+              ? 'start'
+              : Math.cos(labelAngle) < -0.35
+                ? 'end'
+                : 'middle';
+          const short = SHORT_INSIGHT_LABELS[item.key] ?? item.label;
+          const scoreY =
+            ly + (Math.sin(labelAngle) < -0.5 ? 14 : Math.sin(labelAngle) > 0.5 ? 15 : 14);
+          return (
+            <g key={item.key}>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r="3.4"
+                fill={colorFor(item.score)}
+                stroke="#12161f"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              >
+                <title>
+                  {item.label}: {item.score}/100
+                  {item.detail ? `. ${item.detail}` : ''}
+                </title>
+              </circle>
+              <text
+                x={lx}
+                y={ly}
+                textAnchor={anchor}
+                className="insights-radar-label"
+              >
+                {short}
+              </text>
+              <text
+                x={lx}
+                y={scoreY}
+                textAnchor={anchor}
+                className="insights-radar-score"
+              >
+                {item.score}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
@@ -165,16 +264,15 @@ export default function InsightsPanel({
     useState<TrainingDistributionData | null>(null);
   const [durability, setDurability] = useState<DurabilityData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState<'bars' | 'rings'>(() => {
+  const [viewMode, setViewMode] = useState<'bars' | 'radar'>(() => {
     try {
-      return localStorage.getItem('smithrun_insights_view') === 'rings'
-        ? 'rings'
-        : 'bars';
+      const stored = localStorage.getItem('smithrun_insights_view');
+      return stored === 'radar' || stored === 'rings' ? 'radar' : 'bars';
     } catch {
       return 'bars';
     }
   });
-  const changeView = (next: 'bars' | 'rings') => {
+  const changeView = (next: 'bars' | 'radar') => {
     setViewMode(next);
     try {
       localStorage.setItem('smithrun_insights_view', next);
@@ -254,11 +352,11 @@ export default function InsightsPanel({
             </button>
             <button
               type="button"
-              className={`prep-chip${viewMode === 'rings' ? ' is-active' : ''}`}
-              aria-pressed={viewMode === 'rings'}
-              onClick={() => changeView('rings')}
+              className={`prep-chip${viewMode === 'radar' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'radar'}
+              onClick={() => changeView('radar')}
             >
-              Кольца
+              Радар
             </button>
           </div>
         </div>
@@ -298,17 +396,8 @@ export default function InsightsPanel({
                 )}
               </div>
 
-              {viewMode === 'rings' ? (
-                <div className="insights-radial-grid">
-                  {shape.components.map((item) => (
-                    <RadialGauge
-                      key={item.key}
-                      label={item.label}
-                      score={item.score}
-                      detail={item.detail}
-                    />
-                  ))}
-                </div>
+              {viewMode === 'radar' && shape.components.length >= 3 ? (
+                <InsightRadar components={shape.components} />
               ) : (
                 <div className="insights-bars">
                   {shape.components.map((item) => (
@@ -387,18 +476,8 @@ export default function InsightsPanel({
                   {Math.round(status.load.chronicWeekly)} в неделю.
                 </div>
               )}
-              {viewMode === 'rings' ? (
-                <div className="insights-radial-grid">
-                  {status.components.map((item) => (
-                    <RadialGauge
-                      key={item.key}
-                      label={item.label}
-                      score={item.score}
-                      detail={item.detail}
-                      sub={`${item.value ?? '—'} ${item.unit}`.trim()}
-                    />
-                  ))}
-                </div>
+              {viewMode === 'radar' && status.components.length >= 3 ? (
+                <InsightRadar components={status.components} />
               ) : (
                 <div className="insights-components">
                   {status.components.map((item) => (
