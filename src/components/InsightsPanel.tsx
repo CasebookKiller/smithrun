@@ -432,7 +432,10 @@ export default function InsightsPanel({
                       <div className="insights-bar-track">
                         <div
                           className="insights-bar-fill"
-                          style={{ width: `${Math.max(2, item.score)}%` }}
+                          style={{
+                          width: `${Math.max(2, item.score)}%`,
+                          background: scoreColor(item.score),
+                        }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
@@ -518,7 +521,10 @@ export default function InsightsPanel({
                       <div className="insights-bar-track">
                         <div
                           className="insights-bar-fill"
-                          style={{ width: `${Math.max(2, item.score)}%` }}
+                          style={{
+                          width: `${Math.max(2, item.score)}%`,
+                          background: scoreColor(item.score),
+                        }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
