@@ -21529,6 +21529,149 @@ html.max-miniapp .knowledge-page {
   }
 }
 
+.insights-chart-caption {
+  font-size: 0.68rem;
+  color: #8b93a7;
+  margin-bottom: 0.15rem;
+}
+
+.insights-intensity-row {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.insights-intensity-label {
+  white-space: nowrap;
+}
+
+.insights-intensity-track {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.insights-intensity-track span {
+  display: block;
+  height: 100%;
+}
+
+.insights-intensity-track .is-easy {
+  background: #8fdc9f;
+}
+
+.insights-intensity-track .is-moderate {
+  background: #e8a838;
+}
+
+.insights-intensity-track .is-hard {
+  background: #ff8f8f;
+}
+
+.insights-intensity-pct {
+  font-size: 0.68rem;
+  color: #c3c8d4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.insights-intensity-weeks {
+  margin-top: 0.3rem;
+}
+
+.insights-week-svg {
+  display: block;
+  width: 100%;
+  height: 108px;
+}
+
+.insights-durability-chart {
+  margin: 0.35rem 0 0.15rem;
+}
+
+.insights-durability-svg {
+  display: block;
+  width: 100%;
+  height: 132px;
+}
+
+.insights-chart-axis {
+  fill: #6f778a;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.insights-vdot-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.insights-vdot-row {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr) 5.1rem;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  color: #c3c8d4;
+}
+
+.insights-vdot-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.insights-vdot-track {
+  position: relative;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.insights-vdot-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  opacity: 0.9;
+}
+
+.insights-vdot-pace {
+  text-align: right;
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.insights-vdot-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 7.65rem;
+  margin-right: 5.55rem;
+  font-size: 0.62rem;
+  color: #6f778a;
+}
+
+@media (max-width: 560px) {
+  .insights-vdot-row {
+    grid-template-columns: 5.6rem minmax(0, 1fr) 4.7rem;
+    font-size: 0.66rem;
+  }
+  .insights-vdot-axis {
+    margin-left: 6.05rem;
+    margin-right: 5.15rem;
+  }
+  .insights-intensity-row {
+    grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  }
+}
+
 /* Ссылки в карточках Аккаунта — в стиле остальных публичных ссылок */
 .account-card a,
 .account-hint a {

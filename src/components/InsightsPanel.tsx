@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 
 import {
   api,
+  type DistributionBuckets,
   type DurabilityData,
   type EffectiveVdotData,
   type InsightConfidence,
@@ -14,9 +15,11 @@ import {
   type SeasonComparisonData,
   type TrainingDistributionData,
   type TrainingStatusData,
+  type VdotPaceRange,
 } from '../api';
 import LogoSpinner from './LogoSpinner';
 import { learnPath } from '../lib/router';
+import { fmtShort } from '../lib/format';
 
 function fmtPace(sec: number | null): string {
   if (sec == null || !Number.isFinite(sec)) return '—';
@@ -102,6 +105,310 @@ function scoreColor(score: number, alpha = 1): string {
   const ch = (index: number) =>
     Math.round(from[index] + (to[index] - from[index]) * t);
   return `rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${alpha})`;
+}
+
+function IntensityStack({
+  label,
+  buckets,
+}: {
+  label: string;
+  buckets: DistributionBuckets;
+}) {
+  if (!buckets.available || !(buckets.totalSec > 0)) return null;
+  const easy = Math.max(0, buckets.easyShare ?? 0) * 100;
+  const moderate = Math.max(0, buckets.moderateShare ?? 0) * 100;
+  const hard = Math.max(0, buckets.hardShare ?? 0) * 100;
+  return (
+    <div className="insights-intensity-row">
+      <span className="insights-intensity-label">{label}</span>
+      <div
+        className="insights-intensity-track"
+        title={`${label}: лёгкая ${Math.round(easy)}%, средняя ${Math.round(moderate)}%, тяжёлая ${Math.round(hard)}%`}
+      >
+        <span className="is-easy" style={{ width: `${easy}%` }} />
+        <span className="is-moderate" style={{ width: `${moderate}%` }} />
+        <span className="is-hard" style={{ width: `${hard}%` }} />
+      </div>
+      <b className="insights-intensity-pct">
+        {Math.round(easy)} / {Math.round(moderate)} / {Math.round(hard)}
+      </b>
+    </div>
+  );
+}
+
+function IntensityWeeklyChart({
+  groups,
+}: {
+  groups: TrainingDistributionData['groups'];
+}) {
+  const visible = groups.filter((group) => group.totalSec > 0);
+  if (visible.length === 0) return null;
+  const W = 600;
+  const H = 116;
+  const padX = 6;
+  const padTop = 8;
+  const padBottom = 18;
+  const plotH = H - padTop - padBottom;
+  const n = visible.length;
+  const colW = Math.min(34, Math.max(4, (W - 2 * padX) / n - 4));
+  const step = n === 1 ? 0 : (W - 2 * padX - colW) / (n - 1);
+  const at = (fraction: number) => {
+    const index = Math.min(
+      n - 1,
+      Math.max(0, Math.round(fraction * (n - 1)))
+    );
+    return fmtShort(visible[index].from);
+  };
+  return (
+    <div className="insights-intensity-weeks">
+      <div className="insights-chart-caption">
+        По неделям · доля лёгкой / средней / тяжёлой
+      </div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="insights-week-svg"
+        role="img"
+        aria-label="Распределение интенсивности по неделям"
+      >
+        {[0.5, 1].map((ratio) => (
+          <line
+            key={ratio}
+            x1={padX}
+            x2={W - padX}
+            y1={padTop + plotH * (1 - ratio)}
+            y2={padTop + plotH * (1 - ratio)}
+            stroke="rgba(255,255,255,0.07)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {visible.map((group, index) => {
+          const x = n === 1 ? W / 2 - colW / 2 : padX + index * step;
+          const easy = Math.max(0, group.easyShare ?? 0) * plotH;
+          const moderate = Math.max(0, group.moderateShare ?? 0) * plotH;
+          const hard = Math.max(0, group.hardShare ?? 0) * plotH;
+          const base = H - padBottom;
+          return (
+            <g key={group.key}>
+              <title>
+                {fmtShort(group.from)}–{fmtShort(group.to)}: лёгкая{' '}
+                {Math.round((group.easyShare ?? 0) * 100)}%, средняя{' '}
+                {Math.round((group.moderateShare ?? 0) * 100)}%, тяжёлая{' '}
+                {Math.round((group.hardShare ?? 0) * 100)}% · пробежек{' '}
+                {group.runs}
+              </title>
+              <rect
+                x={x}
+                y={base - easy}
+                width={colW}
+                height={Math.max(0, easy)}
+                fill="#8fdc9f"
+              />
+              <rect
+                x={x}
+                y={base - easy - moderate}
+                width={colW}
+                height={Math.max(0, moderate)}
+                fill="#e8a838"
+              />
+              <rect
+                x={x}
+                y={base - easy - moderate - hard}
+                width={colW}
+                height={Math.max(0, hard)}
+                fill="#ff8f8f"
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <div className="fitness-chart-dates">
+        <span>{at(0)}</span>
+        <span>{at(0.5)}</span>
+        <span>{at(1)}</span>
+      </div>
+    </div>
+  );
+}
+
+function DurabilityChart({ runs }: { runs: DurabilityData['runs'] }) {
+  const points = [...runs]
+    .filter((run) => run.score != null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (points.length === 0) return null;
+  const W = 600;
+  const H = 142;
+  const padLeft = 28;
+  const padRight = 10;
+  const padTop = 8;
+  const padBottom = 18;
+  const plotW = W - padLeft - padRight;
+  const plotH = H - padTop - padBottom;
+  const n = points.length;
+  const x = (index: number) =>
+    padLeft + (n === 1 ? plotW / 2 : (index / (n - 1)) * plotW);
+  const y = (score: number) => padTop + (1 - score / 100) * plotH;
+  const line = points
+    .map((run, index) => `${x(index).toFixed(1)},${y(run.score as number).toFixed(1)}`)
+    .join(' ');
+  const dates = [0, Math.round((n - 1) / 2), n - 1];
+  return (
+    <div className="insights-durability-chart">
+      <div className="insights-chart-caption">Балл устойчивости по длинным</div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="insights-durability-svg"
+        role="img"
+        aria-label="График балла устойчивости длинных пробежек"
+      >
+        {[25, 50, 75].map((value) => (
+          <g key={value}>
+            <line
+              x1={padLeft}
+              x2={W - padRight}
+              y1={y(value)}
+              y2={y(value)}
+              stroke="rgba(255,255,255,0.07)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+            <text
+              x={padLeft - 6}
+              y={y(value) + 3}
+              textAnchor="end"
+              className="insights-chart-axis"
+            >
+              {value}
+            </text>
+          </g>
+        ))}
+        <line
+          x1={padLeft}
+          x2={W - padRight}
+          y1={y(0)}
+          y2={y(0)}
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+        <polyline
+          points={line}
+          fill="none"
+          stroke="rgba(255,255,255,0.22)"
+          strokeWidth="1.4"
+          vectorEffect="non-scaling-stroke"
+        />
+        {points.map((run, index) => {
+          const score = run.score as number;
+          return (
+            <circle
+              key={run.trackId}
+              cx={x(index)}
+              cy={y(score)}
+              r="3.4"
+              fill={scoreColor(score)}
+              stroke="#12161f"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            >
+              <title>
+                {fmtDate(run.date)} · {run.distanceKm.toFixed(1)} км · балл{' '}
+                {score}
+                {run.decouplingPct != null
+                  ? ` · дрейф ${run.decouplingPct.toFixed(1)}%`
+                  : ''}
+                {run.fadePct != null
+                  ? ` · просадка ${run.fadePct.toFixed(1)}%`
+                  : ''}
+              </title>
+            </circle>
+          );
+        })}
+      </svg>
+      <div className="fitness-chart-dates">
+        {dates.map((index) => (
+          <span key={`${index}-${points[index].trackId}`}>
+            {fmtShort(points[index].date)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const VDOT_ZONE_COLORS: Record<string, string> = {
+  easy: '#7fb3ff',
+  marathon: '#5fd3a6',
+  threshold: '#f1c675',
+  interval: '#ff9f6b',
+  repetition: '#ff7a7a',
+};
+
+function VdotPaceBars({
+  paces,
+}: {
+  paces: Record<
+    'easy' | 'marathon' | 'threshold' | 'interval' | 'repetition',
+    VdotPaceRange
+  >;
+}) {
+  const keys = [
+    'easy',
+    'marathon',
+    'threshold',
+    'interval',
+    'repetition',
+  ] as const;
+  const available = keys
+    .map((key) => ({ key, pace: paces[key] }))
+    .filter((item) => Boolean(item.pace));
+  if (available.length === 0) return null;
+  const minSec = Math.min(
+    ...available.map((item) => item.pace.minSecPerKm)
+  );
+  const maxSec = Math.max(
+    ...available.map((item) => item.pace.maxSecPerKm)
+  );
+  const pad = Math.max(10, (maxSec - minSec) * 0.08);
+  const scaleMin = minSec - pad;
+  const scaleMax = maxSec + pad;
+  const span = Math.max(1, scaleMax - scaleMin);
+  return (
+    <div className="insights-vdot-chart">
+      {available.map(({ key, pace }) => {
+        const left = ((pace.minSecPerKm - scaleMin) / span) * 100;
+        const width = Math.max(
+          3,
+          ((pace.maxSecPerKm - pace.minSecPerKm) / span) * 100
+        );
+        return (
+          <div className="insights-vdot-row" key={key}>
+            <span className="insights-vdot-label">{pace.label}</span>
+            <div className="insights-vdot-track">
+              <div
+                className="insights-vdot-bar"
+                style={{
+                  left: `${Math.max(0, Math.min(97, left))}%`,
+                  width: `${Math.min(100, width)}%`,
+                  background: VDOT_ZONE_COLORS[key],
+                }}
+                title={`${pace.label}: ${fmtPace(pace.minSecPerKm)}–${fmtPace(pace.maxSecPerKm)} /км`}
+              />
+            </div>
+            <b className="insights-vdot-pace">
+              {fmtPace(pace.minSecPerKm)}–{fmtPace(pace.maxSecPerKm)}
+            </b>
+          </div>
+        );
+      })}
+      <div className="insights-vdot-axis">
+        <span>← быстрее</span>
+        <span>медленнее →</span>
+      </div>
+    </div>
+  );
 }
 
 const SHORT_INSIGHT_LABELS: Record<string, string> = {
@@ -623,25 +930,12 @@ export default function InsightsPanel({
               </div>
               <div className="insights-note">{distribution.verdict}</div>
               {distribution.zones.hr.available && (
-                <div className="insights-pace-row">
-                  <span>По пульсу</span>
-                  <b>
-                    {pct(distribution.zones.hr.easyShare)} /{' '}
-                    {pct(distribution.zones.hr.moderateShare)} /{' '}
-                    {pct(distribution.zones.hr.hardShare)}
-                  </b>
-                </div>
+                <IntensityStack label="По пульсу" buckets={distribution.zones.hr} />
               )}
               {distribution.zones.pace.available && (
-                <div className="insights-pace-row">
-                  <span>По темпу/GAP</span>
-                  <b>
-                    {pct(distribution.zones.pace.easyShare)} /{' '}
-                    {pct(distribution.zones.pace.moderateShare)} /{' '}
-                    {pct(distribution.zones.pace.hardShare)}
-                  </b>
-                </div>
+                <IntensityStack label="По темпу/GAP" buckets={distribution.zones.pace} />
               )}
+              <IntensityWeeklyChart groups={distribution.groups} />
               <div className="insights-pace-row">
                 <span>Качественных тренировок</span>
                 <b>{distribution.summary.qualitySessions}</b>
@@ -711,6 +1005,7 @@ export default function InsightsPanel({
                   </b>
                 </div>
               </div>
+              <DurabilityChart runs={durability.runs} />
               <div className="insights-components">
                 {durability.runs.slice(0, 5).map((run) => (
                   <div className="insights-pace-row" key={run.trackId}>
@@ -767,31 +1062,7 @@ export default function InsightsPanel({
                       за {vdot.days} дн. · {vdot.basedOn.length} усил.
                     </span>
                   </div>
-                  {vdot.paces && (
-                    <div className="insights-pace-list">
-                      {(
-                        [
-                          'easy',
-                          'marathon',
-                          'threshold',
-                          'interval',
-                          'repetition',
-                        ] as const
-                      ).map((key) => {
-                        const pace = vdot.paces?.[key];
-                        if (!pace) return null;
-                        return (
-                          <div className="insights-pace-row" key={key}>
-                            <span>{pace.label}</span>
-                            <b>
-                              {fmtPace(pace.minSecPerKm)}–
-                              {fmtPace(pace.maxSecPerKm)} /км
-                            </b>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {vdot.paces && <VdotPaceBars paces={vdot.paces} />}
                   <div className="insights-basis">
                     {vdot.basedOn.map((item) => (
                       <div className="insights-basis-row" key={item.distanceM}>
