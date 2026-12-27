@@ -92,6 +92,66 @@ function ConfidenceBadge({
   );
 }
 
+function RadialGauge({
+  label,
+  score,
+  detail,
+  sub,
+}: {
+  label: string;
+  score: number;
+  detail: string;
+  sub?: string;
+}) {
+  const value = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const dash = (value / 100) * circumference;
+  const color =
+    value >= 70 ? '#f1c675' : value >= 50 ? '#e8a838' : '#ff8f8f';
+  return (
+    <div
+      className="insights-radial-item"
+      title={`${label}: ${score}/100${sub ? ` · ${sub}` : ''}. ${detail}`}
+    >
+      <div className="insights-radial-ring">
+        <svg
+          viewBox="0 0 64 64"
+          role="img"
+          aria-label={`${label}: ${score} из 100`}
+        >
+          <circle
+            cx="32"
+            cy="32"
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.08)"
+            strokeWidth="5"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r={radius}
+            fill="none"
+            stroke={color}
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeDasharray={`${dash} ${circumference}`}
+            transform="rotate(-90 32 32)"
+          />
+        </svg>
+        <div className="insights-radial-center" aria-hidden="true">
+          <b>{score}</b>
+          <span>/100</span>
+        </div>
+      </div>
+      <div className="insights-radial-label">{label}</div>
+      {sub && <div className="insights-radial-sub">{sub}</div>}
+      <div className="insights-radial-detail">{detail}</div>
+    </div>
+  );
+}
+
 export default function InsightsPanel({
   refreshKey = 0,
 }: {
@@ -105,6 +165,23 @@ export default function InsightsPanel({
     useState<TrainingDistributionData | null>(null);
   const [durability, setDurability] = useState<DurabilityData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'bars' | 'rings'>(() => {
+    try {
+      return localStorage.getItem('smithrun_insights_view') === 'rings'
+        ? 'rings'
+        : 'bars';
+    } catch {
+      return 'bars';
+    }
+  });
+  const changeView = (next: 'bars' | 'rings') => {
+    setViewMode(next);
+    try {
+      localStorage.setItem('smithrun_insights_view', next);
+    } catch {
+      // localStorage может быть недоступен — не критично
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -162,6 +239,28 @@ export default function InsightsPanel({
               СмитРан.
             </p>
           </div>
+          <div
+            className="insights-view-toggle"
+            role="group"
+            aria-label="Вид показателей формы"
+          >
+            <button
+              type="button"
+              className={`prep-chip${viewMode === 'bars' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'bars'}
+              onClick={() => changeView('bars')}
+            >
+              Линейно
+            </button>
+            <button
+              type="button"
+              className={`prep-chip${viewMode === 'rings' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'rings'}
+              onClick={() => changeView('rings')}
+            >
+              Кольца
+            </button>
+          </div>
         </div>
 
         <div className="insights-grid">
@@ -199,23 +298,36 @@ export default function InsightsPanel({
                 )}
               </div>
 
-              <div className="insights-bars">
-                {shape.components.map((item) => (
-                  <div className="insights-bar-row" key={item.key}>
-                    <div className="insights-bar-head">
-                      <span>{item.label}</span>
-                      <b>{item.score}</b>
+              {viewMode === 'rings' ? (
+                <div className="insights-radial-grid">
+                  {shape.components.map((item) => (
+                    <RadialGauge
+                      key={item.key}
+                      label={item.label}
+                      score={item.score}
+                      detail={item.detail}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="insights-bars">
+                  {shape.components.map((item) => (
+                    <div className="insights-bar-row" key={item.key}>
+                      <div className="insights-bar-head">
+                        <span>{item.label}</span>
+                        <b>{item.score}</b>
+                      </div>
+                      <div className="insights-bar-track">
+                        <div
+                          className="insights-bar-fill"
+                          style={{ width: `${Math.max(2, item.score)}%` }}
+                        />
+                      </div>
+                      <div className="insights-bar-detail">{item.detail}</div>
                     </div>
-                    <div className="insights-bar-track">
-                      <div
-                        className="insights-bar-fill"
-                        style={{ width: `${Math.max(2, item.score)}%` }}
-                      />
-                    </div>
-                    <div className="insights-bar-detail">{item.detail}</div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               {shape.limitingFactor && (
                 <div className="insights-note">
@@ -275,31 +387,45 @@ export default function InsightsPanel({
                   {Math.round(status.load.chronicWeekly)} в неделю.
                 </div>
               )}
-              <div className="insights-components">
-                {status.components.map((item) => (
-                  <div className="insights-factor" key={item.key}>
-                    <div className="insights-bar-head">
-                      <span>{item.label}</span>
-                      <b>
-                        {item.score}
-                        <small>
-                          {' '}
-                          · {item.value ?? '—'} {item.unit}
-                        </small>
-                      </b>
+              {viewMode === 'rings' ? (
+                <div className="insights-radial-grid">
+                  {status.components.map((item) => (
+                    <RadialGauge
+                      key={item.key}
+                      label={item.label}
+                      score={item.score}
+                      detail={item.detail}
+                      sub={`${item.value ?? '—'} ${item.unit}`.trim()}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="insights-components">
+                  {status.components.map((item) => (
+                    <div className="insights-factor" key={item.key}>
+                      <div className="insights-bar-head">
+                        <span>{item.label}</span>
+                        <b>
+                          {item.score}
+                          <small>
+                            {' '}
+                            · {item.value ?? '—'} {item.unit}
+                          </small>
+                        </b>
+                      </div>
+                      <div className="insights-bar-track">
+                        <div
+                          className={`insights-bar-fill${
+                            item.score < 50 ? ' is-low' : ''
+                          }`}
+                          style={{ width: `${Math.max(2, item.score)}%` }}
+                        />
+                      </div>
+                      <div className="insights-bar-detail">{item.detail}</div>
                     </div>
-                    <div className="insights-bar-track">
-                      <div
-                        className={`insights-bar-fill${
-                          item.score < 50 ? ' is-low' : ''
-                        }`}
-                        style={{ width: `${Math.max(2, item.score)}%` }}
-                      />
-                    </div>
-                    <div className="insights-bar-detail">{item.detail}</div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
               <ul className="insights-list">
                 {status.trainingStatus.reasons.map((reason, index) => (
                   <li key={index}>{reason}</li>
