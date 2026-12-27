@@ -59,6 +59,7 @@ import OwnerYearSlidesPanel from './OwnerYearSlidesPanel';
 import OwnerDiskWidget from './OwnerDiskWidget';
 import ActivationCodesPanel from './ActivationCodesPanel';
 import FunnelAnalyticsPanel from './FunnelAnalyticsPanel';
+import PromotionPanel from './PromotionPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -93,7 +94,8 @@ type OwnerTab =
   | 'yearstudio'
   | 'videos'
   | 'codes'
-  | 'funnel';
+  | 'funnel'
+  | 'promotion';
 
 type OwnerGroupKey =
   | 'overview'
@@ -130,6 +132,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   videos: { label: 'Видео', icon: 'movie' },
   codes: { label: 'Коды', icon: 'key' },
   funnel: { label: 'Воронка', icon: 'query_stats' },
+  promotion: { label: 'Продвижение', icon: 'travel_explore' },
 };
 
 const TAB_GROUPS: Array<{
@@ -158,6 +161,7 @@ const TAB_GROUPS: Array<{
     tabs: [
       'publish',
       'calendar',
+      'promotion',
       'comments',
       'content',
       'races',
@@ -1529,6 +1533,7 @@ export default function OwnerPanel({
       {tab === 'waitlist' && <WaitlistPanel />}
       {tab === 'codes' && <ActivationCodesPanel />}
       {tab === 'funnel' && <FunnelAnalyticsPanel />}
+      {tab === 'promotion' && <PromotionPanel />}
       {tab === 'publish' && <PublicationsPanel />}
       {tab === 'calendar' && <CalendarPanel />}
       {tab === 'comments' && <CommentsPanel />}

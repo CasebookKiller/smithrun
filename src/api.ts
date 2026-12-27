@@ -2968,6 +2968,70 @@ export interface EntryInput {
   metrics?: Record<string, unknown>;
 }
 
+
+export interface PromotionAnalytics {
+  ok: true;
+  configured: {
+    yandexWebmaster: boolean;
+    yandexMetrika: boolean;
+    googleSearchConsole: boolean;
+    bingWebmaster: boolean;
+  };
+  metrika?: {
+    days: number;
+    visits: number | null;
+    users: number | null;
+    sources: Array<{ source: string; visits: number }>;
+    error?: string;
+  };
+  webmaster?: {
+    sqi: number | null;
+    searchablePages: number | null;
+    excludedPages: number | null;
+    problems: Record<string, number>;
+    indexedLatest: number | null;
+    queriesCount: number | null;
+    topQueries: Array<{
+      query: string;
+      impressions: number;
+      clicks: number;
+      ctr: number;
+      demand: number;
+    }>;
+    error?: string;
+  };
+  googleSearchConsole?: {
+    siteUrl: string | null;
+    clicks: number | null;
+    impressions: number | null;
+    ctr: number | null;
+    position: number | null;
+    topQueries: Array<{
+      query: string;
+      clicks: number;
+      impressions: number;
+      ctr: number;
+      position: number;
+    }>;
+    error?: string;
+  };
+  bingWebmaster?: {
+    siteUrl: string;
+    verified: boolean | null;
+    sitemap: {
+      url: string;
+      status: string | null;
+      urlCount: number | null;
+      lastCrawled: string | null;
+    } | null;
+    clicks: number | null;
+    impressions: number | null;
+    topQueries: Array<{ query: string; impressions: number; clicks: number }>;
+    error?: string;
+  };
+  notes: string[];
+}
+
 export const api = {
   async login(login: string, password: string) {
     return request<{ ok: true; token: string; user: User }>('/auth/login', {
@@ -3612,6 +3676,11 @@ export const api = {
       monitors: string[];
       telegramChatId: string | null;
     }>(`/admin/service-alerts${query ? `?${query}` : ''}`);
+  },
+  async adminPromotionAnalytics(days = 28) {
+    return request<PromotionAnalytics>(
+      `/admin/promotion/analytics?days=${encodeURIComponent(String(days))}`
+    );
   },
   async adminFunnelAnalytics(platform: 'telegram' | 'max' = 'telegram') {
     return request<FunnelAnalytics>(
