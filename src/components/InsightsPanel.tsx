@@ -157,7 +157,6 @@ function InsightRadar({
       return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
     })
     .join(' ');
-  const colorFor = (score: number) => scoreColor(score);
   const avgScore =
     components.reduce(
       (sum, item) =>
@@ -239,7 +238,7 @@ function InsightRadar({
                 cx={p.x}
                 cy={p.y}
                 r="3.4"
-                fill={colorFor(item.score)}
+                fill={avgColor}
                 stroke="#12161f"
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
@@ -262,7 +261,7 @@ function InsightRadar({
                 y={scoreY}
                 textAnchor={anchor}
                 className="insights-radar-score"
-                style={{ fill: colorFor(item.score) }}
+                style={{ fill: avgColor }}
               >
                 {item.score}
               </text>
