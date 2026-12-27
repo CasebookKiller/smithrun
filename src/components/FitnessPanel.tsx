@@ -167,7 +167,11 @@ export default function FitnessPanel({
               </div>
             </div>
 
-            <FitnessLoadChart series={data.series} days={days} />
+            <FitnessLoadChart
+              series={data.series}
+              days={days}
+              selectedDate={selectedDate}
+            />
             <FitnessLoadBars
               series={data.series}
               metric={loadMetric}

@@ -139,22 +139,27 @@ function ChartSvg({
             y1={g.padTop}
             x2={g.x(selected)}
             y2={g.H - g.padBottom}
-            stroke="rgba(255,255,255,0.32)"
-            strokeDasharray="3 3"
+            stroke="rgba(255,255,255,0.55)"
+            strokeWidth="1.2"
+            strokeDasharray="4 3"
             vectorEffect="non-scaling-stroke"
           />
           <circle
             cx={g.x(selected)}
             cy={g.y(point.atl)}
-            r={3}
+            r={3.4}
             fill="#7fb3ff"
+            stroke="#12161f"
+            strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
           <circle
             cx={g.x(selected)}
             cy={g.y(point.ctl)}
-            r={3}
+            r={3.4}
             fill="#e8a838"
+            stroke="#12161f"
+            strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
         </g>
@@ -192,10 +197,17 @@ function ChartDates({
 export default function FitnessLoadChart({
   series,
   days,
+  selectedDate,
 }: {
   series: FitnessPoint[];
   days: number;
+  selectedDate?: string | null;
 }) {
+  const externalSelected =
+    selectedDate != null
+      ? series.findIndex((point) => point.date === selectedDate)
+      : -1;
+  const inlineSelected = externalSelected >= 0 ? externalSelected : null;
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewStart, setViewStart] = useState(0);
@@ -526,7 +538,7 @@ export default function FitnessLoadChart({
             series={series}
             viewStart={0}
             viewSpan={1}
-            selected={null}
+            selected={inlineSelected}
             className="fitness-chart-svg"
           />
           <Button
