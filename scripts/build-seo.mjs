@@ -56,6 +56,7 @@ if (isMirror) {
     { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${SITE}/learn`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${SITE}/races`, priority: '0.7', changefreq: 'weekly' },
+    { loc: `${SITE}/calculators/pace`, priority: '0.8', changefreq: 'monthly' },
     ...(aboutEnabled
       ? [{ loc: `${SITE}/about`, priority: '0.5', changefreq: 'monthly' }]
       : []),

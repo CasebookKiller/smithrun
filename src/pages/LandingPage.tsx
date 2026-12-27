@@ -990,6 +990,7 @@ export default function LandingPage({
         <a href={withBase('/requisites')}>Реквизиты</a>
         {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
         <a href={withBase('/developers')}>Разработчикам</a>
+        <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
         <a href={learnPath(null, 'article')}>Статьи</a>
         <a href={learnPath(null, 'term')}>Энциклопедия</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>

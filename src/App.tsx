@@ -7,6 +7,7 @@ import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
 import RacePage from './pages/RacePage';
 import RaceCalendarPage from './pages/RaceCalendarPage';
+import PaceCalculatorPage from './pages/PaceCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
@@ -61,6 +62,7 @@ type View =
   | 'year'
   | 'learn'
   | 'races'
+  | 'calculator'
   | 'privacy'
   | 'tariffs'
   | 'offer'
@@ -91,6 +93,7 @@ function viewFromLocation(): View {
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
   if (path === '/races' || path.startsWith('/races/')) return 'races';
+  if (path === '/calculators/pace' || path.startsWith('/calculators/')) return 'calculator';
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
   if (path === '/tariffs') return 'tariffs';
   if (path === '/offer') return 'offer';
@@ -462,6 +465,7 @@ export default function App() {
         path === '/' ||
         path.startsWith('/learn') ||
         path.startsWith('/races') ||
+        path.startsWith('/calculators') ||
         path.startsWith('/privacy') ||
         path === '/tariffs' ||
         path === '/offer' ||
@@ -1127,6 +1131,13 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
+        ) : view === 'calculator' ? (
+          <PaceCalculatorPage
+            brand={brand}
+            authenticated={false}
+            onLogin={() => setLoginOpen(true)}
+            onBack={() => setLoginOpen(true)}
+          />
         ) : view === 'learn' ? (
           <KnowledgePage
             brand={brand}
@@ -1236,6 +1247,17 @@ export default function App() {
   if (view === 'races') {
     return (
       <RaceCalendarPage
+        brand={brand}
+        authenticated={true}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'calculator') {
+    return (
+      <PaceCalculatorPage
         brand={brand}
         authenticated={true}
         onLogin={() => undefined}
