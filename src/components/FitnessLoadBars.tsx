@@ -74,8 +74,8 @@ export default function FitnessLoadBars({
           <b>Дневная нагрузка</b>
           <span className="fitness-bars-sub">
             {metric === 'hrss'
-              ? 'HRSS по пробежкам — именно из неё считаются CTL (42 дня) и ATL (7 дней).'
-              : 'TRIMP для сравнения. CTL и ATL считаются по HRSS.'}
+              ? 'HRSS — основа CTL (42 дн) и ATL (7 дн).'
+              : 'TRIMP — для сравнения; CTL/ATL — по HRSS.'}
           </span>
         </div>
         <div
