@@ -2140,6 +2140,19 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "alberto-minetti",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Альберто Минетти",
+      "subtitle": "Биомеханика и энергозатраты бега на уклонах",
+      "art": "biomech",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

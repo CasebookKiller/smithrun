@@ -1235,6 +1235,13 @@ export function art(kind, palette = PALETTES.dark) {
         ${stroke('M168 116 H232 M168 146 H232', C.goldSoft, 6)}
         ${rc(286, 148, 52, 52, 12, C.goldSoft, 'opacity="0.45"')}
         ${dot(88, 92, 16, C.goldSoft)}${dot(108, 126, 9, C.muted)}`;
+    case 'biomech':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M28 180 C100 172 140 104 196 92 C252 80 310 58 372 42', C.gold, 8)}
+        ${stroke('M28 186 C110 180 156 188 214 198 C270 208 330 192 372 174', C.goldSoft, 5)}
+        ${dot(196, 92, 9, C.goldSoft)}${dot(372, 42, 8, C.gold)}
+        ${ln(24, 82, 376, 82, C.muted, 2, 'stroke-dasharray="7 9"')}`;
     case 'news':
     default:
       return `
@@ -1388,6 +1395,7 @@ export const ART_KEYWORDS = {
   marathon_road: 'киптум, марафон, дорога, финиш, рекорд, кения',
   load_ratio: 'acwr, ramp rate, monotony, нагрузка, перегрузка, баланс',
   fuel_bottle: 'питание, углеводы, электролиты, вода, гель, марафон, длинная',
+  biomech: 'биомеханика, физиология, локомоция, минети, энергозатраты, рельеф, бег',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

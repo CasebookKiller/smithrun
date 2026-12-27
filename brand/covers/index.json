@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T04:52:23.396Z",
+  "generatedAt": "2026-12-27T06:26:48.722Z",
   "source": "public/images/social",
-  "count": 142,
+  "count": 143,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -23,7 +23,7 @@
     },
     {
       "slug": "acwr-ramp-rate-monotony",
-      "title": "ACWR, ramp rate и monotony",
+      "title": "ACWR, ramp rate и monotony: три способа не перегрузиться",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -34,6 +34,15 @@
       "slug": "agent-i-plan",
       "title": "Агент и план: собрать неделю, сдвинуть тренировки, адаптироваться к жизни",
       "topic": "OpenCode / MCP / API",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "alberto-minetti",
+      "title": "Альберто Минетти: биомеханика и энергозатраты бега на уклонах",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -221,7 +230,7 @@
     },
     {
       "slug": "ctl-atl-tsb",
-      "title": "CTL, ATL и TSB: окна 42 и 7 дней",
+      "title": "CTL, ATL и TSB: что значат окна 42 и 7 дней",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -302,7 +311,7 @@
     },
     {
       "slug": "eluid-kipchoge",
-      "title": "Элиуд Кипчоге",
+      "title": "Элиуд Кипчоге: два олимпийских золота, 1:59 и рекорды марафона",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -329,7 +338,7 @@
     },
     {
       "slug": "gap-i-relef",
-      "title": "GAP и рельеф: темп в горку и на равнине",
+      "title": "GAP и рельеф: почему темп в горку и на равнине — разный",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -338,7 +347,7 @@
     },
     {
       "slug": "garmin-coros-polar-suunto-apple-watch",
-      "title": "Garmin, COROS, Polar, Suunto или Apple Watch",
+      "title": "Garmin, COROS, Polar, Suunto или Apple Watch: что выбрать бегуну",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -581,7 +590,7 @@
     },
     {
       "slug": "kelvin-kiptum",
-      "title": "Келвин Киптум",
+      "title": "Келвин Киптум: 2:00:35 и три марафона без поражений",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -743,7 +752,7 @@
     },
     {
       "slug": "pitanie-na-dlinnoy-i-marafone",
-      "title": "Питание на длинной и марафоне",
+      "title": "Питание на длинной и марафоне: углеводы, электролиты и желудок",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
