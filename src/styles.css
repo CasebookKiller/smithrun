@@ -24366,3 +24366,71 @@ a.race-public-item:hover {
   .calc-result { grid-template-columns: 1fr; }
   .calc-distance-field { margin-left: 0; }
 }
+
+
+.calc-app {
+  margin-top: 1.6rem;
+  padding: 1.1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  background: linear-gradient(145deg, rgba(232, 168, 56, 0.08), rgba(23, 28, 38, 0.72));
+}
+.calc-app h2 {
+  margin: 0.2rem 0 0.5rem;
+  font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+  line-height: 1.2;
+}
+.calc-app-lead {
+  margin: 0 0 0.8rem;
+  color: #c3c8d4;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.calc-app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+.calc-app-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.calc-app-grid b { color: #f2f4f8; font-size: 0.85rem; }
+.calc-app-grid span { color: #aeb5c4; font-size: 0.78rem; line-height: 1.4; }
+.calc-app-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.calc-app-primary {
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 0;
+  background: #e8a838;
+  color: #12161f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.calc-app-secondary {
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #e7e9ee;
+  font: inherit;
+  cursor: pointer;
+}
+.calc-app-note {
+  margin: 0.7rem 0 0;
+  color: #8b93a7;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}

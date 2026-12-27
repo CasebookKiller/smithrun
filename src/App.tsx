@@ -1136,6 +1136,7 @@ export default function App() {
             brand={brand}
             authenticated={false}
             onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
             onBack={() => setLoginOpen(true)}
           />
         ) : view === 'learn' ? (

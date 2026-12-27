@@ -71,11 +71,13 @@ export default function PaceCalculatorPage({
   brand,
   authenticated,
   onLogin,
+  onRegister,
   onBack,
 }: {
   brand: string;
   authenticated: boolean;
   onLogin: () => void;
+  onRegister?: () => void;
   onBack: () => void;
 }) {
   const [distance, setDistance] = useState('10');
@@ -348,6 +350,61 @@ export default function PaceCalculatorPage({
           <a href={withBase('/tariffs')}>СмитРан</a> или почитайте{' '}
           <a href={learnPath('kak-stroitsya-prognoz')}>как строится прогноз</a>.
         </div>
+
+        <section className="calc-app" aria-labelledby="calc-app-title">
+          <div className="landing-kicker">Приложение</div>
+          <h2 id="calc-app-title">Калькулятор считает темп. СмитРан — вашу форму</h2>
+          <p className="calc-app-lead">
+            Это не только калькулятор, а беговой сервис для тех, кто
+            тренируется по данным: подключает часы, считает нагрузку и
+            прогноз, помогает готовиться к старту и разбирает каждую
+            пробежку.
+          </p>
+          <div className="calc-app-grid">
+            <div>
+              <b>Часы и приложения</b>
+              <span>Garmin, COROS, Polar, Suunto, Zepp, Intervals.icu; Apple Watch — через HealthFit.</span>
+            </div>
+            <div>
+              <b>Форма и прогноз</b>
+              <span>CTL 42 дня, ATL 7 дней, TSB, Marathon Shape и прогноз времени с интервалом.</span>
+            </div>
+            <div>
+              <b>План к старту</b>
+              <span>Недели подготовки, длинные, темповые и автоматическая адаптация под жизнь.</span>
+            </div>
+            <div>
+              <b>Разбор пробежек</b>
+              <span>GAP, пульс, сплиты, эффективность, дрейф пульса и понятные объяснения.</span>
+            </div>
+          </div>
+          <div className="calc-app-actions">
+            {authenticated ? (
+              <button type="button" className="calc-app-primary" onClick={onBack}>
+                Открыть приложение
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="calc-app-primary"
+                  onClick={onRegister ?? onLogin}
+                >
+                  Начать бесплатно
+                </button>
+                <button type="button" className="calc-app-secondary" onClick={onLogin}>
+                  Войти
+                </button>
+              </>
+            )}
+            <a href={withBase('/tariffs')}>Тарифы</a>
+          </div>
+          <p className="calc-app-note">
+            Бесплатный тариф «Старт»: дневник, синхронизация с часами и
+            базовый прогноз. Подробнее — в{' '}
+            <a href={learnPath('kak-stroitsya-prognoz')}>статьях о методике</a>.
+          </p>
+        </section>
 
         <section className="landing-faq" aria-labelledby="calc-faq-title">
           <div className="landing-kicker">Вопросы</div>

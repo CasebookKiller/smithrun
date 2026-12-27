@@ -772,6 +772,7 @@ const calcBody = `<div class="knowledge-page">${knowledgeHeader}<main class="kno
   <h1>Калькулятор темпа и времени бега</h1>
   <p class="calc-lead">Введите дистанцию и время — получите темп на километр. Или задайте темп — калькулятор посчитает финишное время и сплиты по километрам для 5 км, 10 км, полумарафона и марафона.</p>
   <div class="calc-card"><p><b>Формула:</b> темп (сек/км) = время (сек) / дистанция (км); время = темп × дистанция.</p><p>Например: 10 км за 55:00 — это 5:30/км и 10,9 км/ч. Марафон за 3:52:00 — это 5:30/км.</p><p><a href="${base}/calculators/pace">Открыть интерактивный калькулятор</a> · <a href="${base}/learn/kak-stroitsya-prognoz">Как строится прогноз</a> · <a href="${base}/learn/gap-i-relef">GAP и рельеф</a></p></div>
+  <section class="calc-app"><div class="landing-kicker">Приложение</div><h2>Калькулятор считает темп. СмитРан — вашу форму</h2><p>СмитРан подключает Garmin, COROS, Polar, Suunto, Zepp и Intervals.icu (Apple Watch — через HealthFit), считает CTL 42 дня, ATL 7 дней, TSB, Marathon Shape и прогноз времени с интервалом, строит план к старту и разбирает каждую пробежку: GAP, пульс, сплиты, эффективность и дрейф пульса.</p><p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/learn/kak-stroitsya-prognoz">Как строится прогноз</a> · <a href="${base}/">Открыть СмитРан</a></p></section>
   <h2>Частые вопросы о темпе</h2>
   ${calcFaq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 </main>${knowledgeFooter}</div>`;
