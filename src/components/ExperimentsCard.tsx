@@ -19,6 +19,7 @@ export default function ExperimentsCard({
   const [proPlansEnabled, setProPlansEnabled] = useState(false);
   const [trialEnabled, setTrialEnabled] = useState(false);
   const [telegramLandingEnabled, setTelegramLandingEnabled] = useState(false);
+  const [coachContourEnabled, setCoachContourEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export default function ExperimentsCard({
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
     } catch {
       setError('Не удалось загрузить настройки экспериментов');
     } finally {
@@ -56,6 +58,7 @@ export default function ExperimentsCard({
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -79,6 +82,7 @@ export default function ExperimentsCard({
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -102,6 +106,7 @@ export default function ExperimentsCard({
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
       onChanged?.();
       setNotice(
         next
@@ -127,11 +132,38 @@ export default function ExperimentsCard({
       setProPlansEnabled(res.proPlansEnabled === true);
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
       onChanged?.();
       setNotice(
         next
           ? 'Telegram-акция включена: блок на лендинге, правила в тарифах и начисление бонуса.'
           : 'Telegram-акция выключена: публичные упоминания скрыты, новые бонусы не начисляются.'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleCoachContour = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSaveExperiments({
+        coachContourEnabled: next,
+      });
+      setUltraEnabled(res.ultraProfilesEnabled === true);
+      setProPlansEnabled(res.proPlansEnabled === true);
+      setTrialEnabled(res.trialEnabled === true);
+      setTelegramLandingEnabled(res.telegramLandingEnabled === true);
+      setCoachContourEnabled(res.coachContourEnabled === true);
+      onChanged?.();
+      setNotice(
+        next
+          ? 'Тренерский контур включён — в ЛК владельца появится вкладка «Тренеры».'
+          : 'Тренерский контур выключен — разделы тренеров скрыты.'
       );
     } catch {
       setError('Не удалось сохранить настройку');
@@ -215,6 +247,26 @@ export default function ExperimentsCard({
               disabled={busy}
               onChange={(e) => void toggleUltra(Boolean(e.value))}
               aria-label="Включить ультра-профили"
+            />
+          </div>
+
+          <div className="account-row">
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">Тренерский контур</span>
+                <span className="owner-user-meta">
+                  Доступ тренеров к бегунам по приглашению/токену: просмотр
+                  аналитики и плана, затем правка плана. Пока выключено —
+                  разделы тренеров скрыты для всех, заготовка в ЛК владельца
+                  не показывается.
+                </span>
+              </div>
+            </div>
+            <InputSwitch
+              checked={coachContourEnabled}
+              disabled={busy}
+              onChange={(e) => void toggleCoachContour(Boolean(e.value))}
+              aria-label="Включить тренерский контур"
             />
           </div>
 

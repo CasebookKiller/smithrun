@@ -60,6 +60,7 @@ import OwnerDiskWidget from './OwnerDiskWidget';
 import ActivationCodesPanel from './ActivationCodesPanel';
 import FunnelAnalyticsPanel from './FunnelAnalyticsPanel';
 import PromotionPanel from './PromotionPanel';
+import CoachContourPanel from './CoachContourPanel';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
 
@@ -95,7 +96,8 @@ type OwnerTab =
   | 'videos'
   | 'codes'
   | 'funnel'
-  | 'promotion';
+  | 'promotion'
+  | 'coaches';
 
 type OwnerGroupKey =
   | 'overview'
@@ -133,6 +135,7 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   codes: { label: 'Коды', icon: 'key' },
   funnel: { label: 'Воронка', icon: 'query_stats' },
   promotion: { label: 'Продвижение', icon: 'travel_explore' },
+  coaches: { label: 'Тренеры', icon: 'group' },
 };
 
 const TAB_GROUPS: Array<{
@@ -146,7 +149,7 @@ const TAB_GROUPS: Array<{
     key: 'people',
     label: 'Люди',
     icon: 'group',
-    tabs: ['people', 'invites', 'waitlist', 'codes', 'funnel'],
+    tabs: ['people', 'coaches', 'invites', 'waitlist', 'codes', 'funnel'],
   },
   {
     key: 'app',
@@ -532,9 +535,30 @@ export default function OwnerPanel({
     : 0;
 
   const [tab, setTab] = useState<OwnerTab>(initialOwnerTab);
+  const [coachContourEnabled, setCoachContourEnabled] = useState(false);
+  const [coachFlagLoaded, setCoachFlagLoaded] = useState(false);
+  const refreshCoachContour = useCallback(async () => {
+    try {
+      const res = await api.adminExperiments();
+      setCoachContourEnabled(res.coachContourEnabled === true);
+    } catch {
+      // флаг не критичен для остального ЛК
+    } finally {
+      setCoachFlagLoaded(true);
+    }
+  }, []);
+  useEffect(() => {
+    void refreshCoachContour();
+  }, [refreshCoachContour]);
+  const tabGroups = TAB_GROUPS.map((group) => ({
+    ...group,
+    tabs: group.tabs.filter(
+      (key) => coachContourEnabled || key !== 'coaches'
+    ),
+  })).filter((group) => group.tabs.length > 0);
   const lastByGroup = useRef<Partial<Record<OwnerGroupKey, OwnerTab>>>({});
   const groupForTab = (key: OwnerTab) =>
-    TAB_GROUPS.find((group) => group.tabs.includes(key)) ?? TAB_GROUPS[0];
+    tabGroups.find((group) => group.tabs.includes(key)) ?? tabGroups[0];
   const activeGroup = groupForTab(tab);
   const commitTab = (next: OwnerTab, scrollTop = true) => {
     lastByGroup.current[groupForTab(next).key] = next;
@@ -555,6 +579,11 @@ export default function OwnerPanel({
     const next = lastByGroup.current[group.key] ?? group.tabs[0];
     commitTab(next);
   };
+
+  useEffect(() => {
+    if (!coachFlagLoaded) return;
+    if (!coachContourEnabled && tab === 'coaches') commitTab('people');
+  }, [coachFlagLoaded, coachContourEnabled, tab]);
 
   useEffect(() => {
     // Активная вкладка не должна уезжать за край прокрутки.
@@ -784,7 +813,7 @@ export default function OwnerPanel({
       </section>
 
       <nav className="owner-groups" aria-label="Группы разделов кабинета">
-        {TAB_GROUPS.map((group) => (
+        {tabGroups.map((group) => (
           <button
             key={group.key}
             type="button"
@@ -1040,7 +1069,12 @@ export default function OwnerPanel({
 
           <AuthMethodsCard onChanged={onConfigChanged} />
 
-          <ExperimentsCard onChanged={onConfigChanged} />
+          <ExperimentsCard
+            onChanged={() => {
+              onConfigChanged();
+              void refreshCoachContour();
+            }}
+          />
 
           <section className="account-card">
             <div className="account-card-head">
@@ -1534,6 +1568,7 @@ export default function OwnerPanel({
       {tab === 'codes' && <ActivationCodesPanel />}
       {tab === 'funnel' && <FunnelAnalyticsPanel />}
       {tab === 'promotion' && <PromotionPanel />}
+      {tab === 'coaches' && coachContourEnabled && <CoachContourPanel />}
       {tab === 'publish' && <PublicationsPanel />}
       {tab === 'calendar' && <CalendarPanel />}
       {tab === 'comments' && <CommentsPanel />}

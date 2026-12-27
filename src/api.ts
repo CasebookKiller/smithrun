@@ -302,6 +302,7 @@ export interface AppConfig {
   proPlansEnabled?: boolean;
   telegramLandingEnabled?: boolean;
   aboutPageEnabled?: boolean;
+  coachContourEnabled?: boolean;
 }
 
 export interface AboutSection {
@@ -3728,6 +3729,7 @@ export const api = {
       trialEnabled: boolean;
       telegramLandingEnabled: boolean;
       aboutPageEnabled: boolean;
+      coachContourEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -3741,6 +3743,7 @@ export const api = {
     trialEnabled?: boolean;
     telegramLandingEnabled?: boolean;
     aboutPageEnabled?: boolean;
+    coachContourEnabled?: boolean;
     authPasswordEnabled?: boolean;
     authYandexEnabled?: boolean;
     authVkEnabled?: boolean;
@@ -3754,6 +3757,7 @@ export const api = {
       trialEnabled: boolean;
       telegramLandingEnabled: boolean;
       aboutPageEnabled: boolean;
+      coachContourEnabled: boolean;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
