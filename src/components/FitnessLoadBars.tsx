@@ -194,9 +194,9 @@ export default function FitnessLoadBars({
                   x2={x(selectedIndex)}
                   y1={padTop}
                   y2={baseY}
-                  stroke="rgba(255,255,255,0.5)"
-                  strokeDasharray="3 3"
-                  strokeWidth="1"
+                  stroke="rgba(255,255,255,0.55)"
+                  strokeDasharray="4 3"
+                  strokeWidth="1.2"
                   vectorEffect="non-scaling-stroke"
                   pointerEvents="none"
                 />

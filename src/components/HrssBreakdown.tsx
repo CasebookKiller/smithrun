@@ -80,6 +80,10 @@ function HrChart({
     .join(' ');
   const refColor = isHrss ? '#f1c675' : '#ff7a7a';
   const refLabel = isHrss ? `LTHR ${reference}` : `HRmax ${reference}`;
+  const selectedIndex =
+    selectedId != null
+      ? points.findIndex((run) => run.trackId === selectedId)
+      : -1;
 
   return (
     <>
@@ -130,6 +134,19 @@ function HrChart({
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
         />
+        {selectedIndex >= 0 && (
+          <line
+            x1={x(selectedIndex)}
+            x2={x(selectedIndex)}
+            y1={padTop}
+            y2={H - padBottom}
+            stroke="rgba(255,255,255,0.55)"
+            strokeWidth="1.2"
+            strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        )}
         {points.map((run, index) => {
           const selected = selectedId === run.trackId;
           return (
@@ -206,6 +223,10 @@ function BarsChart({
   const baseY = H - padBottom;
   const y = (value: number) =>
     baseY - (value / scaleMax) * (H - padTop - padBottom);
+  const selectedIndex =
+    selectedId != null
+      ? runs.findIndex((run) => run.trackId === selectedId)
+      : -1;
 
   return (
     <svg
@@ -268,6 +289,19 @@ function BarsChart({
           </rect>
         );
       })}
+      {selectedIndex >= 0 && (
+        <line
+          x1={x(selectedIndex)}
+          x2={x(selectedIndex)}
+          y1={padTop}
+          y2={baseY}
+          stroke="rgba(255,255,255,0.55)"
+          strokeWidth="1.2"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+        />
+      )}
     </svg>
   );
 }
