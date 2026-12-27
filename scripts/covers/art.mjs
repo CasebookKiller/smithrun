@@ -1242,6 +1242,12 @@ export function art(kind, palette = PALETTES.dark) {
         ${stroke('M28 186 C110 180 156 188 214 198 C270 208 330 192 372 174', C.goldSoft, 5)}
         ${dot(196, 92, 9, C.goldSoft)}${dot(372, 42, 8, C.gold)}
         ${ln(24, 82, 376, 82, C.muted, 2, 'stroke-dasharray="7 9"')}`;
+    case 'monotony':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${[0,1,2,3,4,5,6].map((i) => rc(26 + i * 50, 196 - (i === 5 ? 96 : 74), 30, i === 5 ? 96 : 74, 8, i === 5 ? C.gold : C.line)).join('')}
+        ${ln(20, 96, 380, 96, C.goldSoft, 4, 'stroke-dasharray="10 10"')}
+        ${dot(200, 62, 10, C.goldSoft)}`;
     case 'news':
     default:
       return `
@@ -1396,6 +1402,7 @@ export const ART_KEYWORDS = {
   load_ratio: 'acwr, ramp rate, monotony, нагрузка, перегрузка, баланс',
   fuel_bottle: 'питание, углеводы, электролиты, вода, гель, марафон, длинная',
   biomech: 'биомеханика, физиология, локомоция, минети, энергозатраты, рельеф, бег',
+  monotony: 'monotony, монотонность, strain, фостер, нагрузка, rpe, восстановление',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

@@ -2153,6 +2153,19 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "carl-foster",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Карл Фостер",
+      "subtitle": "Монотонность, strain и нагрузка без догадок",
+      "art": "monotony",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }

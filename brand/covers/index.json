@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T06:26:48.722Z",
+  "generatedAt": "2026-12-27T06:54:16.264Z",
   "source": "public/images/social",
-  "count": 143,
+  "count": 144,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -168,6 +168,15 @@
     {
       "slug": "brett-toresdahl",
       "title": "Бретт Торесдал: 12 недель силовой подготовки перед марафоном",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "carl-foster",
+      "title": "Карл Фостер: монотонность, strain и нагрузка без догадок",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
