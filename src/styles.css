@@ -24339,6 +24339,9 @@ a.race-public-item:hover {
 .calc-splits-table { max-height: 280px; overflow: auto; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; }
 .calc-split-row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 0.5rem; padding: 0.35rem 0.6rem; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 0.82rem; }
 .calc-split-head { position: sticky; top: 0; background: #171c26; color: #8b93a7; font-size: 0.72rem; }
+.calc-proj-row { grid-template-columns: 1fr 1fr; }
+.calc-proj-row.is-current { background: rgba(232, 168, 56, 0.08); }
+.calc-proj-row.is-current span { color: #e8a838; font-weight: 600; }
 .calc-main a,
 .calc-note a,
 .calc-links a {

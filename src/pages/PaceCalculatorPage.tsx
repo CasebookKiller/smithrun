@@ -93,19 +93,15 @@ export default function PaceCalculatorPage({
   const totalTime = paceSecValue > 0 && km > 0 ? paceSecValue * km : null;
   const totalPace = km > 0 && timeSec > 0 ? timeSec / km : null;
 
-  const splits = useMemo(() => {
+  const projections = useMemo(() => {
     const base = lastEdited === 'time' ? totalPace : paceSecValue > 0 ? paceSecValue : null;
-    if (!base || !(km > 0)) return [];
-    const rows: Array<{ km: number; time: number; cumulative: number }> = [];
-    const whole = Math.floor(km);
-    for (let i = 1; i <= Math.min(whole, 50); i += 1) {
-      rows.push({ km: i, time: base, cumulative: base * i });
-    }
-    if (whole < km && rows.length < 50) {
-      rows.push({ km: km, time: base * (km - whole), cumulative: base * km });
-    }
-    return rows;
-  }, [km, lastEdited, paceSecValue, totalPace]);
+    if (!base) return [];
+    return PRESETS.map((p) => ({
+      km: p.km,
+      label: p.label,
+      time: base * p.km,
+    }));
+  }, [lastEdited, paceSecValue, totalPace]);
 
   const updateTime = (next: { h?: string; m?: string; s?: string }) => {
     const h = next.h ?? hours;
@@ -322,20 +318,23 @@ export default function PaceCalculatorPage({
             </div>
           </div>
 
-          {splits.length > 0 && (
+          {projections.length > 0 && (
             <div className="calc-splits">
-              <div className="calc-splits-title">Сплиты по километрам</div>
-              <div className="calc-splits-table" role="region" aria-label="Сплиты" tabIndex={0}>
-                <div className="calc-split-row calc-split-head">
-                  <span>Км</span>
-                  <span>Отрезок</span>
-                  <span>Накопленно</span>
+              <div className="calc-splits-title">Время на других дистанциях в этом темпе</div>
+              <div className="calc-splits-table" role="region" aria-label="Время на дистанциях" tabIndex={0}>
+                <div className="calc-split-row calc-split-head calc-proj-row">
+                  <span>Дистанция</span>
+                  <span>Время</span>
                 </div>
-                {splits.map((row) => (
-                  <div className="calc-split-row" key={row.km}>
-                    <span>{Number.isInteger(row.km) ? row.km : row.km.toFixed(1).replace('.', ',')}</span>
-                    <span>{clockText(row.time)}</span>
-                    <b>{clockText(row.cumulative)}</b>
+                {projections.map((row) => (
+                  <div
+                    className={`calc-split-row calc-proj-row${
+                      Math.abs(km - row.km) < 0.01 ? ' is-current' : ''
+                    }`}
+                    key={row.km}
+                  >
+                    <span>{row.label} км</span>
+                    <b>{clockText(row.time)}</b>
                   </div>
                 ))}
               </div>
