@@ -781,9 +781,9 @@ export default function TrainingPage({
                 [
                   ['summary', 'Сводка'],
                   ['load', 'Нагрузка'],
-                  ['totals', 'Итоги'],
                   ['form', 'Форма'],
                   ['efforts', 'Отрезки и темпы'],
+                  ['totals', 'Итоги'],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -805,6 +805,7 @@ export default function TrainingPage({
               <AnalysisSummary
                 onOpenForm={() => setAnalysisSection('form')}
                 onOpenLoad={() => setAnalysisSection('load')}
+                onOpenTotals={() => setAnalysisSection('totals')}
               />
             )}
             {analysisSection === 'load' && (

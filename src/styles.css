@@ -21769,6 +21769,11 @@ html.max-miniapp .knowledge-page {
   cursor: pointer;
 }
 
+
+.analysis-summary-all {
+  margin-top: 0.75rem;
+}
+
 .analysis-more-btn:hover {
   color: #f1c675;
 }
