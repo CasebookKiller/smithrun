@@ -357,12 +357,12 @@ export default function HrssBreakdown({ data }: { data: FitnessData }) {
             selectedId={selectedId}
             onSelect={toggle}
             ariaLabel="Длительность пробежек в часах"
-            color="rgba(127, 179, 255, 0.72)"
-            activeColor="#9cc4ff"
+            color="rgba(95, 211, 166, 0.72)"
+            activeColor="#86e0bd"
           />
           <div className="hrss-chart-legend">
             <span>
-              <i style={{ background: '#7fb3ff' }} /> длительность пробежки
+              <i style={{ background: '#5fd3a6' }} /> длительность пробежки
             </span>
           </div>
         </div>
