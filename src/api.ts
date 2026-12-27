@@ -1382,6 +1382,22 @@ export interface FitnessPoint {
   rampRate: number;
 }
 
+export interface FitnessRunPoint {
+  trackId: string;
+  date: string;
+  name: string | null;
+  durationMin: number;
+  avgHr: number | null;
+  lthr: number;
+  restingHr: number;
+  maxHr: number;
+  trainingLoad: number;
+  trimp: number;
+  intensity: number | null;
+  relativeImpulse: number | null;
+  zoneTimes: number[] | null;
+}
+
 export interface FitnessData {
   ok: true;
   model: string;
@@ -1397,6 +1413,7 @@ export interface FitnessData {
   };
   current: FitnessPoint | null;
   series: FitnessPoint[];
+  runs?: FitnessRunPoint[];
   summary: {
     runs: number;
     totalLoad: number;

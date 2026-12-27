@@ -18587,6 +18587,89 @@ html.max-miniapp .knowledge-page {
   color: #8b93a7;
 }
 
+.hrss-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(10, 13, 19, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hrss-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.hrss-chart-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .hrss-chart-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hrss-chart-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e7e9ee;
+}
+
+.hrss-chart-title span:last-child {
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+
+.hrss-chart-svg {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.hrss-chart-svg--short {
+  height: 88px;
+}
+
+.hrss-point {
+  cursor: pointer;
+}
+
+.hrss-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+
+.hrss-chart-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.hrss-empty {
+  padding: 0.3rem 0;
+  font-size: 0.76rem;
+  color: #8b93a7;
+}
+
 /* Развёрнутый интерактивный график нагрузки (FitnessLoadChart) */
 .fitness-load-dialog {
   max-height: 92vh;
