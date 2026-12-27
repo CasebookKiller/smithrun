@@ -46,6 +46,7 @@ export default function FitnessPanel({
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState(90);
   const [loadMetric, setLoadMetric] = useState<LoadMetric>('hrss');
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const load = useCallback(async (range = days) => {
     setLoading(true);
@@ -171,8 +172,15 @@ export default function FitnessPanel({
               series={data.series}
               metric={loadMetric}
               onMetricChange={setLoadMetric}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
             />
-            <HrssBreakdown data={data} metric={loadMetric} />
+            <HrssBreakdown
+              data={data}
+              metric={loadMetric}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+            />
 
             <div className="fitness-summary-row">
               <span>

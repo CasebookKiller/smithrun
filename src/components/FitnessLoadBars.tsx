@@ -3,7 +3,7 @@
 // Диаграмма дневной нагрузки под графиком формы: отдельно показывает
 // HRSS (основа CTL/ATL) и TRIMP для сравнения.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import type { FitnessPoint } from '../api';
 import { fmtDay, fmtShort } from '../lib/format';
@@ -18,16 +18,15 @@ export default function FitnessLoadBars({
   series,
   metric,
   onMetricChange,
+  selectedDate,
+  onSelectDate,
 }: {
   series: FitnessPoint[];
   metric: LoadMetric;
   onMetricChange: (metric: LoadMetric) => void;
+  selectedDate: string | null;
+  onSelectDate: (date: string | null) => void;
 }) {
-  const [selected, setSelected] = useState<number | null>(null);
-
-  useEffect(() => {
-    setSelected(null);
-  }, [metric, series.length, series[series.length - 1]?.date]);
 
   const values = useMemo(
     () =>
@@ -46,10 +45,12 @@ export default function FitnessLoadBars({
     .slice(-7)
     .reduce((sum, point) => sum + point.value, 0);
   const activeDays = values.filter((point) => point.value > 0).length;
+  const selectedIndex =
+    selectedDate != null
+      ? values.findIndex((point) => point.date === selectedDate)
+      : -1;
   const selectedPoint =
-    selected != null && selected >= 0 && selected < n
-      ? values[selected]
-      : null;
+    selectedIndex >= 0 && selectedIndex < n ? values[selectedIndex] : null;
 
   if (n < 2) return null;
 
@@ -155,9 +156,14 @@ export default function FitnessLoadBars({
                 vectorEffect="non-scaling-stroke"
               />
               {values.map((point, index) => {
-                if (point.value <= 0) return null;
-                const isSelected = selected === index;
-                const height = Math.max(1, baseY - y(point.value));
+                if (point.value <= 0) {
+                  if (selectedIndex !== index) return null;
+                }
+                const isSelected = selectedIndex === index;
+                const height =
+                  point.value > 0
+                    ? Math.max(1, baseY - y(point.value))
+                    : 1;
                 return (
                   <rect
                     key={point.date}
@@ -168,13 +174,11 @@ export default function FitnessLoadBars({
                     rx={Math.min(2, barW / 2)}
                     fill={isSelected ? fillActive : fill}
                     stroke={isSelected ? '#ffffff' : 'none'}
-                    strokeWidth={isSelected ? 1 : 0}
+                    strokeWidth={isSelected ? 1.5 : 0}
                     vectorEffect="non-scaling-stroke"
                     className="fitness-bars-rect"
                     onClick={() =>
-                      setSelected((current) =>
-                        current === index ? null : index
-                      )
+                      onSelectDate(selectedDate === point.date ? null : point.date)
                     }
                   >
                     <title>
@@ -184,13 +188,13 @@ export default function FitnessLoadBars({
                   </rect>
                 );
               })}
-              {selected != null && selected >= 0 && selected < n && (
+              {selectedIndex >= 0 && selectedIndex < n && (
                 <line
-                  x1={x(selected)}
-                  x2={x(selected)}
+                  x1={x(selectedIndex)}
+                  x2={x(selectedIndex)}
                   y1={padTop}
                   y2={baseY}
-                  stroke="rgba(255,255,255,0.36)"
+                  stroke="rgba(255,255,255,0.5)"
                   strokeDasharray="3 3"
                   strokeWidth="1"
                   vectorEffect="non-scaling-stroke"
@@ -214,10 +218,10 @@ export default function FitnessLoadBars({
               {metric === 'hrss' ? (
                 <>
                   <span>
-                    CTL <b>{num(series[selected!].ctl)}</b>
+                    CTL <b>{num(series[selectedIndex].ctl)}</b>
                   </span>
                   <span>
-                    ATL <b>{num(series[selected!].atl)}</b>
+                    ATL <b>{num(series[selectedIndex].atl)}</b>
                   </span>
                 </>
               ) : null}

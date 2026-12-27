@@ -4,7 +4,7 @@
 // в расчёте. Переключатель HRSS/TRIMP синхронизирован с диаграммой дневной
 // нагрузки выше: для HRSS показываем нормировку на LTHR, для TRIMP — f(HR).
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import type { FitnessData, FitnessRunPoint } from '../api';
 import type { LoadMetric } from './FitnessLoadBars';
@@ -41,7 +41,7 @@ function HrChart({
   thresholds: FitnessData['thresholds'];
   mode: LoadMetric;
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (run: FitnessRunPoint) => void;
 }) {
   const points = runs.filter((run) => run.avgHr != null);
   if (points.length === 0) {
@@ -143,7 +143,7 @@ function HrChart({
               strokeWidth={selected ? 1 : 0}
               vectorEffect="non-scaling-stroke"
               className="hrss-point"
-              onClick={() => onSelect(run.trackId)}
+              onClick={() => onSelect(run)}
             >
               <title>
                 {fmtDay(run.date)}: пульс {run.avgHr} · {refLabel} ·{' '}
@@ -185,7 +185,7 @@ function BarsChart({
   values: Array<number | null>;
   maxValue: number;
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (run: FitnessRunPoint) => void;
   ariaLabel: string;
   thresholdPct?: number;
   color: string;
@@ -260,7 +260,7 @@ function BarsChart({
             strokeWidth={selected ? 1 : 0}
             vectorEffect="non-scaling-stroke"
             className="fitness-bars-rect"
-            onClick={() => onSelect(run.trackId)}
+            onClick={() => onSelect(run)}
           >
             <title>
               {fmtDay(run.date)}: {num(value)}
@@ -275,9 +275,13 @@ function BarsChart({
 export default function HrssBreakdown({
   data,
   metric,
+  selectedDate,
+  onSelectDate,
 }: {
   data: FitnessData;
   metric: LoadMetric;
+  selectedDate: string | null;
+  onSelectDate: (date: string | null) => void;
 }) {
   const runs = useMemo(
     () =>
@@ -286,15 +290,18 @@ export default function HrssBreakdown({
       ),
     [data.runs]
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (runs.length === 0) return null;
 
   const isHrss = metric === 'hrss';
   const metricLabel = isHrss ? 'HRSS' : 'TRIMP';
-  const toggle = (id: string) =>
-    setSelectedId((current) => (current === id ? null : id));
-  const selectedRun = runs.find((run) => run.trackId === selectedId) ?? null;
+  const selectedRun =
+    selectedDate != null
+      ? runs.find((run) => run.date === selectedDate) ?? null
+      : null;
+  const selectedId = selectedRun?.trackId ?? null;
+  const toggle = (run: FitnessRunPoint) =>
+    onSelectDate(selectedDate === run.date ? null : run.date);
 
   const hrRuns = runs.filter((run) => run.avgHr != null);
   const hours = runs.map((run) => run.durationMin / 60);
