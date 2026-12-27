@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T19:25:49.843Z",
+  "generatedAt": "2026-12-27T04:52:23.396Z",
   "source": "public/images/social",
-  "count": 134,
+  "count": 142,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -22,6 +22,15 @@
       "tallLight": false
     },
     {
+      "slug": "acwr-ramp-rate-monotony",
+      "title": "ACWR, ramp rate и monotony",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "agent-i-plan",
       "title": "Агент и план: собрать неделю, сдвинуть тренировки, адаптироваться к жизни",
       "topic": "OpenCode / MCP / API",
@@ -32,7 +41,7 @@
     },
     {
       "slug": "aleksey-reunkov",
-      "title": "Алексей Реунков|14-й на Олимпиаде",
+      "title": "Алексей Реунков: 14-й на Олимпиаде-2012 и бронза ЧЕ-2014",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -211,6 +220,15 @@
       "tallLight": false
     },
     {
+      "slug": "ctl-atl-tsb",
+      "title": "CTL, ATL и TSB: окна 42 и 7 дней",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "decoupling",
       "title": "Decoupling — кардиальный дрейф",
       "topic": "Другие",
@@ -239,7 +257,7 @@
     },
     {
       "slug": "dmitriy-safronov",
-      "title": "Дмитрий Сафронов|Бронза ЧЕ-2010",
+      "title": "Дмитрий Сафронов: бронза чемпионата Европы и 2:09:35 в Лондоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -283,6 +301,15 @@
       "tallLight": false
     },
     {
+      "slug": "eluid-kipchoge",
+      "title": "Элиуд Кипчоге",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "emil-zatopek",
       "title": "Эмиль Затопек: «Чешский локомотив» и три золота Хельсинки-1952",
       "topic": "Другие",
@@ -293,7 +320,25 @@
     },
     {
       "slug": "feodosiy-vanin",
-      "title": "Феодосий Ванин|Рекорд 1942 года",
+      "title": "Феодосий Ванин: 14 титулов и забег 1942 года",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "gap-i-relef",
+      "title": "GAP и рельеф: темп в горку и на равнине",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "garmin-coros-polar-suunto-apple-watch",
+      "title": "Garmin, COROS, Polar, Suunto или Apple Watch",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -364,6 +409,15 @@
       "tallLight": false
     },
     {
+      "slug": "hrss-i-trimp",
+      "title": "HRSS и TRIMP: как пульс превращается в нагрузку",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "hrv",
       "title": "HRV — вариабельность сердечного ритма",
       "topic": "Другие",
@@ -410,7 +464,7 @@
     },
     {
       "slug": "iskander-yadgarov",
-      "title": "Искандер Ядгаров|Программист-марафонец",
+      "title": "Искандер Ядгаров: программист, победивший Московский марафон",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -509,7 +563,7 @@
     },
     {
       "slug": "kashapov-450-km-v-nedelyu",
-      "title": "450 км в неделю|Что известно",
+      "title": "450 км в неделю: что известно об объёмах Равиля Кашапова",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -519,6 +573,15 @@
     {
       "slug": "kazanskiy-marafon",
       "title": "Казанский марафон: весенний старт в Татарстане и его особенности",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "kelvin-kiptum",
+      "title": "Келвин Киптум",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -554,7 +617,7 @@
     },
     {
       "slug": "leonid-moseev",
-      "title": "Леонид Мосеев|Чемпион Европы",
+      "title": "Леонид Мосеев: чемпион Европы-1978 в марафоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -672,6 +735,15 @@
     {
       "slug": "pitanie-bega-novichka",
       "title": "Питание до и после пробежки: что есть без лишних схем",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "pitanie-na-dlinnoy-i-marafone",
+      "title": "Питание на длинной и марафоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -815,7 +887,7 @@
     },
     {
       "slug": "raisa-smekhnova",
-      "title": "Раиса Смехнова|Бронза ЧМ-1983",
+      "title": "Раиса Смехнова: кросс, марафон и рекорды СССР",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -833,7 +905,7 @@
     },
     {
       "slug": "ravil-kashapov",
-      "title": "Равиль Кашапов|Олимпиец и 450 км",
+      "title": "Равиль Кашапов: олимпиец Сеула-1988 и 450 км в неделю",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -896,7 +968,7 @@
     },
     {
       "slug": "satymkul-dzhumanazarov",
-      "title": "Сатымкул Джуманазаров|Бронза Москвы-1980",
+      "title": "Сатымкул Джуманазаров: бронза олимпийского марафона-1980",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -914,7 +986,7 @@
     },
     {
       "slug": "sergey-popov",
-      "title": "Сергей Попов|Рекорд 1958 года",
+      "title": "Сергей Попов: чемпион Европы-1958 и рекорд 2:15:17",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -995,7 +1067,7 @@
     },
     {
       "slug": "stepan-kiselev",
-      "title": "Степан Киселёв|Двукратный чемпион",
+      "title": "Степан Киселёв: двукратный чемпион России в марафоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -1040,7 +1112,7 @@
     },
     {
       "slug": "tatyana-arkhipova",
-      "title": "Татьяна Архипова|Бронза Лондона-2012",
+      "title": "Татьяна Архипова: от стипльчеза к олимпийской бронзе в марафоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -1130,7 +1202,7 @@
     },
     {
       "slug": "valentina-egorova",
-      "title": "Валентина Егорова|Золото Барселоны",
+      "title": "Валентина Егорова: олимпийское золото Барселоны-1992 в марафоне",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -1148,7 +1220,7 @@
     },
     {
       "slug": "viktor-baykov",
-      "title": "Виктор Байков|Четыре титула",
+      "title": "Виктор Байков: четыре титула СССР и бронза Европы-1962",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,

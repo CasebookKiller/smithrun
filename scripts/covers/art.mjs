@@ -1181,6 +1181,60 @@ export function art(kind, palette = PALETTES.dark) {
         ${dot(356, 48, 9, C.goldSoft)}
         <text x="300" y="140" text-anchor="middle" fill="${C.gold}" font-family="'Roboto Condensed', 'Roboto', sans-serif" font-size="42" font-weight="700">450</text>
         <text x="300" y="172" text-anchor="middle" fill="${C.goldSoft}" font-family="'Roboto', sans-serif" font-size="17" font-weight="600">км/нед</text>`;
+    case 'hrss_bars':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${[70, 48, 120, 80, 102, 58, 88].map((h, i) => rc(34 + i * 48, 196 - h, 30, h, 8, i === 2 ? C.gold : C.goldSoft, i === 2 ? 'opacity="0.82"' : 'opacity="0.32"')).join('')}
+        ${stroke('M14 170 C70 162 110 132 160 138 C220 146 252 74 316 92 C344 100 366 118 388 112', C.gold, 7)}
+        ${dot(160, 138, 8, C.goldSoft)}`;
+    case 'form_waves':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M12 176 C84 168 120 104 196 98 C264 92 310 66 388 52', C.gold, 8)}
+        ${stroke('M12 186 C90 160 120 150 190 132 C250 116 300 142 388 118', C.goldSoft, 5)}
+        ${ln(212, 62, 212, 188, C.muted, 3, 'stroke-dasharray="8 10"')}
+        ${dot(212, 96, 10, C.goldSoft)}`;
+    case 'slope_prof':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M18 188 L106 120 L166 142 L246 70 L310 108 L382 52', C.gold, 8)}
+        ${stroke('M18 196 L382 196', C.muted, 3, 'stroke-dasharray="8 10"')}
+        ${[106, 246, 382].map((x, i) => dot(x, [120, 70, 52][i], 8, i === 2 ? C.goldSoft : C.gold)).join('')}`;
+    case 'sport_watch':
+      return `
+        ${rc(146, 18, 108, 58, 18, C.line)}
+        ${rc(146, 156, 108, 58, 18, C.line)}
+        ${rc(116, 58, 168, 112, 30, C.card, `stroke="${C.gold}" stroke-width="6"`)}
+        ${stroke('M144 116 H166 L178 94 L194 138 L208 108 H258', C.goldSoft, 5)}
+        ${dot(200, 58, 5, C.gold)}`;
+    case 'olympic_gold':
+      return `
+        ${stroke('M150 32 L200 76 L250 32', C.goldSoft, 8)}
+        <circle cx="200" cy="128" r="62" fill="${C.card}" stroke="${C.gold}" stroke-width="8"/>
+        <circle cx="200" cy="128" r="44" fill="none" stroke="${C.goldSoft}" stroke-width="3" stroke-dasharray="8 8"/>
+        ${stroke('M200 92 L212 116 L238 120 L219 138 L224 164 L200 151 L176 164 L181 138 L162 120 L188 116 Z', C.gold, 5)}`;
+    case 'marathon_road':
+      return `
+        ${stroke('M12 196 H388', C.line, 3)}
+        ${stroke('M70 196 L164 64 M330 196 L236 64', C.muted, 4)}
+        ${stroke('M200 196 V160 M200 142 V112 M200 94 V64', C.gold, 7, 'stroke-dasharray="14 14"')}
+        ${ln(176, 64, 224, 64, C.goldSoft, 7)}
+        ${dot(200, 64, 11, C.gold)}`;
+    case 'load_ratio':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        <path d="M70 160 A130 130 0 0 1 330 160" fill="none" stroke="${C.line}" stroke-width="18" stroke-linecap="round"/>
+        <path d="M70 160 A130 130 0 0 1 148 42" fill="none" stroke="${C.goldSoft}" stroke-width="18" stroke-linecap="round"/>
+        <path d="M190 30 A130 130 0 0 1 250 38" fill="none" stroke="${C.gold}" stroke-width="18" stroke-linecap="round"/>
+        ${ln(200, 160, 282, 82, C.gold, 8)}
+        ${dot(200, 160, 15, C.goldSoft)}`;
+    case 'fuel_bottle':
+      return `
+        ${rc(150, 58, 100, 144, 24, C.card, `stroke="${C.gold}" stroke-width="6"`)}
+        ${rc(168, 28, 64, 32, 10, C.gold)}
+        ${stroke('M168 116 H232 M168 146 H232', C.goldSoft, 6)}
+        ${rc(286, 148, 52, 52, 12, C.goldSoft, 'opacity="0.45"')}
+        ${dot(88, 92, 16, C.goldSoft)}${dot(108, 126, 9, C.muted)}`;
     case 'news':
     default:
       return `
@@ -1326,6 +1380,14 @@ export const ART_KEYWORDS = {
   ai_prompt: 'как просить ии, промпт, контекст, уточнения, проверка фактов',
   ai_everyday: 'ии в повседневных задачах, неделя, покупки, документы, поездка',
   ai_mistakes: 'ошибки ии, безопасность, галлюцинации, проверка, нельзя доверять',
+  hrss_bars: 'hrss, trimp, нагрузка, пульс, интервалы, кардио',
+  form_waves: 'ctl, atl, tsb, форма, усталость, баланс, окна',
+  slope_prof: 'gap, рельеф, горки, уклон, темп, профиль',
+  sport_watch: 'часы, garmin, coros, polar, suunto, apple watch, обзор, гаджет',
+  olympic_gold: 'кипчоге, олимпиада, медаль, марафон, кения, рекорд',
+  marathon_road: 'киптум, марафон, дорога, финиш, рекорд, кения',
+  load_ratio: 'acwr, ramp rate, monotony, нагрузка, перегрузка, баланс',
+  fuel_bottle: 'питание, углеводы, электролиты, вода, гель, марафон, длинная',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

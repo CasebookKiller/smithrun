@@ -2036,6 +2036,110 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "hrss-i-trimp",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "HRSS и TRIMP: как пульс превращается в нагрузку",
+      "subtitle": "Почему час на пороге — около 100 баллов",
+      "art": "hrss_bars",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "ctl-atl-tsb",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "CTL, ATL и TSB: окна 42 и 7 дней",
+      "subtitle": "Форма, усталость и баланс без магии",
+      "art": "form_waves",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "gap-i-relef",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "GAP и рельеф: темп в горку и на равнине",
+      "subtitle": "Как работает поправка и где она врёт",
+      "art": "slope_prof",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "garmin-coros-polar-suunto-apple-watch",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Garmin, COROS, Polar, Suunto или Apple Watch",
+      "subtitle": "Что выбрать бегуну по задачам",
+      "art": "sport_watch",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "eluid-kipchoge",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Элиуд Кипчоге",
+      "subtitle": "Два золота, 1:59 и рекорды марафона",
+      "art": "olympic_gold",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "kelvin-kiptum",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Келвин Киптум",
+      "subtitle": "2:00:35 и три марафона без поражений",
+      "art": "marathon_road",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "acwr-ramp-rate-monotony",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "ACWR, ramp rate и monotony",
+      "subtitle": "Три способа не перегрузиться",
+      "art": "load_ratio",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "pitanie-na-dlinnoy-i-marafone",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Питание на длинной и марафоне",
+      "subtitle": "Углеводы, электролиты и желудок",
+      "art": "fuel_bottle",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
