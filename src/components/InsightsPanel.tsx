@@ -169,10 +169,6 @@ function InsightRadar({
       0
     ) / n;
   const avgColor = scoreColor(avgScore);
-  const gradId = `insights-radar-grad-${components
-    .map((item) => item.key)
-    .join('-')
-    .replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const summary = components
     .map((item) => `${SHORT_INSIGHT_LABELS[item.key] ?? item.label}: ${item.score}`)
     .join(', ');
@@ -185,21 +181,6 @@ function InsightRadar({
         role="img"
         aria-label={`Радар показателей: ${summary}`}
       >
-        <defs>
-          <linearGradient id={gradId} x1="0" y1="1" x2="1" y2="0">
-            <stop
-              offset="0%"
-              stopColor={scoreColor(avgScore - 22)}
-              stopOpacity="0.34"
-            />
-            <stop offset="50%" stopColor={avgColor} stopOpacity="0.4" />
-            <stop
-              offset="100%"
-              stopColor={scoreColor(avgScore + 22)}
-              stopOpacity="0.42"
-            />
-          </linearGradient>
-        </defs>
         {[0.25, 0.5, 0.75, 1].map((ratio) => (
           <polygon
             key={ratio}
@@ -231,7 +212,7 @@ function InsightRadar({
         })}
         <polygon
           points={scorePolygon}
-          fill={`url(#${gradId})`}
+          fill={scoreColor(avgScore, 0.32)}
           stroke={avgColor}
           strokeWidth="1.8"
           strokeLinejoin="round"
@@ -451,10 +432,7 @@ export default function InsightsPanel({
                       <div className="insights-bar-track">
                         <div
                           className="insights-bar-fill"
-                          style={{
-                            width: `${Math.max(2, item.score)}%`,
-                            background: `linear-gradient(90deg, ${scoreColor(item.score - 18)}, ${scoreColor(item.score)})`,
-                          }}
+                          style={{ width: `${Math.max(2, item.score)}%` }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
@@ -540,10 +518,7 @@ export default function InsightsPanel({
                       <div className="insights-bar-track">
                         <div
                           className="insights-bar-fill"
-                          style={{
-                            width: `${Math.max(2, item.score)}%`,
-                            background: `linear-gradient(90deg, ${scoreColor(item.score - 18)}, ${scoreColor(item.score)})`,
-                          }}
+                          style={{ width: `${Math.max(2, item.score)}%` }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
