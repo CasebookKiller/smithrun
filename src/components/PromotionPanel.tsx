@@ -152,6 +152,28 @@ export default function PromotionPanel() {
               ))}
             </div>
           )}
+          {m.pages && m.pages.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <div className="account-hint" style={{ marginBottom: 4 }}>Страницы: визиты / пользователи / отказы</div>
+              {m.pages.slice(0, 8).map((p) => (
+                <div key={p.path} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '2px 0', fontSize: 13 }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.path}</span>
+                  <b style={{ whiteSpace: 'nowrap' }}>{num(p.visits)} / {num(p.users)} / {pct(p.bounceRate)}</b>
+                </div>
+              ))}
+            </div>
+          )}
+          {m.searchPages && m.searchPages.length > 0 && (
+            <div style={{ marginTop: 8 }}>
+              <div className="account-hint" style={{ marginBottom: 4 }}>Из поиска</div>
+              {m.searchPages.slice(0, 6).map((p) => (
+                <div key={p.path} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '2px 0', fontSize: 13 }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.path}</span>
+                  <b>{num(p.visits)} / {num(p.users)}</b>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -201,6 +223,17 @@ export default function PromotionPanel() {
                 <div><b>{num(g.clicks)}</b><span>Клики</span></div>
                 <div><b>{pct(g.ctr)}</b><span>CTR</span></div>
               </div>
+              {g.topPages && g.topPages.length > 0 && (
+                <div style={{ marginTop: 8 }}>
+                  <div className="account-hint" style={{ marginBottom: 4 }}>Страницы</div>
+                  {g.topPages.slice(0, 5).map((p) => (
+                    <div key={p.page} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '2px 0', fontSize: 13 }}>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.page.replace('https://smthrun.ru', '') || '/'}</span>
+                      <b style={{ whiteSpace: 'nowrap' }}>{p.impressions} / {p.clicks}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
               {g.topQueries.length > 0 ? (
                 <div style={{ marginTop: 8 }}>
                   {g.topQueries.slice(0, 6).map((q) => (

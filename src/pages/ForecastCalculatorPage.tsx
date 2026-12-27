@@ -3,7 +3,7 @@
 // Публичный калькулятор прогноза времени: известный результат + целевая
 // дистанция → ориентир по VDOT и Riegel с честным диапазоном.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { InputText } from 'primereact/inputtext';
 
 import { useSeo } from '../lib/seo';
@@ -11,6 +11,7 @@ import { learnPath, withBase } from '../lib/router';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { fmtSec } from '../lib/format';
+import { metrikaGoal } from '../lib/metrica';
 
 const PRESETS = [
   { km: 5, label: '5' },
@@ -97,6 +98,10 @@ export default function ForecastCalculatorPage({
   onRegister?: () => void;
   onBack: () => void;
 }) {
+  useEffect(() => {
+    metrikaGoal('calc_forecast_open');
+  }, []);
+
   const [fromDistance, setFromDistance] = useState('10');
   const [hours, setHours] = useState('0');
   const [minutes, setMinutes] = useState('45');
@@ -319,11 +324,11 @@ export default function ForecastCalculatorPage({
           </div>
           <div className="calc-app-actions">
             {authenticated ? (
-              <button type="button" className="calc-app-primary" onClick={onBack}>Открыть приложение</button>
+              <button type="button" className="calc-app-primary" onClick={() => { metrikaGoal('calc_cta_open_app'); onBack(); }}>Открыть приложение</button>
             ) : (
               <>
-                <button type="button" className="calc-app-primary" onClick={onRegister ?? onLogin}>Начать бесплатно</button>
-                <button type="button" className="calc-app-secondary" onClick={onLogin}>Войти</button>
+                <button type="button" className="calc-app-primary" onClick={() => { metrikaGoal('calc_cta_register'); (onRegister ?? onLogin)(); }}>Начать бесплатно</button>
+                <button type="button" className="calc-app-secondary" onClick={() => { metrikaGoal('calc_cta_login'); onLogin(); }}>Войти</button>
               </>
             )}
             <a href={withBase('/tariffs')}>Тарифы</a>

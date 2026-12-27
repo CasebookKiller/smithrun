@@ -3,7 +3,7 @@
 // Публичный VDOT-калькулятор: результат на дистанции → VDOT по Дэниелсу,
 // эквивалентные результаты и ориентировочные тренировочные темпы.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { InputText } from 'primereact/inputtext';
 
 import { useSeo } from '../lib/seo';
@@ -11,6 +11,7 @@ import { learnPath, withBase } from '../lib/router';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { fmtSec } from '../lib/format';
+import { metrikaGoal } from '../lib/metrica';
 
 const PRESETS = [
   { km: 3, label: '3' },
@@ -124,6 +125,10 @@ export default function VdotCalculatorPage({
   onRegister?: () => void;
   onBack: () => void;
 }) {
+  useEffect(() => {
+    metrikaGoal('calc_vdot_open');
+  }, []);
+
   const [distance, setDistance] = useState('10');
   const [hours, setHours] = useState('0');
   const [minutes, setMinutes] = useState('45');
@@ -368,11 +373,11 @@ export default function VdotCalculatorPage({
           </div>
           <div className="calc-app-actions">
             {authenticated ? (
-              <button type="button" className="calc-app-primary" onClick={onBack}>Открыть приложение</button>
+              <button type="button" className="calc-app-primary" onClick={() => { metrikaGoal('calc_cta_open_app'); onBack(); }}>Открыть приложение</button>
             ) : (
               <>
-                <button type="button" className="calc-app-primary" onClick={onRegister ?? onLogin}>Начать бесплатно</button>
-                <button type="button" className="calc-app-secondary" onClick={onLogin}>Войти</button>
+                <button type="button" className="calc-app-primary" onClick={() => { metrikaGoal('calc_cta_register'); (onRegister ?? onLogin)(); }}>Начать бесплатно</button>
+                <button type="button" className="calc-app-secondary" onClick={() => { metrikaGoal('calc_cta_login'); onLogin(); }}>Войти</button>
               </>
             )}
             <a href={withBase('/tariffs')}>Тарифы</a>

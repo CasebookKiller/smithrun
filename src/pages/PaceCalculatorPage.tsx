@@ -3,7 +3,7 @@
 // Публичный калькулятор темпа и времени бега: дистанция + время ↔ темп.
 // Без регистрации; ведёт в знания и приложение.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { InputText } from 'primereact/inputtext';
 
 import { useSeo } from '../lib/seo';
@@ -11,6 +11,7 @@ import { learnPath, withBase } from '../lib/router';
 import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { fmtSec } from '../lib/format';
+import { metrikaGoal } from '../lib/metrica';
 
 const PRESETS = [
   { km: 5, label: '5' },
@@ -80,6 +81,10 @@ export default function PaceCalculatorPage({
   onRegister?: () => void;
   onBack: () => void;
 }) {
+  useEffect(() => {
+    metrikaGoal('calc_pace_open');
+  }, []);
+
   const [distance, setDistance] = useState('10');
   const [hours, setHours] = useState('0');
   const [minutes, setMinutes] = useState('55');
@@ -388,7 +393,7 @@ export default function PaceCalculatorPage({
                 <button
                   type="button"
                   className="calc-app-primary"
-                  onClick={onRegister ?? onLogin}
+                  onClick={() => { metrikaGoal('calc_cta_register'); (onRegister ?? onLogin)(); }}
                 >
                   Начать бесплатно
                 </button>

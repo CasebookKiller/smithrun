@@ -2982,6 +2982,14 @@ export interface PromotionAnalytics {
     visits: number | null;
     users: number | null;
     sources: Array<{ source: string; visits: number }>;
+    pages?: Array<{
+      path: string;
+      visits: number;
+      users: number;
+      bounceRate: number;
+      pageDepth: number;
+    }>;
+    searchPages?: Array<{ path: string; visits: number; users: number }>;
     error?: string;
   };
   webmaster?: {
@@ -3008,6 +3016,13 @@ export interface PromotionAnalytics {
     position: number | null;
     topQueries: Array<{
       query: string;
+      clicks: number;
+      impressions: number;
+      ctr: number;
+      position: number;
+    }>;
+    topPages?: Array<{
+      page: string;
       clicks: number;
       impressions: number;
       ctr: number;

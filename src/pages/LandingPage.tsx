@@ -22,6 +22,7 @@ import {
   onboardingCopy,
 } from '../lib/onboardingVariant';
 import { useSeo } from '../lib/seo';
+import { metrikaGoal } from '../lib/metrica';
 import { fmtShort } from '../lib/format';
 
 const FAQ_ITEMS = [
@@ -185,6 +186,7 @@ export default function LandingPage({
   };
 
   const openWaitlist = () => {
+    metrikaGoal('landing_cta_click');
     setWaitlistStep(0);
     setWaitlistNotice(null);
     setWaitlistError(null);
@@ -407,7 +409,7 @@ export default function LandingPage({
           <a href={learnPath(null, 'term')}>Энциклопедия</a>
           <a href={withBase('/races')}>Забеги</a>
         </nav>
-        <button type="button" className="landing-login" onClick={onLogin}>
+        <button type="button" className="landing-login" onClick={() => { metrikaGoal('landing_login_click'); onLogin(); }}>
           <AppIcon name="login" size={17} />
           <span>Войти</span>
         </button>
@@ -435,7 +437,7 @@ export default function LandingPage({
                 />
                 <span>{primaryCta}</span>
               </Button>
-              <Button severity="secondary" outlined onClick={onLogin}>
+              <Button severity="secondary" outlined onClick={() => { metrikaGoal('landing_login_click'); onLogin(); }}>
                 <AppIcon name="login" size={18} />
                 <span>Войти</span>
               </Button>
@@ -444,7 +446,7 @@ export default function LandingPage({
               <button
                 type="button"
                 className="landing-hero-invite"
-                onClick={onRegister}
+                onClick={() => { metrikaGoal('landing_register_click'); onRegister(); }}
               >
                 У меня есть приглашение
               </button>
@@ -503,7 +505,7 @@ export default function LandingPage({
               />
               <span>{primaryCta}</span>
             </Button>
-            <Button text onClick={onLogin}>
+            <Button text onClick={() => { metrikaGoal('landing_login_click'); onLogin(); }}>
               Уже есть аккаунт? Войти
             </Button>
           </div>
