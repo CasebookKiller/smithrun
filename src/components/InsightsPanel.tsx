@@ -143,20 +143,27 @@ function InsightRadar({
       y: cy + Math.sin(angle) * R * ratio,
     };
   };
-  const polygon = (ratio: number) =>
-    components
-      .map((_, index) => {
-        const p = point(index, ratio);
-        return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-      })
-      .join(' ');
-  const scorePolygon = components
-    .map((item, index) => {
-      const ratio = Math.max(0, Math.min(100, item.score)) / 100;
-      const p = point(index, ratio);
-      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-    })
-    .join(' ');
+  const scorePoints = components.map((item, index) => {
+    const ratio = Math.max(0, Math.min(100, item.score)) / 100;
+    return point(index, ratio);
+  });
+  const smoothPath = (() => {
+    const tension = 0.72;
+    const p0 = scorePoints[0];
+    let d = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`;
+    for (let i = 0; i < n; i += 1) {
+      const prev = scorePoints[(i - 1 + n) % n];
+      const cur = scorePoints[i];
+      const next = scorePoints[(i + 1) % n];
+      const after = scorePoints[(i + 2) % n];
+      const c1x = cur.x + ((next.x - prev.x) * tension) / 6;
+      const c1y = cur.y + ((next.y - prev.y) * tension) / 6;
+      const c2x = next.x - ((after.x - cur.x) * tension) / 6;
+      const c2y = next.y - ((after.y - cur.y) * tension) / 6;
+      d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+    }
+    return `${d} Z`;
+  })();
   const avgScore =
     components.reduce(
       (sum, item) =>
@@ -181,16 +188,18 @@ function InsightRadar({
         aria-label={`Радар показателей: ${summary}`}
       >
         {[0.25, 0.5, 0.75, 1].map((ratio) => (
-          <polygon
+          <circle
             key={ratio}
-            points={polygon(ratio)}
+            cx={cx}
+            cy={cy}
+            r={R * ratio}
             fill="none"
             stroke={
               ratio === 1
-                ? 'rgba(255,255,255,0.16)'
-                : 'rgba(255,255,255,0.07)'
+                ? 'rgba(255,255,255,0.12)'
+                : 'rgba(255,255,255,0.06)'
             }
-            strokeWidth="1"
+            strokeWidth="4.5"
             vectorEffect="non-scaling-stroke"
           />
         ))}
@@ -203,18 +212,19 @@ function InsightRadar({
               y1={cy}
               x2={p.x}
               y2={p.y}
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth="1"
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth="2.2"
               vectorEffect="non-scaling-stroke"
             />
           );
         })}
-        <polygon
-          points={scorePolygon}
-          fill={scoreColor(avgScore, 0.32)}
+        <path
+          d={smoothPath}
+          fill={scoreColor(avgScore, 0.34)}
           stroke={avgColor}
-          strokeWidth="1.8"
+          strokeWidth="2"
           strokeLinejoin="round"
+          strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
         {components.map((item, index) => {
@@ -237,10 +247,10 @@ function InsightRadar({
               <circle
                 cx={p.x}
                 cy={p.y}
-                r="3.4"
+                r="2.6"
                 fill={avgColor}
                 stroke="#12161f"
-                strokeWidth="1"
+                strokeWidth="0.8"
                 vectorEffect="non-scaling-stroke"
               >
                 <title>
