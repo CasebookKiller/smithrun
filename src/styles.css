@@ -24307,13 +24307,16 @@ a.race-public-item:hover {
 }
 .calc-distance-field {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.72rem;
-  color: #8b93a7;
-  margin-left: auto;
+  flex: 0 0 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #aeb5c4;
+  margin-left: 0;
+  margin-top: 0.15rem;
 }
-.calc-distance-field input { width: 100px; }
+.calc-distance-field input { width: 110px; }
 .calc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
