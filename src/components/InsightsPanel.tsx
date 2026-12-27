@@ -391,7 +391,10 @@ export default function InsightsPanel({
                   <div className="insights-kicker">Готовность к марафону</div>
                   <h3>Готовность к старту</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{ color: scoreColor(shape.score) }}
+                >
                   <b>{shape.score}</b>
                   <span>/100</span>
                 </div>
@@ -466,7 +469,15 @@ export default function InsightsPanel({
                   <div className="insights-kicker">Форма и восстановление</div>
                   <h3>Форма и готовность</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{
+                    color:
+                      status.readiness.score == null
+                        ? undefined
+                        : scoreColor(status.readiness.score),
+                  }}
+                >
                   <b>
                     {status.readiness.score == null
                       ? '—'
