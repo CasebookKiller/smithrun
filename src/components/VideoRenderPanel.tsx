@@ -69,6 +69,8 @@ export default function VideoRenderPanel() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [queueBusy, setQueueBusy] = useState<string | null>(null);
+  const [queueNotice, setQueueNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -161,6 +163,32 @@ export default function VideoRenderPanel() {
     }
   };
 
+  const queuePublication = async (
+    job: UnifiedVideoJob,
+    videoUrl: string
+  ) => {
+    if (job.source !== 'studio') return;
+    setQueueBusy(`${job.id}:${videoUrl}`);
+    setQueueNotice(null);
+    setError(null);
+    try {
+      const res = await api.adminOwnerStudioQueuePublication(job.id, {
+        videoUrl,
+      });
+      const okCount = res.items.filter((item) => item.approvalSent).length;
+      setQueueNotice(
+        `Поставлено на согласование: ${res.items.length} канал(ов), уведомлений отправлено: ${okCount}. Проверьте календарь и Telegram-бот.`
+      );
+    } catch (err) {
+      setError(
+        'Не удалось поставить ролик в очередь: ' +
+          ((err as Error).message || 'ошибка')
+      );
+    } finally {
+      setQueueBusy(null);
+    }
+  };
+
   const deleteJob = async (job: UnifiedVideoJob) => {
     setBusy(job.id);
     setError(null);
@@ -181,6 +209,7 @@ export default function VideoRenderPanel() {
   return (
     <div className="video-panel">
       {error && <div className="timeline-error">{error}</div>}
+      {queueNotice && <div className="prep-hint">{queueNotice}</div>}
 
       <section className="account-card">
         <div className="account-card-head">
@@ -363,6 +392,21 @@ export default function VideoRenderPanel() {
                               }
                               onClick={() => void copyVideoUrl(video.url)}
                             />
+                            {job.source === 'studio' && (
+                              <Button
+                                size="small"
+                                outlined
+                                icon="pi pi-send"
+                                label="В очередь на согласование"
+                                loading={
+                                  queueBusy === `${job.id}:${video.url}`
+                                }
+                                disabled={queueBusy != null}
+                                onClick={() =>
+                                  void queuePublication(job, video.url)
+                                }
+                              />
+                            )}
                             {video.posterUrl && (
                               <a
                                 href={video.posterUrl}

@@ -24,6 +24,33 @@ import {
 import { useSeo } from '../lib/seo';
 import { fmtShort } from '../lib/format';
 
+const FAQ_ITEMS = [
+  {
+    q: 'Что такое СмитРан?',
+    a: 'СмитРан — беговой сервис для аналитики и подготовки к стартам: собирает пробежки из часов и приложений, показывает форму и нагрузку, считает прогноз времени и помогает строить план. Это не социальная сеть и не замена Strava.',
+  },
+  {
+    q: 'Какие часы и приложения поддерживаются?',
+    a: 'Garmin, COROS, Polar, Suunto, Zepp и Intervals.icu; Apple Watch — через HealthFit или Intervals.icu. Также можно загрузить файлы FIT, GPX и TCX.',
+  },
+  {
+    q: 'Сколько стоит СмитРан?',
+    a: 'Есть бесплатный тариф «Старт» с дневником, синхронизацией и базовым прогнозом. «СмитРан Про» добавляет расширенные планы, ИИ-разбор, глубокую аналитику и API/MCP. Актуальные условия — на странице «Тарифы».',
+  },
+  {
+    q: 'Как считается прогноз времени?',
+    a: 'По вашим пробежкам: модель учитывает GAP и рельеф, пульс, свежесть, качество усилий, погодную поправку и проверяет себя на прошлых данных. Поэтому показывается интервал, а не одна гарантированная цифра.',
+  },
+  {
+    q: 'Есть ли API и MCP для агентов?',
+    a: 'Да. В «СмитРан Про» доступен личный API с токенами и MCP-сервер для OpenCode, Claude Code, Cursor и других клиентов. Документация — в разделе «Разработчикам».',
+  },
+  {
+    q: 'Можно ли перенести уже накопленную историю?',
+    a: 'Да: через Intervals.icu, файлы FIT/GPX/TCX или HealthFit для Apple Watch. Инструкции по подключению собраны в разделе «Знания».',
+  },
+];
+
 const WATCH_OPTIONS = [
   { value: 'garmin', label: 'Garmin' },
   { value: 'polar', label: 'Polar' },
@@ -317,6 +344,15 @@ export default function LandingPage({
         name: brand,
         url: 'https://smthrun.ru/',
         inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ_ITEMS.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
       },
     ],
   });
@@ -926,6 +962,22 @@ export default function LandingPage({
         </div>
         )}
       </Dialog>
+
+            <section className="landing-faq" aria-labelledby="landing-faq-title">
+        <div className="landing-kicker">Частые вопросы</div>
+        <h2 id="landing-faq-title">О СмитРан коротко</h2>
+        <div className="landing-faq-list">
+          {FAQ_ITEMS.map((item) => (
+            <details className="landing-faq-item" key={item.q}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+          <p className="landing-faq-more">
+            Ещё вопросы — в <a href={learnPath(null, 'article')}>статьях и энциклопедии</a>.
+          </p>
+        </div>
+      </section>
 
       <footer className="landing-footer">
         <span>

@@ -24237,3 +24237,40 @@ a.race-public-item:hover {
 .social-switch-row .social-switch-text {
   flex: 1 1 auto;
 }
+
+
+/* FAQ на лендинге */
+.landing-faq {
+  max-width: 1080px;
+  margin: 2rem auto 0;
+  padding: 0 1rem;
+}
+.landing-faq h2 {
+  margin: 0.2rem 0 0.9rem;
+  font-size: 1.35rem;
+}
+.landing-faq-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.landing-faq-item {
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.landing-faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #e7e9ee;
+}
+.landing-faq-item p {
+  margin: 0.5rem 0 0;
+  color: #c3c8d4;
+  line-height: 1.55;
+}
+.landing-faq-more {
+  margin: 0.4rem 0 0;
+  color: #8b93a7;
+  font-size: 0.85rem;
+}

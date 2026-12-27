@@ -5170,6 +5170,27 @@ export const api = {
       { method: 'DELETE' }
     );
   },
+  async adminOwnerStudioQueuePublication(
+    id: string,
+    payload: { videoUrl?: string; text?: string; scheduledAt?: string } = {}
+  ) {
+    return request<{
+      ok: true;
+      items: Array<{
+        id: string;
+        channelId: string;
+        channelPlatform: string;
+        status: string;
+        approvalStatus: string;
+        approvalSent: boolean;
+        approvalError: string | null;
+      }>;
+      scheduledAt: string;
+    }>(`/admin/owner-studio/videos/${encodeURIComponent(id)}/publication`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
   async adminSocialVkAutopost() {
     return request<VkAutopostOverview>('/admin/social/vk/autopost');
   },
