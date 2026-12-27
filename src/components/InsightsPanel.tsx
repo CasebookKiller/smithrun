@@ -146,7 +146,17 @@ function InsightRadar({
     })
     .join(' ');
   const colorFor = (score: number) =>
-    score >= 70 ? '#f1c675' : score >= 50 ? '#e8a838' : '#ff8f8f';
+    score >= 80
+      ? '#7fe0a8'
+      : score >= 65
+        ? '#f1c675'
+        : score >= 50
+          ? '#f59e0b'
+          : '#ff6b6b';
+  const gradId = `insights-radar-grad-${components
+    .map((item) => item.key)
+    .join('-')
+    .replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const summary = components
     .map((item) => `${SHORT_INSIGHT_LABELS[item.key] ?? item.label}: ${item.score}`)
     .join(', ');
@@ -159,6 +169,14 @@ function InsightRadar({
         role="img"
         aria-label={`Радар показателей: ${summary}`}
       >
+        <defs>
+          <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ff6b6b" stopOpacity="0.38" />
+            <stop offset="45%" stopColor="#f59e0b" stopOpacity="0.36" />
+            <stop offset="70%" stopColor="#f1c675" stopOpacity="0.36" />
+            <stop offset="100%" stopColor="#7fe0a8" stopOpacity="0.42" />
+          </radialGradient>
+        </defs>
         {[0.25, 0.5, 0.75, 1].map((ratio) => (
           <polygon
             key={ratio}
@@ -190,8 +208,8 @@ function InsightRadar({
         })}
         <polygon
           points={scorePolygon}
-          fill="rgba(232, 168, 56, 0.22)"
-          stroke="#f1c675"
+          fill={`url(#${gradId})`}
+          stroke="rgba(255,255,255,0.35)"
           strokeWidth="1.7"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -240,6 +258,7 @@ function InsightRadar({
                 y={scoreY}
                 textAnchor={anchor}
                 className="insights-radar-score"
+                style={{ fill: colorFor(item.score) }}
               >
                 {item.score}
               </text>
@@ -409,7 +428,10 @@ export default function InsightsPanel({
                       <div className="insights-bar-track">
                         <div
                           className="insights-bar-fill"
-                          style={{ width: `${Math.max(2, item.score)}%` }}
+                          style={{
+                            width: `${Math.max(2, item.score)}%`,
+                            backgroundSize: `${10000 / Math.max(2, item.score)}% 100%`,
+                          }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
@@ -494,10 +516,11 @@ export default function InsightsPanel({
                       </div>
                       <div className="insights-bar-track">
                         <div
-                          className={`insights-bar-fill${
-                            item.score < 50 ? ' is-low' : ''
-                          }`}
-                          style={{ width: `${Math.max(2, item.score)}%` }}
+                          className="insights-bar-fill"
+                          style={{
+                            width: `${Math.max(2, item.score)}%`,
+                            backgroundSize: `${10000 / Math.max(2, item.score)}% 100%`,
+                          }}
                         />
                       </div>
                       <div className="insights-bar-detail">{item.detail}</div>
