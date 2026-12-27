@@ -13,10 +13,10 @@ import BrandLogo from '../components/BrandLogo';
 import { fmtSec } from '../lib/format';
 
 const PRESETS = [
-  { km: 5, label: '5 км' },
-  { km: 10, label: '10 км' },
-  { km: 21.1, label: 'Полумарафон' },
-  { km: 42.2, label: 'Марафон' },
+  { km: 5, label: '5' },
+  { km: 10, label: '10' },
+  { km: 21.1, label: '21.1' },
+  { km: 42.2, label: '42.2' },
 ];
 
 const FAQ = [

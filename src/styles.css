@@ -24339,8 +24339,23 @@ a.race-public-item:hover {
 .calc-splits-table { max-height: 280px; overflow: auto; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; }
 .calc-split-row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 0.5rem; padding: 0.35rem 0.6rem; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 0.82rem; }
 .calc-split-head { position: sticky; top: 0; background: #171c26; color: #8b93a7; font-size: 0.72rem; }
+.calc-main a,
+.calc-note a,
+.calc-links a {
+  color: #e8a838;
+  text-decoration: underline dashed rgba(232, 168, 56, 0.62);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.calc-main a:hover,
+.calc-note a:hover,
+.calc-links a:hover {
+  color: #f2c579;
+  text-decoration-style: solid;
+}
 .calc-note { margin-top: 1rem; color: #aeb5c4; font-size: 0.88rem; line-height: 1.55; }
 .calc-links { margin-top: 1rem; font-size: 0.88rem; }
+.calc-presets .prep-chip { min-width: 2.8rem; justify-content: center; }
 @media (max-width: 560px) {
   .calc-result { grid-template-columns: 1fr; }
   .calc-distance-field { margin-left: 0; }
