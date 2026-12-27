@@ -348,7 +348,7 @@ export default function InsightsPanel({
               aria-pressed={viewMode === 'bars'}
               onClick={() => changeView('bars')}
             >
-              Линейно
+              Бары
             </button>
             <button
               type="button"
