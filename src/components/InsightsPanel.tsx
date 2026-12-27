@@ -183,10 +183,27 @@ function InsightRadar({
     <div className="insights-radar-wrap">
       <svg
         viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="xMidYMid meet"
         className="insights-radar-svg"
         role="img"
         aria-label={`Радар показателей: ${summary}`}
+        shapeRendering="geometricPrecision"
       >
+        {components.map((item, index) => {
+          const p = point(index, 1);
+          return (
+            <line
+              key={item.key}
+              x1={cx}
+              y1={cy}
+              x2={p.x}
+              y2={p.y}
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth="2.2"
+              vectorEffect="non-scaling-stroke"
+            />
+          );
+        })}
         {[0.25, 0.5, 0.75, 1].map((ratio) => (
           <circle
             key={ratio}
@@ -203,21 +220,6 @@ function InsightRadar({
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        {components.map((item, index) => {
-          const p = point(index, 1);
-          return (
-            <line
-              key={item.key}
-              x1={cx}
-              y1={cy}
-              x2={p.x}
-              y2={p.y}
-              stroke="rgba(255,255,255,0.14)"
-              strokeWidth="2.2"
-              vectorEffect="non-scaling-stroke"
-            />
-          );
-        })}
         <path
           d={smoothPath}
           fill={scoreColor(avgScore, 0.34)}
