@@ -34,16 +34,6 @@ function formStatus(tsb: number): { label: string; tone: string } {
   return { label: 'глубоко уставший', tone: 'bad' };
 }
 
-function fmtDuration(sec: number): string {
-  const s = Math.max(0, Math.round(sec));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = s % 60;
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
-    : `${m}:${String(ss).padStart(2, '0')}`;
-}
-
 export default function FitnessPanel({
   refreshKey = 0,
 }: {
@@ -104,13 +94,6 @@ export default function FitnessPanel({
   if (!data) return null;
   const current = data.current;
   const status = current ? formStatus(current.tsb) : null;
-  const zones = data.thresholds.hrZones;
-  const zoneLabel = (index: number): string => {
-    if (index === 0) return `< ${zones[0]}`;
-    if (index === zones.length - 1) return `≥ ${zones[zones.length - 2]}`;
-    return `${zones[index - 1]}–${zones[index]}`;
-  };
-
   return (
     <section className="prep-panel prep-panel-static fitness-panel">
       <div className="prep-panel-body">
@@ -275,40 +258,6 @@ export default function FitnessPanel({
             тренировок.
           </div>
         )}
-
-        <div className="fitness-section">
-          <div className="fitness-section-head">
-            <span>Пороги и зоны пульса</span>
-            <span className="fitness-muted">
-              {data.thresholds.sources.lthr === 'estimate'
-                ? 'LTHR оценён как 90% от ЧСС макс — уточните в профиле'
-                : 'взяты из профиля / Intervals'}
-            </span>
-          </div>
-          <div className="fitness-thresholds">
-            <span className="fitness-threshold">
-              LTHR <b>{data.thresholds.lthr}</b>
-            </span>
-            <span className="fitness-threshold">
-              ЧСС макс <b>{data.thresholds.maxHr}</b>
-            </span>
-            <span className="fitness-threshold">
-              Пульс покоя <b>{data.thresholds.restingHr}</b>
-            </span>
-            {data.thresholds.thresholdPaceSec != null && (
-              <span className="fitness-threshold">
-                Порог темпа <b>{fmtDuration(data.thresholds.thresholdPaceSec)}/км</b>
-              </span>
-            )}
-          </div>
-          <div className="fitness-zones">
-            {zones.map((bound, index) => (
-              <span key={`${index}-${bound}`} className="fitness-zone">
-                Зона {index + 1}: {zoneLabel(index)}
-              </span>
-            ))}
-          </div>
-        </div>
 
         {loading && data && (
           <div className="fitness-sync">

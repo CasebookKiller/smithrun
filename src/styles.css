@@ -18843,6 +18843,55 @@ html.max-miniapp .knowledge-page {
   white-space: nowrap;
 }
 
+.hr-zones {
+  gap: 0.4rem;
+}
+
+.hr-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.hr-zone b {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.hr-zone--1 {
+  color: #9cc4ff;
+  border-color: rgba(127, 179, 255, 0.5);
+  background: rgba(127, 179, 255, 0.12);
+}
+
+.hr-zone--2 {
+  color: #86e0bd;
+  border-color: rgba(95, 211, 166, 0.5);
+  background: rgba(95, 211, 166, 0.12);
+}
+
+.hr-zone--3 {
+  color: #f3cf8d;
+  border-color: rgba(241, 198, 117, 0.5);
+  background: rgba(241, 198, 117, 0.12);
+}
+
+.hr-zone--4 {
+  color: #ffb58a;
+  border-color: rgba(255, 159, 107, 0.5);
+  background: rgba(255, 159, 107, 0.12);
+}
+
+.hr-zone--5 {
+  color: #ff9c9c;
+  border-color: rgba(255, 122, 122, 0.5);
+  background: rgba(255, 122, 122, 0.12);
+}
+
+
 .fitness-runs {
   display: flex;
   flex-direction: column;

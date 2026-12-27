@@ -7,6 +7,7 @@ import { Button } from 'primereact/button';
 
 import {
   api,
+  type FitnessData,
   type GlobalPlan,
   type MorningReadiness,
   type SavedPlan,
@@ -14,6 +15,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import PlanBoard from '../components/PlanBoard';
+import HrZonesInfo from '../components/HrZonesInfo';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 import { learnPath } from '../lib/router';
 
@@ -170,6 +172,7 @@ export function GlobalPlanView({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedPlan | null>(null);
   const [morning, setMorning] = useState<MorningReadiness | null>(null);
+  const [hrThresholds, setHrThresholds] = useState<FitnessData['thresholds'] | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
   const [revising, setRevising] = useState(false);
   const [revisionNotice, setRevisionNotice] = useState<string | null>(null);
@@ -178,15 +181,17 @@ export function GlobalPlanView({
     setLoading(true);
     setError(null);
     try {
-      const [res, savedRes, morningRes] = await Promise.all([
+      const [res, savedRes, morningRes, fitnessRes] = await Promise.all([
         api.globalPlan(),
         api.trainingPlan().catch(() => null),
         api.trainingMorning().catch(() => null),
+        api.trainingFitness(30).catch(() => null),
       ]);
       const savedPlan = savedRes?.plan ?? null;
       setPlan(mergeCurrentWeek(res.plan, savedPlan?.plan ?? null));
       setSaved(savedPlan);
       setMorning(morningRes?.readiness ?? null);
+      setHrThresholds(fitnessRes?.thresholds ?? null);
     } catch (err) {
       const code = (err as Error).message;
       setError(
@@ -608,6 +613,8 @@ export function GlobalPlanView({
                 />
               </div>
             </section>
+
+            {hrThresholds && <HrZonesInfo thresholds={hrThresholds} />}
 
                 {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
                   .filter((quality) => qualityHint(quality))
