@@ -227,8 +227,8 @@ export default function TrainingPage({
   );
   const resolveTab = (requested: TrainingTab | null): TrainingTab => {
     if (!requested) return 'plan';
-    // Старые ссылки: «Нагрузка» → «Пробежки», «Лучшие»/«Итоги» → «Анализ».
-    if (requested === 'fitness') return 'runs';
+    // «Нагрузка», «Лучшие»/«Итоги» открываются в «Анализе».
+    if (requested === 'fitness') return canSeeAnalytics ? 'stats' : 'plan';
     if (requested === 'best' || requested === 'totals') {
       return canSeeAnalytics ? 'stats' : 'plan';
     }
@@ -254,6 +254,7 @@ export default function TrainingPage({
       setTab(resolveTab(initialTab));
       if (initialTab === 'totals') setAnalysisSection('totals');
       else if (initialTab === 'best') setAnalysisSection('efforts');
+      else if (initialTab === 'fitness') setAnalysisSection('load');
       else if (initialTab === 'stats') setAnalysisSection('summary');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -266,7 +267,9 @@ export default function TrainingPage({
       ? 'totals'
       : initialTab === 'best'
         ? 'efforts'
-        : 'summary'
+        : initialTab === 'fitness'
+          ? 'load'
+          : 'summary'
   );
 
   useEffect(() => {
