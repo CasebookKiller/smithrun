@@ -213,7 +213,7 @@ const knowledgeHeader = `<header class="landing-header">
   <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
