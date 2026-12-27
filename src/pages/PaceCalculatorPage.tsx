@@ -422,6 +422,7 @@ export default function PaceCalculatorPage({
         <p className="calc-links">
           <a href={learnPath('temp-i-puls-elity')}>Темп и пульс элиты</a> ·{' '}
           <a href={learnPath('gap-i-relef')}>GAP и рельеф</a> ·{' '}
+          <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a> ·{' '}
           <a href={learnPath('kak-stroitsya-plan-k-startu')}>Как строится план</a>
         </p>
       </main>

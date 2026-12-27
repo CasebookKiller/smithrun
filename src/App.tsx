@@ -8,6 +8,7 @@ import AccountPage from './pages/AccountPage';
 import RacePage from './pages/RacePage';
 import RaceCalendarPage from './pages/RaceCalendarPage';
 import PaceCalculatorPage from './pages/PaceCalculatorPage';
+import VdotCalculatorPage from './pages/VdotCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
@@ -63,6 +64,7 @@ type View =
   | 'learn'
   | 'races'
   | 'calculator'
+  | 'vdot'
   | 'privacy'
   | 'tariffs'
   | 'offer'
@@ -93,6 +95,7 @@ function viewFromLocation(): View {
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
   if (path === '/races' || path.startsWith('/races/')) return 'races';
+  if (path === '/calculators/vdot' || path.startsWith('/calculators/vdot/')) return 'vdot';
   if (path === '/calculators/pace' || path.startsWith('/calculators/')) return 'calculator';
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
   if (path === '/tariffs') return 'tariffs';
@@ -1131,6 +1134,14 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
+        ) : view === 'vdot' ? (
+          <VdotCalculatorPage
+            brand={brand}
+            authenticated={false}
+            onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
+            onBack={() => setLoginOpen(true)}
+          />
         ) : view === 'calculator' ? (
           <PaceCalculatorPage
             brand={brand}
@@ -1248,6 +1259,17 @@ export default function App() {
   if (view === 'races') {
     return (
       <RaceCalendarPage
+        brand={brand}
+        authenticated={true}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'vdot') {
+    return (
+      <VdotCalculatorPage
         brand={brand}
         authenticated={true}
         onLogin={() => undefined}

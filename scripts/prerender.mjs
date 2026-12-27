@@ -791,6 +791,35 @@ await writePage(
   })
 );
 
+const vdotFaq = [
+  ['Что такое VDOT?', 'VDOT — оценка аэробной формы по Дэниелсу: результат на соревновательной дистанции переводится в условный показатель VO2max, а по нему считаются тренировочные темпы и эквивалентные результаты на других дистанциях.'],
+  ['Насколько точны тренировочные темпы по VDOT?', 'Это ориентир, а не догма. Темпы зависят от рельефа, погоды, самочувствия и индивидуальной реакции на нагрузку. Используйте диапазоны и корректируйте по пульсу и ощущениям.'],
+  ['Можно ли вводить результат с тренировки, а не с соревнования?', 'Да, но надёжнее брать честную попытку на соревновании или контрольном старте. Тренировка с паузами и помощь партнёров могут завысить VDOT.'],
+  ['Почему для марафона эквивалент может быть оптимистичным?', 'Формула не знает вашего объёма, длинных и устойчивости. Поэтому для марафона смотрите ещё на Marathon Shape и реальный объём подготовки.'],
+];
+const vdotBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main calc-main">
+  <div class="landing-kicker">Калькулятор</div>
+  <h1>VDOT-калькулятор: темпы тренировок по Дэниелсу</h1>
+  <p class="calc-lead">Введите результат на дистанции — калькулятор посчитает VDOT, эквивалентные результаты на 5, 10, 21.1 и 42.2 км и тренировочные темпы: лёгкий, марафонский, пороговый, интервальный и повторный.</p>
+  <div class="calc-card"><p><b>Формула:</b> VO2 = −4,6 + 0,182258·v + 0,000104·v², где v — скорость в м/мин; VDOT = VO2 / процент VO2max для длительности результата.</p><p>Например, 10 км за 45:00 дают VDOT около 50,7. Тренировочные темпы по VDOT — ориентир, а не догма.</p><p><a href="${base}/calculators/vdot">Открыть интерактивный VDOT-калькулятор</a> · <a href="${base}/calculators/pace">Калькулятор темпа и времени</a> · <a href="${base}/learn/vdot">VDOT в энциклопедии</a></p></div>
+  <h2>Частые вопросы о VDOT</h2>
+  ${vdotFaq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+</main>${knowledgeFooter}</div>`;
+await writePage(
+  'calculators/vdot',
+  withHead({
+    title: 'VDOT-калькулятор: темпы тренировок по Дэниелсу — СмитРан',
+    description: 'Введите результат на дистанции — получите VDOT, эквивалентные результаты на 5, 10, 21.1 и 42.2 км и тренировочные темпы: лёгкий, марафонский, пороговый, интервальный, повторный.',
+    path: '/calculators/vdot',
+    type: 'website',
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'VDOT-калькулятор по Дэниелсу', url: `${SITE}/calculators/vdot`, applicationCategory: 'SportsApplication', operatingSystem: 'Any', inLanguage: 'ru' },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: vdotFaq.map(([q,a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+    body: vdotBody,
+  })
+);
+
 // Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
 const homeLinks = items
   .slice(0, 5)
@@ -802,7 +831,7 @@ const homeBody = `<main class="knowledge-main">
   <h1>СмитРан - план подготовки, оценка беговой формы и прогноз на забег</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
   <p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/offer">Оферта</a> · <a href="${base}/requisites">Реквизиты</a> · <a href="${base}/developers">Разработчикам</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p>
-  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a></p>
+  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a></p>
   <h2>Материалы</h2>
   <ul>${homeLinks}</ul>
   <h2>Частые вопросы</h2>
