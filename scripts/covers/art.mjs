@@ -1248,6 +1248,56 @@ export function art(kind, palette = PALETTES.dark) {
         ${[0,1,2,3,4,5,6].map((i) => rc(26 + i * 50, 196 - (i === 5 ? 96 : 74), 30, i === 5 ? 96 : 74, 8, i === 5 ? C.gold : C.line)).join('')}
         ${ln(20, 96, 380, 96, C.goldSoft, 4, 'stroke-dasharray="10 10"')}
         ${dot(200, 62, 10, C.goldSoft)}`;
+    case 'shape_arcs':
+      return `
+        <circle cx="200" cy="116" r="74" fill="none" stroke="${C.line}" stroke-width="18"/>
+        <circle cx="200" cy="116" r="74" fill="none" stroke="${C.gold}" stroke-width="18" pathLength="100" stroke-dasharray="72 28" transform="rotate(-90 200 116)" stroke-linecap="round"/>
+        <circle cx="200" cy="116" r="42" fill="none" stroke="${C.goldSoft}" stroke-width="10" pathLength="100" stroke-dasharray="45 55" transform="rotate(-90 200 116)" stroke-linecap="round"/>
+        ${dot(200, 116, 9, C.goldSoft)}`;
+    case 'ef_dual':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M18 164 C86 150 130 118 190 122 C254 126 306 88 380 72', C.gold, 7)}
+        ${stroke('M18 124 C92 116 142 94 196 100 C258 106 316 76 380 58', C.goldSoft, 4)}
+        ${ln(196, 40, 196, 190, C.muted, 2, 'stroke-dasharray="7 9"')}
+        ${dot(196, 100, 8, C.goldSoft)}`;
+    case 'weather_thermo':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M20 180 C90 176 112 142 180 136 C250 130 320 150 380 174', C.gold, 7)}
+        ${stroke('M28 72 C66 52 100 56 132 72 M54 48 C78 34 102 36 126 48', C.muted, 4)}
+        ${dot(314, 76, 26, C.goldSoft)}${ln(314, 28, 314, 50, C.gold, 4)}`;
+    case 'recovery_drop':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M20 60 C70 54 100 108 158 128 C222 150 280 164 380 176', C.gold, 8)}
+        ${stroke('M20 60 C78 54 112 84 170 100 C236 118 300 120 380 110', C.goldSoft, 4)}
+        ${dot(158, 128, 9, C.goldSoft)}${dot(380, 176, 7, C.muted)}`;
+    case 'ethiopia_sun':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        <path d="M200 146 L228 48 L244 146 Z" fill="${C.gold}" opacity="0.85"/>
+        ${stroke('M18 198 L150 140 L250 152 L382 40', C.goldSoft, 6)}
+        ${dot(382, 40, 8, C.gold)}`;
+    case 'uk_road':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M18 196 C90 180 160 172 220 132 C280 92 330 74 382 44', C.gold, 8)}
+        ${stroke('M40 78 C90 40 140 52 182 76', C.goldSoft, 5)}
+        ${dot(220, 132, 9, C.goldSoft)}${dot(382, 44, 7, C.muted)}`;
+    case 'kenya_hill':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${stroke('M18 188 L120 116 L196 150 L292 72 L382 118', C.gold, 8)}
+        ${dot(292, 72, 10, C.goldSoft)}
+        <circle cx="98" cy="58" r="30" fill="${C.gold}" opacity="0.3"/>
+        ${stroke('M98 28 V88 M68 58 H128', C.goldSoft, 4)}`;
+    case 'track_finish':
+      return `
+        ${ln(12, 196, 388, 196, C.line, 3)}
+        ${[0,1,2,3].map((i) => stroke(`M20 ${176-i*18} C110 ${128-i*18} 210 ${68-i*18} 380 ${34-i*18}`, i===1?C.gold:C.goldSoft, i===1?8:4)).join('')}
+        ${stroke('M302 24 V190', C.gold, 6)}
+        ${dot(302, 106, 9, C.goldSoft)}`;
     case 'news':
     default:
       return `
@@ -1403,6 +1453,14 @@ export const ART_KEYWORDS = {
   fuel_bottle: 'питание, углеводы, электролиты, вода, гель, марафон, длинная',
   biomech: 'биомеханика, физиология, локомоция, минети, энергозатраты, рельеф, бег',
   monotony: 'monotony, монотонность, strain, фостер, нагрузка, rpe, восстановление',
+  shape_arcs: 'marathon shape, готовность к марафону, объём, длинная, форма',
+  ef_dual: 'эффективность бега, ef, decoupling, дрейф пульса, экономичность',
+  weather_thermo: 'погода, жара, влажность, ветер, высота, темп, термометр',
+  recovery_drop: 'восстановление, интервалы, полумарафон, марафон, отдых, сон',
+  ethiopia_sun: 'гебреселассие, эфиопия, марафон, олимпиада, рекорд',
+  uk_road: 'рэдклифф, британия, лондон, марафон, рекорд, женщина',
+  kenya_hill: 'косгей, кения, чикаго, марафон, рекорд, женщина',
+  track_finish: 'мо фара, британия, олимпиада, трек, 5000, 10000, марафон',
 };
 
 export const ART_KEYS = Object.keys(ART_KEYWORDS);

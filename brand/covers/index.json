@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T06:54:16.264Z",
+  "generatedAt": "2026-12-27T07:06:38.924Z",
   "source": "public/images/social",
-  "count": 144,
+  "count": 152,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -175,6 +175,15 @@
       "tallLight": true
     },
     {
+      "slug": "brigid-kosgei",
+      "title": "Бриджит Косгей",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "carl-foster",
       "title": "Карл Фостер: монотонность, strain и нагрузка без догадок",
       "topic": "Другие",
@@ -310,6 +319,15 @@
       "tallLight": false
     },
     {
+      "slug": "effektivnost-bega-i-dreyf-pulsa",
+      "title": "Эффективность бега и дрейф пульса",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "efficiency-factor",
       "title": "Efficiency Factor (EF) — эффективность бега",
       "topic": "Другие",
@@ -366,6 +384,15 @@
     {
       "slug": "gunnar-borg",
       "title": "Гуннар Борг: шкала воспринимаемого усилия и RPE",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "haile-gebrselassie",
+      "title": "Хайле Гебреселассие",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -661,9 +688,27 @@
       "tallLight": false
     },
     {
+      "slug": "marathon-shape-chto-tyanet-ocenku-vniz",
+      "title": "Marathon Shape: что тянет оценку вниз",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "mcp-dlya-razrabotchikov",
       "title": "MCP для разработчиков: инструменты, ресурсы, промпты и скоупы",
       "topic": "OpenCode / MCP / API",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "mo-farah",
+      "title": "Мо Фара",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -724,6 +769,15 @@
       "tallLight": false
     },
     {
+      "slug": "paula-radcliffe",
+      "title": "Пола Рэдклифф",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "pervyy-razgovor-s-agentom",
       "title": "Первый разговор с агентом: недельный разбор, форма и прогноз",
       "topic": "OpenCode / MCP / API",
@@ -781,6 +835,15 @@
       "slug": "podklyuchaem-smithrun-k-opencode",
       "title": "Подключаем СмитРан к OpenCode за 5 минут",
       "topic": "OpenCode / MCP / API",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "pogoda-i-temp",
+      "title": "Погода и темп: жара, ветер, высота",
+      "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
       "tallDark": true,
@@ -1050,6 +1113,15 @@
     {
       "slug": "skolko-nedel-v-marafonskom-bloke",
       "title": "Полный цикл подготовки к марафону",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
+      "slug": "skolko-vosstanavlivatsya",
+      "title": "Сколько восстанавливаться после нагрузки",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,

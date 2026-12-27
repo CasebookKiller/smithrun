@@ -2166,6 +2166,110 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "marathon-shape-chto-tyanet-ocenku-vniz",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Marathon Shape: что тянет оценку вниз",
+      "subtitle": "Объём, длинная, темп и устойчивость",
+      "art": "shape_arcs",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "effektivnost-bega-i-dreyf-pulsa",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Эффективность бега и дрейф пульса",
+      "subtitle": "Как понять, что форма растёт",
+      "art": "ef_dual",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "pogoda-i-temp",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Погода и темп: жара, ветер, высота",
+      "subtitle": "Поправки без магии и лишних секунд",
+      "art": "weather_thermo",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "skolko-vosstanavlivatsya",
+      "kind": "article",
+      "kicker": "РАЗБОР",
+      "title": "Сколько восстанавливаться после нагрузки",
+      "subtitle": "Интервалы, полумарафон и марафон",
+      "art": "recovery_drop",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "haile-gebrselassie",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Хайле Гебреселассие",
+      "subtitle": "Император, 27 рекордов и 2:03:59",
+      "art": "ethiopia_sun",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "paula-radcliffe",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Пола Рэдклифф",
+      "subtitle": "2:15:25, которое держалось 22 года",
+      "art": "uk_road",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "brigid-kosgei",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Бриджит Косгей",
+      "subtitle": "2:14:04 и олимпийское серебро",
+      "art": "kenya_hill",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "slug": "mo-farah",
+      "kind": "person",
+      "kicker": "ЛИЧНОСТЬ",
+      "title": "Мо Фара",
+      "subtitle": "С трека — в марафон, с двумя золотыми дублями",
+      "art": "track_finish",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
