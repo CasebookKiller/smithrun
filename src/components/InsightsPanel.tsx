@@ -92,6 +92,18 @@ function ConfidenceBadge({
   );
 }
 
+function scoreColor(score: number, alpha = 1): string {
+  const s = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
+  const red = [255, 92, 92];
+  const yellow = [241, 198, 117];
+  const green = [74, 222, 128];
+  const [from, to, t] =
+    s <= 50 ? [red, yellow, s / 50] : [yellow, green, (s - 50) / 50];
+  const ch = (index: number) =>
+    Math.round(from[index] + (to[index] - from[index]) * t);
+  return `rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${alpha})`;
+}
+
 const SHORT_INSIGHT_LABELS: Record<string, string> = {
   aerobic: 'Аэробная база',
   long: 'Длинные',
@@ -145,14 +157,18 @@ function InsightRadar({
       return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
     })
     .join(' ');
-  const colorFor = (score: number) =>
-    score >= 80
-      ? '#7fe0a8'
-      : score >= 65
-        ? '#f1c675'
-        : score >= 50
-          ? '#f59e0b'
-          : '#ff6b6b';
+  const colorFor = (score: number) => scoreColor(score);
+  const avgScore =
+    components.reduce(
+      (sum, item) =>
+        sum +
+        Math.max(
+          0,
+          Math.min(100, Number.isFinite(item.score) ? item.score : 0)
+        ),
+      0
+    ) / n;
+  const avgColor = scoreColor(avgScore);
   const gradId = `insights-radar-grad-${components
     .map((item) => item.key)
     .join('-')
@@ -170,12 +186,19 @@ function InsightRadar({
         aria-label={`Радар показателей: ${summary}`}
       >
         <defs>
-          <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ff6b6b" stopOpacity="0.38" />
-            <stop offset="45%" stopColor="#f59e0b" stopOpacity="0.36" />
-            <stop offset="70%" stopColor="#f1c675" stopOpacity="0.36" />
-            <stop offset="100%" stopColor="#7fe0a8" stopOpacity="0.42" />
-          </radialGradient>
+          <linearGradient id={gradId} x1="0" y1="1" x2="1" y2="0">
+            <stop
+              offset="0%"
+              stopColor={scoreColor(avgScore - 22)}
+              stopOpacity="0.34"
+            />
+            <stop offset="50%" stopColor={avgColor} stopOpacity="0.4" />
+            <stop
+              offset="100%"
+              stopColor={scoreColor(avgScore + 22)}
+              stopOpacity="0.42"
+            />
+          </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75, 1].map((ratio) => (
           <polygon
@@ -209,8 +232,8 @@ function InsightRadar({
         <polygon
           points={scorePolygon}
           fill={`url(#${gradId})`}
-          stroke="rgba(255,255,255,0.35)"
-          strokeWidth="1.7"
+          stroke={avgColor}
+          strokeWidth="1.8"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
         />
@@ -430,7 +453,7 @@ export default function InsightsPanel({
                           className="insights-bar-fill"
                           style={{
                             width: `${Math.max(2, item.score)}%`,
-                            backgroundSize: `${10000 / Math.max(2, item.score)}% 100%`,
+                            background: `linear-gradient(90deg, ${scoreColor(item.score - 18)}, ${scoreColor(item.score)})`,
                           }}
                         />
                       </div>
@@ -519,7 +542,7 @@ export default function InsightsPanel({
                           className="insights-bar-fill"
                           style={{
                             width: `${Math.max(2, item.score)}%`,
-                            backgroundSize: `${10000 / Math.max(2, item.score)}% 100%`,
+                            background: `linear-gradient(90deg, ${scoreColor(item.score - 18)}, ${scoreColor(item.score)})`,
                           }}
                         />
                       </div>
