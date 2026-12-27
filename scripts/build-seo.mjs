@@ -59,6 +59,7 @@ if (isMirror) {
     { loc: `${SITE}/calculators/pace`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${SITE}/calculators/vdot`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${SITE}/calculators/forecast`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${SITE}/calculators/hr-zones`, priority: '0.8', changefreq: 'monthly' },
     ...(aboutEnabled
       ? [{ loc: `${SITE}/about`, priority: '0.5', changefreq: 'monthly' }]
       : []),

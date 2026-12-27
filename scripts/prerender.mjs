@@ -213,7 +213,7 @@ const knowledgeHeader = `<header class="landing-header">
   <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/calculators/hr-zones">Пульсовые зоны</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
@@ -849,6 +849,35 @@ await writePage(
   })
 );
 
+const hrFaq = [
+  ['Как рассчитать пульсовые зоны для бега?', 'Нужно знать максимальный пульс и, желательно, пульс покоя. Максимальный пульс можно оценить по формуле Танаки: 208 − 0,7 × возраст, либо взять из теста/часов. Затем зоны считаются в процентах от максимума или по резерву пульса (метод Карвонена).'],
+  ['Чем отличается метод Карвонена от метода Танака?', 'Карвонен считает зоны от резерва пульса: пульс покоя + (HRmax − пульс покоя) × процент зоны. Танака — это формула оценки максимального пульса по возрасту; зоны по ней считаются как процент от полученного максимума.'],
+  ['Какие зоны пульса использовать для лёгкого бега и интервалов?', 'Лёгкий бег обычно держат в зоне 1–2 (около 50–70% HRmax или ниже аэробного порога), а интервалы и пороговую работу — в зонах 4–5. Точные границы лучше уточнить по лактатному тесту или у тренера.'],
+  ['Это медицинская рекомендация?', 'Нет. Калькулятор даёт ориентировочные зоны по формулам. Индивидуальные реакции на пульс зависят от тренированности, здоровья, погоды и препаратов; при проблемах с сердцем или давлением нужна консультация врача.'],
+];
+const hrBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main calc-main">
+  <div class="landing-kicker">Калькулятор</div>
+  <h1>Калькулятор пульсовых зон для бега</h1>
+  <p class="calc-lead">Введите возраст, пульс покоя и максимальный пульс (или оставьте максимум пустым — посчитаем по формуле Танаки). Калькулятор покажет пять пульсовых зон по методам % HRmax, Карвонена и Танака.</p>
+  <div class="calc-card"><p>Формула Танаки для HRmax: 208 − 0,7 × возраст. Карвонен: пульс покоя + (HRmax − пульс покоя) × процент зоны. % HRmax: процент от максимального пульса. Это ориентиры, а не медицинская рекомендация.</p><p><a href="${base}/calculators/hr-zones">Открыть интерактивный калькулятор пульсовых зон</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a> · <a href="${base}/calculators/forecast">Прогноз времени</a></p></div>
+  <h2>Частые вопросы о пульсовых зонах</h2>
+  ${hrFaq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+</main>${knowledgeFooter}</div>`;
+await writePage(
+  'calculators/hr-zones',
+  withHead({
+    title: 'Калькулятор пульсовых зон для бега — СмитРан',
+    description: 'Рассчитайте пульсовые зоны для бега по возрасту, пульсу покоя и максимальному пульсу: методы Карвонена, Танака и % от HRmax. Таблица 5 зон и пояснения.',
+    path: '/calculators/hr-zones',
+    type: 'website',
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Калькулятор пульсовых зон для бега', url: `${SITE}/calculators/hr-zones`, applicationCategory: 'SportsApplication', operatingSystem: 'Any', inLanguage: 'ru' },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: hrFaq.map(([q,a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+    body: hrBody,
+  })
+);
+
 // Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
 const homeLinks = items
   .slice(0, 5)
@@ -860,7 +889,7 @@ const homeBody = `<main class="knowledge-main">
   <h1>СмитРан - план подготовки, оценка беговой формы и прогноз на забег</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
   <p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/offer">Оферта</a> · <a href="${base}/requisites">Реквизиты</a> · <a href="${base}/developers">Разработчикам</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p>
-  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a> · <a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/calculators/forecast">Прогноз времени</a></p>
+  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a> · <a href="${base}/calculators/forecast">Прогноз времени</a> · <a href="${base}/calculators/hr-zones">Пульсовые зоны</a></p>
   <h2>Материалы</h2>
   <ul>${homeLinks}</ul>
   <h2>Частые вопросы</h2>

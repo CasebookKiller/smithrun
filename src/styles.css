@@ -24648,6 +24648,63 @@ a.race-public-item:hover {
 .calc-note { margin-top: 1rem; color: #aeb5c4; font-size: 0.88rem; line-height: 1.55; }
 .calc-links { margin-top: 1rem; font-size: 0.88rem; }
 .calc-presets .prep-chip { min-width: 2.8rem; justify-content: center; }
+.calc-hr-inputs .p-inputtext { width: 100%; }
+.calc-hr-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+.calc-hr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.calc-hr-table th,
+.calc-hr-table td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: nowrap;
+}
+.calc-hr-table thead th {
+  position: sticky;
+  top: 0;
+  background: #171c26;
+  color: #8b93a7;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.calc-hr-table tbody th {
+  font-weight: 500;
+  color: #c3c8d4;
+  white-space: normal;
+  min-width: 190px;
+}
+.calc-hr-table tbody th b {
+  color: #f2f4f8;
+}
+.calc-hr-table td {
+  color: #eef1f7;
+  font-variant-numeric: tabular-nums;
+}
+.calc-hr-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+@media (max-width: 560px) {
+  .calc-hr-table th,
+  .calc-hr-table td {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.75rem;
+  }
+  .calc-hr-table tbody th {
+    min-width: 150px;
+  }
+}
 @media (max-width: 560px) {
   .calc-result { grid-template-columns: 1fr; }
   .calc-distance-field { margin-left: 0; }

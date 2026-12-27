@@ -400,6 +400,7 @@ export default function VdotCalculatorPage({
         <p className="calc-links">
           <a href={withBase('/calculators/pace')}>Калькулятор темпа и времени</a> ·{' '}
           <a href={withBase('/calculators/forecast')}>Прогноз времени</a> ·{' '}
+          <a href={withBase('/calculators/hr-zones')}>Пульсовые зоны</a> ·{' '}
           <a href={learnPath('vdot')}>VDOT в энциклопедии</a> ·{' '}
           <a href={learnPath('jack-daniels')}>Джек Дэниелс</a>
         </p>
