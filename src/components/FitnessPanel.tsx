@@ -13,6 +13,7 @@ import {
 } from '../api';
 import LogoSpinner from './LogoSpinner';
 import FitnessLoadChart from './FitnessLoadChart';
+import FitnessLoadBars from './FitnessLoadBars';
 import { fmtShort } from '../lib/format';
 import { learnPath } from '../lib/router';
 
@@ -181,6 +182,7 @@ export default function FitnessPanel({
             </div>
 
             <FitnessLoadChart series={data.series} days={days} />
+            <FitnessLoadBars series={data.series} />
 
             <div className="fitness-summary-row">
               <span>

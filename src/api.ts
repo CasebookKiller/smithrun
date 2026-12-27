@@ -1375,6 +1375,7 @@ export interface SeasonComparisonData {
 export interface FitnessPoint {
   date: string;
   load: number;
+  trimp?: number;
   ctl: number;
   atl: number;
   tsb: number;
