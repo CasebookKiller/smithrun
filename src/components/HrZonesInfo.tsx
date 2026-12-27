@@ -71,7 +71,7 @@ export default function HrZonesInfo({
             <span
               key={`${index}-${zones[index]}`}
               role="listitem"
-              className={`fitness-zone hr-zone hr-zone--${(index % 5) + 1}`}
+              className={`fitness-zone hr-zone hr-zone--${(index % 7) + 1}`}
               title={`Зона ${index + 1}: ${zoneLabel(index)} уд/мин`}
             >
               <b>Зона {index + 1}</b>

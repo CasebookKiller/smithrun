@@ -18913,6 +18913,18 @@ html.max-miniapp .knowledge-page {
   background: rgba(255, 122, 122, 0.2);
 }
 
+.hr-zone--6 {
+  --zone-color: #b794ff;
+  border-color: rgba(183, 148, 255, 0.9);
+  background: rgba(183, 148, 255, 0.2);
+}
+
+.hr-zone--7 {
+  --zone-color: #ff8ac8;
+  border-color: rgba(255, 138, 200, 0.9);
+  background: rgba(255, 138, 200, 0.2);
+}
+
 
 .fitness-runs {
   display: flex;
