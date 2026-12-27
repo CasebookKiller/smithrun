@@ -39,6 +39,7 @@ import OwnerDaily from '../components/OwnerDaily';
 import KnowledgeCard from '../components/KnowledgeCard';
 import ForecastDataNote from '../components/ForecastDataNote';
 import FitnessPanel from '../components/FitnessPanel';
+import RunsLoadSummary from '../components/RunsLoadSummary';
 import BestEffortsPanel from '../components/BestEffortsPanel';
 import InsightsPanel from '../components/InsightsPanel';
 import AnalysisSummary from '../components/AnalysisSummary';
@@ -221,6 +222,9 @@ export default function TrainingPage({
   // Оценки и заметки по trackId записи Zepp.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
+  const [runFilter, setRunFilter] = useState<'all' | 'unrated' | 'noted'>(
+    'all'
+  );
   const resolveTab = (requested: TrainingTab | null): TrainingTab => {
     if (!requested) return 'plan';
     // Старые ссылки: «Нагрузка» → «Пробежки», «Лучшие»/«Итоги» → «Анализ».
@@ -314,6 +318,18 @@ export default function TrainingPage({
   const [photoError, setPhotoError] = useState<string | null>(null);
 
   const ratedCount = Object.values(ratings).filter((value) => value > 0).length;
+  const unratedCount = runs.filter(
+    (run) => !(ratings[run.trackId] > 0)
+  ).length;
+  const notedCount = runs.filter((run) => Boolean(notes[run.trackId])).length;
+  const nextUnratedRun =
+    runs.find((run) => !(ratings[run.trackId] > 0)) ?? null;
+  const visibleRuns =
+    runFilter === 'unrated'
+      ? runs.filter((run) => !(ratings[run.trackId] > 0))
+      : runFilter === 'noted'
+        ? runs.filter((run) => Boolean(notes[run.trackId]))
+        : runs;
   const rpeRun = rpeFor
     ? runs.find((item) => item.trackId === rpeFor) ?? null
     : null;
@@ -848,7 +864,15 @@ export default function TrainingPage({
         {tab === 'runs' && (
         <>
         <ForecastDataNote onOpenAccount={onOpenImport} />
-        {canSeeAnalytics && <FitnessPanel refreshKey={fitnessRefresh} />}
+        {canSeeAnalytics && (
+          <RunsLoadSummary
+            refreshKey={fitnessRefresh}
+            onOpenLoad={() => {
+              setTab('stats');
+              setAnalysisSection('load');
+            }}
+          />
+        )}
         <section className="prep-panel prep-panel-static">
           <div className="prep-panel-body">
             {streamSyncBusy && (
@@ -869,10 +893,22 @@ export default function TrainingPage({
                     RPE {Math.min(ratedCount, 5)}/5
                   </span>
                   <span className="rpe-compact-text">
+                    Оценено {ratedCount} из {runs.length}
+                    {unratedCount > 0 ? ` · без оценки ${unratedCount}` : ''}
+                    {notedCount > 0 ? ` · с заметкой ${notedCount}` : ''}.
                     {ratedCount < 5
-                      ? 'Оцени усилие у 5 пробежек — модель точнее поймёт темп и зоны.'
-                      : 'Оценок достаточно — модель учитывает усилие.'}
+                      ? ' Пять оценок — модель точнее поймёт темп и зоны.'
+                      : ' Оценок достаточно — модель учитывает усилие.'}
                   </span>
+                  {nextUnratedRun && (
+                    <Button
+                      size="small"
+                      outlined
+                      onClick={() => setRpeFor(nextUnratedRun.trackId)}
+                    >
+                      Оценить следующую
+                    </Button>
+                  )}
                   <button
                     type="button"
                     className="rpe-why-toggle"
@@ -902,6 +938,14 @@ export default function TrainingPage({
                         Подробнее о RPE в энциклопедии →
                       </a>
                     </p>
+                    <p className="rpe-why-more">
+                      <a
+                        className="term-link"
+                        href={learnPath('dnevnik-posle-probezhki')}
+                      >
+                        Как заметки помогают видеть динамику →
+                      </a>
+                    </p>
                   </div>
                 )}
               </div>
@@ -925,6 +969,33 @@ export default function TrainingPage({
                 <span>{loadingRuns ? 'Обновляем…' : 'Обновить'}</span>
               </Button>
             </div>
+
+            {runs.length > 0 && (
+              <div
+                className="runs-filter-row"
+                role="group"
+                aria-label="Фильтр пробежек"
+              >
+                {(
+                  [
+                    ['all', 'Все', runs.length],
+                    ['unrated', 'Без оценки', unratedCount],
+                    ['noted', 'С заметкой', notedCount],
+                  ] as const
+                ).map(([key, label, count]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`prep-chip${
+                      runFilter === key ? ' is-active' : ''
+                    }`}
+                    onClick={() => setRunFilter(key)}
+                  >
+                    {label} {count}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="runs-list-card">
             {runsError && (
@@ -954,8 +1025,14 @@ export default function TrainingPage({
                   <span>Открыть аккаунт</span>
                 </Button>
               </div>
+            ) : visibleRuns.length === 0 ? (
+              <div className="prep-hint">
+                {runFilter === 'unrated'
+                  ? 'Все загруженные пробежки уже оценены.'
+                  : 'Заметок пока нет — добавьте к пробежке.'}
+              </div>
             ) : (
-              runs.map((run) => {
+              visibleRuns.map((run) => {
                 const rating = ratings[run.trackId] ?? 0;
                 return (
                   <div className="prep-run-block" key={run.trackId}>

@@ -15789,6 +15789,30 @@ html.max-miniapp .knowledge-page {
 }
 
 /* Компактное пояснение RPE на вкладке «Пробежки» */
+.runs-load-summary .fitness-head {
+  align-items: flex-start;
+}
+
+.runs-load-stats {
+  margin-top: 0.55rem;
+}
+
+.runs-load-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.runs-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.55rem;
+}
+
 .rpe-compact {
   display: flex;
   flex-direction: column;
