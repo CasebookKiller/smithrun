@@ -9,6 +9,7 @@ import RacePage from './pages/RacePage';
 import RaceCalendarPage from './pages/RaceCalendarPage';
 import PaceCalculatorPage from './pages/PaceCalculatorPage';
 import VdotCalculatorPage from './pages/VdotCalculatorPage';
+import ForecastCalculatorPage from './pages/ForecastCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
@@ -65,6 +66,7 @@ type View =
   | 'races'
   | 'calculator'
   | 'vdot'
+  | 'forecast-calc'
   | 'privacy'
   | 'tariffs'
   | 'offer'
@@ -95,6 +97,7 @@ function viewFromLocation(): View {
   if (path.startsWith('/register')) return 'register';
   if (path === '/learn' || path.startsWith('/learn/')) return 'learn';
   if (path === '/races' || path.startsWith('/races/')) return 'races';
+  if (path === '/calculators/forecast' || path.startsWith('/calculators/forecast/')) return 'forecast-calc';
   if (path === '/calculators/vdot' || path.startsWith('/calculators/vdot/')) return 'vdot';
   if (path === '/calculators/pace' || path.startsWith('/calculators/')) return 'calculator';
   if (path === '/privacy' || path.startsWith('/privacy/')) return 'privacy';
@@ -1134,6 +1137,14 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
+        ) : view === 'forecast-calc' ? (
+          <ForecastCalculatorPage
+            brand={brand}
+            authenticated={false}
+            onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
+            onBack={() => setLoginOpen(true)}
+          />
         ) : view === 'vdot' ? (
           <VdotCalculatorPage
             brand={brand}
@@ -1259,6 +1270,17 @@ export default function App() {
   if (view === 'races') {
     return (
       <RaceCalendarPage
+        brand={brand}
+        authenticated={true}
+        onLogin={() => undefined}
+        onBack={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'forecast-calc') {
+    return (
+      <ForecastCalculatorPage
         brand={brand}
         authenticated={true}
         onLogin={() => undefined}

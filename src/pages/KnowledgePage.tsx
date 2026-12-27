@@ -734,6 +734,7 @@ export default function KnowledgePage({
         <a href={learnPath()}>Энциклопедия</a>
         <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
         <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a>
+        <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
         <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
     </div>

@@ -213,7 +213,7 @@ const knowledgeHeader = `<header class="landing-header">
   <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
@@ -820,6 +820,35 @@ await writePage(
   })
 );
 
+const forecastFaq = [
+  ['Как калькулятор прогнозирует время на другой дистанции?', 'Он сравнивает два ориентира: пересчёт по VDOT Дэниелса и формулу Ригеля T₂ = T₁ × (D₂/D₁)^1,06. Затем показывает диапазон с запасом на рельеф, погоду и подготовку.'],
+  ['Почему прогноз — диапазон, а не одна цифра?', 'Один результат не знает вашего объёма, длинных, восстановления и условий на трассе. Чем длиннее целевая дистанция, тем шире может быть разброс.'],
+  ['Чем это отличается от прогноза в приложении СмитРан?', 'Калькулятор даёт общий ориентир по одному результату. Приложение строит персональный прогноз по вашим пробежкам: GAP, пульс, свежесть, качество усилий, погодные поправки и бэктест, с интервалом и объяснением изменений.'],
+  ['Подходит ли калькулятор для марафона?', 'Как грубый ориентир — да. Но для марафона важны объём и длинные: смотрите также Marathon Shape и реальную подготовку, а не только пересчёт с 5 или 10 км.'],
+];
+const forecastBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main calc-main">
+  <div class="landing-kicker">Калькулятор</div>
+  <h1>Калькулятор прогноза времени бега</h1>
+  <p class="calc-lead">Введите известный результат и целевую дистанцию — калькулятор покажет ориентировочное время и диапазон по VDOT и формуле Ригеля. Это общая оценка, а не персональный прогноз по вашим тренировкам.</p>
+  <div class="calc-card"><p>Формула Ригеля: T₂ = T₁ × (D₂/D₁)^1,06. Второй ориентир — пересчёт через VDOT Дэниелса. Диапазон учитывает расхождение методов и запас на условия.</p><p><a href="${base}/calculators/forecast">Открыть интерактивный калькулятор прогноза</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a> · <a href="${base}/learn/kak-stroitsya-prognoz">Как строится прогноз</a></p></div>
+  <h2>Частые вопросы о прогнозе</h2>
+  ${forecastFaq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+</main>${knowledgeFooter}</div>`;
+await writePage(
+  'calculators/forecast',
+  withHead({
+    title: 'Калькулятор прогноза времени бега — СмитРан',
+    description: 'Узнайте ориентировочное время на 5, 10, 21.1 или 42.2 км по известному результату. Расчёт по VDOT и Riegel с честным диапазоном.',
+    path: '/calculators/forecast',
+    type: 'website',
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Калькулятор прогноза времени бега', url: `${SITE}/calculators/forecast`, applicationCategory: 'SportsApplication', operatingSystem: 'Any', inLanguage: 'ru' },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: forecastFaq.map(([q,a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+    body: forecastBody,
+  })
+);
+
 // Главная: статический блок под SPA, чтобы робот увидел описание и ссылки
 const homeLinks = items
   .slice(0, 5)
@@ -831,7 +860,7 @@ const homeBody = `<main class="knowledge-main">
   <h1>СмитРан - план подготовки, оценка беговой формы и прогноз на забег</h1>
   <p>Тренируйся по данным: план подготовки к старту, прогноз темпа, оценка готовности и статьи о методике.</p>
   <p><a href="${base}/tariffs">Тарифы</a> · <a href="${base}/offer">Оферта</a> · <a href="${base}/requisites">Реквизиты</a> · <a href="${base}/developers">Разработчикам</a> · <a href="${base}/privacy">Политика конфиденциальности</a></p>
-  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a></p>
+  <p><a href="${base}/learn">Статьи и энциклопедия</a> · <a href="${base}/races">Забеги</a> · <a href="${base}/calculators/pace">Калькулятор темпа</a> · <a href="${base}/calculators/vdot">VDOT-калькулятор</a> · <a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/calculators/forecast">Прогноз времени</a></p>
   <h2>Материалы</h2>
   <ul>${homeLinks}</ul>
   <h2>Частые вопросы</h2>

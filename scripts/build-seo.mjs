@@ -58,6 +58,7 @@ if (isMirror) {
     { loc: `${SITE}/races`, priority: '0.7', changefreq: 'weekly' },
     { loc: `${SITE}/calculators/pace`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${SITE}/calculators/vdot`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${SITE}/calculators/forecast`, priority: '0.8', changefreq: 'monthly' },
     ...(aboutEnabled
       ? [{ loc: `${SITE}/about`, priority: '0.5', changefreq: 'monthly' }]
       : []),
