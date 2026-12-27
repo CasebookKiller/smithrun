@@ -13,7 +13,7 @@ import {
 } from '../api';
 import LogoSpinner from './LogoSpinner';
 import FitnessLoadChart from './FitnessLoadChart';
-import FitnessLoadBars from './FitnessLoadBars';
+import FitnessLoadBars, { type LoadMetric } from './FitnessLoadBars';
 import HrssBreakdown from './HrssBreakdown';
 import { fmtShort } from '../lib/format';
 import { learnPath } from '../lib/router';
@@ -45,6 +45,7 @@ export default function FitnessPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState(90);
+  const [loadMetric, setLoadMetric] = useState<LoadMetric>('hrss');
 
   const load = useCallback(async (range = days) => {
     setLoading(true);
@@ -166,8 +167,12 @@ export default function FitnessPanel({
             </div>
 
             <FitnessLoadChart series={data.series} days={days} />
-            <FitnessLoadBars series={data.series} />
-            <HrssBreakdown data={data} />
+            <FitnessLoadBars
+              series={data.series}
+              metric={loadMetric}
+              onMetricChange={setLoadMetric}
+            />
+            <HrssBreakdown data={data} metric={loadMetric} />
 
             <div className="fitness-summary-row">
               <span>

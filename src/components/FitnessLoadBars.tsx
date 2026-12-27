@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FitnessPoint } from '../api';
 import { fmtDay, fmtShort } from '../lib/format';
 
-type LoadMetric = 'hrss' | 'trimp';
+export type LoadMetric = 'hrss' | 'trimp';
 
 function num(value: number, digits = 1): string {
   return value.toFixed(digits).replace('.', ',');
@@ -16,10 +16,13 @@ function num(value: number, digits = 1): string {
 
 export default function FitnessLoadBars({
   series,
+  metric,
+  onMetricChange,
 }: {
   series: FitnessPoint[];
+  metric: LoadMetric;
+  onMetricChange: (metric: LoadMetric) => void;
 }) {
-  const [metric, setMetric] = useState<LoadMetric>('hrss');
   const [selected, setSelected] = useState<number | null>(null);
 
   useEffect(() => {
@@ -86,14 +89,14 @@ export default function FitnessLoadBars({
           <button
             type="button"
             className={`prep-chip${metric === 'hrss' ? ' is-active' : ''}`}
-            onClick={() => setMetric('hrss')}
+            onClick={() => onMetricChange('hrss')}
           >
             HRSS
           </button>
           <button
             type="button"
             className={`prep-chip${metric === 'trimp' ? ' is-active' : ''}`}
-            onClick={() => setMetric('trimp')}
+            onClick={() => onMetricChange('trimp')}
           >
             TRIMP
           </button>
