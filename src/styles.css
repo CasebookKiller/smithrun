@@ -25060,6 +25060,7 @@ a.race-public-item:hover {
     #0f131b;
   color: #e7e9ee;
   padding-bottom: max(1.5rem, var(--sr-safe-bottom));
+  overflow-x: clip;
 }
 .lt-header {
   max-width: 1120px;

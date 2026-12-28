@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
-import { api, ApiError, type KnowledgeItem } from '../api';
+import { api, ApiError } from '../api';
 import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
 import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
@@ -22,7 +22,6 @@ import {
   getOnboardingVariant,
   onboardingCopy,
 } from '../lib/onboardingVariant';
-import { fmtShort } from '../lib/format';
 
 const PROVIDERS =
   'Garmin, COROS, Polar, Suunto, Zepp, Intervals.icu · импорт Strava-архива';
@@ -111,11 +110,23 @@ const HERO_PLAN_WEEKS: Array<{
 
 const RADAR_AXES = [
   { key: 'volume', label: 'Объём', value: 82 },
-  { key: 'long', label: 'Длинные', value: 86 },
-  { key: 'quality', label: 'Качество', value: 72 },
+  { key: 'long', label: 'Длинные', value: 88 },
+  { key: 'quality', label: 'Качество', value: 74 },
   { key: 'regularity', label: 'Регулярность', value: 90 },
-  { key: 'freshness', label: 'Свежесть', value: 74 },
+  { key: 'freshness', label: 'Свежесть', value: 76 },
 ] as const;
+
+function radarScoreColor(score: number, alpha = 1): string {
+  const s = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
+  const red = [255, 92, 92];
+  const yellow = [241, 198, 117];
+  const green = [74, 222, 128];
+  const [from, to, t] =
+    s <= 50 ? [red, yellow, s / 50] : [yellow, green, (s - 50) / 50];
+  const ch = (index: number) =>
+    Math.round(from[index] + (to[index] - from[index]) * t);
+  return `rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${alpha})`;
+}
 
 const RADAR_W = 360;
 const RADAR_H = 244;
@@ -192,7 +203,6 @@ export default function LandingTestPage({
   const [heroPaused, setHeroPaused] = useState(false);
   const [tgBusy, setTgBusy] = useState(false);
   const [tgNotice, setTgNotice] = useState<string | null>(null);
-  const [articles, setArticles] = useState<KnowledgeItem[]>([]);
   const tgShownRef = useRef(false);
   const onboardingVariant = getOnboardingVariant();
   const onboarding = onboardingCopy(onboardingVariant);
@@ -292,13 +302,6 @@ export default function LandingTestPage({
     const timer = window.setTimeout(() => setHeroView(next[heroView]), duration);
     return () => window.clearTimeout(timer);
   }, [heroFxEnabled, heroPaused, heroView]);
-
-  useEffect(() => {
-    api
-      .knowledgeList({ type: 'article', limit: 3 })
-      .then((res) => setArticles(res.items))
-      .catch(() => undefined);
-  }, []);
 
   useEffect(() => {
     if (!telegramLandingEnabled || isVkMiniApp() || tgShownRef.current) return;
@@ -571,7 +574,7 @@ export default function LandingTestPage({
                     <b>Готов к нагрузке</b>
                   </div>
                   <div className="lt-radar-score">
-                    <b>82</b>
+                    <b style={{ color: radarScoreColor(82) }}>82</b>
                     <span>форма</span>
                   </div>
                 </div>
@@ -582,10 +585,28 @@ export default function LandingTestPage({
                     role="presentation"
                   >
                     <defs>
-                      <linearGradient id="ltRadarFill" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#f1c675" stopOpacity="0.42" />
-                        <stop offset="100%" stopColor="#e8a838" stopOpacity="0.12" />
-                      </linearGradient>
+                      <radialGradient
+                        id="ltRadarFill"
+                        gradientUnits="userSpaceOnUse"
+                        cx={RADAR_CX}
+                        cy={RADAR_CY}
+                        r={RADAR_R}
+                      >
+                        <stop offset="0%" stopColor="#ff5c5c" stopOpacity="0.34" />
+                        <stop offset="50%" stopColor="#f1c675" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#4ade80" stopOpacity="0.4" />
+                      </radialGradient>
+                      <radialGradient
+                        id="ltRadarStroke"
+                        gradientUnits="userSpaceOnUse"
+                        cx={RADAR_CX}
+                        cy={RADAR_CY}
+                        r={RADAR_R}
+                      >
+                        <stop offset="0%" stopColor="#ff5c5c" />
+                        <stop offset="50%" stopColor="#f1c675" />
+                        <stop offset="100%" stopColor="#4ade80" />
+                      </radialGradient>
                     </defs>
                     {RADAR_GRID.map((points, index) => (
                       <polygon
@@ -615,7 +636,7 @@ export default function LandingTestPage({
                       <path
                         d={RADAR_DATA_PATH}
                         fill="url(#ltRadarFill)"
-                        stroke="#e8a838"
+                        stroke="url(#ltRadarStroke)"
                         strokeWidth="2.2"
                         strokeLinejoin="round"
                         strokeLinecap="round"
@@ -626,7 +647,7 @@ export default function LandingTestPage({
                           cx={point.x}
                           cy={point.y}
                           r="3.2"
-                          fill="#f1c675"
+                          fill={radarScoreColor(RADAR_AXES[index].value)}
                           stroke="#12161f"
                           strokeWidth="0.9"
                         />
@@ -659,6 +680,7 @@ export default function LandingTestPage({
                               y={labelY + 12}
                               textAnchor={anchor}
                               className="lt-radar-value"
+                              fill={radarScoreColor(axis.value)}
                             >
                               {axis.value}
                             </text>
@@ -671,7 +693,8 @@ export default function LandingTestPage({
                 <div className="lt-radar-summary">
                   <span>
                     <i className="lt-radar-dot lt-radar-dot--ready" />
-                    Готовность <b>76</b> · хорошая
+                    Готовность{' '}
+                    <b style={{ color: radarScoreColor(76) }}>76</b> · хорошая
                   </span>
                   <span>
                     Нагрузка <b>+12%</b> за неделю
@@ -995,42 +1018,6 @@ export default function LandingTestPage({
               >
                 <AppIcon name="chevron_right" size={18} />
               </button>
-            </div>
-          )}
-        </section>
-
-        <section className="lt-block" id="articles">
-          <div className="lt-section-head lt-section-head--row">
-            <div>
-              <div className="lt-kicker">Знания</div>
-              <h2>Статьи и энциклопедия</h2>
-            </div>
-            <a href={learnPath()}>Все материалы</a>
-          </div>
-          {articles.length > 0 ? (
-            <div className="landing-articles">
-              {articles.map((article) => (
-                <a
-                  className="landing-article"
-                  href={learnPath(article.slug)}
-                  key={article.id}
-                >
-                  {article.cover_url && (
-                    <img src={article.cover_url} alt="" loading="lazy" />
-                  )}
-                  <span className="landing-article-meta">
-                    {article.published_at
-                      ? fmtShort(article.published_at)
-                      : 'статья'}
-                  </span>
-                  <b>{article.title}</b>
-                  {article.excerpt && <span>{article.excerpt}</span>}
-                </a>
-              ))}
-            </div>
-          ) : (
-            <div className="lt-empty">
-              Материалы скоро появятся. Загляни в энциклопедию.
             </div>
           )}
         </section>
