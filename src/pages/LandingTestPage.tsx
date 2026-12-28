@@ -4,7 +4,7 @@
 // интерактивных песочниц, статей и тяжёлых блоков. После утверждения
 // заменим основной LandingPage.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import AppIcon from '../components/AppIcon';
@@ -83,6 +83,7 @@ export default function LandingTestPage({
   authenticated = false,
   testAccessOpen = false,
   aboutEnabled = false,
+  telegramLandingEnabled = false,
   onLogin,
   onRegister,
   onHome,
@@ -91,12 +92,21 @@ export default function LandingTestPage({
   authenticated?: boolean;
   testAccessOpen?: boolean;
   aboutEnabled?: boolean;
+  telegramLandingEnabled?: boolean;
   onLogin: () => void;
   onRegister: () => void;
   onHome?: () => void;
 }) {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
+  const [promoIndex, setPromoIndex] = useState(0);
+  const [promoPaused, setPromoPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const promos = telegramLandingEnabled ? ['routes', 'telegram'] : ['routes'];
+  const promoCount = promos.length;
+  const goPromo = (next: number) => {
+    setPromoIndex(((next % promoCount) + promoCount) % promoCount);
+  };
   const primaryLabel = authenticated
     ? 'Открыть приложение'
     : testAccessOpen
@@ -132,6 +142,24 @@ export default function LandingTestPage({
       else current.setAttribute('content', had);
     };
   }, []);
+
+  useEffect(() => {
+    if (promoCount < 2 || promoPaused) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setPromoIndex((value) => (value + 1) % promoCount);
+    }, 7500);
+    return () => window.clearInterval(timer);
+  }, [promoCount, promoPaused]);
+
+  useEffect(() => {
+    if (promoIndex >= promoCount) setPromoIndex(0);
+  }, [promoCount, promoIndex]);
 
   const goPrimary = () => {
     metrikaGoal('landing_cta_click');
@@ -339,37 +367,203 @@ export default function LandingTestPage({
           </div>
         </section>
 
-        <section className="lt-routes" id="lt-routes">
-          <div className="lt-routes-copy">
-            <div className="lt-kicker">Скоро</div>
-            <h2>Маршруты</h2>
-            <p>
-              Твои пробежки за год — на 3D-карте и глобусе: города, районы,
-              любимые маршруты и самая длинная пробежка. Импортируешь архив
-              Strava — получаешь красивый ролик для соцсетей.
-            </p>
-            <div className="lt-routes-actions">
-              <span className="lt-routes-badge">Скоро</span>
-              <a className="lt-routes-link" href={learnPath('kak-perenesti-istoriyu-iz-strava')}>
-                Как перенести историю из Strava
-                <AppIcon name="arrow_forward" size={15} />
-              </a>
+        <section
+          className="lt-promo"
+          id="promo"
+          aria-roledescription="carousel"
+          aria-label="Новости и акции СмитРан"
+          onMouseEnter={() => setPromoPaused(true)}
+          onMouseLeave={() => setPromoPaused(false)}
+          onFocus={() => setPromoPaused(true)}
+          onBlur={() => setPromoPaused(false)}
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            const start = touchStartX.current;
+            const end = event.changedTouches[0]?.clientX ?? null;
+            touchStartX.current = null;
+            if (start == null || end == null) return;
+            const diff = end - start;
+            if (Math.abs(diff) > 40) goPromo(promoIndex + (diff < 0 ? 1 : -1));
+          }}
+        >
+          <div className="lt-promo-viewport">
+            <div
+              className="lt-promo-track"
+              style={{ transform: `translateX(-${promoIndex * 100}%)` }}
+            >
+              <article
+                className="lt-promo-slide"
+                aria-roledescription="slide"
+                aria-label="Маршруты"
+                aria-hidden={promoIndex !== 0}
+              >
+                <div className="lt-promo-copy">
+                  <div className="lt-kicker">Скоро</div>
+                  <h2>Маршруты</h2>
+                  <p>
+                    Твои пробежки за год — на 3D-карте и глобусе: города,
+                    районы, любимые маршруты и самая длинная пробежка.
+                    Импортируешь архив Strava — получаешь красивый ролик для
+                    соцсетей.
+                  </p>
+                  <div className="lt-routes-actions">
+                    <span className="lt-routes-badge">Скоро</span>
+                    <a
+                      className="lt-routes-link"
+                      href={learnPath('kak-perenesti-istoriyu-iz-strava')}
+                    >
+                      Как перенести историю из Strava
+                      <AppIcon name="arrow_forward" size={15} />
+                    </a>
+                  </div>
+                </div>
+                <div className="lt-promo-visual" aria-hidden="true">
+                  <div className="lt-globe">
+                    <span className="lt-globe-dot lt-globe-dot--1" />
+                    <span className="lt-globe-dot lt-globe-dot--2" />
+                    <span className="lt-globe-dot lt-globe-dot--3" />
+                    <span className="lt-route-line lt-route-line--1" />
+                    <span className="lt-route-line lt-route-line--2" />
+                    <AppIcon name="map" size={44} />
+                  </div>
+                  <div className="lt-routes-caption">
+                    <b>Маршруты · 2026</b>
+                    <span>3 города · 1 357 км</span>
+                  </div>
+                </div>
+              </article>
+
+              {telegramLandingEnabled && (
+                <article
+                  className="lt-promo-slide"
+                  aria-roledescription="slide"
+                  aria-label="Telegram-бот и канал"
+                  aria-hidden={promoIndex !== 1}
+                >
+                  <div className="lt-promo-copy">
+                    <div className="lt-kicker">Акция</div>
+                    <h2>Telegram-бот и канал</h2>
+                    <p>
+                      Подпишись на канал «СмитРан» и запусти бота — получи
+                      +30 дней «СмитРан Про». В боте — план на сегодня,
+                      прогноз и уведомления, а в канале — новости и разборы.
+                    </p>
+                    <div className="lt-promo-actions">
+                      <a
+                        className="lt-promo-btn"
+                        href="https://t.me/smthrun_bot?start=site"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Открыть бота
+                        <AppIcon name="arrow_forward" size={15} />
+                      </a>
+                      <a
+                        className="lt-routes-link"
+                        href="https://t.me/smthrun"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Канал «СмитРан»
+                        <AppIcon name="send" size={14} />
+                      </a>
+                      <a
+                        className="lt-routes-link"
+                        href={withBase('/tariffs#promo')}
+                      >
+                        Правила акции
+                        <AppIcon name="arrow_forward" size={14} />
+                      </a>
+                    </div>
+                  </div>
+                  <div className="lt-promo-visual" aria-hidden="true">
+                    <div className="lt-tg-stack">
+                      <div className="lt-tg-chat">
+                        <div className="lt-tg-chat-head">
+                          <span className="lt-tg-avatar">С</span>
+                          <div>
+                            <b>СмитРан</b>
+                            <span>бот · онлайн</span>
+                          </div>
+                          <AppIcon name="send" size={16} />
+                        </div>
+                        <div className="lt-tg-bubble">
+                          План на сегодня: лёгкая 7 км · пульс 2
+                        </div>
+                        <div className="lt-tg-bubble lt-tg-bubble--alt">
+                          Прогноз на 10 км — 52:10<br />
+                          Форма растёт: +3% за 2 недели
+                        </div>
+                        <div className="lt-tg-chat-btns">
+                          <span>Открыть план</span>
+                          <span>Получить прогноз</span>
+                        </div>
+                      </div>
+                      <div className="lt-tg-reward">
+                        <span className="lt-tg-reward-icon">
+                          <AppIcon name="workspace_premium" size={20} />
+                        </span>
+                        <div>
+                          <b>+30 дней «СмитРан Про»</b>
+                          <span>за подписку на канал и запуск бота</span>
+                        </div>
+                      </div>
+                      <div className="lt-tg-channels">
+                        <span>
+                          <AppIcon name="send" size={13} />
+                          @smthrun_bot
+                        </span>
+                        <span>
+                          <AppIcon name="campaign" size={13} />
+                          Канал @smthrun
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              )}
             </div>
           </div>
-          <div className="lt-routes-visual" aria-hidden="true">
-            <div className="lt-globe">
-              <span className="lt-globe-dot lt-globe-dot--1" />
-              <span className="lt-globe-dot lt-globe-dot--2" />
-              <span className="lt-globe-dot lt-globe-dot--3" />
-              <span className="lt-route-line lt-route-line--1" />
-              <span className="lt-route-line lt-route-line--2" />
-              <AppIcon name="map" size={44} />
+
+          {promoCount > 1 && (
+            <div className="lt-promo-controls">
+              <button
+                type="button"
+                className="lt-promo-arrow"
+                aria-label="Предыдущий слайд"
+                onClick={() => goPromo(promoIndex - 1)}
+              >
+                <AppIcon name="chevron_left" size={18} />
+              </button>
+              <div className="lt-promo-dots" role="tablist" aria-label="Слайды">
+                {promos.map((key, index) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={promoIndex === index}
+                    aria-label={
+                      key === 'routes' ? 'Маршруты' : 'Telegram-бот и канал'
+                    }
+                    className={`lt-promo-dot${
+                      promoIndex === index ? ' is-active' : ''
+                    }`}
+                    onClick={() => goPromo(index)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="lt-promo-arrow"
+                aria-label="Следующий слайд"
+                onClick={() => goPromo(promoIndex + 1)}
+              >
+                <AppIcon name="chevron_right" size={18} />
+              </button>
             </div>
-            <div className="lt-routes-caption">
-              <b>Маршруты · 2026</b>
-              <span>3 города · 1 357 км</span>
-            </div>
-          </div>
+          )}
         </section>
 
         <section className="lt-cta">

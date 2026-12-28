@@ -1193,6 +1193,7 @@ export default function App() {
             brand={brand}
             testAccessOpen={testAccessOpen}
             aboutEnabled={aboutPageEnabled}
+            telegramLandingEnabled={telegramLandingEnabled}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />
@@ -1266,6 +1267,7 @@ export default function App() {
         brand={brand}
         authenticated
         aboutEnabled={aboutPageEnabled}
+        telegramLandingEnabled={telegramLandingEnabled}
         onLogin={() => undefined}
         onRegister={() => undefined}
         onHome={() => navigate('timeline')}
