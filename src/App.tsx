@@ -1192,6 +1192,7 @@ export default function App() {
           <LandingTestPage
             brand={brand}
             testAccessOpen={testAccessOpen}
+            aboutEnabled={aboutPageEnabled}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />
@@ -1264,6 +1265,7 @@ export default function App() {
       <LandingTestPage
         brand={brand}
         authenticated
+        aboutEnabled={aboutPageEnabled}
         onLogin={() => undefined}
         onRegister={() => undefined}
         onHome={() => navigate('timeline')}

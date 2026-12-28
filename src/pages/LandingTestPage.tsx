@@ -10,7 +10,9 @@ import { Button } from 'primereact/button';
 import AppIcon from '../components/AppIcon';
 import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
 import PublicHeader from '../components/PublicHeader';
+import ChannelLinks from '../components/ChannelLinks';
 import { learnPath, withBase } from '../lib/router';
+import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
 
@@ -80,6 +82,7 @@ export default function LandingTestPage({
   brand,
   authenticated = false,
   testAccessOpen = false,
+  aboutEnabled = false,
   onLogin,
   onRegister,
   onHome,
@@ -87,6 +90,7 @@ export default function LandingTestPage({
   brand: string;
   authenticated?: boolean;
   testAccessOpen?: boolean;
+  aboutEnabled?: boolean;
   onLogin: () => void;
   onRegister: () => void;
   onHome?: () => void;
@@ -407,14 +411,20 @@ export default function LandingTestPage({
 
       <footer className="lt-footer">
         <span>{brand} · беговой журнал</span>
-        <nav aria-label="Ссылки в подвале">
-          <a href={learnPath()}>Знания</a>
-          <a href={withBase('/races')}>Забеги</a>
-          <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
-          <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={withBase('/privacy')}>Приватность</a>
-        </nav>
+        {!isVkMiniApp() && <ChannelLinks />}
+        <a href={withBase('/tariffs')}>Тарифы</a>
+        <a href={withBase('/offer')}>Оферта</a>
+        <a href={withBase('/terms')}>Соглашение</a>
+        <a href={withBase('/requisites')}>Реквизиты</a>
+        {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
+        <a href={withBase('/developers')}>Разработчикам</a>
+        <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
+        <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a>
+        <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
+        <a href={withBase('/calculators/hr-zones')}>Пульсовые зоны</a>
+        <a href={learnPath(null, 'article')}>Статьи</a>
+        <a href={learnPath(null, 'term')}>Энциклопедия</a>
+        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
       </footer>
       <EarlyAccessDialog
         visible={waitlistOpen}

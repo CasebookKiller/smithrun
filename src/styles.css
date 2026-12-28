@@ -25398,19 +25398,31 @@ a.race-public-item:hover {
 .lt-footer {
   max-width: 1120px;
   margin: 2rem auto 0;
-  padding: 1.2rem 1.25rem 0;
+  padding: 1.25rem 1.25rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
+  justify-content: center;
+  gap: 0.45rem 0.9rem;
   flex-wrap: wrap;
-  color: #7f889d;
-  font-size: 0.72rem;
+  color: #667083;
+  font-size: 0.69rem;
+  line-height: 1.5;
 }
-.lt-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; }
-.lt-footer a { color: #8b93a7; text-decoration: none; }
-.lt-footer a:hover { color: #e8a838; }
+.lt-footer .footer-channels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.9rem;
+}
+.lt-footer a {
+  color: #6f788c;
+  text-decoration: none;
+  opacity: 0.85;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.lt-footer a:hover { color: #c9a15a; opacity: 1; }
 @media (max-width: 860px) {
   .lt-nav { display: none; }
   .lt-hero { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 0.8rem; }
