@@ -1188,6 +1188,7 @@ export default function App() {
         ) : view === 'landing-test' ? (
           <LandingTestPage
             brand={brand}
+            testAccessOpen={testAccessOpen}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />

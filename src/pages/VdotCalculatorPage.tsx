@@ -12,6 +12,7 @@ import AppIcon from '../components/AppIcon';
 import BrandLogo from '../components/BrandLogo';
 import { fmtSec } from '../lib/format';
 import { metrikaGoal } from '../lib/metrica';
+import PublicHeader from '../components/PublicHeader';
 
 const PRESETS = [
   { km: 3, label: '3' },
@@ -204,28 +205,7 @@ export default function VdotCalculatorPage({
 
   return (
     <div className="knowledge-page calc-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        {authenticated ? (
-          <button type="button" className="landing-login" onClick={onBack}>
-            <AppIcon name="arrow_back" size={17} />
-            <span>В приложение</span>
-          </button>
-        ) : (
-          <button type="button" className="landing-login" onClick={onLogin}>
-            <AppIcon name="login" size={17} />
-            <span>Войти</span>
-          </button>
-        )}
-      </header>
+      <PublicHeader brand={brand} authenticated={authenticated} onLogin={onLogin} onBack={onBack} />
 
       <main className="calc-main">
         <div className="landing-kicker">Калькулятор</div>

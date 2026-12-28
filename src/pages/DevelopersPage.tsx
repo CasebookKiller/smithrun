@@ -8,6 +8,7 @@ import { learnPath, withBase } from '../lib/router';
 import BrandLogo from '../components/BrandLogo';
 import AppIcon from '../components/AppIcon';
 import ChannelLinks from '../components/ChannelLinks';
+import PublicHeader from '../components/PublicHeader';
 
 const REST_ENDPOINTS: Array<{
   method: string;
@@ -122,21 +123,7 @@ export default function DevelopersPage({
 
   return (
     <div className="knowledge-page dev-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label="СмитРан" />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        <a className="landing-login" href={withBase('/#/')}>
-          <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
-          <span>{authenticated ? 'В приложение' : 'Войти'}</span>
-        </a>
-      </header>
+      <PublicHeader brand="СмитРан" authenticated={authenticated} />
 
       <main className="knowledge-main">
         <article className="knowledge-entry dev-entry">

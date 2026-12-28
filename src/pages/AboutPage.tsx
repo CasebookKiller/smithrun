@@ -12,6 +12,7 @@ import ChannelLinks from '../components/ChannelLinks';
 import LogoSpinner from '../components/LogoSpinner';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
+import PublicHeader from '../components/PublicHeader';
 
 function Paragraphs({ text }: { text: string }) {
   const parts = text
@@ -95,28 +96,7 @@ export default function AboutPage({
 
   return (
     <div className="knowledge-page about-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        {authenticated ? (
-          <button type="button" className="landing-login" onClick={onBack}>
-            <AppIcon name="arrow_back" size={17} />
-            <span>В приложение</span>
-          </button>
-        ) : (
-          <button type="button" className="landing-login" onClick={onLogin}>
-            <AppIcon name="login" size={17} />
-            <span>Войти</span>
-          </button>
-        )}
-      </header>
+      <PublicHeader brand={brand} authenticated={authenticated} onLogin={onLogin} onBack={onBack} />
 
       <main className="about-main">
         {loading && (

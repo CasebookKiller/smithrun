@@ -4,11 +4,12 @@
 // интерактивных песочниц, статей и тяжёлых блоков. После утверждения
 // заменим основной LandingPage.
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import AppIcon from '../components/AppIcon';
-import BrandLogo from '../components/BrandLogo';
+import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
+import PublicHeader from '../components/PublicHeader';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
@@ -74,16 +75,27 @@ const FAQ = [
 export default function LandingTestPage({
   brand,
   authenticated = false,
+  testAccessOpen = false,
   onLogin,
   onRegister,
   onHome,
 }: {
   brand: string;
   authenticated?: boolean;
+  testAccessOpen?: boolean;
   onLogin: () => void;
   onRegister: () => void;
   onHome?: () => void;
 }) {
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
+  const primaryLabel = authenticated
+    ? 'Открыть приложение'
+    : testAccessOpen
+      ? requestSent
+        ? 'Анкета отправлена'
+        : 'Участвовать в раннем доступе'
+      : 'Получить ранний доступ';
   useSeo({
     title: `${brand} — беговая форма, прогноз и план подготовки`,
     description:
@@ -113,11 +125,17 @@ export default function LandingTestPage({
     };
   }, []);
 
-  const goRegister = () => {
+  const goPrimary = () => {
     metrikaGoal('landing_cta_click');
-    metrikaGoal('landing_register_click');
-    if (authenticated && onHome) onHome();
-    else onRegister();
+    if (authenticated && onHome) {
+      onHome();
+      return;
+    }
+    if (testAccessOpen || !authenticated) {
+      setWaitlistOpen(true);
+      return;
+    }
+    onRegister();
   };
 
   const goLogin = () => {
@@ -128,39 +146,13 @@ export default function LandingTestPage({
 
   return (
     <div className="lt-page">
-      <header className="lt-header">
-        <a className="lt-brand" href={withBase('/landing-test')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="lt-nav" aria-label="Разделы">
-          <a href="#lt-features">Возможности</a>
-          <a href="#lt-how">Как это работает</a>
-          <a href="#lt-routes">Маршруты</a>
-          <a href={learnPath()}>Знания</a>
-          <a href={withBase('/tariffs')}>Тарифы</a>
-        </nav>
-        <div className="lt-header-actions">
-          {authenticated ? (
-            <Button
-              size="small"
-              onClick={() => onHome?.()}
-            >
-              <AppIcon name="arrow_forward" size={16} />
-              <span>В приложение</span>
-            </Button>
-          ) : (
-            <>
-              <button type="button" className="lt-login" onClick={goLogin}>
-                <AppIcon name="login" size={16} />
-                <span>Войти</span>
-              </button>
-              <Button size="small" onClick={goRegister}>
-                <span>Начать</span>
-              </Button>
-            </>
-          )}
-        </div>
-      </header>
+      <PublicHeader
+        brand={brand}
+        authenticated={authenticated}
+        onLogin={goLogin}
+        onBack={onHome}
+        featuresHref="#features"
+      />
 
       <main className="lt-main">
         <section className="lt-hero">
@@ -175,9 +167,9 @@ export default function LandingTestPage({
               Без таблиц в блокноте и догадок «хватит ли объёма».
             </p>
             <div className="lt-hero-actions">
-              <Button onClick={goRegister}>
+              <Button onClick={goPrimary}>
                 <AppIcon name="rocket_launch" size={18} />
-                <span>{authenticated ? 'Открыть приложение' : 'Начать бесплатно'}</span>
+                <span>{primaryLabel}</span>
               </Button>
               {!authenticated && (
                 <Button severity="secondary" outlined onClick={goLogin}>
@@ -198,6 +190,15 @@ export default function LandingTestPage({
               </span>
             </div>
             <div className="lt-providers">{PROVIDERS}</div>
+            {!authenticated && (
+              <div className="lt-early">
+                <span className="lt-early-dot" />
+                <span>
+                  Сейчас идёт набор заявок на ранний доступ. Оставь email —
+                  пришлём приглашение, когда откроем волну.
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="lt-visual" aria-hidden="true">
@@ -242,7 +243,7 @@ export default function LandingTestPage({
           </div>
         </section>
 
-        <section className="lt-features" id="lt-features">
+        <section className="lt-features" id="features">
           {BENEFITS.map((item) => (
             <article className="lt-feature" key={item.title}>
               <span className="lt-feature-icon">
@@ -308,14 +309,15 @@ export default function LandingTestPage({
             <div className="lt-kicker">Начните сегодня</div>
             <h2>Узнайте свой прогноз и план</h2>
             <p>
-              Подключите часы или загрузите пробежки — СмитРан покажет форму,
-              прогноз к старту и что делать на этой неделе.
+              {testAccessOpen && !authenticated
+                ? 'Оставьте заявку в ранний доступ — пришлём приглашение, когда откроется следующая волна.'
+                : 'Подключите часы или загрузите пробежки — СмитРан покажет форму, прогноз к старту и что делать на этой неделе.'}
             </p>
           </div>
           <div className="lt-cta-actions">
-            <Button onClick={goRegister}>
+            <Button onClick={goPrimary}>
               <AppIcon name="rocket_launch" size={17} />
-              <span>{authenticated ? 'Открыть приложение' : 'Начать бесплатно'}</span>
+              <span>{primaryLabel}</span>
             </Button>
             {!authenticated && (
               <Button text onClick={goLogin}>
@@ -350,6 +352,13 @@ export default function LandingTestPage({
           <a href={withBase('/privacy')}>Приватность</a>
         </nav>
       </footer>
+      <EarlyAccessDialog
+        visible={waitlistOpen}
+        onHide={() => setWaitlistOpen(false)}
+        testAccessOpen={testAccessOpen}
+        brand={brand}
+        onSent={() => setRequestSent(true)}
+      />
     </div>
   );
 }

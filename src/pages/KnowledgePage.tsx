@@ -17,6 +17,7 @@ import { mathToPlain, renderMath } from '../lib/math';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
 import LogoSpinner from '../components/LogoSpinner';
+import PublicHeader from '../components/PublicHeader';
 
 const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'article', label: 'Статьи' },
@@ -553,28 +554,7 @@ export default function KnowledgePage({
 
   return (
     <div className="knowledge-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        {authenticated ? (
-          <button type="button" className="landing-login" onClick={onBack}>
-            <AppIcon name="arrow_back" size={17} />
-            <span>В приложение</span>
-          </button>
-        ) : (
-          <button type="button" className="landing-login" onClick={onLogin}>
-            <AppIcon name="login" size={17} />
-            <span>Войти</span>
-          </button>
-        )}
-      </header>
+      <PublicHeader brand={brand} authenticated={authenticated} onLogin={onLogin} onBack={onBack} />
 
       <main className="knowledge-main">
         {slug ? (

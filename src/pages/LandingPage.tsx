@@ -24,6 +24,7 @@ import {
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
 import { fmtShort } from '../lib/format';
+import PublicHeader from '../components/PublicHeader';
 
 const FAQ_ITEMS = [
   {
@@ -399,21 +400,7 @@ export default function LandingPage({
 
   return (
     <div className="landing">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        <button type="button" className="landing-login" onClick={() => { metrikaGoal('landing_login_click'); onLogin(); }}>
-          <AppIcon name="login" size={17} />
-          <span>Войти</span>
-        </button>
-      </header>
+      <PublicHeader brand={brand} onLogin={() => { metrikaGoal('landing_login_click'); onLogin(); }} featuresHref="#features" />
 
       <main className="landing-main">
         <section className="landing-hero">
@@ -459,7 +446,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <section className="landing-features">
+        <section className="landing-features" id="features">
           {[
             {
               icon: 'query_stats',

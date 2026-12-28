@@ -25431,3 +25431,27 @@ a.race-public-item:hover {
   .lt-cta { padding: 1.1rem; }
   .lt-footer { padding-left: 1rem; padding-right: 1rem; }
 }
+
+.lt-early {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 168, 56, 0.28);
+  background: rgba(232, 168, 56, 0.07);
+  color: #d7dbe4;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  max-width: 36rem;
+}
+.lt-early-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: 0.38rem;
+  border-radius: 50%;
+  background: #e8a838;
+  box-shadow: 0 0 0 3px rgba(232, 168, 56, 0.16);
+}

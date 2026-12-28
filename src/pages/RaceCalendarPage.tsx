@@ -11,6 +11,7 @@ import BrandLogo from '../components/BrandLogo';
 import LogoSpinner from '../components/LogoSpinner';
 import { useSeo } from '../lib/seo';
 import { withBase } from '../lib/router';
+import PublicHeader from '../components/PublicHeader';
 
 function fmtDate(date: string): string {
   const d = new Date(`${date}T00:00:00`);
@@ -97,28 +98,7 @@ export default function RaceCalendarPage({
 
   return (
     <div className="knowledge-page race-calendar-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={withBase('/learn?type=article')}>Статьи</a>
-          <a href={withBase('/learn?type=term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        {authenticated ? (
-          <button type="button" className="landing-login" onClick={onBack}>
-            <AppIcon name="arrow_back" size={17} />
-            <span>В приложение</span>
-          </button>
-        ) : (
-          <button type="button" className="landing-login" onClick={onLogin}>
-            <AppIcon name="login" size={17} />
-            <span>Войти</span>
-          </button>
-        )}
-      </header>
+      <PublicHeader brand={brand} authenticated={authenticated} onLogin={onLogin} onBack={onBack} />
 
       <main className="knowledge-main">
         <div className="knowledge-head">

@@ -8,6 +8,7 @@ import BrandLogo from '../components/BrandLogo';
 import ChannelLinks from '../components/ChannelLinks';
 import { learnPath, withBase } from '../lib/router';
 import { useSeo } from '../lib/seo';
+import PublicHeader from '../components/PublicHeader';
 
 export default function PrivacyPage({
   brand,
@@ -28,21 +29,7 @@ export default function PrivacyPage({
 
   return (
     <div className="knowledge-page">
-      <header className="landing-header">
-        <a className="landing-brand" href={withBase('/')}>
-          <BrandLogo label={brand} />
-        </a>
-        <nav className="landing-nav">
-          <a href={withBase('/tariffs')}>Тарифы</a>
-          <a href={learnPath(null, 'article')}>Статьи</a>
-          <a href={learnPath(null, 'term')}>Энциклопедия</a>
-          <a href={withBase('/races')}>Забеги</a>
-        </nav>
-        <a className="landing-login" href={withBase('/#/')}>
-          <AppIcon name={authenticated ? 'arrow_back' : 'login'} size={17} />
-          <span>{authenticated ? 'В приложение' : 'Войти'}</span>
-        </a>
-      </header>
+      <PublicHeader brand={brand} authenticated={authenticated} />
 
       <main className="knowledge-main">
         <article className="knowledge-entry">
