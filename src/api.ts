@@ -1410,6 +1410,7 @@ export interface FitnessData {
     restingHr: number;
     hrZones: number[];
     thresholdPaceSec: number | null;
+    tanakaHrMax?: number | null;
     sources: Record<string, string>;
   };
   current: FitnessPoint | null;
@@ -2424,6 +2425,7 @@ export interface TrainingSummary {
     restingHr: number | null;
     restingSamples: number;
     age: number | null;
+    thresholds?: FitnessData['thresholds'] | null;
   } | null;
   daysWithTraining: number;
   weeks: number;

@@ -15,7 +15,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import BrandHome from '../components/BrandHome';
 import PlanBoard from '../components/PlanBoard';
-import HrZonesInfo from '../components/HrZonesInfo';
+import HrZonesBlock from '../components/HrZonesBlock';
 import { fmtDay, fmtShort, km, todayIso } from '../lib/format';
 import { learnPath } from '../lib/router';
 
@@ -614,7 +614,7 @@ export function GlobalPlanView({
               </div>
             </section>
 
-            {hrThresholds && <HrZonesInfo thresholds={hrThresholds} />}
+            {hrThresholds && <HrZonesBlock thresholds={hrThresholds} variant="plan" />}
 
                 {[...new Set(plan.weeks.flatMap(weekQualityLabels))]
                   .filter((quality) => qualityHint(quality))

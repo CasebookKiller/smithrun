@@ -19027,6 +19027,23 @@ html.max-miniapp .knowledge-page {
   white-space: nowrap;
 }
 
+.hr-zones-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hr-zones-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hr-zones-note {
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
 .hr-zones {
   flex-direction: column;
   align-items: stretch;

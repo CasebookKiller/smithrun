@@ -28,7 +28,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import DateField from './DateField';
-import HrZonesCard from './HrZonesCard';
+import HrZonesBlock from './HrZonesBlock';
 import { fmtDay, fmtSec, fmtShort, fmtTarget, km, todayIso } from '../lib/format';
 import { getSummaryDays, saveSummaryDays } from '../lib/prefs';
 import { learnPath } from '../lib/router';
@@ -1123,27 +1123,10 @@ export default function Dashboard({
           </article>
         )}
 
-        {summary && (summary.hrMax?.observed != null || summary.hrMax?.tanaka != null) && (
-          <HrZonesCard
-            manualHrMax={summary.zones?.manualHrMax ?? null}
-            hrMax={summary.zones?.hrMax ?? null}
-            hrMaxSource={summary.zones?.hrMaxSource ?? null}
-            onOpenAccount={onOpenAccount}
-            observedHrMax={
-              summary.zones?.observedHrMax ??
-              summary.hrMax?.observed ??
-              null
-            }
-            tanakaHrMax={
-              summary.zones?.tanakaHrMax ??
-              summary.hrMax?.tanaka ??
-              null
-            }
-            restingHr={
-              summary.zones?.restingHr ??
-              summary.body?.restingHr?.latest ??
-              null
-            }
+        {summary?.zones?.thresholds && (
+          <HrZonesBlock
+            thresholds={summary.zones.thresholds}
+            variant="dashboard"
             periodDays={summary.zones?.days ?? summary.days}
             periods={PERIODS}
             onPeriodChange={(period) => setDays(period)}
