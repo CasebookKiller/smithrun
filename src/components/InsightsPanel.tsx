@@ -886,12 +886,26 @@ export default function InsightsPanel({
                   <div className="insights-kicker">Интенсивность</div>
                   <h3>Распределение нагрузки</h3>
                 </div>
-                <ConfidenceBadge
-                  level={distribution.confidence}
-                  limitations={distribution.dataQuality.limitations}
-                />
+                {distribution.score != null && (
+                  <div
+                    className="insights-score"
+                    style={{ color: scoreColor(distribution.score) }}
+                  >
+                    <b>{distribution.score}</b>
+                    <span>/100</span>
+                  </div>
+                )}
               </div>
               <div className="insights-status-line">
+                {distribution.status && (
+                  <span
+                    className={`insights-badge ${toneClass(
+                      distribution.status.tone
+                    )}`}
+                  >
+                    {distribution.status.label}
+                  </span>
+                )}
                 <span className="insights-badge is-gold">
                   {distribution.summary.source === 'hr'
                     ? 'приоритет пульса'
@@ -899,6 +913,10 @@ export default function InsightsPanel({
                       ? 'по темпу/GAP'
                       : 'по типу тренировки'}
                 </span>
+                <ConfidenceBadge
+                  level={distribution.confidence}
+                  limitations={distribution.dataQuality.limitations}
+                />
                 <span className="fitness-muted">
                   {distribution.days} дн. · {distribution.summary.runsCount}{' '}
                   пробежек
@@ -939,6 +957,13 @@ export default function InsightsPanel({
                 </span>
               </div>
               <div className="insights-note">{distribution.verdict}</div>
+              <div className="insights-bar-detail">
+                Цель 80/20: лёгкие{' '}
+                {Math.round(distribution.targets.easyShareMin * 100)}–
+                {Math.round(distribution.targets.easyShareMax * 100)}%,
+                интенсивные ≤
+                {Math.round(distribution.targets.hardShareMax * 100)}%.
+              </div>
               {distribution.zones.hr.available && (
                 <IntensityStack label="По пульсу" buckets={distribution.zones.hr} />
               )}

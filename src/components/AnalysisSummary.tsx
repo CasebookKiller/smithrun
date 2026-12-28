@@ -263,8 +263,26 @@ export default function AnalysisSummary({
                   <div className="insights-kicker">Баланс интенсивности</div>
                   <h3>Распределение нагрузки</h3>
                 </div>
+                {distribution.score != null && (
+                  <div
+                    className="insights-score"
+                    style={{ color: scoreColor(distribution.score) }}
+                  >
+                    <b>{distribution.score}</b>
+                    <span>/100</span>
+                  </div>
+                )}
               </div>
               <div className="insights-status-line">
+                {distribution.status && (
+                  <span
+                    className={`insights-badge ${toneClass(
+                      distribution.status.tone
+                    )}`}
+                  >
+                    {distribution.status.label}
+                  </span>
+                )}
                 <span className="insights-badge is-gold">
                   {distribution.summary.source === 'hr'
                     ? 'по пульсу'
@@ -291,6 +309,13 @@ export default function AnalysisSummary({
                   <span>Интенсивные</span>
                   <b>{pct(distribution.summary.hardShare)}</b>
                 </div>
+              </div>
+              <div className="insights-bar-detail">
+                Цель 80/20: лёгкие{' '}
+                {Math.round(distribution.targets.easyShareMin * 100)}–
+                {Math.round(distribution.targets.easyShareMax * 100)}%,
+                интенсивные ≤
+                {Math.round(distribution.targets.hardShareMax * 100)}%.
               </div>
               <button
                 type="button"

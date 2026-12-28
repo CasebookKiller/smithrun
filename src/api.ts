@@ -1135,6 +1135,11 @@ export interface TrainingDistributionData extends InsightConfidence {
     source: 'hr' | 'pace' | 'fallback';
   };
   verdict: string;
+  score: number | null;
+  status: {
+    label: string;
+    tone: string;
+  } | null;
   zones: {
     hr: DistributionBuckets;
     pace: DistributionBuckets;
