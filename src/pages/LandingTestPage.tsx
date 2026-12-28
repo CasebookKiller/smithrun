@@ -973,6 +973,8 @@ export default function LandingTestPage({
           <AppUsageCard variant="landing" />
         </div>
 
+        <div className="lt-footer-divider" aria-hidden="true" />
+
         <section className="lt-faq" aria-labelledby="lt-faq-title">
           <div className="lt-kicker">Частые вопросы</div>
           <h2 id="lt-faq-title">О СмитРан коротко</h2>
