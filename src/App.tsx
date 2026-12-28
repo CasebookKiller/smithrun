@@ -20,6 +20,7 @@ import OwnerPage from './pages/OwnerPage';
 import MethodologyPage from './pages/MethodologyPage';
 import YearRecapPage from './pages/YearRecapPage';
 import LandingPage from './pages/LandingPage';
+import LandingTestPage from './pages/LandingTestPage';
 import ResetPage from './pages/ResetPage';
 import OAuthLinkPage from './pages/OAuthLinkPage';
 import KnowledgePage from './pages/KnowledgePage';
@@ -80,7 +81,8 @@ type View =
   | 'reset'
   | 'oauth-link'
   | 'report'
-  | 'planner';
+  | 'planner'
+  | 'landing-test';
 
 function registerInviteFromHash(): string {
   const match = window.location.hash.match(
@@ -110,6 +112,7 @@ function viewFromLocation(): View {
   if (path === '/requisites') return 'requisites';
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   if (path === '/about' || path.startsWith('/about/')) return 'about';
+  if (path === '/landing-test') return 'landing-test';
   return viewFromHash();
 }
 
@@ -481,6 +484,7 @@ export default function App() {
         path === '/requisites' ||
         path === '/developers' ||
         path === '/about' ||
+        path === '/landing-test' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -1181,6 +1185,12 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
+        ) : view === 'landing-test' ? (
+          <LandingTestPage
+            brand={brand}
+            onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
+          />
         ) : (
           <LandingPage
             brand={brand}
@@ -1234,6 +1244,18 @@ export default function App() {
     setUser(null);
   };
 
+
+  if (view === 'landing-test') {
+    return (
+      <LandingTestPage
+        brand={brand}
+        authenticated
+        onLogin={() => undefined}
+        onRegister={() => undefined}
+        onHome={() => navigate('timeline')}
+      />
+    );
+  }
 
   if (view === 'privacy') {
     return <PrivacyPage brand={brand} authenticated />;
