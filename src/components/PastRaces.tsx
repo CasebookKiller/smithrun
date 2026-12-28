@@ -143,7 +143,13 @@ export default function PastRaces() {
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
-      if (listFilter === 'without' && item.source === 'zepp') return false;
+      if (
+        listFilter === 'without' &&
+        item.source !== 'manual' &&
+        item.source !== 'race_session'
+      ) {
+        return false;
+      }
       if (listFilter === 'rated' && item.rating == null) return false;
       if (!q) return true;
       return `${item.name ?? ''} ${item.notes ?? ''}`
@@ -610,7 +616,7 @@ export default function PastRaces() {
     let timer = 0;
     let manual = 0;
     for (const item of items) {
-      if (item.source === 'zepp') zepp += 1;
+      if (item.source !== 'manual' && item.source !== 'race_session') zepp += 1;
       else if (item.source === 'race_session') timer += 1;
       else manual += 1;
     }

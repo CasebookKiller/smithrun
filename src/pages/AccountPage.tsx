@@ -591,6 +591,9 @@ export default function AccountPage({
         setStravaPhase(
           `Обработано ${latest.job.processed} из ${latest.job.total}: ` +
             `импортировано ${latest.job.imported}, дублей ${latest.job.duplicates}` +
+            (latest.job.racesLinked
+              ? `, привязано к стартам: ${latest.job.racesLinked}`
+              : '') +
             (latest.job.skippedNotRun
               ? `, пропущено не-бег: ${latest.job.skippedNotRun}`
               : '') +
@@ -1521,6 +1524,9 @@ export default function AccountPage({
               <div className="account-hint">
                 Готово: импортировано {stravaJob.imported}, дублей{' '}
                 {stravaJob.duplicates}, пропущено не-бег {stravaJob.skippedNotRun}
+                {stravaJob.racesLinked
+                  ? `, привязано к стартам ${stravaJob.racesLinked}`
+                  : ''}
                 {stravaJob.errorsCount
                   ? `, ошибок ${stravaJob.errorsCount}`
                   : ''}.

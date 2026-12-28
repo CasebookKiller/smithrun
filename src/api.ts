@@ -2598,6 +2598,7 @@ export interface StravaImportJob {
   processed: number;
   imported: number;
   duplicates: number;
+  racesLinked: number;
   skippedNotRun: number;
   skippedByPlan: number;
   errorsCount: number;
