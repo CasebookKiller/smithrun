@@ -107,6 +107,7 @@ export default function LandingPage({
   testAccessOpen,
   telegramLandingEnabled = false,
   aboutEnabled = false,
+  noindex = false,
   onLogin,
   onRegister,
 }: {
@@ -114,6 +115,7 @@ export default function LandingPage({
   testAccessOpen: boolean;
   telegramLandingEnabled?: boolean;
   aboutEnabled?: boolean;
+  noindex?: boolean;
   onLogin: () => void;
   onRegister: () => void;
 }) {
@@ -158,6 +160,25 @@ export default function LandingPage({
       ''
     );
   });
+
+  useEffect(() => {
+    if (!noindex) return;
+    const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const had = existing?.getAttribute('content') ?? null;
+    if (existing) existing.setAttribute('content', 'noindex,nofollow');
+    else {
+      const meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    }
+    return () => {
+      const current = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+      if (!current) return;
+      if (had == null) current.remove();
+      else current.setAttribute('content', had);
+    };
+  }, [noindex]);
 
   const toggleRace = (value: string, checked: boolean) => {
     if (value === 'none') {

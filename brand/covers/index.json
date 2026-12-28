@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T07:06:38.924Z",
+  "generatedAt": "2026-12-28T19:36:51.169Z",
   "source": "public/images/social",
-  "count": 152,
+  "count": 153,
   "items": [
     {
       "slug": "abebe-bikila",
@@ -176,7 +176,7 @@
     },
     {
       "slug": "brigid-kosgei",
-      "title": "Бриджит Косгей",
+      "title": "Бриджит Косгей: 2:14:04 и олимпийское серебро",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -320,7 +320,7 @@
     },
     {
       "slug": "effektivnost-bega-i-dreyf-pulsa",
-      "title": "Эффективность бега и дрейф пульса",
+      "title": "Эффективность бега и дрейф пульса: как понять, что форма растёт",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -392,7 +392,7 @@
     },
     {
       "slug": "haile-gebrselassie",
-      "title": "Хайле Гебреселассие",
+      "title": "Хайле Гебреселассие: император, 27 рекордов и 2:03:59",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -562,6 +562,15 @@
       "tallLight": true
     },
     {
+      "slug": "kak-perenesti-istoriyu-iz-strava",
+      "title": "История из Strava|в СмитРан",
+      "topic": "Другие",
+      "wideDark": true,
+      "wideLight": true,
+      "tallDark": true,
+      "tallLight": true
+    },
+    {
       "slug": "kak-poluchit-token-deepseek",
       "title": "Как получить токен DeepSeek, оплатить и подключить его к OpenCode",
       "topic": "OpenCode / MCP / API",
@@ -707,7 +716,7 @@
     },
     {
       "slug": "mo-farah",
-      "title": "Мо Фара",
+      "title": "Мо Фара: с трека в марафон с двумя олимпийскими дублями",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -770,7 +779,7 @@
     },
     {
       "slug": "paula-radcliffe",
-      "title": "Пола Рэдклифф",
+      "title": "Пола Рэдклифф: 2:15:25, которое держалось 22 года",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -842,7 +851,7 @@
     },
     {
       "slug": "pogoda-i-temp",
-      "title": "Погода и темп: жара, ветер, высота",
+      "title": "Погода и темп: жара, влажность, ветер и высота",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,
@@ -1121,7 +1130,7 @@
     },
     {
       "slug": "skolko-vosstanavlivatsya",
-      "title": "Сколько восстанавливаться после нагрузки",
+      "title": "Сколько восстанавливаться после интервалов, полумарафона и марафона",
       "topic": "Другие",
       "wideDark": true,
       "wideLight": true,

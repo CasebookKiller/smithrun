@@ -303,7 +303,7 @@ export default function LandingTestPage({
               <div>
                 <AppIcon name="flag" size={20} />
                 <b>5, 10, 21,1 или 42,2 км</b>
-                <span>Один генератор под любую цель — от первого 10 км до марафона.</span>
+                <span>Один генератор под любую цель — от первых 5 км до марафона.</span>
               </div>
               <div>
                 <AppIcon name="query_stats" size={20} />
@@ -340,13 +340,13 @@ export default function LandingTestPage({
             <div className="lt-kicker">Скоро</div>
             <h2>Маршруты</h2>
             <p>
-              Твои пробежки за год — на 3D-карте и глобусе: города, квадраты,
+              Твои пробежки за год — на 3D-карте и глобусе: города, районы,
               любимые маршруты и самая длинная пробежка. Импортируешь архив
               Strava — получаешь красивый ролик для соцсетей.
             </p>
             <div className="lt-routes-actions">
               <span className="lt-routes-badge">Скоро</span>
-              <a className="lt-routes-link" href={learnPath()}>
+              <a className="lt-routes-link" href={learnPath('kak-perenesti-istoriyu-iz-strava')}>
                 Как перенести историю из Strava
                 <AppIcon name="arrow_forward" size={15} />
               </a>

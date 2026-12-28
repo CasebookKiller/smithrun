@@ -30,6 +30,17 @@ const landingTestHtml = template
   )
   .replace('</head>', '  <meta name="robots" content="noindex,nofollow" />\n</head>');
 await writePage('landing-test', landingTestHtml);
+const landingV1Html = template
+  .replace(
+    /<title>[\s\S]*?<\/title>/,
+    '<title>СмитРан — первая версия главной</title>'
+  )
+  .replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    '<meta name="description" content="Первая версия главной страницы СмитРан." />'
+  )
+  .replace('</head>', '  <meta name="robots" content="noindex,nofollow" />\n</head>');
+await writePage('landing-v1', landingV1Html);
 const legal = JSON.parse(
   await readFile(
     fileURLToPath(new URL('../src/content/legal.json', import.meta.url)),

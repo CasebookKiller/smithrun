@@ -82,7 +82,8 @@ type View =
   | 'oauth-link'
   | 'report'
   | 'planner'
-  | 'landing-test';
+  | 'landing-test'
+  | 'landing-v1';
 
 function registerInviteFromHash(): string {
   const match = window.location.hash.match(
@@ -113,6 +114,7 @@ function viewFromLocation(): View {
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   if (path === '/about' || path.startsWith('/about/')) return 'about';
   if (path === '/landing-test') return 'landing-test';
+  if (path === '/landing-v1') return 'landing-v1';
   return viewFromHash();
 }
 
@@ -485,6 +487,7 @@ export default function App() {
         path === '/developers' ||
         path === '/about' ||
         path === '/landing-test' ||
+        path === '/landing-v1' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -1192,6 +1195,16 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />
+        ) : view === 'landing-v1' ? (
+          <LandingPage
+            brand={brand}
+            testAccessOpen={testAccessOpen}
+            telegramLandingEnabled={telegramLandingEnabled}
+            aboutEnabled={aboutPageEnabled}
+            noindex
+            onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
+          />
         ) : (
           <LandingPage
             brand={brand}
@@ -1254,6 +1267,20 @@ export default function App() {
         onLogin={() => undefined}
         onRegister={() => undefined}
         onHome={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'landing-v1') {
+    return (
+      <LandingPage
+        brand={brand}
+        testAccessOpen={testAccessOpen}
+        telegramLandingEnabled={telegramLandingEnabled}
+        aboutEnabled={aboutPageEnabled}
+        noindex
+        onLogin={() => undefined}
+        onRegister={() => undefined}
       />
     );
   }

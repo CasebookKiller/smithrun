@@ -2270,6 +2270,19 @@
         "dark",
         "light"
       ]
+    },
+    {
+      "slug": "kak-perenesti-istoriyu-iz-strava",
+      "kind": "article",
+      "kicker": "ИНСТРУКЦИЯ",
+      "title": "История из Strava|в СмитРан",
+      "subtitle": "Как выгрузить архив и перенести пробежки",
+      "art": "diary",
+      "tall": true,
+      "themes": [
+        "dark",
+        "light"
+      ]
     }
   ]
 }
