@@ -309,7 +309,15 @@ export default function AnalysisSummary({
                   <div className="insights-kicker">Устойчивость</div>
                   <h3>Устойчивость на длинных</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{
+                    color:
+                      durability.score == null
+                        ? undefined
+                        : scoreColor(durability.score),
+                  }}
+                >
                   <b>{durability.score ?? '—'}</b>
                   <span>/100</span>
                 </div>
