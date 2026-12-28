@@ -10,6 +10,7 @@ import { Button } from 'primereact/button';
 import { api, ApiError } from '../api';
 import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
+import InsightRadar, { scoreColor } from '../components/InsightRadar';
 import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
 import PublicHeader from '../components/PublicHeader';
 import ChannelLinks from '../components/ChannelLinks';
@@ -108,72 +109,38 @@ const HERO_PLAN_WEEKS: Array<{
   { week: 16, km: 21, phase: 'race' },
 ];
 
-const RADAR_AXES = [
-  { key: 'volume', label: 'Объём', value: 82 },
-  { key: 'long', label: 'Длинные', value: 88 },
-  { key: 'quality', label: 'Качество', value: 74 },
-  { key: 'regularity', label: 'Регулярность', value: 90 },
-  { key: 'freshness', label: 'Свежесть', value: 76 },
-] as const;
-
-function radarScoreColor(score: number, alpha = 1): string {
-  const s = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
-  const red = [255, 92, 92];
-  const yellow = [241, 198, 117];
-  const green = [74, 222, 128];
-  const [from, to, t] =
-    s <= 50 ? [red, yellow, s / 50] : [yellow, green, (s - 50) / 50];
-  const ch = (index: number) =>
-    Math.round(from[index] + (to[index] - from[index]) * t);
-  return `rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${alpha})`;
-}
-
-const RADAR_W = 360;
-const RADAR_H = 244;
-const RADAR_CX = RADAR_W / 2;
-const RADAR_CY = 126;
-const RADAR_R = 76;
-const RADAR_LABEL_R = 99;
-
-function radarPoint(index: number, ratio: number) {
-  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / RADAR_AXES.length;
-  return {
-    angle,
-    x: RADAR_CX + Math.cos(angle) * RADAR_R * ratio,
-    y: RADAR_CY + Math.sin(angle) * RADAR_R * ratio,
-  };
-}
-
-function radarSmoothPath(points: Array<{ x: number; y: number }>): string {
-  const n = points.length;
-  const tension = 0.72;
-  const p0 = points[0];
-  let d = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`;
-  for (let i = 0; i < n; i += 1) {
-    const prev = points[(i - 1 + n) % n];
-    const cur = points[i];
-    const next = points[(i + 1) % n];
-    const after = points[(i + 2) % n];
-    const c1x = cur.x + ((next.x - prev.x) * tension) / 6;
-    const c1y = cur.y + ((next.y - prev.y) * tension) / 6;
-    const c2x = next.x - ((after.x - cur.x) * tension) / 6;
-    const c2y = next.y - ((after.y - cur.y) * tension) / 6;
-    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
-  }
-  return `${d} Z`;
-}
-
-const RADAR_GRID = [0.25, 0.5, 0.75, 1].map((ratio) =>
-  RADAR_AXES.map((_, index) => {
-    const p = radarPoint(index, ratio);
-    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-  }).join(' ')
-);
-const RADAR_OUTER = RADAR_AXES.map((_, index) => radarPoint(index, 1));
-const RADAR_DATA_POINTS = RADAR_AXES.map((axis, index) =>
-  radarPoint(index, axis.value / 100)
-);
-const RADAR_DATA_PATH = radarSmoothPath(RADAR_DATA_POINTS);
+const HERO_RADAR_COMPONENTS = [
+  {
+    key: 'aerobic',
+    label: 'Аэробная база',
+    score: 84,
+    detail: 'CTL относительно ориентира 75',
+  },
+  {
+    key: 'long',
+    label: 'Длинные тренировки',
+    score: 86,
+    detail: 'Длинных ≥90 мин за 8 недель: 6',
+  },
+  {
+    key: 'quality',
+    label: 'Качественная работа',
+    score: 74,
+    detail: 'Темповые, интервальные и стартовые тренировки за 6 недель',
+  },
+  {
+    key: 'volume',
+    label: 'Недельный объём',
+    score: 82,
+    detail: 'Средний объём за 4 недели: 48 км/нед',
+  },
+  {
+    key: 'freshness',
+    label: 'Свежесть',
+    score: 84,
+    detail: 'TSB +2; комфортная зона вне тейпера',
+  },
+];
 
 export default function LandingTestPage({
   brand,
@@ -573,128 +540,18 @@ export default function LandingTestPage({
                     <span>Форма и готовность</span>
                     <b>Готов к нагрузке</b>
                   </div>
-                  <div className="lt-radar-score">
-                    <b style={{ color: radarScoreColor(82) }}>82</b>
-                    <span>форма</span>
+                  <div className="lt-radar-score" style={{ color: scoreColor(82) }}>
+                    <b>82</b>
+                    <span>/100</span>
                   </div>
                 </div>
-                <div className="lt-radar-wrap">
-                  <svg
-                    viewBox={`0 0 ${RADAR_W} ${RADAR_H}`}
-                    className="lt-radar-svg"
-                    role="presentation"
-                  >
-                    <defs>
-                      <radialGradient
-                        id="ltRadarFill"
-                        gradientUnits="userSpaceOnUse"
-                        cx={RADAR_CX}
-                        cy={RADAR_CY}
-                        r={RADAR_R}
-                      >
-                        <stop offset="0%" stopColor="#ff5c5c" stopOpacity="0.34" />
-                        <stop offset="50%" stopColor="#f1c675" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#4ade80" stopOpacity="0.4" />
-                      </radialGradient>
-                      <radialGradient
-                        id="ltRadarStroke"
-                        gradientUnits="userSpaceOnUse"
-                        cx={RADAR_CX}
-                        cy={RADAR_CY}
-                        r={RADAR_R}
-                      >
-                        <stop offset="0%" stopColor="#ff5c5c" />
-                        <stop offset="50%" stopColor="#f1c675" />
-                        <stop offset="100%" stopColor="#4ade80" />
-                      </radialGradient>
-                    </defs>
-                    {RADAR_GRID.map((points, index) => (
-                      <polygon
-                        key={index}
-                        points={points}
-                        fill="none"
-                        stroke={
-                          index === RADAR_GRID.length - 1
-                            ? 'rgba(255,255,255,0.16)'
-                            : 'rgba(255,255,255,0.07)'
-                        }
-                        strokeWidth="1"
-                      />
-                    ))}
-                    {RADAR_OUTER.map((point, index) => (
-                      <line
-                        key={index}
-                        x1={RADAR_CX}
-                        y1={RADAR_CY}
-                        x2={point.x}
-                        y2={point.y}
-                        stroke="rgba(255,255,255,0.1)"
-                        strokeWidth="1"
-                      />
-                    ))}
-                    <g className="lt-radar-plot">
-                      <path
-                        d={RADAR_DATA_PATH}
-                        fill="url(#ltRadarFill)"
-                        stroke="url(#ltRadarStroke)"
-                        strokeWidth="2.2"
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
-                      />
-                      {RADAR_DATA_POINTS.map((point, index) => (
-                        <circle
-                          key={RADAR_AXES[index].key}
-                          cx={point.x}
-                          cy={point.y}
-                          r="3.2"
-                          fill={radarScoreColor(RADAR_AXES[index].value)}
-                          stroke="#12161f"
-                          strokeWidth="0.9"
-                        />
-                      ))}
-                    </g>
-                    <g className="lt-radar-labels">
-                      {RADAR_AXES.map((axis, index) => {
-                        const angle = -Math.PI / 2 + (index * 2 * Math.PI) / RADAR_AXES.length;
-                        const lx = RADAR_CX + Math.cos(angle) * RADAR_LABEL_R;
-                        const ly = RADAR_CY + Math.sin(angle) * RADAR_LABEL_R;
-                        const anchor =
-                          Math.cos(angle) > 0.3
-                            ? 'start'
-                            : Math.cos(angle) < -0.3
-                              ? 'end'
-                              : 'middle';
-                        const labelY = Math.sin(angle) < -0.5 ? ly - 4 : ly + 2;
-                        return (
-                          <g key={axis.key}>
-                            <text
-                              x={lx}
-                              y={labelY}
-                              textAnchor={anchor}
-                              className="lt-radar-label"
-                            >
-                              {axis.label}
-                            </text>
-                            <text
-                              x={lx}
-                              y={labelY + 12}
-                              textAnchor={anchor}
-                              className="lt-radar-value"
-                              fill={radarScoreColor(axis.value)}
-                            >
-                              {axis.value}
-                            </text>
-                          </g>
-                        );
-                      })}
-                    </g>
-                  </svg>
+                <div className="lt-radar-appear">
+                  <InsightRadar components={HERO_RADAR_COMPONENTS} />
                 </div>
                 <div className="lt-radar-summary">
                   <span>
-                    <i className="lt-radar-dot lt-radar-dot--ready" />
                     Готовность{' '}
-                    <b style={{ color: radarScoreColor(76) }}>76</b> · хорошая
+                    <b style={{ color: scoreColor(76) }}>76</b> · хорошая
                   </span>
                   <span>
                     Нагрузка <b>+12%</b> за неделю
@@ -790,21 +647,6 @@ export default function LandingTestPage({
               </article>
             ))}
           </div>
-        </section>
-
-        <section className="lt-block" id="where">
-          <div className="lt-section-head">
-            <div>
-              <div className="lt-kicker">Где открыть</div>
-              <h2>СмитРан на сайте и в мессенджерах</h2>
-            </div>
-          </div>
-          <p className="lt-block-lead">
-            {isVkMiniApp()
-              ? 'Один аккаунт для сайта и ВКонтакте. Открывайте дневник, прогноз и план там, где удобно.'
-              : 'Один аккаунт для сайта и мини-приложений. Открывайте дневник, прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.'}
-          </p>
-          <AppUsageCard variant="landing" />
         </section>
 
         <section
@@ -1060,21 +902,44 @@ export default function LandingTestPage({
       </main>
 
       <footer className="lt-footer">
-        <span>{brand} · беговой журнал</span>
-        {!isVkMiniApp() && <ChannelLinks />}
-        <a href={withBase('/tariffs')}>Тарифы</a>
-        <a href={withBase('/offer')}>Оферта</a>
-        <a href={withBase('/terms')}>Соглашение</a>
-        <a href={withBase('/requisites')}>Реквизиты</a>
-        {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
-        <a href={withBase('/developers')}>Разработчикам</a>
-        <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
-        <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a>
-        <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
-        <a href={withBase('/calculators/hr-zones')}>Пульсовые зоны</a>
-        <a href={learnPath(null, 'article')}>Статьи</a>
-        <a href={learnPath(null, 'term')}>Энциклопедия</a>
-        <a href={withBase('/privacy')}>Политика конфиденциальности</a>
+        <div className="lt-footer-where">
+          <div className="lt-footer-where-head">
+            <div>
+              <div className="lt-kicker">Где открыть</div>
+              <h2>СмитРан на сайте и в мессенджерах</h2>
+            </div>
+          </div>
+          <p className="lt-block-lead">
+            {isVkMiniApp()
+              ? 'Один аккаунт для сайта и ВКонтакте. Открывайте дневник, прогноз и план там, где удобно.'
+              : 'Один аккаунт для сайта и мини-приложений. Открывайте дневник, прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.'}
+          </p>
+          <AppUsageCard variant="landing" />
+        </div>
+
+        <div className="lt-footer-bottom">
+          <div className="lt-footer-brand">{brand} · беговой журнал</div>
+          {!isVkMiniApp() && (
+            <div className="lt-footer-social">
+              <ChannelLinks />
+            </div>
+          )}
+          <nav className="lt-footer-links" aria-label="Ссылки в подвале">
+            <a href={withBase('/tariffs')}>Тарифы</a>
+            <a href={withBase('/offer')}>Оферта</a>
+            <a href={withBase('/terms')}>Соглашение</a>
+            <a href={withBase('/requisites')}>Реквизиты</a>
+            {aboutEnabled && <a href={withBase('/about')}>Об авторе</a>}
+            <a href={withBase('/developers')}>Разработчикам</a>
+            <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
+            <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a>
+            <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
+            <a href={withBase('/calculators/hr-zones')}>Пульсовые зоны</a>
+            <a href={learnPath(null, 'article')}>Статьи</a>
+            <a href={learnPath(null, 'term')}>Энциклопедия</a>
+            <a href={withBase('/privacy')}>Политика конфиденциальности</a>
+          </nav>
+        </div>
       </footer>
       <EarlyAccessDialog
         visible={waitlistOpen}
