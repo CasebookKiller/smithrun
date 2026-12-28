@@ -34,8 +34,8 @@ function zoneName(index: number, total: number): string {
     return (
       [
         'Восстановительная',
-        'Лёгкая',
         'Аэробная',
+        'Темповая',
         'Пороговая',
         'МПК',
         'Анаэробная',
@@ -46,12 +46,12 @@ function zoneName(index: number, total: number): string {
     return (
       [
         'Восстановительная',
-        'Лёгкая',
         'Аэробная',
         'Темповая',
         'Пороговая',
         'МПК',
         'Анаэробная',
+        'Нервно-мышечная',
       ][index] ?? `Зона ${index + 1}`
     );
   }
