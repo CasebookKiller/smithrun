@@ -19064,8 +19064,20 @@ html.max-miniapp .knowledge-page {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.hr-zone > span {
+.hr-zone-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.hr-zone-name b {
+  flex: 0 0 auto;
+}
+
+.hr-zone-range {
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .hr-zone::before {

@@ -20,6 +20,44 @@ const FIVE_ZONES = [
   { from: 0.9, to: 1 },
 ];
 
+const ZONE_NAMES_5 = [
+  'Лёгкая',
+  'Интенсивная',
+  'Аэробная',
+  'Анаэробная',
+  'МПК',
+];
+
+function zoneName(index: number, total: number): string {
+  if (total === 5) return ZONE_NAMES_5[index] ?? `Зона ${index + 1}`;
+  if (total === 6) {
+    return (
+      [
+        'Восстановительная',
+        'Лёгкая',
+        'Аэробная',
+        'Пороговая',
+        'МПК',
+        'Анаэробная',
+      ][index] ?? `Зона ${index + 1}`
+    );
+  }
+  if (total === 7) {
+    return (
+      [
+        'Восстановительная',
+        'Лёгкая',
+        'Аэробная',
+        'Темповая',
+        'Пороговая',
+        'МПК',
+        'Анаэробная',
+      ][index] ?? `Зона ${index + 1}`
+    );
+  }
+  return `Зона ${index + 1}`;
+}
+
 function fmtDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   const h = Math.floor(s / 3600);
@@ -90,25 +128,25 @@ export default function HrZonesBlock({
     ? method
     : 'working';
 
-  const zoneRows: Array<{ label: string; text: string }> = [];
+  const zoneRows: Array<{ name: string; text: string }> = [];
   if (activeMethod === 'working' && working.length >= 2) {
     working.forEach((_, index) => {
       zoneRows.push({
-        label: `Зона ${index + 1}`,
+        name: zoneName(index, working.length),
         text: workingZoneLabel(index, working),
       });
     });
   } else if (activeMethod === 'karvonen') {
     FIVE_ZONES.forEach((zone, index) => {
       zoneRows.push({
-        label: `Зона ${index + 1}`,
+        name: zoneName(index, FIVE_ZONES.length),
         text: karvonenRange(maxHr, restingHr, zone.from, zone.to),
       });
     });
   } else if (activeMethod === 'tanaka' && tanakaHrMax) {
     FIVE_ZONES.forEach((zone, index) => {
       zoneRows.push({
-        label: `Зона ${index + 1}`,
+        name: zoneName(index, FIVE_ZONES.length),
         text: rangeByPercent(tanakaHrMax, zone.from, zone.to),
       });
     });
@@ -178,10 +216,12 @@ export default function HrZonesBlock({
           key={`${activeMethod}-${index}`}
           role="listitem"
           className={`fitness-zone hr-zone hr-zone--${(index % 7) + 1}`}
-          title={`${zone.label}: ${zone.text} уд/мин`}
+          title={`Зона ${index + 1} · ${zone.name}: ${zone.text} уд/мин`}
         >
-          <b>{zone.label}</b>
-          <span>{zone.text}</span>
+          <span className="hr-zone-name">
+            <b>{index + 1}</b> {zone.name}
+          </span>
+          <span className="hr-zone-range">{zone.text} уд/мин</span>
         </span>
       ))}
     </div>
