@@ -44,6 +44,18 @@ function toneClass(tone: string): string {
   return 'is-neutral';
 }
 
+function scoreColor(score: number, alpha = 1): string {
+  const s = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
+  const red = [255, 92, 92];
+  const yellow = [241, 198, 117];
+  const green = [74, 222, 128];
+  const [from, to, t] =
+    s <= 50 ? [red, yellow, s / 50] : [yellow, green, (s - 50) / 50];
+  const ch = (index: number) =>
+    Math.round(from[index] + (to[index] - from[index]) * t);
+  return `rgba(${ch(0)}, ${ch(1)}, ${ch(2)}, ${alpha})`;
+}
+
 export default function AnalysisSummary({
   onOpenForm,
   onOpenLoad,
@@ -131,7 +143,15 @@ export default function AnalysisSummary({
                   <div className="insights-kicker">Форма и восстановление</div>
                   <h3>{status.trainingStatus.label}</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{
+                    color:
+                      status.readiness.score == null
+                        ? undefined
+                        : scoreColor(status.readiness.score),
+                  }}
+                >
                   <b>
                     {status.readiness.score == null
                       ? '—'
@@ -191,7 +211,10 @@ export default function AnalysisSummary({
                   <div className="insights-kicker">Готовность к марафону</div>
                   <h3>Готовность к старту</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{ color: scoreColor(shape.score) }}
+                >
                   <b>{shape.score}</b>
                   <span>/100</span>
                 </div>
