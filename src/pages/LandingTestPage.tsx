@@ -125,7 +125,7 @@ export default function LandingTestPage({
   const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoPaused, setPromoPaused] = useState(false);
-  const [heroChart, setHeroChart] = useState(false);
+  const [heroView, setHeroView] = useState<'cards' | 'chart' | 'radial'>('cards');
   const [heroFxEnabled, setHeroFxEnabled] = useState(false);
   const [heroPaused, setHeroPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -176,7 +176,7 @@ export default function LandingTestPage({
     const sync = () => {
       const enabled = wide.matches && !reduced.matches;
       setHeroFxEnabled(enabled);
-      if (!enabled) setHeroChart(false);
+      if (!enabled) setHeroView('cards');
     };
     sync();
     wide.addEventListener('change', sync);
@@ -189,12 +189,15 @@ export default function LandingTestPage({
 
   useEffect(() => {
     if (!heroFxEnabled || heroPaused) return;
-    const timer = window.setTimeout(
-      () => setHeroChart((value) => !value),
-      heroChart ? 7500 : 6000
-    );
+    const next: Record<typeof heroView, typeof heroView> = {
+      cards: 'chart',
+      chart: 'radial',
+      radial: 'cards',
+    };
+    const duration = heroView === 'cards' ? 6000 : 7000;
+    const timer = window.setTimeout(() => setHeroView(next[heroView]), duration);
     return () => window.clearTimeout(timer);
-  }, [heroFxEnabled, heroPaused, heroChart]);
+  }, [heroFxEnabled, heroPaused, heroView]);
 
   useEffect(() => {
     if (promoCount < 2 || promoPaused) return;
@@ -292,7 +295,9 @@ export default function LandingTestPage({
           </div>
 
           <div
-            className={`lt-visual${heroFxEnabled && heroChart ? ' is-chart' : ''}`}
+            className={`lt-visual${
+              heroFxEnabled && heroView !== 'cards' ? ` is-${heroView}` : ''
+            }`}
             aria-hidden="true"
             onMouseEnter={() => setHeroPaused(true)}
             onMouseLeave={() => setHeroPaused(false)}
@@ -384,6 +389,83 @@ export default function LandingTestPage({
                 <div className="lt-chart-note">
                   Интервал ±6% — пример. В приложении считается по вашим
                   прошлым ошибкам модели.
+                </div>
+              </div>
+            </div>
+
+            <div className="lt-hero-radial">
+              <div className="lt-chart-card lt-radial-card">
+                <div className="lt-radial-top">
+                  <div>
+                    <span>Форма и готовность</span>
+                    <b>Готов к нагрузке</b>
+                  </div>
+                  <span className="lt-chip lt-chip--ok">Растёт</span>
+                </div>
+                <div className="lt-radial-gauge">
+                  <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle
+                      className="lt-radial-track"
+                      cx="100"
+                      cy="100"
+                      r="78"
+                    />
+                    <circle
+                      className="lt-radial-track"
+                      cx="100"
+                      cy="100"
+                      r="58"
+                    />
+                    <circle
+                      className="lt-radial-ring lt-radial-ring--form"
+                      cx="100"
+                      cy="100"
+                      r="78"
+                      style={
+                        {
+                          '--circ': `${2 * Math.PI * 78}`,
+                          '--offset': `${2 * Math.PI * 78 * (1 - 0.82)}`,
+                        } as React.CSSProperties
+                      }
+                    />
+                    <circle
+                      className="lt-radial-ring lt-radial-ring--ready"
+                      cx="100"
+                      cy="100"
+                      r="58"
+                      style={
+                        {
+                          '--circ': `${2 * Math.PI * 58}`,
+                          '--offset': `${2 * Math.PI * 58 * (1 - 0.76)}`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  </svg>
+                  <div className="lt-radial-center">
+                    <b>82</b>
+                    <span>форма</span>
+                  </div>
+                </div>
+                <div className="lt-radial-stats">
+                  <div>
+                    <span>
+                      <i className="lt-radial-dot lt-radial-dot--form" />
+                      Форма
+                    </span>
+                    <b>82</b>
+                    <em>растёт</em>
+                  </div>
+                  <div>
+                    <span>
+                      <i className="lt-radial-dot lt-radial-dot--ready" />
+                      Готовность
+                    </span>
+                    <b>76</b>
+                    <em>хорошая</em>
+                  </div>
+                </div>
+                <div className="lt-radial-note">
+                  Нагрузка +12% за неделю · восстановление в норме
                 </div>
               </div>
             </div>
