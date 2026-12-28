@@ -1123,16 +1123,6 @@ export default function Dashboard({
           </article>
         )}
 
-        {summary?.zones?.thresholds && (
-          <HrZonesBlock
-            thresholds={summary.zones.thresholds}
-            variant="dashboard"
-            periodDays={summary.zones?.days ?? summary.days}
-            periods={PERIODS}
-            onPeriodChange={(period) => setDays(period)}
-          />
-        )}
-
         {load?.current && (
           <article className="dash-card dash-load">
             <div className="dash-head">
@@ -1208,6 +1198,16 @@ export default function Dashboard({
               </div>
             )}
           </article>
+        )}
+
+        {summary?.zones?.thresholds && (
+          <HrZonesBlock
+            thresholds={summary.zones.thresholds}
+            variant="dashboard"
+            periodDays={summary.zones?.days ?? summary.days}
+            periods={PERIODS}
+            onPeriodChange={(period) => setDays(period)}
+          />
         )}
 
         <article className="dash-card dash-notes">
