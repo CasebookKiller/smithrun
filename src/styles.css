@@ -25398,21 +25398,61 @@ a.race-public-item:hover {
 .lt-faq-item p { margin: 0.55rem 0 0; color: #aeb5c4; font-size: 0.82rem; line-height: 1.55; }
 .lt-footer {
   max-width: 1120px;
-  margin: 2.4rem auto 0;
-  padding: 1.5rem 1.25rem 0;
+  margin: 2.6rem auto 0;
+  padding: 1.6rem 1.25rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
+  gap: 1.15rem;
   color: #667083;
   font-size: 0.69rem;
   line-height: 1.5;
+}
+.lt-footer-where {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+}
+.lt-footer-where-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.lt-footer-where-head h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.lt-footer-where .lt-block-lead {
+  margin: 0;
+  max-width: 46rem;
+  font-size: 0.82rem;
+}
+.lt-footer-where .app-usage-landing { margin-top: 0.4rem; }
+.lt-footer-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .lt-footer-brand {
   color: #7a8396;
   font-size: 0.72rem;
   letter-spacing: 0.02em;
+}
+.lt-footer-social { display: flex; justify-content: center; }
+.lt-footer-social .footer-channels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
 }
 .lt-footer-links {
   display: flex;
@@ -25428,24 +25468,16 @@ a.race-public-item:hover {
   transition: color 0.15s ease, opacity 0.15s ease;
 }
 .lt-footer a:hover { color: #c9a15a; opacity: 1; }
-.lt-footer-social {
-  display: flex;
-  justify-content: center;
-  padding-top: 0.15rem;
+.lt-footer a.footer-channel {
+  color: #7a8396;
+  font-weight: 400;
+  opacity: 0.9;
 }
-.lt-footer-social .footer-channels {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
+.lt-footer a.footer-channel:hover {
+  color: #c9a15a;
+  opacity: 1;
+  text-decoration: none;
 }
-.lt-footer a.footer-channel { opacity: 1; }
-.lt-footer a.footer-channel .app-usage-icon {
-  width: 34px;
-  height: 34px;
-}
-.lt-footer a.footer-channel:hover .app-usage-icon { opacity: 1; }
 @media (max-width: 860px) {
   .lt-nav { display: none; }
   .lt-hero { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 0.8rem; }
