@@ -955,18 +955,6 @@ export default function LandingTestPage({
           </div>
         </section>
 
-        <section className="lt-faq" aria-labelledby="lt-faq-title">
-          <div className="lt-kicker">Частые вопросы</div>
-          <h2 id="lt-faq-title">О СмитРан коротко</h2>
-          <div className="lt-faq-list">
-            {FAQ.map((item) => (
-              <details className="lt-faq-item" key={item.q}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
       </main>
 
       <footer className="lt-footer">
@@ -984,6 +972,19 @@ export default function LandingTestPage({
           </p>
           <AppUsageCard variant="landing" />
         </div>
+
+        <section className="lt-faq" aria-labelledby="lt-faq-title">
+          <div className="lt-kicker">Частые вопросы</div>
+          <h2 id="lt-faq-title">О СмитРан коротко</h2>
+          <div className="lt-faq-list">
+            {FAQ.map((item) => (
+              <details className="lt-faq-item" key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         <div className="lt-footer-bottom">
           <div className="lt-footer-brand">{brand} · беговой журнал</div>

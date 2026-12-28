@@ -25386,6 +25386,7 @@ a.race-public-item:hover {
 .lt-cta p { margin: 0.45rem 0 0; max-width: 36rem; color: #b3bac9; font-size: 0.86rem; line-height: 1.55; }
 .lt-cta-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
 .lt-faq { max-width: 760px; margin: 2.6rem auto 0; }
+.lt-footer .lt-faq { width: 100%; margin: 0 auto; }
 .lt-faq h2 { margin: 0.35rem 0 1rem; font-size: 1.45rem; }
 .lt-faq-list { display: flex; flex-direction: column; gap: 0.5rem; }
 .lt-faq-item {
