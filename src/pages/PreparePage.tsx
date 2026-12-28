@@ -1,6 +1,6 @@
 // src/pages/PreparePage.tsx
 //
-// «Подготовка» вне забега: сводка Zepp, планируемые старты, оценка
+// «Подготовка» вне забега: сводка пробежек, планируемые старты, оценка
 // готовности и история ручных забегов. Панели раскрываются по нажатию.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -649,7 +649,7 @@ function errorText(err: unknown): string {
     code === 'zepp_meta_incomplete' ||
     code === 'cannot_decrypt'
   ) {
-    return 'Нет подключённого устройства — подключи Zepp в аккаунте.';
+    return 'Нет подключённого устройства — подключи Zepp, Intervals.icu, Garmin, COROS, Polar или Suunto в аккаунте или импортируй Strava-архив.';
   }
   if (code === 'no_history') return 'В устройстве нет пробежек за последние 120 дней.';
   if (code === 'zepp_fetch_failed') return 'Устройство не ответило — попробуй позже.';

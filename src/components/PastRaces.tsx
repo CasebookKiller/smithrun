@@ -17,7 +17,6 @@ import {
   type RaceResultMatch,
   type RaceResultSuggestion,
   type RaceResultRunMatch,
-  type RaceResultZeppMatch,
 } from '../api';
 import AppIcon from './AppIcon';
 import SlideToConfirm from './SlideToConfirm';
@@ -93,7 +92,7 @@ export default function PastRaces() {
   const [matches, setMatches] = useState<RaceResultMatch[] | null>(null);
   const [pending, setPending] = useState<RaceResultInput | null>(null);
 
-  // Привязка к пробежке Zepp и оценки забегов.
+  // Привязка к пробежке любого провайдера/импорта и оценки забегов.
   const [linkFor, setLinkFor] = useState<string | null>(null);
   const [linkItems, setLinkItems] = useState<RaceResultRunMatch[] | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
@@ -610,15 +609,15 @@ export default function PastRaces() {
   );
 
   const summary = useMemo(() => {
-    let zepp = 0;
+    let device = 0;
     let timer = 0;
     let manual = 0;
     for (const item of items) {
-      if (item.source !== 'manual' && item.source !== 'race_session') zepp += 1;
+      if (item.source !== 'manual' && item.source !== 'race_session') device += 1;
       else if (item.source === 'race_session') timer += 1;
       else manual += 1;
     }
-    return { zepp, timer, manual, withoutZepp: timer + manual };
+    return { device, timer, manual, withoutDevice: timer + manual };
   }, [items]);
 
   return (
@@ -636,8 +635,8 @@ export default function PastRaces() {
             <div className="prep-toolbar">
               <span className="prep-hint">
                 {items.length} {plural(items.length, ['забег', 'забега', 'забегов'])} ·
-                с устройства {summary.zepp} · без устройства{' '}
-                {summary.withoutZepp}
+                с устройства {summary.device} · без устройства{' '}
+                {summary.withoutDevice}
                 {filteredItems.length !== items.length
                   ? ` · показано ${filteredItems.length}`
                   : ''}

@@ -35,12 +35,13 @@ function connectedDeviceNames(devices: Device[]): string[] {
         deviceModel?: unknown;
         deviceName?: unknown;
       };
-      if (device.provider === 'zepp-direct') {
-        return String(
-          meta.deviceModel || meta.deviceName || device.label || 'Zepp'
-        );
-      }
-      return device.label || PROVIDER_LABELS[device.provider] || device.provider;
+      const model = String(meta.deviceModel || meta.deviceName || '').trim();
+      return (
+        model ||
+        device.label ||
+        PROVIDER_LABELS[device.provider] ||
+        device.provider
+      );
     })
     .filter((name) => Boolean(name && name.trim()));
 }

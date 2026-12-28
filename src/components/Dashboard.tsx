@@ -301,7 +301,7 @@ export default function Dashboard({
         setErrorNeedsDevice(needsDevice);
         setError(
           needsDevice
-            ? 'Подключи устройство в аккаунте — Zepp или Intervals.icu: появится форма и динамика.'
+            ? 'Подключи устройство в аккаунте — Zepp, Intervals.icu, Garmin, COROS, Polar, Suunto — или импортируй Strava-архив: появится форма и динамика.'
             : code === 'no_history'
               ? 'В устройстве пока нет пробежек за выбранный период.'
               : 'Не удалось загрузить сводку.'

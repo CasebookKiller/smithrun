@@ -1,6 +1,6 @@
 // src/pages/TrainingPage.tsx
 //
-// «Тренировки»: параметры атлета, общий план подготовки и пробежки Zepp.
+// «Тренировки»: параметры атлета, общий план подготовки и пробежки из всех источников.
 // Список листается из базы, детали пробежки (пульс, темп, сплиты) — по запросу.
 
 import {
@@ -219,7 +219,7 @@ export default function TrainingPage({
 
   const [loadingRuns, setLoadingRuns] = useState(false);
 
-  // Оценки и заметки по trackId записи Zepp.
+  // Оценки и заметки по trackId записи тренировки.
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [runFilter, setRunFilter] = useState<'all' | 'unrated' | 'noted'>(
@@ -1020,7 +1020,7 @@ export default function TrainingPage({
                 <AppIcon name="watch" size={36} />
                 <div>
                   {runsDeviceError
-                    ? 'Пробежек пока нет — подключи Zepp/Intervals.icu или загрузи FIT/GPX/TCX в аккаунте.'
+                    ? 'Пробежек пока нет — подключи устройство (Zepp, Intervals.icu, Garmin, COROS, Polar, Suunto) или загрузи Strava-архив / FIT, GPX, TCX в аккаунте.'
                     : 'Пробежек пока нет. Загляни позже или обнови список.'}
                 </div>
                 <Button size="small" onClick={onOpenAccount}>
@@ -1282,11 +1282,23 @@ export default function TrainingPage({
                       Набор высоты {detail.summary.elevationGain} м
                     </span>
                     <span className="run-source">
-                      {detail.summary.source === 'intervals'
-                        ? 'Intervals.icu'
-                        : detail.summary.source === 'file'
-                          ? 'Файл'
-                          : 'Zepp'}
+                      {detail.summary.source === 'file'
+                        ? detail.summary.trackId.startsWith('strava-')
+                          ? 'Strava'
+                          : 'Файл'
+                        : detail.summary.source === 'intervals'
+                          ? 'Intervals.icu'
+                          : detail.summary.source === 'garmin'
+                            ? 'Garmin'
+                            : detail.summary.source === 'coros'
+                              ? 'COROS'
+                              : detail.summary.source === 'polar'
+                                ? 'Polar'
+                                : detail.summary.source === 'suunto'
+                                  ? 'Suunto'
+                                  : detail.summary.source === 'zepp'
+                                    ? 'Zepp'
+                                    : detail.summary.source}
                     </span>
                   </div>
                 )}

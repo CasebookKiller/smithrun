@@ -197,8 +197,11 @@ export function GlobalPlanView({
       setError(
         code === 'no_planned_races'
           ? 'Нет планируемых стартов — добавь их в «Забегах».'
-          : code === 'no_history' || code === 'zepp_not_linked'
-            ? 'Нужна история пробежек и подключённое устройство.'
+          : code === 'no_history' ||
+              code === 'zepp_not_linked' ||
+              code === 'zepp_not_configured' ||
+              code === 'zepp_meta_incomplete'
+            ? 'Нужна история пробежек и подключённое устройство (или импорт Strava).'
             : 'Не удалось построить общий план.'
       );
     } finally {

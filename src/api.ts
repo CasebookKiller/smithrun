@@ -2256,17 +2256,6 @@ export interface RaceResultRunMatch {
   reasons: string[];
 }
 
-export interface RaceResultZeppMatch {
-  trackId: string;
-  date: string;
-  startTime: string;
-  distanceKm: number;
-  timeSec: number;
-  avgHr: number | null;
-  score: number;
-  reasons: string[];
-}
-
 export interface CompletedRace {
   date: string;
   distanceKm: number;
@@ -4206,12 +4195,6 @@ export const api = {
       `/race-results/match-suggestions${query}`
     );
   },
-  async raceResultZeppMatches(id: string, timezone?: string) {
-    const query = timezone ? `?timezone=${encodeURIComponent(timezone)}` : '';
-    return request<{ ok: true; items: RaceResultZeppMatch[] }>(
-      `/race-results/${encodeURIComponent(id)}/zepp-matches${query}`
-    );
-  },
   async raceResultRunMatches(id: string) {
     return request<{ ok: true; items: RaceResultRunMatch[] }>(
       `/race-results/${encodeURIComponent(id)}/run-matches`
@@ -4226,18 +4209,6 @@ export const api = {
   async raceResultUnlinkRun(id: string) {
     return request<{ ok: true; item: RaceResult }>(
       `/race-results/${encodeURIComponent(id)}/link-run`,
-      { method: 'DELETE' }
-    );
-  },
-  async raceResultLinkZepp(id: string, trackId: string) {
-    return request<{ ok: true; item: RaceResult }>(
-      `/race-results/${encodeURIComponent(id)}/link-zepp`,
-      { method: 'POST', body: JSON.stringify({ trackId }) }
-    );
-  },
-  async raceResultUnlinkZepp(id: string) {
-    return request<{ ok: true; item: RaceResult }>(
-      `/race-results/${encodeURIComponent(id)}/link-zepp`,
       { method: 'DELETE' }
     );
   },
