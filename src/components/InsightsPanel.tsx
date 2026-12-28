@@ -338,6 +338,13 @@ function DurabilityChart({ runs }: { runs: DurabilityData['runs'] }) {
   );
 }
 
+// Практическая шкала VDOT для бегунов-любителей: 25 — старт (красный),
+// 45 — середина (жёлтый), 65 и выше — сильный уровень (зелёный).
+function vdotColor(vdot: number): string {
+  const score = ((vdot - 25) / (65 - 25)) * 100;
+  return scoreColor(Math.max(0, Math.min(100, score)));
+}
+
 const VDOT_ZONE_COLORS: Record<string, string> = {
   easy: '#7fb3ff',
   marathon: '#5fd3a6',
@@ -1051,7 +1058,18 @@ export default function InsightsPanel({
                   <div className="insights-kicker">Эффективный VO2max</div>
                   <h3>Темпы по VDOT</h3>
                 </div>
-                <div className="insights-score">
+                <div
+                  className="insights-score"
+                  style={{
+                    color:
+                      vdot.vdot == null ? undefined : vdotColor(vdot.vdot),
+                  }}
+                  title={
+                    vdot.vdot == null
+                      ? undefined
+                      : 'Шкала VDOT: 25 — начало, 45 — середина, 65+ — сильный уровень'
+                  }
+                >
                   <b>{vdot.vdot ?? '—'}</b>
                   <span>VDOT</span>
                 </div>
