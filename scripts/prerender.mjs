@@ -17,6 +17,19 @@ const API = 'https://api.smthrun.ru';
 const base = (process.env.SITE_BASE ?? '/smithrun/').replace(/\/$/, '');
 
 const template = await readFile(join(DIST, 'index.html'), 'utf8');
+
+// Тестовая облегчённая главная: отдельный путь, закрыта от индексации.
+const landingTestHtml = template
+  .replace(
+    /<title>[\s\S]*?<\/title>/,
+    '<title>СмитРан — тестовая главная</title>'
+  )
+  .replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    '<meta name="description" content="Тестовая облегчённая главная СмитРан." />'
+  )
+  .replace('</head>', '  <meta name="robots" content="noindex,nofollow" />\n</head>');
+await writePage('landing-test', landingTestHtml);
 const legal = JSON.parse(
   await readFile(
     fileURLToPath(new URL('../src/content/legal.json', import.meta.url)),
