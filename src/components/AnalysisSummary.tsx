@@ -316,6 +316,14 @@ export default function AnalysisSummary({
                 {Math.round(distribution.targets.easyShareMax * 100)}%,
                 интенсивные ≤
                 {Math.round(distribution.targets.hardShareMax * 100)}%.
+                {distribution.score != null &&
+                  distribution.scoreReasons?.length > 0 && (
+                    <>
+                      {' '}
+                      Почему {distribution.score}/100:{' '}
+                      {distribution.scoreReasons.join('; ')}.
+                    </>
+                  )}
               </div>
               <button
                 type="button"

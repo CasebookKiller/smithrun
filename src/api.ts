@@ -1140,6 +1140,15 @@ export interface TrainingDistributionData extends InsightConfidence {
     label: string;
     tone: string;
   } | null;
+  scoreReasons: string[];
+  scoreBreakdown: {
+    easyShare: number;
+    intensityShare: number;
+    hardShare: number;
+    easyPenalty: number;
+    intensityPenalty: number;
+    hardPenalty: number;
+  } | null;
   zones: {
     hr: DistributionBuckets;
     pace: DistributionBuckets;
