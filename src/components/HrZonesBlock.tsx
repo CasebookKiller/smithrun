@@ -161,7 +161,7 @@ export default function HrZonesBlock({
           <button
             key={item.key}
             type="button"
-            className={`prep-chip${activeMethod === item.key ? ' is-active' : ''}`}
+            className={`prep-tab${activeMethod === item.key ? ' is-active' : ''}`}
             aria-pressed={activeMethod === item.key}
             onClick={() => setMethod(item.key)}
           >
