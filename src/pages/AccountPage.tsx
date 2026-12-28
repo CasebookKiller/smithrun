@@ -590,7 +590,9 @@ export default function AccountPage({
         }
         setStravaPhase(
           `Обработано ${latest.job.processed} из ${latest.job.total}: ` +
-            `импортировано ${latest.job.imported}, дублей ${latest.job.duplicates}` +
+            `импортировано ${latest.job.imported}` +
+            ` (GPS ${latest.job.importedWithGps}, пульс ${latest.job.importedWithHr})` +
+            `, дублей ${latest.job.duplicates}` +
             (latest.job.racesLinked
               ? `, привязано к стартам: ${latest.job.racesLinked}`
               : '') +
@@ -599,6 +601,9 @@ export default function AccountPage({
               : '') +
             (latest.job.skippedByPlan
               ? `, вне бесплатного периода: ${latest.job.skippedByPlan}`
+              : '') +
+            (latest.job.errorsCount
+              ? `, ошибок: ${latest.job.errorsCount}`
               : '')
         );
         if (latest.job.status === 'done') return;
@@ -1522,14 +1527,35 @@ export default function AccountPage({
             {stravaError && <div className="account-error">{stravaError}</div>}
             {stravaJob && stravaJob.status === 'done' && (
               <div className="account-hint">
-                Готово: импортировано {stravaJob.imported}, дублей{' '}
-                {stravaJob.duplicates}, пропущено не-бег {stravaJob.skippedNotRun}
+                Готово: импортировано {stravaJob.imported} из {stravaJob.total}
+                {' '}(с GPS {stravaJob.importedWithGps}, с пульсом{' '}
+                {stravaJob.importedWithHr}, без GPS {stravaJob.importedWithoutGps},
+                без пульса {stravaJob.importedWithoutHr}), дублей{' '}
+                {stravaJob.duplicates}, пропущено не-бег{' '}
+                {stravaJob.skippedNotRun}
+                {stravaJob.skippedByPlan
+                  ? `, вне бесплатного периода ${stravaJob.skippedByPlan}`
+                  : ''}
+                {stravaJob.missingFiles
+                  ? `, не найдено файлов ${stravaJob.missingFiles}`
+                  : ''}
+                {stravaJob.importedFromCsvFallback
+                  ? `, из CSV ${stravaJob.importedFromCsvFallback}`
+                  : ''}
                 {stravaJob.racesLinked
                   ? `, привязано к стартам ${stravaJob.racesLinked}`
                   : ''}
                 {stravaJob.errorsCount
                   ? `, ошибок ${stravaJob.errorsCount}`
                   : ''}.
+                {Object.keys(stravaJob.errorsByReason || {}).length > 0 && (
+                  <div>
+                    Ошибки:{' '}
+                    {Object.entries(stravaJob.errorsByReason)
+                      .map(([reason, count]) => `${reason}: ${count}`)
+                      .join('; ')}
+                  </div>
+                )}
                 {stravaJob.errors.length > 0 && (
                   <div>
                     {stravaJob.errors

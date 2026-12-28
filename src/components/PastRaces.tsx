@@ -16,6 +16,7 @@ import {
   type RaceResultInput,
   type RaceResultMatch,
   type RaceResultSuggestion,
+  type RaceResultRunMatch,
   type RaceResultZeppMatch,
 } from '../api';
 import AppIcon from './AppIcon';
@@ -94,7 +95,7 @@ export default function PastRaces() {
 
   // Привязка к пробежке Zepp и оценки забегов.
   const [linkFor, setLinkFor] = useState<string | null>(null);
-  const [linkItems, setLinkItems] = useState<RaceResultZeppMatch[] | null>(null);
+  const [linkItems, setLinkItems] = useState<RaceResultRunMatch[] | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<
@@ -356,23 +357,20 @@ export default function PastRaces() {
     setLinkError(null);
     setLinkBusy(true);
     try {
-      const res = await api.raceResultZeppMatches(
-        item.id,
-        Intl.DateTimeFormat().resolvedOptions().timeZone
-      );
+      const res = await api.raceResultRunMatches(item.id);
       setLinkItems(res.items);
     } catch {
-      setLinkError('Устройство не ответило — попробуй позже.');
+      setLinkError('Не удалось получить похожие пробежки — попробуй позже.');
     } finally {
       setLinkBusy(false);
     }
   };
 
-  const linkZepp = async (item: RaceResult, trackId: string) => {
+  const linkRun = async (item: RaceResult, runId: string) => {
     setLinkBusy(true);
     setLinkError(null);
     try {
-      await api.raceResultLinkZepp(item.id, trackId);
+      await api.raceResultLinkRun(item.id, runId);
       setLinkFor(null);
       setSuggestions((prev) => {
         const copy = { ...prev };
@@ -883,7 +881,7 @@ export default function PastRaces() {
                   {linkFor === item.id && (
                     <div className="prep-link-panel">
                       <div className="prep-link-title">
-                        Похожие пробежки из устройств
+                        Похожие пробежки из провайдеров
                       </div>
                       {linkBusy && <div className="prep-hint">Ищем…</div>}
                       {linkError && (
@@ -903,10 +901,11 @@ export default function PastRaces() {
                       )}
                       {!linkBusy &&
                         linkItems?.map((match) => (
-                          <div className="prep-link-row" key={match.trackId}>
+                          <div className="prep-link-row" key={match.runId}>
                             <div className="prep-link-info">
                               <span>
-                                {fmtDay(match.date)} · {km(match.distanceKm)} ·{' '}
+                                {match.providerLabel} · {fmtDay(match.date)} ·{' '}
+                                {km(match.distanceKm)} ·{' '}
                                 {fmtTarget(match.timeSec)}
                                 {match.avgHr != null
                                   ? ` · ${match.avgHr} ♥`
@@ -924,7 +923,7 @@ export default function PastRaces() {
                               text
                               disabled={linkBusy}
                               onClick={() =>
-                                void linkZepp(item, match.trackId)
+                                void linkRun(item, match.runId)
                               }
                             >
                               Привязать

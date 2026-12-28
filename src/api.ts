@@ -2243,6 +2243,19 @@ export interface RaceResultSuggestion {
   reasons: string[];
 }
 
+export interface RaceResultRunMatch {
+  runId: string;
+  source: string | null;
+  providerLabel: string;
+  date: string;
+  distanceKm: number;
+  timeSec: number;
+  avgHr: number | null;
+  maxHr: number | null;
+  score: number;
+  reasons: string[];
+}
+
 export interface RaceResultZeppMatch {
   trackId: string;
   date: string;
@@ -2601,7 +2614,15 @@ export interface StravaImportJob {
   racesLinked: number;
   skippedNotRun: number;
   skippedByPlan: number;
+  missingFiles: number;
+  importedWithStreams: number;
+  importedWithGps: number;
+  importedWithHr: number;
+  importedWithoutGps: number;
+  importedWithoutHr: number;
+  importedFromCsvFallback: number;
   errorsCount: number;
+  errorsByReason: Record<string, number>;
   errors: Array<{ file: string; error: string }>;
   message: string | null;
   createdAt: string;
@@ -4189,6 +4210,23 @@ export const api = {
     const query = timezone ? `?timezone=${encodeURIComponent(timezone)}` : '';
     return request<{ ok: true; items: RaceResultZeppMatch[] }>(
       `/race-results/${encodeURIComponent(id)}/zepp-matches${query}`
+    );
+  },
+  async raceResultRunMatches(id: string) {
+    return request<{ ok: true; items: RaceResultRunMatch[] }>(
+      `/race-results/${encodeURIComponent(id)}/run-matches`
+    );
+  },
+  async raceResultLinkRun(id: string, runId: string) {
+    return request<{ ok: true; item: RaceResult }>(
+      `/race-results/${encodeURIComponent(id)}/link-run`,
+      { method: 'POST', body: JSON.stringify({ runId }) }
+    );
+  },
+  async raceResultUnlinkRun(id: string) {
+    return request<{ ok: true; item: RaceResult }>(
+      `/race-results/${encodeURIComponent(id)}/link-run`,
+      { method: 'DELETE' }
     );
   },
   async raceResultLinkZepp(id: string, trackId: string) {
