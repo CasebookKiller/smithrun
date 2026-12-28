@@ -174,8 +174,17 @@ export default function LandingTestPage({
   const onboardingVariant = getOnboardingVariant();
   const onboarding = onboardingCopy(onboardingVariant);
   const touchStartX = useRef<number | null>(null);
-  const promos = telegramLandingEnabled ? ['routes', 'telegram'] : ['routes'];
+  const promos = telegramLandingEnabled
+    ? ['routes', 'telegram', 'knowledge']
+    : ['routes', 'knowledge'];
   const promoCount = promos.length;
+  const knowledgeIndex = telegramLandingEnabled ? 2 : 1;
+  const promoLabel = (key: string) =>
+    key === 'routes'
+      ? 'Маршруты'
+      : key === 'telegram'
+        ? 'Telegram-бот и канал'
+        : 'Статьи и энциклопедия';
   const goPromo = (next: number) => {
     setPromoIndex(((next % promoCount) + promoCount) % promoCount);
   };
@@ -822,6 +831,59 @@ export default function LandingTestPage({
                   </div>
                 </article>
               )}
+
+              <article
+                className="lt-promo-slide"
+                aria-roledescription="slide"
+                aria-label="Статьи и энциклопедия"
+                aria-hidden={promoIndex !== knowledgeIndex}
+              >
+                <div className="lt-promo-copy">
+                  <div className="lt-kicker">Знания</div>
+                  <h2>Статьи и энциклопедия</h2>
+                  <p>
+                    Разбираем, как считаются форма, прогноз и план;
+                    инструкции по переносу истории из Strava и подключению
+                    часов; словарь беговых терминов.
+                  </p>
+                  <div className="lt-promo-actions">
+                    <a className="lt-promo-btn" href={learnPath(null, 'article')}>
+                      Статьи
+                      <AppIcon name="arrow_forward" size={15} />
+                    </a>
+                    <a
+                      className="lt-routes-link"
+                      href={learnPath(null, 'term')}
+                    >
+                      Энциклопедия
+                      <AppIcon name="menu_book" size={14} />
+                    </a>
+                    <a className="lt-routes-link" href={learnPath()}>
+                      Все материалы
+                      <AppIcon name="arrow_forward" size={14} />
+                    </a>
+                  </div>
+                </div>
+                <div className="lt-promo-visual" aria-hidden="true">
+                  <div className="lt-knowledge-stack">
+                    <div className="lt-knowledge-card lt-knowledge-card--article">
+                      <span className="lt-knowledge-tag">Статья</span>
+                      <b>Как перенести историю из Strava</b>
+                      <span>экспорт архива · инструкция</span>
+                    </div>
+                    <div className="lt-knowledge-card lt-knowledge-card--term">
+                      <span className="lt-knowledge-tag">Термин</span>
+                      <b>VO2max и VDOT</b>
+                      <span>что показывают цифры</span>
+                    </div>
+                    <div className="lt-knowledge-card lt-knowledge-card--guide">
+                      <span className="lt-knowledge-tag">Разбор</span>
+                      <b>Готовность к старту</b>
+                      <span>форма · нагрузка · свежесть</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
 
@@ -842,9 +904,7 @@ export default function LandingTestPage({
                     type="button"
                     role="tab"
                     aria-selected={promoIndex === index}
-                    aria-label={
-                      key === 'routes' ? 'Маршруты' : 'Telegram-бот и канал'
-                    }
+                    aria-label={promoLabel(key)}
                     className={`lt-promo-dot${
                       promoIndex === index ? ' is-active' : ''
                     }`}

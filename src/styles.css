@@ -25478,6 +25478,75 @@ a.race-public-item:hover {
   opacity: 1;
   text-decoration: none;
 }
+/* Слайд «Знания» в карусели тестовой главной */
+.lt-knowledge-stack {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 216px;
+}
+.lt-knowledge-card {
+  position: absolute;
+  width: 232px;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(20, 27, 40, 0.96);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.lt-knowledge-card b {
+  color: #e7e9ee;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.lt-knowledge-card > span:last-child {
+  color: #8992a6;
+  font-size: 0.63rem;
+  line-height: 1.35;
+}
+.lt-knowledge-tag {
+  color: #e8a838;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lt-knowledge-card--article {
+  top: 0;
+  left: 0;
+  z-index: 2;
+  transform: rotate(-2deg);
+  background:
+    radial-gradient(180px 100px at 100% 0%, rgba(232, 168, 56, 0.16), transparent 70%),
+    rgba(20, 27, 40, 0.97);
+}
+.lt-knowledge-card--term {
+  top: 62px;
+  right: 0;
+  z-index: 3;
+  transform: rotate(3deg);
+  background:
+    radial-gradient(180px 100px at 0% 100%, rgba(74, 140, 255, 0.16), transparent 70%),
+    rgba(20, 27, 40, 0.98);
+}
+.lt-knowledge-card--guide {
+  bottom: 0;
+  left: 22px;
+  z-index: 1;
+  transform: rotate(-1deg);
+  opacity: 0.86;
+  background:
+    radial-gradient(180px 100px at 100% 100%, rgba(126, 201, 143, 0.13), transparent 70%),
+    rgba(20, 27, 40, 0.96);
+}
+@media (max-width: 860px) {
+  .lt-knowledge-stack { height: 188px; max-width: 280px; }
+  .lt-knowledge-card { width: 214px; padding: 0.65rem 0.75rem; }
+  .lt-knowledge-card--term { top: 54px; }
+}
 @media (max-width: 860px) {
   .lt-nav { display: none; }
   .lt-hero { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 0.8rem; }
