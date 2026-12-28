@@ -15,6 +15,7 @@ import { learnPath, withBase } from '../lib/router';
 import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
+import { PLAN_PHASE_COLORS, PLAN_PHASE_LABELS } from '../lib/phaseColors';
 
 const PROVIDERS =
   'Garmin, COROS, Polar, Suunto, Zepp, Intervals.icu · импорт Strava-архива';
@@ -78,6 +79,29 @@ const FAQ = [
   },
 ];
 
+const HERO_PLAN_WEEKS: Array<{
+  week: number;
+  km: number;
+  phase: 'base' | 'build' | 'peak' | 'taper' | 'race';
+}> = [
+  { week: 1, km: 30, phase: 'base' },
+  { week: 2, km: 32, phase: 'base' },
+  { week: 3, km: 34, phase: 'base' },
+  { week: 4, km: 27, phase: 'base' },
+  { week: 5, km: 36, phase: 'base' },
+  { week: 6, km: 39, phase: 'build' },
+  { week: 7, km: 43, phase: 'build' },
+  { week: 8, km: 31, phase: 'build' },
+  { week: 9, km: 45, phase: 'build' },
+  { week: 10, km: 49, phase: 'build' },
+  { week: 11, km: 51, phase: 'peak' },
+  { week: 12, km: 54, phase: 'peak' },
+  { week: 13, km: 43, phase: 'taper' },
+  { week: 14, km: 34, phase: 'taper' },
+  { week: 15, km: 24, phase: 'taper' },
+  { week: 16, km: 21, phase: 'race' },
+];
+
 export default function LandingTestPage({
   brand,
   authenticated = false,
@@ -101,6 +125,9 @@ export default function LandingTestPage({
   const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
   const [promoIndex, setPromoIndex] = useState(0);
   const [promoPaused, setPromoPaused] = useState(false);
+  const [heroChart, setHeroChart] = useState(false);
+  const [heroFxEnabled, setHeroFxEnabled] = useState(false);
+  const [heroPaused, setHeroPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const promos = telegramLandingEnabled ? ['routes', 'telegram'] : ['routes'];
   const promoCount = promos.length;
@@ -142,6 +169,32 @@ export default function LandingTestPage({
       else current.setAttribute('content', had);
     };
   }, []);
+
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 861px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      const enabled = wide.matches && !reduced.matches;
+      setHeroFxEnabled(enabled);
+      if (!enabled) setHeroChart(false);
+    };
+    sync();
+    wide.addEventListener('change', sync);
+    reduced.addEventListener('change', sync);
+    return () => {
+      wide.removeEventListener('change', sync);
+      reduced.removeEventListener('change', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!heroFxEnabled || heroPaused) return;
+    const timer = window.setTimeout(
+      () => setHeroChart((value) => !value),
+      heroChart ? 7500 : 6000
+    );
+    return () => window.clearTimeout(timer);
+  }, [heroFxEnabled, heroPaused, heroChart]);
 
   useEffect(() => {
     if (promoCount < 2 || promoPaused) return;
@@ -238,44 +291,101 @@ export default function LandingTestPage({
             )}
           </div>
 
-          <div className="lt-visual" aria-hidden="true">
-            <div className="lt-card lt-card--main">
-              <div className="lt-card-head">
-                <span>Форма за 30 дней</span>
-                <span className="lt-chip lt-chip--ok">Растёт</span>
+          <div
+            className={`lt-visual${heroFxEnabled && heroChart ? ' is-chart' : ''}`}
+            aria-hidden="true"
+            onMouseEnter={() => setHeroPaused(true)}
+            onMouseLeave={() => setHeroPaused(false)}
+          >
+            <div className="lt-hero-cards">
+              <div className="lt-card lt-card--main">
+                <div className="lt-card-head">
+                  <span>Форма за 30 дней</span>
+                  <span className="lt-chip lt-chip--ok">Растёт</span>
+                </div>
+                <div className="lt-big-number">82</div>
+                <div className="lt-bars">
+                  {[44, 58, 52, 70, 66, 82, 76].map((h, i) => (
+                    <span key={i} style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+                <div className="lt-card-foot">
+                  <span>Нагрузка</span>
+                  <b>+12% за неделю</b>
+                </div>
               </div>
-              <div className="lt-big-number">82</div>
-              <div className="lt-bars">
-                {[44, 58, 52, 70, 66, 82, 76].map((h, i) => (
-                  <span key={i} style={{ height: `${h}%` }} />
-                ))}
+              <div className="lt-card lt-card--forecast">
+                <div className="lt-card-head">
+                  <span>Прогноз на 10 км</span>
+                  <AppIcon name="insights" size={18} />
+                </div>
+                <div className="lt-forecast-time">52:10</div>
+                <div className="lt-card-foot">
+                  <span>Интервал</span>
+                  <b>± 5%</b>
+                </div>
               </div>
-              <div className="lt-card-foot">
-                <span>Нагрузка</span>
-                <b>+12% за неделю</b>
+              <div className="lt-card lt-card--plan">
+                <div className="lt-card-head">
+                  <span>План на неделю</span>
+                  <AppIcon name="calendar_month" size={18} />
+                </div>
+                <ul className="lt-plan-list">
+                  <li><b>Вт</b><span>Интервалы · 8 км</span></li>
+                  <li><b>Чт</b><span>Лёгкая · 6 км</span></li>
+                  <li><b>Сб</b><span>Длинная · 18 км</span></li>
+                </ul>
               </div>
             </div>
-            <div className="lt-card lt-card--forecast">
-              <div className="lt-card-head">
-                <span>Прогноз на 10 км</span>
-                <AppIcon name="insights" size={18} />
+
+            <div className="lt-hero-chart">
+              <div className="lt-chart-card">
+                <div className="lt-chart-race">
+                  <b>42,2 км</b>
+                  <span>пример · 16 нед. до старта</span>
+                </div>
+                <div className="lt-chart-expected">
+                  <span>Ожидается к старту</span>
+                  <b>4:30:17</b>
+                </div>
+                <div className="lt-chart-plan-head">
+                  <span>План по неделям</span>
+                  <span>пик 54 км/нед · длинная 32 км</span>
+                </div>
+                <div className="lt-chart-bars">
+                  {HERO_PLAN_WEEKS.map((week, index) => (
+                    <div
+                      className="lt-chart-week"
+                      key={week.week}
+                      title={`Неделя ${week.week}: ${week.km} км`}
+                    >
+                      <span
+                        className="lt-chart-bar"
+                        style={{
+                          height: `${Math.round((week.km / 54) * 100)}%`,
+                          background: PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5',
+                          ['--bar-delay' as string]: `${0.24 + index * 0.045}s`,
+                        } as React.CSSProperties}
+                      />
+                      {week.week % 4 === 0 && <em>{week.week}</em>}
+                    </div>
+                  ))}
+                </div>
+                <div className="lt-chart-legend">
+                  {(['base', 'build', 'peak', 'taper', 'race'] as const).map(
+                    (phase) => (
+                      <span key={phase}>
+                        <i style={{ background: PLAN_PHASE_COLORS[phase] }} />
+                        {PLAN_PHASE_LABELS[phase]}
+                      </span>
+                    )
+                  )}
+                </div>
+                <div className="lt-chart-note">
+                  Интервал ±6% — пример. В приложении считается по вашим
+                  прошлым ошибкам модели.
+                </div>
               </div>
-              <div className="lt-forecast-time">52:10</div>
-              <div className="lt-card-foot">
-                <span>Интервал</span>
-                <b>± 5%</b>
-              </div>
-            </div>
-            <div className="lt-card lt-card--plan">
-              <div className="lt-card-head">
-                <span>План на неделю</span>
-                <AppIcon name="calendar_month" size={18} />
-              </div>
-              <ul className="lt-plan-list">
-                <li><b>Вт</b><span>Интервалы · 8 км</span></li>
-                <li><b>Чт</b><span>Лёгкая · 6 км</span></li>
-                <li><b>Сб</b><span>Длинная · 18 км</span></li>
-              </ul>
             </div>
           </div>
         </section>

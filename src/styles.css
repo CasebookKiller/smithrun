@@ -25830,3 +25830,181 @@ a.race-public-item:hover {
 @media (prefers-reduced-motion: reduce) {
   .lt-promo-track { transition: none; }
 }
+
+/* Hero: смена карточек и диаграммы плана на тестовой главной */
+.lt-hero-cards {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+.lt-card {
+  transition:
+    transform 0.62s cubic-bezier(0.55, 0, 0.2, 1),
+    opacity 0.42s ease;
+}
+.lt-visual.is-chart .lt-card {
+  opacity: 0;
+  pointer-events: none;
+}
+.lt-visual.is-chart .lt-card--main {
+  transform: translate(38px, -112px) rotate(8deg) scale(0.82);
+  transition-delay: 0s;
+}
+.lt-visual.is-chart .lt-card--forecast {
+  transform: translate(112px, -72px) rotate(13deg) scale(0.78);
+  transition-delay: 0.07s;
+}
+.lt-visual.is-chart .lt-card--plan {
+  transform: translate(-74px, 96px) rotate(-12deg) scale(0.78);
+  transition-delay: 0.14s;
+}
+.lt-visual:not(.is-chart) .lt-card--main { transition-delay: 0.26s; }
+.lt-visual:not(.is-chart) .lt-card--forecast { transition-delay: 0.17s; }
+.lt-visual:not(.is-chart) .lt-card--plan { transition-delay: 0.09s; }
+
+.lt-hero-chart {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(22px) scale(0.95);
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.36s ease,
+    visibility 0s linear 0.36s;
+}
+.lt-visual.is-chart .lt-hero-chart {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.42s ease 0.24s,
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s,
+    visibility 0s linear 0s;
+}
+.lt-chart-card {
+  width: min(100%, 340px);
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(20, 27, 40, 0.96);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.lt-chart-race {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.lt-chart-race b { color: #e7e9ee; font-size: 0.9rem; }
+.lt-chart-race span { color: #8992a6; font-size: 0.66rem; }
+.lt-chart-expected {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.08);
+  color: #aeb5c4;
+  font-size: 0.72rem;
+}
+.lt-chart-expected b {
+  color: #e8a838;
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+}
+.lt-chart-plan-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  color: #98a1b4;
+  font-size: 0.68rem;
+}
+.lt-chart-plan-head span:last-child { color: #7f889d; font-size: 0.63rem; }
+.lt-chart-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 114px;
+  padding-bottom: 18px;
+  margin-top: 0.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lt-chart-week {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.lt-chart-bar {
+  display: block;
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  opacity: 0.9;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: 0s;
+}
+.lt-visual.is-chart .lt-chart-bar {
+  transform: scaleY(1);
+  transition-delay: var(--bar-delay, 0.24s);
+}
+.lt-chart-week em {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #7f889d;
+  font-style: normal;
+  font-size: 0.6rem;
+  line-height: 1;
+}
+.lt-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.15rem;
+  color: #8b93a7;
+  font-size: 0.63rem;
+}
+.lt-chart-legend span { display: inline-flex; align-items: center; gap: 0.22rem; }
+.lt-chart-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.lt-chart-note {
+  color: #6f788c;
+  font-size: 0.61rem;
+  line-height: 1.4;
+}
+@media (max-width: 860px) {
+  .lt-hero-chart { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-card,
+  .lt-hero-chart,
+  .lt-chart-bar { transition: none; }
+}
