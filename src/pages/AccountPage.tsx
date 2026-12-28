@@ -7,6 +7,15 @@ import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
+import {
+  BlobReader,
+  BlobWriter,
+  Uint8ArrayReader,
+  Uint8ArrayWriter,
+  ZipReader,
+  ZipWriter,
+  type FileEntry,
+} from '@zip.js/zip.js';
 
 import {
   api,
@@ -16,6 +25,7 @@ import {
   type Role,
   type User,
   type FormSummary,
+  type StravaImportJob,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
@@ -200,6 +210,11 @@ export default function AccountPage({
     date: string;
   } | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [stravaBusy, setStravaBusy] = useState(false);
+  const [stravaPhase, setStravaPhase] = useState<string | null>(null);
+  const [stravaError, setStravaError] = useState<string | null>(null);
+  const [stravaJob, setStravaJob] = useState<StravaImportJob | null>(null);
+  const stravaInputRef = useRef<HTMLInputElement | null>(null);
 
   // Пароль
   const [curPass, setCurPass] = useState('');
@@ -513,6 +528,89 @@ export default function AccountPage({
       );
     } finally {
       setImportBusy(false);
+    }
+  };
+
+  const importStravaArchive = async (file: File) => {
+    if (stravaBusy) return;
+    setStravaBusy(true);
+    setStravaError(null);
+    setStravaJob(null);
+    setStravaPhase('Открываем архив Strava…');
+    try {
+      const reader = new ZipReader(new BlobReader(file));
+      const entries = await reader.getEntries();
+      const wanted = entries.filter((entry): entry is FileEntry => {
+        if (entry.directory) return false;
+        const name = entry.filename.replace(/\\/g, '/');
+        return (
+          /(^|\/)activities\.csv$/i.test(name) ||
+          /(^|\/)activities\/[^/]+\.(fit|gpx|tcx)(\.gz)?$/i.test(name)
+        );
+      });
+      const activityCount = wanted.filter(
+        (entry) => !/(^|\/)activities\.csv$/i.test(entry.filename)
+      ).length;
+      if (activityCount === 0) {
+        await reader.close();
+        throw new Error(
+          'В архиве не найдено activities/*.fit|gpx|tcx — это точно экспорт Strava?'
+        );
+      }
+      setStravaPhase(
+        `Найдено ${activityCount} файлов тренировок, готовим slim-архив…`
+      );
+      const writer = new ZipWriter(new BlobWriter('application/zip'));
+      let done = 0;
+      for (const entry of wanted) {
+        const data = await entry.getData(new Uint8ArrayWriter());
+        await writer.add(entry.filename, new Uint8ArrayReader(data), {
+          level: 0,
+        });
+        done += 1;
+        if (done % 20 === 0 || done === wanted.length) {
+          setStravaPhase(`Готовим slim-архив: ${done} / ${wanted.length}`);
+        }
+      }
+      const slim = await writer.close();
+      await reader.close();
+      const originalMb = Math.max(1, Math.round(file.size / 1048576));
+      const slimMb = Math.max(1, Math.round(slim.size / 1048576));
+      setStravaPhase(
+        `Загружаем slim-архив: ${slimMb} МБ вместо ${originalMb} МБ…`
+      );
+      const started = await api.importStravaArchive(slim, (percent) => {
+        setStravaPhase(`Загрузка архива: ${percent}%`);
+      });
+      const poll = async (): Promise<void> => {
+        const latest = await api.stravaImportStatus(started.job.id);
+        setStravaJob(latest.job);
+        if (latest.job.status === 'failed') {
+          throw new Error(latest.job.message || 'Импорт не удался');
+        }
+        setStravaPhase(
+          `Обработано ${latest.job.processed} из ${latest.job.total}: ` +
+            `импортировано ${latest.job.imported}, дублей ${latest.job.duplicates}` +
+            (latest.job.skippedNotRun
+              ? `, пропущено не-бег: ${latest.job.skippedNotRun}`
+              : '') +
+            (latest.job.skippedByPlan
+              ? `, вне бесплатного периода: ${latest.job.skippedByPlan}`
+              : '')
+        );
+        if (latest.job.status === 'done') return;
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        return poll();
+      };
+      await poll();
+      await load().catch(() => undefined);
+    } catch (err) {
+      setStravaError(
+        err instanceof Error ? err.message : 'Не удалось импортировать архив'
+      );
+    } finally {
+      setStravaBusy(false);
+      setStravaPhase(null);
     }
   };
 
@@ -1383,6 +1481,58 @@ export default function AccountPage({
             {importNotice && <div className="account-hint">{importNotice}</div>}
             {importError && <div className="account-error">{importError}</div>}
 
+            <div className="account-divider" />
+            <div className="account-card-head account-device-head">
+              <span className="account-title">
+                <AppIcon name="history" size={20} /> Перенос истории из Strava
+              </span>
+            </div>
+            <p className="account-text">
+              Загрузите ZIP из экспорта Strava — браузер сам отберёт только
+              тренировки (без фото и медиа) и отправит их на сервер. Импортируются
+              пробежки и упрощённые GPS-маршруты для карты и ролика года.
+            </p>
+            <div className="account-actions">
+              <label
+                className={`p-button p-component${stravaBusy ? ' p-disabled' : ''}`}
+              >
+                <AppIcon name="upload_file" size={18} />
+                <span>
+                  {stravaBusy ? 'Обрабатываем…' : 'Выбрать архив Strava ZIP'}
+                </span>
+                <input
+                  ref={stravaInputRef}
+                  type="file"
+                  accept=".zip,application/zip"
+                  className="sr-only"
+                  disabled={stravaBusy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) void importStravaArchive(file);
+                  }}
+                />
+              </label>
+            </div>
+            {stravaPhase && <div className="account-hint">{stravaPhase}</div>}
+            {stravaError && <div className="account-error">{stravaError}</div>}
+            {stravaJob && stravaJob.status === 'done' && (
+              <div className="account-hint">
+                Готово: импортировано {stravaJob.imported}, дублей{' '}
+                {stravaJob.duplicates}, пропущено не-бег {stravaJob.skippedNotRun}
+                {stravaJob.errorsCount
+                  ? `, ошибок ${stravaJob.errorsCount}`
+                  : ''}.
+                {stravaJob.errors.length > 0 && (
+                  <div>
+                    {stravaJob.errors
+                      .slice(0, 3)
+                      .map((item) => `${item.file}: ${item.error}`)
+                      .join('; ')}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div></details>
 

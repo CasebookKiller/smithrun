@@ -2591,6 +2591,23 @@ export interface Entry {
   tags: Tag[];
 }
 
+export interface StravaImportJob {
+  id: string;
+  status: 'queued' | 'processing' | 'done' | 'failed';
+  total: number;
+  processed: number;
+  imported: number;
+  duplicates: number;
+  skippedNotRun: number;
+  skippedByPlan: number;
+  errorsCount: number;
+  errors: Array<{ file: string; error: string }>;
+  message: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
 export class ApiError extends Error {
   status: number;
   payload: unknown;
@@ -4582,6 +4599,47 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  },
+  async importStravaArchive(
+    blob: Blob,
+    onProgress?: (percent: number) => void
+  ) {
+    const token = getToken();
+    return new Promise<{ ok: true; job: StravaImportJob }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE}/training/import/strava`);
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress) {
+          onProgress(Math.round((event.loaded / Math.max(1, event.total)) * 100));
+        }
+      };
+      xhr.onload = () => {
+        let payload: unknown = null;
+        try {
+          payload = JSON.parse(xhr.responseText || '{}');
+        } catch {
+          payload = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(payload as { ok: true; job: StravaImportJob });
+        } else {
+          if (xhr.status === 401) setToken(null);
+          const message =
+            (payload as { error?: string } | null)?.error ??
+            `HTTP ${xhr.status}`;
+          reject(new ApiError(xhr.status, message, payload));
+        }
+      };
+      xhr.onerror = () => reject(new ApiError(0, 'network_error', null));
+      xhr.send(blob);
+    });
+  },
+  async stravaImportStatus(jobId: string) {
+    return request<{ ok: true; job: StravaImportJob }>(
+      `/training/import/strava/${encodeURIComponent(jobId)}`
+    );
   },
   async trainingSummary(days = 90) {
     return request<{
