@@ -858,12 +858,12 @@ export default function Dashboard({
         {morning && (
           <article className="dash-card dash-morning">
             <div className="dash-head">
-              <h2 className="dash-title"><AppIcon name="wb_sunny" size={18} /> Оценка готовности
+              <h2 className="dash-title"><AppIcon name="wb_sunny" size={18} /> Утренняя оценка готовности
                 <a
                   className="dash-info-chip"
                   href={learnPath('gotovnost-kak-schitaem')}
-                  title="Как считается оценка готовности"
-                  aria-label="Как считается оценка готовности"
+                  title="Как считается утренняя оценка готовности"
+                  aria-label="Как считается утренняя оценка готовности"
                 >
                   ?
                 </a></h2>
@@ -875,42 +875,123 @@ export default function Dashboard({
                 </span>
               )}
             </div>
-            {morning.readiness.score != null ? (
-              <div className="morning-body">
-                <b className="morning-score">
-                  {morning.readiness.score}
-                </b>
-                <div className="morning-notes">
-                  <span>
-                    {morning.readiness.hasCheckin
-                      ? 'сон + пульс + нагрузка + субъективная оценка'
-                      : 'только данные: сон, пульс и нагрузка'}
-                  </span>
-                  {morning.readiness.sleepScore != null && (
-                    <span>
-                      сон {morning.readiness.sleepScore} из 100
-                    </span>
-                  )}
-                  {morning.readiness.tsbScore != null && (
-                    <span>
-                      нагрузка {morning.readiness.tsbScore} из 100
-                    </span>
-                  )}
-                  {morning.readiness.rhrDelta != null && (
-                    <span>
-                      пульс покоя{' '}
-                      {morning.readiness.rhrDelta > 0 ? '+' : ''}
-                      {fmtNum(morning.readiness.rhrDelta)} к обычному
-                    </span>
-                  )}
+            {morning.readiness.score != null ? (() => {
+              const score = morning.readiness.score as number;
+              const tone =
+                score >= 75
+                  ? '#7fe0a8'
+                  : score >= 50
+                    ? '#f1c675'
+                    : '#ff8b8b';
+              const comps = [
+                {
+                  label: 'Сон',
+                  score: morning.readiness.sleepScore,
+                  note:
+                    morning.readiness.sleepDurationMin != null
+                      ? fmtMinutes(morning.readiness.sleepDurationMin)
+                      : 'нет данных',
+                },
+                {
+                  label: 'Пульс покоя',
+                  score: morning.readiness.rhrScore,
+                  note:
+                    morning.readiness.rhrDelta != null
+                      ? `${morning.readiness.rhrDelta > 0 ? '+' : ''}${fmtNum(
+                          morning.readiness.rhrDelta
+                        )} к обычному`
+                      : 'нет данных',
+                },
+                {
+                  label: 'Нагрузка (TSB)',
+                  score: morning.readiness.tsbScore,
+                  note:
+                    morning.readiness.tsb != null
+                      ? `TSB ${fmtNum(morning.readiness.tsb)}`
+                      : 'нет данных',
+                },
+                {
+                  label: 'Самочувствие',
+                  score: morning.readiness.subjectiveScore,
+                  note: morning.readiness.hasCheckin
+                    ? 'утренний чек-ин'
+                    : 'не заполнено',
+                },
+              ];
+              return (
+                <div className="morning-content">
+                  <div className="morning-top">
+                    <div className="morning-score-wrap">
+                      <b className="morning-score" style={{ color: tone }}>
+                        {score}
+                      </b>
+                      <span>/100</span>
+                    </div>
+                    <div className="morning-top-meta">
+                      <span>
+                        {morning.readiness.hasCheckin
+                          ? '60% объективно + 40% самочувствие'
+                          : 'Только объективные данные: сон, пульс, нагрузка'}
+                      </span>
+                      <span>
+                        объективно {morning.readiness.objectiveScore ?? '—'} ·
+                        самочувствие {morning.readiness.subjectiveScore ?? '—'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="morning-meter" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${Math.max(3, Math.min(100, score))}%`,
+                        background: tone,
+                      }}
+                    />
+                  </div>
+                  <div className="morning-components">
+                    {comps.map((item) => {
+                      const value =
+                        item.score != null
+                          ? Math.max(0, Math.min(100, item.score))
+                          : 0;
+                      const itemTone =
+                        item.score == null
+                          ? 'rgba(255,255,255,0.18)'
+                          : value >= 75
+                            ? '#7fe0a8'
+                            : value >= 50
+                              ? '#f1c675'
+                              : '#ff8b8b';
+                      return (
+                        <div className="morning-comp" key={item.label}>
+                          <div className="morning-comp-head">
+                            <span>{item.label}</span>
+                            <b>{item.score ?? '—'}</b>
+                          </div>
+                          <div className="morning-comp-bar">
+                            <span
+                              style={{
+                                width: `${value}%`,
+                                background: itemTone,
+                              }}
+                            />
+                          </div>
+                          <span className="morning-comp-note">
+                            {item.note}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="morning-actions">
+                    <Button size="small" text onClick={openMorning}>
+                      {morning.readiness.hasCheckin
+                        ? 'Изменить самочувствие'
+                        : 'Добавить самочувствие'}
+                    </Button>
+                  </div>
                 </div>
-                <Button size="small" text onClick={openMorning}>
-                  {morning.readiness.hasCheckin
-                    ? 'Изменить самочувствие'
-                    : 'Добавить самочувствие'}
-                </Button>
-              </div>
-            ) : (
+              );
+            })() : (
               <div className="morning-empty">
                 <span>
                   Нет данных для оценки. Заполни 4 вопроса — это 10 секунд.
@@ -1262,7 +1343,7 @@ export default function Dashboard({
       <Dialog
         visible={morningOpen}
         onHide={() => setMorningOpen(false)}
-        header="Оценка готовности"
+        header="Утренняя оценка готовности"
         className="morning-dialog mobile-compact-dialog"
         style={{ width: '360px', maxWidth: '92vw' }}
         modal

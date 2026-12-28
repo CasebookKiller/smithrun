@@ -8202,29 +8202,123 @@ button.dash-bar-col {
   grid-column: auto;
 }
 
-.morning-body {
+.morning-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.morning-top {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: space-between;
+  gap: 0.7rem;
   flex-wrap: wrap;
+}
+
+.morning-score-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
 }
 
 .morning-score {
-  font-size: 1.6rem;
+  font-size: 2rem;
   line-height: 1;
-  color: #e7e9ee;
+  font-variant-numeric: tabular-nums;
 }
 
-.morning-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.72rem;
+.morning-score-wrap span {
+  font-size: 0.7rem;
   color: #8b93a7;
 }
 
-.morning-body .p-button {
-  margin-left: auto;
+.morning-top-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.12rem;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  text-align: right;
+}
+
+.morning-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.morning-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.morning-components {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.morning-comp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.42rem 0.45rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.morning-comp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+
+.morning-comp-head b {
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+}
+
+.morning-comp-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.morning-comp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.morning-comp-note {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: #8b93a7;
+  overflow-wrap: anywhere;
+}
+
+.morning-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .morning-components {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .morning-top-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 .morning-empty {
