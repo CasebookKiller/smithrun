@@ -338,10 +338,10 @@ function DurabilityChart({ runs }: { runs: DurabilityData['runs'] }) {
   );
 }
 
-// Практическая шкала VDOT для бегунов-любителей: 25 — старт (красный),
-// 45 — середина (жёлтый), 65 и выше — сильный уровень (зелёный).
+// Универсальная шкала VDOT: 20 — старт (красный), ~50 — середина (жёлтый),
+// 85 — мировой уровень (зелёный). Так шкала не «упирается» в потолок у профи.
 function vdotColor(vdot: number): string {
-  const score = ((vdot - 25) / (65 - 25)) * 100;
+  const score = ((vdot - 20) / (85 - 20)) * 100;
   return scoreColor(Math.max(0, Math.min(100, score)));
 }
 
@@ -1067,7 +1067,7 @@ export default function InsightsPanel({
                   title={
                     vdot.vdot == null
                       ? undefined
-                      : 'Шкала VDOT: 25 — начало, 45 — середина, 65+ — сильный уровень'
+                      : 'Шкала VDOT: 20 — начало, 50 — уверенный любитель, 65 — субэлита, 75+ — элита, 85 — мировой уровень'
                   }
                 >
                   <b>{vdot.vdot ?? '—'}</b>
