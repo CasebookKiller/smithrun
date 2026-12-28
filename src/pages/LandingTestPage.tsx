@@ -63,6 +63,10 @@ const FAQ = [
     a: 'Garmin, COROS, Polar, Suunto, Zepp и Intervals.icu. Также можно загрузить архив Strava, файлы FIT, GPX и TCX.',
   },
   {
+    q: 'Как строится план подготовки?',
+    a: 'План генерируется автоматически под выбранную дистанцию — 5, 10, 21,1 или 42,2 км — по вашим пробежкам: объёму, длинным, качеству и пульсу. План обновляется по факту выполнения.',
+  },
+  {
     q: 'Сколько стоит СмитРан?',
     a: 'Есть бесплатный тариф «Старт» с дневником, синхронизацией и базовым прогнозом. «СмитРан Про» добавляет расширенные планы, ИИ-разбор и глубокую аналитику.',
   },
@@ -97,9 +101,9 @@ export default function LandingTestPage({
         : 'Участвовать в раннем доступе'
       : 'Получить ранний доступ';
   useSeo({
-    title: `${brand} — беговая форма, прогноз и план подготовки`,
+    title: `${brand} — персональный план подготовки к забегу по вашим пробежкам`,
     description:
-      'СмитРан — беговой сервис: оценка формы и нагрузки, прогноз времени на старт, персональный план подготовки по вашим пробежкам.',
+      'СмитРан строит персональный план подготовки к 5, 10, 21.1 или 42.2 км по вашим пробежкам, считает прогноз времени и показывает беговую форму.',
     path: '/landing-test',
   });
 
@@ -151,20 +155,21 @@ export default function LandingTestPage({
         authenticated={authenticated}
         onLogin={goLogin}
         onBack={onHome}
-        featuresHref="#features"
+       
       />
 
       <main className="lt-main">
         <section className="lt-hero">
           <div className="lt-hero-copy">
-            <div className="lt-kicker">Бег, форма и подготовка</div>
+            <div className="lt-kicker">Персональный план подготовки</div>
             <h1>
-              Беговая форма, прогноз и план подготовки
+              План подготовки, собранный из ваших пробежек
             </h1>
             <p className="lt-lead">
-              СмитРан собирает пробежки из часов или файла, показывает форму
-              и нагрузку, считает прогноз к старту и строит план на неделю.
-              Без таблиц в блокноте и догадок «хватит ли объёма».
+              СмитРан анализирует ваши пробежки и автоматически строит план
+              под выбранную дистанцию — 5, 10, 21,1 или 42,2 км. Внутри —
+              прогноз к старту, нагрузка, восстановление и подстройка плана
+              по факту.
             </p>
             <div className="lt-hero-actions">
               <Button onClick={goPrimary}>
@@ -253,6 +258,65 @@ export default function LandingTestPage({
               <p>{item.text}</p>
             </article>
           ))}
+        </section>
+
+        <section className="lt-plan" id="plan">
+          <div className="lt-section-head">
+            <div className="lt-kicker">Главное</div>
+            <h2>План подготовки под вашу дистанцию и ваши пробежки</h2>
+            <p className="lt-plan-lead">
+              Не универсальный шаблон из интернета: объём, интенсивность и
+              длинные считаются от вашей текущей формы. План показывает, что
+              делать на неделе и как он выполняется.
+            </p>
+          </div>
+          <div className="lt-plan-grid">
+            <div className="lt-plan-board" aria-hidden="true">
+              <div className="lt-plan-board-head">
+                <div>
+                  <span>План подготовки</span>
+                  <b>Полумарафон · 21,1 км</b>
+                </div>
+                <span className="lt-chip lt-chip--ok">неделя 4 из 12</span>
+              </div>
+              <div className="lt-plan-week">
+                <div className="lt-day"><span>Пн</span><b>Отдых</b><small>восстановление</small></div>
+                <div className="lt-day lt-day--quality"><span>Вт</span><b>Интервалы</b><small>6 × 800 м</small></div>
+                <div className="lt-day"><span>Ср</span><b>Отдых</b><small>лёгкая растяжка</small></div>
+                <div className="lt-day"><span>Чт</span><b>Лёгкая</b><small>7 км · пульс 2</small></div>
+                <div className="lt-day"><span>Пт</span><b>Отдых</b><small>восстановление</small></div>
+                <div className="lt-day lt-day--long"><span>Сб</span><b>Длинная</b><small>16 км · ровно</small></div>
+                <div className="lt-day"><span>Вс</span><b>Восстановление</b><small>5 км · легко</small></div>
+              </div>
+              <div className="lt-plan-board-foot">
+                <div><span>Объём недели</span><b>44 км</b></div>
+                <div><span>Выполнено</span><b>31 км</b></div>
+                <div><span>До старта</span><b>8 недель</b></div>
+              </div>
+              <div className="lt-plan-progress"><span style={{ width: '70%' }} /></div>
+              <div className="lt-plan-note">
+                <AppIcon name="auto_awesome" size={15} />
+                План подстроится под факт: пропуск или перегруз меняют следующую неделю
+              </div>
+            </div>
+            <div className="lt-plan-points">
+              <div>
+                <AppIcon name="flag" size={20} />
+                <b>5, 10, 21,1 или 42,2 км</b>
+                <span>Один генератор под любую цель — от первого 10 км до марафона.</span>
+              </div>
+              <div>
+                <AppIcon name="query_stats" size={20} />
+                <b>На основе ваших пробежек</b>
+                <span>Учитывает объём, длинные, качество, пульс и текущую форму.</span>
+              </div>
+              <div>
+                <AppIcon name="sync" size={20} />
+                <b>План и факт рядом</b>
+                <span>Видно, что выполнено и где отставание; план меняется по факту.</span>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="lt-section lt-how" id="lt-how">

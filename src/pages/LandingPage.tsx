@@ -400,7 +400,7 @@ export default function LandingPage({
 
   return (
     <div className="landing">
-      <PublicHeader brand={brand} onLogin={() => { metrikaGoal('landing_login_click'); onLogin(); }} featuresHref="#features" />
+      <PublicHeader brand={brand} onLogin={() => { metrikaGoal('landing_login_click'); onLogin(); }} />
 
       <main className="landing-main">
         <section className="landing-hero">

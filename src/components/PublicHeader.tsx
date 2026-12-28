@@ -7,24 +7,17 @@ import AppIcon from './AppIcon';
 import BrandLogo from './BrandLogo';
 import { learnPath, withBase } from '../lib/router';
 
-/** Пока тестируем новую главную на /landing-test; после утверждения — '/'. */
-const LANDING_PATH = '/landing-test';
-
 export default function PublicHeader({
   brand,
   authenticated = false,
   onLogin,
   onBack,
-  featuresHref,
 }: {
   brand: string;
   authenticated?: boolean;
   onLogin?: () => void;
   onBack?: () => void;
-  featuresHref?: string;
 }) {
-  const features =
-    featuresHref ?? `${withBase(LANDING_PATH)}#features`;
   const home = withBase('/');
   return (
     <header className="landing-header">
@@ -32,7 +25,6 @@ export default function PublicHeader({
         <BrandLogo label={brand} />
       </a>
       <nav className="landing-nav" aria-label="Основная навигация">
-        <a href={features}>Возможности</a>
         <a href={learnPath()}>Знания</a>
         <a href={withBase('/races')}>Забеги</a>
         <a href={withBase('/tariffs')}>Тарифы</a>
