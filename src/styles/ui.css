@@ -1985,6 +1985,277 @@
   }
 }
 
+/* ---------- Telegram Business (ЛК владельца) ---------- */
+
+.tg-biz {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tg-biz-connection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tg-biz-connection.is-on {
+  color: var(--sr-success);
+}
+
+.tg-biz-connection.is-off {
+  color: var(--sr-gold);
+}
+
+.tg-biz-rights {
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  font-weight: 400;
+}
+
+.tg-biz-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.tg-biz-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tg-biz-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tg-biz-count {
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--sr-border-strong);
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  font-weight: 600;
+}
+
+.tg-biz-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sr-space-2);
+  align-items: center;
+}
+
+.tg-biz-search {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.tg-biz-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tg-biz-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-hover);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tg-biz-chat:hover {
+  border-color: var(--sr-border-strong);
+}
+
+.tg-biz-chat.is-active {
+  border-color: var(--sr-border-gold);
+  background: var(--sr-gold-bg);
+}
+
+.tg-biz-chat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tg-biz-chat-name {
+  color: var(--sr-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-biz-chat-time {
+  color: var(--sr-text-dim);
+  font-size: var(--sr-text-xs);
+  white-space: nowrap;
+}
+
+.tg-biz-chat-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: var(--sr-text-xs);
+  color: var(--sr-text-muted);
+}
+
+.tg-biz-dir {
+  font-weight: 700;
+}
+
+.tg-biz-dir.is-in {
+  color: var(--sr-success);
+}
+
+.tg-biz-dir.is-out {
+  color: var(--sr-gold);
+}
+
+.tg-biz-chat-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tg-biz-chat-count {
+  margin-left: auto;
+  color: var(--sr-text-dim);
+  white-space: nowrap;
+}
+
+.tg-biz-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tg-biz-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--sr-radius-md);
+  border: 1px solid var(--sr-border);
+  background: var(--sr-surface-hover);
+}
+
+.tg-biz-msg.is-in {
+  border-left: 3px solid var(--sr-success);
+}
+
+.tg-biz-msg.is-out {
+  border-left: 3px solid var(--sr-gold);
+}
+
+.tg-biz-msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.tg-biz-msg-dir {
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tg-biz-msg-sender {
+  color: var(--sr-text-strong);
+  font-size: var(--sr-text-sm);
+  font-weight: 600;
+}
+
+.tg-biz-msg-time {
+  margin-left: auto;
+  color: var(--sr-text-dim);
+  font-size: var(--sr-text-xs);
+  white-space: nowrap;
+}
+
+.tg-biz-msg-media {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+}
+
+.tg-biz-msg-text {
+  color: var(--sr-text-body);
+  font-size: var(--sr-text-sm);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tg-biz-msg-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tg-biz-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.tg-biz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: var(--sr-text-xs);
+  color: var(--sr-text-muted);
+}
+
+.tg-biz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .tg-biz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .tg-biz-toolbar > * {
+    flex: 1 1 100%;
+  }
+
+  .tg-biz-msg-time {
+    margin-left: 0;
+  }
+}
+
 /* ---------- Каналы публикаций ---------- */
 
 .pub-platforms {
@@ -2110,15 +2381,54 @@
 
 /* ---------- Ссылки на каналы в футере ---------- */
 
-.landing-footer a.footer-channel {
-  color: var(--sr-gold);
-  font-weight: 600;
+.landing-footer a.footer-channel,
+.lt-footer a.footer-channel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  text-decoration: none;
+  line-height: 1;
 }
 
-.landing-footer a.footer-channel:hover {
-  color: var(--sr-gold-hover);
-  text-decoration: underline;
+.footer-channel .app-usage-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: #8b93a7;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
 }
+
+.footer-channel .app-usage-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.footer-channel .app-usage-icon--vk svg {
+  width: 19px;
+  height: 19px;
+}
+
+.footer-channel:hover .app-usage-icon,
+.footer-channel:focus-visible .app-usage-icon {
+  color: var(--sr-gold);
+  border-color: rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.1);
+  transform: translateY(-1px);
+}
+
+.lt-footer .footer-channels {
+  gap: 0.35rem;
+}
+
+.lt-footer a.footer-channel { opacity: 1; }
 
 /* ---------- Оплата в MAX Mini App ---------- */
 

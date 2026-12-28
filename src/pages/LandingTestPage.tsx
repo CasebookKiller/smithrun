@@ -7,7 +7,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 
+import { api, ApiError, type KnowledgeItem } from '../api';
 import AppIcon from '../components/AppIcon';
+import AppUsageCard from '../components/AppUsageCard';
 import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
 import PublicHeader from '../components/PublicHeader';
 import ChannelLinks from '../components/ChannelLinks';
@@ -16,6 +18,11 @@ import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
 import { PLAN_PHASE_COLORS, PLAN_PHASE_LABELS } from '../lib/phaseColors';
+import {
+  getOnboardingVariant,
+  onboardingCopy,
+} from '../lib/onboardingVariant';
+import { fmtShort } from '../lib/format';
 
 const PROVIDERS =
   'Garmin, COROS, Polar, Suunto, Zepp, Intervals.icu · импорт Strava-архива';
@@ -102,6 +109,61 @@ const HERO_PLAN_WEEKS: Array<{
   { week: 16, km: 21, phase: 'race' },
 ];
 
+const RADAR_AXES = [
+  { key: 'volume', label: 'Объём', value: 82 },
+  { key: 'long', label: 'Длинные', value: 86 },
+  { key: 'quality', label: 'Качество', value: 72 },
+  { key: 'regularity', label: 'Регулярность', value: 90 },
+  { key: 'freshness', label: 'Свежесть', value: 74 },
+] as const;
+
+const RADAR_W = 360;
+const RADAR_H = 244;
+const RADAR_CX = RADAR_W / 2;
+const RADAR_CY = 126;
+const RADAR_R = 76;
+const RADAR_LABEL_R = 99;
+
+function radarPoint(index: number, ratio: number) {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / RADAR_AXES.length;
+  return {
+    angle,
+    x: RADAR_CX + Math.cos(angle) * RADAR_R * ratio,
+    y: RADAR_CY + Math.sin(angle) * RADAR_R * ratio,
+  };
+}
+
+function radarSmoothPath(points: Array<{ x: number; y: number }>): string {
+  const n = points.length;
+  const tension = 0.72;
+  const p0 = points[0];
+  let d = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`;
+  for (let i = 0; i < n; i += 1) {
+    const prev = points[(i - 1 + n) % n];
+    const cur = points[i];
+    const next = points[(i + 1) % n];
+    const after = points[(i + 2) % n];
+    const c1x = cur.x + ((next.x - prev.x) * tension) / 6;
+    const c1y = cur.y + ((next.y - prev.y) * tension) / 6;
+    const c2x = next.x - ((after.x - cur.x) * tension) / 6;
+    const c2y = next.y - ((after.y - cur.y) * tension) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+  }
+  return `${d} Z`;
+}
+
+const RADAR_GRID = [0.25, 0.5, 0.75, 1].map((ratio) =>
+  RADAR_AXES.map((_, index) => {
+    const p = radarPoint(index, ratio);
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  }).join(' ')
+);
+const RADAR_OUTER = RADAR_AXES.map((_, index) => radarPoint(index, 1));
+const RADAR_DATA_POINTS = RADAR_AXES.map((axis, index) =>
+  radarPoint(index, axis.value / 100)
+);
+const RADAR_DATA_PATH = radarSmoothPath(RADAR_DATA_POINTS);
+
 export default function LandingTestPage({
   brand,
   authenticated = false,
@@ -128,6 +190,12 @@ export default function LandingTestPage({
   const [heroView, setHeroView] = useState<'cards' | 'chart' | 'radial'>('cards');
   const [heroFxEnabled, setHeroFxEnabled] = useState(false);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [tgBusy, setTgBusy] = useState(false);
+  const [tgNotice, setTgNotice] = useState<string | null>(null);
+  const [articles, setArticles] = useState<KnowledgeItem[]>([]);
+  const tgShownRef = useRef(false);
+  const onboardingVariant = getOnboardingVariant();
+  const onboarding = onboardingCopy(onboardingVariant);
   const touchStartX = useRef<number | null>(null);
   const promos = telegramLandingEnabled ? ['routes', 'telegram'] : ['routes'];
   const promoCount = promos.length;
@@ -146,6 +214,32 @@ export default function LandingTestPage({
     description:
       'СмитРан строит персональный план подготовки к 5, 10, 21.1 или 42.2 км по вашим пробежкам, считает прогноз времени и показывает беговую форму.',
     path: '/landing-test',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: brand,
+        alternateName: 'smthrun',
+        url: 'https://smthrun.ru/',
+        logo: 'https://smthrun.ru/icons/icon-512.png',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: brand,
+        url: 'https://smthrun.ru/',
+        inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
   });
 
   useEffect(() => {
@@ -198,6 +292,68 @@ export default function LandingTestPage({
     const timer = window.setTimeout(() => setHeroView(next[heroView]), duration);
     return () => window.clearTimeout(timer);
   }, [heroFxEnabled, heroPaused, heroView]);
+
+  useEffect(() => {
+    api
+      .knowledgeList({ type: 'article', limit: 3 })
+      .then((res) => setArticles(res.items))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!telegramLandingEnabled || isVkMiniApp() || tgShownRef.current) return;
+    tgShownRef.current = true;
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_shown',
+        platform: 'telegram',
+        variant: onboardingVariant,
+        meta: { surface: 'landing' },
+      })
+      .catch(() => undefined);
+  }, [telegramLandingEnabled, onboardingVariant]);
+
+  const trackTgClick = (action: string) => {
+    void api
+      .trackFunnelEvent({
+        event: 'onboarding_click',
+        platform: 'telegram',
+        variant: onboardingVariant,
+        meta: { surface: 'landing', action },
+      })
+      .catch(() => undefined);
+  };
+
+  const checkTelegramFunnel = async () => {
+    setTgBusy(true);
+    setTgNotice(null);
+    try {
+      const res = await api.accountTelegramFunnelCheck();
+      if (res.bonusGrantedNow) {
+        setTgNotice(
+          `Готово: бонус +${res.bonusDays} дней «СмитРан Про» начислен.`
+        );
+      } else if (res.channelSubscribed && res.botStarted) {
+        setTgNotice('Готово: подписка на канал и запуск бота подтверждены.');
+      } else if (res.channelSubscribed) {
+        setTgNotice('Подписка на канал подтверждена — осталось запустить бота.');
+      } else {
+        setTgNotice(
+          'Подписка пока не подтверждена — подпишитесь на канал и проверьте ещё раз.'
+        );
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setTgNotice(
+          'Проверка подписки доступна после входа в аккаунт — войдите, чтобы сохранить шаг.'
+        );
+      } else {
+        setTgNotice('Не удалось проверить подписку. Попробуйте ещё раз позже.');
+      }
+    } finally {
+      setTgBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (promoCount < 2 || promoPaused) return;
@@ -271,6 +427,20 @@ export default function LandingTestPage({
                 </Button>
               )}
             </div>
+            {!authenticated && (
+              <div className="lt-hero-secondary">
+                <button
+                  type="button"
+                  className="lt-hero-invite"
+                  onClick={() => {
+                    metrikaGoal('landing_register_click');
+                    onRegister();
+                  }}
+                >
+                  У меня есть приглашение
+                </button>
+              </div>
+            )}
             <div className="lt-trust">
               <span>
                 <AppIcon name="check_circle" size={15} /> Бесплатный «Старт»
@@ -400,72 +570,112 @@ export default function LandingTestPage({
                     <span>Форма и готовность</span>
                     <b>Готов к нагрузке</b>
                   </div>
-                  <span className="lt-chip lt-chip--ok">Растёт</span>
-                </div>
-                <div className="lt-radial-gauge">
-                  <svg viewBox="0 0 200 200" aria-hidden="true">
-                    <circle
-                      className="lt-radial-track"
-                      cx="100"
-                      cy="100"
-                      r="78"
-                    />
-                    <circle
-                      className="lt-radial-track"
-                      cx="100"
-                      cy="100"
-                      r="58"
-                    />
-                    <circle
-                      className="lt-radial-ring lt-radial-ring--form"
-                      cx="100"
-                      cy="100"
-                      r="78"
-                      style={
-                        {
-                          '--circ': `${2 * Math.PI * 78}`,
-                          '--offset': `${2 * Math.PI * 78 * (1 - 0.82)}`,
-                        } as React.CSSProperties
-                      }
-                    />
-                    <circle
-                      className="lt-radial-ring lt-radial-ring--ready"
-                      cx="100"
-                      cy="100"
-                      r="58"
-                      style={
-                        {
-                          '--circ': `${2 * Math.PI * 58}`,
-                          '--offset': `${2 * Math.PI * 58 * (1 - 0.76)}`,
-                        } as React.CSSProperties
-                      }
-                    />
-                  </svg>
-                  <div className="lt-radial-center">
+                  <div className="lt-radar-score">
                     <b>82</b>
                     <span>форма</span>
                   </div>
                 </div>
-                <div className="lt-radial-stats">
-                  <div>
-                    <span>
-                      <i className="lt-radial-dot lt-radial-dot--form" />
-                      Форма
-                    </span>
-                    <b>82</b>
-                    <em>растёт</em>
-                  </div>
-                  <div>
-                    <span>
-                      <i className="lt-radial-dot lt-radial-dot--ready" />
-                      Готовность
-                    </span>
-                    <b>76</b>
-                    <em>хорошая</em>
-                  </div>
+                <div className="lt-radar-wrap">
+                  <svg
+                    viewBox={`0 0 ${RADAR_W} ${RADAR_H}`}
+                    className="lt-radar-svg"
+                    role="presentation"
+                  >
+                    <defs>
+                      <linearGradient id="ltRadarFill" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f1c675" stopOpacity="0.42" />
+                        <stop offset="100%" stopColor="#e8a838" stopOpacity="0.12" />
+                      </linearGradient>
+                    </defs>
+                    {RADAR_GRID.map((points, index) => (
+                      <polygon
+                        key={index}
+                        points={points}
+                        fill="none"
+                        stroke={
+                          index === RADAR_GRID.length - 1
+                            ? 'rgba(255,255,255,0.16)'
+                            : 'rgba(255,255,255,0.07)'
+                        }
+                        strokeWidth="1"
+                      />
+                    ))}
+                    {RADAR_OUTER.map((point, index) => (
+                      <line
+                        key={index}
+                        x1={RADAR_CX}
+                        y1={RADAR_CY}
+                        x2={point.x}
+                        y2={point.y}
+                        stroke="rgba(255,255,255,0.1)"
+                        strokeWidth="1"
+                      />
+                    ))}
+                    <g className="lt-radar-plot">
+                      <path
+                        d={RADAR_DATA_PATH}
+                        fill="url(#ltRadarFill)"
+                        stroke="#e8a838"
+                        strokeWidth="2.2"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                      />
+                      {RADAR_DATA_POINTS.map((point, index) => (
+                        <circle
+                          key={RADAR_AXES[index].key}
+                          cx={point.x}
+                          cy={point.y}
+                          r="3.2"
+                          fill="#f1c675"
+                          stroke="#12161f"
+                          strokeWidth="0.9"
+                        />
+                      ))}
+                    </g>
+                    <g className="lt-radar-labels">
+                      {RADAR_AXES.map((axis, index) => {
+                        const angle = -Math.PI / 2 + (index * 2 * Math.PI) / RADAR_AXES.length;
+                        const lx = RADAR_CX + Math.cos(angle) * RADAR_LABEL_R;
+                        const ly = RADAR_CY + Math.sin(angle) * RADAR_LABEL_R;
+                        const anchor =
+                          Math.cos(angle) > 0.3
+                            ? 'start'
+                            : Math.cos(angle) < -0.3
+                              ? 'end'
+                              : 'middle';
+                        const labelY = Math.sin(angle) < -0.5 ? ly - 4 : ly + 2;
+                        return (
+                          <g key={axis.key}>
+                            <text
+                              x={lx}
+                              y={labelY}
+                              textAnchor={anchor}
+                              className="lt-radar-label"
+                            >
+                              {axis.label}
+                            </text>
+                            <text
+                              x={lx}
+                              y={labelY + 12}
+                              textAnchor={anchor}
+                              className="lt-radar-value"
+                            >
+                              {axis.value}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  </svg>
                 </div>
-                <div className="lt-radial-note">
-                  Нагрузка +12% за неделю · восстановление в норме
+                <div className="lt-radar-summary">
+                  <span>
+                    <i className="lt-radar-dot lt-radar-dot--ready" />
+                    Готовность <b>76</b> · хорошая
+                  </span>
+                  <span>
+                    Нагрузка <b>+12%</b> за неделю
+                  </span>
                 </div>
               </div>
             </div>
@@ -559,6 +769,21 @@ export default function LandingTestPage({
           </div>
         </section>
 
+        <section className="lt-block" id="where">
+          <div className="lt-section-head">
+            <div>
+              <div className="lt-kicker">Где открыть</div>
+              <h2>СмитРан на сайте и в мессенджерах</h2>
+            </div>
+          </div>
+          <p className="lt-block-lead">
+            {isVkMiniApp()
+              ? 'Один аккаунт для сайта и ВКонтакте. Открывайте дневник, прогноз и план там, где удобно.'
+              : 'Один аккаунт для сайта и мини-приложений. Открывайте дневник, прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.'}
+          </p>
+          <AppUsageCard variant="landing" />
+        </section>
+
         <section
           className="lt-promo"
           id="promo"
@@ -636,18 +861,15 @@ export default function LandingTestPage({
                 >
                   <div className="lt-promo-copy">
                     <div className="lt-kicker">Акция</div>
-                    <h2>Telegram-бот и канал</h2>
-                    <p>
-                      Подпишись на канал «СмитРан» и запусти бота — получи
-                      +30 дней «СмитРан Про». В боте — план на сегодня,
-                      прогноз и уведомления, а в канале — новости и разборы.
-                    </p>
+                    <h2>{onboarding.heading}</h2>
+                    <p>{onboarding.lead}</p>
                     <div className="lt-promo-actions">
                       <a
                         className="lt-promo-btn"
-                        href="https://t.me/smthrun_bot?start=site"
+                        href={`https://t.me/smthrun_bot?start=site_${onboardingVariant.toLowerCase()}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackTgClick('bot')}
                       >
                         Открыть бота
                         <AppIcon name="arrow_forward" size={15} />
@@ -657,18 +879,37 @@ export default function LandingTestPage({
                         href="https://t.me/smthrun"
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackTgClick('channel')}
                       >
                         Канал «СмитРан»
                         <AppIcon name="send" size={14} />
                       </a>
+                      <Button
+                        size="small"
+                        disabled={tgBusy}
+                        onClick={() => {
+                          trackTgClick('check');
+                          void checkTelegramFunnel();
+                        }}
+                      >
+                        <AppIcon name="verified_user" size={15} />
+                        <span>
+                          {tgBusy ? 'Проверяем…' : onboarding.checkButton}
+                        </span>
+                      </Button>
                       <a
                         className="lt-routes-link"
                         href={withBase('/tariffs#promo')}
+                        target="_blank"
+                        rel="noreferrer"
                       >
                         Правила акции
                         <AppIcon name="arrow_forward" size={14} />
                       </a>
                     </div>
+                    {tgNotice && (
+                      <div className="lt-tg-notice">{tgNotice}</div>
+                    )}
                   </div>
                   <div className="lt-promo-visual" aria-hidden="true">
                     <div className="lt-tg-stack">
@@ -754,6 +995,42 @@ export default function LandingTestPage({
               >
                 <AppIcon name="chevron_right" size={18} />
               </button>
+            </div>
+          )}
+        </section>
+
+        <section className="lt-block" id="articles">
+          <div className="lt-section-head lt-section-head--row">
+            <div>
+              <div className="lt-kicker">Знания</div>
+              <h2>Статьи и энциклопедия</h2>
+            </div>
+            <a href={learnPath()}>Все материалы</a>
+          </div>
+          {articles.length > 0 ? (
+            <div className="landing-articles">
+              {articles.map((article) => (
+                <a
+                  className="landing-article"
+                  href={learnPath(article.slug)}
+                  key={article.id}
+                >
+                  {article.cover_url && (
+                    <img src={article.cover_url} alt="" loading="lazy" />
+                  )}
+                  <span className="landing-article-meta">
+                    {article.published_at
+                      ? fmtShort(article.published_at)
+                      : 'статья'}
+                  </span>
+                  <b>{article.title}</b>
+                  {article.excerpt && <span>{article.excerpt}</span>}
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div className="lt-empty">
+              Материалы скоро появятся. Загляни в энциклопедию.
             </div>
           )}
         </section>
