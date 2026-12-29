@@ -1263,7 +1263,11 @@ export default function RacePage({
                   {error}
                 </div>
               )}
-              <div className="account-actions race-actions">
+              <div
+                className={`account-actions race-actions${
+                  testMode ? ' race-test-actions' : ''
+                }`}
+              >
                 {pending ? (
                   <>
                     <div className="account-hint" style={{ width: '100%', textAlign: 'center' }}>

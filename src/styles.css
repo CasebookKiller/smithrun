@@ -29969,3 +29969,26 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .race-quickbar-mark b { font-size: 1.02rem; }
   .race-quickbar-mic { min-height: 68px; min-width: 70px; }
 }
+
+
+/* В тестовом Штурмане панель действий не липнет к низу — там нижняя быстрая панель */
+.race-test-actions.race-actions {
+  position: static;
+  z-index: auto;
+  padding: 0;
+  background: none;
+  gap: 0.75rem;
+  margin-top: 0.55rem;
+}
+.race-test-actions .hold-wrap + .finish-track {
+  margin-top: 0.35rem;
+}
+.race-test-actions .finish-track {
+  margin-top: 0.55rem;
+}
+@media (max-width: 760px) {
+  .race-test-actions .hold-wrap + .finish-track,
+  .race-test-actions .finish-track {
+    margin-top: 0.7rem;
+  }
+}
