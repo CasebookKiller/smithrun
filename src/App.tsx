@@ -113,7 +113,10 @@ function viewFromLocation(): View {
   if (path === '/requisites') return 'requisites';
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   if (path === '/about' || path.startsWith('/about/')) return 'about';
-  if (path === '/landing-test') return 'landing-test';
+  if (path === '/landing-test') {
+    window.history.replaceState({}, '', `${withBase('/')}${window.location.hash}`);
+    return 'timeline';
+  }
   if (path === '/landing-v1') return 'landing-v1';
   return viewFromHash();
 }
@@ -1188,15 +1191,6 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
-        ) : view === 'landing-test' ? (
-          <LandingTestPage
-            brand={brand}
-            testAccessOpen={testAccessOpen}
-            aboutEnabled={aboutPageEnabled}
-            telegramLandingEnabled={telegramLandingEnabled}
-            onLogin={() => setLoginOpen(true)}
-            onRegister={() => navigate('register')}
-          />
         ) : view === 'landing-v1' ? (
           <LandingPage
             brand={brand}
@@ -1208,11 +1202,11 @@ export default function App() {
             onRegister={() => navigate('register')}
           />
         ) : (
-          <LandingPage
+          <LandingTestPage
             brand={brand}
             testAccessOpen={testAccessOpen}
-            telegramLandingEnabled={telegramLandingEnabled}
             aboutEnabled={aboutPageEnabled}
+            telegramLandingEnabled={telegramLandingEnabled}
             onLogin={() => setLoginOpen(true)}
             onRegister={() => navigate('register')}
           />

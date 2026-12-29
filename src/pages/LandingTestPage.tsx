@@ -1,8 +1,7 @@
 // src/pages/LandingTestPage.tsx
 //
-// Тестовая облегчённая главная (/landing-test): короткая воронка без
-// интерактивных песочниц, статей и тяжёлых блоков. После утверждения
-// заменим основной LandingPage.
+// Главная страница СмитРан: короткая воронка с планом, прогнозом и формой.
+// Старая версия главной оставлена на /landing-v1 (noindex).
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -207,7 +206,7 @@ export default function LandingTestPage({
     title: `${brand} — персональный план подготовки к забегу по вашим пробежкам`,
     description:
       'СмитРан строит персональный план подготовки к 5, 10, 21.1 или 42.2 км по вашим пробежкам, считает прогноз времени и показывает беговую форму.',
-    path: '/landing-test',
+    path: '/',
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -235,28 +234,6 @@ export default function LandingTestPage({
       },
     ],
   });
-
-  useEffect(() => {
-    const prev = document.head.querySelector<HTMLMetaElement>(
-      'meta[name="robots"]'
-    );
-    const had = prev?.getAttribute('content') ?? null;
-    if (prev) prev.setAttribute('content', 'noindex,nofollow');
-    else {
-      const meta = document.createElement('meta');
-      meta.name = 'robots';
-      meta.content = 'noindex,nofollow';
-      document.head.appendChild(meta);
-    }
-    return () => {
-      const current = document.head.querySelector<HTMLMetaElement>(
-        'meta[name="robots"]'
-      );
-      if (!current) return;
-      if (had == null) current.remove();
-      else current.setAttribute('content', had);
-    };
-  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
