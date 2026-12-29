@@ -69,7 +69,14 @@ export default function RacePage({
   const [km, setKm] = useState<number>(1);
   const [hours, setHours] = useState<number | null>(0);
   const [minutes, setMinutes] = useState<number | null>(0);
-  const [hr, setHr] = useState<number | null>(120);
+  const [hr, setHr] = useState<number | null>(() => {
+    try {
+      const stored = Number(localStorage.getItem('smithrun_race_hr'));
+      return stored >= 40 && stored <= 220 ? stored : 120;
+    } catch {
+      return 120;
+    }
+  });
   const [manualMarkTime, setManualMarkTime] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiEvery, setAiEvery] = useState<number>(5);
@@ -387,6 +394,18 @@ export default function RacePage({
       cumulativeSec: quickCumulative,
       hr,
     });
+  };
+
+  const changeHr = (value: number | null) => {
+    if (value == null || !Number.isFinite(value)) return;
+    const next = Math.min(220, Math.max(40, Math.round(value)));
+    setHr(next);
+    hapticPattern([8]);
+    try {
+      localStorage.setItem('smithrun_race_hr', String(next));
+    } catch {
+      /* не критично */
+    }
   };
 
   const startAiHold = () => {
@@ -718,7 +737,7 @@ export default function RacePage({
     if (hrMatch) {
       const value = Number(hrMatch[1]);
       if (value >= 40 && value <= 220) {
-        setHr(value);
+        changeHr(value);
         setVoiceMessage(`Пульс: ${value}.`);
       } else {
         setVoiceMessage('Пульс должен быть от 40 до 220.');
@@ -848,8 +867,12 @@ export default function RacePage({
         label="минуты"
       />
     </div>
-    <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
-    <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
+    {!testMode && (
+      <>
+        <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
+        <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => changeHr(v)} label="уд/мин" />
+      </>
+    )}
 
     <div className="account-row">
       <span className="account-label">ИИ при отметке</span>
@@ -1236,6 +1259,34 @@ export default function RacePage({
                   />
                 </div>
               )}
+              {testMode && (
+                <div className="race-hr-row">
+                  <span className="race-hr-label">
+                    <AppIcon name="favorite" size={16} /> Пульс на отметке
+                  </span>
+                  <div className="race-hr-controls">
+                    <button
+                      type="button"
+                      className="race-hr-step"
+                      aria-label="Уменьшить пульс на 5"
+                      onClick={() => changeHr((hr ?? 120) - 5)}
+                    >
+                      −5
+                    </button>
+                    <b className="race-hr-value">
+                      {hr ?? '—'} <small>уд/мин</small>
+                    </b>
+                    <button
+                      type="button"
+                      className="race-hr-step"
+                      aria-label="Увеличить пульс на 5"
+                      onClick={() => changeHr((hr ?? 120) + 5)}
+                    >
+                      +5
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {testMode && (
                 <div className="race-ai-block">
@@ -1348,7 +1399,11 @@ export default function RacePage({
               )}
               {testMode ? (
                 <details className="race-mark-fold">
-                  <summary>Изменить км, время и пульс</summary>
+                  <summary>
+                    {testMode
+                      ? 'Изменить км и время отметки'
+                      : 'Изменить км, время и пульс'}
+                  </summary>
                   {markFields}
                 </details>
               ) : (
