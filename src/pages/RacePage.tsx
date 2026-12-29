@@ -889,6 +889,34 @@ export default function RacePage({
     </div>
   );
 
+  const finishControl = (
+    <>
+                  <div
+                    className={`finish-track${slider.ready ? ' is-ready' : ''}`}
+                    ref={trackRef}
+                  >
+                    <span
+                      className="finish-track__fill"
+                      style={{ width: `${Math.max(0, slider.dragX + 52)}px` }}
+                    />
+                    <span className="finish-track__label">Потяни вправо для финиша</span>
+                    <div
+                      className={`finish-knob${slider.dragging ? ' is-dragging' : ''}${
+                        slider.ready ? ' is-ready' : ''
+                      }`}
+                      style={{
+                        transform: `translateX(${slider.dragX}px) scale(${
+                          slider.ready ? 1.1 : slider.dragging ? 1.05 : 1
+                        })`,
+                      }}
+                      {...slider.handlers}
+                    >
+                      <AppIcon name="double_arrow" size={24} />
+                    </div>
+                  </div>
+    </>
+  );
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Штурман</h1>
@@ -1298,6 +1326,7 @@ export default function RacePage({
                   {error}
                 </div>
               )}
+              {(pending || !testMode) && (
               <div
                 className={`account-actions race-actions${
                   testMode ? ' race-test-actions' : ''
@@ -1346,33 +1375,9 @@ export default function RacePage({
                   )
                 ) : null}
                 {!testMode && aiHoldControl}
-                {testMode && (
-                  <div className="race-finish-caption">Финиш забега</div>
-                )}
-                <div
-                  className={`finish-track${slider.ready ? ' is-ready' : ''}`}
-                  ref={trackRef}
-                >
-                  <span
-                    className="finish-track__fill"
-                    style={{ width: `${Math.max(0, slider.dragX + 52)}px` }}
-                  />
-                  <span className="finish-track__label">Потяни вправо для финиша</span>
-                  <div
-                    className={`finish-knob${slider.dragging ? ' is-dragging' : ''}${
-                      slider.ready ? ' is-ready' : ''
-                    }`}
-                    style={{
-                      transform: `translateX(${slider.dragX}px) scale(${
-                        slider.ready ? 1.1 : slider.dragging ? 1.05 : 1
-                      })`,
-                    }}
-                    {...slider.handlers}
-                  >
-                    <AppIcon name="double_arrow" size={24} />
-                  </div>
-                </div>
+                {!testMode && finishControl}
               </div>
+              )}
             </section>
 
             {analysis && (
@@ -1428,6 +1433,20 @@ export default function RacePage({
                     </span>
                   </div>
                 ))}
+              </section>
+            )}
+
+            {testMode && (
+              <section className="account-card race-finish-card">
+                <div className="account-card-head">
+                  <span className="account-title">
+                    <AppIcon name="flag" size={20} /> Финиш забега
+                  </span>
+                  <span className="account-hint">
+                    потяните ползунок вправо
+                  </span>
+                </div>
+                {finishControl}
               </section>
             )}
           </>

@@ -30039,3 +30039,17 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   margin: 0.55rem 0 0.15rem;
   padding: 0.5rem 0.6rem;
 }
+
+/* Финиш — отдельной карточкой в самом низу тестового Штурмана */
+.race-finish-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.race-finish-card .finish-track {
+  margin-top: 0.15rem;
+}
+.race-finish-card .account-card-head {
+  margin-bottom: 0;
+}
