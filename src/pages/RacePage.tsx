@@ -864,6 +864,31 @@ export default function RacePage({
     </>
   );
 
+  const aiHoldControl = (
+    <div className="hold-wrap">
+      <Button
+        severity="secondary"
+        outlined
+        disabled={aiBusy}
+        onPointerDown={startAiHold}
+        onPointerUp={endAiHold}
+        onPointerLeave={endAiHold}
+        onPointerCancel={endAiHold}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <AppIcon name="auto_awesome" size={18} />
+        <span>
+          {aiBusy
+            ? 'ИИ…'
+            : aiHold > 0
+              ? 'Держи для ИИ…'
+              : 'Спросить ИИ'}
+        </span>
+      </Button>
+      <div className="hold-bar" style={{ width: `${aiHold}%` }} />
+    </div>
+  );
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Штурман</h1>
@@ -1130,6 +1155,16 @@ export default function RacePage({
               )}
 
               {testMode && (
+                <div className="race-ai-block">
+                  {aiHoldControl}
+                  <span className="race-ai-hint">
+                    Удерживайте кнопку 2 секунды — Штурман разберёт темп, пульс и
+                    график.
+                  </span>
+                </div>
+              )}
+
+              {testMode && (
                 <div className={`race-voice${voiceEnabled ? '' : ' is-off'}`}>
                   <div className="race-voice-head">
                     <span className="race-voice-title">
@@ -1310,22 +1345,10 @@ export default function RacePage({
                     </div>
                   )
                 ) : null}
-                <div className="hold-wrap">
-                  <Button
-                    severity="secondary"
-                    outlined
-                    disabled={aiBusy}
-                    onPointerDown={startAiHold}
-                    onPointerUp={endAiHold}
-                    onPointerLeave={endAiHold}
-                    onPointerCancel={endAiHold}
-                    onContextMenu={(e) => e.preventDefault()}
-                  >
-                    <AppIcon name="auto_awesome" size={18} />
-                    <span>{aiBusy ? 'ИИ…' : aiHold > 0 ? 'Держи для ИИ…' : 'Спросить ИИ'}</span>
-                  </Button>
-                  <div className="hold-bar" style={{ width: `${aiHold}%` }} />
-                </div>
+                {!testMode && aiHoldControl}
+                {testMode && (
+                  <div className="race-finish-caption">Финиш забега</div>
+                )}
                 <div
                   className={`finish-track${slider.ready ? ' is-ready' : ''}`}
                   ref={trackRef}
