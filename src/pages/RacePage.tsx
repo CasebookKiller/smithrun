@@ -434,6 +434,25 @@ export default function RacePage({
     hapticPattern([6]);
   };
 
+  const changeTargetHours = (delta: number) => {
+    const next = Math.min(23, Math.max(0, (targetH ?? 0) + delta));
+    setTargetH(next);
+    hapticPattern([6]);
+  };
+
+  const changeTargetMinutes = (delta: number) => {
+    const total = Math.max(
+      0,
+      Math.min(
+        23 * 60 + 59,
+        (targetH ?? 0) * 60 + (targetM ?? 0) + delta
+      )
+    );
+    setTargetH(Math.floor(total / 60));
+    setTargetM(total % 60);
+    hapticPattern([6]);
+  };
+
   const startAiHold = () => {
     if (aiHoldTimer.current) return;
     let p = 0;
@@ -1243,10 +1262,97 @@ export default function RacePage({
                 только прогноз.
               </span>
             )}
-            <div className="wheel-row">
-              <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
-              <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
-            </div>
+            {testMode ? (
+              <div className="race-target-controls">
+                <div className="race-target-group">
+                  <span className="race-target-label">Часы</span>
+                  <div className="race-step-row">
+                    <button
+                      type="button"
+                      className="race-step-btn"
+                      aria-label="Уменьшить цель на 1 час"
+                      onClick={() => changeTargetHours(-1)}
+                      disabled={(targetH ?? 0) <= 0}
+                    >
+                      −1
+                    </button>
+                    <b className="race-step-value">
+                      {targetH ?? 0}
+                      <small>ч</small>
+                    </b>
+                    <button
+                      type="button"
+                      className="race-step-btn"
+                      aria-label="Увеличить цель на 1 час"
+                      onClick={() => changeTargetHours(1)}
+                      disabled={(targetH ?? 0) >= 23}
+                    >
+                      +1
+                    </button>
+                  </div>
+                </div>
+                <div className="race-target-group">
+                  <span className="race-target-label">Минуты</span>
+                  <div className="race-step-row">
+                    <button
+                      type="button"
+                      className="race-step-btn is-coarse"
+                      aria-label="Уменьшить цель на 5 минут"
+                      onClick={() => changeTargetMinutes(-5)}
+                      disabled={
+                        (targetH ?? 0) * 60 + (targetM ?? 0) <= 0
+                      }
+                    >
+                      −5
+                    </button>
+                    <button
+                      type="button"
+                      className="race-step-btn is-fine"
+                      aria-label="Уменьшить цель на 1 минуту"
+                      onClick={() => changeTargetMinutes(-1)}
+                      disabled={
+                        (targetH ?? 0) * 60 + (targetM ?? 0) <= 0
+                      }
+                    >
+                      −1
+                    </button>
+                    <b className="race-step-value">
+                      {String(targetM ?? 0).padStart(2, '0')}
+                      <small>мин</small>
+                    </b>
+                    <button
+                      type="button"
+                      className="race-step-btn is-fine"
+                      aria-label="Увеличить цель на 1 минуту"
+                      onClick={() => changeTargetMinutes(1)}
+                      disabled={
+                        (targetH ?? 0) * 60 + (targetM ?? 0) >=
+                        23 * 60 + 59
+                      }
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      className="race-step-btn is-coarse"
+                      aria-label="Увеличить цель на 5 минут"
+                      onClick={() => changeTargetMinutes(5)}
+                      disabled={
+                        (targetH ?? 0) * 60 + (targetM ?? 0) >=
+                        23 * 60 + 59
+                      }
+                    >
+                      +5
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="wheel-row">
+                <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
+                <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
+              </div>
+            )}
 
             <Button
               severity="secondary"

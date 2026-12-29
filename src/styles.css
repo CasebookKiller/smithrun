@@ -30350,3 +30350,23 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   font-size: 0.7rem;
   cursor: pointer;
 }
+
+
+/* Цель по времени на стартовом экране тестового Штурмана — кнопками */
+.race-target-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.race-target-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.race-target-label {
+  color: #8b93a7;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.race-target-controls .race-step-row { padding: 0.35rem 0.4rem; }
