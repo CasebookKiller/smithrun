@@ -748,6 +748,7 @@ const routesBody = `<div class="knowledge-page">${legalHeader}<main class="knowl
     <li>СмитРан соберёт GPS-маршруты за год: города, районы, любимые маршруты и самую длинную пробежку.</li>
     <li>Получите бесплатный тизер 10 секунд или полный ролик 28 секунд в «СмитРан Про» — в Telegram или скачайте с сайта.</li>
   </ol>
+  <p>Пока сборка Маршрутов года закрыта, данные доступны через REST API v1 и MCP-сервер: агент может забрать пробежки, GPS-потоки и форму, помочь собрать свою визуализацию или ролик. <a href="${base}/developers">Подключить MCP и API</a>.</p>
   <p><a href="${base}/learn/kak-perenesti-istoriyu-iz-strava">Как перенести историю из Strava</a> · <a href="${base}/tariffs">Тарифы</a> · <a href="${base}/developers">Разработчикам</a></p>
   <p><a href="${base}/">На главную СмитРан</a></p>
 </article></main>${legalFooter}</div>`;

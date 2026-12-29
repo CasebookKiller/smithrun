@@ -26610,3 +26610,48 @@ a.race-public-item:hover {
   text-decoration: none;
 }
 .routes-video-closed a:hover { text-decoration: underline; }
+
+
+/* Блок API/MCP на закрытой странице «Маршрутов года» */
+.mr-dev-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.8rem;
+  align-items: center;
+  margin: 0 0 2.4rem;
+  padding: 1.5rem;
+  border-radius: 22px;
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  background:
+    radial-gradient(420px 260px at 90% 10%, rgba(74, 140, 255, 0.13), transparent 70%),
+    rgba(23, 28, 39, 0.72);
+}
+.mr-dev-copy h2 { margin: 0.35rem 0 0; font-size: clamp(1.3rem, 2.6vw, 1.75rem); }
+.mr-dev-copy p { margin: 0.6rem 0 0; color: #b3bac9; font-size: 0.88rem; line-height: 1.6; max-width: 34rem; }
+.mr-dev-visual { position: relative; display: flex; flex-direction: column; gap: 0.45rem; max-width: 310px; width: 100%; justify-self: end; }
+.mr-dev-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(15, 20, 31, 0.94);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+.mr-dev-code--api { margin-left: 1.4rem; }
+.mr-dev-code--shape { margin-left: 0.6rem; }
+.mr-dev-code-tag {
+  color: #e8a838;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.mr-dev-code code { color: #e7e9ee; font-size: 0.78rem; font-family: var(--sr-font-mono, monospace); }
+.mr-dev-code small { color: #8992a6; font-size: 0.66rem; }
+@media (max-width: 860px) {
+  .mr-dev-block { grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem; }
+  .mr-dev-visual { justify-self: stretch; max-width: none; }
+  .mr-dev-code--api { margin-left: 0.6rem; }
+}

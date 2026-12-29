@@ -243,6 +243,59 @@ export default function RoutesPage({
           </div>
         )}
 
+        {!routesActive && (
+          <section className="mr-dev-block">
+            <div className="mr-dev-copy">
+              <div className="lt-kicker">Пока Маршруты закрыты</div>
+              <h2>Не ждите декабря — используйте API и MCP</h2>
+              <p>
+                Пока сборка Маршрутов года спит до 1 декабря, ваши данные уже
+                доступны через REST API v1 и MCP-сервер СмитРан. Подключите
+                агента к OpenCode, Claude Code или Cursor — он заберёт
+                пробежки, GPS-потоки, форму и маршруты и поможет собрать свою
+                визуализацию или ролик, а заодно встроит беговые данные в ваш
+                проект.
+              </p>
+              <div className="lt-promo-actions">
+                <a
+                  className="lt-promo-btn"
+                  href={withBase('/developers')}
+                  onClick={() => metrikaGoal('routes_closed_dev_click')}
+                >
+                  Подключить MCP и API
+                  <AppIcon name="arrow_forward" size={15} />
+                </a>
+                <a
+                  className="lt-routes-link"
+                  href="https://api.smthrun.ru/openapi.json"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OpenAPI-спецификация
+                  <AppIcon name="link" size={14} />
+                </a>
+              </div>
+            </div>
+            <div className="mr-dev-visual" aria-hidden="true">
+              <div className="mr-dev-code">
+                <span className="mr-dev-code-tag">MCP</span>
+                <code>get_activity_streams</code>
+                <small>GPS, пульс, темп и высота</small>
+              </div>
+              <div className="mr-dev-code mr-dev-code--api">
+                <span className="mr-dev-code-tag">API v1</span>
+                <code>GET /api/v1/activities</code>
+                <small>пробежки, маршруты, метрики</small>
+              </div>
+              <div className="mr-dev-code mr-dev-code--shape">
+                <span className="mr-dev-code-tag">MCP</span>
+                <code>get_athlete_context</code>
+                <small>форма, план и старты</small>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="lt-section">
           <div className="lt-section-head">
             <div className="lt-kicker">Как это работает</div>
