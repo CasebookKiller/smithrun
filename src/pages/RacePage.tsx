@@ -224,14 +224,14 @@ export default function RacePage({
   // при старте и каждую минуту подставляем время в колёсики
   const prevMinute = useRef(-1);
   useEffect(() => {
-    if (!session) return;
+    if (!session || manualMarkTime) return;
     const m = Math.floor(elapsed / 60);
     if (m !== prevMinute.current) {
       prevMinute.current = m;
       setHours(Math.floor(elapsed / 3600));
       setMinutes(Math.floor((elapsed % 3600) / 60));
     }
-  }, [elapsed, session]);
+  }, [elapsed, session, manualMarkTime]);
 
   const getForecast = async () => {
     if (!distance) return;
@@ -406,6 +406,32 @@ export default function RacePage({
     } catch {
       /* не критично */
     }
+  };
+
+  const changeMarkMinutes = (deltaMinutes: number) => {
+    const base = manualMarkTime
+      ? (hours ?? 0) * 3600 + (minutes ?? 0) * 60
+      : elapsed;
+    const minSec = lastKm > 0 ? lastSec + 1 : 0;
+    const next = Math.max(
+      minSec,
+      Math.min(23 * 3600 + 59 * 60, base + deltaMinutes * 60)
+    );
+    setHours(Math.floor(next / 3600));
+    setMinutes(Math.floor((next % 3600) / 60));
+    setManualMarkTime(true);
+    hapticPattern([6]);
+  };
+
+  const changeKm = (delta: number) => {
+    const current = Math.max(km, lastKm + 1);
+    const maxKm = Math.max(
+      lastKm + 1,
+      Math.ceil(Number(session?.distance_km ?? 0))
+    );
+    const next = Math.min(maxKm, Math.max(lastKm + 1, current + delta));
+    setKm(next);
+    hapticPattern([6]);
   };
 
   const startAiHold = () => {
@@ -835,6 +861,87 @@ export default function RacePage({
   const markFields = (
     <>
     <div className="account-subtitle">Отметка</div>
+    {testMode ? (
+      <>
+        <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
+        <div className="race-step-row">
+          <button
+            type="button"
+            className="race-step-btn"
+            aria-label="Предыдущий километр"
+            onClick={() => changeKm(-1)}
+            disabled={Math.max(km, lastKm + 1) <= lastKm + 1}
+          >
+            −1
+          </button>
+          <b className="race-step-value">
+            {Math.max(km, lastKm + 1)}
+            <small>км</small>
+          </b>
+          <button
+            type="button"
+            className="race-step-btn"
+            aria-label="Следующий километр"
+            onClick={() => changeKm(1)}
+            disabled={
+              Math.max(km, lastKm + 1) >=
+              Math.max(
+                lastKm + 1,
+                Math.ceil(Number(session?.distance_km ?? 0))
+              )
+            }
+          >
+            +1
+          </button>
+        </div>
+        <div className="account-subtitle" style={{ marginTop: 0 }}>
+          Время от старта
+        </div>
+        <div className="race-step-row">
+          <button
+            type="button"
+            className="race-step-btn is-coarse"
+            aria-label="Уменьшить время на 5 минут"
+            onClick={() => changeMarkMinutes(-5)}
+          >
+            −5
+          </button>
+          <button
+            type="button"
+            className="race-step-btn is-fine"
+            aria-label="Уменьшить время на 1 минуту"
+            onClick={() => changeMarkMinutes(-1)}
+          >
+            −1
+          </button>
+          <b className="race-step-value">
+            {fmt((hours ?? 0) * 3600 + (minutes ?? 0) * 60)}
+            <small>время</small>
+          </b>
+          <button
+            type="button"
+            className="race-step-btn is-fine"
+            aria-label="Увеличить время на 1 минуту"
+            onClick={() => changeMarkMinutes(1)}
+          >
+            +1
+          </button>
+          <button
+            type="button"
+            className="race-step-btn is-coarse"
+            aria-label="Увеличить время на 5 минут"
+            onClick={() => changeMarkMinutes(5)}
+          >
+            +5
+          </button>
+        </div>
+        <span className="race-step-hint">
+          Кнопки меняют время в минутах; при +/−1 точность до минуты. Быстрая
+          отметка без правок берёт точное время таймера.
+        </span>
+      </>
+    ) : (
+      <>
     <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
     <Wheel
       values={Array.from(
@@ -867,6 +974,8 @@ export default function RacePage({
         label="минуты"
       />
     </div>
+      </>
+    )}
     {!testMode && (
       <>
         <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
