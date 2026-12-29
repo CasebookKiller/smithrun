@@ -30446,3 +30446,55 @@ button.ht-day:hover {
 /* Цвета плиток формы как линии графика: CTL золотой, ATL синий */
 .ht-form-tiles > div:nth-child(1) b { color: #f1c675; }
 .ht-form-tiles > div:nth-child(2) b { color: #7fb3ff; }
+
+
+/* Развёрнутый график «Форма и нагрузка» занимает окно */
+.fitness-load-dialog.p-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+}
+.fitness-load-dialog .p-dialog-content {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fitness-load-dialog .fitness-load-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+.fitness-load-dialog .fitness-load-chart-area {
+  flex: 1;
+  min-height: 0;
+}
+.fitness-load-dialog .fitness-load-chart {
+  flex: 1;
+  min-height: 160px;
+  height: auto;
+}
+.fitness-load-dialog.p-dialog-maximized {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 760px) {
+  .fitness-load-dialog.p-dialog {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    border-radius: 0 !important;
+  }
+}

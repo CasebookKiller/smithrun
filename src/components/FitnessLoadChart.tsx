@@ -561,7 +561,7 @@ export default function FitnessLoadChart({
         onHide={() => setDialogOpen(false)}
         header="Форма и нагрузка"
         className="fitness-load-dialog"
-        style={{ width: 'min(1100px, 94vw)' }}
+        style={{ width: '96vw', height: '92vh', maxWidth: 'none' }}
         modal
         maximizable
         dismissableMask
