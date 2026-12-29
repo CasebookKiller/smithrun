@@ -1332,13 +1332,13 @@
   }
 
   .p-dialog-mask:has(.login-dialog),
-  .p-dialog-mask:has(.waitlist-dialog--compact),
+  .p-dialog-mask:has(.waitlist-dialog),
   .p-dialog-mask:has(.mobile-compact-dialog) {
     background: rgba(0, 0, 0, 0.55) !important;
   }
 
   .p-dialog.login-dialog,
-  .p-dialog.waitlist-dialog--compact,
+  .p-dialog.waitlist-dialog,
   .p-dialog.mobile-compact-dialog {
     border: 1px solid var(--sr-border-strong) !important;
     border-radius: var(--sr-radius-xl) !important;
