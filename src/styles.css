@@ -27131,3 +27131,11 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .kn-beginner-grid, .kn-race-grid { grid-template-columns: 1fr; }
   .kn-hero { padding: 1rem; }
 }
+
+
+.knowledge-related-block {
+  margin-top: 0.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.knowledge-related-block h2 { margin: 0 0 0.55rem; font-size: 1.05rem; }

@@ -68,6 +68,17 @@ function Highlight({ text, query }: { text: string; query?: string }) {
   return <>{parts}</>;
 }
 
+function plainSearchText(value: string): string {
+  return value
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, ' ')
+    .replace(/[*_`>#]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function KnowledgeCard({
   item,
   query,
@@ -75,7 +86,8 @@ function KnowledgeCard({
   item: KnowledgeSearchItem;
   query?: string;
 }) {
-  const excerpt = item.snippet || item.excerpt || '';
+  const rawExcerpt = item.snippet || item.excerpt || '';
+  const excerpt = query ? plainSearchText(rawExcerpt) : rawExcerpt;
   return (
     <a className="knowledge-card" href={learnPath(item.slug)}>
       {item.cover_url && <img src={item.cover_url} alt="" loading="lazy" />}
@@ -510,6 +522,7 @@ export default function KnowledgePage({
     null
   );
   const [beginnerItems, setBeginnerItems] = useState<KnowledgeItem[]>([]);
+  const [relatedItems, setRelatedItems] = useState<KnowledgeItem[]>([]);
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -573,6 +586,29 @@ export default function KnowledgePage({
       .then((res) => setBeginnerItems(res.items))
       .catch(() => undefined);
   }, [slug]);
+
+  useEffect(() => {
+    if (!entry) {
+      setRelatedItems([]);
+      return;
+    }
+    let alive = true;
+    const tag = entry.tags?.[0];
+    const params = tag ? { tag, limit: 6 } : { type: entry.type, limit: 6 };
+    api
+      .knowledgeList(params)
+      .then((res) => {
+        if (alive) {
+          setRelatedItems(
+            res.items.filter((item) => item.id !== entry.id).slice(0, 3)
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [entry?.id]);
 
   useEffect(() => {
     if (slug || typeof window === 'undefined') return;
@@ -771,6 +807,16 @@ export default function KnowledgePage({
                 <div className="knowledge-excerpt">{renderInline(entry.excerpt)}</div>
               )}
               <div className="knowledge-body">{renderBody(entry.body ?? '')}</div>
+              {relatedItems.length > 0 && (
+                <section className="knowledge-related-block">
+                  <h2>Смотрите также</h2>
+                  <div className="knowledge-grid">
+                    {relatedItems.map((item) => (
+                      <KnowledgeCard key={item.id} item={item} />
+                    ))}
+                  </div>
+                </section>
+              )}
               {!authenticated && (
                 <div className="knowledge-cta">
                   <b>Хочешь план и прогноз под свой старт?</b>
