@@ -1007,16 +1007,21 @@ export default function RacePage({
                     <span className="race-voice-title">
                       <AppIcon name="mic" size={18} /> Голосовое управление
                     </span>
-                    <label className="race-voice-switch">
+                    <div className="race-voice-switch">
                       <span>{voiceEnabled ? 'Голос' : 'Вручную'}</span>
-                      <InputSwitch
-                        checked={voiceEnabled}
-                        onChange={(event) =>
-                          changeVoiceEnabled(Boolean(event.value))
-                        }
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={voiceEnabled}
                         aria-label="Голосовое управление"
-                      />
-                    </label>
+                        className={`race-voice-toggle${
+                          voiceEnabled ? ' is-on' : ''
+                        }`}
+                        onClick={() => changeVoiceEnabled(!voiceEnabled)}
+                      >
+                        <span className="race-voice-toggle-knob" />
+                      </button>
+                    </div>
                   </div>
                   {voiceEnabled ? (
                     <>
