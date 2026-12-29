@@ -30400,3 +30400,44 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
     padding-right: 0.15rem;
   }
 }
+
+/* Кликабельные дни недели в тестовой Главной */
+button.ht-day {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+button.ht-day:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.06);
+}
+.ht-day.is-selected {
+  border-color: rgba(232, 168, 56, 0.75);
+  background: rgba(232, 168, 56, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(232, 168, 56, 0.35);
+}
+.ht-selected-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.55rem;
+  border-radius: 9px;
+  background: rgba(232, 168, 56, 0.08);
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  color: #c3cad8;
+  font-size: 0.74rem;
+}
+.ht-week-click-hint {
+  color: #7f889d;
+  font-size: 0.64rem;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  button.ht-day { min-height: 54px; }
+}
