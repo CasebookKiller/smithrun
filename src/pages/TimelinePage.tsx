@@ -28,6 +28,7 @@ interface Props {
   onOpenPlan: () => void;
   onOpenNotes: () => void;
   onOpenYear: (year: number) => void;
+  noindex?: boolean;
 }
 
 export default function TimelinePage({
@@ -43,7 +44,26 @@ export default function TimelinePage({
   onOpenPlan,
   onOpenNotes,
   onOpenYear,
+  noindex = false,
 }: Props) {
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [surveyPrefill, setSurveyPrefill] = useState<
     Awaited<ReturnType<typeof api.accountSurvey>>['prefill'] | null

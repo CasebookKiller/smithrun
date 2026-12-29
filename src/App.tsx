@@ -60,7 +60,7 @@ import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 
 type View =
   | 'timeline'
-  | 'home-test'
+  | 'home-v1'
   | 'account'
   | 'race'
   | 'race-v1'
@@ -130,6 +130,7 @@ function viewFromLocation(): View {
   }
   if (path === '/landing-v1') return 'landing-v1';
   if (path === '/marshruty') return 'marshruty';
+  if (path === '/home-v1') return 'home-v1';
   return viewFromHash();
 }
 
@@ -197,6 +198,7 @@ function viewFromHash(): View {
     return 'race';
   }
   if (window.location.hash === '#/race-v1') return 'race-v1';
+  if (window.location.hash === '#/home-v1') return 'home-v1';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (
@@ -206,7 +208,14 @@ function viewFromHash(): View {
     return 'training';
   }
   if (window.location.hash === '#/plan') return 'plan';
-  if (window.location.hash.startsWith('#/home-test')) return 'home-test';
+  if (window.location.hash.startsWith('#/home-test')) {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`
+    );
+    return 'timeline';
+  }
   if (window.location.hash.startsWith('#/training-test')) return 'training-test';
   if (window.location.hash.startsWith('#/races-test')) return 'races-test';
   if (window.location.hash === '#/notes-test') return 'notes-test';
@@ -1563,42 +1572,6 @@ export default function App() {
     );
   }
 
-  if (view === 'home-test') {
-    return (
-      <HomeTestPage
-        user={user}
-        brand={brand}
-        onOpenCurrent={() => navigate('timeline')}
-        onOpenAccount={() => navigate('account')}
-        onOpenRace={() => navigate('race')}
-        onOpenPrepare={(raceId) => navigate('prepare', raceId)}
-        onOpenTraining={() => navigate('training')}
-        onOpenRuns={() => openTrainingTab('runs')}
-        onOpenPlan={() => {
-          setFocusTrainingCurrentWeek(true);
-          navigate('training');
-        }}
-        onOpenNotes={() => navigate('notes')}
-        onOpenFitness={
-          !proPlansEnabled ||
-          hasProAccess ||
-          user.role === 'owner' ||
-          user.role === 'admin'
-            ? () => openTrainingTab('fitness')
-            : undefined
-        }
-        onOpenTotals={
-          !proPlansEnabled ||
-          hasProAccess ||
-          user.role === 'owner' ||
-          user.role === 'admin'
-            ? () => openTrainingTab('totals')
-            : undefined
-        }
-      />
-    );
-  }
-
   if (view === 'notes-test') {
     return (
       <NotesTestPage
@@ -1695,15 +1668,57 @@ export default function App() {
     );
   }
 
+  if (view === 'home-v1') {
+    return (
+      <TimelinePage
+        user={user}
+        brand={brand}
+        telegramBonusEnabled={telegramLandingEnabled}
+        noindex
+        onOpenAccount={() => navigate('account')}
+        onOpenRace={() => navigate('race')}
+        onOpenPrepare={(raceId) => navigate('prepare', raceId)}
+        onOpenTraining={() => navigate('training')}
+        onOpenFitness={
+          !proPlansEnabled ||
+          hasProAccess ||
+          user.role === 'owner' ||
+          user.role === 'admin'
+            ? () => openTrainingTab('fitness')
+            : undefined
+        }
+        onOpenTotals={
+          !proPlansEnabled ||
+          hasProAccess ||
+          user.role === 'owner' ||
+          user.role === 'admin'
+            ? () => openTrainingTab('totals')
+            : undefined
+        }
+        onOpenPlan={() => {
+          setFocusTrainingCurrentWeek(true);
+          navigate('training');
+        }}
+        onOpenNotes={() => navigate('notes')}
+        onOpenYear={(year) => navigate('year', undefined, year)}
+      />
+    );
+  }
+
   return (
-    <TimelinePage
+    <HomeTestPage
       user={user}
       brand={brand}
-      telegramBonusEnabled={telegramLandingEnabled}
       onOpenAccount={() => navigate('account')}
       onOpenRace={() => navigate('race')}
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
       onOpenTraining={() => navigate('training')}
+      onOpenRuns={() => openTrainingTab('runs')}
+      onOpenPlan={() => {
+        setFocusTrainingCurrentWeek(true);
+        navigate('training');
+      }}
+      onOpenNotes={() => navigate('notes')}
       onOpenFitness={
         !proPlansEnabled ||
         hasProAccess ||
@@ -1720,12 +1735,6 @@ export default function App() {
           ? () => openTrainingTab('totals')
           : undefined
       }
-      onOpenPlan={() => {
-        setFocusTrainingCurrentWeek(true);
-        navigate('training');
-      }}
-      onOpenNotes={() => navigate('notes')}
-      onOpenYear={(year) => navigate('year', undefined, year)}
     />
   );
 }

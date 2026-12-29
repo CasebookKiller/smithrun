@@ -1,9 +1,8 @@
 // src/pages/HomeTestPage.tsx
 //
-// Тестовая Главная (`#/home-test`): прототип нового первого экрана.
-// Текущая Главная (`timeline`) не изменяется. Показывает «Сегодня»,
-// тренировку из плана, последнюю пробежку с RPE-действием, готовность,
-// ближайший старт, форму, сводку; второстепенное — в сворачиваемом блоке.
+// Главная: показывает «Сегодня», тренировку из плана, последнюю пробежку
+// с RPE-действием, готовность, ближайший старт, форму, сводку;
+// второстепенное — в сворачиваемом блоке. Старая версия — `#/home-v1`.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -50,7 +49,6 @@ import {
 interface Props {
   user: User;
   brand: string;
-  onOpenCurrent: () => void;
   onOpenAccount: () => void;
   onOpenRace: () => void;
   onOpenPrepare: (raceId?: string) => void;
@@ -227,7 +225,6 @@ function summaryErrorText(raw: string): { text: string; needsDevice: boolean } {
 export default function HomeTestPage({
   user,
   brand,
-  onOpenCurrent,
   onOpenAccount,
   onOpenRace,
   onOpenPrepare,
@@ -698,18 +695,6 @@ export default function HomeTestPage({
       </header>
 
       <main className="timeline-main ht-main">
-        <div className="ht-testbar">
-          <span>
-            <b>Новая Главная · прототип</b>
-            <span className="ht-testbar-note">
-              текущая версия не изменена
-            </span>
-          </span>
-          <button type="button" className="ht-testbar-link" onClick={onOpenCurrent}>
-            Текущая Главная
-          </button>
-        </div>
-
         <div className="ht-heading">
           <div>
             <div className="landing-kicker">Сегодня</div>
@@ -872,7 +857,7 @@ export default function HomeTestPage({
                     className="ht-link"
                     onClick={() => setSelectedDayKey(todayDay.key)}
                   >
-                    Сегодня
+                    К текущему дню
                   </button>
                 )}
               </div>
