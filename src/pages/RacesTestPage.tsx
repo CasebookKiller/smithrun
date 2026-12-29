@@ -556,8 +556,13 @@ export default function RacesTestPage({
     }
   };
 
-  const hero = upcoming[0] ?? null;
-  const rest = upcoming.slice(1);
+  const mainRace =
+    upcoming.find((race) => raceRole(race) === 'main') ?? null;
+  const hero = mainRace ?? upcoming[0] ?? null;
+  const heroRole = hero ? raceRole(hero) : null;
+  const rest = hero
+    ? upcoming.filter((race) => race.id !== hero.id)
+    : upcoming;
   const heroState = hero ? readiness[hero.id] : undefined;
 
   const renderRaceCard = (race: PlannedRace, isPast = false) => {
@@ -795,7 +800,10 @@ export default function RacesTestPage({
                   >
                     <div className="rt-hero-top">
                       <div className="rt-hero-kicker">
-                        <AppIcon name="flag" size={16} /> Ближайший старт
+                        <AppIcon name="flag" size={16} />{' '}
+                        {heroRole === 'main'
+                          ? 'Главный старт'
+                          : 'Ближайший старт'}
                       </div>
                       <div className="rt-hero-badges">
                         <span
@@ -888,7 +896,9 @@ export default function RacesTestPage({
                   {rest.length > 0 && (
                     <section className="rt-other">
                       <div className="rt-section-head">
-                        <h3>Другие старты</h3>
+                        <h3>
+                          {mainRace ? 'Остальные старты' : 'Другие старты'}
+                        </h3>
                         <span>{rest.length}</span>
                       </div>
                       <div className="rt-list">
