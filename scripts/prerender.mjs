@@ -366,26 +366,51 @@ const listCards = items
   })
   .join('\n');
 
-const listBody = `<div class="knowledge-page">${knowledgeHeader}<main class="knowledge-main">
-  <div class="knowledge-head"><div><div class="landing-kicker">Знания</div><h1>Статьи и энциклопедия</h1></div></div>
+const listTopics = ['марафон', 'план', 'прогноз', 'пульс', 'восстановление', 'основы']
+  .map((topic) => `<a href="${base}/learn?q=${encodeURIComponent(topic)}">${esc(topic)}</a>`)
+  .join(' · ');
+
+const listBody = `<div class="knowledge-page kn-list-page">${knowledgeHeader}<main class="knowledge-main">
+  <section class="kn-hero">
+    <div class="landing-kicker">Знания</div>
+    <h1>Бег по данным — простыми словами</h1>
+    <p class="kn-lead">Статьи, энциклопедия, личности тренеров и календарь забегов: как устроены тренировки, форма, прогноз и план — от первых 5 км до марафона.</p>
+    <form class="knowledge-search kn-search" action="${base}/learn" method="get">
+      <input type="search" name="q" placeholder="Поиск по статьям, терминам, личностям и забегам" aria-label="Поиск по знаниям и забегам" />
+    </form>
+    <p class="kn-topics">Популярное: ${listTopics} · <a href="${base}/races">забеги</a></p>
+  </section>
   <div class="knowledge-grid">${listCards}</div>
 </main>${knowledgeFooter}</div>`;
 
 await writePage(
   'learn',
   withHead({
-    title: 'Статьи и энциклопедия — СмитРан',
+    title: 'Знания о беге: статьи, энциклопедия, личности и забеги — СмитРан',
     description:
-      'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.',
+      'Статьи, энциклопедия, личности тренеров и календарь забегов: методика тренировок, форма, прогноз и план — простыми словами.',
     path: '/learn',
     type: 'website',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'Статьи и энциклопедия',
-      url: `${SITE}/learn`,
-      inLanguage: 'ru',
-    },
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Статьи и энциклопедия',
+        url: `${SITE}/learn`,
+        inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'СмитРан · Знания',
+        url: `${SITE}/learn`,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE}/learn?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
     body: listBody,
   })
 );

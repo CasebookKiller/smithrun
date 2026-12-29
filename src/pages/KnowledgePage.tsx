@@ -498,7 +498,10 @@ export default function KnowledgePage({
   const [tab, setTab] = useState<KnowledgeType>(initialType);
   const [items, setItems] = useState<KnowledgeItem[]>(seededList ?? []);
   const [entry, setEntry] = useState<KnowledgeItem | null>(seededEntry);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => {
+    if (slug || typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('q') ?? '';
+  });
   const [loading, setLoading] = useState(
     slug ? !seededEntry : !seededList
   );
@@ -571,6 +574,19 @@ export default function KnowledgePage({
       .catch(() => undefined);
   }, [slug]);
 
+  useEffect(() => {
+    if (slug || typeof window === 'undefined') return;
+    const q = query.trim();
+    const next =
+      q.length >= 2
+        ? withBase(`/learn?q=${encodeURIComponent(q)}`)
+        : withBase(`/learn?type=${tab}`);
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== next) {
+      window.history.replaceState(null, '', next);
+    }
+  }, [query, tab, slug]);
+
   const seoPath = slug
     ? `/learn/${slug}`
     : `/learn${tab ? `?type=${tab}` : ''}`;
@@ -631,6 +647,17 @@ export default function KnowledgePage({
           name: 'Статьи и энциклопедия',
           url: `${base}/learn`,
           inLanguage: 'ru',
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'СмитРан · Знания',
+          url: `${base}/learn`,
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${base}/learn?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
         },
       ];
     }
