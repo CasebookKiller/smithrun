@@ -29383,10 +29383,8 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   top: 0;
   bottom: 0;
   width: 3px;
-  background: #e8a838;
+  background: rgba(232, 168, 56, 0.55);
 }
-.rt-race-card.rt-role-B::before { background: #6c7cff; }
-.rt-race-card.rt-role-C::before { background: #8b93a7; }
 .rt-race-card.is-past { opacity: 0.78; }
 .rt-race-head {
   display: flex;

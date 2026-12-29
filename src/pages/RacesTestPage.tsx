@@ -562,7 +562,7 @@ export default function RacesTestPage({
     const badge = dayBadge(race.date);
     return (
       <article
-        className={`rt-race-card rt-role-${letter}${isPast ? ' is-past' : ''}`}
+        className={`rt-race-card${isPast ? ' is-past' : ''}`}
         key={race.id}
       >
         <div className="rt-race-head">
