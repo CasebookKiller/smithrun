@@ -30492,3 +30492,11 @@ button.ht-day:hover {
     border-radius: 0 !important;
   }
 }
+
+/* Отступ между заголовком «Сегодня» и днями недели */
+.ht-today > .ht-week-strip {
+  margin-top: 0.4rem;
+}
+.ht-today > .ht-week-click-hint {
+  margin-top: 0.05rem;
+}
