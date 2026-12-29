@@ -524,7 +524,10 @@ export default function RacesTestPage({
   };
 
   const assess = async (race: PlannedRace) => {
-    setReadiness((prev) => ({ ...prev, [race.id]: { loading: true } }));
+    setReadiness((prev) => ({
+      ...prev,
+      [race.id]: { loading: true, data: prev[race.id]?.data },
+    }));
     try {
       const res = await api.trainingReadiness({
         plannedRaceId: race.id,
@@ -603,30 +606,59 @@ export default function RacesTestPage({
         <ForecastsStrip items={forecastsByRace[race.id] ?? []} />
         {race.notes && <p className="rt-notes">{race.notes}</p>}
 
-        <div className="rt-race-actions">
-          <Button
-            size="small"
-            outlined
-            disabled={state?.loading}
-            onClick={() => void assess(race)}
-          >
-            <AppIcon name="insights" size={16} />
-            {state?.loading
-              ? 'Считаем…'
-              : state?.data
-                ? 'Обновить оценку'
-                : 'Оценить готовность'}
-          </Button>
-          {state?.data && (
-            <span className={`rt-score is-${state.data.level}`}>
-              {state.data.score}/100
-            </span>
-          )}
-        </div>
-        {state?.error && <div className="prep-error">{state.error}</div>}
-        {state?.data && (
-          <ReadinessBlock data={state.data} brand={brand} />
+        {!isPast && (
+          <div className="rt-assessment">
+            <div className="rt-assessment-head">
+              <span className="rt-assessment-title">
+                <AppIcon name="insights" size={16} /> Оценка и прогноз
+              </span>
+              {state?.data ? (
+                <span className={`rt-score is-${state.data.level}`}>
+                  {state.data.score}/100 · {LEVEL_LABELS[state.data.level]}
+                </span>
+              ) : state?.loading ? (
+                <span className="rt-soft">считаем…</span>
+              ) : (
+                <span className="rt-soft">не рассчитана</span>
+              )}
+            </div>
+            {state?.loading && !state.data && (
+              <div className="rt-assessment-loading">
+                <LogoSpinner variant="dots" label="Расчёт оценки" />
+                <span>Считаем готовность и прогноз…</span>
+              </div>
+            )}
+            {state?.data && <ReadinessSummary data={state.data} />}
+            {!state?.data && !state?.loading && (
+              <div className="rt-assessment-empty">
+                <span>
+                  Прогноз времени, готовность и план подготовки появятся после
+                  оценки.
+                </span>
+              </div>
+            )}
+            <div className="rt-race-actions">
+              <Button
+                size="small"
+                outlined={Boolean(state?.data)}
+                disabled={state?.loading}
+                onClick={() => void assess(race)}
+              >
+                <AppIcon name="insights" size={16} />
+                {state?.loading
+                  ? 'Считаем…'
+                  : state?.data
+                    ? 'Обновить оценку и прогноз'
+                    : 'Оценить готовность и прогноз'}
+              </Button>
+            </div>
+            {state?.error && <div className="prep-error">{state.error}</div>}
+            {state?.data && (
+              <ReadinessBlock data={state.data} brand={brand} />
+            )}
+          </div>
         )}
+        {isPast && state?.error && <div className="prep-error">{state.error}</div>}
       </article>
     );
   };
