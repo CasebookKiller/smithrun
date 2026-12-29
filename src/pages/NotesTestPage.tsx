@@ -1,8 +1,8 @@
 // src/pages/NotesTestPage.tsx
 //
-// Тестовая страница «Записи» (`#/notes-test`). Текущая страница `#/notes`
-// не изменяется. Фильтры по типу и тегу, поиск, группировка по дням,
-// компактные карточки с раскрытием длинного текста.
+// Страница «Записи» (`#/notes`): фильтры по типу и тегу, поиск,
+// группировка по дням, компактные карточки с раскрытием длинного текста.
+// Старая версия — `#/notes-v1`.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
@@ -17,7 +17,6 @@ interface Props {
   onBack: () => void;
   onLogout: () => void | Promise<void>;
   onHome: () => void;
-  onOpenCurrent: () => void;
 }
 
 const KIND_META: Array<{
@@ -119,7 +118,6 @@ export default function NotesTestPage({
   onBack,
   onLogout,
   onHome,
-  onOpenCurrent,
 }: Props) {
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
@@ -319,20 +317,6 @@ export default function NotesTestPage({
       </header>
 
       <main className="timeline-main nt-main">
-        <div className="nt-testbar">
-          <span>
-            <b>Новая страница «Записи» · прототип</b>
-            <span className="nt-testbar-note">текущая версия не изменена</span>
-          </span>
-          <button
-            type="button"
-            className="nt-testbar-link"
-            onClick={onOpenCurrent}
-          >
-            Текущие записи
-          </button>
-        </div>
-
         <div className="nt-head">
           <div>
             <div className="landing-kicker">Журнал</div>

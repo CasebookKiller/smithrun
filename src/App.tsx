@@ -69,7 +69,7 @@ type View =
   | 'training-test'
   | 'plan'
   | 'notes'
-  | 'notes-test'
+  | 'notes-v1'
   | 'races-test'
   | 'owner'
   | 'methodology'
@@ -131,6 +131,7 @@ function viewFromLocation(): View {
   if (path === '/landing-v1') return 'landing-v1';
   if (path === '/marshruty') return 'marshruty';
   if (path === '/home-v1') return 'home-v1';
+  if (path === '/notes-v1') return 'notes-v1';
   return viewFromHash();
 }
 
@@ -218,7 +219,15 @@ function viewFromHash(): View {
   }
   if (window.location.hash.startsWith('#/training-test')) return 'training-test';
   if (window.location.hash.startsWith('#/races-test')) return 'races-test';
-  if (window.location.hash === '#/notes-test') return 'notes-test';
+  if (window.location.hash === '#/notes-test') {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}#/notes`
+    );
+    return 'notes';
+  }
+  if (window.location.hash === '#/notes-v1') return 'notes-v1';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
   if (window.location.hash.startsWith('#/owner')) return 'owner';
@@ -1572,20 +1581,20 @@ export default function App() {
     );
   }
 
-  if (view === 'notes-test') {
+  if (view === 'notes-v1') {
     return (
-      <NotesTestPage
+      <NotesPage
+        noindex
         onBack={() => navigate('timeline')}
         onLogout={logout}
         onHome={() => navigate('timeline')}
-        onOpenCurrent={() => navigate('notes')}
       />
     );
   }
 
   if (view === 'notes') {
     return (
-      <NotesPage
+      <NotesTestPage
         onBack={() => navigate('timeline')}
         onLogout={logout}
         onHome={() => navigate('timeline')}

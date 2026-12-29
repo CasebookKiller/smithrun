@@ -16,6 +16,7 @@ interface Props {
   onBack: () => void;
   onLogout: () => void | Promise<void>;
   onHome: () => void;
+  noindex?: boolean;
 }
 
 const KIND_LABELS: Record<string, string> = {
@@ -69,7 +70,30 @@ function formatDate(iso: string): string {
   });
 }
 
-export default function NotesPage({ onBack, onLogout, onHome }: Props) {
+export default function NotesPage({
+  onBack,
+  onLogout,
+  onHome,
+  noindex = false,
+}: Props) {
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
   const [items, setItems] = useState<Entry[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
