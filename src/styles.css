@@ -27038,7 +27038,18 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   font-size: 0.72rem;
   cursor: pointer;
 }
-.kn-topics button:hover { color: #e8a838; border-color: rgba(232, 168, 56, 0.4); }
+.kn-topics button:hover,
+.kn-topics a:hover { color: #e8a838; border-color: rgba(232, 168, 56, 0.4); }
+.kn-topics a {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3c8d4;
+  font: inherit;
+  font-size: 0.72rem;
+  text-decoration: none;
+}
 .kn-pillars {
   display: flex;
   flex-wrap: wrap;

@@ -237,10 +237,10 @@ function urlFor(slug) {
 
 const knowledgeHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
-  <nav class="landing-nav"><a href="${base}/tariffs">Тарифы</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a></nav>
+  <nav class="landing-nav" aria-label="Основная навигация"><a href="${base}/learn">Знания</a><a href="${base}/races">Забеги</a><a href="${base}/tariffs">Тарифы</a></nav>
   <button type="button" class="landing-login"><span class="material-symbols-outlined app-icon" aria-hidden="true" style="font-size:17px;">login</span><span>Войти</span></button>
 </header>`;
-const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><a href="${base}/tariffs">Тарифы</a><a href="${base}/offer">Оферта</a><a href="${base}/requisites">Реквизиты</a><a href="${base}/developers">Разработчикам</a><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/calculators/hr-zones">Пульсовые зоны</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
+const knowledgeFooter = `<footer class="landing-footer"><span>СмитРан · знания</span><span class="footer-channels"><a class="footer-channel" href="https://t.me/smthrun" target="_blank" rel="noopener noreferrer">Telegram</a><a class="footer-channel" href="https://max.ru/channel_smthrun" target="_blank" rel="noopener noreferrer">MAX</a><a class="footer-channel" href="https://vk.ru/smthrun_ru" target="_blank" rel="noopener noreferrer">ВКонтакте</a></span><a href="${base}/learn?type=article">Статьи</a><a href="${base}/learn?type=term">Энциклопедия</a><a href="${base}/races">Забеги</a><a href="${base}/calculators/pace">Калькулятор темпа</a><a href="${base}/calculators/vdot">VDOT-калькулятор</a><a href="${base}/calculators/forecast">Прогноз времени</a><a href="${base}/calculators/hr-zones">Пульсовые зоны</a><a href="${base}/privacy">Политика конфиденциальности</a></footer>`;
 
 const legalHeader = `<header class="landing-header">
   <a class="landing-brand" href="${base}/"><img class="brand-logo" alt="СмитРан" src="${base}/logo-smithrun.svg" /></a>
@@ -294,11 +294,9 @@ function withHead({ title, description, path, type = 'article', image, jsonLd, b
     `<link rel="canonical" href="${SITE}${path}" />\n` +
       `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`
   );
-  // Статический стартовый экран нужен только корневому index.html:
-  // он же обслуживает hash-маршруты приложения. На страницах знаний — нет.
-  if (path !== '/') {
-    html = html.replace(/<!--boot-splash-->[\s\S]*?<!--\/boot-splash-->\s*/g, '');
-  }
+  // Стартовый экран оставляем на всех страницах: пока React не смонтировался,
+  // он закрывает статическую SEO-разметку, поэтому при F5 не видно подмены
+  // стилей и разметки. Роботы при этом читают статический контент в #root.
 
   // Функция вместо строки: иначе `$$` в тексте/JSON трактуется как
   // подстановка replace и схлопывается в один `$`.
@@ -366,6 +364,21 @@ const listCards = items
   })
   .join('\n');
 
+let beginnerItems = [];
+try {
+  const data = await fetchJson(`${API}/knowledge?rubric=beginner&limit=6`);
+  beginnerItems = Array.isArray(data.items) ? data.items : [];
+} catch {
+  beginnerItems = [];
+}
+let articleItems = [];
+try {
+  const data = await fetchJson(`${API}/knowledge?type=article&limit=200`);
+  articleItems = Array.isArray(data.items) ? data.items : [];
+} catch {
+  articleItems = [];
+}
+
 const listTopics = ['марафон', 'план', 'прогноз', 'пульс', 'восстановление', 'основы']
   .map((topic) => `<a href="${base}/learn?q=${encodeURIComponent(topic)}">${esc(topic)}</a>`)
   .join(' · ');
@@ -412,6 +425,11 @@ await writePage(
       },
     ],
     body: listBody,
+    seed: {
+      items: articleItems,
+      listType: 'article',
+      beginner: beginnerItems,
+    },
   })
 );
 

@@ -160,6 +160,7 @@ interface KnowledgeSeed {
   entry?: KnowledgeItem;
   items?: KnowledgeItem[];
   listType?: KnowledgeType;
+  beginner?: KnowledgeItem[];
 }
 
 const SEED: KnowledgeSeed | null =
@@ -521,7 +522,9 @@ export default function KnowledgePage({
   const [searchResult, setSearchResult] = useState<KnowledgeSearchResult | null>(
     null
   );
-  const [beginnerItems, setBeginnerItems] = useState<KnowledgeItem[]>([]);
+  const [beginnerItems, setBeginnerItems] = useState<KnowledgeItem[]>(
+    SEED?.beginner ?? []
+  );
   const [relatedItems, setRelatedItems] = useState<KnowledgeItem[]>([]);
 
   useEffect(() => {
@@ -580,7 +583,7 @@ export default function KnowledgePage({
   }, [slug, tab, query]);
 
   useEffect(() => {
-    if (slug) return;
+    if (slug || SEED?.beginner?.length) return;
     api
       .knowledgeList({ rubric: 'beginner', limit: 6 })
       .then((res) => setBeginnerItems(res.items))
