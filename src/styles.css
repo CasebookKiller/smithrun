@@ -30646,3 +30646,129 @@ button.ht-day:hover {
   .ht-focus { padding: 0.65rem 0.7rem; }
   .ht-focus-km { font-size: 1.8rem; }
 }
+
+/* «Сегодня»: десктоп — фокус + вертикальная неделя, мобильный — лента дней */
+.ht-today {
+  gap: 0.7rem;
+}
+
+@media (min-width: 901px) {
+  .ht-today {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 224px;
+    grid-template-areas:
+      "head rail"
+      "sel rail"
+      "focus rail"
+      "foot foot";
+    align-items: start;
+    gap: 0.65rem 0.95rem;
+  }
+  .ht-today > .ht-card-head { grid-area: head; }
+  .ht-today > .ht-week-strip { grid-area: rail; }
+  .ht-today > .ht-selected-day { grid-area: sel; }
+  .ht-today > .ht-focus-list,
+  .ht-today > .ht-focus--rest { grid-area: focus; align-self: start; }
+  .ht-today > .ht-week-foot { grid-area: foot; }
+  .ht-today > .ht-empty-row { grid-area: focus; }
+
+  .ht-today > .ht-week-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    margin-top: 0;
+    padding: 0.35rem;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(10, 13, 19, 0.38);
+  }
+  .ht-today .ht-week-strip .ht-day {
+    width: 100%;
+    min-height: 36px;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 9px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .ht-today .ht-week-strip .ht-day:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .ht-today .ht-week-strip .ht-day-name {
+    width: 28px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .ht-today .ht-week-strip .ht-day-mark {
+    width: 16px;
+    height: 16px;
+  }
+  .ht-today .ht-week-strip .ht-day-km {
+    margin-left: auto;
+    min-height: 0;
+    font-size: 0.68rem;
+    color: #8b93a7;
+  }
+  .ht-today .ht-week-strip .ht-day.is-selected {
+    border-color: rgba(232, 168, 56, 0.55);
+    background: rgba(232, 168, 56, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(232, 168, 56, 0.18);
+  }
+  .ht-today .ht-week-strip .ht-day.is-selected .ht-day-name { color: #ffd27a; }
+  .ht-today .ht-week-strip .ht-day.is-selected .ht-day-km { color: #f1c675; }
+
+  .ht-today .ht-focus {
+    min-height: 148px;
+    justify-content: space-between;
+    padding: 0.95rem 1rem;
+  }
+  .ht-today .ht-focus-km { font-size: 2.8rem; }
+  .ht-today .ht-focus-label { font-size: 0.95rem; }
+  .ht-today .ht-focus--rest {
+    flex-direction: row;
+    align-items: center;
+    min-height: 148px;
+  }
+  .ht-today .ht-week-foot {
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ht-today .ht-week-meta {
+    padding-top: 0.4rem;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .ht-today {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .ht-today > .ht-week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.28rem;
+    margin-top: 0.1rem;
+  }
+  .ht-today .ht-day {
+    min-height: 54px;
+    padding: 0.35rem 0.1rem;
+    border-radius: 11px;
+  }
+  .ht-today .ht-focus {
+    min-height: 104px;
+    justify-content: center;
+    padding: 0.75rem 0.8rem;
+  }
+  .ht-today .ht-focus-km { font-size: 2.1rem; }
+  .ht-today .ht-week-foot {
+    margin-top: 0.1rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+}
