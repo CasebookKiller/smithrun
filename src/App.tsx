@@ -1301,10 +1301,7 @@ export default function App() {
         authenticated
         onLogin={() => undefined}
         onRegister={() => undefined}
-        onOpenYear={() => {
-          window.location.hash = `#/year/${new Date().getFullYear()}`;
-          setView('year');
-        }}
+        onOpenYear={() => navigate('timeline')}
       />
     );
   }

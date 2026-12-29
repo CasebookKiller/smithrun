@@ -6,6 +6,7 @@
 import AppIcon from './AppIcon';
 import BrandLogo from './BrandLogo';
 import { learnPath, withBase } from '../lib/router';
+import { getRoutesWindow } from '../lib/routesWindow';
 
 export default function PublicHeader({
   brand,
@@ -25,7 +26,9 @@ export default function PublicHeader({
         <BrandLogo label={brand} />
       </a>
       <nav className="landing-nav" aria-label="Основная навигация">
-        <a href={withBase('/marshruty')}>Маршруты</a>
+        {getRoutesWindow().active && (
+          <a href={withBase('/marshruty')}>Маршруты</a>
+        )}
         <a href={learnPath()}>Знания</a>
         <a href={withBase('/races')}>Забеги</a>
         <a href={withBase('/tariffs')}>Тарифы</a>

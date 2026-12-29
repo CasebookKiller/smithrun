@@ -27,6 +27,8 @@ function errorText(err: unknown): string {
         return 'Лимит роликов на этот период исчерпан.';
       case 'bad_music':
         return 'Выбранный трек недоступен. Попробуйте другой.';
+      case 'season_closed':
+        return 'Сборка Маршрутов года сейчас закрыта. Она откроется 1 декабря.';
       default:
         break;
     }
@@ -110,14 +112,17 @@ export default function RoutesVideoCard({ year }: { year: number }) {
     void load();
   }, [load]);
 
-  const hasRoutesForYear = Boolean(options?.years.includes(year));
+  const season = options?.season ?? null;
+  const seasonActive = Boolean(season?.active && season.year);
+  const seasonYear = season?.year ?? year;
+  const hasRoutesForYear = Boolean(options?.years.includes(seasonYear));
 
   const jobsForYear = useMemo(
     () =>
       jobs
-        .filter((job) => Number(job.params?.year) === year)
+        .filter((job) => Number(job.params?.year) === seasonYear)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [jobs, year]
+    [jobs, seasonYear]
   );
   const activeJob = jobsForYear.find(isActive) ?? null;
 
@@ -144,7 +149,7 @@ export default function RoutesVideoCard({ year }: { year: number }) {
       const tier = options.quota.canFull ? 'full' : 'teaser';
       const res = await api.routesVideoCreate({
         tier,
-        year,
+        year: seasonYear,
         music: music || options.defaultMusic,
       });
       setJobs((prev) => [
@@ -188,7 +193,7 @@ export default function RoutesVideoCard({ year }: { year: number }) {
   const quotaText = (() => {
     if (!quota || quota.unlimited) return '';
     if (quota.isPro) {
-      return `Полных роликов в этом месяце: осталось ${Math.max(0, 4 - quota.fullUsed)} из 4`;
+      return `Полных роликов Маршрутов года осталось: ${Math.max(0, 4 - quota.fullUsed)} из 4`;
     }
     if (quota.canTeaser) return 'Доступен один бесплатный тизер 10 секунд';
     return 'Бесплатный тизер уже использован — полный ролик доступен в «СмитРан Про»';
@@ -198,7 +203,7 @@ export default function RoutesVideoCard({ year }: { year: number }) {
     <section className="account-card routes-video-card" id="routes-video">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="movie" size={20} /> Маршруты
+          <AppIcon name="movie" size={20} /> Маршруты года
         </span>
         {quota && (quota.isPro || quota.canTeaser) && (
           <span className="survey-state is-on">
@@ -207,10 +212,10 @@ export default function RoutesVideoCard({ year }: { year: number }) {
         )}
       </div>
       <div className="account-hint">
-        Твои пробежки за {year} год — на 3D-карте и глобусе: города, районы,
-        любимые маршруты и самая длинная пробежка. Готовый ролик можно
-        скачать или получить в Telegram; на сервере он хранится ограниченное
-        время.
+        Твои пробежки за {seasonActive ? seasonYear : year} год — на 3D-карте
+        и глобусе: города, районы, любимые маршруты и самая длинная пробежка.
+        Готовый ролик можно скачать или получить в Telegram; на сервере он
+        хранится ограниченное время.
       </div>
 
       {loading ? (
@@ -221,6 +226,45 @@ export default function RoutesVideoCard({ year }: { year: number }) {
         <div className="account-error">{loadError}</div>
       ) : options ? (
         <>
+          {!seasonActive ? (
+            <div className="routes-video-closed">
+              <b>
+                Сборка Маршрутов года завершена. Маршруты{' '}
+                {season?.nextYear ?? new Date().getFullYear() + 1} откроются
+                1 декабря.
+              </b>
+              <span>
+                В следующем году — больше сцен и анимаций. А пока можно
+                подготовить историю пробежек.
+              </span>
+              <a
+                href={withBase('/learn/kak-perenesti-istoriyu-iz-strava')}
+              >
+                Как перенести историю из Strava
+                <AppIcon name="arrow_forward" size={14} />
+              </a>
+            </div>
+          ) : seasonYear !== year ? (
+            <div className="routes-video-closed">
+              <b>
+                Маршруты {seasonYear} года собираются в итогах {seasonYear} года.
+              </b>
+              <span>
+                Сборка открыта до 31 января. Бегать в январе не обязательно —
+                ролик собирается по всем пробежкам за год.
+              </span>
+              <a href={`#/year/${seasonYear}`}>
+                Открыть итоги {seasonYear} года
+                <AppIcon name="arrow_forward" size={14} />
+              </a>
+            </div>
+          ) : (
+            <>
+          <div className="routes-video-season-note">
+            Сборка Маршрутов {seasonYear} года открыта с 1 декабря по 31 января.
+            Бегать в январе не обязательно — ролик собирается по вашим
+            пробежкам за весь год.
+          </div>
           {!hasRoutesForYear ? (
             <div className="routes-video-empty">
               За {year} год нет GPS-маршрутов — ролик пока собрать не из чего.
@@ -290,7 +334,7 @@ export default function RoutesVideoCard({ year }: { year: number }) {
                   >
                     <div className="routes-video-job-head">
                       <b>
-                        {year} · {tier === 'teaser' ? 'Тизер 10 с' : 'Полный ролик 28 с'}
+                        {seasonYear} · {tier === 'teaser' ? 'Тизер 10 с' : 'Полный ролик 28 с'}
                       </b>
                       <span className="routes-video-status">
                         {active && <LogoSpinner />}
@@ -384,6 +428,8 @@ export default function RoutesVideoCard({ year }: { year: number }) {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </>
       ) : null}

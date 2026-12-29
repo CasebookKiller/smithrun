@@ -26548,3 +26548,59 @@ a.race-public-item:hover {
   .mr-hero-visual .lt-globe { width: 200px; height: 200px; }
   .mr-plans { grid-template-columns: 1fr; }
 }
+
+/* Сезонное окно «Маршрутов года» */
+.mr-season-note {
+  margin-top: 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 168, 56, 0.28);
+  background: rgba(232, 168, 56, 0.07);
+  color: #d7dbe4;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  max-width: 36rem;
+}
+.mr-season-note--closed {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #b3bac9;
+}
+.mr-workspace { margin: 0 0 2.2rem; scroll-margin-top: 1rem; }
+.routes-year-promo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+}
+.routes-video-season-note {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  background: rgba(232, 168, 56, 0.06);
+  color: #c3c8d4;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+.routes-video-closed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.routes-video-closed b { color: #e7e9ee; font-size: 0.86rem; }
+.routes-video-closed a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #e8a838;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.routes-video-closed a:hover { text-decoration: underline; }

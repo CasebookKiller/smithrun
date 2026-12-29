@@ -12,7 +12,8 @@ import BrandHome from '../components/BrandHome';
 import LogoSpinner from '../components/LogoSpinner';
 import PeriodCardDialog from '../components/PeriodCardDialog';
 import YearStorySlides from '../components/YearStorySlides';
-import RoutesVideoCard from '../components/RoutesVideoCard';
+import { withBase } from '../lib/router';
+import { getRoutesWindow } from '../lib/routesWindow';
 
 interface Props {
   year?: number;
@@ -34,6 +35,7 @@ export default function YearRecapPage({
   const [error, setError] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const [retry, setRetry] = useState(0);
+  const routesWindow = getRoutesWindow();
 
   useEffect(() => {
     let alive = true;
@@ -86,7 +88,34 @@ export default function YearRecapPage({
           <>
             <YearStorySlides recap={recap} isOwner={isOwner} />
 
-            <RoutesVideoCard year={recap.year} />
+            {routesWindow.active && routesWindow.year === recap.year && (
+              <section className="account-card routes-year-promo">
+                <div className="account-card-head">
+                  <span className="account-title">
+                    <AppIcon name="movie" size={20} /> Маршруты года
+                  </span>
+                  <span className="survey-state is-on">
+                    сборка до 31 января
+                  </span>
+                </div>
+                <div className="account-hint">
+                  Соберите ролик из GPS-пробежек за {recap.year} год: города и
+                  районы, любимые маршруты и самая длинная пробежка на
+                  3D-карте и глобусе. Бесплатный тизер 10 секунд, полный ролик
+                  28 секунд — в «СмитРан Про». Бегать в январе не обязательно —
+                  ролик собирается по всем пробежкам за год.
+                </div>
+                <div className="account-actions">
+                  <a
+                    className="p-button p-component routes-year-promo-btn"
+                    href={withBase('/marshruty')}
+                  >
+                    <AppIcon name="movie" size={17} />
+                    <span>Собрать Маршруты года</span>
+                  </a>
+                </div>
+              </section>
+            )}
 
             <section className="account-card year-card-extra">
               <div className="account-card-head">

@@ -18,6 +18,7 @@ import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
 import { PLAN_PHASE_COLORS, PLAN_PHASE_LABELS } from '../lib/phaseColors';
+import { getRoutesWindow } from '../lib/routesWindow';
 import {
   getOnboardingVariant,
   onboardingCopy,
@@ -181,11 +182,17 @@ export default function LandingTestPage({
   const onboardingVariant = getOnboardingVariant();
   const onboarding = onboardingCopy(onboardingVariant);
   const touchStartX = useRef<number | null>(null);
-  const promos = telegramLandingEnabled
-    ? ['routes', 'telegram', 'knowledge']
-    : ['routes', 'knowledge'];
+  const routesWindow = getRoutesWindow();
+  const routesActive = routesWindow.active;
+  const promos = [
+    ...(routesActive ? ['routes'] : []),
+    ...(telegramLandingEnabled ? ['telegram'] : []),
+    'knowledge',
+  ];
   const promoCount = promos.length;
-  const knowledgeIndex = telegramLandingEnabled ? 2 : 1;
+  const routesIndex = promos.indexOf('routes');
+  const telegramIndex = promos.indexOf('telegram');
+  const knowledgeIndex = promos.indexOf('knowledge');
   const promoLabel = (key: string) =>
     key === 'routes'
       ? 'Маршруты'
@@ -664,15 +671,16 @@ export default function LandingTestPage({
               className="lt-promo-track"
               style={{ transform: `translateX(-${promoIndex * 100}%)` }}
             >
+              {routesActive && (
               <article
                 className="lt-promo-slide"
                 aria-roledescription="slide"
-                aria-label="Маршруты"
-                aria-hidden={promoIndex !== 0}
+                aria-label="Маршруты года"
+                aria-hidden={promoIndex !== routesIndex}
               >
                 <div className="lt-promo-copy">
                   <div className="lt-kicker">Новое</div>
-                  <h2>Маршруты</h2>
+                  <h2>Маршруты года</h2>
                   <p>
                     Твои пробежки за год — на 3D-карте и глобусе: города,
                     районы, любимые маршруты и самая длинная пробежка.
@@ -708,13 +716,14 @@ export default function LandingTestPage({
                   </div>
                 </div>
               </article>
+              )}
 
               {telegramLandingEnabled && (
                 <article
                   className="lt-promo-slide"
                   aria-roledescription="slide"
                   aria-label="Telegram-бот и канал"
-                  aria-hidden={promoIndex !== 1}
+                  aria-hidden={promoIndex !== telegramIndex}
                 >
                   <div className="lt-promo-copy">
                     <div className="lt-kicker">Акция</div>

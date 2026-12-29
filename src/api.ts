@@ -2673,6 +2673,13 @@ export interface RoutesVideoOptions {
   years: number[];
   activeDays: number;
   archiveDays: number;
+  season: {
+    active: boolean;
+    year: number | null;
+    nextYear: number | null;
+    opensAt: string;
+    closesAt: string;
+  };
 }
 
 export class ApiError extends Error {

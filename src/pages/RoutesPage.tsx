@@ -1,7 +1,7 @@
 // src/pages/RoutesPage.tsx
 //
-// Публичная страница «Маршруты»: воронка «история → бесплатный тизер →
-// полный ролик в Про».
+// «Маршруты года»: публичная страница-воронка и рабочее место для
+// авторизованных (сборка ролика, история, скачивание).
 
 import { useState } from 'react';
 import { Button } from 'primereact/button';
@@ -10,10 +10,12 @@ import AppIcon from '../components/AppIcon';
 import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
 import PublicHeader from '../components/PublicHeader';
 import ChannelLinks from '../components/ChannelLinks';
+import RoutesVideoCard from '../components/RoutesVideoCard';
 import { learnPath, withBase } from '../lib/router';
 import { isVkMiniApp } from '../lib/miniApp';
 import { useSeo } from '../lib/seo';
 import { metrikaGoal } from '../lib/metrica';
+import { getRoutesWindow } from '../lib/routesWindow';
 
 const STEPS = [
   {
@@ -53,8 +55,12 @@ const FEATURES = [
 
 const FAQ = [
   {
-    q: 'Сколько стоит ролик «Маршруты»?',
-    a: 'Один бесплатный тизер 10 секунд доступен каждому аккаунту. Полный ролик 28 секунд и до четырёх полных роликов в месяц входят в «СмитРан Про».',
+    q: 'Когда доступны Маршруты года?',
+    a: 'Сборка открыта с 1 декабря по 31 января. 1 февраля она закрывается и снова открывается 1 декабря. В следующем году — больше сцен и анимаций.',
+  },
+  {
+    q: 'Сколько стоит ролик «Маршруты года»?',
+    a: 'Один бесплатный тизер 10 секунд доступен каждому аккаунту за сборку. Полный ролик 28 секунд и до четырёх полных роликов за сборку входят в «СмитРан Про».',
   },
   {
     q: 'Откуда берутся маршруты?',
@@ -62,7 +68,7 @@ const FAQ = [
   },
   {
     q: 'Как получить готовый ролик?',
-    a: 'Соберите его в «Итогах года». Если Telegram привязан к аккаунту, ролик придёт в чат с ботом; также его можно скачать на сайте.',
+    a: 'Соберите его на этой странице в приложении. Если Telegram привязан к аккаунту, ролик придёт в чат с ботом; также его можно скачать на сайте.',
   },
   {
     q: 'Сколько хранится ролик?',
@@ -87,8 +93,11 @@ export default function RoutesPage({
 }) {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
+  const routesWindow = getRoutesWindow();
+  const routesActive = routesWindow.active;
+  const routesYear = routesWindow.year;
   const primaryLabel = authenticated
-    ? 'Открыть итоги года'
+    ? 'Собрать Маршруты года'
     : testAccessOpen
       ? requestSent
         ? 'Анкета отправлена'
@@ -96,15 +105,15 @@ export default function RoutesPage({
       : 'Получить ранний доступ';
 
   useSeo({
-    title: `Маршруты за год — 3D-карта пробежек и ролик для соцсетей — ${brand}`,
+    title: `Маршруты года — 3D-карта пробежек и ролик для соцсетей — ${brand}`,
     description:
-      'СмитРан собирает ваши GPS-пробежки за год на 3D-карте и глобусе: города, районы, любимые маршруты. Бесплатный тизер 10 секунд, полный ролик 28 секунд в «СмитРан Про».',
+      'СмитРан собирает ваши GPS-пробежки за год на 3D-карте и глобусе: города, районы, любимые маршруты. Бесплатный тизер 10 секунд, полный ролик 28 секунд в «СмитРан Про». Сборка открыта с 1 декабря по 31 января.',
     path: '/marshruty',
     jsonLd: [
       {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: 'Маршруты — пробежки за год на 3D-карте',
+        name: 'Маршруты года — пробежки за год на 3D-карте',
         url: 'https://smthrun.ru/marshruty',
         inLanguage: 'ru',
       },
@@ -122,11 +131,12 @@ export default function RoutesPage({
 
   const goPrimary = () => {
     metrikaGoal('routes_cta_click');
-    if (authenticated && onOpenYear) {
-      onOpenYear();
+    if (authenticated) {
+      document
+        .getElementById('routes-workspace')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (authenticated) return;
     setWaitlistOpen(true);
   };
 
@@ -147,18 +157,41 @@ export default function RoutesPage({
       <main className="lt-main mr-main">
         <section className="mr-hero">
           <div className="mr-hero-copy">
-            <div className="lt-kicker">Маршруты</div>
+            <div className="lt-kicker">Маршруты года</div>
             <h1>Твои пробежки за год — на 3D-карте и глобусе</h1>
             <p className="lt-lead">
               Города, районы, любимые маршруты и самая длинная пробежка.
               Импортируешь историю Strava или подключаешь часы — получаешь
               красивый вертикальный ролик для соцсетей.
             </p>
+            {routesActive ? (
+              <div className="mr-season-note">
+                Сборка Маршрутов {routesYear} года открыта с 1 декабря по
+                31 января. Бегать в январе не обязательно — ролик собирается
+                по вашим пробежкам за весь год.
+              </div>
+            ) : (
+              <div className="mr-season-note mr-season-note--closed">
+                Сборка Маршрутов года завершена. Маршруты{' '}
+                {routesWindow.nextYear} откроются 1 декабря. В следующем году —
+                больше сцен и анимаций.
+              </div>
+            )}
             <div className="lt-hero-actions">
-              <Button onClick={goPrimary}>
-                <AppIcon name="movie" size={18} />
-                <span>{primaryLabel}</span>
-              </Button>
+              {routesActive ? (
+                <Button onClick={goPrimary}>
+                  <AppIcon name="movie" size={18} />
+                  <span>{primaryLabel}</span>
+                </Button>
+              ) : (
+                <a
+                  className="lt-promo-btn"
+                  href={learnPath('kak-perenesti-istoriyu-iz-strava')}
+                >
+                  Подготовить историю Strava
+                  <AppIcon name="arrow_forward" size={15} />
+                </a>
+              )}
               {!authenticated && (
                 <Button severity="secondary" outlined onClick={goLogin}>
                   <AppIcon name="login" size={18} />
@@ -204,6 +237,12 @@ export default function RoutesPage({
           </div>
         </section>
 
+        {authenticated && routesActive && routesYear && (
+          <div id="routes-workspace" className="mr-workspace">
+            <RoutesVideoCard year={routesYear} />
+          </div>
+        )}
+
         <section className="lt-section">
           <div className="lt-section-head">
             <div className="lt-kicker">Как это работает</div>
@@ -241,7 +280,7 @@ export default function RoutesPage({
           <article className="mr-plan mr-plan--pro">
             <div className="lt-kicker">СмитРан Про</div>
             <h2>Полный ролик 28 секунд</h2>
-            <p>1080×1920, музыка из библиотеки, до 4 полных роликов в месяц.</p>
+            <p>1080×1920, музыка из библиотеки, до 4 полных роликов за сборку.</p>
             <a href={withBase('/tariffs')}>
               Тарифы
               <AppIcon name="arrow_forward" size={15} />
@@ -252,17 +291,32 @@ export default function RoutesPage({
         <section className="lt-cta">
           <div>
             <div className="lt-kicker">Попробуйте</div>
-            <h2>Соберите Маршруты за свой год</h2>
+            <h2>
+              {routesActive
+                ? 'Соберите Маршруты года'
+                : `Маршруты ${routesWindow.nextYear} откроются 1 декабря`}
+            </h2>
             <p>
-              Откройте «Итоги года» в приложении — ролик собирается из ваших
-              GPS-пробежек.
+              {routesActive
+                ? 'Откройте сборку выше в приложении — ролик собирается из ваших GPS-пробежек за год.'
+                : 'В следующем году — больше сцен и анимаций. А пока можно перенести историю Strava, чтобы всё было готово к 1 декабря.'}
             </p>
           </div>
           <div className="lt-cta-actions">
-            <Button onClick={goPrimary}>
-              <AppIcon name="movie" size={17} />
-              <span>{primaryLabel}</span>
-            </Button>
+            {routesActive ? (
+              <Button onClick={goPrimary}>
+                <AppIcon name="movie" size={17} />
+                <span>{primaryLabel}</span>
+              </Button>
+            ) : (
+              <a
+                className="lt-promo-btn"
+                href={learnPath('kak-perenesti-istoriyu-iz-strava')}
+              >
+                Как перенести историю из Strava
+                <AppIcon name="arrow_forward" size={15} />
+              </a>
+            )}
             {!authenticated && (
               <Button text onClick={goLogin}>
                 Уже есть аккаунт? Войти
@@ -273,7 +327,7 @@ export default function RoutesPage({
 
         <section className="lt-faq" aria-labelledby="mr-faq-title">
           <div className="lt-kicker">Частые вопросы</div>
-          <h2 id="mr-faq-title">О Маршрутах коротко</h2>
+          <h2 id="mr-faq-title">О Маршрутах года коротко</h2>
           <div className="lt-faq-list">
             {FAQ.map((item) => (
               <details className="lt-faq-item" key={item.q}>
@@ -287,7 +341,7 @@ export default function RoutesPage({
 
       <footer className="lt-footer">
         <div className="lt-footer-bottom mr-footer-bottom">
-          <div className="lt-footer-brand">{brand} · маршруты</div>
+          <div className="lt-footer-brand">{brand} · маршруты года</div>
           {!isVkMiniApp() && (
             <div className="lt-footer-social">
               <ChannelLinks />
