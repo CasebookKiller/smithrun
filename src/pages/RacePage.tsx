@@ -774,6 +774,57 @@ export default function RacePage({
 
   voiceProcessRef.current = processVoiceCommand;
 
+  const markFields = (
+    <>
+    <div className="account-subtitle">Отметка</div>
+    <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
+    <Wheel
+      values={Array.from(
+        {
+          length: Math.max(
+            1,
+            Math.ceil(Number(session?.distance_km ?? 0)) - lastKm
+          ),
+        },
+        (_, i) => lastKm + 1 + i
+      )}
+      value={Math.max(km, lastKm + 1)}
+      onChange={setKm}
+      label="км"
+    />
+    <div className="account-subtitle" style={{ marginTop: 0 }}>Время от старта</div>
+    <div className="wheel-row">
+      <Wheel
+        values={HOURS.filter((h) => h >= lastHour)}
+        value={Math.max(hours ?? 0, lastHour)}
+        onChange={(v) => setHours(v)}
+        label="часы"
+      />
+      <Wheel
+        values={MINUTES.filter(
+          (m) => (Math.max(hours ?? 0, lastHour) > lastHour ? true : m >= lastMinute)
+        )}
+        value={Math.max(minutes ?? 0, (hours ?? 0) > lastHour ? 0 : lastMinute)}
+        onChange={(v) => setMinutes(v)}
+        label="минуты"
+      />
+    </div>
+    <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
+    <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
+
+    <div className="account-row">
+      <span className="account-label">ИИ при отметке</span>
+      <InputSwitch checked={aiEnabled} onChange={(e) => setAiEnabled(e.value)} />
+    </div>
+    {aiEnabled && (
+      <div className="account-row">
+        <span className="account-label">Каждые, км</span>
+        <InputNumber value={aiEvery} onValueChange={(e) => setAiEvery(e.value ?? 5)} min={1} max={42} showButtons />
+      </div>
+    )}
+    </>
+  );
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Штурман</h1>
@@ -870,6 +921,22 @@ export default function RacePage({
               className="w-full"
             />
             <div className="account-subtitle">Дистанция, км</div>
+            {testMode && (
+              <div className="race-distance-presets">
+                {[5, 10, 21.1, 42.2].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={`race-distance-chip${
+                      distance === preset ? ' is-active' : ''
+                    }`}
+                    onClick={() => setDistance(preset)}
+                  >
+                    {String(preset).replace('.', ',')} км
+                  </button>
+                ))}
+              </div>
+            )}
             <div style={{ width: '100%' }}>
               <InputNumber
                 value={distance}
@@ -1000,6 +1067,22 @@ export default function RacePage({
                   {Number(session.distance_km)} км
                 </b>
               </div>
+              {testMode && (
+                <div className="race-progress" aria-hidden="true">
+                  <span
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(
+                          2,
+                          (lastKm / Math.max(0.1, Number(session.distance_km))) *
+                            100
+                        )
+                      )}%`,
+                    }}
+                  />
+                </div>
+              )}
 
               {testMode && (
                 <div className={`race-voice${voiceEnabled ? '' : ' is-off'}`}>
@@ -1090,51 +1173,23 @@ export default function RacePage({
                 </div>
               )}
 
-              <div className="account-subtitle">Отметка</div>
-              <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
-              <Wheel
-                values={Array.from(
-                  {
-                    length: Math.max(
-                      1,
-                      Math.ceil(Number(session.distance_km)) - lastKm
-                    ),
-                  },
-                  (_, i) => lastKm + 1 + i
-                )}
-                value={Math.max(km, lastKm + 1)}
-                onChange={setKm}
-                label="км"
-              />
-              <div className="account-subtitle" style={{ marginTop: 0 }}>Время от старта</div>
-              <div className="wheel-row">
-                <Wheel
-                  values={HOURS.filter((h) => h >= lastHour)}
-                  value={Math.max(hours ?? 0, lastHour)}
-                  onChange={(v) => setHours(v)}
-                  label="часы"
-                />
-                <Wheel
-                  values={MINUTES.filter(
-                    (m) => (Math.max(hours ?? 0, lastHour) > lastHour ? true : m >= lastMinute)
-                  )}
-                  value={Math.max(minutes ?? 0, (hours ?? 0) > lastHour ? 0 : lastMinute)}
-                  onChange={(v) => setMinutes(v)}
-                  label="минуты"
-                />
-              </div>
-              <div className="account-subtitle" style={{ marginTop: 0 }}>Пульс</div>
-              <Wheel values={HR_VALUES} value={hr ?? 120} onChange={(v) => setHr(v)} label="уд/мин" />
-
-              <div className="account-row">
-                <span className="account-label">ИИ при отметке</span>
-                <InputSwitch checked={aiEnabled} onChange={(e) => setAiEnabled(e.value)} />
-              </div>
-              {aiEnabled && (
-                <div className="account-row">
-                  <span className="account-label">Каждые, км</span>
-                  <InputNumber value={aiEvery} onValueChange={(e) => setAiEvery(e.value ?? 5)} min={1} max={42} showButtons />
+              {testMode && (
+                <div className="race-mark-preview">
+                  <span>Следующая отметка</span>
+                  <b>
+                    {Math.max(km, lastKm + 1)} км ·{' '}
+                    {fmt((hours ?? 0) * 3600 + (minutes ?? 0) * 60)} · пульс{' '}
+                    {hr ?? '—'}
+                  </b>
                 </div>
+              )}
+              {testMode ? (
+                <details className="race-mark-fold">
+                  <summary>Изменить км, время и пульс</summary>
+                  {markFields}
+                </details>
+              ) : (
+                markFields
               )}
 
               {askOpen && (
@@ -1188,6 +1243,11 @@ export default function RacePage({
                   <Button severity="secondary" outlined onClick={() => void undoLast()}>
                     <AppIcon name="undo" size={18} />
                     <span>Отменить · {undoSec}с</span>
+                  </Button>
+                ) : testMode ? (
+                  <Button onClick={() => void fix()}>
+                    <AppIcon name="flag" size={18} />
+                    <span>Отметить {Math.max(km, lastKm + 1)} км</span>
                   </Button>
                 ) : (
                   <div className="hold-wrap">

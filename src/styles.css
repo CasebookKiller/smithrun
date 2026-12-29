@@ -29748,3 +29748,84 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   border-color: rgba(255, 255, 255, 0.08);
   background: rgba(10, 13, 19, 0.35);
 }
+
+/* Юзабилити тестового Штурмана */
+.race-progress {
+  height: 6px;
+  margin: -0.1rem 0 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.race-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e8a838, #f1c675);
+  transition: width 0.3s ease;
+}
+.race-mark-preview {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 168, 56, 0.18);
+  background: rgba(232, 168, 56, 0.06);
+}
+.race-mark-preview span {
+  color: #8b93a7;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.race-mark-preview b { color: #f1c675; font-size: 0.8rem; }
+.race-mark-fold {
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 13, 19, 0.35);
+}
+.race-mark-fold > summary {
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+  list-style: none;
+  color: #c3cad8;
+  font-size: 0.76rem;
+}
+.race-mark-fold > summary::-webkit-details-marker { display: none; }
+.race-mark-fold > summary::after {
+  content: 'expand_more';
+  float: right;
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
+  line-height: 1;
+  color: #8b93a7;
+  transition: transform 0.2s ease;
+}
+.race-mark-fold[open] > summary::after { transform: rotate(180deg); }
+.race-mark-fold > .account-subtitle:first-of-type { padding: 0 0.65rem; }
+.race-mark-fold > .wheel-row,
+.race-mark-fold > .account-row { padding-left: 0.55rem; padding-right: 0.55rem; }
+.race-mark-fold > .account-subtitle { padding-left: 0.65rem; padding-right: 0.65rem; }
+.race-distance-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.race-distance-chip {
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cad8;
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.race-distance-chip.is-active {
+  border-color: rgba(232, 168, 56, 0.6);
+  background: rgba(232, 168, 56, 0.14);
+  color: #f1c675;
+}
