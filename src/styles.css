@@ -18712,15 +18712,9 @@ html.max-miniapp .knowledge-page {
 }
 
 .hrss-chart-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
-}
-
-@media (max-width: 640px) {
-  .hrss-chart-row {
-    grid-template-columns: 1fr;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .hrss-chart-title {
