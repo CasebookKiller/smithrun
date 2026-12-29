@@ -28127,3 +28127,40 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
 @media (max-width: 760px) {
   .ht-run-scale button { width: 34px; height: 34px; }
 }
+
+
+/* Записи и заметки — отдельная строка, не в «Показателях» */
+.ht-notes-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(20, 25, 35, 0.55);
+}
+.ht-notes-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: rgba(232, 168, 56, 0.1);
+  color: #e8a838;
+}
+.ht-notes-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ht-notes-info b { color: #e7e9ee; font-size: 0.8rem; }
+.ht-notes-info .ht-soft { overflow: hidden; text-overflow: ellipsis; }
+.ht-notes-strip .ht-link { flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .ht-notes-strip { align-items: flex-start; flex-wrap: wrap; }
+  .ht-notes-strip .ht-link { margin-left: 2.9rem; }
+}

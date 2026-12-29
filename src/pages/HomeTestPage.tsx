@@ -1515,105 +1515,95 @@ export default function HomeTestPage({
             <span>
               <AppIcon name="tune" size={18} /> Ещё показатели
             </span>
-            <span className="ht-soft">метрики, записи, знания</span>
+            <span className="ht-soft">вес, пульс покоя, HRmax, сон</span>
             <AppIcon name="expand_more" size={18} className="ht-more-chevron" />
           </summary>
           <div className="ht-more-body">
-            <div className="ht-more-grid">
-              <div className="ht-more-card">
-                <h3>Метрики</h3>
-                <div className="ht-metrics">
-                  <div>
-                    <span>Вес</span>
-                    <b>
-                      {bodyWeight
-                        ? `${fmtNum(bodyWeight.latest)} кг`
-                        : '—'}
-                    </b>
-                    <small>
-                      {bodyWeight?.year && bodyWeight.year.points >= 2
-                        ? `${bodyWeight.year.delta > 0 ? '+' : ''}${fmtNum(
-                            bodyWeight.year.delta
-                          )} кг с начала года`
-                        : ''}
-                    </small>
-                  </div>
-                  <div>
-                    <span>ЧСС покоя</span>
-                    <b>
-                      {bodyResting
-                        ? `${bodyResting.latest} уд/мин`
-                        : '—'}
-                    </b>
-                    <small>
-                      {bodyResting?.year && bodyResting.year.points >= 2
-                        ? `${bodyResting.year.delta > 0 ? '+' : ''}${fmtNum(
-                            bodyResting.year.delta
-                          )} с начала года`
-                        : ''}
-                    </small>
-                  </div>
-                  <div>
-                    <span>HRmax за год</span>
-                    <b>{summary?.hrMax?.observed ?? '—'}</b>
-                    <small>
-                      {summary?.hrMax?.tanaka != null
-                        ? `Танака ${summary.hrMax.tanaka}`
-                        : ''}
-                    </small>
-                  </div>
-                  <div>
-                    <span>Сон · 7 дней</span>
-                    <b>
-                      {sleep?.available
-                        ? fmtMinutes(sleep.week.avgDurationMin)
-                        : '—'}
-                    </b>
-                    <small>
-                      {sleep?.available && sleep.week.avgScore != null
-                        ? `оценка ${sleep.week.avgScore}`
-                        : ''}
-                    </small>
-                  </div>
+            <div className="ht-more-card">
+              <h3>Метрики</h3>
+              <div className="ht-metrics">
+                <div>
+                  <span>Вес</span>
+                  <b>
+                    {bodyWeight ? `${fmtNum(bodyWeight.latest)} кг` : '—'}
+                  </b>
+                  <small>
+                    {bodyWeight?.year && bodyWeight.year.points >= 2
+                      ? `${bodyWeight.year.delta > 0 ? '+' : ''}${fmtNum(
+                          bodyWeight.year.delta
+                        )} кг с начала года`
+                      : ''}
+                  </small>
                 </div>
-              </div>
-              <div className="ht-more-card">
-                <h3>Записи и заметки</h3>
-                {entryStats.total > 0 ? (
-                  <>
-                    <div className="ht-metrics">
-                      <div>
-                        <span>Всего</span>
-                        <b>{entryStats.total}</b>
-                      </div>
-                      {entryStats.items.slice(0, 3).map((item) => (
-                        <div key={item.kind}>
-                          <span>{item.kind}</span>
-                          <b>{item.count}</b>
-                        </div>
-                      ))}
-                    </div>
-                    {entryStats.latest && (
-                      <span className="ht-soft">
-                        Последнее:{' '}
-                        {entryStats.latest.title || entryStats.latest.kind} ·{' '}
-                        {fmtShort(entryStats.latest.occurred_at)}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="ht-soft">
-                    Пока нет записей. Заметки, идеи и планы — в отдельном
-                    журнале.
-                  </span>
-                )}
-                <button type="button" className="ht-link" onClick={onOpenNotes}>
-                  Открыть записи <AppIcon name="chevron_right" size={16} />
-                </button>
+                <div>
+                  <span>ЧСС покоя</span>
+                  <b>
+                    {bodyResting ? `${bodyResting.latest} уд/мин` : '—'}
+                  </b>
+                  <small>
+                    {bodyResting?.year && bodyResting.year.points >= 2
+                      ? `${bodyResting.year.delta > 0 ? '+' : ''}${fmtNum(
+                          bodyResting.year.delta
+                        )} с начала года`
+                      : ''}
+                  </small>
+                </div>
+                <div>
+                  <span>HRmax за год</span>
+                  <b>{summary?.hrMax?.observed ?? '—'}</b>
+                  <small>
+                    {summary?.hrMax?.tanaka != null
+                      ? `Танака ${summary.hrMax.tanaka}`
+                      : ''}
+                  </small>
+                </div>
+                <div>
+                  <span>Сон · 7 дней</span>
+                  <b>
+                    {sleep?.available
+                      ? fmtMinutes(sleep.week.avgDurationMin)
+                      : '—'}
+                  </b>
+                  <small>
+                    {sleep?.available && sleep.week.avgScore != null
+                      ? `оценка ${sleep.week.avgScore}`
+                      : ''}
+                  </small>
+                </div>
               </div>
             </div>
           </div>
         </details>
+
+        <section className="ht-notes-strip" aria-label="Записи и заметки">
+          <span className="ht-notes-icon">
+            <AppIcon name="edit_note" size={20} />
+          </span>
+          <div className="ht-notes-info">
+            <b>Записи и заметки</b>
+            <span className="ht-soft">
+              {entryStats.total > 0
+                ? `${entryStats.total} ${
+                    entryStats.total === 1
+                      ? 'запись'
+                      : entryStats.total < 5
+                        ? 'записи'
+                        : 'записей'
+                  }${
+                    entryStats.latest
+                      ? ` · последняя: ${
+                          entryStats.latest.title ?? entryStats.latest.kind
+                        } · ${fmtShort(entryStats.latest.occurred_at)}`
+                      : ''
+                  }`
+                : 'Заметки, идеи, планы и здоровье — в отдельном журнале'}
+            </span>
+          </div>
+          <button type="button" className="ht-link" onClick={onOpenNotes}>
+            {entryStats.total > 0 ? 'Открыть записи' : 'Добавить запись'}
+            <AppIcon name="chevron_right" size={16} />
+          </button>
+        </section>
 
         <KnowledgeCard />
       </main>
