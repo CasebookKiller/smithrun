@@ -29543,3 +29543,34 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .rt-assessment { padding: 0.55rem; }
   .rt-assessment .rt-forecast-summary { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Бейдж с днями до старта в карточке */
+.rt-race-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+}
+.rt-days-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c3cad8;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rt-days-badge.is-soon {
+  border-color: rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.12);
+  color: #f1c675;
+}
+.rt-days-badge.is-today {
+  border-color: rgba(232, 168, 56, 0.7);
+  background: rgba(232, 168, 56, 0.2);
+  color: #ffd27a;
+}

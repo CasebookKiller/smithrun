@@ -581,11 +581,20 @@ export default function RacesTestPage({
               </span>
             </div>
             <span className="rt-race-meta">
-              {fmtDay(race.date)} · {leftLabel(race.date)} ·{' '}
-              {km(Number(race.distance_km))}
-              {race.target_time_sec != null
-                ? ` · цель ${fmtTarget(race.target_time_sec)}`
-                : ''}
+              <span>{fmtDay(race.date)}</span>
+              <span
+                className={`rt-days-badge${
+                  !isPast && daysUntil(race.date) <= 7 ? ' is-soon' : ''
+                }${daysUntil(race.date) === 0 ? ' is-today' : ''}`}
+              >
+                {leftLabel(race.date)}
+              </span>
+              <span>
+                {km(Number(race.distance_km))}
+                {race.target_time_sec != null
+                  ? ` · цель ${fmtTarget(race.target_time_sec)}`
+                  : ''}
+              </span>
             </span>
           </div>
           <button
