@@ -992,10 +992,24 @@ export default function RacePage({
         {error && <div className="timeline-error">{error}</div>}
 
         {!session ? (
-          <section className="account-card">
-            <div className="account-subtitle">
-              {sessionType === 'race' ? 'Новый забег' : 'Новая тренировка'}
-            </div>
+          <section className={`account-card${testMode ? ' race-start-card' : ''}`}>
+            {testMode && (
+              <div className="race-start-head">
+                <div className="landing-kicker">Штурман</div>
+                <h2>
+                  {sessionType === 'race' ? 'Новый забег' : 'Новая тренировка'}
+                </h2>
+                <p>
+                  Отмечайте километры вручную или голосом — темп, прогноз и
+                  финиш Штурман посчитает сам.
+                </p>
+              </div>
+            )}
+            {!testMode && (
+              <div className="account-subtitle">
+                {sessionType === 'race' ? 'Новый забег' : 'Новая тренировка'}
+              </div>
+            )}
             <div className="race-type-chips">
               <button
                 type="button"
@@ -1021,40 +1035,77 @@ export default function RacePage({
             <div className="account-subtitle">Дистанция, км</div>
             {testMode && (
               <div className="race-distance-presets">
-                {[5, 10, 21.1, 42.2].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    className={`race-distance-chip${
-                      distance === preset ? ' is-active' : ''
-                    }`}
-                    onClick={() => setDistance(preset)}
-                  >
-                    {String(preset).replace('.', ',')} км
-                  </button>
-                ))}
+                {[5, 10, 21.1, 42.2].map((preset) => {
+                  const active =
+                    distance != null &&
+                    Math.abs(distance - preset) < 0.06;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`race-distance-chip${
+                        active ? ' is-active' : ''
+                      }`}
+                      onClick={() => setDistance(preset)}
+                    >
+                      {String(preset).replace('.', ',')} км
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={`race-distance-chip${
+                    distance == null ||
+                    ![5, 10, 21.1, 42.2].some(
+                      (preset) => Math.abs(distance - preset) < 0.06
+                    )
+                      ? ' is-active'
+                      : ''
+                  }`}
+                  onClick={() => setDistance(null)}
+                >
+                  Своя
+                </button>
               </div>
             )}
-            <div style={{ width: '100%' }}>
-              <InputNumber
-                value={distance}
-                onValueChange={(e) => setDistance(e.value ?? null)}
-                allowEmpty
-                minFractionDigits={1}
-                maxFractionDigits={3}
-                locale="ru-RU"
-                useGrouping={false}
-                style={{ width: '100%' }}
-                inputStyle={{ width: '100%' }}
-              />
-            </div>
+            {(!testMode ||
+              distance == null ||
+              ![5, 10, 21.1, 42.2].some(
+                (preset) => Math.abs(distance - preset) < 0.06
+              )) && (
+              <div style={{ width: '100%' }}>
+                <InputNumber
+                  value={distance}
+                  onValueChange={(e) => setDistance(e.value ?? null)}
+                  allowEmpty
+                  minFractionDigits={1}
+                  maxFractionDigits={3}
+                  locale="ru-RU"
+                  useGrouping={false}
+                  style={{ width: '100%' }}
+                  inputStyle={{ width: '100%' }}
+                />
+              </div>
+            )}
             <div className="account-subtitle">Цель (ч : мин)</div>
+            {testMode && (
+              <span className="race-start-hint">
+                Можно оставить нули — тогда цель не задаётся и Штурман считает
+                только прогноз.
+              </span>
+            )}
             <div className="wheel-row">
               <Wheel values={HOURS} value={targetH ?? 0} onChange={(v) => setTargetH(v)} label="часы" />
               <Wheel values={MINUTES} value={targetM ?? 0} onChange={(v) => setTargetM(v)} label="минуты" />
             </div>
 
-            <Button severity="secondary" outlined onClick={() => void getForecast()} disabled={!distance || forecastBusy}>
+            <Button
+              severity="secondary"
+              outlined
+              className={testMode ? 'race-start-forecast' : undefined}
+              onClick={() => void getForecast()}
+              disabled={!distance || forecastBusy}
+            >
               <AppIcon name="auto_awesome" size={18} />
               <span>{forecastBusy ? 'Считаем…' : 'Прогноз по истории'}</span>
             </Button>
@@ -1146,7 +1197,11 @@ export default function RacePage({
                 )}
               </div>
             )}
-            <Button onClick={() => void start()} disabled={!distance}>
+            <Button
+              className={testMode ? 'race-start-run' : undefined}
+              onClick={() => void start()}
+              disabled={!distance}
+            >
               <AppIcon name="play_arrow" size={18} />
               <span>Старт</span>
             </Button>
