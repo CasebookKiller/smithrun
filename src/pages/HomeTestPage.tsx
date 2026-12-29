@@ -785,6 +785,71 @@ export default function HomeTestPage({
               )}
             </div>
 
+                <div className="ht-week-strip" aria-label="Тренировки недели">
+                  {weekDays.map((day) => (
+                    <button
+                      type="button"
+                      key={day.key}
+                      aria-pressed={selectedDay?.key === day.key}
+                      onClick={() => setSelectedDayKey(day.key)}
+                      className={`ht-day${
+                        day.isToday ? ' is-today' : ''
+                      }${selectedDay?.key === day.key ? ' is-selected' : ''}${
+                        day.done ? ' is-done' : ''
+                      }${day.missed ? ' is-missed' : ''}${
+                        day.sessions.length > 0 ? ' has-work' : ''
+                      }`}
+                      title={
+                        day.sessions.length > 0
+                          ? day.sessions
+                              .map(
+                                (item) =>
+                                  `${TYPE_LABELS[item.type] ?? item.type}${
+                                    item.km != null ? ` ${item.km} км` : ''
+                                  }`
+                              )
+                              .join(', ')
+                          : 'Отдых'
+                      }
+                    >
+                      <span className="ht-day-name">
+                        {DAY_LABELS[day.key]}
+                      </span>
+                      <span className="ht-day-mark">
+                        {day.done ? (
+                          <AppIcon name="check" size={13} />
+                        ) : day.sessions.length > 0 ? (
+                          <span
+                            className={`ht-day-dot is-${day.sessions[0].type}`}
+                            style={{
+                              background:
+                                day.sessions[0].type === 'race'
+                                  ? '#d9534f'
+                                  : day.sessions[0].type === 'quality'
+                                    ? '#e8a838'
+                                    : day.sessions[0].type === 'long'
+                                      ? '#6b8e6b'
+                                      : day.sessions[0].type === 'strength'
+                                        ? '#8b6fa5'
+                                        : '#4a6fa5',
+                            }}
+                          />
+                        ) : (
+                          <span className="ht-day-none" />
+                        )}
+                      </span>
+                      <span className="ht-day-km">
+                        {day.sessions[0]?.km != null
+                          ? shortKm(Number(day.sessions[0].km))
+                          : ''}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <span className="ht-week-click-hint">
+                  Нажмите на день, чтобы посмотреть тренировку
+                </span>
+
             {selectedDay && !selectedIsToday && (
               <div className="ht-selected-day">
                 <span>
@@ -867,72 +932,7 @@ export default function HomeTestPage({
             )}
 
             {currentWeek ? (
-              <>
-                <div className="ht-week-strip" aria-label="Тренировки недели">
-                  {weekDays.map((day) => (
-                    <button
-                      type="button"
-                      key={day.key}
-                      aria-pressed={selectedDay?.key === day.key}
-                      onClick={() => setSelectedDayKey(day.key)}
-                      className={`ht-day${
-                        day.isToday ? ' is-today' : ''
-                      }${selectedDay?.key === day.key ? ' is-selected' : ''}${
-                        day.done ? ' is-done' : ''
-                      }${day.missed ? ' is-missed' : ''}${
-                        day.sessions.length > 0 ? ' has-work' : ''
-                      }`}
-                      title={
-                        day.sessions.length > 0
-                          ? day.sessions
-                              .map(
-                                (item) =>
-                                  `${TYPE_LABELS[item.type] ?? item.type}${
-                                    item.km != null ? ` ${item.km} км` : ''
-                                  }`
-                              )
-                              .join(', ')
-                          : 'Отдых'
-                      }
-                    >
-                      <span className="ht-day-name">
-                        {DAY_LABELS[day.key]}
-                      </span>
-                      <span className="ht-day-mark">
-                        {day.done ? (
-                          <AppIcon name="check" size={13} />
-                        ) : day.sessions.length > 0 ? (
-                          <span
-                            className={`ht-day-dot is-${day.sessions[0].type}`}
-                            style={{
-                              background:
-                                day.sessions[0].type === 'race'
-                                  ? '#d9534f'
-                                  : day.sessions[0].type === 'quality'
-                                    ? '#e8a838'
-                                    : day.sessions[0].type === 'long'
-                                      ? '#6b8e6b'
-                                      : day.sessions[0].type === 'strength'
-                                        ? '#8b6fa5'
-                                        : '#4a6fa5',
-                            }}
-                          />
-                        ) : (
-                          <span className="ht-day-none" />
-                        )}
-                      </span>
-                      <span className="ht-day-km">
-                        {day.sessions[0]?.km != null
-                          ? shortKm(Number(day.sessions[0].km))
-                          : ''}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <span className="ht-week-click-hint">
-                  Нажмите на день, чтобы посмотреть тренировку
-                </span>
-                <div className="ht-week-foot">
+              <div className="ht-week-foot">
                   <div className="ht-week-progress">
                     <span>
                       План недели: <b>{plannedWeekKm} км</b>
@@ -959,8 +959,7 @@ export default function HomeTestPage({
                       Открыть план <AppIcon name="chevron_right" size={16} />
                     </button>
                   </div>
-                </div>
-              </>
+              </div>
             ) : (
               <div className="ht-empty-row">
                 <span>План на текущую неделю ещё не построен.</span>
