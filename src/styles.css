@@ -30242,3 +30242,18 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .race-hr-step.is-fine { font-size: 0.84rem; }
   .race-hr-value { min-width: 68px; font-size: 1.32rem; }
 }
+
+/* Пульс: единицы измерения под значением */
+.race-hr-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+  line-height: 1;
+}
+.race-hr-value small {
+  display: block;
+  line-height: 1;
+  margin-top: 0;
+}
