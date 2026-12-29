@@ -880,45 +880,55 @@ export default function HomeTestPage({
 
             {selectedSessions.length > 0 ? (
               <div className="ht-focus-list">
-                {selectedSessions.map((session, index) => (
-                  <div
-                    key={`${session.day}-${session.type}-${index}`}
-                    className={`ht-focus ht-focus--${session.type}`}
-                  >
-                    <div className="ht-focus-head">
-                      <span className="ht-focus-type">
-                        <span className="ht-focus-icon">
-                          <AppIcon
-                            name={SESSION_ICONS[session.type] ?? 'sprint'}
-                            size={16}
-                          />
+                {selectedSessions.map((session, index) => {
+                  const typeLabel =
+                    TYPE_LABELS[session.type] ?? session.type;
+                  const rawLabel = session.label?.trim();
+                  const label =
+                    rawLabel &&
+                    rawLabel.toLowerCase() !== typeLabel.toLowerCase()
+                      ? rawLabel
+                      : session.type === 'strength'
+                        ? 'Укрепление мышц и профилактика травм'
+                        : null;
+                  return (
+                    <div
+                      key={`${session.day}-${session.type}-${index}`}
+                      className={`ht-focus ht-focus--${session.type}`}
+                    >
+                      <div className="ht-focus-head">
+                        <span className="ht-focus-type">
+                          <span className="ht-focus-icon">
+                            <AppIcon
+                              name={SESSION_ICONS[session.type] ?? 'sprint'}
+                              size={16}
+                            />
+                          </span>
+                          {typeLabel}
                         </span>
-                        {TYPE_LABELS[session.type] ?? session.type}
-                      </span>
-                      {session.status === 'done' && (
-                        <span className="ht-done">
-                          <AppIcon name="check_circle" size={15} /> сделано
-                        </span>
-                      )}
-                      {session.status === 'missed' && (
-                        <span className="ht-missed">пропущено</span>
-                      )}
+                        {session.status === 'done' && (
+                          <span className="ht-done">
+                            <AppIcon name="check_circle" size={15} /> сделано
+                          </span>
+                        )}
+                        {session.status === 'missed' && (
+                          <span className="ht-missed">пропущено</span>
+                        )}
+                      </div>
+                      <div className="ht-focus-main">
+                        {session.km != null && (
+                          <b className="ht-focus-km">
+                            {shortKm(Number(session.km))}
+                            <small>км</small>
+                          </b>
+                        )}
+                        {label && (
+                          <span className="ht-focus-label">{label}</span>
+                        )}
+                      </div>
                     </div>
-                    <div className="ht-focus-main">
-                      {session.km != null && (
-                        <b className="ht-focus-km">
-                          {shortKm(Number(session.km))}
-                          <small>км</small>
-                        </b>
-                      )}
-                      <span className="ht-focus-label">
-                        {session.label ??
-                          TYPE_LABELS[session.type] ??
-                          session.type}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="ht-focus ht-focus--rest">
