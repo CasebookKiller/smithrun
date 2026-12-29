@@ -25562,7 +25562,19 @@ a.race-public-item:hover {
 @media (max-width: 860px) {
   .lt-nav { display: none; }
   .lt-hero { grid-template-columns: 1fr; gap: 1.6rem; padding-top: 0.8rem; }
-  .lt-visual { min-height: 300px; transform: scale(0.92); }
+  .lt-visual { min-height: 372px; transform: none; }
+  .lt-visual.is-chart .lt-card--main,
+  .lt-visual.is-radial .lt-card--main {
+    transform: translate(18px, -86px) rotate(6deg) scale(0.8);
+  }
+  .lt-visual.is-chart .lt-card--forecast,
+  .lt-visual.is-radial .lt-card--forecast {
+    transform: translate(68px, -56px) rotate(10deg) scale(0.76);
+  }
+  .lt-visual.is-chart .lt-card--plan,
+  .lt-visual.is-radial .lt-card--plan {
+    transform: translate(-52px, 66px) rotate(-9deg) scale(0.76);
+  }
   .lt-features, .lt-steps { grid-template-columns: 1fr; }
   .lt-routes { grid-template-columns: 1fr; }
   .lt-routes-visual { order: -1; }
@@ -25572,9 +25584,12 @@ a.race-public-item:hover {
   .lt-header { padding: 0.8rem 1rem; gap: 0.5rem; }
   .lt-main { padding: 0.5rem 1rem 1.5rem; }
   .lt-hero h1 { font-size: 1.95rem; }
-  .lt-visual { min-height: 280px; transform: scale(0.82); margin: -1rem 0; }
-  .lt-card--forecast { right: -8px; }
-  .lt-card--plan { left: -8px; }
+  .lt-visual { min-height: 384px; transform: none; margin: 0; }
+  .lt-card--forecast { right: -4px; }
+  .lt-card--plan { left: -4px; }
+  .lt-chart-card { padding: 0.85rem; }
+  .lt-chart-bars { height: 104px; }
+  .lt-radar-appear .insights-radar-svg { max-width: 285px; }
   .lt-routes { padding: 1.1rem; }
   .lt-cta { padding: 1.1rem; }
   .lt-footer { padding-left: 1rem; padding-right: 1rem; }
@@ -26142,10 +26157,6 @@ a.race-public-item:hover {
   font-size: 0.61rem;
   line-height: 1.4;
 }
-@media (max-width: 860px) {
-  .lt-hero-chart,
-  .lt-hero-radial { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .lt-card,
   .lt-hero-chart,
@@ -26269,4 +26280,52 @@ a.race-public-item:hover {
 }
 @media (max-width: 640px) {
   .lt-block { margin-top: 2rem; }
+}
+
+
+/* Мобильная оптимизация футера и блока «Где открыть» */
+.app-usage-more { display: none; }
+@media (max-width: 640px) {
+  .lt-footer {
+    margin-top: 2rem;
+    padding: 1.2rem 1rem 0;
+    gap: 0.9rem;
+  }
+  .lt-footer-where { gap: 0.4rem; }
+  .lt-footer-where-head h2 { font-size: 1.02rem; }
+  .lt-footer-where .lt-block-lead { font-size: 0.76rem; line-height: 1.45; }
+  .lt-footer-where .app-usage-landing { margin-top: 0.3rem; }
+  .lt-footer-where .app-usage-list { gap: 0.45rem; }
+  .lt-footer-where .app-usage-item { padding: 0.65rem 0.75rem; }
+  .lt-footer-where .app-usage-head { font-size: 0.84rem; gap: 0.25rem 0.4rem; }
+  .lt-footer-where .app-usage-icon { width: 26px; height: 26px; }
+  .lt-footer-where .app-usage-item p {
+    display: none;
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  .lt-footer-where .app-usage-item.is-open p { display: block; }
+  .lt-footer-where .app-usage-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-top: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c9a15a;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .lt-footer-where .app-usage-more .app-icon { transition: transform 0.15s ease; }
+  .lt-footer-where .app-usage-item.is-open .app-usage-more .app-icon {
+    transform: rotate(180deg);
+  }
+  .lt-footer-divider { margin: 0.45rem 0 0; }
+  .lt-footer .lt-faq { margin-bottom: 0.6rem; }
+  .lt-footer .lt-faq h2 { font-size: 1.15rem; }
+  .lt-footer-bottom { padding-top: 1rem; gap: 0.55rem; }
+  .lt-footer-links { gap: 0.25rem 0.75rem; font-size: 0.66rem; }
 }

@@ -3,17 +3,36 @@
 // «Где открыть СмитРан»: карточка в Аккаунте и блок на лендинге —
 // сайт, мини-приложения и боты Telegram/MAX/VK, каналы и возможности ботов.
 
+import { useState } from 'react';
+
 import AppIcon from './AppIcon';
 import UsageBrandIcon from './UsageBrandIcon';
 import { isVkMiniApp } from '../lib/miniApp';
 
-function UsageItems() {
+function UsageItems({ collapsible = false }: { collapsible?: boolean }) {
   const vkOnly = isVkMiniApp();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const toggle = (key: string) =>
+    setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+  const itemClass = (key: string) =>
+    `app-usage-item${open[key] ? ' is-open' : ''}`;
+  const more = (key: string) =>
+    collapsible ? (
+      <button
+        type="button"
+        className="app-usage-more"
+        aria-expanded={Boolean(open[key])}
+        onClick={() => toggle(key)}
+      >
+        <span>{open[key] ? 'Свернуть' : 'Подробнее'}</span>
+        <AppIcon name="expand_more" size={16} />
+      </button>
+    ) : null;
   return (
     <div className="app-usage-list">
       {!vkOnly && (
         <>
-      <div className="app-usage-item">
+      <div className={itemClass('site')}>
         <div className="app-usage-head">
           <UsageBrandIcon brand="site" />
           <b>Сайт</b>
@@ -29,8 +48,9 @@ function UsageItems() {
           Полная версия: дневник, план подготовки, прогноз, импорт тренировок,
           итоги периода и года, настройки и подписка.
         </p>
+        {more('site')}
       </div>
-      <div className="app-usage-item">
+      <div className={itemClass('telegram')}>
         <div className="app-usage-head">
           <UsageBrandIcon brand="telegram" />
           <b>Telegram</b>
@@ -58,8 +78,9 @@ function UsageItems() {
           <code>/notifications on|off</code> — уведомления. Карточки пробежек и
           итогов можно отправить в чат или в историю.
         </p>
+        {more('telegram')}
       </div>
-      <div className="app-usage-item">
+      <div className={itemClass('max')}>
         <div className="app-usage-head">
           <UsageBrandIcon brand="max" />
           <b>MAX</b>
@@ -84,10 +105,11 @@ function UsageItems() {
           и пароля, дневник, форма, прогноз, план, итоги и оплата подписки
           прямо в MAX. Карточки пробежек и итогов тоже доступны.
         </p>
+        {more('max')}
       </div>
         </>
       )}
-      <div className="app-usage-item">
+      <div className={itemClass('vk')}>
         <div className="app-usage-head">
           <UsageBrandIcon brand="vk" />
           <b>ВКонтакте</b>
@@ -116,6 +138,7 @@ function UsageItems() {
             ? 'Вход по VK-аккаунту: дневник, форма, прогноз, план и итоги. Новости и обновления сервиса — в сообществе.'
             : 'Вход по VK-аккаунту: дневник, форма, прогноз, план и итоги в VK Mini App. После одобрения модерации приложение также появится в каталоге VK.'}
         </p>
+        {more('vk')}
       </div>
     </div>
   );
@@ -123,13 +146,15 @@ function UsageItems() {
 
 export default function AppUsageCard({
   variant = 'account',
+  collapsible = false,
 }: {
   variant?: 'account' | 'landing';
+  collapsible?: boolean;
 }) {
   if (variant === 'landing') {
     return (
       <div className="app-usage-landing">
-        <UsageItems />
+        <UsageItems collapsible={collapsible} />
       </div>
     );
   }
@@ -151,7 +176,7 @@ export default function AppUsageCard({
           привязать в разделе «Вход и безопасность» — тогда вход в
           мини-приложении будет автоматическим.
         </div>
-        <UsageItems />
+        <UsageItems collapsible={collapsible} />
       </div>
     </details>
   );

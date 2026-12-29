@@ -259,20 +259,15 @@ export default function LandingTestPage({
   }, []);
 
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 861px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
-      const enabled = wide.matches && !reduced.matches;
+      const enabled = !reduced.matches;
       setHeroFxEnabled(enabled);
       if (!enabled) setHeroView('cards');
     };
     sync();
-    wide.addEventListener('change', sync);
     reduced.addEventListener('change', sync);
-    return () => {
-      wide.removeEventListener('change', sync);
-      reduced.removeEventListener('change', sync);
-    };
+    return () => reduced.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
@@ -970,7 +965,7 @@ export default function LandingTestPage({
               ? 'Один аккаунт для сайта и ВКонтакте. Открывайте дневник, прогноз и план там, где удобно.'
               : 'Один аккаунт для сайта и мини-приложений. Открывайте дневник, прогноз и план там, где удобно: в Telegram, MAX или ВКонтакте.'}
           </p>
-          <AppUsageCard variant="landing" />
+          <AppUsageCard variant="landing" collapsible />
         </div>
 
         <div className="lt-footer-divider" aria-hidden="true" />
