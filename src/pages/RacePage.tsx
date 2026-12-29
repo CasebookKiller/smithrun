@@ -874,15 +874,19 @@ export default function RacePage({
       </>
     )}
 
-    <div className="account-row">
-      <span className="account-label">ИИ при отметке</span>
-      <InputSwitch checked={aiEnabled} onChange={(e) => setAiEnabled(e.value)} />
-    </div>
-    {aiEnabled && (
-      <div className="account-row">
-        <span className="account-label">Каждые, км</span>
-        <InputNumber value={aiEvery} onValueChange={(e) => setAiEvery(e.value ?? 5)} min={1} max={42} showButtons />
-      </div>
+    {!testMode && (
+      <>
+        <div className="account-row">
+          <span className="account-label">ИИ при отметке</span>
+          <InputSwitch checked={aiEnabled} onChange={(e) => setAiEnabled(e.value)} />
+        </div>
+        {aiEnabled && (
+          <div className="account-row">
+            <span className="account-label">Каждые, км</span>
+            <InputNumber value={aiEvery} onValueChange={(e) => setAiEvery(e.value ?? 5)} min={1} max={42} showButtons />
+          </div>
+        )}
+      </>
     )}
     </>
   );
@@ -1290,6 +1294,27 @@ export default function RacePage({
 
               {testMode && (
                 <div className="race-ai-block">
+                  <div className="race-ai-settings">
+                    <div className="race-ai-setting">
+                      <span>ИИ при отметке</span>
+                      <InputSwitch
+                        checked={aiEnabled}
+                        onChange={(e) => setAiEnabled(e.value)}
+                      />
+                    </div>
+                    {aiEnabled && (
+                      <div className="race-ai-setting">
+                        <span>Каждые, км</span>
+                        <InputNumber
+                          value={aiEvery}
+                          onValueChange={(e) => setAiEvery(e.value ?? 5)}
+                          min={1}
+                          max={42}
+                          showButtons
+                        />
+                      </div>
+                    )}
+                  </div>
                   {aiHoldControl}
                   <span className="race-ai-hint">
                     Удерживайте кнопку 2 секунды — Штурман разберёт темп, пульс и

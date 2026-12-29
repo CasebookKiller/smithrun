@@ -30194,3 +30194,28 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .race-hr-step { min-height: 56px; min-width: 70px; font-size: 1.05rem; }
   .race-hr-value { font-size: 1.45rem; }
 }
+
+
+/* Настройки ИИ в отдельном блоке, без наложения на поля */
+.race-ai-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.race-ai-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  color: #aeb5c4;
+  font-size: 0.76rem;
+}
+.race-ai-setting .p-inputswitch {
+  flex: 0 0 auto;
+}
+.race-ai-setting .p-inputnumber {
+  flex: 0 0 auto;
+}
