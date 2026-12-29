@@ -1,11 +1,13 @@
 // src/pages/DevelopersPage.tsx
 //
-// Публичная документация собственного API v1, MCP-сервера и календаря .ics
-// для разработчиков и LLM-агентов.
+// Публичная документация API v1, MCP-сервера и локального рендера
+// «Маршрутов года» для разработчиков и LLM-агентов.
+
+import { useMemo, useState } from 'react';
 
 import { useSeo } from '../lib/seo';
 import { learnPath, withBase } from '../lib/router';
-import BrandLogo from '../components/BrandLogo';
+import { metrikaGoal } from '../lib/metrica';
 import AppIcon from '../components/AppIcon';
 import ChannelLinks from '../components/ChannelLinks';
 import PublicHeader from '../components/PublicHeader';
@@ -110,149 +112,40 @@ const SCOPES = [
   ['write:profile', 'резерв под обновление порогов и зон'],
 ];
 
-export default function DevelopersPage({
-  authenticated = false,
-  aboutEnabled = false,
-}: {
-  authenticated?: boolean;
-  aboutEnabled?: boolean;
-}) {
-  useSeo({
-    title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
-    description:
-      'Документация СмитРан API v1 и MCP-сервера: персональные токены, REST-эндпоинты, инструменты для LLM-агентов, календарь .ics и примеры запросов.',
-    path: '/developers',
-  });
+const FAQ = [
+  {
+    q: 'Как создать токен для API и MCP?',
+    a: 'Войдите в аккаунт, откройте «Аккаунт → API и MCP для агентов» и создайте персональный токен. Он показывается один раз — сохраните его в менеджере паролей или переменной окружения.',
+  },
+  {
+    q: 'Нужен ли тариф «СмитРан Про»?',
+    a: 'Да, доступ к API и MCP входит в «СмитРан Про». Ограничения и условия тарифа — на странице «Тарифы».',
+  },
+  {
+    q: 'Какие лимиты запросов?',
+    a: '600 запросов за 15 минут и 10 000 в сутки на один токен. При превышении сервер возвращает 429 с заголовком Retry-After.',
+  },
+  {
+    q: 'Можно ли через MCP собрать «Маршруты года» на своём компьютере?',
+    a: 'Да. MCP-инструмент get_recap_routes и REST-метод GET /api/v1/recap-routes отдают GPS-маршруты за год и манифест сцены route-globe. Ролик рендерится на устройстве пользователя (Chrome + ffmpeg или своим скриптом), сервер задачу рендера не создаёт.',
+  },
+  {
+    q: 'Безопасно ли давать агенту доступ к пробежкам?',
+    a: 'Токены хранятся только в виде хеша, имеют скоупы, срок действия и отзываются в любой момент. Для каждого агента лучше создавать отдельный токен; история и завершённые пробежки через API не перезаписываются.',
+  },
+];
 
-  return (
-    <div className="knowledge-page dev-page">
-      <PublicHeader brand="СмитРан" authenticated={authenticated} />
-
-      <main className="knowledge-main">
-        <article className="knowledge-entry dev-entry">
-          <div className="landing-kicker">Разработчикам</div>
-          <h1>API и MCP для агентов</h1>
-          <p className="dev-lead">
-            СмитРан отдаёт ваши тренировочные данные через собственный REST API
-            v1 и MCP-сервер. Доступ — по персональному токену (Personal Access
-            Token) и через тариф «СмитРан Про». Агент может читать аналитику,
-            записывать RPE/заметки, wellness и планировать только будущие
-            тренировки — история и завершённые пробежки не переписываются.
-          </p>
-
-          <div className="knowledge-body dev-body">
-          <div className="dev-callout">
-            <b>Быстрый старт</b>
-            <ol>
-              <li>
-                Откройте <a href={withBase('/#/account')}>Аккаунт → API и MCP для агентов</a>.
-              </li>
-              <li>Создайте персональный токен — он показывается один раз.</li>
-              <li>
-                Передавайте его в заголовке{' '}
-                <code>Authorization: Bearer smr_pat_…</code>.
-              </li>
-              <li>
-                REST: <code>https://api.smthrun.ru/api/v1</code> · MCP:{' '}
-                <code>https://api.smthrun.ru/mcp</code>
-              </li>
-            </ol>
-          </div>
-
-          <h2>Авторизация и скоупы</h2>
-          <p>
-            В заголовке <code>Authorization: Bearer &lt;токен&gt;</code>.
-            Токен можно отозвать в любой момент в Аккаунте. При создании
-            выбирается срок действия (30 / 90 / 365 дней или бессрочно) и
-            права доступа. Для API и MCP используются следующие скоупы:
-          </p>
-          <div className="dev-scope-list">
-            {SCOPES.map(([scope, description]) => (
-              <div key={scope} className="dev-scope-row">
-                <code>{scope}</code>
-                <span>{description}</span>
-              </div>
-            ))}
-          </div>
-          <p className="dev-muted">
-            Без указания скоупов при создании токен получает все права на
-            чтение. Каждый вызов API и MCP попадает в журнал обращений
-            агентов в Аккаунте. Лимиты: 600 запросов за 15 минут и 10 000 в
-            сутки на токен; при превышении — ответ <code>429</code> с
-            заголовком <code>Retry-After</code>. Машиночитаемая спецификация
-            OpenAPI:{' '}
-            <a href="https://api.smthrun.ru/openapi.json" target="_blank" rel="noreferrer">
-              /openapi.json
-            </a>
-            .
-          </p>
-
-          <h2>REST API v1</h2>
-          <p>
-            Базовый адрес: <code>https://api.smthrun.ru/api/v1</code>. Ответы в
-            JSON, ошибки в формате <code>{'{ "ok": false, "error": "…" }'}</code>.
-          </p>
-          <pre className="dev-code" tabIndex={0}><code>{`curl -H "Authorization: Bearer smr_pat_…" \\\n  "https://api.smthrun.ru/api/v1/fitness?days=30"`}</code></pre>
-          <div className="dev-table-wrap" role="region" aria-label="Методы REST API v1" tabIndex={0}>
-            <table className="dev-table">
-              <thead>
-                <tr>
-                  <th>Метод</th>
-                  <th>Путь</th>
-                  <th>Скоуп</th>
-                  <th>Описание</th>
-                </tr>
-              </thead>
-              <tbody>
-                {REST_ENDPOINTS.map((endpoint) => (
-                  <tr key={`${endpoint.method}-${endpoint.path}`}>
-                    <td><span className="dev-method">{endpoint.method}</span></td>
-                    <td><code>{endpoint.path}</code></td>
-                    <td><code>{endpoint.scope}</code></td>
-                    <td>{endpoint.description}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h2 id="routes">Маршруты года на своих ресурсах</h2>
-          <p>
-            Для рендера «Маршрутов года» на устройстве пользователя сервер
-            отдаёт только манифест: <code>GET /api/v1/recap-routes?year=2026</code>{' '}
-            или MCP-tool <code>get_recap_routes</code>. Внутри — полилинии
-            маршрутов, локации и районы, границы, сводка года и блок{' '}
-            <code>render</code> с версией сцены <code>route-globe</code> и
-            форматами. Видео рендерится локально (Chrome + ffmpeg или своим
-            скриптом), сервер задачи рендера не создаёт.
-          </p>
-          <pre className="dev-code" tabIndex={0}><code>{`curl -H "Authorization: Bearer smr_pat_…" \\\n  "https://api.smthrun.ru/api/v1/recap-routes?year=2026"`}</code></pre>
-
-          <h2>MCP-сервер</h2>
-          <p>
-            Streamable HTTP, JSON-RPC 2.0, авторизация тем же Bearer-токеном.
-            Поддерживаются <code>initialize</code>, <code>tools/list</code>,{' '}
-            <code>tools/call</code>, <code>resources/list</code>,{' '}
-            <code>resources/read</code>, <code>prompts/list</code>,{' '}
-            <code>prompts/get</code>, <code>ping</code>.
-          </p>
-          <pre className="dev-code" tabIndex={0}><code>{`{
-  "mcpServers": {
-    "smithrun": {
-      "type": "http",
-      "url": "https://api.smthrun.ru/mcp",
-      "headers": {
-        "Authorization": "Bearer smr_pat_…"
-      }
-    }
-  }
-}`}</code></pre>
-
-          <h3>OpenCode и CLI-агенты</h3>
-          <p>
-            Добавьте MCP-сервер в конфиг OpenCode (<code>opencode.json</code>):
-          </p>
-          <pre className="dev-code" tabIndex={0}><code>{`{
+const MCP_CLIENTS: Array<{
+  key: string;
+  label: string;
+  hint: string;
+  code: string;
+}> = [
+  {
+    key: 'opencode',
+    label: 'OpenCode',
+    hint: 'Добавьте в opencode.json',
+    code: `{
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
@@ -267,58 +160,482 @@ export default function DevelopersPage({
       }
     }
   }
-}`}</code></pre>
+}`,
+  },
+  {
+    key: 'claude-code',
+    label: 'Claude Code',
+    hint: 'Выполните в терминале',
+    code: `claude mcp add --transport http smithrun https://api.smthrun.ru/mcp \\
+  --header "Authorization: Bearer smr_pat_…"`,
+  },
+  {
+    key: 'cursor',
+    label: 'Cursor',
+    hint: 'Добавьте в ~/.cursor/mcp.json',
+    code: `{
+  "mcpServers": {
+    "smithrun": {
+      "type": "http",
+      "url": "https://api.smthrun.ru/mcp",
+      "headers": {
+        "Authorization": "Bearer smr_pat_…"
+      }
+    }
+  }
+}`,
+  },
+  {
+    key: 'claude-desktop',
+    label: 'Claude Desktop',
+    hint: 'Добавьте в claude_desktop_config.json',
+    code: `{
+  "mcpServers": {
+    "smithrun": {
+      "type": "http",
+      "url": "https://api.smthrun.ru/mcp",
+      "headers": {
+        "Authorization": "Bearer smr_pat_…"
+      }
+    }
+  }
+}`,
+  },
+  {
+    key: 'curl',
+    label: 'curl / REST',
+    hint: 'Проверка токена и контекста',
+    code: `curl -H "Authorization: Bearer smr_pat_…" \\
+  "https://api.smthrun.ru/api/v1/context?days=30"`,
+  },
+];
 
-          <h3>Инструменты MCP</h3>
-          <div className="dev-chip-grid">
-            {MCP_TOOLS.map((tool) => (
-              <code key={tool} className="dev-tool-chip">{tool}</code>
-            ))}
-          </div>
+function DevCode({
+  code,
+  label,
+}: {
+  code: string;
+  label?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* буфер недоступен — пользователь скопирует вручную */
+    }
+  };
+  return (
+    <div className="dev-code-wrap">
+      <pre className="dev-code" tabIndex={0} aria-label={label}>
+        <code>{code}</code>
+      </pre>
+      <button
+        type="button"
+        className={`dev-copy${copied ? ' is-copied' : ''}`}
+        onClick={() => void copy()}
+        aria-label={label ? `Скопировать: ${label}` : 'Скопировать код'}
+      >
+        <AppIcon name={copied ? 'check' : 'content_copy'} size={14} />
+        <span>{copied ? 'Скопировано' : 'Копировать'}</span>
+      </button>
+    </div>
+  );
+}
 
-          <h3>Ресурсы MCP</h3>
-          <div className="dev-scope-list">
-            {MCP_RESOURCES.map((resource) => (
-              <div key={resource.uri} className="dev-scope-row">
-                <code>{resource.uri}</code>
-                <span>{resource.description}</span>
+export default function DevelopersPage({
+  authenticated = false,
+  aboutEnabled = false,
+}: {
+  authenticated?: boolean;
+  aboutEnabled?: boolean;
+}) {
+  const [client, setClient] = useState('opencode');
+  const [restQuery, setRestQuery] = useState('');
+  const activeClient =
+    MCP_CLIENTS.find((item) => item.key === client) ?? MCP_CLIENTS[0];
+  const filteredEndpoints = useMemo(() => {
+    const q = restQuery.trim().toLowerCase();
+    if (!q) return REST_ENDPOINTS;
+    return REST_ENDPOINTS.filter((endpoint) =>
+      `${endpoint.method} ${endpoint.path} ${endpoint.scope} ${endpoint.description}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [restQuery]);
+
+  useSeo({
+    title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
+    description:
+      'Документация СмитРан API v1 и MCP-сервера: персональные токены, REST-эндпоинты, MCP для OpenCode, Claude Code и Cursor, локальный рендер «Маршрутов года», календарь .ics.',
+    path: '/developers',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        name: 'API и MCP для разработчиков и LLM-агентов',
+        url: 'https://smthrun.ru/developers',
+        inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  });
+
+  const tokenHref = withBase('/#/account');
+  const goToken = () => metrikaGoal('developers_token_click');
+
+  return (
+    <div className="knowledge-page dev-page">
+      <PublicHeader brand="СмитРан" authenticated={authenticated} />
+
+      <main className="knowledge-main">
+        <article className="knowledge-entry dev-entry">
+          <section className="dev-hero" id="quickstart">
+            <div className="landing-kicker">Разработчикам</div>
+            <h1>API и MCP для агентов</h1>
+            <p className="dev-lead">
+              СмитРан отдаёт тренировочные данные через REST API v1 и
+              MCP-сервер. Подключите агента к OpenCode, Claude Code, Cursor или
+              Claude Desktop — он сможет читать форму, прогноз и план,
+              записывать заметки и wellness, а «Маршруты года» собрать
+              локально на вашем компьютере.
+            </p>
+            <div className="dev-hero-actions">
+              <a
+                className="p-button p-component dev-hero-btn"
+                href={tokenHref}
+                onClick={goToken}
+              >
+                <AppIcon name="key" size={17} />
+                <span>Создать токен</span>
+              </a>
+              <a
+                className="p-button p-component p-button-outlined dev-hero-btn"
+                href="https://api.smthrun.ru/openapi.json"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <AppIcon name="description" size={17} />
+                <span>OpenAPI-спецификация</span>
+              </a>
+            </div>
+            <nav className="dev-toc" aria-label="Разделы документации">
+              <a href="#quickstart">Быстрый старт</a>
+              <a href="#auth">Авторизация</a>
+              <a href="#rest">REST API</a>
+              <a href="#routes">Маршруты года</a>
+              <a href="#mcp">MCP</a>
+              <a href="#faq">FAQ</a>
+            </nav>
+          </section>
+
+          <div className="knowledge-body dev-body">
+            <div className="dev-callout">
+              <b>Быстрый старт</b>
+              <ol>
+                <li>
+                  Откройте{' '}
+                  <a href={tokenHref} onClick={goToken}>
+                    Аккаунт → API и MCP для агентов
+                  </a>{' '}
+                  и создайте персональный токен — он показывается один раз.
+                </li>
+                <li>
+                  Передавайте его в заголовке{' '}
+                  <code>Authorization: Bearer smr_pat_…</code>.
+                </li>
+                <li>
+                  REST: <code>https://api.smthrun.ru/api/v1</code> · MCP:{' '}
+                  <code>https://api.smthrun.ru/mcp</code>
+                </li>
+                <li>
+                  Проверьте подключение запросом{' '}
+                  <code>GET /api/v1/context</code> или MCP-инструментом{' '}
+                  <code>get_athlete_context</code>.
+                </li>
+              </ol>
+            </div>
+
+            <h2 id="auth">Авторизация и скоупы</h2>
+            <p>
+              В заголовке <code>Authorization: Bearer &lt;токен&gt;</code>.
+              Токен можно отозвать в любой момент в Аккаунте; при создании
+              выбираются срок действия (30 / 90 / 365 дней или бессрочно) и
+              скоупы. Без указания скоупов токен получает права только на
+              чтение.
+            </p>
+            <div className="dev-scope-list dev-scope-grid">
+              {SCOPES.map(([scope, description]) => (
+                <div key={scope} className="dev-scope-row">
+                  <code>{scope}</code>
+                  <span>{description}</span>
+                </div>
+              ))}
+            </div>
+            <div className="dev-info-grid">
+              <div className="dev-info-card">
+                <AppIcon name="speed" size={20} />
+                <b>Лимиты</b>
+                <span>
+                  600 запросов за 15 минут и 10 000 в сутки на токен. При
+                  превышении — <code>429</code> и <code>Retry-After</code>.
+                </span>
               </div>
-            ))}
-          </div>
-
-          <h3>Готовые промпты MCP</h3>
-          <div className="dev-scope-list">
-            {MCP_PROMPTS.map(([name, description]) => (
-              <div key={name} className="dev-scope-row">
-                <code>{name}</code>
-                <span>{description}</span>
+              <div className="dev-info-card">
+                <AppIcon name="shield" size={20} />
+                <b>Безопасность</b>
+                <span>
+                  Токены хранятся в виде хеша, имеют скоупы и отзываются. Для
+                  каждого агента создавайте отдельный токен.
+                </span>
               </div>
-            ))}
-          </div>
+              <div className="dev-info-card">
+                <AppIcon name="workspace_premium" size={20} />
+                <b>Доступ</b>
+                <span>
+                  API и MCP входят в «СмитРан Про». История и завершённые
+                  пробежки через API не перезаписываются.
+                </span>
+              </div>
+            </div>
+            <p className="dev-muted">
+              Каждый вызов API и MCP попадает в журнал обращений агентов в
+              Аккаунте. Машиночитаемая спецификация:{' '}
+              <a
+                href="https://api.smthrun.ru/openapi.json"
+                target="_blank"
+                rel="noreferrer"
+              >
+                /openapi.json
+              </a>
+              .
+            </p>
 
-          <h2>Календарь тренировок (.ics)</h2>
-          <p>
-            В Аккаунте в карточке API можно создать ссылку для подписки:
-            тренировки плана и старты будут автоматически появляться в Google
-            Календаре, Apple Календаре или Outlook.
-          </p>
-          <pre className="dev-code" tabIndex={0}><code>{`https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…`}</code></pre>
+            <h2 id="rest">REST API v1</h2>
+            <p>
+              Базовый адрес: <code>https://api.smthrun.ru/api/v1</code>. Ответы
+              в JSON, ошибки в формате{' '}
+              <code>{'{ "ok": false, "error": "…" }'}</code>.
+            </p>
+            <DevCode
+              label="Пример запроса REST API"
+              code={`curl -H "Authorization: Bearer smr_pat_…" \\
+  "https://api.smthrun.ru/api/v1/fitness?days=30"`}
+            />
+            <details className="dev-ref">
+              <summary>
+                <span>
+                  <AppIcon name="list" size={18} /> Справочник методов REST API v1
+                </span>
+                <span className="dev-ref-count">{REST_ENDPOINTS.length} методов</span>
+              </summary>
+              <div className="dev-ref-body">
+                <label className="dev-search">
+                  <AppIcon name="search" size={16} />
+                  <input
+                    type="search"
+                    value={restQuery}
+                    onChange={(event) => setRestQuery(event.target.value)}
+                    placeholder="Найти метод, путь или скоуп…"
+                    aria-label="Поиск по методам REST API"
+                  />
+                </label>
+                <div
+                  className="dev-table-wrap"
+                  role="region"
+                  aria-label="Методы REST API v1"
+                  tabIndex={0}
+                >
+                  <table className="dev-table">
+                    <thead>
+                      <tr>
+                        <th>Метод</th>
+                        <th>Путь</th>
+                        <th>Скоуп</th>
+                        <th>Описание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredEndpoints.map((endpoint) => (
+                        <tr key={`${endpoint.method}-${endpoint.path}`}>
+                          <td>
+                            <span className="dev-method">{endpoint.method}</span>
+                          </td>
+                          <td>
+                            <code>{endpoint.path}</code>
+                          </td>
+                          <td>
+                            <code>{endpoint.scope}</code>
+                          </td>
+                          <td>{endpoint.description}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {filteredEndpoints.length === 0 && (
+                  <p className="dev-muted">Ничего не найдено — попробуйте другой запрос.</p>
+                )}
+              </div>
+            </details>
 
-          <h2>Примеры задач для LLM-агента</h2>
-          <ul>
-            <li>«Посмотри мою форму за последние 30 дней и скажи, готов ли я к старту».</li>
-            <li>«Сравни две последние длинные пробежки по сплитам и пульсу».</li>
-            <li>«Проверь, что в плане на неделю и какой прогноз формы на день старта».</li>
-            <li>«Найди мои лучшие усилия на 5 км и рекорд на 60 минут».</li>
-          </ul>
+            <h2 id="routes">Маршруты года на своих ресурсах</h2>
+            <p>
+              Для рендера «Маршрутов года» на устройстве пользователя сервер
+              отдаёт только манифест: <code>GET /api/v1/recap-routes?year=2026</code>{' '}
+              или MCP-инструмент <code>get_recap_routes</code>. Внутри —
+              полилинии маршрутов, локации и районы, границы, сводка года и
+              блок <code>render</code> с версией сцены{' '}
+              <code>route-globe</code> и форматами. Видео рендерится локально
+              (Chrome + ffmpeg или своим скриптом), сервер задачу рендера не
+              создаёт.
+            </p>
+            <DevCode
+              label="Манифест Маршрутов года"
+              code={`curl -H "Authorization: Bearer smr_pat_…" \\
+  "https://api.smthrun.ru/api/v1/recap-routes?year=2026"`}
+            />
+            <p className="dev-muted">
+              Готовый пример: <a href={withBase('/marshruty')}>страница «Маршруты года»</a>.
+              Доступно круглый год, не зависит от окна сборки на сайте.
+            </p>
 
-          <h2>Безопасность</h2>
-          <p>
-            Токены хранятся только в виде хеша, имеют скоупы и отзыв. Не
-            публикуйте токен в открытых чатах и репозиториях; для каждого
-            агента создавайте отдельный токен. Доступ к API и MCP — часть
-            тарифа «СмитРан Про».
-          </p>
+            <h2 id="mcp">MCP-сервер</h2>
+            <p>
+              Streamable HTTP, JSON-RPC 2.0, авторизация тем же Bearer-токеном:
+              <code>https://api.smthrun.ru/mcp</code>. Поддерживаются{' '}
+              <code>initialize</code>, <code>tools/list</code>,{' '}
+              <code>tools/call</code>, <code>resources/list</code>,{' '}
+              <code>resources/read</code>, <code>prompts/list</code>,{' '}
+              <code>prompts/get</code>, <code>ping</code>.
+            </p>
+            <div className="dev-client-tabs" role="tablist" aria-label="Подключение MCP">
+              {MCP_CLIENTS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={client === item.key}
+                  className={`dev-client-tab${client === item.key ? ' is-active' : ''}`}
+                  onClick={() => setClient(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <p className="dev-client-hint">{activeClient.hint}</p>
+            <DevCode
+              key={activeClient.key}
+              label={`Подключение MCP: ${activeClient.label}`}
+              code={activeClient.code}
+            />
+
+            <details className="dev-ref">
+              <summary>
+                <span>
+                  <AppIcon name="build" size={18} /> Инструменты MCP
+                </span>
+                <span className="dev-ref-count">{MCP_TOOLS.length}</span>
+              </summary>
+              <div className="dev-ref-body">
+                <div className="dev-chip-grid">
+                  {MCP_TOOLS.map((tool) => (
+                    <code key={tool} className="dev-tool-chip">
+                      {tool}
+                    </code>
+                  ))}
+                </div>
+              </div>
+            </details>
+
+            <h3>Ресурсы MCP</h3>
+            <div className="dev-scope-list">
+              {MCP_RESOURCES.map((resource) => (
+                <div key={resource.uri} className="dev-scope-row">
+                  <code>{resource.uri}</code>
+                  <span>{resource.description}</span>
+                </div>
+              ))}
+            </div>
+
+            <h3>Готовые промпты MCP</h3>
+            <div className="dev-scope-list">
+              {MCP_PROMPTS.map(([name, description]) => (
+                <div key={name} className="dev-scope-row">
+                  <code>{name}</code>
+                  <span>{description}</span>
+                </div>
+              ))}
+            </div>
+
+            <h2 id="calendar">Календарь тренировок (.ics)</h2>
+            <p>
+              В Аккаунте в карточке API можно создать ссылку для подписки:
+              тренировки плана и старты будут автоматически появляться в Google
+              Календаре, Apple Календаре или Outlook.
+            </p>
+            <DevCode
+              label="Ссылка на календарь .ics"
+              code="https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…"
+            />
+
+            <h2>Примеры задач для LLM-агента</h2>
+            <ul>
+              <li>«Посмотри мою форму за последние 30 дней и скажи, готов ли я к старту».</li>
+              <li>«Сравни две последние длинные пробежки по сплитам и пульсу».</li>
+              <li>«Проверь, что в плане на неделю и какой прогноз формы на день старта».</li>
+              <li>«Найди мои лучшие усилия на 5 км и рекорд на 60 минут».</li>
+              <li>«Собери «Маршруты года» за 2026 на моём компьютере».</li>
+            </ul>
+
+            <h2 id="faq">Частые вопросы</h2>
+            <div className="dev-faq-list">
+              {FAQ.map((item) => (
+                <details className="dev-faq-item" key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+
+            <div className="dev-cta">
+              <div>
+                <b>Готовы подключить агента?</b>
+                <span>
+                  Создайте персональный токен в Аккаунте — и передайте его в
+                  OpenCode, Claude Code или Cursor.
+                </span>
+              </div>
+              <a
+                className="p-button p-component dev-hero-btn"
+                href={tokenHref}
+                onClick={goToken}
+              >
+                <AppIcon name="key" size={17} />
+                <span>Создать токен</span>
+              </a>
+            </div>
           </div>
         </article>
       </main>

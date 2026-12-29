@@ -652,6 +652,7 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   <div class="landing-kicker">Разработчикам</div>
   <h1>API и MCP для агентов</h1>
   <p class="dev-lead">СмитРан отдаёт тренировочные данные через собственный REST API v1 и MCP-сервер. Доступ — по персональному токену (Personal Access Token) и через тариф «СмитРан Про». Агент может читать аналитику, записывать RPE/заметки, wellness и планировать только будущие тренировки — история и завершённые пробежки не переписываются.</p>
+  <p><a href="${base}/#/account">Создать токен</a> · <a href="https://api.smthrun.ru/openapi.json">OpenAPI-спецификация</a> · <a href="${base}/marshruty">Маршруты года</a></p>
   <div class="dev-callout"><b>Быстрый старт</b><ol>
     <li>Откройте Аккаунт → «API и MCP для агентов».</li>
     <li>Создайте персональный токен — он показывается один раз.</li>
@@ -714,6 +715,11 @@ const developersBody = `<div class="knowledge-page dev-page">${legalHeader}<main
   }
 }</code></pre>
   <p>Инструменты: get_athlete_context, get_marathon_shape, get_recap_routes, get_effective_vdot, get_training_status, get_season_comparison, get_training_distribution, get_durability_trends, get_profile, get_fitness, get_form_projection, list_activities, get_activity, get_activity_streams, get_wellness, get_totals, get_best_efforts, get_pace_curve, get_hr_curve, get_records, compare_activities, get_plan, get_planned_races, get_forecast, get_race_results, update_activity_feedback, log_wellness, create_plan_workouts, update_planned_workout, move_planned_workouts, delete_planned_workout. Ресурсы: <code>smithrun://profile</code>, <code>smithrun://fitness/latest</code>, <code>smithrun://plan</code>, <code>smithrun://races/planned</code>. Промпты: review_week, build_plan, adapt_plan, render_routes_video_local.</p>
+  <h2>Частые вопросы</h2>
+  <details><summary>Как создать токен для API и MCP?</summary><p>Войдите в аккаунт, откройте «Аккаунт → API и MCP для агентов» и создайте персональный токен — он показывается один раз.</p></details>
+  <details><summary>Нужен ли тариф «СмитРан Про»?</summary><p>Да, доступ к API и MCP входит в «СмитРан Про».</p></details>
+  <details><summary>Какие лимиты запросов?</summary><p>600 запросов за 15 минут и 10 000 в сутки на токен; при превышении — 429 и Retry-After.</p></details>
+  <details><summary>Можно ли через MCP собрать «Маршруты года» на своём компьютере?</summary><p>Да: get_recap_routes и GET /api/v1/recap-routes отдают GPS-маршруты и манифест route-globe, рендер выполняется локально в Chrome + ffmpeg.</p></details>
   <h2>Календарь тренировок (.ics)</h2>
   <p><code>https://api.smthrun.ru/calendar/plan.ics?token=smr_pat_…</code> — подписка на тренировки плана и старты в Google/Apple/Outlook.</p>
 </article></main>${devFooter}</div>`;
@@ -723,16 +729,32 @@ await writePage(
   withHead({
     title: 'API и MCP для разработчиков и LLM-агентов — СмитРан',
     description:
-      'Документация СмитРан API v1 и MCP-сервера: персональные токены, REST-эндпоинты, инструменты для LLM-агентов, календарь .ics и примеры запросов.',
+      'Документация СмитРан API v1 и MCP-сервера: персональные токены, REST-эндпоинты, MCP для OpenCode, Claude Code и Cursor, локальный рендер «Маршрутов года», календарь .ics.',
     path: '/developers',
     type: 'website',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'TechArticle',
-      name: 'API и MCP для разработчиков и LLM-агентов',
-      url: `${SITE}/developers`,
-      inLanguage: 'ru',
-    },
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        name: 'API и MCP для разработчиков и LLM-агентов',
+        url: `${SITE}/developers`,
+        inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          ['Как создать токен для API и MCP?', 'Войдите в аккаунт, откройте «Аккаунт → API и MCP для агентов» и создайте персональный токен — он показывается один раз.'],
+          ['Нужен ли тариф «СмитРан Про»?', 'Да, доступ к API и MCP входит в «СмитРан Про».'],
+          ['Какие лимиты запросов?', '600 запросов за 15 минут и 10 000 в сутки на токен; при превышении — 429 и Retry-After.'],
+          ['Можно ли через MCP собрать «Маршруты года» на своём компьютере?', 'Да: get_recap_routes и GET /api/v1/recap-routes отдают GPS-маршруты и манифест route-globe, рендер выполняется локально в Chrome + ffmpeg.'],
+        ].map(([q, a]) => ({
+          '@type': 'Question',
+          name: q,
+          acceptedAnswer: { '@type': 'Answer', text: a },
+        })),
+      },
+    ],
     body: developersBody,
   })
 );
