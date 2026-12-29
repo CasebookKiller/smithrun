@@ -1,0 +1,318 @@
+// src/pages/RoutesPage.tsx
+//
+// Публичная страница «Маршруты»: воронка «история → бесплатный тизер →
+// полный ролик в Про».
+
+import { useState } from 'react';
+import { Button } from 'primereact/button';
+
+import AppIcon from '../components/AppIcon';
+import EarlyAccessDialog, { hasEarlyAccessRequest } from '../components/EarlyAccessDialog';
+import PublicHeader from '../components/PublicHeader';
+import ChannelLinks from '../components/ChannelLinks';
+import { learnPath, withBase } from '../lib/router';
+import { isVkMiniApp } from '../lib/miniApp';
+import { useSeo } from '../lib/seo';
+import { metrikaGoal } from '../lib/metrica';
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Загрузите историю Strava или подключите часы',
+    text: 'Архив Strava, Garmin, COROS, Polar, Suunto, Zepp или Intervals.icu — GPS-маршруты попадут в один журнал.',
+  },
+  {
+    n: '02',
+    title: 'СмитРан соберёт маршруты за год',
+    text: 'Города и районы, любимые маршруты и самая длинная пробежка — на 3D-карте и глобусе.',
+  },
+  {
+    n: '03',
+    title: 'Получите ролик для соцсетей',
+    text: 'Бесплатный тизер 10 секунд — сразу. Полный ролик 28 секунд в вертикальном формате 9:16 — в «СмитРан Про».',
+  },
+];
+
+const FEATURES = [
+  {
+    icon: 'public',
+    title: '3D-карта и глобус',
+    text: 'Полёт над городами года, любимые маршруты и самая длинная пробежка — как в приложении, только в ролике.',
+  },
+  {
+    icon: 'map',
+    title: 'Города и районы',
+    text: 'Видно, где вы бегали в течение года: города, районы и домашние маршруты.',
+  },
+  {
+    icon: 'movie',
+    title: '9:16 для соцсетей',
+    text: 'Вертикальный ролик с музыкой из библиотеки СмитРан — удобно публиковать в Reels, Shorts и VK Клипах.',
+  },
+];
+
+const FAQ = [
+  {
+    q: 'Сколько стоит ролик «Маршруты»?',
+    a: 'Один бесплатный тизер 10 секунд доступен каждому аккаунту. Полный ролик 28 секунд и до четырёх полных роликов в месяц входят в «СмитРан Про».',
+  },
+  {
+    q: 'Откуда берутся маршруты?',
+    a: 'Из GPS-пробежек в вашем журнале: импорт архива Strava, синхронизация часов или загрузка FIT/GPX/TCX.',
+  },
+  {
+    q: 'Как получить готовый ролик?',
+    a: 'Соберите его в «Итогах года». Если Telegram привязан к аккаунту, ролик придёт в чат с ботом; также его можно скачать на сайте.',
+  },
+  {
+    q: 'Сколько хранится ролик?',
+    a: 'Активный ролик хранится 5 дней, затем без Telegram переносится в архив на 30 дней. Перед удалением придут напоминания.',
+  },
+];
+
+export default function RoutesPage({
+  brand,
+  authenticated = false,
+  testAccessOpen = false,
+  onLogin,
+  onRegister,
+  onOpenYear,
+}: {
+  brand: string;
+  authenticated?: boolean;
+  testAccessOpen?: boolean;
+  onLogin: () => void;
+  onRegister: () => void;
+  onOpenYear?: () => void;
+}) {
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [requestSent, setRequestSent] = useState(() => hasEarlyAccessRequest());
+  const primaryLabel = authenticated
+    ? 'Открыть итоги года'
+    : testAccessOpen
+      ? requestSent
+        ? 'Анкета отправлена'
+        : 'Участвовать в раннем доступе'
+      : 'Получить ранний доступ';
+
+  useSeo({
+    title: `Маршруты за год — 3D-карта пробежек и ролик для соцсетей — ${brand}`,
+    description:
+      'СмитРан собирает ваши GPS-пробежки за год на 3D-карте и глобусе: города, районы, любимые маршруты. Бесплатный тизер 10 секунд, полный ролик 28 секунд в «СмитРан Про».',
+    path: '/marshruty',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Маршруты — пробежки за год на 3D-карте',
+        url: 'https://smthrun.ru/marshruty',
+        inLanguage: 'ru',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  });
+
+  const goPrimary = () => {
+    metrikaGoal('routes_cta_click');
+    if (authenticated && onOpenYear) {
+      onOpenYear();
+      return;
+    }
+    if (authenticated) return;
+    setWaitlistOpen(true);
+  };
+
+  const goLogin = () => {
+    metrikaGoal('landing_login_click');
+    onLogin();
+  };
+
+  return (
+    <div className="lt-page mr-page">
+      <PublicHeader
+        brand={brand}
+        authenticated={authenticated}
+        onLogin={goLogin}
+        onBack={onOpenYear}
+      />
+
+      <main className="lt-main mr-main">
+        <section className="mr-hero">
+          <div className="mr-hero-copy">
+            <div className="lt-kicker">Маршруты</div>
+            <h1>Твои пробежки за год — на 3D-карте и глобусе</h1>
+            <p className="lt-lead">
+              Города, районы, любимые маршруты и самая длинная пробежка.
+              Импортируешь историю Strava или подключаешь часы — получаешь
+              красивый вертикальный ролик для соцсетей.
+            </p>
+            <div className="lt-hero-actions">
+              <Button onClick={goPrimary}>
+                <AppIcon name="movie" size={18} />
+                <span>{primaryLabel}</span>
+              </Button>
+              {!authenticated && (
+                <Button severity="secondary" outlined onClick={goLogin}>
+                  <AppIcon name="login" size={18} />
+                  <span>Войти</span>
+                </Button>
+              )}
+            </div>
+            {!authenticated && (
+              <div className="lt-hero-secondary">
+                <button
+                  type="button"
+                  className="lt-hero-invite"
+                  onClick={() => {
+                    metrikaGoal('landing_register_click');
+                    onRegister();
+                  }}
+                >
+                  У меня есть приглашение
+                </button>
+              </div>
+            )}
+            <div className="mr-hero-links">
+              <a href={learnPath('kak-perenesti-istoriyu-iz-strava')}>
+                Как перенести историю из Strava
+                <AppIcon name="arrow_forward" size={15} />
+              </a>
+            </div>
+          </div>
+
+          <div className="mr-hero-visual" aria-hidden="true">
+            <div className="lt-globe">
+              <span className="lt-globe-dot lt-globe-dot--1" />
+              <span className="lt-globe-dot lt-globe-dot--2" />
+              <span className="lt-globe-dot lt-globe-dot--3" />
+              <span className="lt-route-line lt-route-line--1" />
+              <span className="lt-route-line lt-route-line--2" />
+              <AppIcon name="map" size={48} />
+            </div>
+            <div className="lt-routes-caption">
+              <b>Маршруты · год</b>
+              <span>3 города · 1 357 км</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="lt-section">
+          <div className="lt-section-head">
+            <div className="lt-kicker">Как это работает</div>
+            <h2>Три шага до ролика</h2>
+          </div>
+          <div className="lt-steps">
+            {STEPS.map((step) => (
+              <article className="lt-step" key={step.n}>
+                <span className="lt-step-n">{step.n}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lt-features mr-features">
+          {FEATURES.map((item) => (
+            <article className="lt-feature" key={item.title}>
+              <span className="lt-feature-icon">
+                <AppIcon name={item.icon} size={24} />
+              </span>
+              <h2>{item.title}</h2>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </section>
+
+        <section className="mr-plans">
+          <article className="mr-plan">
+            <div className="lt-kicker">Бесплатно</div>
+            <h2>Тизер 10 секунд</h2>
+            <p>Один ролик 720×1280 — чтобы попробовать и показать друзьям.</p>
+          </article>
+          <article className="mr-plan mr-plan--pro">
+            <div className="lt-kicker">СмитРан Про</div>
+            <h2>Полный ролик 28 секунд</h2>
+            <p>1080×1920, музыка из библиотеки, до 4 полных роликов в месяц.</p>
+            <a href={withBase('/tariffs')}>
+              Тарифы
+              <AppIcon name="arrow_forward" size={15} />
+            </a>
+          </article>
+        </section>
+
+        <section className="lt-cta">
+          <div>
+            <div className="lt-kicker">Попробуйте</div>
+            <h2>Соберите Маршруты за свой год</h2>
+            <p>
+              Откройте «Итоги года» в приложении — ролик собирается из ваших
+              GPS-пробежек.
+            </p>
+          </div>
+          <div className="lt-cta-actions">
+            <Button onClick={goPrimary}>
+              <AppIcon name="movie" size={17} />
+              <span>{primaryLabel}</span>
+            </Button>
+            {!authenticated && (
+              <Button text onClick={goLogin}>
+                Уже есть аккаунт? Войти
+              </Button>
+            )}
+          </div>
+        </section>
+
+        <section className="lt-faq" aria-labelledby="mr-faq-title">
+          <div className="lt-kicker">Частые вопросы</div>
+          <h2 id="mr-faq-title">О Маршрутах коротко</h2>
+          <div className="lt-faq-list">
+            {FAQ.map((item) => (
+              <details className="lt-faq-item" key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="lt-footer">
+        <div className="lt-footer-bottom mr-footer-bottom">
+          <div className="lt-footer-brand">{brand} · маршруты</div>
+          {!isVkMiniApp() && (
+            <div className="lt-footer-social">
+              <ChannelLinks />
+            </div>
+          )}
+          <nav className="lt-footer-links" aria-label="Ссылки в подвале">
+            <a href={withBase('/tariffs')}>Тарифы</a>
+            <a href={withBase('/offer')}>Оферта</a>
+            <a href={withBase('/terms')}>Соглашение</a>
+            <a href={withBase('/requisites')}>Реквизиты</a>
+            <a href={withBase('/developers')}>Разработчикам</a>
+            <a href={learnPath(null, 'article')}>Статьи</a>
+            <a href={learnPath(null, 'term')}>Энциклопедия</a>
+            <a href={withBase('/privacy')}>Политика конфиденциальности</a>
+          </nav>
+        </div>
+      </footer>
+
+      <EarlyAccessDialog
+        visible={waitlistOpen}
+        onHide={() => setWaitlistOpen(false)}
+        testAccessOpen={testAccessOpen}
+        brand={brand}
+        onSent={() => setRequestSent(true)}
+      />
+    </div>
+  );
+}

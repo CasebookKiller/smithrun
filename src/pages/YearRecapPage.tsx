@@ -12,6 +12,7 @@ import BrandHome from '../components/BrandHome';
 import LogoSpinner from '../components/LogoSpinner';
 import PeriodCardDialog from '../components/PeriodCardDialog';
 import YearStorySlides from '../components/YearStorySlides';
+import RoutesVideoCard from '../components/RoutesVideoCard';
 
 interface Props {
   year?: number;
@@ -84,6 +85,8 @@ export default function YearRecapPage({
         {!loading && !error && recap && (
           <>
             <YearStorySlides recap={recap} isOwner={isOwner} />
+
+            <RoutesVideoCard year={recap.year} />
 
             <section className="account-card year-card-extra">
               <div className="account-card-head">

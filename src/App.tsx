@@ -21,6 +21,7 @@ import MethodologyPage from './pages/MethodologyPage';
 import YearRecapPage from './pages/YearRecapPage';
 import LandingPage from './pages/LandingPage';
 import LandingTestPage from './pages/LandingTestPage';
+import RoutesPage from './pages/RoutesPage';
 import ResetPage from './pages/ResetPage';
 import OAuthLinkPage from './pages/OAuthLinkPage';
 import KnowledgePage from './pages/KnowledgePage';
@@ -83,7 +84,8 @@ type View =
   | 'report'
   | 'planner'
   | 'landing-test'
-  | 'landing-v1';
+  | 'landing-v1'
+  | 'marshruty';
 
 function registerInviteFromHash(): string {
   const match = window.location.hash.match(
@@ -118,6 +120,7 @@ function viewFromLocation(): View {
     return 'timeline';
   }
   if (path === '/landing-v1') return 'landing-v1';
+  if (path === '/marshruty') return 'marshruty';
   return viewFromHash();
 }
 
@@ -491,6 +494,7 @@ export default function App() {
         path === '/about' ||
         path === '/landing-test' ||
         path === '/landing-v1' ||
+        path === '/marshruty' ||
         path.startsWith('/register');
       if (!isPublic) return;
       const target = isHashLearn ? withBase(path) : href;
@@ -1191,6 +1195,13 @@ export default function App() {
             onLogin={() => setLoginOpen(true)}
             onBack={() => setLoginOpen(true)}
           />
+        ) : view === 'marshruty' ? (
+          <RoutesPage
+            brand={brand}
+            testAccessOpen={testAccessOpen}
+            onLogin={() => setLoginOpen(true)}
+            onRegister={() => navigate('register')}
+          />
         ) : view === 'landing-v1' ? (
           <LandingPage
             brand={brand}
@@ -1279,6 +1290,21 @@ export default function App() {
         noindex
         onLogin={() => undefined}
         onRegister={() => undefined}
+      />
+    );
+  }
+
+  if (view === 'marshruty') {
+    return (
+      <RoutesPage
+        brand={brand}
+        authenticated
+        onLogin={() => undefined}
+        onRegister={() => undefined}
+        onOpenYear={() => {
+          window.location.hash = `#/year/${new Date().getFullYear()}`;
+          setView('year');
+        }}
       />
     );
   }

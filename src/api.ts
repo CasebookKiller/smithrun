@@ -2619,6 +2619,62 @@ export interface StravaImportJob {
   finishedAt: string | null;
 }
 
+export interface RoutesVideoQuota {
+  unlimited: boolean;
+  isPro: boolean;
+  plan: string;
+  fullUsed: number;
+  fullLimit: number | null;
+  teaserUsed: number;
+  teaserLimit: number | null;
+  canFull: boolean;
+  canTeaser: boolean;
+}
+
+export interface RoutesVideoAsset {
+  id: string;
+  jobId: string | null;
+  tier: 'teaser' | 'full';
+  status: 'active' | 'archived' | 'deleted';
+  url: string | null;
+  expiresAt: string | null;
+  archiveExpiresAt: string | null;
+  deletedAt: string | null;
+  telegramDelivered: boolean;
+  telegramSentAt: string | null;
+  sizeBytes: number | null;
+  createdAt: string;
+}
+
+export interface RoutesVideoJob {
+  id: string;
+  status: 'queued' | 'rendering' | 'done' | 'failed';
+  progress: number;
+  params: Record<string, unknown>;
+  result: {
+    url?: string;
+    durationSec?: number;
+    sizeBytes?: number;
+    telegram?: { chatId: string | null; fileId: string; messageId: number | null } | null;
+    telegramError?: string | null;
+  } | null;
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  asset: RoutesVideoAsset | null;
+}
+
+export interface RoutesVideoOptions {
+  ok: true;
+  quota: RoutesVideoQuota;
+  music: Array<{ slug: string; label: string }>;
+  defaultMusic: string;
+  years: number[];
+  activeDays: number;
+  archiveDays: number;
+}
+
 export class ApiError extends Error {
   status: number;
   payload: unknown;
@@ -3755,6 +3811,76 @@ export const api = {
       telegramChatId: string | null;
     }>(`/admin/service-alerts${query ? `?${query}` : ''}`);
   },
+  async adminTelegramBusinessStatus() {
+    return request<TelegramBusinessStatus>('/admin/telegram-business/status');
+  },
+  async adminTelegramBusinessChats(params: {
+    q?: string;
+    limit?: number;
+    offset?: number;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.limit != null) qs.set('limit', String(params.limit));
+    if (params.offset != null) qs.set('offset', String(params.offset));
+    const query = qs.toString();
+    return request<{
+      ok: true;
+      total: number;
+      chats: TelegramBusinessChat[];
+    }>(`/admin/telegram-business/chats${query ? `?${query}` : ''}`);
+  },
+  async adminTelegramBusinessMessages(params: {
+    chatId: string;
+    q?: string;
+    limit?: number;
+    offset?: number;
+  }) {
+    const qs = new URLSearchParams();
+    qs.set('chatId', params.chatId);
+    if (params.q) qs.set('q', params.q);
+    if (params.limit != null) qs.set('limit', String(params.limit));
+    if (params.offset != null) qs.set('offset', String(params.offset));
+    return request<{
+      ok: true;
+      total: number;
+      chat: {
+        chatId: string;
+        title: string | null;
+        username: string | null;
+      } | null;
+      messages: TelegramBusinessMessage[];
+    }>(`/admin/telegram-business/messages?${qs.toString()}`);
+  },
+  async adminTelegramBusinessDeleteChatMessages(chatId: string) {
+    return request<{ ok: true; deleted: number }>(
+      `/admin/telegram-business/chats/${encodeURIComponent(chatId)}/messages`,
+      { method: 'DELETE' }
+    );
+  },
+  async adminTelegramBusinessDeleteAll() {
+    return request<{ ok: true; deleted: number }>(
+      '/admin/telegram-business/messages',
+      { method: 'DELETE' }
+    );
+  },
+  async adminTelegramBusinessSettings() {
+    return request<{ ok: true; retentionDays: number }>(
+      '/admin/telegram-business/settings'
+    );
+  },
+  async adminTelegramBusinessSaveSettings(retentionDays: number) {
+    return request<{ ok: true; retentionDays: number }>(
+      '/admin/telegram-business/settings',
+      { method: 'PUT', body: JSON.stringify({ retentionDays }) }
+    );
+  },
+  async adminTelegramBusinessCleanup() {
+    return request<{ ok: true; deleted: number; retentionDays: number }>(
+      '/admin/telegram-business/cleanup',
+      { method: 'POST' }
+    );
+  },
   async adminPromotionAnalytics(days = 28) {
     return request<PromotionAnalytics>(
       `/admin/promotion/analytics?days=${encodeURIComponent(String(days))}`
@@ -4387,6 +4513,35 @@ export const api = {
     const query = year ? `?year=${year}` : '';
     return request<{ ok: true; recap: YearRecap }>(
       `/training/year-recap${query}`
+    );
+  },
+  async routesVideoOptions() {
+    return request<RoutesVideoOptions>('/training/routes-video/options');
+  },
+  async routesVideoCreate(payload: {
+    tier?: 'teaser' | 'full';
+    year?: number;
+    music?: string;
+  }) {
+    return request<{ ok: true; item: RoutesVideoJob; quota: RoutesVideoQuota }>(
+      '/training/routes-video',
+      { method: 'POST', body: JSON.stringify(payload) }
+    );
+  },
+  async routesVideoList() {
+    return request<{ ok: true; items: RoutesVideoJob[] }>(
+      '/training/routes-video'
+    );
+  },
+  async routesVideoGet(id: string) {
+    return request<{ ok: true; item: RoutesVideoJob }>(
+      `/training/routes-video/${encodeURIComponent(id)}`
+    );
+  },
+  async routesVideoDelete(id: string) {
+    return request<{ ok: true }>(
+      `/training/routes-video/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
     );
   },
   async trainingSync() {
@@ -5824,4 +5979,44 @@ export interface GlobalPlan {
   peakLongKm: number;
   assumptions: string[];
   warnings: string[];
+}
+
+export interface TelegramBusinessConnection {
+  id: string;
+  isEnabled: boolean;
+  rights: Record<string, boolean>;
+  updatedAt: string;
+}
+
+export interface TelegramBusinessStatus {
+  ok: true;
+  connections: TelegramBusinessConnection[];
+  totalMessages: number;
+  retentionDays: number;
+}
+
+export interface TelegramBusinessChat {
+  chatId: string;
+  title: string | null;
+  username: string | null;
+  lastText: string | null;
+  lastMediaType: string | null;
+  lastSentAt: string;
+  lastDirection: 'in' | 'out';
+  messageCount: number;
+}
+
+export interface TelegramBusinessMessage {
+  id: string;
+  chatId: string;
+  direction: 'in' | 'out';
+  fromId: string | null;
+  fromName: string | null;
+  fromUsername: string | null;
+  text: string | null;
+  mediaType: string | null;
+  replyToMessageId: string | null;
+  edited: boolean;
+  sentAt: string;
+  editedAt: string | null;
 }

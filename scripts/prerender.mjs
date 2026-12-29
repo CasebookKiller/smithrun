@@ -736,6 +736,39 @@ await writePage(
   })
 );
 
+// Публичная страница «Маршруты»
+const routesBody = `<div class="knowledge-page">${legalHeader}<main class="knowledge-main"><article class="knowledge-entry">
+  <div class="landing-kicker">Маршруты</div>
+  <h1>Твои пробежки за год — на 3D-карте и глобусе</h1>
+  <p>Города, районы, любимые маршруты и самая длинная пробежка. Импортируй историю Strava или подключи часы — получи красивый вертикальный ролик для соцсетей.</p>
+  <h2>Как это работает</h2>
+  <ol>
+    <li>Загрузите историю Strava или подключите часы (Garmin, COROS, Polar, Suunto, Zepp, Intervals.icu).</li>
+    <li>СмитРан соберёт GPS-маршруты за год: города, районы, любимые маршруты и самую длинную пробежку.</li>
+    <li>Получите бесплатный тизер 10 секунд или полный ролик 28 секунд в «СмитРан Про» — в Telegram или скачайте с сайта.</li>
+  </ol>
+  <p><a href="${base}/learn/kak-perenesti-istoriyu-iz-strava">Как перенести историю из Strava</a> · <a href="${base}/tariffs">Тарифы</a> · <a href="${base}/developers">Разработчикам</a></p>
+  <p><a href="${base}/">На главную СмитРан</a></p>
+</article></main>${legalFooter}</div>`;
+await writePage(
+  'marshruty',
+  withHead({
+    title: 'Маршруты за год — 3D-карта пробежек и ролик для соцсетей — СмитРан',
+    description:
+      'СмитРан собирает ваши GPS-пробежки за год на 3D-карте и глобусе: города, районы, любимые маршруты. Бесплатный тизер 10 секунд, полный ролик 28 секунд в «СмитРан Про».',
+    path: '/marshruty',
+    type: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Маршруты — пробежки за год на 3D-карте',
+      url: `${SITE}/marshruty`,
+      inLanguage: 'ru',
+    },
+    body: routesBody,
+  })
+);
+
 // Календарь предстоящих забегов (только одобренные в кабинете)
 let races = [];
 try {

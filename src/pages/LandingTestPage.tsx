@@ -671,7 +671,7 @@ export default function LandingTestPage({
                 aria-hidden={promoIndex !== 0}
               >
                 <div className="lt-promo-copy">
-                  <div className="lt-kicker">Скоро</div>
+                  <div className="lt-kicker">Новое</div>
                   <h2>Маршруты</h2>
                   <p>
                     Твои пробежки за год — на 3D-карте и глобусе: города,
@@ -679,14 +679,17 @@ export default function LandingTestPage({
                     Импортируешь архив Strava — получаешь красивый ролик для
                     соцсетей.
                   </p>
-                  <div className="lt-routes-actions">
-                    <span className="lt-routes-badge">Скоро</span>
+                  <div className="lt-promo-actions">
+                    <a className="lt-promo-btn" href={withBase('/marshruty')}>
+                      Как это работает
+                      <AppIcon name="arrow_forward" size={15} />
+                    </a>
                     <a
                       className="lt-routes-link"
                       href={learnPath('kak-perenesti-istoriyu-iz-strava')}
                     >
                       Как перенести историю из Strava
-                      <AppIcon name="arrow_forward" size={15} />
+                      <AppIcon name="arrow_forward" size={14} />
                     </a>
                   </div>
                 </div>

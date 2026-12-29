@@ -66,6 +66,7 @@ if (isMirror) {
     { loc: `${SITE}/tariffs`, priority: '0.6', changefreq: 'monthly' },
     { loc: `${SITE}/offer`, priority: '0.4', changefreq: 'yearly' },
     { loc: `${SITE}/requisites`, priority: '0.4', changefreq: 'yearly' },
+    { loc: `${SITE}/marshruty`, priority: '0.7', changefreq: 'monthly' },
     { loc: `${SITE}/developers`, priority: '0.5', changefreq: 'monthly' },
     { loc: `${SITE}/privacy`, priority: '0.3', changefreq: 'yearly' },
     ...items.map((item) => ({

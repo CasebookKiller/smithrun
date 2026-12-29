@@ -26329,3 +26329,222 @@ a.race-public-item:hover {
   .lt-footer-bottom { padding-top: 1rem; gap: 0.55rem; }
   .lt-footer-links { gap: 0.25rem 0.75rem; font-size: 0.66rem; }
 }
+
+/* Маршруты в итогах года */
+.routes-video-card { display: flex; flex-direction: column; gap: 0.75rem; }
+.routes-video-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.routes-video-music {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: min(100%, 240px);
+  flex: 1 1 220px;
+  color: var(--sr-text-muted, #8b93a7);
+  font-size: 0.72rem;
+}
+.routes-video-music select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #12161f;
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.82rem;
+}
+.routes-video-music select:disabled { opacity: 0.6; }
+.routes-video-quota {
+  color: #8b93a7;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+.routes-video-upgrade a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #e8a838;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.routes-video-upgrade a:hover { text-decoration: underline; }
+.routes-video-empty {
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.routes-video-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.routes-video-job {
+  padding: 0.8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.routes-video-job.is-active { border-color: rgba(232, 168, 56, 0.28); }
+.routes-video-job.is-failed { border-color: rgba(255, 92, 92, 0.3); }
+.routes-video-job-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.routes-video-job-head b { color: #e7e9ee; font-size: 0.84rem; }
+.routes-video-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+.routes-video-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.routes-video-progress span {
+  display: block;
+  height: 100%;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(232, 168, 56, 0.2), #e8a838, rgba(232, 168, 56, 0.2));
+  animation: routes-video-slide 1.4s ease-in-out infinite;
+}
+@keyframes routes-video-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+.routes-video-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+.routes-video-player {
+  width: 100%;
+  max-width: 250px;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #05070b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.routes-video-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.8rem;
+  color: #8b93a7;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.routes-video-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.routes-video-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration: none;
+}
+.routes-video-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  color: #ff8f8f;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+@media (max-width: 520px) {
+  .routes-video-controls { align-items: stretch; }
+  .routes-video-controls .p-button { width: 100%; justify-content: center; }
+  .routes-video-player { max-width: 220px; }
+}
+
+/* Публичная страница «Маршруты» */
+.mr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 2.2rem;
+  align-items: center;
+  padding: 1.6rem 0 2.2rem;
+}
+.mr-hero h1 {
+  margin: 0.55rem 0 0;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+}
+.mr-hero-links { margin-top: 0.8rem; }
+.mr-hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #e8a838;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.mr-hero-links a:hover { text-decoration: underline; }
+.mr-hero-visual {
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.mr-hero-visual .lt-globe { width: 250px; height: 250px; }
+.mr-features { margin-top: 2.6rem; }
+.mr-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 2.4rem;
+}
+.mr-plan {
+  padding: 1.2rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 28, 39, 0.72);
+}
+.mr-plan--pro { border-color: rgba(232, 168, 56, 0.3); background: rgba(232, 168, 56, 0.07); }
+.mr-plan h2 { margin: 0.35rem 0 0; font-size: 1.15rem; }
+.mr-plan p { margin: 0.4rem 0 0; color: #aeb5c4; font-size: 0.84rem; line-height: 1.5; }
+.mr-plan a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.65rem;
+  color: #e8a838;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.mr-footer-bottom { border-top: 0; padding-top: 0; }
+@media (max-width: 860px) {
+  .mr-hero { grid-template-columns: 1fr; gap: 1.4rem; padding-top: 0.8rem; }
+  .mr-hero-visual { min-height: 250px; order: -1; }
+  .mr-hero-visual .lt-globe { width: 200px; height: 200px; }
+  .mr-plans { grid-template-columns: 1fr; }
+}
