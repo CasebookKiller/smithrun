@@ -11,6 +11,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 
 import {
   api,
+  type Shoe,
   type TrainingRun,
   type TrainingRunDetail,
 } from '../api';
@@ -21,6 +22,7 @@ import ForecastDataNote from '../components/ForecastDataNote';
 import KnowledgeCard from '../components/KnowledgeCard';
 import LogoSpinner from '../components/LogoSpinner';
 import ShareCardDialog from '../components/ShareCardDialog';
+import RunQualityAsk from '../components/RunQualityAsk';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
@@ -66,6 +68,19 @@ const EFFORT_LABELS: Record<string, string> = {
   long: 'длинная',
   race: 'забег',
 };
+
+function strideLength(meters: number): string {
+  if (!Number.isFinite(meters) || meters <= 0) return '~100 м';
+  if (meters >= 1000) {
+    return `~${(meters / 1000).toFixed(1).replace('.0', '')} км`;
+  }
+  return `~${Math.round(meters / 10) * 10} м`;
+}
+
+function stridePace(secPer100m: number): string {
+  const pace = Math.round(secPer100m * 10);
+  return `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, '0')}/км`;
+}
 
 const PAGE_SIZE = 20;
 
@@ -465,6 +480,9 @@ function RunsTestSection({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const [shoes, setShoes] = useState<Shoe[]>([]);
+  const [shoeBusy, setShoeBusy] = useState(false);
+  const [shoeNotice, setShoeNotice] = useState<string | null>(null);
 
   const applyFeedback = useCallback(
     (items: Array<{ externalId: string; rating: number | null; note: string | null }>) => {
@@ -553,6 +571,13 @@ function RunsTestSection({
     void loadRuns(true);
   }, [loadRuns]);
 
+  useEffect(() => {
+    api
+      .accountShoes()
+      .then((res) => setShoes(res.items))
+      .catch(() => undefined);
+  }, []);
+
   const rpeRun = rpeFor
     ? runs.find((run) => run.trackId === rpeFor) ?? null
     : null;
@@ -636,6 +661,7 @@ function RunsTestSection({
     setDetail(null);
     setDetailError(null);
     setDetailLoading(true);
+    setShoeNotice(null);
     try {
       const res = await api.trainingRunDetail(run.trackId);
       setDetail(res);
@@ -654,6 +680,31 @@ function RunsTestSection({
     setDetail(null);
     setDetailError(null);
     setCardOpen(false);
+    setShoeNotice(null);
+  };
+
+  const changeDetailShoe = async (shoeId: string) => {
+    if (!detail || shoeBusy) return;
+    setShoeBusy(true);
+    setShoeNotice(null);
+    const value = shoeId || null;
+    try {
+      await api.trainingRunShoe(detail.summary.trackId, value);
+      const shoeName = shoes.find((item) => item.id === value)?.name ?? null;
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              summary: { ...prev.summary, shoeId: value, shoeName },
+            }
+          : prev
+      );
+      setShoeNotice('Сохранено');
+    } catch {
+      setShoeNotice('Не удалось сохранить');
+    } finally {
+      setShoeBusy(false);
+    }
   };
 
   const filteredRuns = useMemo(() => {
@@ -1123,40 +1174,6 @@ function RunsTestSection({
                 )}
             </div>
 
-            {detail.analytics && (
-              <div className="run-analysis-chips">
-                {detail.analytics.trainingLoad != null && (
-                  <span className="run-analysis-chip">
-                    Нагрузка <b>{detail.analytics.trainingLoad}</b>
-                  </span>
-                )}
-                {detail.analytics.intensity != null && (
-                  <span className="run-analysis-chip">
-                    Интенсивность <b>{detail.analytics.intensity}%</b>
-                  </span>
-                )}
-                {detail.analytics.trimp != null && (
-                  <span className="run-analysis-chip">
-                    TRIMP <b>{detail.analytics.trimp}</b>
-                  </span>
-                )}
-                {detail.analytics.efficiencyFactor != null && (
-                  <span className="run-analysis-chip">
-                    EF <b>{detail.analytics.efficiencyFactor.toFixed(2)}</b>
-                  </span>
-                )}
-                {detail.analytics.decouplingPct != null && (
-                  <span className="run-analysis-chip">
-                    Дрейф пульса{' '}
-                    <b>
-                      {detail.analytics.decouplingPct > 0 ? '+' : ''}
-                      {detail.analytics.decouplingPct.toFixed(1)}%
-                    </b>
-                  </span>
-                )}
-              </div>
-            )}
-
             {(detail.summary.elevationGain != null ||
               detail.summary.weather) && (
               <div className="run-conditions">
@@ -1164,6 +1181,25 @@ function RunsTestSection({
                   <div className="run-condition">
                     <AppIcon name="terrain" size={16} />
                     <span>Набор высоты {detail.summary.elevationGain} м</span>
+                    <span className="run-source">
+                      {detail.summary.source === 'file'
+                        ? detail.summary.trackId.startsWith('strava-')
+                          ? 'Strava'
+                          : 'Файл'
+                        : detail.summary.source === 'intervals'
+                          ? 'Intervals.icu'
+                          : detail.summary.source === 'garmin'
+                            ? 'Garmin'
+                            : detail.summary.source === 'coros'
+                              ? 'COROS'
+                              : detail.summary.source === 'polar'
+                                ? 'Polar'
+                                : detail.summary.source === 'suunto'
+                                  ? 'Suunto'
+                                  : detail.summary.source === 'zepp'
+                                    ? 'Zepp'
+                                    : detail.summary.source}
+                    </span>
                   </div>
                 )}
                 {detail.summary.weather && (
@@ -1172,22 +1208,344 @@ function RunsTestSection({
                     <span>
                       {detail.summary.weather.tempC != null
                         ? `${detail.summary.weather.tempC}°`
-                        : 'погода'}
+                        : '—'}
                       {detail.summary.weather.windKmh != null
-                        ? ` · ветер ${detail.summary.weather.windKmh} км/ч`
+                        ? ` · ветер ${Math.round(
+                            detail.summary.weather.windKmh
+                          )} км/ч`
+                        : ''}
+                      {detail.summary.weather.humidity != null
+                        ? ` · влажность ${detail.summary.weather.humidity}%`
+                        : ''}
+                      {detail.summary.weather.precipMm
+                        ? ` · осадки ${detail.summary.weather.precipMm} мм`
                         : ''}
                     </span>
+                    <span className="run-source">Open-Meteo</span>
                   </div>
                 )}
               </div>
             )}
 
-            {detail.detail && (
+            <RunQualityAsk
+              trackId={detail.summary.trackId}
+              effort={detail.summary.effort}
+              patterns={detail.summary.qualityPatterns}
+              qualityKind={detail.summary.qualityKind}
+              qualityParams={detail.summary.qualityParams}
+              qualityConfirmedAt={detail.summary.qualityConfirmedAt}
+              onConfirmed={(kind) => {
+                setDetail((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        summary: {
+                          ...prev.summary,
+                          qualityKind: kind,
+                          qualityConfirmedAt: kind
+                            ? new Date().toISOString()
+                            : null,
+                          effort:
+                            kind === 'intervals' || kind === 'hills'
+                              ? 'intervals'
+                              : kind
+                                ? 'tempo'
+                                : 'easy',
+                        },
+                      }
+                    : prev
+                );
+                setRuns((prev) =>
+                  prev.map((run) =>
+                    run.trackId === detail.summary.trackId
+                      ? {
+                          ...run,
+                          qualityKind: kind,
+                          effort:
+                            kind === 'intervals' || kind === 'hills'
+                              ? 'intervals'
+                              : kind
+                                ? 'tempo'
+                                : 'easy',
+                        }
+                      : run
+                  )
+                );
+              }}
+            />
+
+            {shoes.length > 0 && (
+              <div className="run-shoe-row">
+                <AppIcon name="directions_run" size={16} />
+                <span>Кроссовки</span>
+                <select
+                  className="totals-select"
+                  value={detail.summary.shoeId ?? ''}
+                  disabled={shoeBusy}
+                  onChange={(event) =>
+                    void changeDetailShoe(event.target.value)
+                  }
+                >
+                  <option value="">Не привязаны</option>
+                  {shoes.map((shoe) => (
+                    <option key={shoe.id} value={shoe.id}>
+                      {shoe.name}
+                      {shoe.retiredOn ? ' (списаны)' : ''} ·{' '}
+                      {shoe.totalKm.toFixed(1).replace('.', ',')} км
+                    </option>
+                  ))}
+                </select>
+                {shoeNotice && (
+                  <span className="fitness-muted">{shoeNotice}</span>
+                )}
+              </div>
+            )}
+
+            {canSeeAnalytics && detail.analytics && (
+              <div className="run-analysis">
+                <div className="run-analysis-chips">
+                  {detail.analytics.trainingLoad != null && (
+                    <span className="run-analysis-chip">
+                      Нагрузка <b>{detail.analytics.trainingLoad}</b>
+                    </span>
+                  )}
+                  {detail.analytics.intensity != null && (
+                    <span className="run-analysis-chip">
+                      Интенсивность <b>{detail.analytics.intensity}%</b>
+                    </span>
+                  )}
+                  {detail.analytics.trimp != null && (
+                    <span className="run-analysis-chip">
+                      TRIMP <b>{detail.analytics.trimp}</b>
+                    </span>
+                  )}
+                  {detail.analytics.gapPaceSec != null && (
+                    <span className="run-analysis-chip">
+                      GAP <b>{fmt(detail.analytics.gapPaceSec)}/км</b>
+                    </span>
+                  )}
+                  {detail.analytics.paceLoad != null && (
+                    <span className="run-analysis-chip">
+                      Pace load <b>{detail.analytics.paceLoad}</b>
+                    </span>
+                  )}
+                  {detail.analytics.efficiencyFactor != null && (
+                    <span
+                      className="run-analysis-chip"
+                      title="Эффективность: GAP-скорость, м/мин на удар пульса"
+                    >
+                      EF <b>{detail.analytics.efficiencyFactor.toFixed(2)}</b>
+                    </span>
+                  )}
+                  {detail.analytics.decouplingPct != null && (
+                    <span
+                      className="run-analysis-chip"
+                      title="Просадка эффективности во второй половине (кардиальный дрейф)"
+                    >
+                      Decoupling{' '}
+                      <b>
+                        {detail.analytics.decouplingPct > 0 ? '+' : ''}
+                        {detail.analytics.decouplingPct.toFixed(1)}%
+                      </b>
+                    </span>
+                  )}
+                  {detail.analytics.weatherGapPaceSec != null &&
+                    detail.analytics.weatherGapPaceSec !==
+                      detail.analytics.gapPaceSec && (
+                      <span
+                        className="run-analysis-chip"
+                        title={`Погодная поправка: ${detail.analytics.weatherPenaltyPct ?? 0}%`}
+                      >
+                        GAP с погодой{' '}
+                        <b>{fmt(detail.analytics.weatherGapPaceSec)}/км</b>
+                      </span>
+                    )}
+                  {detail.analytics.hrSpikesFixed > 0 && (
+                    <span
+                      className="run-analysis-chip"
+                      title="Одиночные выбросы пульса сглажены при расчёте аналитики; сырые данные не изменены"
+                    >
+                      Пульс: исправлено выбросов{' '}
+                      <b>{detail.analytics.hrSpikesFixed}</b>
+                    </span>
+                  )}
+                </div>
+
+                {detail.intervalGrade && (
+                  <div
+                    className={`run-grade is-${detail.intervalGrade.status}`}
+                  >
+                    <AppIcon name="flag" size={16} />
+                    <span>
+                      План: цель{' '}
+                      <b>
+                        {fmt(detail.intervalGrade.targetPaceSecPerKm)}/км
+                      </b>{' '}
+                      · факт{' '}
+                      <b>
+                        {fmt(detail.intervalGrade.actualPaceSecPerKm)}/км
+                      </b>
+                    </span>
+                    <b className="run-grade-status">
+                      {detail.intervalGrade.status === 'faster'
+                        ? 'быстрее плана'
+                        : detail.intervalGrade.status === 'on_target'
+                          ? 'в целевом темпе'
+                          : 'медленнее плана'}
+                    </b>
+                    <span className="fitness-muted">
+                      {detail.intervalGrade.deltaPct > 0 ? '+' : ''}
+                      {detail.intervalGrade.deltaPct.toFixed(1)}% ·{' '}
+                      {detail.intervalGrade.basis === 'intervals'
+                        ? 'по интервалам'
+                        : 'по средней пробежке'}
+                    </span>
+                  </div>
+                )}
+
+                {detail.analytics.intervals &&
+                  detail.analytics.intervals.kind !== 'none' &&
+                  detail.analytics.intervals.groups.length > 0 && (
+                    <div className="run-intervals">
+                      <div className="run-intervals-head">
+                        <AppIcon name="repeat" size={16} />
+                        <b>
+                          {detail.analytics.intervals.kind === 'intervals'
+                            ? 'Интервалы'
+                            : detail.analytics.intervals.kind === 'tempo'
+                              ? 'Темповая работа'
+                              : 'Работа с ускорениями'}
+                        </b>
+                        <span className="fitness-muted">
+                          рабочая / восстановительная части
+                        </span>
+                      </div>
+                      {detail.analytics.intervals.groups.map((group, idx) => (
+                        <div className="run-interval-row" key={idx}>
+                          <b>{group.repeat}×</b>{' '}
+                          <span>
+                            {fmt(group.work.durationSec)} ·{' '}
+                            {Math.round(group.work.distanceM)} м ·{' '}
+                            {fmt(group.work.paceSecPerKm)}/км
+                            {group.work.avgHr != null
+                              ? ` · ${group.work.avgHr} ♥`
+                              : ''}
+                          </span>
+                          {group.recovery && (
+                            <span className="fitness-muted">
+                              отдых {fmt(group.recovery.durationSec)} ·{' '}
+                              {fmt(group.recovery.paceSecPerKm)}/км
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                {detail.analytics.paceZoneTimes &&
+                  detail.analytics.paceZoneDefs.length > 0 &&
+                  detail.analytics.paceZoneTimes.some((v) => v > 0) && (
+                    <div className="run-pace-zones">
+                      <div className="run-splits-head">
+                        Pace-зоны
+                        {detail.analytics.thresholdPaceSec != null
+                          ? ` · порог ${fmt(
+                              detail.analytics.thresholdPaceSec
+                            )}/км`
+                          : ''}
+                      </div>
+                      <div className="run-pace-zone-bar">
+                        {detail.analytics.paceZoneTimes.map((seconds, idx) => {
+                          const total = detail.analytics!.paceZoneTimes!.reduce(
+                            (sum, v) => sum + v,
+                            0
+                          );
+                          if (seconds <= 0 || total <= 0) return null;
+                          return (
+                            <span
+                              key={idx}
+                              className={`run-pace-zone-seg run-pace-zone-seg--${idx}`}
+                              style={{ flexGrow: seconds }}
+                              title={`${
+                                detail.analytics!.paceZoneDefs[idx]?.label ??
+                                `Зона ${idx + 1}`
+                              }: ${Math.round((seconds / total) * 100)}%`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="run-pace-zone-legend">
+                        {detail.analytics.paceZoneDefs.map((zone, idx) => {
+                          const seconds =
+                            detail.analytics?.paceZoneTimes?.[idx] ?? 0;
+                          const total =
+                            detail.analytics?.paceZoneTimes?.reduce(
+                              (sum, v) => sum + v,
+                              0
+                            ) ?? 0;
+                          if (seconds <= 0 || total <= 0) return null;
+                          return (
+                            <span key={zone.key}>
+                              <i
+                                className={`run-pace-zone-dot run-pace-zone-dot--${idx}`}
+                              />
+                              {zone.label}{' '}
+                              {Math.round((seconds / total) * 100)}%
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            {canSeeAnalytics &&
+              detail.summary.strides &&
+              detail.summary.strides.count >= 3 && (
+                <div className="run-strides">
+                  <div className="run-strides-head">
+                    <AppIcon name="speed" size={16} />
+                    <b>
+                      Ускорения: {detail.summary.strides.count}×
+                      {strideLength(detail.summary.stridesAvgM ?? 0)}
+                    </b>
+                    <span>
+                      медиана 100 м —{' '}
+                      {detail.summary.strides.medianSec.toFixed(1)} с · шаг
+                      данных {Math.round(detail.summary.strides.sampleSec)} с
+                    </span>
+                  </div>
+                  <div className="run-strides-list">
+                    {detail.summary.strides.segments.map((segment) => (
+                      <span className="run-stride-row" key={segment.m}>
+                        {(segment.m / 1000).toFixed(1).replace('.0', '')}{' '}
+                        км — {segment.sec.toFixed(1)} с ·{' '}
+                        {stridePace(segment.sec)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {!canSeeAnalytics ? (
+              <div className="run-analytics-locked">
+                <AppIcon name="lock" size={18} />
+                <b>Расширенная аналитика — в «СмитРан Про»</b>
+                <span>
+                  Графики пульса, темпа и высоты по секундам, сплиты по
+                  километрам и список ускорений.
+                </span>
+                <Button size="small" text onClick={onOpenAccount}>
+                  Открыть Аккаунт
+                </Button>
+              </div>
+            ) : detail.detail ? (
               <div className="run-analysis">
                 {detail.detail.hr.some((value) => value != null) && (
                   <RunChart
                     values={detail.detail.hr}
-                    color="#ff7a7a"
+                    color="#e05a5a"
                     label="Пульс"
                     unit="уд/мин"
                   />
@@ -1211,7 +1569,12 @@ function RunsTestSection({
 
                 {detailSplits ? (
                   <div className="run-splits run-splits--rich">
-                    <div className="run-splits-head">Сплиты по километрам</div>
+                    <div className="run-splits-head">
+                      Сплиты по километрам
+                      {detail.analytics?.intervals?.autoLaps
+                        ? ' · авто-лапы'
+                        : ''}
+                    </div>
                     <div className="run-split-row run-split-row--head">
                       <span>км</span>
                       <span>время</span>
@@ -1231,6 +1594,9 @@ function RunsTestSection({
                         </span>
                         <span>
                           {split.avgHr != null ? `${split.avgHr} ♥` : '—'}
+                          {split.elevationGain > 0
+                            ? ` · +${split.elevationGain} м`
+                            : ''}
                         </span>
                       </div>
                     ))}
@@ -1247,6 +1613,12 @@ function RunsTestSection({
                   </div>
                 ) : null}
               </div>
+            ) : (
+              !detailLoading && (
+                <div className="prep-hint">
+                  Секундные данные сейчас недоступны.
+                </div>
+              )
             )}
           </div>
         )}
