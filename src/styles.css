@@ -26598,11 +26598,26 @@ a.race-public-item:hover {
   color: #b3bac9;
 }
 .mr-workspace { margin: 0 0 2.2rem; scroll-margin-top: 1rem; }
-.routes-year-promo-btn {
+.routes-year-promo-btn,
+.routes-year-promo-btn.p-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
-  text-decoration: none;
+  color: #12161f !important;
+  background: #e8a838 !important;
+  border: 1px solid #e8a838 !important;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.routes-year-promo-btn span,
+.routes-year-promo-btn .app-icon {
+  color: #12161f !important;
+}
+.routes-year-promo-btn:hover,
+.routes-year-promo-btn.p-button:hover {
+  background: #f1c675 !important;
+  border-color: #f1c675 !important;
 }
 .routes-video-season-note {
   padding: 0.55rem 0.7rem;
