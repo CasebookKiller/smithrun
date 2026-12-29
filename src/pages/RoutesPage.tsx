@@ -221,19 +221,33 @@ export default function RoutesPage({
             </div>
           </div>
 
-          <div className="mr-hero-visual" aria-hidden="true">
-            <div className="lt-globe">
-              <span className="lt-globe-dot lt-globe-dot--1" />
-              <span className="lt-globe-dot lt-globe-dot--2" />
-              <span className="lt-globe-dot lt-globe-dot--3" />
-              <span className="lt-route-line lt-route-line--1" />
-              <span className="lt-route-line lt-route-line--2" />
-              <AppIcon name="map" size={48} />
+          <div className="mr-hero-visual">
+            <div className="mr-phone">
+              <video
+                className="mr-phone-video"
+                src={withBase('/media/routes-demo-preview.mp4')}
+                poster={withBase('/media/routes-demo-poster.jpg')}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="Пример ролика «Маршруты года»"
+              />
             </div>
             <div className="lt-routes-caption">
-              <b>Маршруты · год</b>
-              <span>3 города · 1 357 км</span>
+              <b>Маршруты · 2026</b>
+              <span>пример ролика · 28 секунд</span>
             </div>
+            <a
+              className="mr-demo-link"
+              href={withBase('/media/routes-demo-full.mp4')}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Смотреть полный пример со звуком
+              <AppIcon name="arrow_forward" size={14} />
+            </a>
           </div>
         </section>
 

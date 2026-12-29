@@ -26521,7 +26521,32 @@ a.race-public-item:hover {
   justify-content: center;
   gap: 0.8rem;
 }
-.mr-hero-visual .lt-globe { width: 250px; height: 250px; }
+.mr-phone {
+  width: min(100%, 248px);
+  aspect-ratio: 9 / 16;
+  padding: 7px;
+  border-radius: 28px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: linear-gradient(160deg, rgba(31, 40, 58, 0.98), rgba(10, 14, 22, 0.98));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 50px rgba(232, 168, 56, 0.12);
+}
+.mr-phone-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 21px;
+  background: #05070b;
+}
+.mr-demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #e8a838;
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+.mr-demo-link:hover { text-decoration: underline; }
 .mr-features { margin-top: 2.6rem; }
 .mr-plans {
   display: grid;
@@ -26551,7 +26576,7 @@ a.race-public-item:hover {
 @media (max-width: 860px) {
   .mr-hero { grid-template-columns: 1fr; gap: 1.4rem; padding-top: 0.8rem; }
   .mr-hero-visual { min-height: 250px; order: -1; }
-  .mr-hero-visual .lt-globe { width: 200px; height: 200px; }
+  .mr-phone { width: min(100%, 190px); }
   .mr-plans { grid-template-columns: 1fr; }
 }
 
