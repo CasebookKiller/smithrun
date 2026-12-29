@@ -14,6 +14,7 @@ import HrZonesCalculatorPage from './pages/HrZonesCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
 import HomeTestPage from './pages/HomeTestPage';
 import NotesTestPage from './pages/NotesTestPage';
+import TrainingTestPage from './pages/TrainingTestPage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
 import TrainingPage, { type TrainingTab } from './pages/TrainingPage';
@@ -63,6 +64,7 @@ type View =
   | 'race'
   | 'prepare'
   | 'training'
+  | 'training-test'
   | 'plan'
   | 'notes'
   | 'notes-test'
@@ -193,6 +195,7 @@ function viewFromHash(): View {
   }
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash.startsWith('#/home-test')) return 'home-test';
+  if (window.location.hash.startsWith('#/training-test')) return 'training-test';
   if (window.location.hash === '#/notes-test') return 'notes-test';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
@@ -1493,6 +1496,26 @@ export default function App() {
         isOwner={user?.role === 'owner'}
         proAccess={hasProAccess}
         onBack={() => navigate('timeline')}
+        onOpenPrepare={() => navigate('prepare')}
+        onOpenRace={(raceId) => navigate('prepare', raceId)}
+        onHome={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'training-test') {
+    return (
+      <TrainingTestPage
+        isOwner={user?.role === 'owner'}
+        proAccess={hasProAccess}
+        proPlansEnabled={proPlansEnabled}
+        onOpenCurrent={() => navigate('training')}
+        onBack={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
+        onOpenImport={() => {
+          setAccountFocusImport(true);
+          navigate('account');
+        }}
         onOpenPrepare={() => navigate('prepare')}
         onOpenRace={(raceId) => navigate('prepare', raceId)}
         onHome={() => navigate('timeline')}
