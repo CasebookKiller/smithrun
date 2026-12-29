@@ -556,15 +556,6 @@ export default function RacesTestPage({
     }
   };
 
-  const mainRace =
-    upcoming.find((race) => raceRole(race) === 'main') ?? null;
-  const hero = mainRace ?? upcoming[0] ?? null;
-  const heroRole = hero ? raceRole(hero) : null;
-  const rest = hero
-    ? upcoming.filter((race) => race.id !== hero.id)
-    : upcoming;
-  const heroState = hero ? readiness[hero.id] : undefined;
-
   const renderRaceCard = (race: PlannedRace, isPast = false) => {
     const state = readiness[race.id];
     const letter = roleLetter(race);
@@ -792,122 +783,15 @@ export default function RacesTestPage({
                 </Button>
               </div>
             ) : (
-              hero && (
-                <>
-                  <article
-                    className={`rt-hero rt-role-${roleLetter(hero)}`}
-                    id={`race-${hero.id}`}
-                  >
-                    <div className="rt-hero-top">
-                      <div className="rt-hero-kicker">
-                        <AppIcon name="flag" size={16} />{' '}
-                        {heroRole === 'main'
-                          ? 'Главный старт'
-                          : 'Ближайший старт'}
-                      </div>
-                      <div className="rt-hero-badges">
-                        <span
-                          className={`rt-priority rt-priority--${roleLetter(hero)}`}
-                        >
-                          {roleLetter(hero)} · {ROLE_LABELS[raceRole(hero)]}
-                        </span>
-                        <button
-                          type="button"
-                          className="rt-icon-btn is-on-hero"
-                          aria-label="Править старт"
-                          title="Править"
-                          onClick={() => openEdit(hero)}
-                        >
-                          <AppIcon name="edit" size={17} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="rt-hero-main">
-                      <div className="rt-countdown">
-                        <b>
-                          {daysUntil(hero.date) >= 0
-                            ? daysUntil(hero.date)
-                            : '—'}
-                        </b>
-                        <span>
-                          {daysUntil(hero.date) === 0
-                            ? 'сегодня'
-                            : daysUntil(hero.date) === 1
-                              ? 'завтра'
-                              : 'дней до старта'}
-                        </span>
-                      </div>
-                      <div className="rt-hero-info">
-                        <h2>{hero.name ?? 'Старт'}</h2>
-                        <div className="rt-hero-meta">
-                          {fmtDay(hero.date)} ·{' '}
-                          {km(Number(hero.distance_km))}
-                          {hero.target_time_sec != null
-                            ? ` · цель ${fmtTarget(hero.target_time_sec)}`
-                            : ''}
-                        </div>
-                        <ForecastsStrip
-                          items={forecastsByRace[hero.id] ?? []}
-                        />
-                        {heroState?.data && (
-                          <ReadinessSummary data={heroState.data} />
-                        )}
-                      </div>
-                    </div>
-
-                    {hero.notes && <p className="rt-notes">{hero.notes}</p>}
-
-                    <div className="rt-hero-actions">
-                      <Button
-                        disabled={heroState?.loading}
-                        onClick={() => void assess(hero)}
-                      >
-                        <AppIcon name="insights" size={18} />
-                        {heroState?.loading
-                          ? 'Считаем прогноз…'
-                          : heroState?.data
-                            ? 'Обновить оценку и прогноз'
-                            : 'Оценить готовность и прогноз'}
-                      </Button>
-                      {heroState?.data?.savedAt && (
-                        <span className="rt-soft">
-                          сохранено{' '}
-                          {new Date(heroState.data.savedAt).toLocaleString(
-                            'ru-RU',
-                            {
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            }
-                          )}
-                        </span>
-                      )}
-                    </div>
-                    {heroState?.error && (
-                      <div className="prep-error">{heroState.error}</div>
-                    )}
-                    {heroState?.data && (
-                      <ReadinessBlock data={heroState.data} brand={brand} hideKey />
-                    )}
-                  </article>
-
-                  {rest.length > 0 && (
-                    <section className="rt-other">
-                      <div className="rt-section-head">
-                        <h3>
-                          {mainRace ? 'Остальные старты' : 'Другие старты'}
-                        </h3>
-                        <span>{rest.length}</span>
-                      </div>
-                      <div className="rt-list">
-                        {rest.map((race) => renderRaceCard(race))}
-                      </div>
-                    </section>
-                  )}
-                </>
-              )
+              <section className="rt-other">
+                <div className="rt-section-head">
+                  <h3>Планируемые старты</h3>
+                  <span>{upcoming.length}</span>
+                </div>
+                <div className="rt-list">
+                  {upcoming.map((race) => renderRaceCard(race))}
+                </div>
+              </section>
             )}
 
             {past.length > 0 && (
