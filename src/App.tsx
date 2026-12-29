@@ -63,6 +63,7 @@ type View =
   | 'home-test'
   | 'account'
   | 'race'
+  | 'race-test'
   | 'prepare'
   | 'training'
   | 'training-test'
@@ -187,6 +188,7 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
   if (window.location.hash.startsWith('#/account')) return 'account';
+  if (window.location.hash.startsWith('#/race-test')) return 'race-test';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (
@@ -1468,6 +1470,16 @@ export default function App() {
       <PlannerPage
         brand={brand}
         onBack={() => navigate('training')}
+      />
+    );
+  }
+
+  if (view === 'race-test') {
+    return (
+      <RacePage
+        onBack={() => navigate('timeline')}
+        testMode
+        onOpenCurrent={() => navigate('race')}
       />
     );
   }

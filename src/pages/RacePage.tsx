@@ -14,6 +14,8 @@ import { useSlideConfirm } from '../lib/useSlideConfirm';
 
 interface Props {
   onBack: () => void;
+  testMode?: boolean;
+  onOpenCurrent?: () => void;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -43,7 +45,11 @@ function fmt(sec: number | null): string {
     : `${m}:${String(ss).padStart(2, '0')}`;
 }
 
-export default function RacePage({ onBack }: Props) {
+export default function RacePage({
+  onBack,
+  testMode = false,
+  onOpenCurrent,
+}: Props) {
   const [session, setSession] = useState<RaceSession | null>(null);
   const [splits, setSplits] = useState<RaceSplit[]>([]);
   const [analysis, setAnalysis] = useState<RaceAnalysis | null>(null);
@@ -82,6 +88,23 @@ export default function RacePage({ onBack }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const wakeLockRef = useRef<any>(null);
   const finishingRef = useRef(false);
+
+  // Голосовое управление (Web Speech API) — в тестовом Штурмане.
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [voiceMessage, setVoiceMessage] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const voiceFinalRef = useRef('');
+  const voiceTranscriptRef = useRef('');
+  const voiceHadErrorRef = useRef(false);
+  const voiceProcessRef = useRef<(text: string) => void>(() => undefined);
+
+  useEffect(() => {
+    const w = window as any;
+    setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+  }, []);
 
   const flushQueue = useCallback(async (id: string) => {
     try {
@@ -247,9 +270,9 @@ export default function RacePage({ onBack }: Props) {
     }
   };
 
-  const fix = async (force = false) => {
+  const fix = async (force = false, overrideKm?: number) => {
     if (!session) return;
-    const effectiveKm = Math.max(km, lastKm + 1);
+    const effectiveKm = Math.max(overrideKm ?? km, lastKm + 1);
     if (effectiveKm !== km) setKm(effectiveKm);
     if (effectiveKm <= 0) return;
     const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
@@ -257,7 +280,7 @@ export default function RacePage({ onBack }: Props) {
     if (!force && (diff < -180 || diff > 300)) {
       setPending({
         message: `Таймер ${fmt(elapsed)}, вводишь ${fmt(cumulative)}. Всё верно?`,
-        run: () => void fix(true),
+        run: () => void fix(true, effectiveKm),
       });
       return;
     }
@@ -282,7 +305,7 @@ export default function RacePage({ onBack }: Props) {
       if (!force && (pace < 150 || pace > 900 || deviates)) {
         setPending({
           message: `Темп ${fmt(pace)}/км отличается от ожидаемого ${fmt(targetPace)}/км. Зафиксировать?`,
-          run: () => void fix(true),
+          run: () => void fix(true, effectiveKm),
         });
         return;
       }
@@ -290,7 +313,14 @@ export default function RacePage({ onBack }: Props) {
     setError(null);
     setSplits((prev) => [
       ...prev,
-      { id: `local-${km}`, km, cumulative_sec: cumulative, split_sec: null, hr, note: null },
+      {
+        id: `local-${effectiveKm}`,
+        km: effectiveKm,
+        cumulative_sec: cumulative,
+        split_sec: null,
+        hr,
+        note: null,
+      },
     ]);
     try {
       const res = await api.raceSplit(session.id, { km: effectiveKm, cumulativeSec: cumulative, hr });
@@ -303,14 +333,14 @@ export default function RacePage({ onBack }: Props) {
         if (undoTimeout.current) clearTimeout(undoTimeout.current);
         undoTimeout.current = setTimeout(() => setUndoId(null), 10000);
       }
-      if (aiEnabled && km >= lastAiKm + Math.max(1, aiEvery)) {
-        setLastAiKm(km);
+      if (aiEnabled && effectiveKm >= lastAiKm + Math.max(1, aiEvery)) {
+        setLastAiKm(effectiveKm);
         void askAi();
       }
     } catch {
       const raw = localStorage.getItem(QUEUE_KEY);
       const queue = raw ? JSON.parse(raw) : [];
-      queue.push({ km, cumulativeSec: cumulative, hr });
+      queue.push({ km: effectiveKm, cumulativeSec: cumulative, hr });
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
       setError('Нет связи — отметка сохранена локально');
     }
@@ -499,6 +529,217 @@ export default function RacePage({ onBack }: Props) {
     onConfirm: () => void finish(),
   });
 
+  const startVoice = () => {
+    if (!testMode) return;
+    const w = window as any;
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) {
+      setVoiceError('Этот браузер не поддерживает распознавание речи.');
+      return;
+    }
+    if (voiceListening) return;
+    const recognition = new Ctor();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.maxAlternatives = 1;
+    voiceFinalRef.current = '';
+    voiceTranscriptRef.current = '';
+    voiceHadErrorRef.current = false;
+    setVoiceTranscript('');
+    setVoiceMessage(null);
+    setVoiceError(null);
+    recognition.onresult = (event: any) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const piece = result?.[0]?.transcript ?? '';
+        if (result?.isFinal) finalText += ` ${piece}`;
+        else interim += ` ${piece}`;
+      }
+      if (finalText.trim()) {
+        voiceFinalRef.current = `${voiceFinalRef.current} ${finalText}`.trim();
+      }
+      const combined = (voiceFinalRef.current || interim).trim();
+      voiceTranscriptRef.current = combined;
+      setVoiceTranscript(combined);
+    };
+    recognition.onerror = (event: any) => {
+      voiceHadErrorRef.current = true;
+      const code = event?.error;
+      setVoiceError(
+        code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'Нет доступа к микрофону — разрешите его в браузере.'
+          : code === 'no-speech'
+            ? 'Ничего не услышал — попробуйте ещё раз.'
+            : 'Не удалось распознать голос.'
+      );
+      setVoiceListening(false);
+    };
+    recognition.onend = () => {
+      setVoiceListening(false);
+      recognitionRef.current = null;
+      const text = (voiceFinalRef.current || voiceTranscriptRef.current).trim();
+      if (text) {
+        void voiceProcessRef.current(text);
+      } else if (!voiceHadErrorRef.current) {
+        setVoiceMessage('Не расслышал команду — попробуйте ещё раз.');
+      }
+    };
+    recognitionRef.current = recognition;
+    setVoiceListening(true);
+    try {
+      recognition.start();
+    } catch {
+      setVoiceListening(false);
+      setVoiceError('Не удалось запустить микрофон.');
+    }
+  };
+
+  const stopVoice = () => {
+    if (!recognitionRef.current) return;
+    try {
+      recognitionRef.current.stop();
+    } catch {
+      /* уже остановлен */
+    }
+  };
+
+  const processVoiceCommand = (raw: string) => {
+    const text = raw
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[.,!?;:]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) return;
+
+    const numberWords: Record<string, number> = {
+      один: 1, два: 2, три: 3, четыре: 4, пять: 5, шесть: 6,
+      семь: 7, восемь: 8, девять: 9, десять: 10,
+      одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14,
+      пятнадцать: 15, шестнадцать: 16, семнадцать: 17, восемнадцать: 18,
+      девятнадцать: 19, двадцать: 20, тридцать: 30, сорок: 40,
+    };
+    const numberFromText = (value: string): number | null => {
+      const digits = value.match(/\d{1,3}/);
+      if (digits) return Number(digits[0]);
+      for (const [word, num] of Object.entries(numberWords)) {
+        if (new RegExp(`(^|\\s)${word}(\\s|$)`).test(value)) return num;
+      }
+      return null;
+    };
+
+    if (!session) {
+      setVoiceMessage('Сначала начните тренировку или забег.');
+      return;
+    }
+    if (/(помощь|что умеешь|команды)/.test(text)) {
+      setVoiceMessage(
+        'Команды: «отметить километр», «километр 5», «пульс 145», «какой темп», «прогноз финиша», «по графику», «последние 3 км», «спроси ИИ», «отменить».'
+      );
+      return;
+    }
+    if (/(финиш|завершить|закончить)/.test(text)) {
+      setVoiceMessage('Для финиша потяните ползунок вправо — голосом забег не завершаю.');
+      return;
+    }
+    const hrMatch = text.match(/(?:пульс|чсс|сердце)[^\d]{0,12}(\d{2,3})/);
+    if (hrMatch) {
+      const value = Number(hrMatch[1]);
+      if (value >= 40 && value <= 220) {
+        setHr(value);
+        setVoiceMessage(`Пульс: ${value}.`);
+      } else {
+        setVoiceMessage('Пульс должен быть от 40 до 220.');
+      }
+      return;
+    }
+    const kmMatch = text.match(/(?:километр|км)[^\d]{0,12}(\d{1,2})/);
+    if (kmMatch && !/(отметить|отметка|зафиксировать)/.test(text)) {
+      const value = Number(kmMatch[1]);
+      if (value > lastKm) {
+        setKm(value);
+        setVoiceMessage(`Километр: ${value}.`);
+      } else {
+        setVoiceMessage(`Километр ${value} уже позади — следующий ${lastKm + 1}.`);
+      }
+      return;
+    }
+    if (/(отметить|отметка|зафиксировать|запиши)/.test(text)) {
+      const value = text.match(/(\d{1,2})/);
+      if (value) {
+        const targetKm = Number(value[1]);
+        if (targetKm > lastKm) {
+          setKm(targetKm);
+          setVoiceMessage(
+            `Отмечаю ${targetKm} км — проверьте время и пульс.`
+          );
+          void fix(false, targetKm);
+          return;
+        }
+      }
+      setVoiceMessage(
+        `Отмечаю ${Math.max(km, lastKm + 1)} км — проверьте время и пульс.`
+      );
+      void fix();
+      return;
+    }
+    if (/(отмен|убери|удали)/.test(text)) {
+      if (undoId) {
+        setVoiceMessage('Отменяю последнюю отметку.');
+        void undoLast();
+      } else {
+        setVoiceMessage('Сейчас нечего отменять.');
+      }
+      return;
+    }
+    if (/(спроси ии|ии анализ|анализ ии|спроси тренера)/.test(text)) {
+      setVoiceMessage('Запрашиваю ИИ-анализ…');
+      void askAi();
+      return;
+    }
+    if (/(по графику|где я|ид[еу] по графику)/.test(text)) {
+      setAskOpen(true);
+      stdAnswer('ontrack');
+      setVoiceMessage('Ответ по графику — ниже.');
+      return;
+    }
+    if (/(какой темп|нужен темп|темп цели|целевой темп)/.test(text)) {
+      setAskOpen(true);
+      stdAnswer('target');
+      setVoiceMessage('Целевой темп — ниже.');
+      return;
+    }
+    if (/(прогноз|финиш|сколько осталось|осталось)/.test(text)) {
+      setAskOpen(true);
+      stdAnswer('finish');
+      setVoiceMessage('Прогноз финиша — ниже.');
+      return;
+    }
+    if (/(последние|последних|тренд|темп)/.test(text)) {
+      const n = /(последн)/.test(text) ? numberFromText(text) : null;
+      if (/последн/.test(text)) {
+        setAskOpen(true);
+        stdAnswer('last3');
+        setVoiceMessage(
+          n ? `Последние ${n} км — ниже.` : 'Последние 3 км — ниже.'
+        );
+        return;
+      }
+    }
+    if (/(пульс)/.test(text)) {
+      setAskOpen(true);
+      stdAnswer('hr');
+      setVoiceMessage('Пульс по отметкам — ниже.');
+      return;
+    }
+    setVoiceMessage('Не понял команду. Скажите «помощь», чтобы услышать список.');
+  };
+
+  voiceProcessRef.current = processVoiceCommand;
+
   return (
     <div className="timeline">
       <h1 className="sr-only">Штурман</h1>
@@ -533,7 +774,26 @@ export default function RacePage({ onBack }: Props) {
         )}
       </header>
 
-      <main className="timeline-main">
+      <main className={`timeline-main${testMode ? ' race-test-main' : ''}`}>
+        {testMode && (
+          <div className="race-testbar">
+            <span>
+              <b>Новый Штурман · прототип</b>
+              <span className="race-testbar-note">
+                голосовое управление · текущая версия не изменена
+              </span>
+            </span>
+            {onOpenCurrent && (
+              <button
+                type="button"
+                className="race-testbar-link"
+                onClick={onOpenCurrent}
+              >
+                Текущий Штурман
+              </button>
+            )}
+          </div>
+        )}
         <section className="account-card race-assistant-intro">
           <div className="account-title">
             <AppIcon name="explore" size={18} /> Штурман — помощник на дистанции
@@ -706,6 +966,66 @@ export default function RacePage({ onBack }: Props) {
                   {Number(session.distance_km)} км
                 </b>
               </div>
+
+              {testMode && (
+                <div className="race-voice">
+                  <div className="race-voice-head">
+                    <span className="race-voice-title">
+                      <AppIcon name="mic" size={18} /> Голосовое управление
+                    </span>
+                    {!voiceSupported && (
+                      <span className="race-voice-warn">
+                        Браузер не поддерживает распознавание речи
+                      </span>
+                    )}
+                  </div>
+                  <div className="race-voice-row">
+                    <button
+                      type="button"
+                      className={`race-voice-btn${
+                        voiceListening ? ' is-listening' : ''
+                      }`}
+                      disabled={!voiceSupported}
+                      onPointerDown={startVoice}
+                      onPointerUp={stopVoice}
+                      onPointerLeave={stopVoice}
+                      onPointerCancel={stopVoice}
+                      onContextMenu={(event) => event.preventDefault()}
+                    >
+                      <AppIcon
+                        name={voiceListening ? 'mic' : 'mic_none'}
+                        size={20}
+                      />
+                      <span>
+                        {voiceListening ? 'Слушаю…' : 'Держите и говорите'}
+                      </span>
+                    </button>
+                    <div className="race-voice-status">
+                      {voiceTranscript ? (
+                        <b>«{voiceTranscript}»</b>
+                      ) : (
+                        <span>
+                          «Отметить километр», «пульс 145», «какой темп»,
+                          «прогноз финиша», «спроси ИИ», «помощь»
+                        </span>
+                      )}
+                      {voiceMessage && (
+                        <span className="race-voice-message">
+                          {voiceMessage}
+                        </span>
+                      )}
+                      {voiceError && (
+                        <span className="race-voice-error">{voiceError}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="race-voice-hint">
+                    Голосовые команды работают через распознавание речи
+                    браузера. Микрофон включается только на время удержания
+                    кнопки.
+                  </div>
+                </div>
+              )}
 
               <div className="account-subtitle">Отметка</div>
               <div className="account-subtitle" style={{ marginTop: 0 }}>Километр</div>
