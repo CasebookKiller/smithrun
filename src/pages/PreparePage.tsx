@@ -675,10 +675,12 @@ export function ReadinessBlock({
   data,
   brand,
   autoOpenPlan = false,
+  hideKey = false,
 }: {
   data: Readiness;
   brand: string;
   autoOpenPlan?: boolean;
+  hideKey?: boolean;
 }) {
   const [busy, setBusy] = useState<'text' | 'image' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -748,6 +750,7 @@ export function ReadinessBlock({
         <span style={{ width: `${data.score}%` }} />
       </div>
 
+      {!hideKey && (
       <div className="readiness-key">
         <div className="readiness-key-item">
           <span>Сейчас</span>
@@ -779,6 +782,7 @@ export function ReadinessBlock({
           </div>
         )}
       </div>
+      )}
 
       {data.dataQuality && (() => {
         const targetKey =

@@ -654,7 +654,7 @@ export default function RacesTestPage({
             </div>
             {state?.error && <div className="prep-error">{state.error}</div>}
             {state?.data && (
-              <ReadinessBlock data={state.data} brand={brand} />
+              <ReadinessBlock data={state.data} brand={brand} hideKey />
             )}
           </div>
         )}
@@ -881,7 +881,7 @@ export default function RacesTestPage({
                       <div className="prep-error">{heroState.error}</div>
                     )}
                     {heroState?.data && (
-                      <ReadinessBlock data={heroState.data} brand={brand} />
+                      <ReadinessBlock data={heroState.data} brand={brand} hideKey />
                     )}
                   </article>
 
