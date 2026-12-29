@@ -1271,18 +1271,34 @@ export default function RacePage({
                   <div className="race-hr-controls">
                     <button
                       type="button"
-                      className="race-hr-step"
+                      className="race-hr-step is-coarse"
                       aria-label="Уменьшить пульс на 5"
                       onClick={() => changeHr((hr ?? 120) - 5)}
                     >
                       −5
+                    </button>
+                    <button
+                      type="button"
+                      className="race-hr-step is-fine"
+                      aria-label="Уменьшить пульс на 1"
+                      onClick={() => changeHr((hr ?? 120) - 1)}
+                    >
+                      −1
                     </button>
                     <b className="race-hr-value">
                       {hr ?? '—'} <small>уд/мин</small>
                     </b>
                     <button
                       type="button"
-                      className="race-hr-step"
+                      className="race-hr-step is-fine"
+                      aria-label="Увеличить пульс на 1"
+                      onClick={() => changeHr((hr ?? 120) + 1)}
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      className="race-hr-step is-coarse"
                       aria-label="Увеличить пульс на 5"
                       onClick={() => changeHr((hr ?? 120) + 5)}
                     >
