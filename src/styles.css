@@ -30772,3 +30772,14 @@ button.ht-day:hover {
     border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
 }
+
+/* Готовность не оставляет пустоту внизу, когда «Сегодня» меняет высоту */
+.ht-readiness {
+  justify-content: flex-start;
+}
+.ht-readiness > .ht-comps {
+  margin-top: auto;
+}
+.ht-today > .ht-selected-day {
+  min-height: 1.5rem;
+}

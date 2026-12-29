@@ -855,13 +855,18 @@ export default function HomeTestPage({
                   ))}
                 </div>
 
-            {selectedDay && !selectedIsToday && (
+            {selectedDay && (
               <div className="ht-selected-day">
                 <span>
-                  План на {DAY_LABELS[selectedDay.key]},{' '}
-                  {fmtShort(selectedDay.date)}
+                  {selectedIsToday
+                    ? `Сегодня, ${DAY_LABELS[selectedDay.key]} ${fmtShort(
+                        selectedDay.date
+                      )}`
+                    : `План на ${DAY_LABELS[selectedDay.key]}, ${fmtShort(
+                        selectedDay.date
+                      )}`}
                 </span>
-                {todayDay && (
+                {!selectedIsToday && todayDay && (
                   <button
                     type="button"
                     className="ht-link"
