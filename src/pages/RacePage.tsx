@@ -1284,31 +1284,28 @@ export default function RacePage({
                       <span>Исправить</span>
                     </Button>
                   </>
-                ) : undoId ? (
-                  <Button severity="secondary" outlined onClick={() => void undoLast()}>
-                    <AppIcon name="undo" size={18} />
-                    <span>Отменить · {undoSec}с</span>
-                  </Button>
-                ) : testMode ? (
-                  <Button onClick={() => quickMark()}>
-                    <AppIcon name="flag" size={18} />
-                    <span>Отметить {Math.max(km, lastKm + 1)} км</span>
-                  </Button>
-                ) : (
-                  <div className="hold-wrap">
-                    <Button
-                      onPointerDown={startHold}
-                      onPointerUp={cancelHold}
-                      onPointerLeave={cancelHold}
-                      onPointerCancel={cancelHold}
-                      onContextMenu={(e) => e.preventDefault()}
-                    >
-                      <AppIcon name="flag" size={18} />
-                      <span>{holdProgress > 0 ? 'Держи…' : 'Держи 2 сек'}</span>
+                ) : !testMode ? (
+                  undoId ? (
+                    <Button severity="secondary" outlined onClick={() => void undoLast()}>
+                      <AppIcon name="undo" size={18} />
+                      <span>Отменить · {undoSec}с</span>
                     </Button>
-                    <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
-                  </div>
-                )}
+                  ) : (
+                    <div className="hold-wrap">
+                      <Button
+                        onPointerDown={startHold}
+                        onPointerUp={cancelHold}
+                        onPointerLeave={cancelHold}
+                        onPointerCancel={cancelHold}
+                        onContextMenu={(e) => e.preventDefault()}
+                      >
+                        <AppIcon name="flag" size={18} />
+                        <span>{holdProgress > 0 ? 'Держи…' : 'Держи 2 сек'}</span>
+                      </Button>
+                      <div className="hold-bar" style={{ width: `${holdProgress}%` }} />
+                    </div>
+                  )
+                ) : null}
                 <div className="hold-wrap">
                   <Button
                     severity="secondary"
