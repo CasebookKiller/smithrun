@@ -13,6 +13,7 @@ import ForecastCalculatorPage from './pages/ForecastCalculatorPage';
 import HrZonesCalculatorPage from './pages/HrZonesCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
 import HomeTestPage from './pages/HomeTestPage';
+import NotesTestPage from './pages/NotesTestPage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
 import TrainingPage, { type TrainingTab } from './pages/TrainingPage';
@@ -64,6 +65,7 @@ type View =
   | 'training'
   | 'plan'
   | 'notes'
+  | 'notes-test'
   | 'owner'
   | 'methodology'
   | 'year'
@@ -191,6 +193,7 @@ function viewFromHash(): View {
   }
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash.startsWith('#/home-test')) return 'home-test';
+  if (window.location.hash === '#/notes-test') return 'notes-test';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
   if (window.location.hash.startsWith('#/owner')) return 'owner';
@@ -1552,6 +1555,17 @@ export default function App() {
             ? () => openTrainingTab('totals')
             : undefined
         }
+      />
+    );
+  }
+
+  if (view === 'notes-test') {
+    return (
+      <NotesTestPage
+        onBack={() => navigate('timeline')}
+        onLogout={logout}
+        onHome={() => navigate('timeline')}
+        onOpenCurrent={() => navigate('notes')}
       />
     );
   }
