@@ -226,9 +226,9 @@ export default function HomeTestPage({
   const [days, setDays] = useState<number>(() => {
     try {
       const stored = Number(localStorage.getItem(DAYS_KEY));
-      return [30, 90, 180].includes(stored) ? stored : 30;
+      return [90, 180, 365].includes(stored) ? stored : 90;
     } catch {
-      return 30;
+      return 90;
     }
   });
   const [summary, setSummary] = useState<TrainingSummary | null>(null);
@@ -263,6 +263,13 @@ export default function HomeTestPage({
   const [rpeBusy, setRpeBusy] = useState(false);
   const [rpeError, setRpeError] = useState<string | null>(null);
   const [rpeDismissed, setRpeDismissed] = useState(false);
+  const [feedbackMap, setFeedbackMap] = useState<
+    Record<string, { rating: number | null; note: string | null }>
+  >({});
+  const [runAction, setRunAction] = useState<'rpe' | 'note' | null>(null);
+  const [runFeedbackBusy, setRunFeedbackBusy] = useState(false);
+  const [runFeedbackError, setRunFeedbackError] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
 
   const [morningOpen, setMorningOpen] = useState(false);
   const [morningBusy, setMorningBusy] = useState(false);
@@ -319,9 +326,10 @@ export default function HomeTestPage({
       api.entryStats(),
       api.trainingRpePending(),
       api.trainingRuns({ limit: 5 }),
+      api.trainingFeedback(),
     ]).then((results) => {
       if (!alive) return;
-      const [races, plan, morningRes, loadRes, sleepRes, stats, rpe, runs] =
+      const [races, plan, morningRes, loadRes, sleepRes, stats, rpe, runs, feedback] =
         results;
       if (races.status === 'fulfilled') setPlanned(races.value.items);
       if (plan.status === 'fulfilled') setGlobalPlan(plan.value.plan);
@@ -342,6 +350,17 @@ export default function HomeTestPage({
       }
       if (rpe.status === 'fulfilled') setPendingRpe(rpe.value.items);
       if (runs.status === 'fulfilled') setRecentFallback(runs.value.items);
+      if (feedback.status === 'fulfilled') {
+        const map: Record<string, { rating: number | null; note: string | null }> =
+          {};
+        for (const item of feedback.value.items) {
+          map[item.externalId] = {
+            rating: item.rating,
+            note: item.note,
+          };
+        }
+        setFeedbackMap(map);
+      }
     });
     return () => {
       alive = false;
@@ -506,11 +525,74 @@ export default function HomeTestPage({
         rating: value,
         runDate: run.date,
       });
-      setPendingRpe((prev) => prev.slice(1));
+      setFeedbackMap((prev) => ({
+        ...prev,
+        [run.trackId]: {
+          rating: value,
+          note: prev[run.trackId]?.note ?? null,
+        },
+      }));
+      setPendingRpe((prev) => prev.filter((item) => item.trackId !== run.trackId));
     } catch {
       setRpeError('Не удалось сохранить оценку. Попробуйте ещё раз.');
     } finally {
       setRpeBusy(false);
+    }
+  };
+
+  const lastFeedback = lastRun ? feedbackMap[lastRun.trackId] : undefined;
+  const lastRating = lastFeedback?.rating ?? null;
+  const lastNote = lastFeedback?.note ?? null;
+
+  const rateLastRun = async (value: number) => {
+    if (!lastRun || runFeedbackBusy) return;
+    setRunFeedbackBusy(true);
+    setRunFeedbackError(null);
+    const existingNote = feedbackMap[lastRun.trackId]?.note ?? null;
+    try {
+      await api.saveRunFeedback(lastRun.trackId, {
+        rating: value,
+        runDate: lastRun.date,
+        note: existingNote,
+      });
+      setFeedbackMap((prev) => ({
+        ...prev,
+        [lastRun.trackId]: { rating: value, note: existingNote },
+      }));
+      setPendingRpe((prev) =>
+        prev.filter((item) => item.trackId !== lastRun.trackId)
+      );
+    } catch {
+      setRunFeedbackError('Не удалось сохранить RPE. Попробуйте ещё раз.');
+    } finally {
+      setRunFeedbackBusy(false);
+    }
+  };
+
+  const saveLastRunNote = async (clear = false) => {
+    if (!lastRun || runFeedbackBusy) return;
+    const text = clear ? '' : noteDraft.trim();
+    const existingRating = feedbackMap[lastRun.trackId]?.rating ?? null;
+    setRunFeedbackBusy(true);
+    setRunFeedbackError(null);
+    try {
+      await api.saveRunFeedback(lastRun.trackId, {
+        rating: existingRating,
+        runDate: lastRun.date,
+        note: text || null,
+      });
+      setFeedbackMap((prev) => ({
+        ...prev,
+        [lastRun.trackId]: {
+          rating: existingRating,
+          note: text || null,
+        },
+      }));
+      setRunAction(null);
+    } catch {
+      setRunFeedbackError('Не удалось сохранить заметку. Попробуйте ещё раз.');
+    } finally {
+      setRunFeedbackBusy(false);
     }
   };
 
@@ -981,10 +1063,112 @@ export default function HomeTestPage({
                       : ''}
                   </div>
                 )}
-                {pendingRpe.some((item) => item.trackId === lastRun.trackId) && (
-                  <div className="ht-run-pending">
-                    <AppIcon name="bolt" size={15} />
-                    RPE не проставлен — можно оценить выше
+                <div className="ht-run-actions">
+                  <button
+                    type="button"
+                    className={`ht-run-action${
+                      lastRating ? ' is-set' : ''
+                    }${
+                      !lastRating &&
+                      pendingRpe.some((item) => item.trackId === lastRun.trackId)
+                        ? ' is-pending'
+                        : ''
+                    }`}
+                    onClick={() => {
+                      setRunFeedbackError(null);
+                      setRunAction((prev) => (prev === 'rpe' ? null : 'rpe'));
+                    }}
+                  >
+                    <AppIcon name="speed" size={15} />
+                    <span>{lastRating ? `RPE ${lastRating}` : 'Оценить RPE'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`ht-run-action${lastNote ? ' is-set' : ''}`}
+                    onClick={() => {
+                      setRunFeedbackError(null);
+                      if (runAction === 'note') {
+                        setRunAction(null);
+                      } else {
+                        setNoteDraft(lastNote ?? '');
+                        setRunAction('note');
+                      }
+                    }}
+                  >
+                    <AppIcon name={lastNote ? 'edit_note' : 'add_comment'} size={15} />
+                    <span>{lastNote ? 'Заметка' : 'Добавить заметку'}</span>
+                  </button>
+                </div>
+                {lastNote && runAction !== 'note' && (
+                  <div className="ht-run-note">
+                    <AppIcon name="format_quote" size={14} />
+                    <span>{lastNote}</span>
+                  </div>
+                )}
+                {runAction === 'rpe' && (
+                  <div className="ht-run-panel">
+                    <div className="ht-run-panel-head">
+                      <b>RPE</b>
+                      <span>Насколько тяжело было? 1–10</span>
+                    </div>
+                    <div className="ht-run-scale" role="group" aria-label="RPE пробежки">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          disabled={runFeedbackBusy}
+                          className={lastRating === value ? 'is-on' : undefined}
+                          onClick={() => void rateLastRun(value)}
+                        >
+                          {value}
+                        </button>
+                      ))}
+                    </div>
+                    {runFeedbackError && (
+                      <span className="ht-error">{runFeedbackError}</span>
+                    )}
+                  </div>
+                )}
+                {runAction === 'note' && (
+                  <div className="ht-run-panel">
+                    <textarea
+                      value={noteDraft}
+                      onChange={(event) => setNoteDraft(event.target.value)}
+                      placeholder="Как прошла тренировка"
+                      rows={3}
+                      maxLength={500}
+                      aria-label="Заметка к пробежке"
+                    />
+                    <div className="ht-run-panel-actions">
+                      <Button
+                        size="small"
+                        disabled={runFeedbackBusy}
+                        onClick={() => void saveLastRunNote(false)}
+                      >
+                        {runFeedbackBusy ? 'Сохраняем…' : 'Сохранить'}
+                      </Button>
+                      <Button
+                        size="small"
+                        text
+                        onClick={() => setRunAction(null)}
+                      >
+                        Отмена
+                      </Button>
+                      {lastNote && (
+                        <Button
+                          size="small"
+                          text
+                          severity="danger"
+                          disabled={runFeedbackBusy}
+                          onClick={() => void saveLastRunNote(true)}
+                        >
+                          Удалить
+                        </Button>
+                      )}
+                    </div>
+                    {runFeedbackError && (
+                      <span className="ht-error">{runFeedbackError}</span>
+                    )}
                   </div>
                 )}
                 <div className="ht-card-foot">
@@ -1116,14 +1300,14 @@ export default function HomeTestPage({
                 <AppIcon name="monitoring" size={18} /> Сводка
               </h2>
               <div className="ht-period" role="group" aria-label="Период сводки">
-                {[30, 90, 180].map((value) => (
+                {[90, 180, 365].map((value) => (
                   <button
                     key={value}
                     type="button"
                     className={days === value ? 'is-active' : undefined}
                     onClick={() => setDays(value)}
                   >
-                    {value} дн
+                    {value === 365 ? 'год' : `${value} дн`}
                   </button>
                 ))}
               </div>
@@ -1191,30 +1375,48 @@ export default function HomeTestPage({
                       {trendText(summaryTrend.pacePct)}
                     </b>
                   </span>
-                  <span className="ht-soft">к прошлым {days} дн.</span>
+                  <span className="ht-soft">
+                    {days === 365 ? 'к прошлому году' : 'к прошлому периоду'}
+                  </span>
                 </div>
                 {weekly.length > 0 && (
-                  <div className="ht-bars" aria-label="Объём по неделям">
-                    {weekly.map((week, index) => (
-                      <span
-                        key={`${week.weekStart}-${index}`}
-                        className={`ht-bar${
-                          index === weekly.length - 1 ? ' is-current' : ''
-                        }`}
-                        title={`${fmtShort(week.weekStart)}: ${fmtNum(
-                          week.km
-                        )} км`}
-                      >
+                  <div className="ht-bars-wrap">
+                    <div className="ht-bars" aria-label="Объём по неделям">
+                      {weekly.map((week, index) => (
                         <span
-                          style={{
-                            height: `${Math.max(
-                              4,
-                              Math.round((week.km / maxWeekKm) * 100)
-                            )}%`,
-                          }}
-                        />
-                      </span>
-                    ))}
+                          key={`${week.weekStart}-${index}`}
+                          className={`ht-bar${
+                            index === weekly.length - 1 ? ' is-current' : ''
+                          }`}
+                          title={`${fmtShort(week.weekStart)}: ${fmtNum(
+                            week.km
+                          )} км`}
+                        >
+                          <span
+                            style={{
+                              height: `${Math.max(
+                                4,
+                                Math.round((week.km / maxWeekKm) * 100)
+                              )}%`,
+                            }}
+                          />
+                        </span>
+                      ))}
+                    </div>
+                    <div className="ht-bars-labels" aria-hidden="true">
+                      {weekly.map((week, index) => {
+                        const step = Math.max(1, Math.ceil(weekly.length / 6));
+                        const show =
+                          index === 0 ||
+                          index === weekly.length - 1 ||
+                          index % step === 0;
+                        return (
+                          <span key={`label-${week.weekStart}-${index}`}>
+                            {show ? fmtShort(week.weekStart) : ''}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
                 <div className="ht-card-foot">

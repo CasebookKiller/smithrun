@@ -27403,7 +27403,8 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   grid-template-areas:
     "today readiness"
     "last race"
-    "summary form";
+    "summary summary"
+    "form form";
   gap: 0.85rem;
   align-items: stretch;
 }
@@ -27817,6 +27818,23 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
 }
+.ht-summary .ht-stats b { font-size: 1.35rem; }
+.ht-summary .ht-bars-wrap { display: flex; flex-direction: column; gap: 0.22rem; }
+.ht-summary .ht-bars { height: 86px; gap: 0.28rem; }
+.ht-bars-labels {
+  display: flex;
+  gap: 0.28rem;
+  color: #7f889d;
+  font-size: 0.6rem;
+  line-height: 1.2;
+}
+.ht-bars-labels > span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
 .ht-stats > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .ht-stats b { color: #e7e9ee; font-size: 1.15rem; font-weight: 750; line-height: 1.15; }
 .ht-stats span { color: #7f889d; font-size: 0.68rem; }
@@ -27855,16 +27873,31 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
 .ht-bar.is-current > span { background: #e8a838; }
 
 /* Форма */
-.ht-form-tiles {
+.ht-form {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "tiles chart"
+    "foot foot";
+  align-items: start;
+  column-gap: 0.9rem;
+  row-gap: 0.6rem;
+}
+.ht-form > .ht-card-head { grid-area: head; }
+.ht-form > .ht-card-foot { grid-area: foot; }
+.ht-form > .ht-empty { grid-column: 1 / -1; }
+.ht-form-tiles {
+  grid-area: tiles;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 .ht-form-tiles > div {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  padding: 0.5rem 0.55rem;
+  padding: 0.45rem 0.6rem;
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -27873,7 +27906,10 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
 .ht-form-tiles span { color: #7f889d; font-size: 0.64rem; }
 .ht-form-tiles b { color: #f1c675; font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
 .ht-form-tiles small { color: #7f889d; font-size: 0.6rem; }
-.ht-form-chart { margin: 0 -0.1rem; }
+.ht-form-chart { grid-area: chart; min-width: 0; margin: 0; }
+.ht-form-chart .fitness-chart { padding: 0.55rem 0.65rem 0.45rem; gap: 0.28rem; }
+.ht-form-chart .fitness-chart-svg { height: 150px; }
+.ht-form-chart .fitness-legend { font-size: 0.66rem; }
 
 /* Второстепенное */
 .ht-more {
@@ -27934,10 +27970,14 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
     grid-template-areas:
       "today"
       "readiness"
-      "race"
       "last"
+      "race"
       "summary"
       "form";
+  }
+  .ht-form {
+    display: flex;
+    flex-direction: column;
   }
 }
 
@@ -27951,13 +27991,139 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .ht-action-side { align-items: flex-start; max-width: none; text-align: left; }
   .ht-action-links { flex-direction: row; gap: 0.8rem; }
   .ht-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ht-form-tiles { grid-template-columns: 1fr; }
+  .ht-form-tiles { display: grid; grid-template-columns: 1fr; }
   .ht-form-tiles > div { flex-direction: row; align-items: baseline; gap: 0.45rem; flex-wrap: wrap; }
   .ht-form-tiles b { font-size: 1.05rem; }
+  .ht-form-chart .fitness-chart-svg { height: 120px; }
   .ht-comps { grid-template-columns: 1fr; }
   .ht-run-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ht-more-grid { grid-template-columns: 1fr; }
   .ht-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ht-action-scale button { width: 34px; height: 34px; }
   .ht-testbar { font-size: 0.7rem; }
+}
+
+/* Последняя пробежка: RPE и заметка */
+.ht-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ht-run-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cad8;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.ht-run-action:hover {
+  border-color: rgba(232, 168, 56, 0.55);
+  color: #f1c675;
+}
+.ht-run-action.is-set {
+  border-color: rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.1);
+  color: #f1c675;
+}
+.ht-run-action.is-pending {
+  border-color: rgba(232, 168, 56, 0.65);
+  background: rgba(232, 168, 56, 0.14);
+  color: #f1c675;
+}
+.ht-run-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #aeb5c4;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.ht-run-note .app-icon { color: #8b93a7; flex: 0 0 auto; margin-top: 0.08rem; }
+.ht-run-note span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: pre-wrap;
+}
+.ht-run-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 13, 19, 0.45);
+}
+.ht-run-panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.ht-run-panel-head b { color: #e7e9ee; font-size: 0.78rem; }
+.ht-run-panel-head span { color: #8b93a7; font-size: 0.7rem; }
+.ht-run-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+.ht-run-scale button {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cad8;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.ht-run-scale button:hover:not(:disabled) {
+  border-color: #e8a838;
+  color: #f1c675;
+}
+.ht-run-scale button.is-on {
+  border-color: #e8a838;
+  background: #e8a838;
+  color: #171c26;
+  font-weight: 700;
+}
+.ht-run-scale button:disabled { opacity: 0.55; cursor: default; }
+.ht-run-panel textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 19, 27, 0.75);
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+.ht-run-panel textarea:focus {
+  outline: none;
+  border-color: rgba(232, 168, 56, 0.6);
+}
+.ht-run-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .ht-run-scale button { width: 34px; height: 34px; }
 }
