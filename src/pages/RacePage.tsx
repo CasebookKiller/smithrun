@@ -916,7 +916,7 @@ export default function RacePage({
         <div className="account-subtitle" style={{ marginTop: 0 }}>
           Время от старта
         </div>
-        <div className="race-step-row">
+        <div className="race-step-row is-five">
           <button
             type="button"
             className="race-step-btn is-coarse"
@@ -1293,7 +1293,7 @@ export default function RacePage({
                 </div>
                 <div className="race-target-group">
                   <span className="race-target-label">Минуты</span>
-                  <div className="race-step-row">
+                  <div className="race-step-row is-five">
                     <button
                       type="button"
                       className="race-step-btn is-coarse"

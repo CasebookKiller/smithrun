@@ -30370,3 +30370,33 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   text-transform: uppercase;
 }
 .race-target-controls .race-step-row { padding: 0.35rem 0.4rem; }
+
+
+/* Группировка −5/−1 и +1/+5: пары прижаты друг к другу */
+.race-hr-controls,
+.race-step-row.is-five {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.3rem;
+  justify-content: initial;
+}
+.race-hr-controls .race-hr-value,
+.race-step-row.is-five .race-step-value {
+  justify-self: center;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .race-hr-controls,
+  .race-step-row.is-five {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(64px, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.25rem;
+  }
+  .race-hr-controls .race-hr-step,
+  .race-step-row.is-five .race-step-btn {
+    width: 100%;
+    min-width: 0;
+    padding-left: 0.15rem;
+    padding-right: 0.15rem;
+  }
+}
