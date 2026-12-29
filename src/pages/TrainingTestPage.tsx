@@ -926,7 +926,9 @@ function RunsTestSection({
                           'Пробежка'}
                       </b>
                       {run.effort && (
-                        <span className="tt-badge">
+                        <span
+                          className={`tt-badge is-effort tt-effort--${run.effort}`}
+                        >
                           {EFFORT_LABELS[run.effort] ?? run.effort}
                         </span>
                       )}
