@@ -91,6 +91,13 @@ export default function RacePage({
 
   // Голосовое управление (Web Speech API) — в тестовом Штурмане.
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('smithrun_race_voice_enabled') !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [voiceListening, setVoiceListening] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [voiceMessage, setVoiceMessage] = useState<string | null>(null);
@@ -530,7 +537,7 @@ export default function RacePage({
   });
 
   const startVoice = () => {
-    if (!testMode) return;
+    if (!testMode || !voiceEnabled) return;
     const w = window as any;
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) {
@@ -603,6 +610,33 @@ export default function RacePage({
       recognitionRef.current.stop();
     } catch {
       /* уже остановлен */
+    }
+  };
+
+  const changeVoiceEnabled = (value: boolean) => {
+    setVoiceEnabled(value);
+    try {
+      localStorage.setItem('smithrun_race_voice_enabled', value ? '1' : '0');
+    } catch {
+      /* не критично */
+    }
+    if (!value) {
+      voiceFinalRef.current = '';
+      voiceTranscriptRef.current = '';
+      voiceHadErrorRef.current = true;
+      setVoiceListening(false);
+      setVoiceTranscript('');
+      setVoiceError(null);
+      setVoiceMessage(null);
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      if (recognition) {
+        try {
+          recognition.abort?.();
+        } catch {
+          /* уже остановлен */
+        }
+      }
     }
   };
 
@@ -968,62 +1002,86 @@ export default function RacePage({
               </div>
 
               {testMode && (
-                <div className="race-voice">
+                <div className={`race-voice${voiceEnabled ? '' : ' is-off'}`}>
                   <div className="race-voice-head">
                     <span className="race-voice-title">
                       <AppIcon name="mic" size={18} /> Голосовое управление
                     </span>
-                    {!voiceSupported && (
-                      <span className="race-voice-warn">
-                        Браузер не поддерживает распознавание речи
-                      </span>
-                    )}
-                  </div>
-                  <div className="race-voice-row">
-                    <button
-                      type="button"
-                      className={`race-voice-btn${
-                        voiceListening ? ' is-listening' : ''
-                      }`}
-                      disabled={!voiceSupported}
-                      onPointerDown={startVoice}
-                      onPointerUp={stopVoice}
-                      onPointerLeave={stopVoice}
-                      onPointerCancel={stopVoice}
-                      onContextMenu={(event) => event.preventDefault()}
-                    >
-                      <AppIcon
-                        name={voiceListening ? 'mic' : 'mic_none'}
-                        size={20}
+                    <label className="race-voice-switch">
+                      <span>{voiceEnabled ? 'Голос' : 'Вручную'}</span>
+                      <InputSwitch
+                        checked={voiceEnabled}
+                        onChange={(event) =>
+                          changeVoiceEnabled(Boolean(event.value))
+                        }
+                        aria-label="Голосовое управление"
                       />
-                      <span>
-                        {voiceListening ? 'Слушаю…' : 'Держите и говорите'}
-                      </span>
-                    </button>
-                    <div className="race-voice-status">
-                      {voiceTranscript ? (
-                        <b>«{voiceTranscript}»</b>
-                      ) : (
-                        <span>
-                          «Отметить километр», «пульс 145», «какой темп»,
-                          «прогноз финиша», «спроси ИИ», «помощь»
+                    </label>
+                  </div>
+                  {voiceEnabled ? (
+                    <>
+                      {!voiceSupported && (
+                        <span className="race-voice-warn">
+                          Браузер не поддерживает распознавание речи — работайте
+                          кнопками ниже.
                         </span>
                       )}
-                      {voiceMessage && (
-                        <span className="race-voice-message">
-                          {voiceMessage}
-                        </span>
-                      )}
-                      {voiceError && (
-                        <span className="race-voice-error">{voiceError}</span>
-                      )}
+                      <div className="race-voice-row">
+                        <button
+                          type="button"
+                          className={`race-voice-btn${
+                            voiceListening ? ' is-listening' : ''
+                          }`}
+                          disabled={!voiceSupported}
+                          onPointerDown={startVoice}
+                          onPointerUp={stopVoice}
+                          onPointerLeave={stopVoice}
+                          onPointerCancel={stopVoice}
+                          onContextMenu={(event) => event.preventDefault()}
+                        >
+                          <AppIcon
+                            name={voiceListening ? 'mic' : 'mic_none'}
+                            size={20}
+                          />
+                          <span>
+                            {voiceListening
+                              ? 'Слушаю…'
+                              : 'Держите и говорите'}
+                          </span>
+                        </button>
+                        <div className="race-voice-status">
+                          {voiceTranscript ? (
+                            <b>«{voiceTranscript}»</b>
+                          ) : (
+                            <span>
+                              «Отметить километр», «пульс 145», «какой темп»,
+                              «прогноз финиша», «спроси ИИ», «помощь»
+                            </span>
+                          )}
+                          {voiceMessage && (
+                            <span className="race-voice-message">
+                              {voiceMessage}
+                            </span>
+                          )}
+                          {voiceError && (
+                            <span className="race-voice-error">
+                              {voiceError}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="race-voice-hint">
+                        Голосовые команды работают через распознавание речи
+                        браузера. Микрофон включается только на время
+                        удержания кнопки.
+                      </div>
+                    </>
+                  ) : (
+                    <div className="race-voice-off">
+                      Голос выключен — управляйте отметками, ИИ и финишем
+                      кнопками ниже.
                     </div>
-                  </div>
-                  <div className="race-voice-hint">
-                    Голосовые команды работают через распознавание речи
-                    браузера. Микрофон включается только на время удержания
-                    кнопки.
-                  </div>
+                  )}
                 </div>
               )}
 
