@@ -888,9 +888,7 @@ export default function HomeTestPage({
                     rawLabel &&
                     rawLabel.toLowerCase() !== typeLabel.toLowerCase()
                       ? rawLabel
-                      : session.type === 'strength'
-                        ? 'Укрепление мышц и профилактика травм'
-                        : null;
+                      : null;
                   return (
                     <div
                       key={`${session.day}-${session.type}-${index}`}
