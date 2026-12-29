@@ -88,6 +88,14 @@ const EFFORT_LABELS: Record<string, string> = {
   race: 'забег',
 };
 
+const SESSION_ICONS: Record<string, string> = {
+  long: 'route',
+  quality: 'bolt',
+  easy: 'directions_run',
+  strength: 'fitness_center',
+  race: 'emoji_events',
+};
+
 const DAYS_KEY = 'smithrun_home_test_days';
 
 function fmtNum(value: number, digits = 1): string {
@@ -846,9 +854,6 @@ export default function HomeTestPage({
                     </button>
                   ))}
                 </div>
-                <span className="ht-week-click-hint">
-                  Нажмите на день, чтобы посмотреть тренировку
-                </span>
 
             {selectedDay && !selectedIsToday && (
               <div className="ht-selected-day">
@@ -867,41 +872,55 @@ export default function HomeTestPage({
                 )}
               </div>
             )}
+
             {selectedSessions.length > 0 ? (
-              <div className="ht-sessions">
+              <div className="ht-focus-list">
                 {selectedSessions.map((session, index) => (
                   <div
                     key={`${session.day}-${session.type}-${index}`}
-                    className={`ht-session is-${session.type}`}
+                    className={`ht-focus ht-focus--${session.type}`}
                   >
-                    <span className="ht-session-type">
-                      {TYPE_LABELS[session.type] ?? session.type}
-                    </span>
-                    {session.km != null && (
-                      <b className="ht-session-km">{km(Number(session.km))}</b>
-                    )}
-                    <span className="ht-session-desc">
-                      {session.label ??
-                        TYPE_LABELS[session.type] ??
-                        session.type}
-                    </span>
-                    {session.status === 'done' && (
-                      <span className="ht-done">
-                        <AppIcon name="check_circle" size={16} /> сделано
+                    <div className="ht-focus-head">
+                      <span className="ht-focus-type">
+                        <span className="ht-focus-icon">
+                          <AppIcon
+                            name={SESSION_ICONS[session.type] ?? 'sprint'}
+                            size={16}
+                          />
+                        </span>
+                        {TYPE_LABELS[session.type] ?? session.type}
                       </span>
-                    )}
-                    {session.status === 'missed' && (
-                      <span className="ht-missed">пропущено</span>
-                    )}
+                      {session.status === 'done' && (
+                        <span className="ht-done">
+                          <AppIcon name="check_circle" size={15} /> сделано
+                        </span>
+                      )}
+                      {session.status === 'missed' && (
+                        <span className="ht-missed">пропущено</span>
+                      )}
+                    </div>
+                    <div className="ht-focus-main">
+                      {session.km != null && (
+                        <b className="ht-focus-km">
+                          {shortKm(Number(session.km))}
+                          <small>км</small>
+                        </b>
+                      )}
+                      <span className="ht-focus-label">
+                        {session.label ??
+                          TYPE_LABELS[session.type] ??
+                          session.type}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="ht-rest">
-                <span className="ht-rest-icon">
-                  <AppIcon name="self_improvement" size={24} />
+              <div className="ht-focus ht-focus--rest">
+                <span className="ht-focus-rest-icon">
+                  <AppIcon name="self_improvement" size={26} />
                 </span>
-                <div>
+                <div className="ht-focus-rest-text">
                   <b>
                     {selectedIsToday
                       ? 'Сегодня отдых'

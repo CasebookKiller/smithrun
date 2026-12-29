@@ -30500,3 +30500,149 @@ button.ht-day:hover {
 .ht-today > .ht-week-click-hint {
   margin-top: 0.05rem;
 }
+
+/* Переработанный блок «Сегодня» на тестовой Главной */
+.ht-today {
+  background:
+    radial-gradient(460px 240px at 100% 0%, rgba(232, 168, 56, 0.11), transparent 70%),
+    rgba(23, 28, 39, 0.85);
+}
+.ht-today-head { align-items: flex-start; }
+.ht-today > .ht-week-strip {
+  margin-top: 0.15rem;
+  gap: 0.32rem;
+}
+.ht-today .ht-day {
+  min-height: 58px;
+  justify-content: center;
+  gap: 0.18rem;
+  padding: 0.35rem 0.1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+}
+.ht-today .ht-day-name { font-size: 0.68rem; font-weight: 600; }
+.ht-today .ht-day-km { font-size: 0.66rem; font-weight: 600; }
+.ht-today .ht-day.is-selected {
+  border-color: rgba(232, 168, 56, 0.8);
+  background: linear-gradient(180deg, rgba(232, 168, 56, 0.22), rgba(232, 168, 56, 0.09));
+  box-shadow: 0 0 0 1px rgba(232, 168, 56, 0.25), 0 4px 12px rgba(232, 168, 56, 0.08);
+}
+.ht-today .ht-day.is-selected .ht-day-name { color: #ffd27a; }
+.ht-focus-list { display: flex; flex-direction: column; gap: 0.45rem; }
+.ht-focus {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  overflow: hidden;
+}
+.ht-focus::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #4a6fa5;
+}
+.ht-focus--quality::before { background: #e8a838; }
+.ht-focus--long::before { background: #6b8e6b; }
+.ht-focus--race::before { background: #d9534f; }
+.ht-focus--strength::before { background: #8b6fa5; }
+.ht-focus--quality {
+  background: linear-gradient(135deg, rgba(232, 168, 56, 0.1), rgba(232, 168, 56, 0.02));
+}
+.ht-focus--long {
+  background: linear-gradient(135deg, rgba(107, 142, 107, 0.13), rgba(107, 142, 107, 0.02));
+}
+.ht-focus--race {
+  background: linear-gradient(135deg, rgba(217, 83, 79, 0.12), rgba(217, 83, 79, 0.02));
+}
+.ht-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ht-focus-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #c3cad8;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.ht-focus-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8a838;
+}
+.ht-focus-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ht-focus-km {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  color: #f1c675;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.ht-focus-km small {
+  color: #8b93a7;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ht-focus-label {
+  color: #e7e9ee;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.ht-focus--rest {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.022);
+}
+.ht-focus-rest-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: rgba(74, 111, 165, 0.15);
+  color: #8fb0e0;
+}
+.ht-focus-rest-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.ht-focus-rest-text b { color: #e7e9ee; font-size: 0.88rem; }
+.ht-focus-rest-text span { color: #aeb5c4; font-size: 0.75rem; line-height: 1.4; }
+@media (max-width: 760px) {
+  .ht-today .ht-day { min-height: 56px; }
+  .ht-focus { padding: 0.65rem 0.7rem; }
+  .ht-focus-km { font-size: 1.8rem; }
+}
