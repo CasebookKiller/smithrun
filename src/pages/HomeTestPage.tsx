@@ -1510,70 +1510,58 @@ export default function HomeTestPage({
           </article>
         </section>
 
-        <details className="ht-more">
-          <summary>
-            <span>
-              <AppIcon name="tune" size={18} /> Ещё показатели
-            </span>
+        <article className="ht-card ht-metrics-card">
+          <div className="ht-card-head">
+            <h2>
+              <AppIcon name="monitor_heart" size={18} /> Показатели
+            </h2>
             <span className="ht-soft">вес, пульс покоя, HRmax, сон</span>
-            <AppIcon name="expand_more" size={18} className="ht-more-chevron" />
-          </summary>
-          <div className="ht-more-body">
-            <div className="ht-more-card">
-              <h3>Метрики</h3>
-              <div className="ht-metrics">
-                <div>
-                  <span>Вес</span>
-                  <b>
-                    {bodyWeight ? `${fmtNum(bodyWeight.latest)} кг` : '—'}
-                  </b>
-                  <small>
-                    {bodyWeight?.year && bodyWeight.year.points >= 2
-                      ? `${bodyWeight.year.delta > 0 ? '+' : ''}${fmtNum(
-                          bodyWeight.year.delta
-                        )} кг с начала года`
-                      : ''}
-                  </small>
-                </div>
-                <div>
-                  <span>ЧСС покоя</span>
-                  <b>
-                    {bodyResting ? `${bodyResting.latest} уд/мин` : '—'}
-                  </b>
-                  <small>
-                    {bodyResting?.year && bodyResting.year.points >= 2
-                      ? `${bodyResting.year.delta > 0 ? '+' : ''}${fmtNum(
-                          bodyResting.year.delta
-                        )} с начала года`
-                      : ''}
-                  </small>
-                </div>
-                <div>
-                  <span>HRmax за год</span>
-                  <b>{summary?.hrMax?.observed ?? '—'}</b>
-                  <small>
-                    {summary?.hrMax?.tanaka != null
-                      ? `Танака ${summary.hrMax.tanaka}`
-                      : ''}
-                  </small>
-                </div>
-                <div>
-                  <span>Сон · 7 дней</span>
-                  <b>
-                    {sleep?.available
-                      ? fmtMinutes(sleep.week.avgDurationMin)
-                      : '—'}
-                  </b>
-                  <small>
-                    {sleep?.available && sleep.week.avgScore != null
-                      ? `оценка ${sleep.week.avgScore}`
-                      : ''}
-                  </small>
-                </div>
-              </div>
+          </div>
+          <div className="ht-metrics">
+            <div>
+              <span>Вес</span>
+              <b>{bodyWeight ? `${fmtNum(bodyWeight.latest)} кг` : '—'}</b>
+              <small>
+                {bodyWeight?.year && bodyWeight.year.points >= 2
+                  ? `${bodyWeight.year.delta > 0 ? '+' : ''}${fmtNum(
+                      bodyWeight.year.delta
+                    )} кг с начала года`
+                  : ''}
+              </small>
+            </div>
+            <div>
+              <span>ЧСС покоя</span>
+              <b>{bodyResting ? `${bodyResting.latest} уд/мин` : '—'}</b>
+              <small>
+                {bodyResting?.year && bodyResting.year.points >= 2
+                  ? `${bodyResting.year.delta > 0 ? '+' : ''}${fmtNum(
+                      bodyResting.year.delta
+                    )} с начала года`
+                  : ''}
+              </small>
+            </div>
+            <div>
+              <span>HRmax за год</span>
+              <b>{summary?.hrMax?.observed ?? '—'}</b>
+              <small>
+                {summary?.hrMax?.tanaka != null
+                  ? `Танака ${summary.hrMax.tanaka}`
+                  : ''}
+              </small>
+            </div>
+            <div>
+              <span>Сон · 7 дней</span>
+              <b>
+                {sleep?.available ? fmtMinutes(sleep.week.avgDurationMin) : '—'}
+              </b>
+              <small>
+                {sleep?.available && sleep.week.avgScore != null
+                  ? `оценка ${sleep.week.avgScore}`
+                  : ''}
+              </small>
             </div>
           </div>
-        </details>
+        </article>
 
         <section className="ht-notes-strip" aria-label="Записи и заметки">
           <span className="ht-notes-icon">
