@@ -526,6 +526,50 @@ export default function KnowledgePage({
     SEED?.beginner ?? []
   );
   const [relatedItems, setRelatedItems] = useState<KnowledgeItem[]>([]);
+  const [heroPool, setHeroPool] = useState<KnowledgeItem[]>(() =>
+    (seededList ?? []).filter((item) => item.cover_url).slice(0, 12)
+  );
+  const [heroOffset, setHeroOffset] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [heroFx, setHeroFx] = useState(false);
+
+  useEffect(() => {
+    if (slug || heroPool.length >= 4) return;
+    let alive = true;
+    api
+      .knowledgeList({ type: 'article', limit: 12 })
+      .then((res) => {
+        if (alive) {
+          setHeroPool(res.items.filter((item) => item.cover_url).slice(0, 12));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [slug, heroPool.length]);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setHeroFx(!reduced.matches);
+    sync();
+    reduced.addEventListener('change', sync);
+    return () => reduced.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!heroFx || heroPaused || heroPool.length < 4) return;
+    const timer = window.setInterval(
+      () => setHeroOffset((value) => (value + 1) % heroPool.length),
+      5200
+    );
+    return () => window.clearInterval(timer);
+  }, [heroFx, heroPaused, heroPool.length]);
+
+  const heroCards =
+    heroPool.length >= 3
+      ? [0, 1, 2].map((slot) => heroPool[(heroOffset + slot) % heroPool.length])
+      : [];
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -835,55 +879,80 @@ export default function KnowledgePage({
         ) : (
           <>
             <section className={`kn-hero${query.trim() ? ' is-compact' : ''}`}>
-              <div className="landing-kicker">Знания</div>
-              <h1>Бег по данным — простыми словами</h1>
-              {!query.trim() && (
-                <p className="kn-lead">
-                  Статьи, энциклопедия, личности тренеров и календарь забегов:
-                  как устроены тренировки, форма, прогноз и план — от первых
-                  5 км до марафона.
-                </p>
-              )}
-              <div className="knowledge-search kn-search">
-                <AppIcon name="search" size={19} />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Поиск по статьям, терминам, личностям и забегам"
-                  aria-label="Поиск по знаниям и забегам"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    aria-label="Очистить поиск"
-                    onClick={() => setQuery('')}
-                  >
-                    <AppIcon name="close" size={16} />
-                  </button>
+              <div className="kn-hero-copy">
+                <div className="landing-kicker">Знания</div>
+                <h1>Бег по данным — простыми словами</h1>
+                {!query.trim() && (
+                  <p className="kn-lead">
+                    Статьи, энциклопедия, личности тренеров и календарь забегов:
+                    как устроены тренировки, форма, прогноз и план — от первых
+                    5 км до марафона.
+                  </p>
+                )}
+                <div className="knowledge-search kn-search">
+                  <AppIcon name="search" size={19} />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Поиск по статьям, терминам, личностям и забегам"
+                    aria-label="Поиск по знаниям и забегам"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Очистить поиск"
+                      onClick={() => setQuery('')}
+                    >
+                      <AppIcon name="close" size={16} />
+                    </button>
+                  )}
+                </div>
+                {!query.trim() && (
+                  <>
+                    <div className="kn-topics">
+                      <span>Популярное:</span>
+                      {POPULAR_TOPICS.map((topic) => (
+                        <button
+                          key={topic}
+                          type="button"
+                          onClick={() => setQuery(topic)}
+                        >
+                          {topic}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="kn-pillars">
+                      <span><AppIcon name="article" size={15} /> Статьи</span>
+                      <span><AppIcon name="menu_book" size={15} /> Энциклопедия</span>
+                      <span><AppIcon name="group" size={15} /> Личности</span>
+                      <span><AppIcon name="emoji_events" size={15} /> Забеги</span>
+                    </div>
+                  </>
                 )}
               </div>
-              {!query.trim() && (
-                <>
-                  <div className="kn-topics">
-                    <span>Популярное:</span>
-                    {POPULAR_TOPICS.map((topic) => (
-                      <button
-                        key={topic}
-                        type="button"
-                        onClick={() => setQuery(topic)}
-                      >
-                        {topic}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="kn-pillars">
-                    <span><AppIcon name="article" size={15} /> Статьи</span>
-                    <span><AppIcon name="menu_book" size={15} /> Энциклопедия</span>
-                    <span><AppIcon name="group" size={15} /> Личности</span>
-                    <span><AppIcon name="emoji_events" size={15} /> Забеги</span>
-                  </div>
-                </>
+              {!query.trim() && heroCards.length === 3 && (
+                <div
+                  className="kn-hero-visual"
+                  onMouseEnter={() => setHeroPaused(true)}
+                  onMouseLeave={() => setHeroPaused(false)}
+                >
+                  {heroCards.map((item, slot) => (
+                    <a
+                      key={item.id}
+                      className={`kn-cover-card kn-cover-card--${slot + 1}`}
+                      href={learnPath(item.slug)}
+                    >
+                      <img
+                        key={item.cover_url}
+                        src={item.cover_url ?? ''}
+                        alt={item.title}
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </a>
+                  ))}
+                </div>
               )}
             </section>
 
