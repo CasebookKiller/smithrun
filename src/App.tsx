@@ -12,6 +12,7 @@ import VdotCalculatorPage from './pages/VdotCalculatorPage';
 import ForecastCalculatorPage from './pages/ForecastCalculatorPage';
 import HrZonesCalculatorPage from './pages/HrZonesCalculatorPage';
 import TimelinePage from './pages/TimelinePage';
+import HomeTestPage from './pages/HomeTestPage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
 import TrainingPage, { type TrainingTab } from './pages/TrainingPage';
@@ -56,6 +57,7 @@ import { useScrollEdgeFade } from './lib/useScrollEdgeFade';
 
 type View =
   | 'timeline'
+  | 'home-test'
   | 'account'
   | 'race'
   | 'prepare'
@@ -188,6 +190,7 @@ function viewFromHash(): View {
     return 'training';
   }
   if (window.location.hash === '#/plan') return 'plan';
+  if (window.location.hash.startsWith('#/home-test')) return 'home-test';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
   if (window.location.hash.startsWith('#/owner')) return 'owner';
@@ -1513,6 +1516,42 @@ export default function App() {
         onOpenPrepare={() => navigate('prepare')}
         onOpenRace={(raceId) => navigate('prepare', raceId)}
         onHome={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'home-test') {
+    return (
+      <HomeTestPage
+        user={user}
+        brand={brand}
+        onOpenCurrent={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
+        onOpenRace={() => navigate('race')}
+        onOpenPrepare={(raceId) => navigate('prepare', raceId)}
+        onOpenTraining={() => navigate('training')}
+        onOpenRuns={() => openTrainingTab('runs')}
+        onOpenPlan={() => {
+          setFocusTrainingCurrentWeek(true);
+          navigate('training');
+        }}
+        onOpenNotes={() => navigate('notes')}
+        onOpenFitness={
+          !proPlansEnabled ||
+          hasProAccess ||
+          user.role === 'owner' ||
+          user.role === 'admin'
+            ? () => openTrainingTab('fitness')
+            : undefined
+        }
+        onOpenTotals={
+          !proPlansEnabled ||
+          hasProAccess ||
+          user.role === 'owner' ||
+          user.role === 'admin'
+            ? () => openTrainingTab('totals')
+            : undefined
+        }
       />
     );
   }
