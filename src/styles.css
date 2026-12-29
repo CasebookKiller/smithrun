@@ -30802,3 +30802,29 @@ button.ht-day:hover {
     margin-top: 0;
   }
 }
+
+/* Готовность на десктопе: параметры в один столбец, заполняют карточку */
+@media (min-width: 901px) {
+  .ht-readiness > .ht-comps {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    flex: 1;
+    align-content: space-between;
+    margin-top: 0.1rem;
+  }
+  .ht-readiness .ht-comp {
+    gap: 0.28rem;
+  }
+  .ht-readiness .ht-comp-bar {
+    height: 6px;
+  }
+  .ht-readiness .ht-comp-head {
+    font-size: 0.74rem;
+  }
+  .ht-readiness .ht-comp-head b {
+    font-size: 0.76rem;
+  }
+  .ht-readiness .ht-comp-note {
+    font-size: 0.68rem;
+  }
+}
