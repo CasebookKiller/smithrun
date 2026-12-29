@@ -29863,3 +29863,109 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
     font-size: 0.96rem;
   }
 }
+
+/* Закреплённая панель быстрых действий на бегу (тестовый Штурман) */
+.race-test-main.race-has-quickbar {
+  padding-bottom: calc(8.5rem + var(--sr-safe-bottom));
+}
+.race-quickbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.55rem + var(--sr-safe-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+  width: min(680px, calc(100vw - 1.2rem));
+  padding: 0.45rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 19, 27, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+.race-quickbar-mark {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 62px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 13px;
+  border: 1px solid #e8a838;
+  background: #e8a838;
+  color: #171c26;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  touch-action: manipulation;
+}
+.race-quickbar-mark > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1.15;
+}
+.race-quickbar-mark b { font-size: 1rem; font-weight: 800; }
+.race-quickbar-mark small { font-size: 0.7rem; font-weight: 600; opacity: 0.78; }
+.race-quickbar-mark .app-icon { color: #171c26; flex: 0 0 auto; }
+.race-quickbar-mark:hover { background: #f1c675; border-color: #f1c675; }
+.race-quickbar-mark.is-undo {
+  border-color: rgba(232, 168, 56, 0.5);
+  background: rgba(232, 168, 56, 0.14);
+  color: #f1c675;
+}
+.race-quickbar-mark.is-undo .app-icon { color: #f1c675; }
+.race-quickbar-mark.is-undo small { opacity: 0.85; }
+.race-quickbar-mic {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 76px;
+  min-height: 62px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e7e9ee;
+  font: inherit;
+  font-size: 0.66rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.race-quickbar-mic.is-listening {
+  border-color: #ff8b8b;
+  background: rgba(224, 90, 90, 0.2);
+  color: #ffb3b3;
+}
+.race-quickbar-note {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 13px;
+  background: rgba(232, 168, 56, 0.1);
+  color: #f1c675;
+  font-size: 0.8rem;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .race-quickbar {
+    width: calc(100vw - 0.8rem);
+    bottom: calc(0.4rem + var(--sr-safe-bottom));
+    padding: 0.4rem;
+  }
+  .race-quickbar-mark { min-height: 68px; padding: 0.5rem 0.75rem; }
+  .race-quickbar-mark b { font-size: 1.02rem; }
+  .race-quickbar-mic { min-height: 68px; min-width: 70px; }
+}

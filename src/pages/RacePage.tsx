@@ -70,6 +70,7 @@ export default function RacePage({
   const [hours, setHours] = useState<number | null>(0);
   const [minutes, setMinutes] = useState<number | null>(0);
   const [hr, setHr] = useState<number | null>(120);
+  const [manualMarkTime, setManualMarkTime] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiEvery, setAiEvery] = useState<number>(5);
   const [aiBusy, setAiBusy] = useState(false);
@@ -272,22 +273,33 @@ export default function RacePage({
       setSplits([]);
       setAnalysis(null);
       setLastAiKm(0);
+      setManualMarkTime(false);
     } catch {
       setError('Не удалось начать забег');
     }
   };
 
-  const fix = async (force = false, overrideKm?: number) => {
+  const fix = async (
+    force = false,
+    override?: { km?: number; cumulativeSec?: number; hr?: number | null }
+  ) => {
     if (!session) return;
-    const effectiveKm = Math.max(overrideKm ?? km, lastKm + 1);
+    const effectiveKm = Math.max(override?.km ?? km, lastKm + 1);
     if (effectiveKm !== km) setKm(effectiveKm);
     if (effectiveKm <= 0) return;
-    const cumulative = (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
+    const cumulative =
+      override?.cumulativeSec ?? (hours ?? 0) * 3600 + (minutes ?? 0) * 60;
+    const recordedHr = override?.hr !== undefined ? override.hr : hr;
     const diff = cumulative - elapsed;
     if (!force && (diff < -180 || diff > 300)) {
       setPending({
         message: `Таймер ${fmt(elapsed)}, вводишь ${fmt(cumulative)}. Всё верно?`,
-        run: () => void fix(true, effectiveKm),
+        run: () =>
+          void fix(true, {
+            km: effectiveKm,
+            cumulativeSec: cumulative,
+            hr: recordedHr,
+          }),
       });
       return;
     }
@@ -312,7 +324,12 @@ export default function RacePage({
       if (!force && (pace < 150 || pace > 900 || deviates)) {
         setPending({
           message: `Темп ${fmt(pace)}/км отличается от ожидаемого ${fmt(targetPace)}/км. Зафиксировать?`,
-          run: () => void fix(true, effectiveKm),
+          run: () =>
+            void fix(true, {
+              km: effectiveKm,
+              cumulativeSec: cumulative,
+              hr: recordedHr,
+            }),
         });
         return;
       }
@@ -325,14 +342,19 @@ export default function RacePage({
         km: effectiveKm,
         cumulative_sec: cumulative,
         split_sec: null,
-        hr,
+        hr: recordedHr,
         note: null,
       },
     ]);
     try {
-      const res = await api.raceSplit(session.id, { km: effectiveKm, cumulativeSec: cumulative, hr });
+      const res = await api.raceSplit(session.id, {
+        km: effectiveKm,
+        cumulativeSec: cumulative,
+        hr: recordedHr,
+      });
       setSplits(res.splits);
       setAnalysis(res.analysis);
+      hapticPattern([12]);
       (window as any).Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
       const newLast = res.splits[res.splits.length - 1];
       if (newLast) {
@@ -347,11 +369,24 @@ export default function RacePage({
     } catch {
       const raw = localStorage.getItem(QUEUE_KEY);
       const queue = raw ? JSON.parse(raw) : [];
-      queue.push({ km: effectiveKm, cumulativeSec: cumulative, hr });
+      queue.push({ km: effectiveKm, cumulativeSec: cumulative, hr: recordedHr });
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
       setError('Нет связи — отметка сохранена локально');
     }
     setKm(effectiveKm + 1);
+    setManualMarkTime(false);
+  };
+
+  const quickCumulative = manualMarkTime
+    ? (hours ?? 0) * 3600 + (minutes ?? 0) * 60
+    : elapsed;
+
+  const quickMark = (overrideKm?: number) => {
+    void fix(false, {
+      km: overrideKm,
+      cumulativeSec: quickCumulative,
+      hr,
+    });
   };
 
   const startAiHold = () => {
@@ -708,16 +743,20 @@ export default function RacePage({
         if (targetKm > lastKm) {
           setKm(targetKm);
           setVoiceMessage(
-            `Отмечаю ${targetKm} км — проверьте время и пульс.`
+            `Отмечаю ${targetKm} км — время ${fmt(quickCumulative)}, пульс ${
+              hr ?? '—'
+            }.`
           );
-          void fix(false, targetKm);
+          quickMark(targetKm);
           return;
         }
       }
       setVoiceMessage(
-        `Отмечаю ${Math.max(km, lastKm + 1)} км — проверьте время и пульс.`
+        `Отмечаю ${Math.max(km, lastKm + 1)} км — время ${fmt(
+          quickCumulative
+        )}, пульс ${hr ?? '—'}.`
       );
-      void fix();
+      quickMark();
       return;
     }
     if (/(отмен|убери|удали)/.test(text)) {
@@ -797,7 +836,7 @@ export default function RacePage({
       <Wheel
         values={HOURS.filter((h) => h >= lastHour)}
         value={Math.max(hours ?? 0, lastHour)}
-        onChange={(v) => setHours(v)}
+        onChange={(v) => { setHours(v); setManualMarkTime(true); }}
         label="часы"
       />
       <Wheel
@@ -805,7 +844,7 @@ export default function RacePage({
           (m) => (Math.max(hours ?? 0, lastHour) > lastHour ? true : m >= lastMinute)
         )}
         value={Math.max(minutes ?? 0, (hours ?? 0) > lastHour ? 0 : lastMinute)}
-        onChange={(v) => setMinutes(v)}
+        onChange={(v) => { setMinutes(v); setManualMarkTime(true); }}
         label="минуты"
       />
     </div>
@@ -859,7 +898,11 @@ export default function RacePage({
         )}
       </header>
 
-      <main className={`timeline-main${testMode ? ' race-test-main' : ''}`}>
+      <main
+        className={`timeline-main${testMode ? ' race-test-main' : ''}${
+          testMode && session?.status === 'active' ? ' race-has-quickbar' : ''
+        }`}
+      >
         {testMode && (
           <div className="race-testbar">
             <span>
@@ -879,6 +922,7 @@ export default function RacePage({
             )}
           </div>
         )}
+        {(!testMode || !session) && (
         <section className="account-card race-assistant-intro">
           <div className="account-title">
             <AppIcon name="explore" size={18} /> Штурман — помощник на дистанции
@@ -891,6 +935,7 @@ export default function RacePage({
             темп, пульс и последние километры.
           </p>
         </section>
+        )}
         {error && <div className="timeline-error">{error}</div>}
 
         {!session ? (
@@ -1177,8 +1222,8 @@ export default function RacePage({
                 <div className="race-mark-preview">
                   <span>Следующая отметка</span>
                   <b>
-                    {Math.max(km, lastKm + 1)} км ·{' '}
-                    {fmt((hours ?? 0) * 3600 + (minutes ?? 0) * 60)} · пульс{' '}
+                    {Math.max(km, lastKm + 1)} км · {fmt(quickCumulative)}
+                    {manualMarkTime ? ' (вручную)' : ' (таймер)'} · пульс{' '}
                     {hr ?? '—'}
                   </b>
                 </div>
@@ -1245,7 +1290,7 @@ export default function RacePage({
                     <span>Отменить · {undoSec}с</span>
                   </Button>
                 ) : testMode ? (
-                  <Button onClick={() => void fix()}>
+                  <Button onClick={() => quickMark()}>
                     <AppIcon name="flag" size={18} />
                     <span>Отметить {Math.max(km, lastKm + 1)} км</span>
                   </Button>
@@ -1364,6 +1409,58 @@ export default function RacePage({
           </>
         )}
       </main>
+      {testMode && session && session.status === 'active' && (
+        <div className="race-quickbar" role="region" aria-label="Быстрые действия">
+          {pending ? (
+            <div className="race-quickbar-note">
+              Подтвердите отметку в карточке выше
+            </div>
+          ) : undoId ? (
+            <button
+              type="button"
+              className="race-quickbar-mark is-undo"
+              onClick={() => void undoLast()}
+            >
+              <AppIcon name="undo" size={22} />
+              <span>
+                <b>Отменить отметку</b>
+                <small>{undoSec} с</small>
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="race-quickbar-mark"
+              onClick={() => quickMark()}
+            >
+              <AppIcon name="flag" size={22} />
+              <span>
+                <b>Отметить {Math.max(km, lastKm + 1)} км</b>
+                <small>
+                  {fmt(quickCumulative)} · пульс {hr ?? '—'}
+                </small>
+              </span>
+            </button>
+          )}
+          {voiceEnabled && voiceSupported && (
+            <button
+              type="button"
+              className={`race-quickbar-mic${
+                voiceListening ? ' is-listening' : ''
+              }`}
+              aria-label="Голосовая команда"
+              onPointerDown={startVoice}
+              onPointerUp={stopVoice}
+              onPointerLeave={stopVoice}
+              onPointerCancel={stopVoice}
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              <AppIcon name={voiceListening ? 'mic' : 'mic_none'} size={22} />
+              <span>{voiceListening ? 'Слушаю…' : 'Голос'}</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
