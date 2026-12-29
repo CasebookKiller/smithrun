@@ -118,6 +118,13 @@ function trendClass(value: number | null): string {
   return value > 0 ? 'is-up' : 'is-down';
 }
 
+function tsbColor(tsb: number): string {
+  if (tsb >= 10) return '#7bd88f';
+  if (tsb >= -10) return '#a9b0c0';
+  if (tsb >= -25) return '#f1c675';
+  return '#ff8a8a';
+}
+
 function dayKeyFor(date: Date): DayKey {
   const weekday = date.getDay();
   return weekday === 0 ? 'sun' : DAY_KEYS[weekday - 1];
@@ -1455,18 +1462,22 @@ export default function HomeTestPage({
                 <div className="ht-form-tiles">
                   <div>
                     <span>Форма · CTL</span>
-                    <b>{fmtNum(load.current.ctl)}</b>
+                    <b style={{ color: '#f1c675' }}>{fmtNum(load.current.ctl)}</b>
                     <small>42 дня</small>
                   </div>
                   <div>
                     <span>Усталость · ATL</span>
-                    <b>{fmtNum(load.current.atl)}</b>
+                    <b style={{ color: '#7fb3ff' }}>{fmtNum(load.current.atl)}</b>
                     <small>7 дней</small>
                   </div>
                   <div>
                     <span>Баланс · TSB</span>
-                    <b>{signed(load.current.tsb)}</b>
-                    <small>свежесть — усталость</small>
+                    <b style={{ color: tsbColor(load.current.tsb) }}>
+                      {signed(load.current.tsb)}
+                    </b>
+                    <small>
+                      {load.current.status?.label ?? 'свежесть — усталость'}
+                    </small>
                   </div>
                 </div>
                 {load.series.length > 1 && (

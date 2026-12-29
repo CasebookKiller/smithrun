@@ -18500,7 +18500,7 @@ html.max-miniapp .knowledge-page {
 }
 
 .fitness-tile:nth-child(2) .fitness-tile-value {
-  color: #9bc2ff;
+  color: #7fb3ff;
 }
 
 .fitness-tile:nth-child(3) .fitness-tile-value {
@@ -30441,3 +30441,8 @@ button.ht-day:hover {
 @media (max-width: 760px) {
   button.ht-day { min-height: 54px; }
 }
+
+
+/* Цвета плиток формы как линии графика: CTL золотой, ATL синий */
+.ht-form-tiles > div:nth-child(1) b { color: #f1c675; }
+.ht-form-tiles > div:nth-child(2) b { color: #7fb3ff; }
