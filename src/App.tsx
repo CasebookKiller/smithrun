@@ -15,6 +15,7 @@ import TimelinePage from './pages/TimelinePage';
 import HomeTestPage from './pages/HomeTestPage';
 import NotesTestPage from './pages/NotesTestPage';
 import TrainingTestPage from './pages/TrainingTestPage';
+import RacesTestPage from './pages/RacesTestPage';
 import PreparePage from './pages/PreparePage';
 import GlobalPlanPage from './pages/GlobalPlanPage';
 import TrainingPage, { type TrainingTab } from './pages/TrainingPage';
@@ -68,6 +69,7 @@ type View =
   | 'plan'
   | 'notes'
   | 'notes-test'
+  | 'races-test'
   | 'owner'
   | 'methodology'
   | 'year'
@@ -196,6 +198,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/plan') return 'plan';
   if (window.location.hash.startsWith('#/home-test')) return 'home-test';
   if (window.location.hash.startsWith('#/training-test')) return 'training-test';
+  if (window.location.hash.startsWith('#/races-test')) return 'races-test';
   if (window.location.hash === '#/notes-test') return 'notes-test';
   if (window.location.hash === '#/notes') return 'notes';
   if (/^#\/year(?:\/|$)/.test(window.location.hash)) return 'year';
@@ -1598,6 +1601,21 @@ export default function App() {
       <NotesPage
         onBack={() => navigate('timeline')}
         onLogout={logout}
+        onHome={() => navigate('timeline')}
+      />
+    );
+  }
+
+  if (view === 'races-test') {
+    return (
+      <RacesTestPage
+        brand={brand}
+        ultraProfilesEnabled={ultraProfilesEnabled}
+        proPlansEnabled={proPlansEnabled}
+        onOpenCurrent={() => navigate('prepare')}
+        onBack={() => navigate('timeline')}
+        onOpenAccount={() => navigate('account')}
+        onOpenTraining={() => navigate('training')}
         onHome={() => navigate('timeline')}
       />
     );

@@ -671,7 +671,7 @@ function newForm(): FormState {
   };
 }
 
-function ReadinessBlock({
+export function ReadinessBlock({
   data,
   brand,
   autoOpenPlan = false,
