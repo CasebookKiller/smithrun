@@ -20,6 +20,7 @@ const REST_ENDPOINTS: Array<{
   { method: 'GET', path: '/api/v1/activities', scope: 'read:activities', description: 'Список пробежек: нагрузки, темп, пульс, GAP, наличие потоков' },
   { method: 'GET', path: '/api/v1/activities/:id', scope: 'read:activities', description: 'Пробежка целиком: сводка, аналитика, интервалы, оценка плана' },
   { method: 'GET', path: '/api/v1/activities/:id/streams', scope: 'read:activities', description: 'Секундные потоки (прореженные): пульс, скорость, высота, GPS' },
+  { method: 'GET', path: '/api/v1/recap-routes', scope: 'read:activities', description: 'GPS-маршруты за год и манифест для рендера «Маршрутов года» на устройстве пользователя' },
   { method: 'GET', path: '/api/v1/fitness', scope: 'read:fitness', description: 'CTL/ATL/TSB/rampRate по дням, пороги и последние пробежки' },
   { method: 'GET', path: '/api/v1/fitness/projection', scope: 'read:fitness', description: 'Прогноз формы по запланированным тренировкам и на дату старта' },
   { method: 'GET', path: '/api/v1/records', scope: 'read:fitness', description: 'Рекорды по длительности: 5/10/20/30/60 минут' },
@@ -61,6 +62,7 @@ const MCP_TOOLS = [
   'get_form_projection',
   'list_activities',
   'get_activity',
+  'get_recap_routes',
   'get_activity_streams',
   'get_wellness',
   'get_totals',
@@ -85,6 +87,7 @@ const MCP_PROMPTS = [
   ['review_week', 'разбор недели: план, форма, выводы и совет'],
   ['build_plan', 'сборка плана подготовки к старту'],
   ['adapt_plan', 'адаптация плана под болезнь, поездку или усталость'],
+  ['render_routes_video_local', 'локальный рендер «Маршрутов года» на устройстве пользователя'],
 ];
 
 const MCP_RESOURCES = [
@@ -212,6 +215,18 @@ export default function DevelopersPage({
               </tbody>
             </table>
           </div>
+
+          <h2 id="routes">Маршруты года на своих ресурсах</h2>
+          <p>
+            Для рендера «Маршрутов года» на устройстве пользователя сервер
+            отдаёт только манифест: <code>GET /api/v1/recap-routes?year=2026</code>{' '}
+            или MCP-tool <code>get_recap_routes</code>. Внутри — полилинии
+            маршрутов, локации и районы, границы, сводка года и блок{' '}
+            <code>render</code> с версией сцены <code>route-globe</code> и
+            форматами. Видео рендерится локально (Chrome + ffmpeg или своим
+            скриптом), сервер задачи рендера не создаёт.
+          </p>
+          <pre className="dev-code" tabIndex={0}><code>{`curl -H "Authorization: Bearer smr_pat_…" \\\n  "https://api.smthrun.ru/api/v1/recap-routes?year=2026"`}</code></pre>
 
           <h2>MCP-сервер</h2>
           <p>
