@@ -30337,3 +30337,16 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   .race-step-btn.is-fine { font-size: 0.84rem; }
   .race-step-value { min-width: 66px; font-size: 1.28rem; }
 }
+
+
+.race-step-reset {
+  align-self: flex-start;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  color: #f1c675;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}

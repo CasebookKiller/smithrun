@@ -935,6 +935,19 @@ export default function RacePage({
             +5
           </button>
         </div>
+        {manualMarkTime && (
+          <button
+            type="button"
+            className="race-step-reset"
+            onClick={() => {
+              setManualMarkTime(false);
+              setHours(Math.floor(elapsed / 3600));
+              setMinutes(Math.floor((elapsed % 3600) / 60));
+            }}
+          >
+            Вернуть время по таймеру
+          </button>
+        )}
         <span className="race-step-hint">
           Кнопки меняют время в минутах; при +/−1 точность до минуты. Быстрая
           отметка без правок берёт точное время таймера.
