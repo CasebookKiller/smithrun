@@ -29829,3 +29829,37 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   background: rgba(232, 168, 56, 0.14);
   color: #f1c675;
 }
+
+/* Крупный переключатель полей отметки в тестовом Штурмане */
+.race-mark-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 58px;
+  padding: 0.85rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e7e9ee;
+}
+.race-mark-fold > summary::after {
+  content: 'expand_more';
+  float: none;
+  margin-left: auto;
+  font-family: 'Material Symbols Outlined';
+  font-size: 24px;
+  line-height: 1;
+  color: #e8a838;
+  transition: transform 0.2s ease;
+}
+.race-mark-fold[open] > summary::after { transform: rotate(180deg); }
+.race-mark-fold[open] > summary {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+@media (max-width: 760px) {
+  .race-mark-fold > summary {
+    min-height: 64px;
+    padding: 0.95rem 0.85rem;
+    font-size: 0.96rem;
+  }
+}
