@@ -277,6 +277,10 @@ export default function HomeTestPage({
   const [runFeedbackBusy, setRunFeedbackBusy] = useState(false);
   const [runFeedbackError, setRunFeedbackError] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [selectedDayKey, setSelectedDayKey] = useState<string>(() => {
+    const jsDay = new Date().getDay();
+    return jsDay === 0 ? 'sun' : DAY_KEYS[jsDay - 1];
+  });
 
   const [morningOpen, setMorningOpen] = useState(false);
   const [morningBusy, setMorningBusy] = useState(false);
@@ -423,7 +427,10 @@ export default function HomeTestPage({
   }, [currentWeek, today]);
 
   const todayDay = weekDays.find((day) => day.isToday) ?? null;
-  const todaySessions = todayDay?.sessions ?? [];
+  const selectedDay =
+    weekDays.find((day) => day.key === selectedDayKey) ?? todayDay;
+  const selectedSessions = selectedDay?.sessions ?? [];
+  const selectedIsToday = selectedDay?.isToday === true;
   const nextWorkoutDay =
     weekDays.find((day) => day.date > today && day.sessions.length > 0) ??
     null;
@@ -778,9 +785,26 @@ export default function HomeTestPage({
               )}
             </div>
 
-            {todaySessions.length > 0 ? (
+            {selectedDay && !selectedIsToday && (
+              <div className="ht-selected-day">
+                <span>
+                  План на {DAY_LABELS[selectedDay.key]},{' '}
+                  {fmtShort(selectedDay.date)}
+                </span>
+                {todayDay && (
+                  <button
+                    type="button"
+                    className="ht-link"
+                    onClick={() => setSelectedDayKey(todayDay.key)}
+                  >
+                    Сегодня
+                  </button>
+                )}
+              </div>
+            )}
+            {selectedSessions.length > 0 ? (
               <div className="ht-sessions">
-                {todaySessions.map((session, index) => (
+                {selectedSessions.map((session, index) => (
                   <div
                     key={`${session.day}-${session.type}-${index}`}
                     className={`ht-session is-${session.type}`}
@@ -813,8 +837,16 @@ export default function HomeTestPage({
                   <AppIcon name="self_improvement" size={24} />
                 </span>
                 <div>
-                  <b>Сегодня отдых</b>
-                  {nextWorkoutDay && nextWorkoutDay.sessions[0] ? (
+                  <b>
+                    {selectedIsToday
+                      ? 'Сегодня отдых'
+                      : `Отдых · ${DAY_LABELS[selectedDay?.key ?? 'mon']}, ${fmtShort(
+                          selectedDay?.date ?? today
+                        )}`}
+                  </b>
+                  {selectedIsToday &&
+                  nextWorkoutDay &&
+                  nextWorkoutDay.sessions[0] ? (
                     <span>
                       Следующая: {DAY_LABELS[nextWorkoutDay.key]},{' '}
                       {fmtShort(nextWorkoutDay.date)} —{' '}
@@ -825,8 +857,10 @@ export default function HomeTestPage({
                         ? ` · ${nextWorkoutDay.sessions[0].label}`
                         : ''}
                     </span>
-                  ) : (
+                  ) : selectedIsToday ? (
                     <span>По плану на этой неделе тренировок нет</span>
+                  ) : (
+                    <span>В этот день тренировок по плану нет</span>
                   )}
                 </div>
               </div>
@@ -836,9 +870,14 @@ export default function HomeTestPage({
               <>
                 <div className="ht-week-strip" aria-label="Тренировки недели">
                   {weekDays.map((day) => (
-                    <div
+                    <button
+                      type="button"
                       key={day.key}
-                      className={`ht-day${day.isToday ? ' is-today' : ''}${
+                      aria-pressed={selectedDay?.key === day.key}
+                      onClick={() => setSelectedDayKey(day.key)}
+                      className={`ht-day${
+                        day.isToday ? ' is-today' : ''
+                      }${selectedDay?.key === day.key ? ' is-selected' : ''}${
                         day.done ? ' is-done' : ''
                       }${day.missed ? ' is-missed' : ''}${
                         day.sessions.length > 0 ? ' has-work' : ''
@@ -887,9 +926,12 @@ export default function HomeTestPage({
                           ? shortKm(Number(day.sessions[0].km))
                           : ''}
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
+                <span className="ht-week-click-hint">
+                  Нажмите на день, чтобы посмотреть тренировку
+                </span>
                 <div className="ht-week-foot">
                   <div className="ht-week-progress">
                     <span>
