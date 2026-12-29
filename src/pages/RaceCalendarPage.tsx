@@ -3,7 +3,7 @@
 // Публичный календарь предстоящих забегов: только события, одобренные
 // владельцем в редакционном кабинете.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api, type PublicRaceItem } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -67,6 +67,26 @@ export default function RaceCalendarPage({
       alive = false;
     };
   }, []);
+
+  const refresh = useCallback(() => {
+    api
+      .raceCalendarUpcoming({ limit: 200 })
+      .then((res) => setItems(res.items))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const onFocus = () => refresh();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [refresh]);
 
   useSeo({
     title: `Календарь забегов России — ${brand}`,

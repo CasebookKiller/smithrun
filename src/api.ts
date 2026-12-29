@@ -283,6 +283,21 @@ export interface PublicRaceItem {
   verified_at: string | null;
 }
 
+export interface KnowledgeSearchItem extends KnowledgeItem {
+  snippet?: string | null;
+  rank?: number;
+}
+
+export interface KnowledgeSearchResult {
+  ok: true;
+  query: string;
+  items: KnowledgeSearchItem[];
+  groups: Record<KnowledgeType, KnowledgeSearchItem[]>;
+  races: PublicRaceItem[];
+  total: number;
+}
+
+
 export interface Tag {
   id: string;
   name: string;
@@ -5106,12 +5121,14 @@ export const api = {
   },
   async knowledgeList(params: {
     type?: KnowledgeType;
+    rubric?: string;
     tag?: string;
     q?: string;
     limit?: number;
   } = {}) {
     const query = new URLSearchParams();
     if (params.type) query.set('type', params.type);
+    if (params.rubric) query.set('rubric', params.rubric);
     if (params.tag) query.set('tag', params.tag);
     if (params.q) query.set('q', params.q);
     if (params.limit) query.set('limit', String(params.limit));
@@ -5119,6 +5136,10 @@ export const api = {
     return request<{ ok: true; items: KnowledgeItem[] }>(
       `/knowledge${suffix ? `?${suffix}` : ''}`
     );
+  },
+  async knowledgeSearch(q: string, limit = 120) {
+    const query = new URLSearchParams({ q, limit: String(limit) });
+    return request<KnowledgeSearchResult>(`/knowledge/search?${query.toString()}`);
   },
   async knowledgeEntry(slug: string) {
     return request<{ ok: true; item: KnowledgeItem }>(

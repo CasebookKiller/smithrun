@@ -26975,3 +26975,159 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
 @media (max-width: 520px) {
   .dev-usecases { grid-template-columns: 1fr; }
 }
+
+/* /learn: лендинговая шапка, подборки и единый поиск по публикациям */
+.kn-list-page .knowledge-main { max-width: 1040px; }
+.kn-hero {
+  padding: 1.2rem 1.2rem 1rem;
+  margin-bottom: 0.9rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(520px 260px at 88% 0%, rgba(232, 168, 56, 0.13), transparent 70%),
+    radial-gradient(420px 240px at 0% 100%, rgba(74, 140, 255, 0.09), transparent 70%),
+    rgba(23, 28, 39, 0.72);
+}
+.kn-hero.is-compact { padding: 0.85rem 1rem 0.7rem; }
+.kn-hero h1 {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.kn-lead {
+  margin: 0.65rem 0 0;
+  max-width: 44rem;
+  color: #b3bac9;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.kn-search { margin: 0.9rem 0 0; max-width: 720px; background: rgba(10, 13, 19, 0.55); }
+.kn-hero.is-compact .kn-search { margin-top: 0.6rem; }
+.kn-topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  margin-top: 0.7rem;
+  color: #8b93a7;
+  font-size: 0.72rem;
+}
+.kn-topics button {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3c8d4;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.kn-topics button:hover { color: #e8a838; border-color: rgba(232, 168, 56, 0.4); }
+.kn-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+  margin-top: 0.75rem;
+}
+.kn-pillars span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: #aeb5c4;
+  font-size: 0.7rem;
+}
+.kn-pillars .app-icon { color: #e8a838; }
+.kn-beginner {
+  margin: 0.2rem 0 1.2rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 168, 56, 0.18);
+  background: rgba(232, 168, 56, 0.035);
+}
+.kn-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.kn-section-head h2 { margin: 0.2rem 0 0; font-size: 1.05rem; }
+.kn-section-head > span { color: #8b93a7; font-size: 0.72rem; }
+.kn-beginner-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kn-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.kn-list-head .knowledge-tabs { flex-wrap: wrap; }
+.kn-count { color: #8b93a7; font-size: 0.72rem; }
+.knowledge-races-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none !important;
+}
+.kn-search-status { color: #aeb5c4; font-size: 0.8rem; margin-bottom: 0.7rem; }
+.kn-search-status b { color: #e8a838; }
+.kn-result-group { margin-bottom: 1.2rem; }
+.kn-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.kn-result-head h2 { margin: 0; font-size: 1rem; }
+.kn-result-head span { color: #8b93a7; font-size: 0.72rem; }
+.kn-mark { background: rgba(232, 168, 56, 0.22); color: #f1c675; border-radius: 3px; padding: 0 0.12em; }
+.kn-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: #aeb5c4;
+  font-size: 0.82rem;
+}
+.kn-empty b { color: #e7e9ee; font-size: 0.9rem; }
+.kn-race-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.kn-race-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(23, 28, 38, 0.85);
+  color: #aeb5c4;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-decoration: none !important;
+}
+.kn-race-card:hover { border-color: rgba(232, 168, 56, 0.35); }
+.kn-race-card b { color: #e7e9ee; font-size: 0.84rem; }
+.kn-race-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.kn-race-date { color: #e8a838; font-size: 0.72rem; }
+.kn-race-meta { color: #c3c8d4; font-size: 0.74rem; }
+.kn-race-dist { color: #8b93a7; font-size: 0.7rem; }
+.kn-race-note { color: #8b93a7; font-size: 0.72rem; font-style: italic; }
+.kn-cta { margin-top: 1.4rem; }
+@media (max-width: 760px) {
+  .kn-beginner-grid, .kn-race-grid { grid-template-columns: 1fr; }
+  .kn-hero { padding: 1rem; }
+}

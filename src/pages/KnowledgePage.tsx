@@ -6,7 +6,10 @@ import { Button } from 'primereact/button';
 import {
   api,
   type KnowledgeItem,
+  type KnowledgeSearchItem,
+  type KnowledgeSearchResult,
   type KnowledgeType,
+  type PublicRaceItem,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import ChartFigure from '../components/ChartFigure';
@@ -25,6 +28,121 @@ const TABS: Array<{ key: KnowledgeType; label: string }> = [
   { key: 'person', label: 'Личности' },
   { key: 'event', label: 'События' },
 ];
+
+const TYPE_LABELS: Record<KnowledgeType, string> = {
+  article: 'Статьи',
+  term: 'Энциклопедия',
+  person: 'Личности',
+  event: 'События',
+};
+
+const POPULAR_TOPICS = [
+  'марафон',
+  'план',
+  'прогноз',
+  'пульс',
+  'восстановление',
+  'основы',
+];
+
+function Highlight({ text, query }: { text: string; query?: string }) {
+  const q = (query ?? '').trim();
+  if (!q) return <>{text}</>;
+  const lower = text.toLowerCase();
+  const needle = q.toLowerCase();
+  const parts: React.ReactNode[] = [];
+  let start = 0;
+  let index = lower.indexOf(needle);
+  let key = 0;
+  while (index >= 0) {
+    if (index > start) parts.push(text.slice(start, index));
+    parts.push(
+      <mark key={`m-${key++}`} className="kn-mark">
+        {text.slice(index, index + needle.length)}
+      </mark>
+    );
+    start = index + needle.length;
+    index = lower.indexOf(needle, start);
+  }
+  if (start < text.length) parts.push(text.slice(start));
+  return <>{parts}</>;
+}
+
+function KnowledgeCard({
+  item,
+  query,
+}: {
+  item: KnowledgeSearchItem;
+  query?: string;
+}) {
+  const excerpt = item.snippet || item.excerpt || '';
+  return (
+    <a className="knowledge-card" href={learnPath(item.slug)}>
+      {item.cover_url && <img src={item.cover_url} alt="" loading="lazy" />}
+      <span className="knowledge-card-type">
+        {item.type === 'article'
+          ? 'статья'
+          : item.type === 'term'
+            ? 'термин'
+            : item.type === 'person'
+              ? 'личность'
+              : 'событие'}
+      </span>
+      <b>
+        <Highlight text={item.title} query={query} />
+      </b>
+      {excerpt && (
+        <span>
+          {query ? <Highlight text={excerpt} query={query} /> : renderInline(excerpt)}
+        </span>
+      )}
+    </a>
+  );
+}
+
+function RaceResultCard({
+  race,
+  query,
+}: {
+  race: PublicRaceItem;
+  query?: string;
+}) {
+  const place = [race.city, race.region].filter(Boolean).join(', ');
+  const content = (
+    <>
+      <span className="kn-race-top">
+        <span className="knowledge-card-type">забег</span>
+        <span className="kn-race-date">{fmtDay(race.date)}</span>
+      </span>
+      <b>
+        <Highlight text={race.title} query={query} />
+      </b>
+      {place && (
+        <span className="kn-race-meta">
+          <Highlight text={place} query={query} />
+        </span>
+      )}
+      {race.distances && (
+        <span className="kn-race-dist">
+          <Highlight text={race.distances} query={query} />
+        </span>
+      )}
+      {race.editor_note && <span className="kn-race-note">{race.editor_note}</span>}
+    </>
+  );
+  if (race.url) {
+    return (
+      <a className="kn-race-card" href={race.url} target="_blank" rel="noreferrer">
+        {content}
+      </a>
+    );
+  }
+  return (
+    <a className="kn-race-card" href={withBase('/races')}>
+      {content}
+    </a>
+  );
+}
 
 interface KnowledgeSeed {
   entry?: KnowledgeItem;
@@ -385,6 +503,10 @@ export default function KnowledgePage({
     slug ? !seededEntry : !seededList
   );
   const [error, setError] = useState(false);
+  const [searchResult, setSearchResult] = useState<KnowledgeSearchResult | null>(
+    null
+  );
+  const [beginnerItems, setBeginnerItems] = useState<KnowledgeItem[]>([]);
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -411,24 +533,43 @@ export default function KnowledgePage({
     const q = query.trim();
     if (!q && SEED?.items && SEED.listType === tab) {
       setItems(SEED.items);
+      setSearchResult(null);
       setLoading(false);
       return;
     }
     setLoading(true);
     const timer = window.setTimeout(
       () => {
-        api
-          .knowledgeList(
-            q.length >= 2 ? { q, limit: 200 } : { type: tab, limit: 200 }
-          )
-          .then((res) => setItems(res.items))
-          .catch(() => setError(true))
-          .finally(() => setLoading(false));
+        if (q.length >= 2) {
+          api
+            .knowledgeSearch(q)
+            .then((res) => {
+              setSearchResult(res);
+              setItems([]);
+            })
+            .catch(() => setError(true))
+            .finally(() => setLoading(false));
+        } else {
+          setSearchResult(null);
+          api
+            .knowledgeList({ type: tab, limit: 200 })
+            .then((res) => setItems(res.items))
+            .catch(() => setError(true))
+            .finally(() => setLoading(false));
+        }
       },
-      q.length >= 2 ? 250 : 0
+      q.length >= 2 ? 220 : 0
     );
     return () => window.clearTimeout(timer);
   }, [slug, tab, query]);
+
+  useEffect(() => {
+    if (slug) return;
+    api
+      .knowledgeList({ rubric: 'beginner', limit: 6 })
+      .then((res) => setBeginnerItems(res.items))
+      .catch(() => undefined);
+  }, [slug]);
 
   const seoPath = slug
     ? `/learn/${slug}`
@@ -436,10 +577,12 @@ export default function KnowledgePage({
 
   const seoTitle = entry
     ? `${entry.title} — ${brand}`
-    : `Статьи и энциклопедия — ${brand}`;
+    : query.trim().length >= 2
+      ? `Поиск: ${query.trim()} — ${brand}`
+      : `Знания о беге: статьи, энциклопедия, личности и забеги — ${brand}`;
   const seoDescription =
     mathToPlain(entry?.excerpt ?? '') ||
-    'Статьи и энциклопедия о беге: методика тренировок, термины и разборы.';
+    'Статьи, энциклопедия, личности тренеров и календарь забегов: методика тренировок, форма, прогноз и план — простыми словами.';
 
   const goBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -553,7 +696,7 @@ export default function KnowledgePage({
   });
 
   return (
-    <div className="knowledge-page">
+    <div className={`knowledge-page${slug ? '' : ' kn-list-page'}`}>
       <PublicHeader brand={brand} authenticated={authenticated} onLogin={onLogin} onBack={onBack} />
 
       <main className="knowledge-main">
@@ -615,93 +758,215 @@ export default function KnowledgePage({
           )
         ) : (
           <>
-            <div className="knowledge-head">
-              <div>
-                <div className="landing-kicker">Знания</div>
-                <h1>Статьи и энциклопедия</h1>
-              </div>
-
-            </div>
-
-            <div className="knowledge-search">
-              <AppIcon name="search" size={18} />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Поиск по статьям и терминам"
-                aria-label="Поиск по знаниям"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Очистить поиск"
-                  onClick={() => setQuery('')}
-                >
-                  <AppIcon name="close" size={16} />
-                </button>
+            <section className={`kn-hero${query.trim() ? ' is-compact' : ''}`}>
+              <div className="landing-kicker">Знания</div>
+              <h1>Бег по данным — простыми словами</h1>
+              {!query.trim() && (
+                <p className="kn-lead">
+                  Статьи, энциклопедия, личности тренеров и календарь забегов:
+                  как устроены тренировки, форма, прогноз и план — от первых
+                  5 км до марафона.
+                </p>
               )}
-            </div>
+              <div className="knowledge-search kn-search">
+                <AppIcon name="search" size={19} />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Поиск по статьям, терминам, личностям и забегам"
+                  aria-label="Поиск по знаниям и забегам"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Очистить поиск"
+                    onClick={() => setQuery('')}
+                  >
+                    <AppIcon name="close" size={16} />
+                  </button>
+                )}
+              </div>
+              {!query.trim() && (
+                <>
+                  <div className="kn-topics">
+                    <span>Популярное:</span>
+                    {POPULAR_TOPICS.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => setQuery(topic)}
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="kn-pillars">
+                    <span><AppIcon name="article" size={15} /> Статьи</span>
+                    <span><AppIcon name="menu_book" size={15} /> Энциклопедия</span>
+                    <span><AppIcon name="group" size={15} /> Личности</span>
+                    <span><AppIcon name="emoji_events" size={15} /> Забеги</span>
+                  </div>
+                </>
+              )}
+            </section>
 
             {query.trim().length >= 2 ? (
-              <div className="knowledge-search-result">
-                {loading
-                  ? 'Ищем…'
-                  : `Найдено: ${items.length}`}
-              </div>
-            ) : (
-              <div className="prep-tabs knowledge-tabs">
-              {TABS.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setTab(item.key);
-                    window.history.replaceState(
-                      null,
-                      '',
-                      withBase(`/learn?type=${item.key}`)
-                    );
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-              </div>
-            )}
-
-            {loading ? (
-              <div className="landing-empty"><LogoSpinner />Загружаем…</div>
-            ) : error ? (
-              <div className="landing-empty">Не удалось загрузить материалы.</div>
-            ) : items.length === 0 ? (
-              <div className="landing-empty">Пока пусто — материалы скоро появятся.</div>
-            ) : (
-              <div className="knowledge-grid">
-                {items.map((item) => (
-                  <a
-                    className="knowledge-card"
-                    href={learnPath(item.slug)}
-                    key={item.id}
-                  >
-                    {item.cover_url && (
-                      <img src={item.cover_url} alt="" loading="lazy" />
+              <section className="kn-search-section">
+                {loading ? (
+                  <div className="landing-empty">
+                    <LogoSpinner /> Ищем по всем публикациям…
+                  </div>
+                ) : error ? (
+                  <div className="landing-empty">
+                    Не удалось выполнить поиск. Попробуйте позже.
+                  </div>
+                ) : searchResult && searchResult.total === 0 ? (
+                  <div className="kn-empty">
+                    <b>По запросу «{query.trim()}» ничего не найдено</b>
+                    <span>Попробуйте другое слово или выберите тему:</span>
+                    <div className="kn-topics">
+                      {POPULAR_TOPICS.map((topic) => (
+                        <button
+                          key={topic}
+                          type="button"
+                          onClick={() => setQuery(topic)}
+                        >
+                          {topic}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : searchResult ? (
+                  <>
+                    <div className="kn-search-status">
+                      Найдено <b>{searchResult.total}</b> по запросу «
+                      {searchResult.query}»
+                    </div>
+                    {(['article', 'term', 'person', 'event'] as const).map(
+                      (type) => {
+                        const list = searchResult.groups[type] ?? [];
+                        if (list.length === 0) return null;
+                        return (
+                          <div className="kn-result-group" key={type}>
+                            <div className="kn-result-head">
+                              <h2>{TYPE_LABELS[type]}</h2>
+                              <span>{list.length}</span>
+                            </div>
+                            <div className="knowledge-grid">
+                              {list.map((item) => (
+                                <KnowledgeCard
+                                  key={item.id}
+                                  item={item}
+                                  query={searchResult.query}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      }
                     )}
-                    <span className="knowledge-card-type">
-                      {item.type === 'article'
-                        ? 'статья'
-                        : item.type === 'term'
-                          ? 'термин'
-                          : item.type === 'person'
-                            ? 'личность'
-                            : 'событие'}
+                    {searchResult.races.length > 0 && (
+                      <div className="kn-result-group">
+                        <div className="kn-result-head">
+                          <h2>Забеги</h2>
+                          <span>{searchResult.races.length}</span>
+                        </div>
+                        <div className="kn-race-grid">
+                          {searchResult.races.map((race) => (
+                            <RaceResultCard
+                              key={race.id}
+                              race={race}
+                              query={searchResult.query}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : null}
+              </section>
+            ) : (
+              <>
+                {beginnerItems.length > 0 && (
+                  <section className="kn-beginner">
+                    <div className="kn-section-head">
+                      <div>
+                        <div className="landing-kicker">С чего начать</div>
+                        <h2>Новичкам</h2>
+                      </div>
+                      <span>Короткие материалы для старта</span>
+                    </div>
+                    <div className="knowledge-grid kn-beginner-grid">
+                      {beginnerItems.map((item) => (
+                        <KnowledgeCard key={item.id} item={item} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <div className="kn-list-head">
+                  <div className="prep-tabs knowledge-tabs">
+                    {TABS.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className={`prep-tab${tab === item.key ? ' is-active' : ''}`}
+                        onClick={() => {
+                          setTab(item.key);
+                          window.history.replaceState(
+                            null,
+                            '',
+                            withBase(`/learn?type=${item.key}`)
+                          );
+                        }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                    <a
+                      className="prep-tab knowledge-races-link"
+                      href={withBase('/races')}
+                    >
+                      Забеги
+                    </a>
+                  </div>
+                  {!loading && !error && (
+                    <span className="kn-count">{items.length} материалов</span>
+                  )}
+                </div>
+
+                {loading ? (
+                  <div className="landing-empty">
+                    <LogoSpinner /> Загружаем…
+                  </div>
+                ) : error ? (
+                  <div className="landing-empty">
+                    Не удалось загрузить материалы.
+                  </div>
+                ) : items.length === 0 ? (
+                  <div className="landing-empty">
+                    Пока пусто — материалы скоро появятся.
+                  </div>
+                ) : (
+                  <div className="knowledge-grid">
+                    {items.map((item) => (
+                      <KnowledgeCard key={item.id} item={item} />
+                    ))}
+                  </div>
+                )}
+
+                {!authenticated && (
+                  <div className="knowledge-cta kn-cta">
+                    <b>Хочешь план и прогноз под свой старт?</b>
+                    <span>
+                      Войди — и получи оценку формы, план подготовки и календарь
+                      выполнения.
                     </span>
-                    <b>{item.title}</b>
-                    {item.excerpt && <span>{renderInline(item.excerpt)}</span>}
-                  </a>
-                ))}
-              </div>
+                    <Button onClick={onLogin}>Войти</Button>
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
@@ -710,8 +975,9 @@ export default function KnowledgePage({
       <footer className="landing-footer">
         <span>{brand} · знания</span>
         <ChannelLinks />
-        <a href={learnPath()}>Статьи</a>
-        <a href={learnPath()}>Энциклопедия</a>
+        <a href={learnPath(null, 'article')}>Статьи</a>
+        <a href={learnPath(null, 'term')}>Энциклопедия</a>
+        <a href={withBase('/races')}>Забеги</a>
         <a href={withBase('/calculators/pace')}>Калькулятор темпа</a>
         <a href={withBase('/calculators/vdot')}>VDOT-калькулятор</a>
         <a href={withBase('/calculators/forecast')}>Прогноз времени</a>
