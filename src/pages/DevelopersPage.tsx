@@ -311,47 +311,131 @@ export default function DevelopersPage({
 
       <main className="knowledge-main">
         <article className="knowledge-entry dev-entry">
-          <section className="dev-hero" id="quickstart">
-            <div className="landing-kicker">Разработчикам</div>
-            <h1>API и MCP для агентов</h1>
-            <p className="dev-lead">
-              СмитРан отдаёт тренировочные данные через REST API v1 и
-              MCP-сервер. Подключите агента к OpenCode, Claude Code, Cursor или
-              Claude Desktop — он сможет читать форму, прогноз и план,
-              записывать заметки и wellness, а «Маршруты года» собрать
-              локально на вашем компьютере.
-            </p>
-            <div className="dev-hero-actions">
-              <a
-                className="p-button p-component dev-hero-btn"
-                href={tokenHref}
-                onClick={goToken}
-              >
-                <AppIcon name="key" size={17} />
-                <span>Создать токен</span>
-              </a>
-              <a
-                className="p-button p-component p-button-outlined dev-hero-btn"
-                href="https://api.smthrun.ru/openapi.json"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <AppIcon name="description" size={17} />
-                <span>OpenAPI-спецификация</span>
-              </a>
+          <section className="dev-landing-hero" id="top">
+            <div className="dev-landing-copy">
+              <div className="landing-kicker">Разработчикам и агентам</div>
+              <h1>Подключи ИИ-агента к СмитРан — и собери своё</h1>
+              <p className="dev-lead">
+                Спроси агента о форме, плане и стартах, собери свой дашборд или
+                приложение, а «Маршруты года» отрендери на своём компьютере.
+                Всё через REST API v1 и MCP-сервер — без своего бэкенда и без
+                нагрузки на наши серверы.
+              </p>
+              <div className="dev-hero-actions">
+                <a
+                  className="p-button p-component dev-hero-btn"
+                  href={tokenHref}
+                  onClick={goToken}
+                >
+                  <AppIcon name="key" size={17} />
+                  <span>Создать токен</span>
+                </a>
+                <a
+                  className="p-button p-component p-button-outlined dev-hero-btn"
+                  href="#mcp"
+                >
+                  <AppIcon name="hub" size={17} />
+                  <span>Подключить MCP</span>
+                </a>
+              </div>
+              <div className="dev-hero-stats">
+                <span><b>{REST_ENDPOINTS.length}</b> REST-методов</span>
+                <span><b>{MCP_TOOLS.length}</b> MCP-инструментов</span>
+                <span><b>{MCP_PROMPTS.length}</b> готовых промпта</span>
+                <span><b>OpenCode</b> · Claude · Cursor</span>
+              </div>
             </div>
+            <div className="dev-hero-visual" aria-hidden="true">
+              <div className="dev-chat-card">
+                <div className="dev-chat-top">
+                  <span className="dev-chat-dot" />
+                  opencode · smithrun MCP
+                </div>
+                <div className="dev-chat-bubble dev-chat-bubble--user">
+                  Какая у меня форма и что делать на этой неделе?
+                </div>
+                <div className="dev-chat-bubble dev-chat-bubble--bot">
+                  <code>get_athlete_context</code>
+                  <span>CTL 58 · TSB +4 · план: интервалы 6×800</span>
+                </div>
+                <div className="dev-chat-tools">
+                  <span>get_marathon_shape</span>
+                  <span>get_plan</span>
+                  <span>get_recap_routes</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="dev-landing-section">
+            <div className="dev-section-head">
+              <div className="landing-kicker">Что можно сделать</div>
+              <h2>Не просто документация — повод построить своё</h2>
+            </div>
+            <div className="dev-usecases">
+              <article className="dev-usecase">
+                <span className="dev-usecase-icon"><AppIcon name="chat" size={22} /></span>
+                <b>Спросить агента</b>
+                <p>Форма, прогноз, план на неделю, разбор пробежки — обычными словами в OpenCode, Claude Code или Cursor.</p>
+              </article>
+              <article className="dev-usecase">
+                <span className="dev-usecase-icon"><AppIcon name="query_stats" size={22} /></span>
+                <b>Свой дашборд</b>
+                <p>Забери пробежки, нагрузку и wellness в свой проект или заметки — данные уже структурированы.</p>
+              </article>
+              <article className="dev-usecase">
+                <span className="dev-usecase-icon"><AppIcon name="movie" size={22} /></span>
+                <b>Маршруты года локально</b>
+                <p>Манифест с GPS-маршрутами и сценой route-globe — рендер ролика на твоём Chrome и ffmpeg.</p>
+              </article>
+              <article className="dev-usecase">
+                <span className="dev-usecase-icon"><AppIcon name="desktop_windows" size={22} /></span>
+                <b>Своё приложение</b>
+                <p>От API-запроса до собственного desktop-приложения на Electron.js — с общим кодом и входом через токен.</p>
+              </article>
+            </div>
+          </section>
+
+          <section className="dev-landing-section">
+            <div className="dev-section-head">
+              <div className="landing-kicker">Как начать</div>
+              <h2>Три шага до первого ответа агента</h2>
+            </div>
+            <div className="dev-start-steps">
+              <a className="dev-start-step" href={tokenHref} onClick={goToken}>
+                <span className="dev-start-n">01</span>
+                <b>Создайте токен</b>
+                <span>В Аккаунте → API и MCP для агентов. Он показывается один раз.</span>
+              </a>
+              <a className="dev-start-step" href="#mcp">
+                <span className="dev-start-n">02</span>
+                <b>Подключите MCP</b>
+                <span>Скопируйте готовый конфиг для OpenCode, Claude Code, Cursor или Claude Desktop.</span>
+              </a>
+              <div className="dev-start-step">
+                <span className="dev-start-n">03</span>
+                <b>Спросите агента</b>
+                <span>Например: «Посмотри мою форму и составь план на неделю».</span>
+              </div>
+            </div>
+          </section>
+
+          <div className="dev-docs-head" id="docs">
+            <div className="landing-kicker">Документация</div>
+            <h2>Подключение и справочник</h2>
             <nav className="dev-toc" aria-label="Разделы документации">
               <a href="#quickstart">Быстрый старт</a>
               <a href="#auth">Авторизация</a>
               <a href="#rest">REST API</a>
-              <a href="#routes">Маршруты года</a>
               <a href="#mcp">MCP</a>
+              <a href="#routes">Маршруты года</a>
+              <a href="#calendar">Календарь</a>
               <a href="#faq">FAQ</a>
             </nav>
-          </section>
+          </div>
 
           <div className="knowledge-body dev-body">
-            <div className="dev-callout">
+            <div className="dev-callout" id="quickstart">
               <b>Быстрый старт</b>
               <ol>
                 <li>
@@ -500,27 +584,6 @@ export default function DevelopersPage({
               </div>
             </details>
 
-            <h2 id="routes">Маршруты года на своих ресурсах</h2>
-            <p>
-              Для рендера «Маршрутов года» на устройстве пользователя сервер
-              отдаёт только манифест: <code>GET /api/v1/recap-routes?year=2026</code>{' '}
-              или MCP-инструмент <code>get_recap_routes</code>. Внутри —
-              полилинии маршрутов, локации и районы, границы, сводка года и
-              блок <code>render</code> с версией сцены{' '}
-              <code>route-globe</code> и форматами. Видео рендерится локально
-              (Chrome + ffmpeg или своим скриптом), сервер задачу рендера не
-              создаёт.
-            </p>
-            <DevCode
-              label="Манифест Маршрутов года"
-              code={`curl -H "Authorization: Bearer smr_pat_…" \\
-  "https://api.smthrun.ru/api/v1/recap-routes?year=2026"`}
-            />
-            <p className="dev-muted">
-              Готовый пример: <a href={withBase('/marshruty')}>страница «Маршруты года»</a>.
-              Доступно круглый год, не зависит от окна сборки на сайте.
-            </p>
-
             <h2 id="mcp">MCP-сервер</h2>
             <p>
               Streamable HTTP, JSON-RPC 2.0, авторизация тем же Bearer-токеном:
@@ -588,6 +651,27 @@ export default function DevelopersPage({
                 </div>
               ))}
             </div>
+
+            <h2 id="routes">Маршруты года на своих ресурсах</h2>
+            <p>
+              Для рендера «Маршрутов года» на устройстве пользователя сервер
+              отдаёт только манифест: <code>GET /api/v1/recap-routes?year=2026</code>{' '}
+              или MCP-инструмент <code>get_recap_routes</code>. Внутри —
+              полилинии маршрутов, локации и районы, границы, сводка года и
+              блок <code>render</code> с версией сцены{' '}
+              <code>route-globe</code> и форматами. Видео рендерится локально
+              (Chrome + ffmpeg или своим скриптом), сервер задачу рендера не
+              создаёт.
+            </p>
+            <DevCode
+              label="Манифест Маршрутов года"
+              code={`curl -H "Authorization: Bearer smr_pat_…" \\
+  "https://api.smthrun.ru/api/v1/recap-routes?year=2026"`}
+            />
+            <p className="dev-muted">
+              Готовый пример: <a href={withBase('/marshruty')}>страница «Маршруты года»</a>.
+              Доступно круглый год, не зависит от окна сборки на сайте.
+            </p>
 
             <h2 id="calendar">Календарь тренировок (.ics)</h2>
             <p>
