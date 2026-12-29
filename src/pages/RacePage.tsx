@@ -15,6 +15,8 @@ import { useSlideConfirm } from '../lib/useSlideConfirm';
 interface Props {
   onBack: () => void;
   testMode?: boolean;
+  showTestBar?: boolean;
+  noindex?: boolean;
   onOpenCurrent?: () => void;
 }
 
@@ -48,6 +50,8 @@ function fmt(sec: number | null): string {
 export default function RacePage({
   onBack,
   testMode = false,
+  showTestBar = false,
+  noindex = false,
   onOpenCurrent,
 }: Props) {
   const [session, setSession] = useState<RaceSession | null>(null);
@@ -120,6 +124,25 @@ export default function RacePage({
     const w = window as any;
     setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
   }, []);
+
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
 
   const flushQueue = useCallback(async (id: string) => {
     try {
@@ -1124,7 +1147,7 @@ export default function RacePage({
           testMode && session?.status === 'active' ? ' race-has-quickbar' : ''
         }`}
       >
-        {testMode && (
+        {testMode && showTestBar && (
           <div className="race-testbar">
             <span>
               <b>Новый Штурман · прототип</b>

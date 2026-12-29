@@ -63,7 +63,7 @@ type View =
   | 'home-test'
   | 'account'
   | 'race'
-  | 'race-test'
+  | 'race-v1'
   | 'prepare'
   | 'training'
   | 'training-test'
@@ -188,7 +188,15 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
   if (window.location.hash.startsWith('#/account')) return 'account';
-  if (window.location.hash.startsWith('#/race-test')) return 'race-test';
+  if (window.location.hash.startsWith('#/race-test')) {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}#/race`
+    );
+    return 'race';
+  }
+  if (window.location.hash === '#/race-v1') return 'race-v1';
   if (window.location.hash === '#/race') return 'race';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (
@@ -1474,18 +1482,12 @@ export default function App() {
     );
   }
 
-  if (view === 'race-test') {
-    return (
-      <RacePage
-        onBack={() => navigate('timeline')}
-        testMode
-        onOpenCurrent={() => navigate('race')}
-      />
-    );
+  if (view === 'race-v1') {
+    return <RacePage onBack={() => navigate('timeline')} noindex />;
   }
 
   if (view === 'race') {
-    return <RacePage onBack={() => navigate('timeline')} />;
+    return <RacePage onBack={() => navigate('timeline')} testMode />;
   }
 
   if (view === 'year') {
