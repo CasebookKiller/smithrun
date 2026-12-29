@@ -88,6 +88,25 @@ export default function YearRecapPage({
           <>
             <YearStorySlides recap={recap} isOwner={isOwner} />
 
+            <section className="account-card year-card-extra">
+              <div className="account-card-head">
+                <span className="account-title">
+                  <AppIcon name="calendar_month" size={20} /> Ещё один формат
+                </span>
+              </div>
+              <div className="account-hint">
+                Если нужна классическая карточка года со столбиками по месяцам
+                или хитмэпом — она открывается в формате 9:16, 4:5, 1:1 и
+                1.91:1.
+              </div>
+              <div className="account-actions">
+                <Button outlined onClick={() => setCardOpen(true)}>
+                  <AppIcon name="calendar_month" size={17} />
+                  <span>Карточка года</span>
+                </Button>
+              </div>
+            </section>
+
             {routesWindow.active && routesWindow.year === recap.year && (
               <section className="account-card routes-year-promo">
                 <div className="account-card-head">
@@ -116,25 +135,6 @@ export default function YearRecapPage({
                 </div>
               </section>
             )}
-
-            <section className="account-card year-card-extra">
-              <div className="account-card-head">
-                <span className="account-title">
-                  <AppIcon name="calendar_month" size={20} /> Ещё один формат
-                </span>
-              </div>
-              <div className="account-hint">
-                Если нужна классическая карточка года со столбиками по месяцам
-                или хитмэпом — она открывается в формате 9:16, 4:5, 1:1 и
-                1.91:1.
-              </div>
-              <div className="account-actions">
-                <Button outlined onClick={() => setCardOpen(true)}>
-                  <AppIcon name="calendar_month" size={17} />
-                  <span>Карточка года</span>
-                </Button>
-              </div>
-            </section>
           </>
         )}
       </main>
