@@ -31797,3 +31797,98 @@ button.ht-day:hover {
 .account-test .account-test-field .p-password input {
   width: 100%;
 }
+
+/* План: в списке дней вместо нижних полосок — вертикальный столбик
+   «план (рамка цвета фазы) / факт (золотистая заливка)». */
+.plan-day::before {
+  display: none;
+}
+.plan-day-content {
+  padding-bottom: 0.42rem;
+}
+.plan-day-meter {
+  position: relative;
+  flex: 0 0 16px;
+  align-self: center;
+  width: 16px;
+  height: 58px;
+  overflow: visible;
+}
+.plan-day-meter-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+}
+.plan-day-meter-plan {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--type-color);
+  border-radius: 4px 4px 2px 2px;
+  pointer-events: none;
+}
+.plan-day-meter-fact {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 7px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #ffd166 0%, #f5b83d 60%, #df9a22 100%);
+  box-shadow: 0 0 0 1px rgba(18, 22, 31, 0.55);
+  pointer-events: none;
+  z-index: 1;
+}
+.plan-day-meter-fact.is-over {
+  box-shadow:
+    0 0 0 1px rgba(18, 22, 31, 0.55),
+    0 0 7px rgba(245, 184, 61, 0.65);
+}
+@media (max-width: 640px) {
+  .plan-day-meter {
+    flex-basis: 14px;
+    width: 14px;
+    height: 52px;
+  }
+  .plan-day-meter-track {
+    height: 36px;
+  }
+  .plan-day-meter-fact {
+    width: 6px;
+  }
+}
+
+/* План и факт по неделям: подписи недель отдельной строкой ровно между
+   столбцами и лентой дней, с одинаковыми колонками и отступами. */
+.plan-board-overview .plan-overview-bars {
+  height: 63px;
+  padding-bottom: 0;
+}
+.plan-overview-labels {
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  margin: 5px 0;
+  height: 12px;
+  align-items: center;
+  justify-items: center;
+  font-size: 9px;
+  line-height: 12px;
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+.plan-overview-labels span {
+  width: 12px;
+  text-align: center;
+}
+.plan-overview-labels span.is-active {
+  color: #ffd27a;
+  font-weight: 700;
+}
+.plan-board-overview .plan-overview-days {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

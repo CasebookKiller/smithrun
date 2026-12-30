@@ -232,7 +232,6 @@ export default function PlanBoard({
     current?.week ?? plan.weeks[0]?.week ?? null
   );
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
-  const [scale, setScale] = useState<'week' | 'plan'>('week');
   const stripRef = useRef<HTMLDivElement>(null);
   const [readyOpen, setReadyOpen] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(() => {
@@ -242,21 +241,6 @@ export default function PlanBoard({
       return null;
     }
   });
-
-  const planMaxKm = useMemo(
-    () =>
-      Math.max(
-        1,
-        ...plan.weeks.flatMap((week) =>
-          sessionsFor(week)
-            .filter((session) => session.type !== 'race')
-            .map((session) =>
-              Math.max(session.km ?? 0, session.actualKm ?? 0)
-            )
-        )
-      ),
-    [plan]
-  );
 
   useEffect(() => {
     if (current) setSelectedWeek(current.week);
@@ -453,25 +437,8 @@ export default function PlanBoard({
             Пропущенные
           </button>
         </div>
-        <div className="plan-board-scale">
-          <span>Шкала</span>
-          <button
-            type="button"
-            className={scale === 'week' ? 'is-on' : undefined}
-            onClick={() => setScale('week')}
-          >
-            неделя
-          </button>
-          <button
-            type="button"
-            className={scale === 'plan' ? 'is-on' : undefined}
-            onClick={() => setScale('plan')}
-          >
-            план
-          </button>
-        </div>
       </div>
-      <div className="plan-overview" aria-label="План и факт по неделям">
+      <div className="plan-overview plan-board-overview" aria-label="План и факт по неделям">
         <div className="plan-overview-head">
           <span>План и факт по неделям</span>
           <span className="plan-overview-legend">
@@ -544,10 +511,27 @@ export default function PlanBoard({
                     }}
                   />
                 )}
-                {week.week % 4 === 0 && <em>{week.week}</em>}
               </button>
             );
           })}
+        </div>
+        <div
+          className="plan-overview-labels"
+          style={{
+            gridTemplateColumns: `repeat(${plan.weeks.length}, 12px)`,
+          }}
+          aria-hidden="true"
+        >
+          {plan.weeks.map((week) => (
+            <span
+              key={`lbl-${week.startDate}`}
+              className={
+                week.week === selectedWeek ? 'is-active' : undefined
+              }
+            >
+              {week.week % 4 === 0 ? week.week : ''}
+            </span>
+          ))}
         </div>
         <div
           className="plan-overview-days"
@@ -760,15 +744,6 @@ export default function PlanBoard({
         if (filter === 'missed' && !days.some((day) => day.status === 'missed')) {
           return null;
         }
-        const maxKm =
-          scale === 'plan'
-            ? planMaxKm
-            : Math.max(
-                1,
-                ...days.map((day) =>
-                  Math.max(day.km ?? 0, day.actualKm ?? 0)
-                )
-              );
         const planned = week.km;
         const actual = days.reduce(
           (sum, day) => sum + (day.actualKm ?? 0),
@@ -867,14 +842,17 @@ export default function PlanBoard({
 
             <div className="plan-week-days">
                 {days.map((day) => {
-                  const plannedWidth =
-                    day.km != null && day.km > 0
-                      ? Math.min(100, (day.km / maxKm) * 100)
-                      : 0;
-                  const actualWidth =
-                    day.actualKm != null
-                      ? Math.min(100, (day.actualKm / maxKm) * 100)
-                      : 0;
+                  const hasPlan = day.km != null && day.km > 0;
+                  const hasFact = day.actualKm != null && day.actualKm > 0;
+                  const factPct =
+                    hasPlan && hasFact
+                      ? Math.max(
+                          0,
+                          Math.min(140, ((day.actualKm as number) / (day.km as number)) * 100)
+                        )
+                      : hasFact
+                        ? 100
+                        : 0;
                   const overPct =
                     day.km != null &&
                     day.km > 0 &&
@@ -889,18 +867,6 @@ export default function PlanBoard({
                       }`}
                       key={`${day.date}-${day.type}`}
                     >
-                      {plannedWidth > 0 && (
-                        <span
-                          className="plan-day-bar"
-                          style={{ width: `${plannedWidth}%` }}
-                        />
-                      )}
-                      {actualWidth > 0 && (
-                        <span
-                          className="plan-day-fill"
-                          style={{ width: `${actualWidth}%` }}
-                        />
-                      )}
                       <div className="plan-day-content">
                         <span className="plan-day-date">
                           <b>{DAY_LABELS[day.day] ?? day.day}</b>
@@ -955,6 +921,39 @@ export default function PlanBoard({
                               ))}
                             </span>
                           )}
+                        </span>
+                        <span
+                          className="plan-day-meter"
+                          aria-hidden="true"
+                          title={
+                            hasPlan
+                              ? `План ${fmtNum(day.km as number)} км${
+                                  day.actualKm != null
+                                    ? `, факт ${fmtNum(day.actualKm)} км`
+                                    : ''
+                                }`
+                              : undefined
+                          }
+                        >
+                          <span className="plan-day-meter-track">
+                            {hasPlan && (
+                              <span
+                                className="plan-day-meter-plan"
+                                style={{
+                                  borderColor: phaseColor,
+                                  background: `${phaseColor}1c`,
+                                }}
+                              />
+                            )}
+                            {hasFact && (
+                              <span
+                                className={`plan-day-meter-fact${
+                                  overPct != null ? ' is-over' : ''
+                                }`}
+                                style={{ height: `${factPct}%` }}
+                              />
+                            )}
+                          </span>
                         </span>
                         {day.date === today &&
                           readiness?.score != null &&
