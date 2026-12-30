@@ -751,6 +751,7 @@ export default function PlanBoard({
         if (!isOpen) return null;
         const isCurrent = current?.week === week.week;
         const stats = weekStats.get(week.week);
+        const phaseColor = PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5';
         visibleWeeks += 1;
 
         return (
@@ -759,19 +760,48 @@ export default function PlanBoard({
             key={week.startDate}
           >
             <div className="plan-week-head">
-              <span className="plan-week-name">Неделя {week.week}</span>
-              <span className="plan-week-dates">
-                {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
-              </span>
-              <span className="plan-week-phase">
+              <div className="plan-week-title">
+                <span className="plan-week-name">
+                  Неделя {week.week}
+                  {isCurrent && <em className="plan-week-now">сейчас</em>}
+                </span>
+                <span className="plan-week-dates">
+                  {fmtShort(week.startDate)} — {fmtShort(week.endDate)}
+                </span>
+              </div>
+              <span
+                className={`plan-week-phase is-${week.phase}`}
+                style={{
+                  color: phaseColor,
+                  background: `${phaseColor}1c`,
+                  borderColor: `${phaseColor}55`,
+                }}
+              >
                 {PHASE_LABELS[week.phase] ?? week.phase}
               </span>
-              <span className="plan-week-km">
-                {hasActual ? `${fmtNum(actual)} / ` : ''}
-                {planned} км
+              <span className="plan-week-total">
+                <span className="plan-week-km">
+                  {hasActual ? `${fmtNum(actual)} / ` : ''}
+                  {planned}
+                  <small>км</small>
+                </span>
+                {percent != null && (
+                  <span
+                    className={`plan-week-pct${percent >= 100 ? ' is-full' : ''}`}
+                  >
+                    {percent}%
+                  </span>
+                )}
               </span>
               {percent != null && (
-                <span className="plan-week-pct">{percent}%</span>
+                <span className="plan-week-progress" aria-hidden="true">
+                  <i
+                    style={{
+                      width: `${Math.max(0, Math.min(100, percent))}%`,
+                      background: phaseColor,
+                    }}
+                  />
+                </span>
               )}
             </div>
 
@@ -779,19 +809,25 @@ export default function PlanBoard({
               (stats.longPlanned > 0 || stats.qualityPlanned > 0) && (
                 <div className="plan-week-metrics">
                   {stats.longPlanned > 0 && (
-                    <span>
-                      длинная: {stats.longDone}/{stats.longPlanned}
+                    <span
+                      className={
+                        stats.longDone >= stats.longPlanned ? 'is-done' : 'is-pending'
+                      }
+                    >
+                      <AppIcon name="route" size={13} />
+                      Длинная {stats.longDone}/{stats.longPlanned}
                     </span>
                   )}
                   {stats.qualityPlanned > 0 && (
-                    <span>
-                      качественные: {stats.qualityDone}/
-                      {stats.qualityPlanned}
-                    </span>
-                  )}
-                  {stats.hasActual && (
-                    <span>
-                      объём: {fmtNum(stats.actual)}/{stats.planned} км
+                    <span
+                      className={
+                        stats.qualityDone >= stats.qualityPlanned
+                          ? 'is-done'
+                          : 'is-pending'
+                      }
+                    >
+                      <AppIcon name="bolt" size={13} />
+                      Качество {stats.qualityDone}/{stats.qualityPlanned}
                     </span>
                   )}
                 </div>
@@ -828,14 +864,21 @@ export default function PlanBoard({
                       )}
                       <div className="plan-day-content">
                         <span className="plan-day-date">
-                          {DAY_LABELS[day.day] ?? day.day}{' '}
-                          {fmtShort(day.date)}
+                          <b>{DAY_LABELS[day.day] ?? day.day}</b>
+                          <small>{fmtShort(day.date)}</small>
                         </span>
                         <span className="plan-day-km">
-                          {day.km != null ? `${day.km} км` : '—'}
+                          {day.km != null ? (
+                            <>
+                              {day.km}
+                              <small>км</small>
+                            </>
+                          ) : (
+                            '—'
+                          )}
                         </span>
                         <span className="plan-day-desc">
-                          <span>
+                          <span className="plan-day-title">
                             {day.label}
                             {day.easier && (
                               <span className="plan-day-tag">легче</span>

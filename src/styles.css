@@ -31100,3 +31100,248 @@ button.ht-day:hover {
 .plan-overview-day.is-selected-week {
   box-shadow: 0 0 0 1px rgba(232, 168, 56, 0.55);
 }
+
+/* Неделя в плане: компактная шапка и аккуратные дни */
+.plan-week-block {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 120px),
+    rgba(15, 19, 27, 0.4);
+}
+.plan-week-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "title phase total"
+    "progress progress progress";
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  padding: 0.65rem 0.75rem 0.55rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+.plan-week-title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.plan-week-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+.plan-week-now {
+  padding: 0.04rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(232, 168, 56, 0.16);
+  border: 1px solid rgba(232, 168, 56, 0.45);
+  color: #f1c675;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.plan-week-dates {
+  font-size: 0.72rem;
+}
+.plan-week-phase {
+  grid-area: phase;
+  padding: 0.1rem 0.48rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.plan-week-total {
+  grid-area: total;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  justify-self: end;
+  white-space: nowrap;
+}
+.plan-week-km {
+  margin-left: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f2f4f8;
+}
+.plan-week-km small {
+  margin-left: 0.2rem;
+  color: #8b93a7;
+  font-size: 0.64rem;
+  font-weight: 400;
+}
+.plan-week-pct {
+  padding: 0.04rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(142, 208, 142, 0.1);
+  color: #8ed08e;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.plan-week-pct.is-full {
+  background: rgba(142, 208, 142, 0.2);
+}
+.plan-week-progress {
+  grid-area: progress;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.plan-week-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0.85;
+}
+.plan-week-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem 0.15rem;
+}
+.plan-week-metrics > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb5c4;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.plan-week-metrics > span.is-done {
+  border-color: rgba(142, 208, 142, 0.32);
+  background: rgba(142, 208, 142, 0.09);
+  color: #9ad9a1;
+}
+.plan-week-metrics > span.is-pending {
+  border-color: rgba(232, 168, 56, 0.32);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e8c07a;
+}
+.plan-day-content {
+  gap: 0.55rem;
+  padding: 0.45rem 0.7rem;
+}
+.plan-day-date {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 4.4rem;
+  gap: 0.04rem;
+  line-height: 1.15;
+}
+.plan-day-date b {
+  color: #dfe3ec;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.plan-day-date small {
+  color: #7f889d;
+  font-size: 0.63rem;
+}
+.plan-day-km {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18rem;
+  flex: 0 0 3.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f2f4f8;
+  font-variant-numeric: tabular-nums;
+}
+.plan-day-km small {
+  color: #7f889d;
+  font-size: 0.6rem;
+  font-weight: 400;
+}
+.plan-day-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+  color: #dfe3ec;
+  font-weight: 500;
+}
+.plan-day-tag {
+  margin-left: 0;
+  font-weight: 600;
+}
+.plan-day-pace {
+  margin-top: 0.18rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 2px solid rgba(232, 168, 56, 0.35);
+  gap: 0.24rem !important;
+}
+.plan-day-pace em {
+  color: #8b93a7;
+}
+.plan-day-pace b {
+  color: #f1c675;
+}
+.plan-day-switch {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+}
+.plan-day-switch.is-done {
+  border-color: rgba(142, 208, 142, 0.5);
+  background: rgba(142, 208, 142, 0.12);
+  color: #8ed08e;
+}
+.plan-day-switch.is-missed {
+  border-color: rgba(255, 139, 139, 0.45);
+  background: rgba(255, 139, 139, 0.1);
+  color: #ff8b8b;
+}
+.plan-day.is-today {
+  background: linear-gradient(90deg, rgba(232, 168, 56, 0.08), transparent 70%);
+}
+.plan-day.is-today .plan-day-date b {
+  color: #f1c675;
+}
+@media (max-width: 640px) {
+  .plan-week-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title total"
+      "phase progress";
+    gap: 0.35rem 0.5rem;
+  }
+  .plan-week-phase {
+    justify-self: start;
+  }
+  .plan-week-progress {
+    align-self: center;
+  }
+  .plan-day-content {
+    gap: 0.4rem;
+    padding: 0.42rem 0.55rem;
+    align-items: flex-start;
+  }
+  .plan-day-date {
+    flex-basis: 3.3rem;
+  }
+  .plan-day-km {
+    flex-basis: 2.9rem;
+    font-size: 0.8rem;
+  }
+  .plan-day-title {
+    font-size: 0.74rem;
+  }
+  .plan-day-pace {
+    font-size: 0.64rem;
+  }
+}
