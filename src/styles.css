@@ -19351,7 +19351,7 @@ html.max-miniapp .knowledge-page {
 
 .efforts-hr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.45rem;
 }
 
@@ -19688,6 +19688,10 @@ html.max-miniapp .knowledge-page {
   .efforts-model-grid,
   .totals-compare-summary {
     grid-template-columns: 1fr;
+  }
+
+  .efforts-hr-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .efforts-model-head .fitness-muted {
@@ -30923,5 +30927,12 @@ button.ht-day:hover {
   /* Название показателя остаётся слева */
   .ht-form-tiles > div > span:first-child {
     order: 1;
+  }
+}
+
+
+@media (max-width: 420px) {
+  .efforts-hr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
