@@ -390,7 +390,7 @@ export function GlobalPlanView({
                 A (или последний A), B — контрольные, C — проходные, они в план
                 как забеги не входят. Если изменил старт или роль — нажми
                 «Обновить план». Настройки тренировок применяются к
-                сохранённому плану кнопкой «Перестроить по настройкам».
+                сохранённому плану кнопкой «Перестроить».
               </div>
               {pending.length > 0 && (
                 <div className="global-stale">
@@ -522,8 +522,8 @@ export function GlobalPlanView({
                       <div className="plan-revise">
                         <span>
                           План устарел: {saved.stale?.reasons.join('; ')}.
-                          Перестройка по настройкам учтёт их и начнёт с
-                          сегодняшнего дня.
+                          Перестройка учтёт настройки и начнёт с сегодняшнего
+                          дня.
                         </span>
                         <Button
                           size="small"
@@ -533,7 +533,7 @@ export function GlobalPlanView({
                         >
                           {savingPlan
                             ? 'Перестраиваем…'
-                            : 'Перестроить по настройкам'}
+                            : 'Перестроить'}
                         </Button>
                       </div>
                     ) : hasMissed ? (
@@ -572,7 +572,7 @@ export function GlobalPlanView({
                           <AppIcon name="refresh" size={16} />
                           {savingPlan
                             ? 'Перестраиваем…'
-                            : 'Перестроить по настройкам'}
+                            : 'Перестроить'}
                         </Button>
                       </div>
                     )}
