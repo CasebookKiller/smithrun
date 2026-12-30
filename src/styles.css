@@ -31086,11 +31086,11 @@ button.ht-day:hover {
   gap: 2px;
 }
 .plan-overview-day {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border: 0;
-  border-radius: 1px;
+  border-radius: 2px;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
