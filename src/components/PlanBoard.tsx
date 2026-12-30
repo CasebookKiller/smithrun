@@ -543,12 +543,12 @@ export default function PlanBoard({
                 const hasActual = actual > 0;
                 const ratio = Math.min(1, (hasActual ? actual : planned) / dayRibbon.maxKm);
                 const color = hasActual
-                  ? '#e8a838'
+                  ? '#f5b83d'
                   : info?.hasPlan
                     ? info.color
                     : '#8b93a7';
                 const opacity = hasActual
-                  ? Math.max(0.35, Math.min(1, 0.35 + ratio * 0.65))
+                  ? Math.max(0.55, Math.min(1, 0.55 + ratio * 0.45))
                   : info?.hasPlan
                     ? Math.max(0.08, Math.min(0.38, 0.08 + ratio * 0.3))
                     : 0.03;
