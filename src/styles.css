@@ -31461,3 +31461,13 @@ button.ht-day:hover {
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Лента дней: место под рамку крайних квадратиков, чтобы не обрезалась */
+.plan-overview-scroll {
+  padding: 0 4px 4px;
+  margin-left: -4px;
+  margin-right: -4px;
+}
+.plan-overview-days {
+  padding-bottom: 1px;
+}
