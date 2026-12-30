@@ -19,6 +19,7 @@ import {
 
 import {
   api,
+  ApiError,
   type AthleteProfile,
   type Device,
   type Identity,
@@ -234,6 +235,8 @@ export default function AccountPage({
     weightKg: null,
     maxHr: null,
     restingHr: null,
+    lthr: null,
+    hrZones: null,
     medicalAck: {
       version: '',
       ackVersion: null,
@@ -242,6 +245,9 @@ export default function AccountPage({
     },
   });
   const [profileBusy, setProfileBusy] = useState(false);
+  const [zoneDrafts, setZoneDrafts] = useState<Array<number | null>>(() =>
+    Array(7).fill(null)
+  );
 
   const zepp = devices.find((d) => d.provider === ZEPP) ?? null;
   const icu = devices.find((d) => d.provider === ICU) ?? null;
@@ -267,7 +273,12 @@ export default function AccountPage({
       setSuuntoConfigured(acc.value.suuntoConfigured === true);
     }
     if (ids.status === 'fulfilled') setIdentities(ids.value.items);
-    if (prof.status === 'fulfilled') setProfile(prof.value.profile);
+    if (prof.status === 'fulfilled') {
+      setProfile(prof.value.profile);
+      setZoneDrafts(
+        Array.from({ length: 7 }, (_, i) => prof.value.profile.hrZones?.[i] ?? null)
+      );
+    }
     if (
       acc.status === 'rejected' &&
       ids.status === 'rejected' &&
@@ -840,15 +851,64 @@ export default function AccountPage({
   };
 
   const saveProfile = async () => {
-    setProfileBusy(true);
     setError(null);
     setNotice(null);
+    if (
+      profile.maxHr != null &&
+      profile.lthr != null &&
+      profile.lthr >= profile.maxHr
+    ) {
+      setError('LTHR должен быть ниже максимального пульса');
+      return;
+    }
+    if (
+      profile.restingHr != null &&
+      profile.lthr != null &&
+      profile.lthr <= profile.restingHr
+    ) {
+      setError('LTHR должен быть выше пульса покоя');
+      return;
+    }
+    const filledZones = zoneDrafts.filter(
+      (value): value is number => value != null
+    );
+    if (filledZones.length > 0 && filledZones.length < 7) {
+      setError('Заполните все 7 границ рабочих зон или оставьте их пустыми');
+      return;
+    }
+    if (filledZones.length === 7) {
+      const strictlyIncreasing = filledZones.every(
+        (value, index) => index === 0 || value > filledZones[index - 1]
+      );
+      if (!strictlyIncreasing) {
+        setError('Границы рабочих зон должны идти строго по возрастанию');
+        return;
+      }
+      if (profile.maxHr != null && filledZones[6] > profile.maxHr) {
+        setError('Верхняя граница 7-й зоны не может быть выше макс. пульса');
+        return;
+      }
+    }
+    setProfileBusy(true);
     try {
-      const res = await api.saveProfile(profile);
+      const payload: AthleteProfile = {
+        ...profile,
+        hrZones: filledZones.length === 7 ? filledZones : null,
+      };
+      const res = await api.saveProfile(payload);
       setProfile(res.profile);
+      setZoneDrafts(
+        Array.from({ length: 7 }, (_, i) => res.profile.hrZones?.[i] ?? null)
+      );
       setNotice('Профиль сохранён');
-    } catch {
-      setError('Не удалось сохранить профиль');
+    } catch (err) {
+      if (err instanceof ApiError && err.message === 'bad_lthr') {
+        setError('Проверьте LTHR: он должен быть между пульсом покоя и макс. пульсом');
+      } else if (err instanceof ApiError && err.message === 'bad_hr_zones') {
+        setError('Проверьте рабочие зоны: 7 возрастающих границ, не выше макс. пульса');
+      } else {
+        setError('Не удалось сохранить профиль');
+      }
     } finally {
       setProfileBusy(false);
     }
@@ -1582,8 +1642,15 @@ export default function AccountPage({
           </summary>
           <div className="account-hint">
             Пол, возраст, вес и пульс передаются в ИИ, если Zepp их не
-            отдаёт. Макс. пульс нужен для зон; если не знаешь — оставь пустым,
-            возьмём наблюдаемый.
+            отдаёт. Пустые поля порогов считаются автоматически по пробежкам:
+            макс. пульс — по лучшим отрезкам 15–30 с, пульс покоя — по замерам,
+            LTHR — по лучшим 20 минутам × 0,95, рабочие зоны — 7 зон от LTHR.{' '}
+            <b>
+              Ручные значения имеют приоритет над расчётом. Указывайте их,
+              только если уверены: например, из лабораторного теста или
+              точного замера. Наугад введённые пороги исказят HRSS, нагрузку и
+              анализ.
+            </b>
           </div>
           <div className="account-row account-user-row">
             <span className="account-label">Пол</span>
@@ -1692,6 +1759,55 @@ export default function AccountPage({
               useGrouping={false}
               inputClassName="prep-number-sm"
             />
+          </div>
+          <div className="account-row account-user-row">
+            <span className="account-label">LTHR</span>
+            <InputNumber
+              value={profile.lthr}
+              aria-label="Лактатный порог (LTHR)"
+              onValueChange={(e) =>
+                setProfile({ ...profile, lthr: e.value ?? null })
+              }
+              allowEmpty
+              min={100}
+              max={230}
+              suffix=" уд/мин"
+              locale="ru-RU"
+              useGrouping={false}
+              inputClassName="prep-number-sm"
+            />
+          </div>
+          <div className="account-zones">
+            <div className="account-zones-head">
+              <span className="account-label">Рабочие зоны пульса</span>
+            </div>
+            <div className="account-zones-grid">
+              {zoneDrafts.map((value, index) => (
+                <label key={index} className="account-zone-field">
+                  <span>Зона {index + 1}</span>
+                  <InputNumber
+                    value={value}
+                    aria-label={`Верхняя граница зоны ${index + 1}`}
+                    onValueChange={(e) => {
+                      const next = [...zoneDrafts];
+                      next[index] = e.value ?? null;
+                      setZoneDrafts(next);
+                    }}
+                    allowEmpty
+                    min={60}
+                    max={230}
+                    locale="ru-RU"
+                    useGrouping={false}
+                    inputClassName="prep-number-sm"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="account-hint">
+              7 верхних границ по возрастанию (уд/мин), 7-я обычно равна
+              макс. пульсу. Оставьте все поля пустыми — зоны построятся
+              автоматически от LTHR.
+            </div>
           </div>
           <Button size="small" disabled={profileBusy} onClick={() => void saveProfile()}>
             {profileBusy ? 'Сохраняем…' : 'Сохранить профиль'}

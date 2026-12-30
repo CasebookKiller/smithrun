@@ -30936,3 +30936,39 @@ button.ht-day:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Профиль: ручные рабочие зоны пульса */
+.account-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.35rem 0 0.5rem;
+}
+.account-zones-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.account-zones-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.account-zone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  font-size: 0.68rem;
+  color: #8b93a7;
+}
+.account-zone-field .p-inputnumber,
+.account-zone-field .p-inputtext {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .account-zones-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -2568,6 +2568,8 @@ export interface AthleteProfile {
   weightKg: number | null;
   maxHr: number | null;
   restingHr: number | null;
+  lthr: number | null;
+  hrZones: number[] | null;
   medicalAck: MedicalAckInfo;
 }
 
