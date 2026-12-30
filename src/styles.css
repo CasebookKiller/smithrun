@@ -31346,3 +31346,59 @@ button.ht-day:hover {
     font-size: 0.64rem;
   }
 }
+
+/* Неделя плана: чипы без «коробок», компактные подсказки темпа, объём — тонкой линией снизу */
+.plan-week-metrics {
+  margin-bottom: 0.25rem;
+}
+.plan-week-metrics > span {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+}
+.plan-week-metrics > span.is-done {
+  color: #9ad9a1;
+}
+.plan-week-metrics > span.is-pending {
+  color: #e8c07a;
+}
+.plan-day-bar,
+.plan-day-fill {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0 2px 0 0;
+}
+.plan-day-bar {
+  opacity: 0.35;
+  border-right: 0;
+}
+.plan-day-fill {
+  height: 3px;
+  opacity: 0.75;
+}
+.plan-day-pace {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem !important;
+  margin-top: 0.1rem;
+  padding: 0.22rem 0.45rem;
+  font-size: 0.66rem;
+}
+.plan-day-pace > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+.plan-day-pace em,
+.plan-day-pace b {
+  display: inline;
+}
+@media (max-width: 640px) {
+  .plan-day-pace {
+    gap: 0.12rem 0.5rem !important;
+  }
+}
