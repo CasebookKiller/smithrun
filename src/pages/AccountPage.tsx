@@ -63,6 +63,7 @@ interface Props {
   focusImport?: boolean;
   /** Сообщение после возврата с OAuth-привязки. */
   initialNotice?: string | null;
+  noindex?: boolean;
 }
 
 const ZEPP = 'zepp-direct';
@@ -145,7 +146,27 @@ export default function AccountPage({
   telegramBonusEnabled = true,
   focusImport = false,
   initialNotice = null,
+  noindex = false,
 }: Props) {
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
+
   const isOwner = user.role === 'owner';
 
   const [devices, setDevices] = useState<Device[]>([]);

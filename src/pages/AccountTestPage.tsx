@@ -951,7 +951,6 @@ export default function AccountPage({
           <AppIcon name="arrow_back" size={20} />
         </Button>
         <BrandHome icon="manage_accounts" label="Аккаунт" onClick={onHome} />
-        <span className="account-test-tag">тест</span>
         <div className="header-spacer" />
       </header>
 

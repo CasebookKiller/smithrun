@@ -63,7 +63,7 @@ type View =
   | 'timeline'
   | 'home-v1'
   | 'account'
-  | 'account-test'
+  | 'account-v1'
   | 'race'
   | 'race-v1'
   | 'prepare'
@@ -193,7 +193,15 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/oauth-link')) return 'oauth-link';
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
-  if (window.location.hash.startsWith('#/account-test')) return 'account-test';
+  if (window.location.hash.startsWith('#/account-test')) {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${window.location.hash.replace('#/account-test', '#/account')}`
+    );
+    return 'account';
+  }
+  if (window.location.hash === '#/account-v1') return 'account-v1';
   if (window.location.hash.startsWith('#/account')) return 'account';
   if (window.location.hash.startsWith('#/race-test')) {
     window.history.replaceState(
@@ -1048,9 +1056,7 @@ export default function App() {
     const hash =
       next === 'account'
         ? '#/account'
-        : next === 'account-test'
-          ? '#/account-test'
-          : next === 'race'
+        : next === 'race'
           ? '#/race'
           : next === 'prepare'
             ? raceId
@@ -1692,10 +1698,9 @@ export default function App() {
     );
   }
 
-  if (view === 'account' || view === 'account-test') {
-    const AccountComponent = view === 'account-test' ? AccountTestPage : AccountPage;
+  if (view === 'account') {
     return (
-      <AccountComponent
+      <AccountTestPage
         user={user}
         onBack={() => navigate('timeline')}
         onOpenOwner={() => navigate('owner')}
@@ -1711,6 +1716,29 @@ export default function App() {
         telegramBonusEnabled={telegramLandingEnabled}
         focusImport={accountFocusImport}
         initialNotice={accountNotice}
+      />
+    );
+  }
+
+  if (view === 'account-v1') {
+    return (
+      <AccountPage
+        user={user}
+        onBack={() => navigate('timeline')}
+        onOpenOwner={() => navigate('owner')}
+        onLogout={logout}
+        onHome={() => navigate('timeline')}
+        onOpenPrepare={() => {
+          setPrepareAutoCreate(true);
+          navigate('prepare');
+        }}
+        onOpenTraining={() => navigate('training')}
+        onOpenYear={() => navigate('year')}
+        proPlansEnabled={proPlansEnabled}
+        telegramBonusEnabled={telegramLandingEnabled}
+        focusImport={accountFocusImport}
+        initialNotice={accountNotice}
+        noindex
       />
     );
   }
