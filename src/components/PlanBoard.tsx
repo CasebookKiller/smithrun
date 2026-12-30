@@ -343,7 +343,8 @@ export default function PlanBoard({
       string,
       { plannedKm: number; actualKm: number; hasPlan: boolean; color: string }
     >();
-    let maxKm = 1;
+    let maxPlanKm = 1;
+    let maxActualKm = 1;
     for (const week of plan.weeks) {
       const color = PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5';
       for (const session of sessionsFor(week)) {
@@ -359,11 +360,12 @@ export default function PlanBoard({
         entry.color = color;
         entry.plannedKm += session.km ?? 0;
         entry.actualKm += session.actualKm ?? 0;
-        maxKm = Math.max(maxKm, entry.plannedKm, entry.actualKm);
+        maxPlanKm = Math.max(maxPlanKm, entry.plannedKm);
+        maxActualKm = Math.max(maxActualKm, entry.actualKm);
         map.set(date, entry);
       }
     }
-    return { map, maxKm };
+    return { map, maxPlanKm, maxActualKm };
   }, [plan]);
 
   const weekHasMissed = (week: (typeof plan.weeks)[number]) =>
@@ -541,16 +543,24 @@ export default function PlanBoard({
                 const planned = info?.plannedKm ?? 0;
                 const actual = info?.actualKm ?? 0;
                 const hasActual = actual > 0;
-                const ratio = Math.min(1, (hasActual ? actual : planned) / dayRibbon.maxKm);
                 const color = hasActual
                   ? '#f5b83d'
                   : info?.hasPlan
                     ? info.color
                     : '#8b93a7';
+                // Факт: заметный контраст по километражу (степенная шкала).
+                const actualRatio = Math.min(
+                  1,
+                  Math.max(0, actual / dayRibbon.maxActualKm)
+                );
+                const planRatio = Math.min(
+                  1,
+                  Math.max(0, planned / dayRibbon.maxPlanKm)
+                );
                 const opacity = hasActual
-                  ? Math.max(0.55, Math.min(1, 0.55 + ratio * 0.45))
+                  ? 0.15 + 0.85 * Math.pow(actualRatio, 0.6)
                   : info?.hasPlan
-                    ? Math.max(0.08, Math.min(0.38, 0.08 + ratio * 0.3))
+                    ? 0.06 + 0.3 * Math.pow(planRatio, 0.7)
                     : 0.03;
                 const title = `${DAY_LABELS[day]}, ${fmtShort(date)}: ${
                   info?.hasPlan ? `план ${fmtNum(planned)} км` : 'тренировки нет'
