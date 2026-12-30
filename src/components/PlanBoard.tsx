@@ -548,10 +548,10 @@ export default function PlanBoard({
                     ? info.color
                     : '#8b93a7';
                 const opacity = hasActual
-                  ? Math.max(0.22, Math.min(0.88, 0.22 + ratio * 0.66))
+                  ? Math.max(0.35, Math.min(1, 0.35 + ratio * 0.65))
                   : info?.hasPlan
-                    ? Math.max(0.16, Math.min(0.72, 0.16 + ratio * 0.56))
-                    : 0.05;
+                    ? Math.max(0.08, Math.min(0.38, 0.08 + ratio * 0.3))
+                    : 0.03;
                 const title = `${DAY_LABELS[day]}, ${fmtShort(date)}: ${
                   info?.hasPlan ? `план ${fmtNum(planned)} км` : 'тренировки нет'
                 }${hasActual ? ` · факт ${fmtNum(actual)} км` : ''}`;
