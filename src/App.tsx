@@ -1074,6 +1074,21 @@ export default function App() {
     setView('training');
   };
 
+  const openTrainingRun = (trackId: string) => {
+    const hash = `#/training?tab=runs&run=${encodeURIComponent(trackId)}`;
+    window.history.pushState(
+      { from: window.location.href },
+      '',
+      `${withBase('/')}${hash}`
+    );
+    setFocusRaceId(null);
+    setTrainingTab('runs');
+    setTrainingRunId(trackId);
+    setLearnSlug(null);
+    setLearnType(null);
+    setView('training');
+  };
+
   if (loading && !(hasSeed && view === 'learn')) {
     // Статический экран из index.html уже закрывает страницу.
     return null;
@@ -1723,6 +1738,7 @@ export default function App() {
       onOpenPrepare={(raceId) => navigate('prepare', raceId)}
       onOpenTraining={() => navigate('training')}
       onOpenRuns={() => openTrainingTab('runs')}
+      onOpenRun={openTrainingRun}
       onOpenPlan={() => {
         setFocusTrainingCurrentWeek(true);
         navigate('training');

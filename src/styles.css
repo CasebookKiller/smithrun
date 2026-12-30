@@ -30828,3 +30828,71 @@ button.ht-day:hover {
     font-size: 0.68rem;
   }
 }
+
+/* Мобильные правки Главной: плитки формы на всю ширину, RPE по 5, кнопка «К тренировкам» */
+@media (max-width: 900px) {
+  .ht-form {
+    align-items: stretch;
+  }
+  .ht-form > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .ht-form-tiles {
+    width: 100%;
+    align-self: stretch;
+  }
+}
+@media (max-width: 760px) {
+  .ht-heading-action {
+    padding: 0.5rem 0.8rem;
+    min-height: 40px;
+    font-size: 0.78rem;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+  .ht-heading-action span {
+    display: inline;
+  }
+  .ht-action-scale,
+  .ht-run-scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .ht-action-scale button,
+  .ht-run-scale button {
+    width: 100%;
+    height: 38px;
+    min-width: 0;
+  }
+}
+.ht-run-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ht-run-open:hover .ht-run-big b,
+.ht-run-open:focus-visible .ht-run-big b {
+  color: #ffd27a;
+}
+.ht-run-open:focus-visible {
+  outline: 2px solid rgba(232, 168, 56, 0.65);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.ht-run-open-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  color: #e8a838;
+  font-size: 0.7rem;
+}

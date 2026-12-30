@@ -54,6 +54,7 @@ interface Props {
   onOpenPrepare: (raceId?: string) => void;
   onOpenTraining: () => void;
   onOpenRuns: () => void;
+  onOpenRun: (trackId: string) => void;
   onOpenPlan: () => void;
   onOpenNotes: () => void;
   onOpenFitness?: () => void;
@@ -230,6 +231,7 @@ export default function HomeTestPage({
   onOpenPrepare,
   onOpenTraining,
   onOpenRuns,
+  onOpenRun,
   onOpenPlan,
   onOpenNotes,
   onOpenFitness,
@@ -1096,38 +1098,49 @@ export default function HomeTestPage({
             </div>
             {lastRun ? (
               <>
-                <div className="ht-run-main">
-                  <div className="ht-run-big">
-                    <b>{shortKm(lastRun.distanceKm)}</b>
-                    <span>км</span>
-                  </div>
-                  <div className="ht-run-metrics">
-                    <div>
-                      <span>Темп</span>
-                      <b>
-                        {lastRun.paceSecPerKm != null
-                          ? `${fmtSec(lastRun.paceSecPerKm)}/км`
-                          : '—'}
-                      </b>
+                <button
+                  type="button"
+                  className="ht-run-open"
+                  aria-label="Открыть детали последней пробежки"
+                  onClick={() => onOpenRun(lastRun.trackId)}
+                >
+                  <div className="ht-run-main">
+                    <div className="ht-run-big">
+                      <b>{shortKm(lastRun.distanceKm)}</b>
+                      <span>км</span>
                     </div>
-                    <div>
-                      <span>Время</span>
-                      <b>{fmtSec(lastRun.durationSec)}</b>
-                    </div>
-                    <div>
-                      <span>Пульс</span>
-                      <b>{lastRun.avgHr ?? '—'}</b>
+                    <div className="ht-run-metrics">
+                      <div>
+                        <span>Темп</span>
+                        <b>
+                          {lastRun.paceSecPerKm != null
+                            ? `${fmtSec(lastRun.paceSecPerKm)}/км`
+                            : '—'}
+                        </b>
+                      </div>
+                      <div>
+                        <span>Время</span>
+                        <b>{fmtSec(lastRun.durationSec)}</b>
+                      </div>
+                      <div>
+                        <span>Пульс</span>
+                        <b>{lastRun.avgHr ?? '—'}</b>
+                      </div>
                     </div>
                   </div>
-                </div>
-                {(lastRun.name || lastRun.effort) && (
-                  <div className="ht-run-sub">
-                    {lastRun.name ?? 'Пробежка'}
-                    {lastRun.effort
-                      ? ` · ${EFFORT_LABELS[lastRun.effort] ?? lastRun.effort}`
-                      : ''}
-                  </div>
-                )}
+                  {(lastRun.name || lastRun.effort) && (
+                    <div className="ht-run-sub">
+                      {lastRun.name ?? 'Пробежка'}
+                      {lastRun.effort
+                        ? ` · ${EFFORT_LABELS[lastRun.effort] ?? lastRun.effort}`
+                        : ''}
+                    </div>
+                  )}
+                  <span className="ht-run-open-hint">
+                    Детали пробежки
+                    <AppIcon name="chevron_right" size={15} />
+                  </span>
+                </button>
                 <div className="ht-run-actions">
                   <button
                     type="button"
