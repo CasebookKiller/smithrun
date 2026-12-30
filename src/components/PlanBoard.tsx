@@ -907,13 +907,23 @@ export default function PlanBoard({
                           <small>{fmtShort(day.date)}</small>
                         </span>
                         <span className="plan-day-km">
-                          {day.km != null ? (
+                          {day.actualKm != null ? (
                             <>
-                              {day.km}
-                              <small>км</small>
+                              <span className="plan-day-actual">
+                                {day.actualKm}
+                                <small>км</small>
+                              </span>
+                              <small className="plan-day-plan-km">
+                                план {day.km != null ? `${day.km} км` : '—'}
+                              </small>
                               {overPct != null && overPct > 0 && (
                                 <em className="plan-day-over">+{overPct}%</em>
                               )}
+                            </>
+                          ) : day.km != null ? (
+                            <>
+                              {day.km}
+                              <small>км</small>
                             </>
                           ) : (
                             '—'

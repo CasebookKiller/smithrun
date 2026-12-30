@@ -31471,3 +31471,35 @@ button.ht-day:hover {
 .plan-overview-days {
   padding-bottom: 1px;
 }
+
+/* День плана: факт и план сразу цифрами */
+.plan-day-km {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  line-height: 1.15;
+}
+.plan-day-actual {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  color: #f5b83d;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.plan-day-actual small {
+  color: #b99b5f;
+  font-size: 0.6rem;
+  font-weight: 400;
+}
+.plan-day-plan-km {
+  color: #7f889d !important;
+  font-size: 0.6rem !important;
+  font-weight: 400 !important;
+  white-space: nowrap;
+}
+.plan-day-over {
+  margin-left: 0;
+  color: #8ed08e;
+}
