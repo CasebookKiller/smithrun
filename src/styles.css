@@ -31205,7 +31205,8 @@ button.ht-day:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  padding: 0.5rem 0.75rem 0.15rem;
+  padding: 0.5rem 0.75rem 0;
+  margin-bottom: 0.4rem;
 }
 .plan-week-metrics > span {
   display: inline-flex;
