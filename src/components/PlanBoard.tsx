@@ -338,6 +338,34 @@ export default function PlanBoard({
     [plan]
   );
 
+  const dayRibbon = useMemo(() => {
+    const map = new Map<
+      string,
+      { plannedKm: number; actualKm: number; hasPlan: boolean; color: string }
+    >();
+    let maxKm = 1;
+    for (const week of plan.weeks) {
+      const color = PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5';
+      for (const session of sessionsFor(week)) {
+        if (!session.day) continue;
+        const date = dateFor(week.startDate, session.day);
+        const entry = map.get(date) ?? {
+          plannedKm: 0,
+          actualKm: 0,
+          hasPlan: false,
+          color,
+        };
+        entry.hasPlan = true;
+        entry.color = color;
+        entry.plannedKm += session.km ?? 0;
+        entry.actualKm += session.actualKm ?? 0;
+        maxKm = Math.max(maxKm, entry.plannedKm, entry.actualKm);
+        map.set(date, entry);
+      }
+    }
+    return { map, maxKm };
+  }, [plan]);
+
   const weekHasMissed = (week: (typeof plan.weeks)[number]) =>
     sessionsFor(week).some((session) => {
       const date = dateFor(week.startDate, session.day);
@@ -440,6 +468,7 @@ export default function PlanBoard({
             </span>
           </span>
         </div>
+        <div className="plan-overview-scroll">
         <div className="plan-overview-bars">
           {plan.weeks.map((week) => {
             const stats = weekStats.get(week.week);
@@ -496,6 +525,53 @@ export default function PlanBoard({
               </button>
             );
           })}
+        </div>
+        <div
+          className="plan-overview-days"
+          style={{
+            gridTemplateColumns: `repeat(${plan.weeks.length}, 12px)`,
+          }}
+          aria-label="Дни плана и факта: столбцы — недели, строки — Пн–Вс"
+        >
+          {plan.weeks.map((week) => (
+            <div className="plan-overview-day-col" key={`days-${week.startDate}`}>
+              {DAY_ORDER.map((day) => {
+                const date = dateFor(week.startDate, day);
+                const info = dayRibbon.map.get(date);
+                const planned = info?.plannedKm ?? 0;
+                const actual = info?.actualKm ?? 0;
+                const hasActual = actual > 0;
+                const ratio = Math.min(1, (hasActual ? actual : planned) / dayRibbon.maxKm);
+                const color = hasActual
+                  ? '#e8a838'
+                  : info?.hasPlan
+                    ? info.color
+                    : '#8b93a7';
+                const opacity = hasActual
+                  ? Math.max(0.3, Math.min(1, 0.3 + ratio * 0.7))
+                  : info?.hasPlan
+                    ? Math.max(0.25, Math.min(0.95, 0.25 + ratio * 0.7))
+                    : 0.08;
+                const title = `${DAY_LABELS[day]}, ${fmtShort(date)}: ${
+                  info?.hasPlan ? `план ${fmtNum(planned)} км` : 'тренировки нет'
+                }${hasActual ? ` · факт ${fmtNum(actual)} км` : ''}`;
+                return (
+                  <button
+                    key={`${date}-${day}`}
+                    type="button"
+                    className={`plan-overview-day${
+                      week.week === selectedWeek ? ' is-selected-week' : ''
+                    }`}
+                    style={{ background: color, opacity }}
+                    title={title}
+                    aria-label={title}
+                    onClick={() => setSelectedWeek(week.week)}
+                  />
+                );
+              })}
+            </div>
+          ))}
+        </div>
         </div>
       </div>
 

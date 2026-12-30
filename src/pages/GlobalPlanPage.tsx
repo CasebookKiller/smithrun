@@ -522,8 +522,8 @@ export function GlobalPlanView({
                       <div className="plan-revise">
                         <span>
                           План устарел: {saved.stale?.reasons.join('; ')}.
-                          Пересборка учтёт настройки и начнёт с сегодняшнего
-                          дня.
+                          Перестройка по настройкам учтёт их и начнёт с
+                          сегодняшнего дня.
                         </span>
                         <Button
                           size="small"
@@ -532,8 +532,8 @@ export function GlobalPlanView({
                           onClick={() => void savePlan()}
                         >
                           {savingPlan
-                            ? 'Пересобираем…'
-                            : 'Пересобрать план'}
+                            ? 'Перестраиваем…'
+                            : 'Перестроить по настройкам'}
                         </Button>
                       </div>
                     ) : hasMissed ? (
@@ -571,7 +571,7 @@ export function GlobalPlanView({
                         >
                           <AppIcon name="refresh" size={16} />
                           {savingPlan
-                            ? 'Пересобираем…'
+                            ? 'Перестраиваем…'
                             : 'Перестроить по настройкам'}
                         </Button>
                       </div>

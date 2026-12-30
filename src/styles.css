@@ -31043,3 +31043,59 @@ button.ht-day:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* Диаграмма плана: ярче выделение выбранной недели + лента дней */
+.plan-overview-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.plan-overview-scroll::-webkit-scrollbar {
+  display: none;
+}
+.plan-overview-scroll .plan-overview-bars {
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.plan-overview-week.is-active {
+  background: rgba(232, 168, 56, 0.24);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(232, 168, 56, 0.7),
+    0 0 12px rgba(232, 168, 56, 0.35);
+}
+.plan-overview-week.is-active em {
+  color: #ffd27a;
+  font-weight: 700;
+}
+.plan-overview-days {
+  display: grid;
+  gap: 2px;
+  margin-top: 0.35rem;
+  width: max-content;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.plan-overview-day-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plan-overview-day {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.plan-overview-day:hover {
+  transform: scale(1.15);
+}
+.plan-overview-day.is-selected-week {
+  box-shadow: 0 0 0 1px rgba(232, 168, 56, 0.55);
+}
