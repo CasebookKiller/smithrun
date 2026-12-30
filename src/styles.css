@@ -31402,3 +31402,33 @@ button.ht-day:hover {
     gap: 0.12rem 0.5rem !important;
   }
 }
+
+/* День: видно план (приглушённый цвет) и факт (яркий янтарный) на одной шкале */
+.plan-day::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.045);
+  pointer-events: none;
+}
+.plan-day-bar,
+.plan-day-fill {
+  top: auto;
+  bottom: 0;
+  height: 5px;
+  border-radius: 0 2px 2px 0;
+}
+.plan-day-bar {
+  z-index: 1;
+  opacity: 0.5;
+  background: var(--type-color);
+  border-right: 0;
+}
+.plan-day-fill {
+  z-index: 2;
+  background: #f5b83d;
+  opacity: 0.95;
+}
