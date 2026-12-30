@@ -30896,3 +30896,32 @@ button.ht-day:hover {
   color: #e8a838;
   font-size: 0.7rem;
 }
+
+/* Мобильные плитки «Форма и нагрузка»: подсказка перед значением, значение справа */
+@media (max-width: 760px) {
+  .ht-form-tiles > div {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .ht-form-tiles span {
+    order: 2;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .ht-form-tiles small {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: 0;
+    white-space: nowrap;
+  }
+  .ht-form-tiles b {
+    order: 4;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  /* Название показателя остаётся слева */
+  .ht-form-tiles > div > span:first-child {
+    order: 1;
+  }
+}
