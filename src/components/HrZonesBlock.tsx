@@ -155,15 +155,19 @@ export default function HrZonesBlock({
   const sourceLabel =
     thresholds.sources.hrZones === 'profile'
       ? 'рабочие зоны из профиля'
-      : thresholds.sources.hrZones === 'intervals'
-        ? 'рабочие зоны из Intervals'
-        : 'рабочие зоны по умолчанию';
+      : thresholds.sources.hrZones === 'observed'
+        ? 'рабочие зоны по пробежкам (7 зон от LTHR)'
+        : thresholds.sources.hrZones === 'intervals'
+          ? 'рабочие зоны из Intervals'
+          : 'рабочие зоны по умолчанию';
 
   const methodNote =
     activeMethod === 'working'
       ? thresholds.sources.hrZones === 'default'
         ? 'Рабочие зоны пока по умолчанию (7 зон в долях HRmax) — по ним считается время в зонах и распределение интенсивности; HRSS считается по LTHR.'
-        : 'Рабочие зоны из профиля / Intervals — по ним считается время в зонах и распределение интенсивности; HRSS считается по LTHR.'
+        : thresholds.sources.hrZones === 'observed'
+          ? 'Рабочие зоны рассчитаны по пробежкам: 7 зон от LTHR (лучшие 20 минут пульса × 0,95). По ним считаются время в зонах и распределение интенсивности; HRSS считается по LTHR.'
+          : 'Рабочие зоны из профиля — по ним считается время в зонах и распределение интенсивности; HRSS считается по LTHR.'
       : activeMethod === 'karvonen'
         ? 'Карвонен: оценка по HRmax и пульсу покоя — для наглядного сравнения, в расчётах нагрузки не используется.'
         : 'Танака: HRmax по возрасту (208 − 0,7 × возраст) — для наглядного сравнения, в расчётах нагрузки не используется.';

@@ -38,9 +38,11 @@ export default function HrZonesInfo({
         <AppIcon name="favorite" size={18} />
         <span>Пороги и зоны пульса</span>
         <span className="prep-panel-count">
-          {thresholds.sources.lthr === 'estimate'
-            ? 'LTHR оценён'
-            : 'взяты из профиля'}
+          {thresholds.sources.lthr === 'observed'
+            ? 'LTHR по пробежкам'
+            : thresholds.sources.lthr === 'estimate'
+              ? 'LTHR оценён'
+              : 'взяты из профиля'}
         </span>
       </div>
       <div className="prep-panel-body">
@@ -81,9 +83,11 @@ export default function HrZonesInfo({
         </div>
 
         <div className="account-hint">
-          {thresholds.sources.lthr === 'estimate'
-            ? 'LTHR оценён как 90% от ЧСС макс — уточни в профиле.'
-            : 'Пороги взяты из профиля / Intervals.'}{' '}
+          {thresholds.sources.lthr === 'observed'
+            ? 'LTHR рассчитан по пробежкам: лучшие 20 минут пульса × 0,95.'
+            : thresholds.sources.lthr === 'estimate'
+              ? 'LTHR оценён как 90% от ЧСС макс — уточни в профиле.'
+              : 'Пороги взяты из профиля.'}{' '}
           Цвета идут от восстановительной зоны к МПК.
         </div>
       </div>
