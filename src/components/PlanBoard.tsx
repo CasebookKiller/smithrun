@@ -922,39 +922,6 @@ export default function PlanBoard({
                             </span>
                           )}
                         </span>
-                        <span
-                          className="plan-day-meter"
-                          aria-hidden="true"
-                          title={
-                            hasPlan
-                              ? `План ${fmtNum(day.km as number)} км${
-                                  day.actualKm != null
-                                    ? `, факт ${fmtNum(day.actualKm)} км`
-                                    : ''
-                                }`
-                              : undefined
-                          }
-                        >
-                          <span className="plan-day-meter-track">
-                            {hasPlan && (
-                              <span
-                                className="plan-day-meter-plan"
-                                style={{
-                                  borderColor: phaseColor,
-                                  background: `${phaseColor}1c`,
-                                }}
-                              />
-                            )}
-                            {hasFact && (
-                              <span
-                                className={`plan-day-meter-fact${
-                                  overPct != null ? ' is-over' : ''
-                                }`}
-                                style={{ height: `${factPct}%` }}
-                              />
-                            )}
-                          </span>
-                        </span>
                         {day.date === today &&
                           readiness?.score != null &&
                           dismissed !== today && (
@@ -1009,6 +976,39 @@ export default function PlanBoard({
                           </span>
                         )}
                       </div>
+                      <span
+                        className="plan-day-meter"
+                        aria-hidden="true"
+                        title={
+                          hasPlan
+                            ? `План ${fmtNum(day.km as number)} км${
+                                day.actualKm != null
+                                  ? `, факт ${fmtNum(day.actualKm)} км`
+                                  : ''
+                              }`
+                            : undefined
+                        }
+                      >
+                        <span className="plan-day-meter-track">
+                          {hasPlan && (
+                            <span
+                              className="plan-day-meter-plan"
+                              style={{
+                                borderColor: phaseColor,
+                                background: `${phaseColor}1c`,
+                              }}
+                            />
+                          )}
+                          {hasFact && (
+                            <span
+                              className={`plan-day-meter-fact${
+                                overPct != null ? ' is-over' : ''
+                              }`}
+                              style={{ width: `${Math.min(115, factPct)}%` }}
+                            />
+                          )}
+                        </span>
+                      </span>
                       {day.date === today &&
                         readyOpen &&
                         readiness?.score != null &&
