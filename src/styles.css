@@ -31531,3 +31531,71 @@ button.ht-day:hover {
   background: rgba(232, 168, 56, 0.1);
   color: #f1c675;
 }
+
+/* Подписчики: режимы, фильтры, массовое приглашение */
+.waitlist-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0.15rem;
+}
+.waitlist-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 138, 138, 0.3);
+  background: rgba(255, 138, 138, 0.07);
+  color: #e6a0a0;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.waitlist-mode-pill.is-open {
+  border-color: rgba(142, 208, 142, 0.35);
+  background: rgba(142, 208, 142, 0.09);
+  color: #9ad9a1;
+}
+.waitlist-counts {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+.waitlist-row-check {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: #e8a838;
+}
+.waitlist-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.waitlist-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.waitlist-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.waitlist-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #aeb5c4;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.waitlist-select-all input {
+  width: 16px;
+  height: 16px;
+  accent-color: #e8a838;
+}
+@media (max-width: 640px) {
+  .waitlist-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

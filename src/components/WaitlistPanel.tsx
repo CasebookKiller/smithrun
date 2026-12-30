@@ -61,19 +61,37 @@ export default function WaitlistPanel() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [inviting, setInviting] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [filter, setFilter] = useState<
+    'all' | 'survey' | 'no-survey' | 'invited' | 'unsubscribed'
+  >('all');
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [testAccessOpen, setTestAccessOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.adminWaitlist();
-      setItems(res.items);
+      const [res, invitesRes, accessRes] = await Promise.allSettled([
+        api.adminWaitlist(),
+        api.adminInvites(),
+        api.adminTestAccess(),
+      ]);
+      if (res.status !== 'fulfilled') throw new Error('waitlist_failed');
+      setItems(res.value.items);
       setCounts({
-        total: Number(res.counts.total ?? 0),
-        test: Number(res.counts.test ?? 0),
-        launch: Number(res.counts.launch ?? 0),
-        unsubscribed: Number(res.counts.unsubscribed ?? 0),
+        total: Number(res.value.counts.total ?? 0),
+        test: Number(res.value.counts.test ?? 0),
+        launch: Number(res.value.counts.launch ?? 0),
+        unsubscribed: Number(res.value.counts.unsubscribed ?? 0),
       });
+      if (invitesRes.status === 'fulfilled') {
+        setRegistrationOpen(invitesRes.value.registrationOpen === true);
+      }
+      if (accessRes.status === 'fulfilled') {
+        setTestAccessOpen(accessRes.value.open === true);
+      }
     } catch {
       setError('Не удалось загрузить подписчиков.');
     } finally {
@@ -150,6 +168,77 @@ export default function WaitlistPanel() {
       .catch(() => setError('Не удалось скопировать.'));
   };
 
+  const canInvite = (item: WaitlistItem) =>
+    !item.unsubscribed_at && !item.invited_at;
+
+  const filteredItems = items.filter((item) => {
+    if (filter === 'survey') return Boolean(item.requested_access);
+    if (filter === 'no-survey') return !item.requested_access;
+    if (filter === 'invited') return Boolean(item.invited_at);
+    if (filter === 'unsubscribed') return Boolean(item.unsubscribed_at);
+    return true;
+  });
+  const selectableVisible = filteredItems.filter(canInvite);
+  const allSelected =
+    selectableVisible.length > 0 &&
+    selectableVisible.every((item) => selected.has(item.email));
+
+  const toggleSelect = (email: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(email)) next.delete(email);
+      else next.add(email);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allSelected) {
+        for (const item of selectableVisible) next.delete(item.email);
+      } else {
+        for (const item of selectableVisible) next.add(item.email);
+      }
+      return next;
+    });
+  };
+
+  const inviteSelected = async () => {
+    const emails = items
+      .filter((item) => canInvite(item) && selected.has(item.email))
+      .map((item) => item.email);
+    if (emails.length === 0) return;
+    const confirmed = window.confirm(
+      `Отправить персональные приглашения (${emails.length})? Ссылка одноразовая, на 14 дней.`
+    );
+    if (!confirmed) return;
+    setBulkBusy(true);
+    setError(null);
+    setNotice(null);
+    let sent = 0;
+    let already = 0;
+    let failed = 0;
+    for (const email of emails) {
+      try {
+        const res = await api.adminInviteWaitlist(email);
+        if (res.alreadyInvited) already += 1;
+        else if (res.sent || res.telegramSent || res.maxSent) sent += 1;
+        else failed += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+    setNotice(
+      `Приглашения: отправлено ${sent}${
+        already ? `, уже были приглашены ${already}` : ''
+      }${failed ? `, ошибок ${failed}` : ''}.`
+    );
+    setSelected(new Set());
+    await load();
+    setBulkBusy(false);
+  };
+
   const invite = async (email: string) => {
     setInviting(email);
     setError(null);
@@ -187,9 +276,20 @@ export default function WaitlistPanel() {
         </span>
         <span className="waitlist-total">{counts.total}</span>
       </div>
+      <div className="waitlist-mode">
+        <span className={`waitlist-mode-pill${registrationOpen ? ' is-open' : ''}`}>
+          Регистрация: {registrationOpen ? 'открыта для всех' : 'только по приглашению'}
+        </span>
+        <span className={`waitlist-mode-pill${testAccessOpen ? ' is-open' : ''}`}>
+          Приём анкет: {testAccessOpen ? 'открыт' : 'закрыт'}
+        </span>
+      </div>
       <div className="account-hint">
-        Люди, которые оставили email на лендинге. Письма уходят только тем,
-        кто выбрал нужное уведомление и не отписался.
+        <b>«Пригласить»</b> — персональная одноразовая ссылка на регистрацию
+        (действует 14 дней), уходит на email, а также в Telegram/MAX, если
+        аккаунт привязан. <b>«Уведомление»</b> ниже — просто рассылка, доступ
+        она не выдаёт. Анкета появляется, когда на лендинге включён приём
+        заявок в ранний доступ.
       </div>
 
       <div className="waitlist-counts">
@@ -202,6 +302,10 @@ export default function WaitlistPanel() {
           <b>{counts.launch}</b>
         </div>
         <div>
+          <span>Приглашены</span>
+          <b>{items.filter((item) => item.invited_at).length}</b>
+        </div>
+        <div>
           <span>Отписались</span>
           <b>{counts.unsubscribed}</b>
         </div>
@@ -209,7 +313,7 @@ export default function WaitlistPanel() {
 
       <div className="waitlist-notify">
         <div className="waitlist-notify-head">
-          <b>Уведомление</b>
+          <b>Рассылка подписчикам</b>
           <Button size="small" text disabled={busy} onClick={() => void load()}>
             <AppIcon name="refresh" size={16} />
             <span>Обновить</span>
@@ -277,15 +381,84 @@ export default function WaitlistPanel() {
         {error && <div className="account-error">{error}</div>}
       </div>
 
+      {!loading && items.length > 0 && (
+        <div className="waitlist-filters">
+          <div className="waitlist-filter-pills">
+            {[
+              { key: 'all', label: `Все (${items.length})` },
+              {
+                key: 'survey',
+                label: `С анкетой (${items.filter((i) => i.requested_access).length})`,
+              },
+              {
+                key: 'no-survey',
+                label: `Без анкеты (${items.filter((i) => !i.requested_access).length})`,
+              },
+              {
+                key: 'invited',
+                label: `Приглашены (${items.filter((i) => i.invited_at).length})`,
+              },
+              {
+                key: 'unsubscribed',
+                label: `Отписаны (${counts.unsubscribed})`,
+              },
+            ].map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                className={`prep-chip${filter === chip.key ? ' is-active' : ''}`}
+                onClick={() =>
+                  setFilter(
+                    chip.key as
+                      | 'all'
+                      | 'survey'
+                      | 'no-survey'
+                      | 'invited'
+                      | 'unsubscribed'
+                  )
+                }
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          <div className="waitlist-bulk">
+            <label className="waitlist-select-all">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                disabled={selectableVisible.length === 0}
+                onChange={toggleSelectAll}
+              />
+              <span>Выбрать подходящих</span>
+            </label>
+            <Button
+              size="small"
+              disabled={bulkBusy || selected.size === 0}
+              onClick={() => void inviteSelected()}
+            >
+              <AppIcon name="person_add" size={15} />
+              <span>
+                {bulkBusy
+                  ? 'Отправляем…'
+                  : `Пригласить выбранных (${selected.size})`}
+              </span>
+            </Button>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="account-hint">
           <LogoSpinner /> Загружаем подписчиков…
         </div>
       ) : items.length === 0 ? (
         <div className="account-hint">Пока никто не подписался.</div>
+      ) : filteredItems.length === 0 ? (
+        <div className="account-hint">По этому фильтру подписчиков нет.</div>
       ) : (
         <div className="waitlist-list">
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <div
               className={`waitlist-row${
                 item.unsubscribed_at ? ' is-off' : ''
@@ -293,10 +466,21 @@ export default function WaitlistPanel() {
               key={item.email}
             >
               <div className="waitlist-row-main">
+                <input
+                  type="checkbox"
+                  className="waitlist-row-check"
+                  checked={selected.has(item.email)}
+                  disabled={!canInvite(item)}
+                  aria-label={`Выбрать ${item.email}`}
+                  onChange={() => toggleSelect(item.email)}
+                />
                 <span className="waitlist-email">{item.email}</span>
                 <span className="waitlist-badges">
                   {item.requested_access && (
                     <i className="is-request">анкета</i>
+                  )}
+                  {!item.requested_access && !item.unsubscribed_at && (
+                    <i className="is-launch">без анкеты</i>
                   )}
                   {item.platform && (
                     <i className="is-test">
@@ -356,12 +540,12 @@ export default function WaitlistPanel() {
                   )}
                 </div>
               )}
-              {item.requested_access && !item.invited_at && (
+              {canInvite(item) && (
                 <div className="waitlist-request-action">
                   <Button
                     size="small"
                     text
-                    disabled={inviting === item.email}
+                    disabled={inviting === item.email || bulkBusy}
                     onClick={() => void invite(item.email)}
                   >
                     <AppIcon name="person_add" size={15} />
