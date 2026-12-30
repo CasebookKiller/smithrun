@@ -65,12 +65,12 @@ type View =
   | 'race'
   | 'race-v1'
   | 'prepare'
+  | 'prepare-v1'
   | 'training'
   | 'training-v1'
   | 'plan'
   | 'notes'
   | 'notes-v1'
-  | 'races-test'
   | 'owner'
   | 'methodology'
   | 'year'
@@ -133,6 +133,7 @@ function viewFromLocation(): View {
   if (path === '/home-v1') return 'home-v1';
   if (path === '/notes-v1') return 'notes-v1';
   if (path === '/training-v1') return 'training-v1';
+  if (path === '/prepare-v1') return 'prepare-v1';
   return viewFromHash();
 }
 
@@ -202,6 +203,7 @@ function viewFromHash(): View {
   if (window.location.hash === '#/race-v1') return 'race-v1';
   if (window.location.hash === '#/home-v1') return 'home-v1';
   if (window.location.hash === '#/race') return 'race';
+  if (window.location.hash === '#/prepare-v1') return 'prepare-v1';
   if (window.location.hash.startsWith('#/prepare')) return 'prepare';
   if (
     window.location.hash === '#/training' ||
@@ -227,7 +229,14 @@ function viewFromHash(): View {
     return 'training';
   }
   if (window.location.hash === '#/training-v1') return 'training-v1';
-  if (window.location.hash.startsWith('#/races-test')) return 'races-test';
+  if (window.location.hash.startsWith('#/races-test')) {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${window.location.hash.replace('#/races-test', '#/prepare')}`
+    );
+    return 'prepare';
+  }
   if (window.location.hash === '#/notes-test') {
     window.history.replaceState(
       null,
@@ -1625,13 +1634,13 @@ export default function App() {
     );
   }
 
-  if (view === 'races-test') {
+  if (view === 'prepare-v1') {
     return (
-      <RacesTestPage
+      <PreparePage
         brand={brand}
         ultraProfilesEnabled={ultraProfilesEnabled}
         proPlansEnabled={proPlansEnabled}
-        onOpenCurrent={() => navigate('prepare')}
+        noindex
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenTraining={() => navigate('training')}
@@ -1642,7 +1651,7 @@ export default function App() {
 
   if (view === 'prepare') {
     return (
-      <PreparePage
+      <RacesTestPage
         brand={brand}
         ultraProfilesEnabled={ultraProfilesEnabled}
         proPlansEnabled={proPlansEnabled}

@@ -8,6 +8,7 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
+import { InputTextarea } from 'primereact/inputtextarea';
 
 import {
   api,
@@ -24,7 +25,6 @@ import TimeField from './TimeField';
 import DateField from './DateField';
 import TimeOfDayField from './TimeOfDayField';
 import { fmtDay, fmtTarget, km, shortKm } from '../lib/format';
-import { haptic } from '../lib/haptics';
 import { useIsMobile } from '../lib/useIsMobile';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 import LogoSpinner from './LogoSpinner';
@@ -104,9 +104,12 @@ export default function PastRaces() {
   const isMobile = useIsMobile(900);
   useBodyScrollLock(formOpen);
   const [query, setQuery] = useState('');
-  const [listFilter, setListFilter] = useState<'all' | 'without' | 'rated'>(
+  const [listFilter, setListFilter] = useState<'all' | 'without' | 'noted'>(
     'all'
   );
+  const [noteFor, setNoteFor] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteBusy, setNoteBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -150,7 +153,7 @@ export default function PastRaces() {
       ) {
         return false;
       }
-      if (listFilter === 'rated' && item.rating == null) return false;
+      if (listFilter === 'noted' && !item.notes?.trim()) return false;
       if (!q) return true;
       return `${item.name ?? ''} ${item.notes ?? ''}`
         .toLowerCase()
@@ -307,21 +310,41 @@ export default function PastRaces() {
     }
   };
 
-  const setRating = async (item: RaceResult, value: number) => {
-    const next = item.rating === value ? null : value;
-    setItems((prev) =>
-      prev.map((row) => (row.id === item.id ? { ...row, rating: next } : row))
-    );
-    haptic(6);
+  const noteItem = noteFor
+    ? items.find((row) => row.id === noteFor) ?? null
+    : null;
+
+  const saveNote = async () => {
+    if (!noteItem) return;
+    setNoteBusy(true);
     try {
-      await api.raceResultUpdate(item.id, { rating: next });
-    } catch {
+      const res = await api.raceResultUpdate(noteItem.id, {
+        notes: noteDraft.trim() || null,
+      });
       setItems((prev) =>
-        prev.map((row) =>
-          row.id === item.id ? { ...row, rating: item.rating } : row
-        )
+        prev.map((row) => (row.id === noteItem.id ? res.item : row))
       );
-      setError('Не удалось сохранить оценку.');
+      setNoteFor(null);
+    } catch {
+      setError('Не удалось сохранить заметку.');
+    } finally {
+      setNoteBusy(false);
+    }
+  };
+
+  const clearNote = async () => {
+    if (!noteItem) return;
+    setNoteBusy(true);
+    try {
+      const res = await api.raceResultUpdate(noteItem.id, { notes: null });
+      setItems((prev) =>
+        prev.map((row) => (row.id === noteItem.id ? res.item : row))
+      );
+      setNoteFor(null);
+    } catch {
+      setError('Не удалось удалить заметку.');
+    } finally {
+      setNoteBusy(false);
     }
   };
 
@@ -669,7 +692,7 @@ export default function PastRaces() {
                 {[
                   { key: 'all', label: 'Все' },
                   { key: 'without', label: 'Без устройства' },
-                  { key: 'rated', label: 'С оценкой' },
+                  { key: 'noted', label: 'С заметкой' },
                 ].map((chip) => (
                   <button
                     key={chip.key}
@@ -678,7 +701,7 @@ export default function PastRaces() {
                       listFilter === chip.key ? ' is-active' : ''
                     }`}
                     onClick={() =>
-                      setListFilter(chip.key as 'all' | 'without' | 'rated')
+                      setListFilter(chip.key as 'all' | 'without' | 'noted')
                     }
                   >
                     {chip.label}
@@ -735,7 +758,6 @@ export default function PastRaces() {
           </div>
         ) : (
           filteredItems.map((item) => {
-            const rating = item.rating ?? 0;
             return (
               <article className="prep-result" key={item.id}>
                 <div className="prep-result-body">
@@ -850,29 +872,23 @@ export default function PastRaces() {
                     </div>
                   )}
 
-                  <div
-                    className="prep-result-rating"
-                    role="group"
-                    aria-label="Оценка забега"
-                  >
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={`prep-run-star${
-                          value <= rating ? ' is-on' : ''
-                        }`}
-                        aria-label={`Оценить на ${value}`}
-                        aria-pressed={value <= rating}
-                        onClick={() => void setRating(item, value)}
-                      >
-                        <AppIcon
-                          name="star"
-                          size={16}
-                          filled={value <= rating}
-                        />
-                      </button>
-                    ))}
+                  <div className="prep-result-note">
+                    <button
+                      type="button"
+                      className={`prep-note-action${item.notes ? ' is-set' : ''}`}
+                      onClick={() => {
+                        setNoteFor(item.id);
+                        setNoteDraft(item.notes ?? '');
+                      }}
+                    >
+                      <AppIcon
+                        name={item.notes ? 'edit_note' : 'add_comment'}
+                        size={15}
+                      />
+                      <span>
+                        {item.notes ? 'Изменить заметку' : 'Добавить заметку'}
+                      </span>
+                    </button>
                   </div>
 
                   {item.notes && <p className="prep-notes">{item.notes}</p>}
@@ -968,6 +984,45 @@ export default function PastRaces() {
         )}
       </div>
     </section>
+
+    <Dialog
+      visible={noteFor != null}
+      onHide={() => setNoteFor(null)}
+      header="Заметка к забегу"
+      className="note-dialog mobile-compact-dialog"
+      style={{ width: '420px', maxWidth: '92vw' }}
+      modal
+    >
+      <div className="note-dialog-body">
+        <InputTextarea
+          value={noteDraft}
+          onChange={(e) => setNoteDraft(e.target.value)}
+          placeholder="Как прошёл забег: трасса, погода, самочувствие"
+          rows={5}
+          autoResize
+          maxLength={2000}
+          className="w-full"
+        />
+        <div className="note-dialog-actions">
+          <Button disabled={noteBusy} onClick={() => void saveNote()}>
+            Сохранить
+          </Button>
+          <Button text onClick={() => setNoteFor(null)}>
+            Отмена
+          </Button>
+          {noteItem?.notes && (
+            <Button
+              text
+              severity="danger"
+              disabled={noteBusy}
+              onClick={() => void clearNote()}
+            >
+              Удалить
+            </Button>
+          )}
+        </div>
+      </div>
+    </Dialog>
 
     <Dialog
       visible={formOpen}

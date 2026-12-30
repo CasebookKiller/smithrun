@@ -31503,3 +31503,31 @@ button.ht-day:hover {
   margin-left: 0;
   color: #8ed08e;
 }
+
+/* Заметка в результатах забегов — как в пробежках */
+.prep-result-note {
+  display: flex;
+  justify-content: flex-end;
+}
+.prep-note-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cad8;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.prep-note-action:hover {
+  border-color: rgba(232, 168, 56, 0.55);
+  color: #f1c675;
+}
+.prep-note-action.is-set {
+  border-color: rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.1);
+  color: #f1c675;
+}

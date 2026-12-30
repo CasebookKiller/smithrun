@@ -42,6 +42,7 @@ interface Props {
   onHome: () => void;
   /** Открыть форму нового старта, если предстоящих стартов нет. */
   autoCreate?: boolean;
+  noindex?: boolean;
 }
 
 type Priority = 'A' | 'B' | 'C';
@@ -1008,7 +1009,26 @@ export default function PreparePage({
   onOpenTraining,
   onHome,
   autoCreate = false,
+  noindex = false,
 }: Props) {
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
   const [planned, setPlanned] = useState<PlannedRace[]>([]);
   const [forecasts, setForecasts] = useState<RaceForecast[]>([]);
   const [plannedLoading, setPlannedLoading] = useState(true);

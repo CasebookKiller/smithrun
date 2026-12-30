@@ -4,7 +4,7 @@
 // изменяется. В центре — ближайший старт с прогнозом и оценкой готовности,
 // остальные старты компактным списком, результаты — существующий PastRaces.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
@@ -37,7 +37,8 @@ interface Props {
   brand: string;
   ultraProfilesEnabled?: boolean;
   proPlansEnabled?: boolean;
-  onOpenCurrent: () => void;
+  focusRaceId?: string | null;
+  autoCreate?: boolean;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
@@ -262,7 +263,8 @@ export default function RacesTestPage({
   brand,
   ultraProfilesEnabled = false,
   proPlansEnabled = false,
-  onOpenCurrent,
+  focusRaceId,
+  autoCreate = false,
   onBack,
   onOpenAccount,
   onOpenTraining,
@@ -430,6 +432,24 @@ export default function RacesTestPage({
     setFormOpen(true);
   };
 
+  useEffect(() => {
+    if (!focusRaceId || plannedLoading) return;
+    const target = document.getElementById(`race-${focusRaceId}`);
+    if (!target) return;
+    const timer = window.setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [focusRaceId, plannedLoading, planned]);
+
+  const autoCreateDone = useRef(false);
+  useEffect(() => {
+    if (!autoCreate || plannedLoading || autoCreateDone.current) return;
+    autoCreateDone.current = true;
+    if (planned.length === 0) openCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoCreate, plannedLoading, planned.length]);
+
   const save = async () => {
     if (!form.date || !/^\d{4}-\d{2}-\d{2}$/.test(form.date)) {
       setFormError('Укажите дату старта.');
@@ -564,6 +584,7 @@ export default function RacesTestPage({
       <article
         className={`rt-race-card${isPast ? ' is-past' : ''}`}
         key={race.id}
+        id={`race-${race.id}`}
       >
         <div className="rt-race-head">
           <div className="rt-race-date" aria-hidden="true">
@@ -698,20 +719,6 @@ export default function RacesTestPage({
       </header>
 
       <main className="timeline-main rt-main">
-        <div className="rt-testbar">
-          <span>
-            <b>Новая страница «Забеги» · прототип</b>
-            <span className="rt-testbar-note">текущая версия не изменена</span>
-          </span>
-          <button
-            type="button"
-            className="rt-testbar-link"
-            onClick={onOpenCurrent}
-          >
-            Текущие забеги
-          </button>
-        </div>
-
         <div className="rt-tabs" role="tablist" aria-label="Разделы забегов">
           <button
             type="button"
