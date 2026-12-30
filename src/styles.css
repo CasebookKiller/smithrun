@@ -31432,3 +31432,32 @@ button.ht-day:hover {
   background: #f5b83d;
   opacity: 0.95;
 }
+
+/* День: план и факт — две линии (видны обе длины) + бейдж перевыполнения */
+.plan-day-content {
+  padding-bottom: 0.62rem;
+}
+.plan-day-bar,
+.plan-day-fill {
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+}
+.plan-day-bar {
+  bottom: 3px;
+  z-index: 1;
+  opacity: 0.75;
+}
+.plan-day-fill {
+  bottom: 0;
+  z-index: 2;
+  background: #f5b83d;
+  opacity: 1;
+}
+.plan-day-over {
+  margin-left: 0.12rem;
+  color: #f5b83d;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}

@@ -64,6 +64,15 @@ function racePriorityColor(races: GlobalPlan['weeks'][number]['races']): string 
   return PRIORITY_COLORS[best?.priority ?? 'C'] ?? PRIORITY_COLORS.C;
 }
 
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return hex;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`;
+}
+
 const TYPE_LABELS: Record<string, string> = {
   long: 'длинная',
   quality: 'качество',
@@ -345,8 +354,20 @@ export default function PlanBoard({
     >();
     let maxPlanKm = 1;
     let maxActualKm = 1;
+    const raceByDate = new Map<string, { color: string; label: string }>();
     for (const week of plan.weeks) {
       const color = PLAN_PHASE_COLORS[week.phase] ?? '#4a6fa5';
+      for (const race of week.races ?? []) {
+        const raceDate = race.date.slice(0, 10);
+        const prior = raceByDate.get(raceDate);
+        const raceColor = PRIORITY_COLORS[race.priority] ?? PRIORITY_COLORS.C;
+        if (!prior || (race.priority === 'A' && !prior.label.includes('(A)'))) {
+          raceByDate.set(raceDate, {
+            color: raceColor,
+            label: `${race.name ?? 'старт'} (${race.priority})`,
+          });
+        }
+      }
       for (const session of sessionsFor(week)) {
         if (!session.day) continue;
         const date = dateFor(week.startDate, session.day);
@@ -365,7 +386,7 @@ export default function PlanBoard({
         map.set(date, entry);
       }
     }
-    return { map, maxPlanKm, maxActualKm };
+    return { map, maxPlanKm, maxActualKm, raceByDate };
   }, [plan]);
 
   const weekHasMissed = (week: (typeof plan.weeks)[number]) =>
@@ -557,22 +578,33 @@ export default function PlanBoard({
                   1,
                   Math.max(0, planned / dayRibbon.maxPlanKm)
                 );
+                const raceInfo = dayRibbon.raceByDate.get(date);
                 const opacity = hasActual
                   ? 0.15 + 0.85 * Math.pow(actualRatio, 0.6)
                   : info?.hasPlan
                     ? 0.06 + 0.3 * Math.pow(planRatio, 0.7)
-                    : 0.03;
+                    : raceInfo
+                      ? 0.16
+                      : 0.03;
                 const title = `${DAY_LABELS[day]}, ${fmtShort(date)}: ${
                   info?.hasPlan ? `план ${fmtNum(planned)} км` : 'тренировки нет'
-                }${hasActual ? ` · факт ${fmtNum(actual)} км` : ''}`;
+                }${hasActual ? ` · факт ${fmtNum(actual)} км` : ''}${
+                  raceInfo ? ` · старт: ${raceInfo.label}` : ''
+                }`;
                 return (
                   <button
                     key={`${date}-${day}`}
                     type="button"
                     className={`plan-overview-day${
                       week.week === selectedWeek ? ' is-selected-week' : ''
-                    }`}
-                    style={{ background: color, opacity }}
+                    }${raceInfo ? ' has-race' : ''}`}
+                    style={{
+                      background: hexToRgba(color, opacity),
+                      outline: raceInfo
+                        ? `1.5px solid ${raceInfo.color}`
+                        : undefined,
+                      outlineOffset: raceInfo ? '0px' : undefined,
+                    }}
                     title={title}
                     aria-label={title}
                     onClick={() => setSelectedWeek(week.week)}
@@ -837,12 +869,19 @@ export default function PlanBoard({
                 {days.map((day) => {
                   const plannedWidth =
                     day.km != null && day.km > 0
-                      ? (day.km / maxKm) * 100
+                      ? Math.min(100, (day.km / maxKm) * 100)
                       : 0;
                   const actualWidth =
                     day.actualKm != null
                       ? Math.min(100, (day.actualKm / maxKm) * 100)
                       : 0;
+                  const overPct =
+                    day.km != null &&
+                    day.km > 0 &&
+                    day.actualKm != null &&
+                    day.actualKm > day.km
+                      ? Math.round((day.actualKm / day.km - 1) * 100)
+                      : null;
                   return (
                     <div
                       className={`plan-day type-${day.type}${
@@ -872,6 +911,9 @@ export default function PlanBoard({
                             <>
                               {day.km}
                               <small>км</small>
+                              {overPct != null && overPct > 0 && (
+                                <em className="plan-day-over">+{overPct}%</em>
+                              )}
                             </>
                           ) : (
                             '—'
