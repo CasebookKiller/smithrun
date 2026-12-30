@@ -4,7 +4,7 @@
 // `#/training` не изменяется. Новый каркас: понятные вкладки, новая лента
 // пробежек, блоки анализа и единый заголовок раздела.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputTextarea } from 'primereact/inputtextarea';
@@ -41,7 +41,9 @@ interface Props {
   isOwner: boolean;
   proAccess?: boolean;
   proPlansEnabled?: boolean;
-  onOpenCurrent: () => void;
+  focusCurrentWeek?: boolean;
+  onFocusCurrentWeekHandled?: () => void;
+  initialRunTrackId?: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
   onOpenImport: () => void;
@@ -191,7 +193,9 @@ export default function TrainingTestPage({
   isOwner,
   proAccess = false,
   proPlansEnabled = false,
-  onOpenCurrent,
+  focusCurrentWeek = false,
+  onFocusCurrentWeekHandled,
+  initialRunTrackId = null,
   onBack,
   onOpenAccount,
   onOpenImport,
@@ -253,7 +257,7 @@ export default function TrainingTestPage({
 
   const selectTab = (key: TestTab) => {
     setTab(key);
-    const url = `${window.location.pathname}${window.location.search}#/training-test?tab=${key}`;
+    const url = `${window.location.pathname}${window.location.search}#/training?tab=${key}`;
     window.history.replaceState(null, '', url);
   };
 
@@ -281,20 +285,6 @@ export default function TrainingTestPage({
       </header>
 
       <main className="timeline-main tt-main">
-        <div className="tt-testbar">
-          <span>
-            <b>Новая страница «Тренировки» · прототип</b>
-            <span className="tt-testbar-note">текущая версия не изменена</span>
-          </span>
-          <button
-            type="button"
-            className="tt-testbar-link"
-            onClick={onOpenCurrent}
-          >
-            Текущие тренировки
-          </button>
-        </div>
-
         <div className="tt-tabs" role="tablist" aria-label="Разделы тренировок">
           {tabs.map((item) => (
             <button
@@ -319,6 +309,8 @@ export default function TrainingTestPage({
               proAccess={proAccess}
               onOpenPrepare={onOpenPrepare}
               onOpenRace={onOpenRace}
+              focusCurrentWeek={focusCurrentWeek}
+              onFocusCurrentWeekHandled={onFocusCurrentWeekHandled}
             />
             <KnowledgeCard />
           </>
@@ -332,6 +324,7 @@ export default function TrainingTestPage({
             onOpenAccount={onOpenImport}
             onOpenAnalysis={openAnalysis}
             onOpenImport={onOpenImport}
+            initialRunTrackId={initialRunTrackId}
           />
         )}
 
@@ -448,6 +441,7 @@ function RunsTestSection({
   onOpenAccount,
   onOpenAnalysis,
   onOpenImport,
+  initialRunTrackId = null,
 }: {
   canSeeAnalytics: boolean;
   isOwner: boolean;
@@ -455,6 +449,7 @@ function RunsTestSection({
   onOpenAccount: () => void;
   onOpenAnalysis: (section: AnalysisSection) => void;
   onOpenImport: () => void;
+  initialRunTrackId?: string | null;
 }) {
   const [runs, setRuns] = useState<TrainingRun[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
@@ -674,6 +669,16 @@ function RunsTestSection({
       setDetailLoading(false);
     }
   };
+
+  const autoOpenedRunRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialRunTrackId || autoOpenedRunRef.current === initialRunTrackId) {
+      return;
+    }
+    autoOpenedRunRef.current = initialRunTrackId;
+    void openDetail({ trackId: initialRunTrackId } as TrainingRun);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRunTrackId]);
 
   const closeDetail = () => {
     setDetailFor(null);

@@ -66,7 +66,7 @@ type View =
   | 'race-v1'
   | 'prepare'
   | 'training'
-  | 'training-test'
+  | 'training-v1'
   | 'plan'
   | 'notes'
   | 'notes-v1'
@@ -132,6 +132,7 @@ function viewFromLocation(): View {
   if (path === '/marshruty') return 'marshruty';
   if (path === '/home-v1') return 'home-v1';
   if (path === '/notes-v1') return 'notes-v1';
+  if (path === '/training-v1') return 'training-v1';
   return viewFromHash();
 }
 
@@ -217,7 +218,15 @@ function viewFromHash(): View {
     );
     return 'timeline';
   }
-  if (window.location.hash.startsWith('#/training-test')) return 'training-test';
+  if (window.location.hash.startsWith('#/training-test')) {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${window.location.hash.replace('#/training-test', '#/training')}`
+    );
+    return 'training';
+  }
+  if (window.location.hash === '#/training-v1') return 'training-v1';
   if (window.location.hash.startsWith('#/races-test')) return 'races-test';
   if (window.location.hash === '#/notes-test') {
     window.history.replaceState(
@@ -1553,13 +1562,13 @@ export default function App() {
     );
   }
 
-  if (view === 'training-test') {
+  if (view === 'training-v1') {
     return (
-      <TrainingTestPage
+      <TrainingPage
         isOwner={user?.role === 'owner'}
         proAccess={hasProAccess}
         proPlansEnabled={proPlansEnabled}
-        onOpenCurrent={() => navigate('training')}
+        noindex
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}
         onOpenImport={() => {
@@ -1575,13 +1584,12 @@ export default function App() {
 
   if (view === 'training') {
     return (
-      <TrainingPage
+      <TrainingTestPage
         isOwner={user?.role === 'owner'}
         proAccess={hasProAccess}
         proPlansEnabled={proPlansEnabled}
         focusCurrentWeek={focusTrainingCurrentWeek}
         onFocusCurrentWeekHandled={() => setFocusTrainingCurrentWeek(false)}
-        initialTab={trainingTab}
         initialRunTrackId={trainingRunId}
         onBack={() => navigate('timeline')}
         onOpenAccount={() => navigate('account')}

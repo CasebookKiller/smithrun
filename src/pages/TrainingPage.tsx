@@ -105,6 +105,7 @@ interface Props {
   onOpenPrepare: () => void;
   onOpenRace: (raceId: string) => void;
   onHome: () => void;
+  noindex?: boolean;
 }
 
 const PAGE_SIZE = 20;
@@ -203,6 +204,7 @@ export default function TrainingPage({
   onFocusCurrentWeekHandled,
   initialTab = null,
   initialRunTrackId = null,
+  noindex = false,
   onBack,
   onOpenAccount,
   onOpenImport,
@@ -211,6 +213,25 @@ export default function TrainingPage({
   onHome,
 }: Props) {
   const canSeeAnalytics = !proPlansEnabled || isOwner || proAccess;
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]'
+    );
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      meta.content = 'noindex,nofollow';
+      document.head.appendChild(meta);
+    } else {
+      meta.content = 'noindex,nofollow';
+    }
+    return () => {
+      if (created && meta) meta.remove();
+    };
+  }, [noindex]);
+
   const [runs, setRuns] = useState<TrainingRun[]>([]);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [runsError, setRunsError] = useState<string | null>(null);  // Ошибка «нет устройства» — показываем не текст, а действие.
