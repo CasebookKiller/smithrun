@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = 'https://smthrun.ru';
-const API = 'https://api.smthrun.ru';
+const API = process.env.SITE_API_BASE || 'https://api.smthrun.ru';
 const base = (process.env.SITE_BASE ?? '/smithrun/').replace(/\/$/, '');
 
 const template = await readFile(join(DIST, 'index.html'), 'utf8');
