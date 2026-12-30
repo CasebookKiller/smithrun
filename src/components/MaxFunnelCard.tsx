@@ -22,7 +22,11 @@ function fmtDateTime(iso: string | null): string {
   });
 }
 
-export default function MaxFunnelCard() {
+export default function MaxFunnelCard({
+  collapsible = false,
+}: {
+  collapsible?: boolean;
+}) {
   const [status, setStatus] = useState<MaxFunnelStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -86,7 +90,25 @@ export default function MaxFunnelCard() {
   };
 
   if (!status && loading) {
-    return (
+    return collapsible ? (
+      <details className="account-card account-fold max-funnel-card">
+        <summary className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="hub" size={20} /> MAX-канал и бот
+          </span>
+          <AppIcon
+            name="expand_more"
+            size={18}
+            className="account-fold-chevron"
+          />
+        </summary>
+        <div className="account-fold-body">
+          <div className="account-hint">
+            <LogoSpinner /> Загружаем MAX-воронку…
+          </div>
+        </div>
+      </details>
+    ) : (
       <section className="account-card">
         <div className="account-hint">
           <LogoSpinner /> Загружаем MAX-воронку…
@@ -97,21 +119,8 @@ export default function MaxFunnelCard() {
 
   if (!status || !status.configured) return null;
   const allDone = status.channelSubscribed && status.botStarted;
-
-  return (
-    <section className="account-card max-funnel-card">
-      <div className="account-card-head">
-        <span className="account-title">
-          <AppIcon name="hub" size={20} /> MAX-канал и бот
-        </span>
-        <span className={`invite-status${allDone ? ' is-open' : ''}`}>
-          {allDone
-            ? 'всё выполнено'
-            : status.linked
-              ? 'воронка'
-              : 'нужна привязка'}
-        </span>
-      </div>
+  const body = (
+    <>
       <div className="account-hint">
         Запустите бота @{status.botUsername} и подпишитесь на канал MAX, чтобы
         получать новости и приглашения в MAX.
@@ -200,6 +209,47 @@ export default function MaxFunnelCard() {
         </div>
       )}
       {error && <div className="account-error">{error}</div>}
+    </>
+  );
+
+  if (collapsible) {
+    return (
+      <details className="account-card account-fold max-funnel-card">
+        <summary className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="hub" size={20} /> MAX-канал и бот
+          </span>
+          <span className="account-fold-summary">
+            <span className={`invite-status${allDone ? ' is-open' : ''}`}>
+              {allDone ? 'готово' : status.linked ? 'не завершено' : 'не привязан'}
+            </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </span>
+        </summary>
+        <div className="account-fold-body">{body}</div>
+      </details>
+    );
+  }
+
+  return (
+    <section className="account-card max-funnel-card">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="hub" size={20} /> MAX-канал и бот
+        </span>
+        <span className={`invite-status${allDone ? ' is-open' : ''}`}>
+          {allDone
+            ? 'всё выполнено'
+            : status.linked
+              ? 'воронка'
+              : 'нужна привязка'}
+        </span>
+      </div>
+      {body}
     </section>
   );
 }

@@ -26,8 +26,10 @@ function fmtDateTime(iso: string | null): string {
 
 export default function TelegramFunnelCard({
   bonusEnabled = true,
+  collapsible = false,
 }: {
   bonusEnabled?: boolean;
+  collapsible?: boolean;
 }) {
   const [status, setStatus] = useState<TelegramFunnelStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,7 +102,25 @@ export default function TelegramFunnelCard({
   };
 
   if (!status && loading) {
-    return (
+    return collapsible ? (
+      <details className="account-card account-fold telegram-funnel-card">
+        <summary className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="send" size={20} /> Telegram-канал и бот
+          </span>
+          <AppIcon
+            name="expand_more"
+            size={18}
+            className="account-fold-chevron"
+          />
+        </summary>
+        <div className="account-fold-body">
+          <div className="account-hint">
+            <LogoSpinner /> Загружаем Telegram-воронку…
+          </div>
+        </div>
+      </details>
+    ) : (
       <section className="account-card telegram-funnel-card">
         <div className="account-hint">
           <LogoSpinner /> Загружаем Telegram-воронку…
@@ -113,21 +133,8 @@ export default function TelegramFunnelCard({
   if (!status.configured) return null;
 
   const allDone = status.channelSubscribed && status.botStarted;
-
-  return (
-    <section className="account-card telegram-funnel-card">
-      <div className="account-card-head">
-        <span className="account-title">
-          <AppIcon name="send" size={20} /> Telegram-канал и бот
-        </span>
-        <span className={`invite-status${allDone ? ' is-open' : ''}`}>
-          {allDone
-            ? 'всё выполнено'
-            : status.linked
-              ? 'воронка'
-              : 'нужна привязка'}
-        </span>
-      </div>
+  const body = (
+    <>
       <div className="account-hint">
         Подпишитесь на канал @{status.channelUsername} и запустите бота @
         {status.botUsername}, чтобы не пропускать новости и получать
@@ -223,6 +230,47 @@ export default function TelegramFunnelCard({
         </div>
       )}
       {error && <div className="account-error">{error}</div>}
+    </>
+  );
+
+  if (collapsible) {
+    return (
+      <details className="account-card account-fold telegram-funnel-card">
+        <summary className="account-card-head">
+          <span className="account-title">
+            <AppIcon name="send" size={20} /> Telegram-канал и бот
+          </span>
+          <span className="account-fold-summary">
+            <span className={`invite-status${allDone ? ' is-open' : ''}`}>
+              {allDone ? 'готово' : status.linked ? 'не завершено' : 'не привязан'}
+            </span>
+            <AppIcon
+              name="expand_more"
+              size={18}
+              className="account-fold-chevron"
+            />
+          </span>
+        </summary>
+        <div className="account-fold-body">{body}</div>
+      </details>
+    );
+  }
+
+  return (
+    <section className="account-card telegram-funnel-card">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="send" size={20} /> Telegram-канал и бот
+        </span>
+        <span className={`invite-status${allDone ? ' is-open' : ''}`}>
+          {allDone
+            ? 'всё выполнено'
+            : status.linked
+              ? 'воронка'
+              : 'нужна привязка'}
+        </span>
+      </div>
+      {body}
     </section>
   );
 }

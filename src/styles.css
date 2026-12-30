@@ -31599,3 +31599,201 @@ button.ht-day:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* ---------- Аккаунт: тестовый вариант (#/account-test) ---------- */
+.account-test-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  color: #f1c675;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.account-test-hero {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.account-test-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.account-test-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(232, 168, 56, 0.32);
+  background: rgba(232, 168, 56, 0.12);
+  color: #f1c675;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.account-test-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.account-test-identity-text > b {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.account-test-identity-text > span:not(.account-test-role) {
+  font-size: 0.8rem;
+  color: #8b93a7;
+  overflow-wrap: anywhere;
+}
+
+.account-test-role {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #aeb5c4 !important;
+  font-size: 0.68rem !important;
+}
+
+.account-test-nav {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.account-test-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.account-test-nav button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 28, 38, 0.85);
+  color: #c7cedd;
+  font: inherit;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.account-test-nav button:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+  color: #f1c675;
+}
+
+.account-test-nav button:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+}
+
+.account-test-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scroll-margin-top: 72px;
+}
+
+.account-test-group-title {
+  margin: 0.25rem 0 -0.05rem;
+  padding: 0 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8b93a7;
+}
+
+.account-test-group#group-danger .account-test-group-title {
+  color: #c98b8b;
+}
+
+.account-test-help {
+  font-size: 0.78rem;
+  color: #8b93a7;
+}
+
+.account-test-help summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #e8a838;
+  cursor: pointer;
+}
+
+.account-test-help p {
+  margin: 0.15rem 0 0.25rem;
+  line-height: 1.45;
+}
+
+.account-test-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: #aeb5c4;
+}
+
+/* Удобные цели нажатия и читаемые поля в тестовом варианте */
+.account-test .p-button,
+.account-test .p-button.p-button-sm {
+  min-height: 44px;
+}
+
+.account-test .account-card .p-inputtext,
+.account-test .account-card .p-dropdown {
+  min-height: 44px;
+}
+
+.account-test .tg-funnel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.account-test .account-fold .account-card-head {
+  min-height: 44px;
+}
+
+/* Исправление пустого зазора под статистикой приглашений */
+.account-test .invite-friend-info {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .account-test-hero {
+    align-items: flex-start;
+  }
+  .account-test-group-title {
+    margin-top: 0.4rem;
+  }
+}
+.account-test .brand-home {
+  min-height: 44px;
+}
+.account-test .account-test-field .p-password,
+.account-test .account-test-field .p-password input {
+  width: 100%;
+}

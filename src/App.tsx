@@ -5,6 +5,7 @@ import { Button } from 'primereact/button';
 
 import { api, getToken, setToken, type User } from './api';
 import AccountPage from './pages/AccountPage';
+import AccountTestPage from './pages/AccountTestPage';
 import RacePage from './pages/RacePage';
 import RaceCalendarPage from './pages/RaceCalendarPage';
 import PaceCalculatorPage from './pages/PaceCalculatorPage';
@@ -62,6 +63,7 @@ type View =
   | 'timeline'
   | 'home-v1'
   | 'account'
+  | 'account-test'
   | 'race'
   | 'race-v1'
   | 'prepare'
@@ -191,6 +193,7 @@ function viewFromHash(): View {
   if (window.location.hash.startsWith('#/oauth-link')) return 'oauth-link';
   if (window.location.hash.startsWith('#/register')) return 'register';
   if (window.location.hash.startsWith('#/reset')) return 'reset';
+  if (window.location.hash.startsWith('#/account-test')) return 'account-test';
   if (window.location.hash.startsWith('#/account')) return 'account';
   if (window.location.hash.startsWith('#/race-test')) {
     window.history.replaceState(
@@ -1045,7 +1048,9 @@ export default function App() {
     const hash =
       next === 'account'
         ? '#/account'
-        : next === 'race'
+        : next === 'account-test'
+          ? '#/account-test'
+          : next === 'race'
           ? '#/race'
           : next === 'prepare'
             ? raceId
@@ -1687,9 +1692,10 @@ export default function App() {
     );
   }
 
-  if (view === 'account') {
+  if (view === 'account' || view === 'account-test') {
+    const AccountComponent = view === 'account-test' ? AccountTestPage : AccountPage;
     return (
-      <AccountPage
+      <AccountComponent
         user={user}
         onBack={() => navigate('timeline')}
         onOpenOwner={() => navigate('owner')}
