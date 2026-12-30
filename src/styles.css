@@ -30972,3 +30972,74 @@ button.ht-day:hover {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* История прогнозов в карточке готовности */
+.readiness-history {
+  margin: 0.5rem 0 0.2rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+.readiness-history > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+  color: #aeb5c4;
+  font-size: 0.74rem;
+}
+.readiness-history > summary span {
+  color: #8b93a7;
+  font-size: 0.68rem;
+}
+.readiness-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0 0.65rem 0.55rem;
+}
+.readiness-history-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+  padding: 0.25rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+.readiness-history-row b {
+  color: #e7e9ee;
+  font-variant-numeric: tabular-nums;
+}
+.readiness-history-row em {
+  font-style: normal;
+  color: #aeb5c4;
+  font-variant-numeric: tabular-nums;
+}
+.readiness-history-row.is-anomaly {
+  color: #ffb0a0;
+}
+.readiness-history-row.is-anomaly b,
+.readiness-history-row.is-anomaly strong {
+  color: #ff8b7a;
+}
+.readiness-history-row strong {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.readiness-history-proj {
+  color: #8b93a7;
+}
+@media (max-width: 760px) {
+  .readiness-history-row {
+    grid-template-columns: 1fr auto auto;
+    row-gap: 0.1rem;
+  }
+  .readiness-history-proj {
+    grid-column: 1 / -1;
+  }
+}

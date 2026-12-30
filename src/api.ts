@@ -2488,6 +2488,27 @@ export interface PeriodRecommendation {
   reason: string;
 }
 
+export interface ForecastHistoryItem {
+  id: string;
+  plannedRaceId: string | null;
+  raceDate: string | null;
+  distanceKm: number;
+  source: string;
+  modelVersion: string | null;
+  methodologyVersion: string | null;
+  predictedSec: number;
+  projectionSec: number | null;
+  targetTimeSec: number | null;
+  intervalPct: number | null;
+  calibrated: boolean | null;
+  samples: number | null;
+  dataQuality: string | null;
+  prevPredictedSec: number | null;
+  deltaPct: number | null;
+  anomaly: boolean;
+  createdAt: string;
+}
+
 export interface Readiness {
   distanceKm: number;
   /** Выбранный период истории: 90 / 182 / 365 дней. */
@@ -4963,6 +4984,20 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ ...input, timezone: clientTimeZone() }),
     });
+  },
+  async trainingForecastHistory(params: {
+    plannedRaceId?: string;
+    distanceKm?: number;
+    limit?: number;
+  } = {}) {
+    const qs = new URLSearchParams();
+    if (params.plannedRaceId) qs.set('plannedRaceId', params.plannedRaceId);
+    if (params.distanceKm != null) qs.set('distanceKm', String(params.distanceKm));
+    if (params.limit != null) qs.set('limit', String(params.limit));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<{ ok: true; items: ForecastHistoryItem[] }>(
+      `/training/forecast-history${suffix}`
+    );
   },
   async me() {
     return request<{ ok: true; user: User }>('/auth/me');

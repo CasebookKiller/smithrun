@@ -16,6 +16,7 @@ import {
   type MedicalAckInfo,
   type PlannedRace,
   type RaceForecast,
+  type ForecastHistoryItem,
   type Readiness,
 } from '../api';
 import AppIcon from '../components/AppIcon';
@@ -684,6 +685,25 @@ export function ReadinessBlock({
 }) {
   const [busy, setBusy] = useState<'text' | 'image' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [history, setHistory] = useState<ForecastHistoryItem[]>([]);
+
+  useEffect(() => {
+    const raceId = data.plannedRace?.id;
+    if (!raceId) {
+      setHistory([]);
+      return;
+    }
+    let alive = true;
+    api
+      .trainingForecastHistory({ plannedRaceId: raceId, limit: 12 })
+      .then((res) => {
+        if (alive) setHistory(res.items);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [data.plannedRace?.id, data.predictedSec, data.projection?.projectedSec]);
 
   useEffect(() => {
     if (!notice) return;
@@ -859,6 +879,44 @@ export function ReadinessBlock({
         <div className="prep-warning-note">
           Проекция устарела — нажмите «Оценить», чтобы пересчитать.
         </div>
+      )}
+
+      {history.length > 1 && (
+        <details className="readiness-history">
+          <summary>
+            История прогнозов <span>{history.length}</span>
+          </summary>
+          <div className="readiness-history-list">
+            {history.slice(0, 10).map((item) => (
+              <div
+                key={item.id}
+                className={`readiness-history-row${item.anomaly ? ' is-anomaly' : ''}`}
+              >
+                <span>
+                  {new Date(item.createdAt).toLocaleString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+                <b>{fmtTarget(item.predictedSec)}</b>
+                {item.projectionSec != null && (
+                  <span className="readiness-history-proj">
+                    к старту {fmtTarget(item.projectionSec)}
+                  </span>
+                )}
+                {item.deltaPct != null && (
+                  <em>
+                    {item.deltaPct > 0 ? '+' : ''}
+                    {item.deltaPct.toFixed(1)}%
+                  </em>
+                )}
+                {item.anomaly && <strong>скачок</strong>}
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
       {data.projection && (
