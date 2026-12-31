@@ -450,6 +450,17 @@ export interface ClientErrorsResponse {
   counts: { total24h: number; total7d: number; open: number };
 }
 
+export interface ProviderSyncLogItem {
+  id: string;
+  provider: string;
+  status: 'ok' | 'error';
+  synced: number;
+  error: string | null;
+  trigger: string;
+  duration_ms: number | null;
+  created_at: string;
+}
+
 export interface FunnelAnalytics {
   ok: true;
   platform: 'telegram' | 'max';
@@ -4687,6 +4698,11 @@ export const api = {
     return request<{ ok: true; synced: number; skipped: boolean }>(
       '/training/sync',
       { method: 'POST' }
+    );
+  },
+  async trainingSyncHistory() {
+    return request<{ ok: true; items: ProviderSyncLogItem[] }>(
+      '/training/sync-history?limit=30'
     );
   },
   async trainingFeedback(from?: string, to?: string) {

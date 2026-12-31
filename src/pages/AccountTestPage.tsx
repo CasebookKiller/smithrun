@@ -27,6 +27,7 @@ import {
   type User,
   type FormSummary,
   type StravaImportJob,
+  type ProviderSyncLogItem,
 } from '../api';
 import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
@@ -214,6 +215,7 @@ export default function AccountPage({
   const [stravaBusy, setStravaBusy] = useState(false);
   const [stravaPhase, setStravaPhase] = useState<string | null>(null);
   const [stravaError, setStravaError] = useState<string | null>(null);
+  const [syncHistory, setSyncHistory] = useState<ProviderSyncLogItem[]>([]);
   const [stravaJob, setStravaJob] = useState<StravaImportJob | null>(null);
   const stravaInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -258,10 +260,11 @@ export default function AccountPage({
 
   const load = useCallback(async () => {
     setError(null);
-    const [acc, ids, prof] = await Promise.allSettled([
+    const [acc, ids, prof, syncLog] = await Promise.allSettled([
       api.account(),
       api.identities(),
       api.profile(),
+      api.trainingSyncHistory(),
     ]);
     if (acc.status === 'fulfilled') {
       setDevices(acc.value.devices);
@@ -278,6 +281,9 @@ export default function AccountPage({
       setZoneDrafts(
         Array.from({ length: 7 }, (_, i) => prof.value.profile.hrZones?.[i] ?? null)
       );
+    }
+    if (syncLog.status === 'fulfilled') {
+      setSyncHistory(syncLog.value.items);
     }
     if (
       acc.status === 'rejected' &&
@@ -1852,6 +1858,59 @@ export default function AccountPage({
               </div>
             )}
           </div>
+
+          <div className="account-divider" />
+          <div className="account-card-head account-device-head">
+            <span className="account-title">
+              <AppIcon name="sync" size={20} /> История синхронизации
+            </span>
+          </div>
+          <p className="account-text">
+            Последние запуски синхронизации по подключённым источникам.
+          </p>
+          {syncHistory.length === 0 ? (
+            <div className="account-hint">
+              Синхронизаций пока не было — обновите данные в «Тренировках» или
+              подключите источник.
+            </div>
+          ) : (
+            <div className="invite-list">
+              {syncHistory.slice(0, 10).map((item) => (
+                <div className="invite-row" key={item.id}>
+                  <div className="invite-row-main">
+                    <b>
+                      {(
+                        {
+                          zepp: 'Zepp',
+                          intervals: 'Intervals.icu',
+                          garmin: 'Garmin',
+                          coros: 'COROS',
+                          polar: 'Polar',
+                          suunto: 'Suunto',
+                        } as Record<string, string>
+                      )[item.provider] ?? item.provider}
+                      {' · '}
+                      {new Date(item.created_at).toLocaleString('ru-RU', {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </b>
+                    <span>
+                      {item.status === 'ok'
+                        ? `новых пробежек: ${item.synced}${
+                            item.duration_ms != null
+                              ? ` · ${item.duration_ms} мс`
+                              : ''
+                          }`
+                        : `ошибка: ${item.error ?? 'синхронизация не удалась'}`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div></details>
 
         <ShoesCard />
