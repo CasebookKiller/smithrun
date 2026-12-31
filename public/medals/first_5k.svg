@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="Первые 5 км">
+  <defs>
+    <radialGradient id="g-first_5k" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff1c9"/>
+      <stop offset="45%" stop-color="#e8a838"/>
+      <stop offset="100%" stop-color="#8a5715"/>
+    </radialGradient>
+    <linearGradient id="r-first_5k" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8a5715"/>
+      <stop offset="100%" stop-color="#e8a838" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <polygon points="82,8 118,8 142,92 108,102" fill="url(#r-first_5k)"/>
+  <polygon points="158,8 122,8 98,92 132,102" fill="url(#r-first_5k)" opacity="0.85"/>
+  <circle cx="120" cy="145" r="86" fill="#8a5715" opacity="0.35"/>
+  <circle cx="120" cy="140" r="82" fill="url(#g-first_5k)" stroke="#8a5715" stroke-width="4"/>
+  <circle cx="120" cy="140" r="68" fill="none" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 5" opacity="0.75"/>
+  <circle cx="120" cy="140" r="60" fill="#8a5715" opacity="0.28"/>
+  <text x="120" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="46" font-weight="800" fill="#fff1c9">5</text>
+  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#fff1c9" opacity="0.9">КМ</text>
+  <circle cx="86" cy="106" r="12" fill="#ffffff" opacity="0.16"/>
+</svg>

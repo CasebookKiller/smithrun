@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="2000 км за год">
+  <defs>
+    <radialGradient id="g-volume_2000" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#d7fff9"/>
+      <stop offset="45%" stop-color="#3fc1b0"/>
+      <stop offset="100%" stop-color="#155e59"/>
+    </radialGradient>
+    <linearGradient id="r-volume_2000" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#155e59"/>
+      <stop offset="100%" stop-color="#3fc1b0" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <polygon points="82,8 118,8 142,92 108,102" fill="url(#r-volume_2000)"/>
+  <polygon points="158,8 122,8 98,92 132,102" fill="url(#r-volume_2000)" opacity="0.85"/>
+  <circle cx="120" cy="145" r="86" fill="#155e59" opacity="0.35"/>
+  <circle cx="120" cy="140" r="82" fill="url(#g-volume_2000)" stroke="#155e59" stroke-width="4"/>
+  <circle cx="120" cy="140" r="68" fill="none" stroke="#d7fff9" stroke-width="2" stroke-dasharray="3 5" opacity="0.75"/>
+  <circle cx="120" cy="140" r="60" fill="#155e59" opacity="0.28"/>
+  <text x="120" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#d7fff9">2000</text>
+  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#d7fff9" opacity="0.9">КМ ЗА ГОД</text>
+  <circle cx="86" cy="106" r="12" fill="#ffffff" opacity="0.16"/>
+</svg>

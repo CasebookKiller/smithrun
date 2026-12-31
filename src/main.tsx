@@ -11,6 +11,7 @@ import 'katex/dist/katex.min.css';
 import './styles/tokens.css';
 import './styles.css';
 import './styles/ui.css';
+import './styles/public-profile.css';
 
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';

@@ -32,6 +32,7 @@ import {
 import AppIcon from '../components/AppIcon';
 import AppUsageCard from '../components/AppUsageCard';
 import InviteFriendCard from '../components/InviteFriendCard';
+import PublicProfileCard from '../components/PublicProfileCard';
 import LocalSubscriptionCard from '../components/LocalSubscriptionCard';
 import ActivationCodeCard from '../components/ActivationCodeCard';
 import TelegramFunnelCard from '../components/TelegramFunnelCard';
@@ -2074,6 +2075,8 @@ export default function AccountPage({
 
         <section className="account-test-group" id="group-bonus">
           <h2 className="account-test-group-title">Приглашения и мессенджеры</h2>
+        <PublicProfileCard />
+
         <InviteFriendCard />
 
         {!isVkMiniApp() && (

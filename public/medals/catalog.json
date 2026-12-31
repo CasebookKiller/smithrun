@@ -1,0 +1,100 @@
+[
+  {
+    "key": "first_5k",
+    "title": "Первые 5 км",
+    "description": "Первая пробежка или старт от 5 км",
+    "group": "distance",
+    "image": "/medals/first_5k.svg"
+  },
+  {
+    "key": "first_10k",
+    "title": "Первые 10 км",
+    "description": "Первая пробежка или старт от 10 км",
+    "group": "distance",
+    "image": "/medals/first_10k.svg"
+  },
+  {
+    "key": "first_half",
+    "title": "Первый полумарафон",
+    "description": "Первые 21,1 км",
+    "group": "distance",
+    "image": "/medals/first_half.svg"
+  },
+  {
+    "key": "first_marathon",
+    "title": "Первый марафон",
+    "description": "Первые 42,2 км",
+    "group": "distance",
+    "image": "/medals/first_marathon.svg"
+  },
+  {
+    "key": "first_race",
+    "title": "Первый старт",
+    "description": "Первый результат забега",
+    "group": "race",
+    "image": "/medals/first_race.svg"
+  },
+  {
+    "key": "volume_500",
+    "title": "500 км за год",
+    "description": "500 км пробежек за календарный год",
+    "group": "volume",
+    "image": "/medals/volume_500.svg"
+  },
+  {
+    "key": "volume_1000",
+    "title": "1000 км за год",
+    "description": "1000 км пробежек за календарный год",
+    "group": "volume",
+    "image": "/medals/volume_1000.svg"
+  },
+  {
+    "key": "volume_2000",
+    "title": "2000 км за год",
+    "description": "2000 км пробежек за календарный год",
+    "group": "volume",
+    "image": "/medals/volume_2000.svg"
+  },
+  {
+    "key": "month_10",
+    "title": "10 дней в месяце",
+    "description": "10 тренировочных дней за месяц",
+    "group": "regularity",
+    "image": "/medals/month_10.svg"
+  },
+  {
+    "key": "month_20",
+    "title": "20 дней в месяце",
+    "description": "20 тренировочных дней за месяц",
+    "group": "regularity",
+    "image": "/medals/month_20.svg"
+  },
+  {
+    "key": "month_30",
+    "title": "30 дней в месяце",
+    "description": "30 тренировочных дней за месяц",
+    "group": "regularity",
+    "image": "/medals/month_30.svg"
+  },
+  {
+    "key": "streak_4",
+    "title": "4 недели регулярности",
+    "description": "4 недели по 3+ пробежки",
+    "group": "regularity",
+    "image": "/medals/streak_4.svg"
+  },
+  {
+    "key": "streak_8",
+    "title": "8 недель регулярности",
+    "description": "8 недель по 3+ пробежки",
+    "group": "regularity",
+    "image": "/medals/streak_8.svg"
+  },
+  {
+    "key": "comeback",
+    "title": "Возвращение",
+    "description": "Пробежка после паузы 14+ дней",
+    "group": "regularity",
+    "image": "/medals/comeback.svg"
+  }
+]

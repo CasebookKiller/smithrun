@@ -26,6 +26,7 @@ import MethodologyPage from './pages/MethodologyPage';
 import YearRecapPage from './pages/YearRecapPage';
 import LandingPage from './pages/LandingPage';
 import LandingTestPage from './pages/LandingTestPage';
+import PublicProfilePage from './pages/PublicProfilePage';
 import RoutesPage from './pages/RoutesPage';
 import ResetPage from './pages/ResetPage';
 import OAuthLinkPage from './pages/OAuthLinkPage';
@@ -89,6 +90,7 @@ type View =
   | 'requisites'
   | 'developers'
   | 'about'
+  | 'public-profile'
   | 'register'
   | 'reset'
   | 'oauth-link'
@@ -126,6 +128,7 @@ function viewFromLocation(): View {
   if (path === '/requisites') return 'requisites';
   if (path === '/developers' || path.startsWith('/developers/')) return 'developers';
   if (path === '/about' || path.startsWith('/about/')) return 'about';
+  if (path.startsWith('/u/')) return 'public-profile';
   if (path === '/landing-test') {
     window.history.replaceState({}, '', `${withBase('/')}${window.location.hash}`);
     return 'timeline';
@@ -137,6 +140,12 @@ function viewFromLocation(): View {
   if (path === '/training-v1') return 'training-v1';
   if (path === '/prepare-v1') return 'prepare-v1';
   return viewFromHash();
+}
+
+function publicProfileSlugFromLocation(): string | null {
+  const path = stripBase(window.location.pathname);
+  const match = path.match(/^\/u\/([^/?#]+)$/);
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
 function learnSlugFromLocation(): string | null {
@@ -553,6 +562,7 @@ export default function App() {
       const isPublic =
         path === '/' ||
         path.startsWith('/learn') ||
+        path.startsWith('/u/') ||
         path.startsWith('/races') ||
         path.startsWith('/calculators') ||
         path.startsWith('/privacy') ||
@@ -1156,6 +1166,11 @@ export default function App() {
 
   if (view === 'reset') {
     return <ResetPage brand={brand} onDone={() => navigate('timeline')} />;
+  }
+
+  if (view === 'public-profile') {
+    const profileSlug = publicProfileSlugFromLocation();
+    if (profileSlug) return <PublicProfilePage slug={profileSlug} />;
   }
 
   if (connectError && !user && getToken()) {

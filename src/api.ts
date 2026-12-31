@@ -427,6 +427,65 @@ export interface MaxFunnelStatus {
   maxUsername: string | null;
 }
 
+export interface PublicProfileSettings {
+  enabled: boolean;
+  slug: string;
+  indexable: boolean;
+  city: string;
+  bio: string;
+  avatarUrl: string | null;
+  showRecords: boolean;
+  showSummary: boolean;
+  showVolume: boolean;
+  showMedals: boolean;
+  suggestedSlug?: string;
+}
+
+export interface PublicProfileRecord {
+  distanceKm: number;
+  label: string;
+  timeSec: number | null;
+  date: string | null;
+  name: string | null;
+  source: 'run' | 'race' | null;
+}
+
+export interface PublicProfileMedal {
+  key: string;
+  title: string;
+  description: string;
+  group: string;
+  image: string;
+  awardedAt: string;
+}
+
+export interface PublicProfileData {
+  slug: string;
+  displayName: string;
+  username: string | null;
+  memberSince: string;
+  indexable: boolean;
+  city: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  showRecords: boolean;
+  showSummary: boolean;
+  showVolume: boolean;
+  showMedals: boolean;
+  summary: {
+    runs: number;
+    distanceKm: number;
+    durationSec: number;
+    longestKm: number;
+    firstDate: string | null;
+    lastDate: string | null;
+  };
+  records: PublicProfileRecord[];
+  volume: Array<{ month: string; distanceKm: number; runs: number }>;
+  medals: PublicProfileMedal[];
+  totalMedals: number;
+}
+
 export interface ClientErrorItem {
   id: string;
   user_id: string | null;
@@ -4025,6 +4084,22 @@ export const api = {
   async adminPromotionAnalytics(days = 28) {
     return request<PromotionAnalytics>(
       `/admin/promotion/analytics?days=${encodeURIComponent(String(days))}`
+    );
+  },
+  async accountPublicProfile() {
+    return request<{ ok: true; settings: PublicProfileSettings }>(
+      '/account/public-profile'
+    );
+  },
+  async saveAccountPublicProfile(input: Partial<PublicProfileSettings>) {
+    return request<{ ok: true; settings: PublicProfileSettings }>(
+      '/account/public-profile',
+      { method: 'PUT', body: JSON.stringify(input) }
+    );
+  },
+  async publicProfile(slug: string) {
+    return request<{ ok: true; profile: PublicProfileData }>(
+      `/public/profiles/${encodeURIComponent(slug)}`
     );
   },
   async adminClientErrors(filter: 'open' | 'all' | 'resolved' = 'open') {

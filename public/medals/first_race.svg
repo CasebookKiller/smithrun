@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="Первый старт">
+  <defs>
+    <radialGradient id="g-first_race" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#e6f3ff"/>
+      <stop offset="45%" stop-color="#6aa9e0"/>
+      <stop offset="100%" stop-color="#2c5f8f"/>
+    </radialGradient>
+    <linearGradient id="r-first_race" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c5f8f"/>
+      <stop offset="100%" stop-color="#6aa9e0" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <polygon points="82,8 118,8 142,92 108,102" fill="url(#r-first_race)"/>
+  <polygon points="158,8 122,8 98,92 132,102" fill="url(#r-first_race)" opacity="0.85"/>
+  <circle cx="120" cy="145" r="86" fill="#2c5f8f" opacity="0.35"/>
+  <circle cx="120" cy="140" r="82" fill="url(#g-first_race)" stroke="#2c5f8f" stroke-width="4"/>
+  <circle cx="120" cy="140" r="68" fill="none" stroke="#e6f3ff" stroke-width="2" stroke-dasharray="3 5" opacity="0.75"/>
+  <circle cx="120" cy="140" r="60" fill="#2c5f8f" opacity="0.28"/>
+  <text x="120" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#e6f3ff">СТАРТ</text>
+  
+  <circle cx="86" cy="106" r="12" fill="#ffffff" opacity="0.16"/>
+</svg>
