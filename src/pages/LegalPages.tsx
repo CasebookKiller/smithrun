@@ -123,7 +123,7 @@ export function TariffsPage({
             <span className="tariff-eyebrow">Бесплатно</span>
             <h2>Старт</h2>
             <div className="tariff-price">0 ₽</div>
-            <p className="tariff-note">Навсегда</p>
+            <p className="tariff-note">Бесплатный доступ</p>
             <ul>
               <li>синхронизация с часами и сервисами (Zepp, Intervals, Garmin, COROS, Polar, Suunto);</li>
               <li>дневник, пробежки, базовая сводка;</li>
@@ -153,6 +153,11 @@ export function TariffsPage({
           </section>
 
         </div>
+
+        <p className="tariff-note">
+          Состав и лимиты бесплатного тарифа «Старт» могут меняться — актуальные
+          условия всегда опубликованы на этой странице.
+        </p>
 
         <h2>Бесплатные планы</h2>
         <ul>
