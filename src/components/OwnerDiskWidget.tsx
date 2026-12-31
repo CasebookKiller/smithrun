@@ -59,7 +59,7 @@ interface Props {
 export default function OwnerDiskWidget({ system, busy, onRefresh }: Props) {
   const total = system?.diskTotalBytes ?? 0;
   const free = system?.diskFreeBytes ?? 0;
-  const used = Math.max(0, total - free);
+  const used = Math.max(0, system?.diskUsedBytes ?? total - free);
   const usedPct = total > 0 ? Math.round((used / total) * 100) : 0;
 
   const breakdown = system?.diskBreakdown?.filter(

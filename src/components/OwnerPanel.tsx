@@ -1144,8 +1144,11 @@ export default function OwnerPanel({
                   <span className="account-label">Диск</span>
                   <b className={diskPct >= 85 ? 'account-warn' : undefined}>
                     {diskPct}% ·{' '}
-                    {gb(system.diskTotalBytes - system.diskFreeBytes)} из{' '}
-                    {gb(system.diskTotalBytes)} ГБ
+                    {gb(
+                      system.diskUsedBytes ??
+                        system.diskTotalBytes - system.diskFreeBytes
+                    )}{' '}
+                    из {gb(system.diskTotalBytes)} ГБ
                   </b>
                 </div>
                 <div className="account-row">

@@ -770,6 +770,7 @@ export interface AdminSystem {
   memFreeBytes: number;
   diskTotalBytes: number;
   diskFreeBytes: number;
+  diskUsedBytes?: number;
   diskBreakdown?: Array<{ key: string; label: string; bytes: number }>;
   api: { uptimeSec: number; rssBytes: number; heapUsedBytes: number };
   db: { sizeBytes: number; connections: number; startedAt: string | null };
