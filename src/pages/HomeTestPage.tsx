@@ -1316,9 +1316,9 @@ export default function HomeTestPage({
                           {raceReadiness?.score != null && (
                             <span
                               className="ht-chip"
-                              title="Оценка формы на сегодня"
+                              title="Готовность пробежать дистанцию сейчас"
                             >
-                              Форма на сегодня {raceReadiness.score}/100
+                              Готовность сейчас {raceReadiness.score}/100
                             </span>
                           )}
                           {raceReadiness?.projection &&

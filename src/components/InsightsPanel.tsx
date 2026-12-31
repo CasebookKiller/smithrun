@@ -605,7 +605,7 @@ export default function InsightsPanel({
               <div className="insights-card-head">
                 <div>
                   <div className="insights-kicker">Форма и восстановление</div>
-                  <h3>Форма и готовность</h3>
+                  <h3>Готовность на сегодня</h3>
                 </div>
                 <div
                   className="insights-score"

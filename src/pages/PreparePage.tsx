@@ -225,7 +225,7 @@ function readinessText(data: Readiness, brand: string): string {
     `${brand} · готовность к старту`,
     header,
     `${km(data.distanceKm)}${target}`,
-    `Оценка формы на сегодня: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
+    `Готовность сейчас: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
     data.verdict,
     `Текущая оценка: ${data.predictedLabel}`,
     `Объём за ${data.summary.days} дней: ${km(data.summary.weeklyKm)}/нед, длинная ${
@@ -451,7 +451,7 @@ function renderReadinessCard(
     2
   );
 
-  const forecastLine = `Форма на сегодня ${data.score}/100 · ${LEVEL_LABELS[data.level]} · текущая оценка ${
+  const forecastLine = `Готовность сейчас ${data.score}/100 · ${LEVEL_LABELS[data.level]} · текущая оценка ${
     data.predictedLabel
   }${data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}`;
   const forecastEnd = wrapCanvasText(
@@ -752,7 +752,7 @@ export function ReadinessBlock({
         <div className="prep-readiness-text">
           <strong>{data.verdict}</strong>
           <span>
-            {data.score}/100 — оценка формы на сегодня ·{' '}
+            {data.score}/100 — готовность сейчас ·{' '}
             {LEVEL_LABELS[data.level]}
           </span>
           <span
