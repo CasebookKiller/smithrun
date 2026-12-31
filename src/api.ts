@@ -1,6 +1,7 @@
 // src/api.ts
 
 import { API_BASE } from './config';
+import { reportClientError } from './lib/errorLog';
 
 export interface User {
   id: string;
@@ -424,6 +425,29 @@ export interface MaxFunnelStatus {
   botUrl: string;
   botUsername: string;
   maxUsername: string | null;
+}
+
+export interface ClientErrorItem {
+  id: string;
+  user_id: string | null;
+  user_email: string | null;
+  username: string | null;
+  message: string;
+  stack: string | null;
+  context: string | null;
+  url: string | null;
+  user_agent: string | null;
+  status_code: number | null;
+  method: string | null;
+  path: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface ClientErrorsResponse {
+  ok: true;
+  items: ClientErrorItem[];
+  counts: { total24h: number; total7d: number; open: number };
 }
 
 export interface FunnelAnalytics {
@@ -2805,7 +2829,20 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...((init.headers as Record<string, string>) ?? {}),
   };
 
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    reportClientError({
+      message: `Сеть: ${message}`,
+      stack: err instanceof Error ? err.stack ?? null : null,
+      context: 'api.network',
+      method: init.method ?? 'GET',
+      path,
+    });
+    throw new ApiError(0, message, null);
+  }
   const text = await res.text();
   let payload: unknown = null;
   if (text) {
@@ -2820,6 +2857,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (res.status === 401) setToken(null);
     const message =
       (payload as { error?: string })?.error ?? `HTTP ${res.status}`;
+    if (res.status !== 401) {
+      reportClientError({
+        message,
+        context: 'api.error',
+        status: res.status,
+        method: init.method ?? 'GET',
+        path,
+      });
+    }
     throw new ApiError(res.status, message, payload);
   }
   return payload as T;
@@ -3965,6 +4011,17 @@ export const api = {
   async adminPromotionAnalytics(days = 28) {
     return request<PromotionAnalytics>(
       `/admin/promotion/analytics?days=${encodeURIComponent(String(days))}`
+    );
+  },
+  async adminClientErrors(filter: 'open' | 'all' | 'resolved' = 'open') {
+    return request<ClientErrorsResponse>(
+      `/admin/client-errors?filter=${encodeURIComponent(filter)}`
+    );
+  },
+  async adminResolveClientError(id: string, resolved: boolean) {
+    return request<{ ok: true }>(
+      `/admin/client-errors/${encodeURIComponent(id)}/resolve`,
+      { method: 'POST', body: JSON.stringify({ resolved }) }
     );
   },
   async adminFunnelAnalytics(platform: 'telegram' | 'max' = 'telegram') {

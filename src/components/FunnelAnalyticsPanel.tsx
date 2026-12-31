@@ -8,6 +8,7 @@ import { Button } from 'primereact/button';
 
 import { api, type FunnelAnalytics } from '../api';
 import AppIcon from './AppIcon';
+import ClientErrorsPanel from './ClientErrorsPanel';
 import LogoSpinner from './LogoSpinner';
 
 const EVENT_LABELS: Record<string, string> = {
@@ -97,6 +98,7 @@ export default function FunnelAnalyticsPanel() {
   );
 
   return (
+    <>
     <section className="account-card funnel-analytics">
       <div className="account-card-head">
         <span className="account-title">
@@ -269,5 +271,7 @@ export default function FunnelAnalyticsPanel() {
       )}
       {error && <div className="account-error">{error}</div>}
     </section>
+    <ClientErrorsPanel />
+    </>
   );
 }

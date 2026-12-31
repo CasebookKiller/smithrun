@@ -13,7 +13,32 @@ import './styles.css';
 import './styles/ui.css';
 
 import App from './App';
+import ErrorBoundary from './components/ErrorBoundary';
+import { reportClientError } from './lib/errorLog';
 import { isMaxMiniApp as detectMaxMiniApp, isVkMiniApp } from './lib/miniApp';
+
+window.addEventListener('error', (event) => {
+  reportClientError({
+    message: event.message || 'Uncaught error',
+    stack: event.error?.stack ?? null,
+    context: 'window.error',
+  });
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  const reason = event.reason;
+  const message =
+    reason instanceof Error
+      ? reason.message
+      : typeof reason === 'string'
+        ? reason
+        : 'Unhandled rejection';
+  reportClientError({
+    message,
+    stack: reason instanceof Error ? reason.stack ?? null : null,
+    context: 'unhandledrejection',
+  });
+});
 
 const isMaxMiniApp = detectMaxMiniApp();
 
@@ -41,7 +66,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>
 );
 
