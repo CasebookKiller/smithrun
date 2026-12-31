@@ -2688,6 +2688,37 @@ export interface ForecastHistoryItem {
   createdAt: string;
 }
 
+export interface ReadinessTracePart {
+  key: 'long' | 'volume' | 'regularity' | 'target';
+  label: string;
+  value: number | null;
+  unit: string;
+  target: number | null;
+  targetUnit: string;
+  score: number | null;
+  weight: number;
+  contribution: number | null;
+  detail: string;
+}
+
+export interface ReadinessTrace {
+  parts: ReadinessTracePart[];
+  totalWeight: number;
+  weightedSum: number;
+  score: number;
+  detail: string;
+}
+
+export interface ReadinessPlanSummary {
+  weeks: number;
+  totalKm: number;
+  avgWeeklyKm: number;
+  peakWeeklyKm: number;
+  peakLongKm: number;
+  qualityCount: number;
+  qualityPerWeek: number;
+}
+
 export interface Readiness {
   distanceKm: number;
   /** Выбранный период истории: 90 / 182 / 365 дней. */
@@ -2744,8 +2775,10 @@ export interface Readiness {
   basis: string[];
   runsUsed: number;
   summary: TrainingSummary;
+  planSummary?: ReadinessPlanSummary | null;
   score: number;
   level: 'ready' | 'almost' | 'low';
+  scoreTrace?: ReadinessTrace | null;
   verdict: string;
   advice: string[];
   warnings?: string[];

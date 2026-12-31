@@ -819,6 +819,91 @@ export function ReadinessBlock({
       </div>
       )}
 
+      {data.scoreTrace && (
+        <details className="readiness-trace" open>
+          <summary>
+            Как посчитана оценка {data.score}/100 — по шагам
+          </summary>
+          <div className="readiness-trace-body">
+            <div className="readiness-trace-step">
+              <b>1. Итог</b>
+              <span>
+                {data.scoreTrace.parts
+                  .map(
+                    (part) =>
+                      `${part.label}: ${part.score ?? '—'} × ${part.weight}% = ${
+                        part.contribution ?? '—'
+                      }`
+                  )
+                  .join(' + ')}{' '}
+                → сумма {data.scoreTrace.weightedSum} / вес{' '}
+                {data.scoreTrace.totalWeight} ={' '}
+                <strong>{data.scoreTrace.score}</strong>
+              </span>
+            </div>
+            <div className="readiness-trace-step">
+              <b>2. Из чего складываются компоненты</b>
+              <ul className="readiness-trace-list">
+                {data.scoreTrace.parts.map((part) => (
+                  <li key={part.key}>
+                    <span>{part.label}</span>
+                    <b>
+                      {part.score ?? '—'}
+                      {part.weight != null ? ` · вес ${part.weight}%` : ''}
+                    </b>
+                    <em>
+                      {part.detail}
+                      {part.target != null
+                        ? ` · ориентир ${part.target} ${part.targetUnit}`
+                        : ''}
+                    </em>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="readiness-trace-step">
+              <b>3. Откуда прогноз времени</b>
+              <span>
+                Сейчас по модели формы: <strong>{data.predictedLabel}</strong>
+                {data.projection ? (
+                  <>
+                    {' · '}к старту через {data.projection.weeks} нед.:{' '}
+                    <strong>{data.projection.projectedLabel}</strong> (−
+                    {fmtPct(data.projection.improvementPct)}% к сегодняшнему)
+                    {data.projection.optimisticLabel
+                      ? ` · оптимистично ${data.projection.optimisticLabel}`
+                      : ''}
+                    {data.projection.ceilingPct != null
+                      ? ` · потолок роста ${fmtPct(data.projection.ceilingPct)}%`
+                      : ''}
+                    {data.projection.ctlStart != null &&
+                    data.projection.ctlPeak != null
+                      ? ` · CTL ${fmtPct(data.projection.ctlStart)} → ${fmtPct(
+                          data.projection.ctlPeak
+                        )}`
+                      : ''}
+                  </>
+                ) : (
+                  ' · план к дате старта пока не построен'
+                )}
+              </span>
+            </div>
+            {data.planSummary && (
+              <div className="readiness-trace-step">
+                <b>4. Откуда вклад плана</b>
+                <span>
+                  Недель: <strong>{data.planSummary.weeks}</strong> · средний
+                  объём <strong>{data.planSummary.avgWeeklyKm} км/нед</strong> ·
+                  пик <strong>{data.planSummary.peakWeeklyKm} км</strong> ·
+                  длинная <strong>{data.planSummary.peakLongKm} км</strong> ·
+                  качество <strong>{data.planSummary.qualityPerWeek}/нед</strong>
+                </span>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+
       {data.dataQuality && (() => {
         const targetKey =
           Math.abs(data.distanceKm - 5) < 0.6
