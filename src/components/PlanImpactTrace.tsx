@@ -307,21 +307,46 @@ function ReadinessCompare({
   const keys = baseParts.map((part) => part.key);
   const baseScore = impact.readiness.baseline?.score ?? null;
   const scenarioScore = impact.readiness.scenario?.score ?? null;
+  const exactScore = (
+    r: { score: number; trace?: { weightedSum: number; totalWeight: number } } | null | undefined
+  ) => {
+    if (!r?.trace) return null;
+    return Math.round((r.trace.weightedSum / r.trace.totalWeight) * 10) / 10;
+  };
+  const exactBase = exactScore(impact.readiness.baseline);
+  const exactScenario = exactScore(impact.readiness.scenario);
   return (
     <div className="impact-readiness">
       <div className="impact-readiness-head">
         <b>Готовность к старту</b>
         <span>
           план модели{' '}
-          <strong>{baseScore != null ? `${baseScore}/100` : '—'}</strong>
+          <strong>
+            {baseScore != null ? `${baseScore}/100` : '—'}
+            {exactBase != null
+              ? ` (${exactBase.toLocaleString('ru-RU', { maximumFractionDigits: 1 })})`
+              : ''}
+          </strong>
           {' → '}сценарий{' '}
           <strong>
             {scenarioScore != null ? `${scenarioScore}/100` : '—'}
+            {exactScenario != null
+              ? ` (${exactScenario.toLocaleString('ru-RU', { maximumFractionDigits: 1 })})`
+              : ''}
           </strong>
-          {impact.readiness.deltaScore != null &&
-          impact.readiness.deltaScore !== 0
-            ? ` (${impact.readiness.deltaScore > 0 ? '+' : ''}${impact.readiness.deltaScore})`
-            : ''}
+          {exactBase != null && exactScenario != null
+            ? (() => {
+                const delta =
+                  Math.round((exactScenario - exactBase) * 10) / 10;
+                if (delta === 0) return '';
+                return ` · точно ${delta > 0 ? '+' : '−'}${Math.abs(delta)
+                  .toFixed(1)
+                  .replace('.', ',')}`;
+              })()
+            : impact.readiness.deltaScore != null &&
+                impact.readiness.deltaScore !== 0
+              ? ` (${impact.readiness.deltaScore > 0 ? '+' : ''}${impact.readiness.deltaScore})`
+              : ''}
         </span>
       </div>
       <div className="impact-readiness-rows">

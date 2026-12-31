@@ -2400,6 +2400,11 @@ export interface ScenarioReadinessScore {
     regularity: number;
     target: number | null;
   };
+  trace?: {
+    weightedSum?: number;
+    totalWeight?: number;
+    scoreExact?: number;
+  };
 }
 
 export interface ManualPlanSummary {

@@ -373,6 +373,14 @@ function ScenarioImpact({ result }: { result: PlanScenarioResult | null }) {
         deltaScore?: number | null;
       }
     | undefined;
+  const exact = (r: { score?: number; trace?: { weightedSum?: number; totalWeight?: number } } | null | undefined) => {
+    const sum = r?.trace?.weightedSum;
+    const total = r?.trace?.totalWeight;
+    if (typeof sum === 'number' && typeof total === 'number' && total > 0) {
+      return Math.round((sum / total) * 10) / 10;
+    }
+    return r?.score ?? null;
+  };
   const pct = (value: unknown) =>
     typeof value === 'number'
       ? `${value > 0 ? '+' : ''}${value.toLocaleString('ru-RU', {
@@ -508,14 +516,28 @@ function ScenarioImpact({ result }: { result: PlanScenarioResult | null }) {
               Итог: сценарий{' '}
               <strong>
                 {readiness?.manual ? `${readiness.manual.score}/100` : '—'}
+                {readiness?.manual && exact(readiness.manual) != null
+                  ? ` (${String(exact(readiness.manual)).replace('.', ',')})`
+                  : ''}
               </strong>{' '}
               · модель{' '}
               {readiness?.modelPlan
                 ? `${readiness.modelPlan.score}/100`
                 : '—'}
-              {typeof readiness?.deltaScore === 'number' &&
-              readiness.deltaScore !== 0
-                ? ` (${readiness.deltaScore > 0 ? '+' : ''}${readiness.deltaScore})`
+              {readiness?.modelPlan && exact(readiness.modelPlan) != null
+                ? ` (${String(exact(readiness.modelPlan)).replace('.', ',')})`
+                : ''}
+              {readiness?.manual && readiness?.modelPlan
+                ? (() => {
+                    const a = exact(readiness.manual);
+                    const b = exact(readiness.modelPlan);
+                    if (a == null || b == null) return '';
+                    const delta = Math.round((a - b) * 10) / 10;
+                    if (delta === 0) return '';
+                    return ` · точно ${delta > 0 ? '+' : '−'}${Math.abs(delta)
+                      .toFixed(1)
+                      .replace('.', ',')}`;
+                  })()
                 : ''}
             </span>
           </div>
