@@ -2260,6 +2260,51 @@ export interface PlanScenarioResult {
   paces: Record<string, number>;
   version?: string;
   warnings: string[];
+  readiness?: {
+    current: ScenarioReadinessScore | null;
+    noPlan: ScenarioReadinessScore | null;
+    modelPlan: ScenarioReadinessScore | null;
+    manual: ScenarioReadinessScore | null;
+    deltaScore: number | null;
+  };
+}
+
+export interface ScenarioReadinessScore {
+  score: number;
+  level: 'ready' | 'almost' | 'low';
+  components: {
+    long: number;
+    volume: number;
+    regularity: number;
+    target: number | null;
+  };
+}
+
+export interface ManualPlanSummary {
+  id: string;
+  version: number;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  weeks_count: number;
+  total_km: string;
+  race_name: string | null;
+  race_date: string;
+}
+
+export interface ManualPlanItem {
+  id: string;
+  planned_race_id: string;
+  version: number;
+  weeks: PlanWeek[];
+  paces: Record<string, number>;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  race_name: string | null;
+  race_date: string;
+  distance_km: string;
+  target_time_sec: number | null;
 }
 
 export interface PlannedRace {
@@ -5096,8 +5141,9 @@ export const api = {
     );
   },
   async planScenario(body: {
-    raceDate: string;
-    distanceKm: number;
+    plannedRaceId?: string;
+    raceDate?: string;
+    distanceKm?: number;
     targetTimeSec?: number | null;
     weeks: PlanWeek[];
     paces?: Record<string, number>;
@@ -5106,6 +5152,33 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  },
+  async manualPlans(plannedRaceId: string) {
+    return request<{ ok: true; items: ManualPlanSummary[] }>(
+      `/training/manual-plans?plannedRaceId=${encodeURIComponent(plannedRaceId)}`
+    );
+  },
+  async manualPlan(id: string) {
+    return request<{ ok: true; item: ManualPlanItem }>(
+      `/training/manual-plans/${encodeURIComponent(id)}`
+    );
+  },
+  async saveManualPlan(input: {
+    plannedRaceId: string;
+    weeks: PlanWeek[];
+    paces?: Record<string, number>;
+    note?: string | null;
+  }) {
+    return request<{ ok: true; item: { id: string; version: number } }>(
+      '/training/manual-plans',
+      { method: 'POST', body: JSON.stringify(input) }
+    );
+  },
+  async restoreManualPlan(id: string) {
+    return request<{ ok: true; item: { id: string; version: number } }>(
+      `/training/manual-plans/${encodeURIComponent(id)}/restore`,
+      { method: 'POST', body: '{}' }
+    );
   },
   async trainingPlan() {
     return request<{ ok: true; plan: SavedPlan }>('/training/plan');

@@ -404,6 +404,7 @@ export default function PlanScenario() {
       setBusy(true);
       try {
         const res = await api.planScenario({
+          plannedRaceId: plan.mainRace.id,
           raceDate: plan.mainRace.date,
           distanceKm: plan.mainRace.distanceKm,
           targetTimeSec: plan.mainRace.targetTimeSec,
@@ -657,6 +658,53 @@ export default function PlanScenario() {
           )}
         </div>
       </div>
+
+      {result?.readiness && (
+        <div
+          className="scenario-forecasts"
+          style={{
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          }}
+        >
+          <div>
+            <span>Готовность · план модели</span>
+            <b>
+              {result.readiness.modelPlan
+                ? `${result.readiness.modelPlan.score}/100`
+                : '—'}
+            </b>
+            <em>
+              {result.readiness.modelPlan?.level === 'ready'
+                ? 'готов к старту'
+                : result.readiness.modelPlan?.level === 'almost'
+                  ? 'почти готов'
+                  : 'низкая готовность'}
+            </em>
+          </div>
+          <div className="is-main">
+            <span>Готовность · сценарий</span>
+            <b>
+              {result.readiness.manual
+                ? `${result.readiness.manual.score}/100`
+                : '—'}
+            </b>
+            <em>
+              {result.readiness.deltaScore != null
+                ? `${result.readiness.deltaScore > 0 ? '+' : ''}${result.readiness.deltaScore} к плану модели`
+                : '—'}
+            </em>
+          </div>
+          <div>
+            <span>Без плана</span>
+            <b>
+              {result.readiness.noPlan
+                ? `${result.readiness.noPlan.score}/100`
+                : '—'}
+            </b>
+            <em>на дату старта</em>
+          </div>
+        </div>
+      )}
 
       <ScenarioForecastChart result={result} />
 
