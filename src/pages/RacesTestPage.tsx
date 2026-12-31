@@ -303,7 +303,7 @@ function ReadinessSummary({ data }: { data: Readiness }) {
         </div>
       )}
       <div>
-        <span>Готовность сейчас</span>
+        <span>Готовность к старту</span>
         <b>
           {data.score}/100 · {LEVEL_LABELS[data.level]}
         </b>
@@ -689,7 +689,7 @@ export default function RacesTestPage({
           <div className="rt-assessment">
             <div className="rt-assessment-head">
               <span className="rt-assessment-title">
-                <AppIcon name="insights" size={16} /> Готовность сейчас и прогноз к старту
+                <AppIcon name="insights" size={16} /> Готовность к старту и прогноз
               </span>
               {state?.data ? (
                 <span className={`rt-score is-${state.data.level}`}>

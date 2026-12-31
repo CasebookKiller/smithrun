@@ -488,7 +488,7 @@ export default function InsightsPanel({
           <div>
             <h2 className="fitness-title">Показатели формы</h2>
             <p className="fitness-sub">
-              Готовность к марафону, эффективный{' '}
+              Марафонская база (Marathon Shape), эффективный{' '}
               <a className="term-link" href={learnPath('vo2max')}>
                 VO2max
               </a>{' '}
@@ -525,8 +525,8 @@ export default function InsightsPanel({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Готовность к марафону</div>
-                  <h3>Готовность к старту</h3>
+                  <div className="insights-kicker">Marathon Shape</div>
+                  <h3>Марафонская база</h3>
                 </div>
                 <div
                   className="insights-score"
@@ -569,18 +569,6 @@ export default function InsightsPanel({
                     level={shape.confidence}
                     limitations={shape.dataQuality?.limitations}
                   />
-                )}
-                {shape.target ? (
-                  <span className="fitness-muted">
-                    {shape.target.name ?? 'Старт'} · {fmtDate(shape.target.date)}
-                    {shape.target.daysLeft != null
-                      ? ` · через ${shape.target.daysLeft} дн.`
-                      : ''}
-                  </span>
-                ) : (
-                  <span className="fitness-muted">
-                    Ближайший старт не выбран
-                  </span>
                 )}
               </div>
 

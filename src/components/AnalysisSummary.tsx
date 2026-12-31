@@ -208,8 +208,8 @@ export default function AnalysisSummary({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Готовность к марафону</div>
-                  <h3>Готовность к старту</h3>
+                  <div className="insights-kicker">Marathon Shape</div>
+                  <h3>Марафонская база</h3>
                 </div>
                 <div
                   className="insights-score"
@@ -221,19 +221,6 @@ export default function AnalysisSummary({
               </div>
               <div className="insights-status-line">
                 <span className="insights-badge is-gold">{shape.status}</span>
-                {shape.target ? (
-                  <span className="fitness-muted">
-                    {shape.target.name ?? 'Старт'} ·{' '}
-                    {fmtDate(shape.target.date)}
-                    {shape.target.daysLeft != null
-                      ? ` · через ${shape.target.daysLeft} дн.`
-                      : ''}
-                  </span>
-                ) : (
-                  <span className="fitness-muted">
-                    Ближайший старт не выбран
-                  </span>
-                )}
               </div>
               {shape.limitingFactor && (
                 <div className="insights-note">
@@ -251,7 +238,7 @@ export default function AnalysisSummary({
                 className="analysis-more-btn"
                 onClick={onOpenForm}
               >
-                Подробнее о готовности →
+                Подробнее о базе →
               </button>
             </article>
           )}
