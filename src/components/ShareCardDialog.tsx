@@ -1757,26 +1757,61 @@ export default function ShareCardDialog({
     const schedule = () => {
       setRepaintTick((value) => value + 1);
       timers.push(
-        window.setTimeout(() => setRepaintTick((value) => value + 1), 180)
+        window.setTimeout(() => setRepaintTick((value) => value + 1), 180),
+        window.setTimeout(() => setRepaintTick((value) => value + 1), 700),
+        window.setTimeout(() => setRepaintTick((value) => value + 1), 1600)
       );
     };
     const onVisibility = () => {
       if (document.visibilityState === 'visible') schedule();
     };
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('webkitvisibilitychange', onVisibility);
     window.addEventListener('pageshow', schedule);
     window.addEventListener('focus', schedule);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    window.addEventListener('pointerdown', schedule, { passive: true });
+    window.addEventListener('touchstart', schedule, { passive: true });
+    window.visualViewport?.addEventListener('resize', schedule);
     document.addEventListener('resume', schedule);
     const canvas = canvasRef.current;
     const onLost = (event: Event) => event.preventDefault();
     canvas?.addEventListener('contextlost', onLost);
     canvas?.addEventListener('contextrestored', schedule);
+    // Некоторые мобильные браузеры (в т.ч. Яндекс Браузер) при возврате
+    // из другого приложения очищают canvas без события. Раз в секунду
+    // проверяем центр карточки — если он пуст, перерисовываем.
+    const watchdog = window.setInterval(() => {
+      const c = canvasRef.current;
+      if (!c || !c.width || !c.height) return;
+      try {
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        const px = ctx.getImageData(
+          Math.floor(c.width / 2),
+          Math.floor(c.height / 2),
+          1,
+          1
+        ).data;
+        if (px[3] === 0) schedule();
+      } catch {
+        schedule();
+      }
+    }, 900);
     return () => {
+      window.clearInterval(watchdog);
       for (const timer of timers) window.clearTimeout(timer);
       timers = [];
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('webkitvisibilitychange', onVisibility);
       window.removeEventListener('pageshow', schedule);
       window.removeEventListener('focus', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('orientationchange', schedule);
+      window.removeEventListener('pointerdown', schedule);
+      window.removeEventListener('touchstart', schedule);
+      window.visualViewport?.removeEventListener('resize', schedule);
       document.removeEventListener('resume', schedule);
       canvas?.removeEventListener('contextlost', onLost);
       canvas?.removeEventListener('contextrestored', schedule);
@@ -1787,34 +1822,59 @@ export default function ShareCardDialog({
     if (!visible || !run) return;
     let cancelled = false;
     const paint = async () => {
+      const withTimeout = <T,>(value: Promise<T>, ms: number) =>
+        Promise.race([
+          value.catch(() => null),
+          new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms)),
+        ]);
       try {
-        await document.fonts.ready;
-        await Promise.all(
-          [500, 600, 700, 800].map((weight) =>
-            document.fonts.load(`${weight} 64px Inter`).catch(() => null)
-          )
+        await withTimeout(document.fonts.ready, 500);
+        await withTimeout(
+          Promise.all(
+            [500, 600, 700, 800].map((weight) =>
+              document.fonts.load(`${weight} 64px Inter`).catch(() => null)
+            )
+          ),
+          500
         );
       } catch {
         // Шрифт не критичен — отрисуем системным.
       }
       const logo = await loadLogo();
+      let photoImg = background.photo;
+      if (
+        photoImg &&
+        photoImg.src &&
+        (!photoImg.complete || photoImg.naturalWidth === 0)
+      ) {
+        const src = photoImg.src;
+        photoImg = await new Promise<HTMLImageElement | null>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
       const bgImage =
-        background.photo ??
-        (background.src ? await loadImage(background.src) : null);
+        photoImg ?? (background.src ? await loadImage(background.src) : null);
       if (cancelled || !canvasRef.current) return;
-      drawCard(
-        canvasRef.current,
-        run,
-        format,
-        template,
-        chart,
-        displayTrack,
-        logo,
-        bgImage,
-        cardTitle,
-        minimalInfo,
-        allowHideLogo && withoutLogo
-      );
+      try {
+        drawCard(
+          canvasRef.current,
+          run,
+          format,
+          template,
+          chart,
+          displayTrack,
+          logo,
+          bgImage,
+          cardTitle,
+          minimalInfo,
+          allowHideLogo && withoutLogo
+        );
+      } catch {
+        /* при сбое отрисовки watchdog попробует ещё раз */
+      }
     };
     void paint();
     return () => {
