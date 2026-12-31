@@ -2088,6 +2088,8 @@ export interface AthleteSettings {
   stridesDetection: boolean;
   /** Запланированные пропуски: даты YYYY-MM-DD, когда не смогу бегать. */
   plannedSkips: string[];
+  /** Порядок источников пробежек: первый — главный при дублях. */
+  sourcePriority: string[];
 }
 
 export interface PlanSession {

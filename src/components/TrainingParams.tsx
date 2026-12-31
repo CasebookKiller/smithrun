@@ -55,6 +55,30 @@ function deloadPatternHint(pattern: AthleteSettings['deloadPattern']): string {
   return '3 рабочие недели + разгрузка — стандартный цикл';
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  zepp: 'Zepp',
+  intervals: 'Intervals.icu',
+  strava: 'Strava',
+  garmin: 'Garmin',
+  coros: 'COROS',
+  polar: 'Polar',
+  suunto: 'Suunto',
+  file: 'Файл (FIT/GPX/TCX, архив Strava)',
+  manual: 'Вручную',
+};
+
+const DEFAULT_SOURCE_PRIORITY = [
+  'intervals',
+  'strava',
+  'garmin',
+  'coros',
+  'zepp',
+  'polar',
+  'suunto',
+  'file',
+  'manual',
+];
+
 const DAY_LABELS: Record<DayKey, string> = {
   mon: 'Пн',
   tue: 'Вт',
@@ -113,6 +137,10 @@ export default function TrainingParams({
       setSettings({
         ...res.settings,
         plannedSkips: res.settings.plannedSkips ?? [],
+        sourcePriority:
+          res.settings.sourcePriority?.length > 0
+            ? res.settings.sourcePriority
+            : DEFAULT_SOURCE_PRIORITY,
       });
       setMoreOpen(res.settings.advancedMode);
     } catch {
@@ -180,6 +208,17 @@ export default function TrainingParams({
           ? prev.strengthDays.filter((item) => item !== day)
           : [...prev.strengthDays, day],
       };
+    });
+  };
+
+  const moveSource = (index: number, delta: number) => {
+    setSettings((prev) => {
+      if (!prev) return prev;
+      const list = [...(prev.sourcePriority ?? DEFAULT_SOURCE_PRIORITY)];
+      const target = index + delta;
+      if (target < 0 || target >= list.length) return prev;
+      [list[index], list[target]] = [list[target], list[index]];
+      return { ...prev, sourcePriority: list };
     });
   };
 
@@ -629,6 +668,51 @@ export default function TrainingParams({
                     ; классическая последовательная подготовка
                   </>
                 )}
+              </span>
+            </div>
+
+            <div className="param-row">
+              <span className="param-label">Приоритет источников</span>
+              <div className="invite-list" style={{ width: '100%' }}>
+                {(settings.sourcePriority ?? DEFAULT_SOURCE_PRIORITY).map(
+                  (source, index, list) => (
+                    <div className="invite-row" key={source}>
+                      <div className="invite-row-main">
+                        <b>
+                          {index + 1}. {SOURCE_LABELS[source] ?? source}
+                        </b>
+                        <span>
+                          {index === 0
+                            ? 'основной источник при дублях'
+                            : 'ниже приоритетом'}
+                        </span>
+                      </div>
+                      <div className="invite-row-actions">
+                        <button
+                          type="button"
+                          className="prep-chip"
+                          disabled={index === 0}
+                          onClick={() => moveSource(index, -1)}
+                        >
+                          Выше
+                        </button>
+                        <button
+                          type="button"
+                          className="prep-chip"
+                          disabled={index === list.length - 1}
+                          onClick={() => moveSource(index, 1)}
+                        >
+                          Ниже
+                        </button>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+              <span className="param-hint">
+                Если одна пробежка пришла из нескольких сервисов, остаётся
+                запись из источника выше по списку. Для владельца основной —
+                Zepp.
               </span>
             </div>
 
