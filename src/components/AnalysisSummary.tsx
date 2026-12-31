@@ -208,8 +208,8 @@ export default function AnalysisSummary({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Готовность к марафону</div>
-                  <h3>Готовность к старту</h3>
+                  <div className="insights-kicker">Marathon Shape</div>
+                  <h3>Готовность к марафону</h3>
                 </div>
                 <div
                   className="insights-score"
