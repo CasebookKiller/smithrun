@@ -591,11 +591,15 @@ export default function PlanScenario() {
             paces: nextPaces ?? undefined,
           }),
           api
-            .planImpact({
-              plannedRaceId: plan.mainRace.id,
-              weeks: nextWeeks,
-              paces: nextPaces ?? undefined,
-            })
+            .planImpact(
+              JSON.stringify(nextWeeks) === JSON.stringify(modelWeeks)
+                ? { plannedRaceId: plan.mainRace.id }
+                : {
+                    plannedRaceId: plan.mainRace.id,
+                    weeks: nextWeeks,
+                    paces: nextPaces ?? undefined,
+                  }
+            )
             .catch(() => null),
         ]);
         if (id !== seqRef.current) return;
@@ -624,7 +628,7 @@ export default function PlanScenario() {
         if (id === seqRef.current) setBusy(false);
       }
     },
-    [plan]
+    [plan, modelWeeks]
   );
 
   useEffect(() => {
