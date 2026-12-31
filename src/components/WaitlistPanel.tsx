@@ -32,6 +32,7 @@ interface WaitlistItem {
   help_message?: string | null;
   requested_at?: string | null;
   invited_at?: string | null;
+  invited_email_at?: string | null;
   invited_telegram_at?: string | null;
   invited_max_at?: string | null;
   created_at: string;
@@ -495,6 +496,9 @@ export default function WaitlistPanel() {
                   )}
                   {item.invited_at && (
                     <i className="is-launch">приглашён</i>
+                  )}
+                  {item.invited_email_at && (
+                    <i className="is-test">Email-приглашение</i>
                   )}
                   {item.invited_telegram_at && (
                     <i className="is-test">TG-приглашение</i>
