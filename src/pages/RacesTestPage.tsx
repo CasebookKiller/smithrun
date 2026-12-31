@@ -5,6 +5,7 @@
 // остальные старты компактным списком, результаты — существующий PastRaces.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forecastVersionLabel } from '../lib/forecastVersion';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
@@ -195,18 +196,23 @@ function paywallText(reason: string): string {
 
 function ForecastsStrip({ items }: { items: RaceForecast[] }) {
   if (items.length === 0) return null;
+  const current = items.filter((item) => item.is_current !== false);
+  const archived = items.filter((item) => item.is_current === false);
+  const shown = current.length > 0 ? current : items;
   return (
     <div className="rt-forecasts">
       <span className="rt-forecasts-label">Зафиксированный прогноз</span>
-      {items[0]?.forecast_at && (
+      {shown[0]?.forecast_at && (
         <span className="rt-forecasts-at">
-          {fmtShort(items[0].forecast_at)}
+          {fmtShort(shown[0].forecast_at)}
         </span>
       )}
-      {items.map((item) => (
+      {shown.map((item) => (
         <span className="rt-forecast-item" key={item.id}>
           <em>
             {item.model_version.startsWith('lab') ? 'кандидат' : 'текущая'}
+            {' · '}
+            {forecastVersionLabel(item.model_version)}
           </em>
           <b>
             {item.predicted_sec ? fmtTime(item.predicted_sec) : 'нет данных'}
@@ -222,6 +228,19 @@ function ForecastsStrip({ items }: { items: RaceForecast[] }) {
           )}
         </span>
       ))}
+      {current.length > 0 && archived.length > 0 && (
+        <span className="rt-forecast-archived">
+          архив:{' '}
+          {archived
+            .map(
+              (item) =>
+                `${forecastVersionLabel(item.model_version)} ${
+                  item.predicted_sec ? fmtTime(item.predicted_sec) : '—'
+                }`
+            )
+            .join(' · ')}
+        </span>
+      )}
     </div>
   );
 }

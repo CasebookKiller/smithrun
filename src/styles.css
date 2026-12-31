@@ -31916,3 +31916,24 @@ button.ht-day:hover {
     min-height: 44px;
   }
 }
+
+
+/* Версии прогнозов в истории и архив предрегистраций */
+.readiness-history-ver {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9aa3b5;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.rt-forecast-archived {
+  color: #8b93a7;
+  font-size: 0.66rem;
+  font-style: normal;
+}

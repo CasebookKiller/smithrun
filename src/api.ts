@@ -2195,6 +2195,7 @@ export interface RaceForecast {
   evaluated_at: string | null;
   race_name: string | null;
   priority: string;
+  is_current?: boolean;
 }
 
 export interface PlannedRaceInput {

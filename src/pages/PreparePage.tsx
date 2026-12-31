@@ -30,6 +30,7 @@ import SlideToConfirm from '../components/SlideToConfirm';
 import MedicalWarning from '../components/MedicalWarning';
 import { useIsMobile } from '../lib/useIsMobile';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
+import { forecastVersionLabel } from '../lib/forecastVersion';
 
 interface Props {
   brand: string;
@@ -901,6 +902,11 @@ export function ReadinessBlock({
                     minute: '2-digit',
                   })}
                 </span>
+                {item.modelVersion && (
+                  <span className="readiness-history-ver">
+                    {forecastVersionLabel(item.modelVersion)}
+                  </span>
+                )}
                 <b>{fmtTarget(item.predictedSec)}</b>
                 {item.projectionSec != null && (
                   <span className="readiness-history-proj">
@@ -1644,49 +1650,74 @@ export default function PreparePage({
           )}
         </div>
 
-        {!isPast && (forecastsByRace[race.id]?.length ?? 0) > 0 && (
-          <div className="prep-race-forecast">
-            <span className="prep-race-forecast-label">
-              Зафиксированный прогноз
-            </span>
-            {forecastsByRace[race.id][0]?.forecast_at && (
-              <span className="prep-race-forecast-at">
-                {fmtShort(forecastsByRace[race.id][0].forecast_at ?? '')}
-              </span>
-            )}
-            {forecastsByRace[race.id].map((forecast) => (
-              <span
-                key={forecast.id}
-                className="prep-race-forecast-item"
-              >
-                <em>
-                  {forecast.model_version.startsWith('lab')
-                    ? 'кандидат'
-                    : 'текущая'}
-                </em>
-                <b>
-                  {forecast.predicted_sec
-                    ? fmt(forecast.predicted_sec)
-                    : 'нет данных'}
-                </b>
-                {forecast.interval_pct != null && (
-                  <span>
-                    ±{Number(forecast.interval_pct).toFixed(1)}%
+        {!isPast &&
+          (forecastsByRace[race.id]?.length ?? 0) > 0 &&
+          (() => {
+            const all = forecastsByRace[race.id];
+            const current = all.filter((f) => f.is_current !== false);
+            const archived = all.filter((f) => f.is_current === false);
+            const shown = current.length > 0 ? current : all;
+            return (
+              <div className="prep-race-forecast">
+                <span className="prep-race-forecast-label">
+                  Зафиксированный прогноз
+                </span>
+                {shown[0]?.forecast_at && (
+                  <span className="prep-race-forecast-at">
+                    {fmtShort(shown[0].forecast_at ?? '')}
                   </span>
                 )}
-                {forecast.error_pct != null && (
-                  <span className="prep-race-forecast-error">
-                    факт: {Number(forecast.error_pct) > 0 ? '+' : ''}
-                    {Number(forecast.error_pct).toFixed(1)}%
+                {shown.map((forecast) => (
+                  <span
+                    key={forecast.id}
+                    className="prep-race-forecast-item"
+                  >
+                    <em>
+                      {forecast.model_version.startsWith('lab')
+                        ? 'кандидат'
+                        : 'текущая'}
+                      {' · '}
+                      {forecastVersionLabel(forecast.model_version)}
+                    </em>
+                    <b>
+                      {forecast.predicted_sec
+                        ? fmt(forecast.predicted_sec)
+                        : 'нет данных'}
+                    </b>
+                    {forecast.interval_pct != null && (
+                      <span>
+                        ±{Number(forecast.interval_pct).toFixed(1)}%
+                      </span>
+                    )}
+                    {forecast.error_pct != null && (
+                      <span className="prep-race-forecast-error">
+                        факт: {Number(forecast.error_pct) > 0 ? '+' : ''}
+                        {Number(forecast.error_pct).toFixed(1)}%
+                      </span>
+                    )}
+                  </span>
+                ))}
+                {current.length > 0 && archived.length > 0 && (
+                  <span className="prep-race-forecast-hint">
+                    Архив:{' '}
+                    {archived
+                      .map(
+                        (item) =>
+                          `${forecastVersionLabel(item.model_version)} ${
+                            item.predicted_sec
+                              ? fmt(item.predicted_sec)
+                              : '—'
+                          }`
+                      )
+                      .join(' · ')}
                   </span>
                 )}
-              </span>
-            ))}
-            <span className="prep-race-forecast-hint">
-              Не пересчитывается — нужно для честной проверки после забега.
-            </span>
-          </div>
-        )}
+                <span className="prep-race-forecast-hint">
+                  Не пересчитывается — нужно для честной проверки после забега.
+                </span>
+              </div>
+            );
+          })()}
 
         {race.notes && <p className="prep-notes">{race.notes}</p>}
 
