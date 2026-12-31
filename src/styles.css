@@ -32109,3 +32109,218 @@ button.ht-day:hover {
   flex: 1 1 100%;
   font-size: 0.7rem;
 }
+
+.impact-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+.impact-pipeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.impact-pipeline-head b {
+  font-size: 0.9rem;
+}
+.impact-pipeline-head span {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+.impact-step {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.015);
+}
+.impact-step-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.impact-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.72rem;
+  color: #8b93a7;
+  margin-bottom: 0.35rem;
+}
+.impact-metrics strong {
+  color: #e7e9ee;
+}
+.impact-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.68rem;
+  color: #8b93a7;
+  margin-bottom: 0.25rem;
+}
+.impact-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.impact-chart-legend i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.impact-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+.impact-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 110px;
+  padding-top: 4px;
+  overflow: hidden;
+}
+.impact-bar-group {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.impact-bar-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  width: 100%;
+  height: 88px;
+  justify-content: center;
+}
+.impact-bar {
+  width: 45%;
+  max-width: 8px;
+  border-radius: 2px 2px 0 0;
+  display: block;
+}
+.impact-bar.is-base {
+  background: #596273;
+}
+.impact-bar.is-scenario {
+  background: #e8a838;
+}
+.impact-bar-group small {
+  font-size: 8px;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+.impact-forecast-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.impact-forecast-row > div {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.impact-forecast-row > div.is-main {
+  border-color: rgba(232, 168, 56, 0.4);
+  background: rgba(232, 168, 56, 0.07);
+}
+.impact-forecast-row span {
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+.impact-forecast-row b {
+  font-size: 0.95rem;
+}
+.impact-forecast-row em {
+  font-style: normal;
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+.impact-readiness-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #8b93a7;
+  margin-bottom: 0.35rem;
+}
+.impact-readiness-head b {
+  color: #e7e9ee;
+}
+.impact-readiness-head strong {
+  color: #e8a838;
+}
+.impact-readiness-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.impact-readiness-row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  font-size: 0.72rem;
+  color: #8b93a7;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.impact-readiness-row.is-changed {
+  background: rgba(232, 168, 56, 0.08);
+}
+.impact-readiness-row > span {
+  color: #b9c0ce;
+}
+.impact-readiness-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.impact-readiness-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.impact-readiness-row strong {
+  color: #e7e9ee;
+}
+.impact-readiness-row em,
+.impact-readiness-row small {
+  grid-column: 2 / -1;
+  font-style: normal;
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+.impact-readiness-row small {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .impact-readiness-row {
+    grid-template-columns: 1fr auto;
+  }
+  .impact-readiness-bar {
+    grid-column: 1 / -1;
+  }
+}

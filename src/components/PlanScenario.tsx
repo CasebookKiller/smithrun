@@ -12,11 +12,13 @@ import {
   api,
   type DayKey,
   type GlobalPlan,
+  type PlanImpactResponse,
   type PlanScenarioResult,
   type PlanSession,
   type PlanWeek,
 } from '../api';
 import AppIcon from './AppIcon';
+import PlanImpactTrace from './PlanImpactTrace';
 import { fmtTarget } from '../lib/format';
 
 const DAYS: Array<{ key: DayKey; label: string }> = [
@@ -528,6 +530,7 @@ export default function PlanScenario() {
   const [modelWeeks, setModelWeeks] = useState<PlanWeek[]>([]);
   const [selected, setSelected] = useState(0);
   const [result, setResult] = useState<PlanScenarioResult | null>(null);
+  const [impact, setImpact] = useState<PlanImpactResponse | null>(null);
   const [paces, setPaces] = useState<Record<string, number> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -578,16 +581,26 @@ export default function PlanScenario() {
       const id = ++seqRef.current;
       setBusy(true);
       try {
-        const res = await api.planScenario({
-          plannedRaceId: plan.mainRace.id,
-          raceDate: plan.mainRace.date,
-          distanceKm: plan.mainRace.distanceKm,
-          targetTimeSec: plan.mainRace.targetTimeSec,
-          weeks: nextWeeks,
-          paces: nextPaces ?? undefined,
-        });
+        const [res, impactRes] = await Promise.all([
+          api.planScenario({
+            plannedRaceId: plan.mainRace.id,
+            raceDate: plan.mainRace.date,
+            distanceKm: plan.mainRace.distanceKm,
+            targetTimeSec: plan.mainRace.targetTimeSec,
+            weeks: nextWeeks,
+            paces: nextPaces ?? undefined,
+          }),
+          api
+            .planImpact({
+              plannedRaceId: plan.mainRace.id,
+              weeks: nextWeeks,
+              paces: nextPaces ?? undefined,
+            })
+            .catch(() => null),
+        ]);
         if (id !== seqRef.current) return;
         setResult(res);
+        setImpact(impactRes);
         setError(null);
         if (!initRef.current) {
           initRef.current = true;
@@ -882,6 +895,8 @@ export default function PlanScenario() {
       )}
 
       <ScenarioImpact result={result} />
+
+      <PlanImpactTrace impact={impact} />
 
       <ScenarioForecastChart result={result} />
 

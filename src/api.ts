@@ -2241,6 +2241,121 @@ export interface CalibrationData {
   settings: CalibrationSettings;
 }
 
+export interface PlanImpactPoint {
+  date: string;
+  load: number;
+  ctl: number;
+  atl: number;
+  tsb: number;
+  source: 'actual' | 'plan' | 'empty';
+}
+
+export interface PlanImpactTotals {
+  sessions: number;
+  totalLoad: number;
+  avgWeeklyLoad: number;
+  peakDayLoad: number;
+  peakDayDate: string | null;
+  firstCtl: number | null;
+  peakCtl: number;
+  raceCtl: number | null;
+  raceAtl: number | null;
+  raceTsb: number | null;
+}
+
+export interface PlanImpactReadiness {
+  score: number;
+  level: 'ready' | 'almost' | 'low';
+  components: {
+    long: number;
+    volume: number;
+    regularity: number;
+    target: number | null;
+  };
+  trace?: ReadinessTrace;
+}
+
+export interface PlanImpactResponse {
+  ok: true;
+  race: {
+    id: string;
+    name: string | null;
+    date: string;
+    distanceKm: number;
+    targetTimeSec: number | null;
+  };
+  model: {
+    thresholdPaceSec: number;
+    loadRates: Record<string, number>;
+    formula: string;
+    todaysCtl: number;
+    todaysAtl: number;
+    todaysTsb: number;
+  };
+  forecast: {
+    baseline: {
+      currentSec: number | null;
+      noPlanSec: number | null;
+      modelPlanSec: number | null;
+      modelPlanGainPct: number | null;
+    };
+    scenario: {
+      currentSec: number | null;
+      noPlanSec: number | null;
+      modelPlanSec: number | null;
+      manualSec: number | null;
+      manualGainPct: number | null;
+    };
+    deltaSec: number | null;
+    deltaPct: number | null;
+  };
+  readiness: {
+    current: ScenarioReadinessScore | null;
+    noPlan: ScenarioReadinessScore | null;
+    baseline: PlanImpactReadiness | null;
+    scenario: PlanImpactReadiness | null;
+    deltaScore: number | null;
+  };
+  impact?: PlanScenarioResult['impact'];
+  baseline: {
+    totals: PlanImpactTotals;
+    series: PlanImpactPoint[];
+    sessions: Array<{
+      date: string;
+      weekIndex: number;
+      day: string;
+      type: string;
+      label: string | null;
+      km: number;
+      paceSecPerKm: number | null;
+      durationSec: number;
+      load: number;
+    }>;
+  };
+  scenario: {
+    totals: PlanImpactTotals;
+    series: PlanImpactPoint[];
+    sessions: Array<{
+      date: string;
+      weekIndex: number;
+      day: string;
+      type: string;
+      label: string | null;
+      km: number;
+      paceSecPerKm: number | null;
+      durationSec: number;
+      load: number;
+    }>;
+  };
+  delta: {
+    totalLoad: number;
+    avgWeeklyLoad: number;
+    peakCtl: number;
+    raceCtl: number | null;
+    raceTsb: number | null;
+  };
+}
+
 export interface PlanScenarioResult {
   ok: true;
   race: { date: string; distanceKm: number };
@@ -5179,6 +5294,16 @@ export const api = {
       '/admin/calibration',
       { method: 'PUT', body: JSON.stringify(settings) }
     );
+  },
+  async planImpact(body: {
+    plannedRaceId: string;
+    weeks?: PlanWeek[];
+    paces?: Record<string, number>;
+  }) {
+    return request<PlanImpactResponse>('/training/plan/impact', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
   },
   async planScenario(body: {
     plannedRaceId?: string;
