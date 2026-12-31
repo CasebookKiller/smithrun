@@ -13,6 +13,7 @@ import {
   type DayKey,
   type GlobalPlan,
   type PlanImpactResponse,
+  type ManualPlanSummary,
   type PlanScenarioResult,
   type PlanSession,
   type PlanWeek,
@@ -531,6 +532,11 @@ export default function PlanScenario() {
   const [selected, setSelected] = useState(0);
   const [result, setResult] = useState<PlanScenarioResult | null>(null);
   const [impact, setImpact] = useState<PlanImpactResponse | null>(null);
+  const [versions, setVersions] = useState<ManualPlanSummary[]>([]);
+  const [savedVersion, setSavedVersion] = useState<number | null>(null);
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [versionBusy, setVersionBusy] = useState(false);
+  const [quickNotice, setQuickNotice] = useState<string | null>(null);
   const [paces, setPaces] = useState<Record<string, number> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -551,18 +557,39 @@ export default function PlanScenario() {
         setModelWeeks(cloneWeeks(planWeeks));
         setSelected(current >= 0 ? current : 0);
 
-        const draft = await api
-          .scenarioDraft(res.plan.mainRace.id)
+        let loadedVersion = false;
+        const versionsRes = await api
+          .manualPlans(res.plan.mainRace.id)
           .catch(() => null);
-        const draftPlan = draft?.draft?.plan;
-        if (draftPlan?.weeks && draftPlan.weeks.length > 0) {
-          setWeeks(cloneWeeks(draftPlan.weeks));
-          setSavedAt(draft?.draft?.createdAt ?? null);
-          if (draftPlan.paces) {
-            setPaces(draftPlan.paces);
+        if (versionsRes?.items?.length) {
+          setVersions(versionsRes.items);
+          const latest = versionsRes.items[0];
+          const full = await api.manualPlan(latest.id).catch(() => null);
+          if (full?.item?.weeks?.length) {
+            const loadedWeeks = cloneWeeks(full.item.weeks);
+            setWeeks(loadedWeeks);
+            setSavedKey(JSON.stringify(loadedWeeks));
+            setSavedVersion(full.item.version);
+            if (full.item.paces && Object.keys(full.item.paces).length > 0) {
+              setPaces(full.item.paces);
+            }
+            loadedVersion = true;
           }
-        } else {
-          setWeeks(planWeeks);
+        }
+        if (!loadedVersion) {
+          const draft = await api
+            .scenarioDraft(res.plan.mainRace.id)
+            .catch(() => null);
+          const draftPlan = draft?.draft?.plan;
+          if (draftPlan?.weeks && draftPlan.weeks.length > 0) {
+            setWeeks(cloneWeeks(draftPlan.weeks));
+            setSavedAt(draft?.draft?.createdAt ?? null);
+            if (draftPlan.paces) {
+              setPaces(draftPlan.paces);
+            }
+          } else {
+            setWeeks(planWeeks);
+          }
         }
       } catch (err) {
         const status = (err as { status?: number }).status;
@@ -671,6 +698,23 @@ export default function PlanScenario() {
   const selectedWeek = weeks[selected];
   const raceDistance = plan?.mainRace.distanceKm ?? 0;
   const today = new Date().toISOString().slice(0, 10);
+  const weeksKey = JSON.stringify(weeks);
+  const matchesModel = weeksKey === JSON.stringify(modelWeeks);
+  const matchesSaved = savedKey != null && weeksKey === savedKey;
+  const statusLabel = matchesModel
+    ? 'план модели'
+    : matchesSaved && savedVersion != null
+      ? `сохранено · v${savedVersion}`
+      : 'черновик · не сохранено';
+  const futureIndexes = weeks
+    .map((week, index) => ({ week, index }))
+    .filter(({ week }) => week.endDate >= today);
+  const currentWeekIndex = futureIndexes[0]?.index ?? 0;
+  const selectableIndexes = futureIndexes.map((item) => item.index);
+  const prevSelectable = [...selectableIndexes]
+    .reverse()
+    .find((index) => index < selected);
+  const nextSelectable = selectableIndexes.find((index) => index > selected);
 
   const changeType = (day: DayKey, type: string) => {
     if (type === 'rest') {
@@ -717,24 +761,173 @@ export default function PlanScenario() {
     setPaces((prev) => ({ ...(prev ?? {}), [key]: value ?? 0 }));
   };
 
-  const saveDraft = async () => {
+  const refreshVersions = async () => {
     if (!plan) return;
-    setSaveBusy(true);
+    const res = await api.manualPlans(plan.mainRace.id).catch(() => null);
+    if (res) setVersions(res.items);
+  };
+
+  const loadVersion = async (id: string, noticeText?: string) => {
+    if (!plan) return;
+    setVersionBusy(true);
+    try {
+      const res = await api.manualPlan(id);
+      const loadedWeeks = cloneWeeks(res.item.weeks);
+      setWeeks(loadedWeeks);
+      setPaces(
+        res.item.paces && Object.keys(res.item.paces).length > 0
+          ? res.item.paces
+          : null
+      );
+      setSavedVersion(res.item.version);
+      setSavedKey(JSON.stringify(loadedWeeks));
+      const today = new Date().toISOString().slice(0, 10);
+      const current = loadedWeeks.findIndex((week) => week.endDate >= today);
+      setSelected(current >= 0 ? current : 0);
+      setSaveNotice(noticeText ?? `Загружена версия v${res.item.version}`);
+    } catch {
+      setSaveNotice('Не удалось загрузить версию');
+    } finally {
+      setVersionBusy(false);
+    }
+  };
+
+  const saveVersion = async () => {
+    if (!plan) return;
+    setVersionBusy(true);
     setSaveNotice(null);
     try {
-      const res = await api.saveScenarioDraft({
+      const res = await api.saveManualPlan({
         plannedRaceId: plan.mainRace.id,
         weeks,
         paces: paces ?? undefined,
-        result,
+        note: 'Ручной редактор',
       });
-      setSavedAt(res.createdAt);
-      setSaveNotice('Черновик сохранён');
+      const full = await api.manualPlan(res.item.id);
+      setSavedVersion(full.item.version);
+      setSavedKey(JSON.stringify(full.item.weeks));
+      setSavedAt(full.item.created_at);
+      setSaveNotice(`Версия v${full.item.version} сохранена`);
+      await refreshVersions();
     } catch {
-      setSaveNotice('Не удалось сохранить черновик');
+      setSaveNotice('Не удалось сохранить версию');
     } finally {
-      setSaveBusy(false);
+      setVersionBusy(false);
     }
+  };
+
+  const restoreVersion = async (id: string) => {
+    if (!plan) return;
+    setVersionBusy(true);
+    try {
+      const res = await api.restoreManualPlan(id);
+      await refreshVersions();
+      await loadVersion(res.item.id, `Восстановлена версия v${res.item.version}`);
+    } catch {
+      setSaveNotice('Не удалось откатить версию');
+      setVersionBusy(false);
+    }
+  };
+
+  const addDays = (iso: string, days: number) => {
+    const d = new Date(`${iso}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  const recompute = (week: PlanWeek, sessions: PlanSession[]): PlanWeek => {
+    const km = sessions
+      .filter((item) => item.type !== 'strength')
+      .reduce((sum, item) => sum + sessionKm(item), 0);
+    return {
+      ...week,
+      sessions,
+      km: Math.round(km),
+      longKm: weekLong({ ...week, sessions }),
+      quality: qualityLabel({ ...week, sessions }),
+    };
+  };
+
+  const applyQuick = (kind: 'add5' | 'add10' | 'skip' | 'up4' | 'down4') => {
+    setQuickNotice(null);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const tomorrow = addDays(todayIso, 1);
+    if (kind === 'up4' || kind === 'down4') {
+      const factor = kind === 'up4' ? 1.1 : 0.9;
+      const indexes = weeks
+        .map((week, index) => ({ week, index }))
+        .filter(({ week }) => week.endDate >= todayIso)
+        .slice(0, 4);
+      if (indexes.length === 0) {
+        setQuickNotice('Нет будущих недель для изменения');
+        return;
+      }
+      setWeeks((prev) =>
+        prev.map((week, index) => {
+          if (!indexes.some((item) => item.index === index)) return week;
+          const sessions = (week.sessions ?? []).map((session) => {
+            if (session.type === 'strength' || session.type === 'race') {
+              return session;
+            }
+            if (!session.km) return session;
+            const nextKm = Math.max(1, Math.round(session.km * factor * 2) / 2);
+            return { ...session, km: nextKm };
+          });
+          return recompute(week, sessions);
+        })
+      );
+      setSelected(indexes[0].index);
+      setQuickNotice(
+        `${kind === 'up4' ? '+10%' : '−10%'} на ${indexes.length} нед. с ${indexes[0].week.startDate}`
+      );
+      return;
+    }
+    const weekIndex = weeks.findIndex(
+      (week) => tomorrow >= week.startDate && tomorrow <= week.endDate
+    );
+    if (weekIndex < 0) {
+      setQuickNotice('Завтра нет в будущих неделях плана');
+      return;
+    }
+    const week = weeks[weekIndex];
+    const dayKey = DAYS[
+      Math.round(
+        (Date.parse(`${tomorrow}T12:00:00Z`) -
+          Date.parse(`${week.startDate}T12:00:00Z`)) /
+          86400_000
+      )
+    ]?.key;
+    if (!dayKey) {
+      setQuickNotice('Не удалось определить день недели');
+      return;
+    }
+    const existing = week.sessions?.find((item) => item.day === dayKey);
+    if (kind === 'skip') {
+      if (!existing) {
+        setQuickNotice('Завтра нет тренировки — пропускать нечего');
+        return;
+      }
+      setDay(weekIndex, dayKey, null);
+      setSelected(weekIndex);
+      setQuickNotice(`Пропущена тренировка ${tomorrow}`);
+      return;
+    }
+    const delta = kind === 'add5' ? 5 : 10;
+    if (existing?.type === 'strength' || existing?.type === 'race') {
+      setQuickNotice('Завтра силовая или старт — ручное изменение недоступно');
+      return;
+    }
+    if (existing && existing.km != null) {
+      setDay(weekIndex, dayKey, { ...existing, km: existing.km + delta });
+    } else {
+      setDay(weekIndex, dayKey, {
+        day: dayKey,
+        type: 'easy',
+        km: delta,
+      });
+    }
+    setSelected(weekIndex);
+    setQuickNotice(`+${delta} км на ${tomorrow}`);
   };
 
   if (!plan) {
@@ -753,7 +946,9 @@ export default function PlanScenario() {
         <span className="account-title">
           <AppIcon name="science" size={20} /> Сценарий к старту
         </span>
-        <span className="scenario-badge">только владелец · сценарий</span>
+        <span className={`scenario-badge scenario-draft-state${matchesModel || matchesSaved ? ' is-saved' : ' is-dirty'}`}>
+          {statusLabel}
+        </span>
       </div>
 
       <div className="account-hint">
@@ -796,6 +991,28 @@ export default function PlanScenario() {
             {result.inputs.simulatedLong} длинных.
           </>
         )}
+      </div>
+
+      <div className="scenario-quick">
+        <span>Что если:</span>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('add5')}>
+          +5 км завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('add10')}>
+          +10 км завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('skip')}>
+          Пропустить завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('up4')}>
+          +10% на 4 недели
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('down4')}>
+          −10% на 4 недели
+        </button>
+        <span className="scenario-quick-hint">
+          {quickNotice ?? 'пробный расчёт, план не сохраняется'}
+        </span>
       </div>
 
       <div className="scenario-forecasts">
@@ -945,6 +1162,38 @@ export default function PlanScenario() {
             <span>
               {selectedWeek.startDate} — {selectedWeek.endDate}
             </span>
+            <div className="scenario-week-nav">
+              <Button
+                size="small"
+                text
+                disabled={prevSelectable == null}
+                onClick={() => {
+                  if (prevSelectable != null) setSelected(prevSelectable);
+                }}
+                aria-label="Предыдущая неделя"
+              >
+                ←
+              </Button>
+              <Button
+                size="small"
+                text
+                disabled={selected === currentWeekIndex}
+                onClick={() => setSelected(currentWeekIndex)}
+              >
+                Текущая
+              </Button>
+              <Button
+                size="small"
+                text
+                disabled={nextSelectable == null}
+                onClick={() => {
+                  if (nextSelectable != null) setSelected(nextSelectable);
+                }}
+                aria-label="Следующая неделя"
+              >
+                →
+              </Button>
+            </div>
           </div>
           <div className="scenario-days">
             {DAYS.map((day) => {
@@ -1059,7 +1308,11 @@ export default function PlanScenario() {
         <Button
           size="small"
           outlined
-          onClick={() => setWeeks(cloneWeeks(modelWeeks))}
+          onClick={() => {
+            setWeeks(cloneWeeks(modelWeeks));
+            setSavedKey(null);
+            setSavedVersion(null);
+          }}
         >
           <AppIcon name="restart_alt" size={16} /> Сбросить к плану модели
         </Button>
@@ -1074,13 +1327,63 @@ export default function PlanScenario() {
         <Button
           size="small"
           outlined
-          disabled={saveBusy}
-          onClick={() => void saveDraft()}
+          disabled={versionBusy || matchesSaved}
+          onClick={() => void saveVersion()}
         >
           <AppIcon name="save" size={16} />
-          {saveBusy ? 'Сохраняем…' : 'Сохранить черновик'}
+          {versionBusy
+            ? 'Сохраняем…'
+            : savedVersion
+              ? `Сохранить новую версию (v${savedVersion + 1})`
+              : 'Сохранить версию'}
         </Button>
       </div>
+      <div className="account-hint" style={{ marginTop: '0.35rem' }}>
+        Сохранение создаёт версию ручного плана — активный план модели и
+        оценка в «Забегах» не меняются.
+      </div>
+
+      {versions.length > 0 && (
+        <div className="scenario-versions">
+          <div className="scenario-editor-head">
+            <b>Версии ручного плана</b>
+            <span>{versions.length}</span>
+          </div>
+          {versions.slice(0, 10).map((item) => (
+            <div className="scenario-version-row" key={item.id}>
+              <span>
+                <b>v{item.version}</b> ·{' '}
+                {new Date(item.created_at).toLocaleString('ru-RU', {
+                  day: 'numeric',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}{' '}
+                · {item.weeks_count} нед · {Math.round(Number(item.total_km))} км
+                {savedVersion === item.version ? ' · текущая' : ''}
+              </span>
+              <div>
+                <Button
+                  size="small"
+                  text
+                  disabled={versionBusy}
+                  onClick={() => void loadVersion(item.id)}
+                >
+                  Загрузить
+                </Button>
+                <Button
+                  size="small"
+                  text
+                  disabled={versionBusy}
+                  onClick={() => void restoreVersion(item.id)}
+                >
+                  Откатить
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
