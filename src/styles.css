@@ -29381,7 +29381,17 @@ a.dev-start-step:hover { border-color: rgba(232, 168, 56, 0.35); }
   top: 0;
   bottom: 0;
   width: 3px;
-  background: rgba(232, 168, 56, 0.55);
+  background: #8b93a7;
+}
+.rt-race-card.is-main::before {
+  width: 4px;
+  background: #e8a838;
+}
+.rt-race-card.is-checkpoint::before {
+  background: #8fa8ff;
+}
+.rt-race-card.is-training::before {
+  background: #7f889d;
 }
 .rt-race-card.is-past { opacity: 0.78; }
 .rt-race-head {
@@ -31936,4 +31946,29 @@ button.ht-day:hover {
   color: #8b93a7;
   font-size: 0.66rem;
   font-style: normal;
+}
+
+
+/* План: запланированные пропуски */
+.plan-week-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #e6a0a0;
+}
+.plan-day.type-skip {
+  background: rgba(255, 138, 138, 0.045);
+  border-top-style: dashed;
+}
+.plan-day.type-skip .plan-day-date,
+.plan-day.type-skip .plan-day-km {
+  opacity: 0.75;
+}
+.plan-day-tag.is-skip {
+  border: 1px solid rgba(255, 138, 138, 0.35);
+  background: rgba(255, 138, 138, 0.08);
+  color: #e6a0a0;
+}
+.plan-day.is-skipped .plan-day-content {
+  padding-bottom: 0.55rem;
 }

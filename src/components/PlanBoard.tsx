@@ -108,6 +108,7 @@ interface DayRow {
   workoutId?: string;
   easier?: boolean;
   paceHints?: PaceHint[];
+  skipped?: boolean;
 }
 
 function dateFor(weekStart: string, day: string): string {
@@ -740,6 +741,31 @@ export default function PlanBoard({
                 : Math.round(entry.actualKm * 10) / 10,
             label: entry.labels.join(' + '),
           }));
+        const weekSkipDates = (plan.plannedSkips ?? [])
+          .filter((date) => date >= week.startDate && date <= week.endDate)
+          .sort();
+        const displayDays: DayRow[] = [...days];
+        for (const skipDate of weekSkipDates) {
+          if (!displayDays.some((day) => day.date === skipDate)) {
+            const offset = Math.round(
+              (Date.parse(`${skipDate}T00:00:00Z`) -
+                Date.parse(`${week.startDate}T00:00:00Z`)) /
+                86400000
+            );
+            displayDays.push({
+              day: DAY_ORDER[offset] ?? 'mon',
+              date: skipDate,
+              type: 'skip',
+              km: null,
+              label: 'пропуск',
+              actualKm: null,
+              skipped: true,
+            });
+          }
+        }
+        displayDays.sort(
+          (a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day)
+        );
 
         if (filter === 'missed' && !days.some((day) => day.status === 'missed')) {
           return null;
@@ -816,10 +842,17 @@ export default function PlanBoard({
               )}
             </div>
 
-            {stats &&
-              (stats.longPlanned > 0 || stats.qualityPlanned > 0) && (
+            {(weekSkipDates.length > 0 ||
+              (stats &&
+                (stats.longPlanned > 0 || stats.qualityPlanned > 0))) && (
                 <div className="plan-week-metrics">
-                  {stats.longPlanned > 0 && (
+                  {weekSkipDates.length > 0 && (
+                    <span className="plan-week-skip">
+                      <AppIcon name="event_busy" size={13} />
+                      Пропуски: {weekSkipDates.map((d) => fmtShort(d)).join(', ')}
+                    </span>
+                  )}
+                  {stats && stats.longPlanned > 0 && (
                     <span
                       className={
                         stats.longDone >= stats.longPlanned ? 'is-done' : 'is-pending'
@@ -829,7 +862,7 @@ export default function PlanBoard({
                       Длинная {stats.longDone}/{stats.longPlanned}
                     </span>
                   )}
-                  {stats.qualityPlanned > 0 && (
+                  {stats && stats.qualityPlanned > 0 && (
                     <span
                       className={
                         stats.qualityDone >= stats.qualityPlanned
@@ -845,7 +878,29 @@ export default function PlanBoard({
               )}
 
             <div className="plan-week-days">
-                {days.map((day) => {
+                {displayDays.map((day) => {
+                  if (day.skipped) {
+                    return (
+                      <div
+                        className="plan-day type-skip is-skipped"
+                        key={`${day.date}-skip`}
+                      >
+                        <div className="plan-day-content">
+                          <span className="plan-day-date">
+                            <b>{DAY_LABELS[day.day] ?? day.day}</b>
+                            <small>{fmtShort(day.date)}</small>
+                          </span>
+                          <span className="plan-day-km">—</span>
+                          <span className="plan-day-desc">
+                            <span className="plan-day-title">
+                              Пропуск запланирован
+                              <span className="plan-day-tag is-skip">без тренировки</span>
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
                   const hasPlan = day.km != null && day.km > 0;
                   const hasFact = day.actualKm != null && day.actualKm > 0;
                   const planW = hasPlan

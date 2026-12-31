@@ -6059,6 +6059,7 @@ export interface GlobalPlan {
   peakLongKm: number;
   assumptions: string[];
   warnings: string[];
+  plannedSkips?: string[];
 }
 
 export interface TelegramBusinessConnection {
