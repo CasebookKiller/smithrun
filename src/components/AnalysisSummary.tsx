@@ -9,12 +9,9 @@ import {
   api,
   type DurabilityData,
   type MarathonShapeData,
-  type PlannedRace,
-  type Readiness,
   type TrainingDistributionData,
   type TrainingStatusData,
 } from '../api';
-import { withBase } from '../lib/router';
 import LogoSpinner from './LogoSpinner';
 
 function signed(value: number | null, digits = 1): string {
@@ -73,10 +70,6 @@ export default function AnalysisSummary({
   const [distribution, setDistribution] =
     useState<TrainingDistributionData | null>(null);
   const [durability, setDurability] = useState<DurabilityData | null>(null);
-  const [raceReadiness, setRaceReadiness] = useState<{
-    race: PlannedRace;
-    data: Readiness;
-  } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -87,34 +80,12 @@ export default function AnalysisSummary({
       api.trainingStatus().catch(() => null),
       api.trainingDistribution().catch(() => null),
       api.trainingDurability().catch(() => null),
-      api.plannedRaces().catch(() => null),
-    ]).then(([shapeRes, statusRes, distRes, durRes, racesRes]) => {
+    ]).then(([shapeRes, statusRes, distRes, durRes]) => {
       if (!alive) return;
       setShape(shapeRes);
       setStatus(statusRes);
       setDistribution(distRes);
       setDurability(durRes);
-      const races = racesRes?.items ?? [];
-      const today = new Date().toISOString().slice(0, 10);
-      const future = races
-        .filter(
-          (race) =>
-            race.date >= today &&
-            (race.plan_role ?? 'auto') !== 'training' &&
-            race.readiness != null &&
-            race.readiness.score != null
-        )
-        .sort((a, b) => a.date.localeCompare(b.date));
-      const explicitMain = future.find((race) => race.plan_role === 'main');
-      const aRaces = future.filter((race) => race.priority === 'A');
-      const main =
-        explicitMain ??
-        aRaces[aRaces.length - 1] ??
-        future[future.length - 1] ??
-        null;
-      setRaceReadiness(
-        main && main.readiness ? { race: main, data: main.readiness } : null
-      );
       setLoading(false);
     });
     return () => {
@@ -233,91 +204,55 @@ export default function AnalysisSummary({
             </article>
           )}
 
-          {raceReadiness ? (
+          {shape && (
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Готовность к старту</div>
-                  <h3>{raceReadiness.race.name ?? 'Главный старт'}</h3>
+                  <div className="insights-kicker">Готовность к марафону</div>
+                  <h3>Готовность к старту</h3>
                 </div>
                 <div
                   className="insights-score"
-                  style={{ color: scoreColor(raceReadiness.data.score) }}
+                  style={{ color: scoreColor(shape.score) }}
                 >
-                  <b>{raceReadiness.data.score}</b>
+                  <b>{shape.score}</b>
                   <span>/100</span>
                 </div>
               </div>
               <div className="insights-status-line">
-                <span
-                  className={`insights-badge ${toneClass(
-                    raceReadiness.data.level === 'ready'
-                      ? 'good'
-                      : raceReadiness.data.level === 'almost'
-                        ? 'neutral'
-                        : 'warn'
-                  )}`}
-                >
-                  {raceReadiness.data.level === 'ready'
-                    ? 'готов к старту'
-                    : raceReadiness.data.level === 'almost'
-                      ? 'почти готов'
-                      : 'низкая готовность'}
-                </span>
-                <span className="fitness-muted">
-                  {fmtDate(raceReadiness.race.date)}
-                  {raceReadiness.data.plannedRace?.daysLeft != null
-                    ? ` · через ${raceReadiness.data.plannedRace.daysLeft} дн.`
-                    : ''}
-                  {raceReadiness.data.distanceKm != null
-                    ? ` · ${raceReadiness.data.distanceKm} км`
-                    : ''}
-                </span>
+                <span className="insights-badge is-gold">{shape.status}</span>
+                {shape.target ? (
+                  <span className="fitness-muted">
+                    {shape.target.name ?? 'Старт'} ·{' '}
+                    {fmtDate(shape.target.date)}
+                    {shape.target.daysLeft != null
+                      ? ` · через ${shape.target.daysLeft} дн.`
+                      : ''}
+                  </span>
+                ) : (
+                  <span className="fitness-muted">
+                    Ближайший старт не выбран
+                  </span>
+                )}
               </div>
-              <p className="analysis-summary-text">
-                {raceReadiness.data.verdict}
-              </p>
-              <div className="analysis-summary-metrics">
-                <div>
-                  <span>Сейчас</span>
-                  <b>{raceReadiness.data.predictedLabel}</b>
+              {shape.limitingFactor && (
+                <div className="insights-note">
+                  <b>Что ограничивает:</b> {shape.limitingFactor.label} (
+                  {shape.limitingFactor.score}/100)
                 </div>
-                {raceReadiness.data.targetLabel && (
-                  <div>
-                    <span>Цель</span>
-                    <b>{raceReadiness.data.targetLabel}</b>
-                  </div>
-                )}
-                {(raceReadiness.data.projection?.projectedLabel ||
-                  raceReadiness.data.plan?.projectedLabel) && (
-                  <div>
-                    <span>Ожидаемо к старту</span>
-                    <b>
-                      {raceReadiness.data.projection?.projectedLabel ??
-                        raceReadiness.data.plan?.projectedLabel}
-                    </b>
-                  </div>
-                )}
-              </div>
-              <a
+              )}
+              {shape.recommendations[0] && (
+                <p className="analysis-summary-text">
+                  {shape.recommendations[0]}
+                </p>
+              )}
+              <button
+                type="button"
                 className="analysis-more-btn"
-                href={withBase('/races')}
+                onClick={onOpenForm}
               >
                 Подробнее о готовности →
-              </a>
-            </article>
-          ) : (
-            <article className="insights-card">
-              <div className="insights-card-head">
-                <div>
-                  <div className="insights-kicker">Готовность к старту</div>
-                  <h3>Пока нет оценки</h3>
-                </div>
-              </div>
-              <p className="analysis-summary-text">
-                Откройте старт в разделе «Забеги» и нажмите «Оценить
-                готовность» — она появится и здесь.
-              </p>
+              </button>
             </article>
           )}
 

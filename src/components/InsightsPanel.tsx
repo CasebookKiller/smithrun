@@ -488,7 +488,7 @@ export default function InsightsPanel({
           <div>
             <h2 className="fitness-title">Показатели формы</h2>
             <p className="fitness-sub">
-              Марафонская база (Marathon Shape), эффективный{' '}
+              Готовность к марафону, эффективный{' '}
               <a className="term-link" href={learnPath('vo2max')}>
                 VO2max
               </a>{' '}
@@ -525,8 +525,15 @@ export default function InsightsPanel({
             <article className="insights-card">
               <div className="insights-card-head">
                 <div>
-                  <div className="insights-kicker">Marathon Shape</div>
-                  <h3>Готовность к марафону</h3>
+                  <div className="insights-kicker">Готовность к марафону</div>
+                  <h3>Готовность к старту</h3>
+                </div>
+                <div
+                  className="insights-score"
+                  style={{ color: scoreColor(shape.score) }}
+                >
+                  <b>{shape.score}</b>
+                  <span>/100</span>
                 </div>
               </div>
 
@@ -556,15 +563,25 @@ export default function InsightsPanel({
               )}
 
               <div className="insights-status-line">
+                <span className="insights-badge is-gold">{shape.status}</span>
                 {shape.confidence && (
                   <ConfidenceBadge
                     level={shape.confidence}
                     limitations={shape.dataQuality?.limitations}
                   />
                 )}
-                <span className="fitness-muted">
-                  Компоненты подготовки; оценка с целью старта — в «Забегах».
-                </span>
+                {shape.target ? (
+                  <span className="fitness-muted">
+                    {shape.target.name ?? 'Старт'} · {fmtDate(shape.target.date)}
+                    {shape.target.daysLeft != null
+                      ? ` · через ${shape.target.daysLeft} дн.`
+                      : ''}
+                  </span>
+                ) : (
+                  <span className="fitness-muted">
+                    Ближайший старт не выбран
+                  </span>
+                )}
               </div>
 
               {shape.limitingFactor && (
