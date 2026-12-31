@@ -31818,12 +31818,14 @@ button.ht-day:hover {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 84%;
+  width: 100%;
   height: 10px;
 }
 .plan-day-meter-plan {
   position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 0;
+  height: 10px;
   box-sizing: border-box;
   border: 2px solid var(--type-color);
   border-radius: 0 5px 5px 0;

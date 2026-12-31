@@ -744,6 +744,10 @@ export default function PlanBoard({
         if (filter === 'missed' && !days.some((day) => day.status === 'missed')) {
           return null;
         }
+        const meterMaxKm = Math.max(
+          1,
+          ...days.map((day) => Math.max(day.km ?? 0, day.actualKm ?? 0))
+        );
         const planned = week.km;
         const actual = days.reduce(
           (sum, day) => sum + (day.actualKm ?? 0),
@@ -844,15 +848,24 @@ export default function PlanBoard({
                 {days.map((day) => {
                   const hasPlan = day.km != null && day.km > 0;
                   const hasFact = day.actualKm != null && day.actualKm > 0;
-                  const factPct =
-                    hasPlan && hasFact
-                      ? Math.max(
-                          0,
-                          Math.min(140, ((day.actualKm as number) / (day.km as number)) * 100)
+                  const planW = hasPlan
+                    ? Math.max(
+                        1.5,
+                        Math.min(
+                          100,
+                          ((day.km as number) / meterMaxKm) * 100
                         )
-                      : hasFact
-                        ? 100
-                        : 0;
+                      )
+                    : 0;
+                  const factW = hasFact
+                    ? Math.max(
+                        1.5,
+                        Math.min(
+                          100,
+                          ((day.actualKm as number) / meterMaxKm) * 100
+                        )
+                      )
+                    : 0;
                   const overPct =
                     day.km != null &&
                     day.km > 0 &&
@@ -991,14 +1004,17 @@ export default function PlanBoard({
                       >
                         <span className="plan-day-meter-track">
                           {hasPlan && (
-                            <span className="plan-day-meter-plan" />
+                            <span
+                              className="plan-day-meter-plan"
+                              style={{ width: `${planW}%` }}
+                            />
                           )}
                           {hasFact && (
                             <span
                               className={`plan-day-meter-fact${
                                 overPct != null ? ' is-over' : ''
                               }`}
-                              style={{ width: `${Math.min(115, factPct)}%` }}
+                              style={{ width: `${factW}%` }}
                             />
                           )}
                         </span>

@@ -21,7 +21,10 @@ import BrandHome from '../components/BrandHome';
 import ForecastDataNote from '../components/ForecastDataNote';
 import KnowledgeCard from '../components/KnowledgeCard';
 import LogoSpinner from '../components/LogoSpinner';
-import ShareCardDialog from '../components/ShareCardDialog';
+import ShareCardDialog, {
+  renderRunCardBlob,
+} from '../components/ShareCardDialog';
+import { blobToDataUrl } from '../lib/shareCard';
 import RunQualityAsk from '../components/RunQualityAsk';
 import { GlobalPlanView } from './GlobalPlanPage';
 import TrainingParams from '../components/TrainingParams';
@@ -70,6 +73,34 @@ const EFFORT_LABELS: Record<string, string> = {
   long: 'длинная',
   race: 'забег',
 };
+
+async function fileToPhotoDataUrl(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('image_load_failed'));
+      el.src = url;
+    });
+    const maxSide = 2400;
+    const scale = Math.min(
+      1,
+      maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1)
+    );
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas_unavailable');
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 function strideLength(meters: number): string {
   if (!Number.isFinite(meters) || meters <= 0) return '~100 м';
@@ -478,6 +509,10 @@ function RunsTestSection({
   const [shoes, setShoes] = useState<Shoe[]>([]);
   const [shoeBusy, setShoeBusy] = useState(false);
   const [shoeNotice, setShoeNotice] = useState<string | null>(null);
+  const [runPhotoUrl, setRunPhotoUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const applyFeedback = useCallback(
     (items: Array<{ externalId: string; rating: number | null; note: string | null }>) => {
@@ -657,11 +692,29 @@ function RunsTestSection({
     setDetailError(null);
     setDetailLoading(true);
     setShoeNotice(null);
+    setPhotoNotice(null);
+    setPhotoError(null);
+    setRunPhotoUrl((prev) => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
     try {
       const res = await api.trainingRunDetail(run.trackId);
       setDetail(res);
       if (res.error) {
         setDetailError('Детали пробежки временно недоступны.');
+      }
+      if (isOwner) {
+        void api
+          .trainingRunPhoto(run.trackId)
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            setRunPhotoUrl((prev) => {
+              if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+              return url;
+            });
+          })
+          .catch(() => undefined);
       }
     } catch {
       setDetailError('Не удалось загрузить детали пробежки.');
@@ -686,6 +739,98 @@ function RunsTestSection({
     setDetailError(null);
     setCardOpen(false);
     setShoeNotice(null);
+    setPhotoNotice(null);
+    setPhotoError(null);
+    setRunPhotoUrl((prev) => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+  };
+
+  const handleRunPhotoFile = async (file: File) => {
+    if (!file || !detail) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Нужен файл изображения (JPG или PNG).');
+      return;
+    }
+    setPhotoBusy(true);
+    setPhotoError(null);
+    setPhotoNotice(null);
+    try {
+      const dataUrl = await fileToPhotoDataUrl(file);
+      const trackId = detail.summary.trackId;
+      const cards: { post: string[]; story: string[] } = {
+        post: [],
+        story: [],
+      };
+      try {
+        for (const template of ['stats', 'chart', 'track'] as const) {
+          for (const variant of [
+            { format: 'portrait' as const, minimalInfo: false, target: 'post' as const },
+            { format: 'story' as const, minimalInfo: true, target: 'story' as const },
+          ]) {
+            const blob = await renderRunCardBlob({
+              run: detail,
+              format: variant.format,
+              template,
+              photoSrc: dataUrl,
+              minimalInfo: variant.minimalInfo,
+            });
+            if (blob) cards[variant.target].push(await blobToDataUrl(blob));
+          }
+        }
+      } catch {
+        /* если браузер не смог нарисовать карточки — сервер соберёт запасной вариант */
+      }
+      const hasCards = cards.post.length > 0 || cards.story.length > 0;
+      const res = await api.uploadTrainingRunPhoto(
+        trackId,
+        dataUrl,
+        new Date(file.lastModified || Date.now()).toISOString(),
+        hasCards ? cards : undefined
+      );
+      setRunPhotoUrl((prev) => {
+        if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return dataUrl;
+      });
+      const pub = res.publication;
+      if (res.publishError) {
+        setPhotoError(
+          `Фото добавлено, но карточки в VK не поставлены в очередь: ${res.publishError}`
+        );
+      } else if (pub?.status === 'queued') {
+        const mins = pub.scheduledAt
+          ? Math.max(
+              0,
+              Math.round((Date.parse(pub.scheduledAt) - Date.now()) / 60000)
+            )
+          : null;
+        setPhotoNotice(
+          `Фото добавлено. В VK уйдут набором: пост 4:5 — цифры, график, трек; истории 9:16 — тот же набор${
+            mins ? ` — через ${mins} мин.` : '.'
+          }`
+        );
+      } else if (pub?.status === 'already_published') {
+        setPhotoNotice(
+          'Фото добавлено. Пробежка уже опубликована в VK — повторно не отправляю.'
+        );
+      } else if (pub?.status === 'skipped' && pub.reason === 'autopost_disabled') {
+        setPhotoNotice(
+          'Фото добавлено. Автопубликация в VK выключена в ЛК → Соцсети.'
+        );
+      } else {
+        setPhotoNotice('Фото добавлено.');
+      }
+    } catch (err) {
+      const code = (err as { message?: string }).message;
+      setPhotoError(
+        code === 'bad_photo'
+          ? 'Не удалось обработать фото (слишком большое или неподдерживаемый формат).'
+          : 'Не удалось загрузить фото пробежки.'
+      );
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   const changeDetailShoe = async (shoeId: string) => {
@@ -1632,11 +1777,16 @@ function RunsTestSection({
       </Dialog>
 
       <ShareCardDialog
-        visible={cardOpen}
+        visible={cardOpen && detail != null}
         onHide={() => setCardOpen(false)}
         run={detail}
+        initialPhotoSrc={runPhotoUrl}
         allowHideLogo={isOwner || proAccess}
         isOwner={isOwner}
+        runPhotoBusy={photoBusy}
+        runPhotoNotice={photoNotice}
+        runPhotoError={photoError}
+        onRunPhotoFile={(file) => void handleRunPhotoFile(file)}
       />
     </>
   );
