@@ -31883,3 +31883,36 @@ button.ht-day:hover {
   padding-top: 0;
   border-top: 0;
 }
+
+
+/* Настройки: запланированные пропуски */
+.skip-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.skip-range-row .date-field {
+  min-width: 150px;
+}
+.skip-range-dash {
+  color: #8b93a7;
+}
+.skip-chips {
+  margin-top: 0.1rem;
+}
+.skip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+}
+@media (max-width: 640px) {
+  .skip-range-row .date-field {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .skip-chip {
+    min-height: 44px;
+  }
+}

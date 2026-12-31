@@ -750,6 +750,18 @@ export interface AdminSystem {
   api: { uptimeSec: number; rssBytes: number; heapUsedBytes: number };
   db: { sizeBytes: number; connections: number; startedAt: string | null };
   counts: { users: number; entries: number; aiCalls: number };
+  routesWorker?: {
+    ok: boolean;
+    lastSeenAt: string | null;
+    ageSec: number | null;
+  };
+  telegramGateway?: {
+    configured: boolean;
+    mode: 'gateway' | 'direct';
+    ok: boolean | null;
+    latencyMs: number | null;
+    error: string | null;
+  };
 }
 
 export interface AdminCloudService {
@@ -2038,6 +2050,8 @@ export interface AthleteSettings {
   autoQualityKinds: string[];
   /** Показывать подсказку «с ускорениями». */
   stridesDetection: boolean;
+  /** Запланированные пропуски: даты YYYY-MM-DD, когда не смогу бегать. */
+  plannedSkips: string[];
 }
 
 export interface PlanSession {

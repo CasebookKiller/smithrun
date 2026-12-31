@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+import { InputNumber } from 'primereact/inputnumber';
 import { InputTextarea } from 'primereact/inputtextarea';
 
 import {
@@ -501,6 +502,22 @@ function RunsTestSection({
   const [noteDraft, setNoteDraft] = useState('');
   const [noteBusy, setNoteBusy] = useState(false);
 
+  // Питание и вода: только для длинных, если включено в параметрах.
+  const [nutritionEnabled, setNutritionEnabled] = useState(false);
+  const [nutrition, setNutrition] = useState<
+    Record<
+      string,
+      { carbs: number | null; fluid: number | null; sodium: number | null; gi: boolean }
+    >
+  >({});
+  const [nutritionFor, setNutritionFor] = useState<string | null>(null);
+  const [nutritionDraft, setNutritionDraft] = useState<{
+    carbs: number | null;
+    fluid: number | null;
+    sodium: number | null;
+    gi: boolean;
+  }>({ carbs: null, fluid: null, sodium: null, gi: false });
+
   const [detailFor, setDetailFor] = useState<string | null>(null);
   const [detail, setDetail] = useState<TrainingRunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -515,18 +532,50 @@ function RunsTestSection({
   const [photoError, setPhotoError] = useState<string | null>(null);
 
   const applyFeedback = useCallback(
-    (items: Array<{ externalId: string; rating: number | null; note: string | null }>) => {
+    (
+      items: Array<{
+        externalId: string;
+        rating: number | null;
+        note: string | null;
+        nutrition?: {
+          carbs?: number | null;
+          fluid?: number | null;
+          sodium?: number | null;
+          gi?: boolean;
+        } | null;
+      }>
+    ) => {
       const nextRatings: Record<string, number> = {};
       const nextNotes: Record<string, string> = {};
+      const nextNutrition: Record<
+        string,
+        { carbs: number | null; fluid: number | null; sodium: number | null; gi: boolean }
+      > = {};
       for (const item of items) {
         if (item.rating != null) nextRatings[item.externalId] = item.rating;
         if (item.note) nextNotes[item.externalId] = item.note;
+        if (item.nutrition && Object.keys(item.nutrition).length > 0) {
+          nextNutrition[item.externalId] = {
+            carbs: item.nutrition.carbs ?? null,
+            fluid: item.nutrition.fluid ?? null,
+            sodium: item.nutrition.sodium ?? null,
+            gi: item.nutrition.gi === true,
+          };
+        }
       }
       setRatings(nextRatings);
       setNotes(nextNotes);
+      setNutrition(nextNutrition);
     },
     []
   );
+
+  useEffect(() => {
+    api
+      .trainingSettings()
+      .then((res) => setNutritionEnabled(res.settings.nutritionEnabled))
+      .catch(() => undefined);
+  }, []);
 
   const loadRuns = useCallback(
     async (reset: boolean, before: string | null = null) => {
@@ -549,6 +598,7 @@ function RunsTestSection({
               externalId: item.externalId,
               rating: item.rating,
               note: item.note,
+              nutrition: item.nutrition,
             }))
           );
         }
@@ -683,6 +733,30 @@ function RunsTestSection({
       setError('Не удалось удалить заметку');
     } finally {
       setNoteBusy(false);
+    }
+  };
+
+  const openNutrition = (run: Pick<TrainingRun, 'trackId'>) => {
+    const saved = nutrition[run.trackId];
+    setNutritionDraft(
+      saved ?? { carbs: null, fluid: null, sodium: null, gi: false }
+    );
+    setNutritionFor(run.trackId);
+  };
+
+  const saveNutrition = async (run: TrainingRun) => {
+    const value = { ...nutritionDraft };
+    setNutrition((prev) => ({ ...prev, [run.trackId]: value }));
+    setNutritionFor(null);
+    try {
+      await api.saveRunFeedback(run.trackId, {
+        rating: ratings[run.trackId] ?? null,
+        runDate: run.date,
+        note: notes[run.trackId] ?? null,
+        nutrition: value,
+      });
+    } catch {
+      setError('Не удалось сохранить питание');
     }
   };
 
@@ -1137,6 +1211,20 @@ function RunsTestSection({
                       <AppIcon name="speed" size={15} />
                       <span>{rating > 0 ? `RPE ${rating}` : 'RPE'}</span>
                     </button>
+                    {nutritionEnabled && run.durationSec >= 90 * 60 && (
+                      <button
+                        type="button"
+                        className={`tt-run-action${
+                          nutrition[run.trackId] ? ' is-set' : ''
+                        }`}
+                        onClick={() => openNutrition(run)}
+                        aria-label="Питание и вода"
+                        title="Питание и вода"
+                      >
+                        <AppIcon name="water_drop" size={15} />
+                        <span>Питание</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       className={`tt-run-action${note ? ' is-set' : ''}`}
@@ -1260,6 +1348,95 @@ function RunsTestSection({
       </Dialog>
 
       <Dialog
+        visible={nutritionFor != null}
+        onHide={() => setNutritionFor(null)}
+        header="Питание и вода"
+        className="nutrition-dialog mobile-compact-dialog"
+        style={{ width: '420px', maxWidth: '92vw' }}
+        modal
+      >
+        <div className="nutrition-dialog-body">
+          <div className="rpe-dialog-hint">
+            Сколько брал на этой длинной. Необязательно, но помогает понять,
+            где теряется темп.
+          </div>
+          <div className="nutrition-row">
+            <span>Углеводы</span>
+            <InputNumber
+              value={nutritionDraft.carbs}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  carbs: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={200}
+              suffix=" г/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <div className="nutrition-row">
+            <span>Жидкость</span>
+            <InputNumber
+              value={nutritionDraft.fluid}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  fluid: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={2000}
+              suffix=" мл/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <div className="nutrition-row">
+            <span>Соль</span>
+            <InputNumber
+              value={nutritionDraft.sodium}
+              onValueChange={(e) =>
+                setNutritionDraft((prev) => ({
+                  ...prev,
+                  sodium: e.value ?? null,
+                }))
+              }
+              min={0}
+              max={2000}
+              suffix=" мг/ч"
+              locale="ru-RU"
+              useGrouping={false}
+            />
+          </div>
+          <button
+            type="button"
+            className={`prep-chip${nutritionDraft.gi ? ' is-active' : ''}`}
+            onClick={() =>
+              setNutritionDraft((prev) => ({ ...prev, gi: !prev.gi }))
+            }
+          >
+            Были проблемы с ЖКТ
+          </button>
+          <div className="nutrition-dialog-actions">
+            <Button
+              onClick={() => {
+                const run = runs.find((item) => item.trackId === nutritionFor);
+                if (run) void saveNutrition(run);
+              }}
+            >
+              Сохранить
+            </Button>
+            <Button text onClick={() => setNutritionFor(null)}>
+              Отмена
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
         visible={detailFor != null}
         onHide={closeDetail}
         header={
@@ -1286,6 +1463,16 @@ function RunsTestSection({
                 <AppIcon name="share" size={16} />
                 Карточка для соцсетей
               </Button>
+              {nutritionEnabled && detail.summary.durationSec >= 90 * 60 && (
+                <Button
+                  size="small"
+                  outlined
+                  onClick={() => openNutrition(detail.summary)}
+                >
+                  <AppIcon name="water_drop" size={16} />
+                  Питание и вода
+                </Button>
+              )}
             </div>
             <div className="run-detail-stats">
               <div>

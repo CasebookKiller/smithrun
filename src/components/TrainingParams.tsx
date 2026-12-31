@@ -15,6 +15,7 @@ import {
 import { CATALOG_CATEGORY_LABELS } from '../lib/catalogVisibility';
 import { learnPath } from '../lib/router';
 import AppIcon from './AppIcon';
+import DateField from './DateField';
 
 const ALL_DAYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const QUALITY_KIND_OPTIONS: Array<{ key: string; label: string }> = [
@@ -64,6 +65,34 @@ const DAY_LABELS: Record<DayKey, string> = {
   sun: 'Вс',
 };
 
+function todayLocalIso(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function expandSkipRange(from: string, to: string): string[] {
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return [];
+  const out: string[] = [];
+  for (let ms = start; ms <= end && out.length <= 180; ms += 86400_000) {
+    out.push(new Date(ms).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+function fmtSkipDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (!Number.isFinite(d.getTime())) return iso;
+  return d.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    weekday: 'short',
+    timeZone: 'UTC',
+  });
+}
+
 export default function TrainingParams({
   isOwner = false,
 }: {
@@ -74,11 +103,17 @@ export default function TrainingParams({
   const [notice, setNotice] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [skipFrom, setSkipFrom] = useState('');
+  const [skipTo, setSkipTo] = useState('');
+  const [skipError, setSkipError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const res = await api.trainingSettings();
-      setSettings(res.settings);
+      setSettings({
+        ...res.settings,
+        plannedSkips: res.settings.plannedSkips ?? [],
+      });
       setMoreOpen(res.settings.advancedMode);
     } catch {
       setNotice('Не удалось загрузить параметры');
@@ -225,6 +260,43 @@ export default function TrainingParams({
     setMoreOpen(true);
   };
 
+  const addSkipRange = () => {
+    if (!settings) return;
+    const from = skipFrom;
+    const to = skipTo || skipFrom;
+    if (!from) {
+      setSkipError('Выберите дату начала');
+      return;
+    }
+    if (to < from) {
+      setSkipError('Дата окончания раньше начала');
+      return;
+    }
+    const dates = expandSkipRange(from, to);
+    if (dates.length === 0) {
+      setSkipError('Не удалось разобрать диапазон дат');
+      return;
+    }
+    const next = [
+      ...new Set([...(settings.plannedSkips ?? []), ...dates]),
+    ].sort();
+    if (next.length > 180) {
+      setSkipError('Слишком много дат — максимум 180');
+      return;
+    }
+    update({ plannedSkips: next });
+    setSkipFrom('');
+    setSkipTo('');
+    setSkipError(null);
+  };
+
+  const removeSkip = (date: string) => {
+    if (!settings) return;
+    update({
+      plannedSkips: (settings.plannedSkips ?? []).filter((item) => item !== date),
+    });
+  };
+
   if (!settings) {
     return null;
   }
@@ -292,6 +364,64 @@ export default function TrainingParams({
               inputClassName="prep-number-sm"
             />
           </div>
+        </div>
+
+        <div className="param-section">
+          <div className="param-section-title">Запланированные пропуски</div>
+          <span className="param-hint">
+            Даты, когда не сможешь бегать: план уберёт тренировки с этих дней
+            и перенесёт их на свободные дни недели, а объём пересчитает.
+            Можно добавить одну дату или диапазон.
+          </span>
+          <div className="skip-range-row">
+            <DateField
+              value={skipFrom}
+              min={todayLocalIso()}
+              onChange={(value) => {
+                setSkipFrom(value);
+                setSkipError(null);
+                if (value && skipTo && skipTo < value) setSkipTo('');
+              }}
+              placeholder="С даты"
+              ariaLabel="Первый день пропуска"
+            />
+            <span className="skip-range-dash">—</span>
+            <DateField
+              value={skipTo}
+              min={skipFrom || todayLocalIso()}
+              onChange={(value) => {
+                setSkipTo(value);
+                setSkipError(null);
+              }}
+              placeholder="По дату"
+              ariaLabel="Последний день пропуска"
+            />
+            <Button size="small" disabled={!skipFrom} onClick={addSkipRange}>
+              <AppIcon name="add" size={16} />
+              <span>Добавить</span>
+            </Button>
+          </div>
+          {skipError && <div className="prep-error">{skipError}</div>}
+          {(settings.plannedSkips ?? []).length > 0 ? (
+            <div className="param-chips skip-chips">
+              {(settings.plannedSkips ?? []).map((date) => (
+                <button
+                  key={date}
+                  type="button"
+                  className="prep-chip is-active skip-chip"
+                  onClick={() => removeSkip(date)}
+                  title="Убрать дату"
+                  aria-label={`Убрать пропуск ${date}`}
+                >
+                  <AppIcon name="event_busy" size={14} />
+                  <span>{fmtSkipDate(date)}</span>
+                  <AppIcon name="close" size={14} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="param-hint">Пропусков нет.</span>
+          )}
         </div>
 
         <div className="param-section">

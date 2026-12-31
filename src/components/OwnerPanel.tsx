@@ -1162,6 +1162,48 @@ export default function OwnerPanel({
                     соед.
                   </b>
                 </div>
+                {system.routesWorker && (
+                  <div className="account-row">
+                    <span className="account-label">Routes worker</span>
+                    <b
+                      className={
+                        system.routesWorker.ok ? undefined : 'account-warn'
+                      }
+                    >
+                      {system.routesWorker.lastSeenAt
+                        ? `${
+                            system.routesWorker.ok ? 'онлайн' : 'нет связи'
+                          } · ${system.routesWorker.ageSec ?? 0} с назад`
+                        : 'нет данных'}
+                    </b>
+                  </div>
+                )}
+                {system.telegramGateway && (
+                  <div className="account-row">
+                    <span className="account-label">Telegram-шлюз</span>
+                    <b
+                      className={
+                        system.telegramGateway.ok === false
+                          ? 'account-warn'
+                          : undefined
+                      }
+                    >
+                      {!system.telegramGateway.configured
+                        ? 'не настроен'
+                        : system.telegramGateway.ok
+                          ? `ок · ${system.telegramGateway.latencyMs ?? 0} мс${
+                              system.telegramGateway.mode === 'gateway'
+                                ? ' · шлюз'
+                                : ' · напрямую'
+                            }`
+                          : `недоступен${
+                              system.telegramGateway.error
+                                ? ` · ${system.telegramGateway.error}`
+                                : ''
+                            }`}
+                    </b>
+                  </div>
+                )}
                 <div className="account-row">
                   <span className="account-label">Данные</span>
                   <b>
