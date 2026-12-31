@@ -209,31 +209,12 @@ export default function AnalysisSummary({
               <div className="insights-card-head">
                 <div>
                   <div className="insights-kicker">Marathon Shape</div>
-                  <h3>Готовность к марафону</h3>
-                </div>
-                <div
-                  className="insights-score"
-                  style={{ color: scoreColor(shape.score) }}
-                >
-                  <b>{shape.score}</b>
-                  <span>/100</span>
+                  <h3>Марафонская база</h3>
                 </div>
               </div>
-              <div className="insights-status-line">
-                <span className="insights-badge is-gold">{shape.status}</span>
-                {shape.target ? (
-                  <span className="fitness-muted">
-                    {shape.target.name ?? 'Старт'} ·{' '}
-                    {fmtDate(shape.target.date)}
-                    {shape.target.daysLeft != null
-                      ? ` · через ${shape.target.daysLeft} дн.`
-                      : ''}
-                  </span>
-                ) : (
-                  <span className="fitness-muted">
-                    Ближайший старт не выбран
-                  </span>
-                )}
+              <div className="account-hint">
+                Разбивка подготовки по компонентам. Готовность с учётом цели
+                старта — в разделе «Забеги».
               </div>
               {shape.limitingFactor && (
                 <div className="insights-note">
