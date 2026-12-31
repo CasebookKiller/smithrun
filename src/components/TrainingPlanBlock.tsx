@@ -48,7 +48,7 @@ export default function TrainingPlanBlock({
       <summary className="prep-plan-head">
         <span>План на {plan.weeksAvailable} нед.</span>
         <span className="prep-plan-projected">
-          к старту {plan.projectedLabel} (−{fmtPct(plan.improvementPct)}%)
+          ожидаемо к старту {plan.projectedLabel} (−{fmtPct(plan.improvementPct)}%)
         </span>
         <AppIcon name="expand_more" size={18} className="prep-plan-chevron" />
       </summary>
@@ -61,8 +61,13 @@ export default function TrainingPlanBlock({
           <b>{plan.peakLongKm} км</b>
           <span>Сейчас</span>
           <b>{plan.currentWeeklyKm} км/нед</b>
-          <span>Прогноз к старту</span>
+          <span>Ожидаемо к старту</span>
           <b>{plan.projectedLabel}</b>
+          {plan.projectedOptimisticLabel && (
+            <small className="plan-opt-label">
+              оптимистично {plan.projectedOptimisticLabel}
+            </small>
+          )}
         </div>
 
         {plan.warnings.length > 0 && (

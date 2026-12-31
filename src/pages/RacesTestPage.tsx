@@ -246,9 +246,15 @@ function ForecastsStrip({ items }: { items: RaceForecast[] }) {
 }
 
 function ReadinessSummary({ data }: { data: Readiness }) {
-  const projected = data.projection?.projectedLabel ?? data.plan?.projectedLabel;
+  const expected = data.projection?.projectedLabel ?? data.plan?.projectedLabel;
   const improvement =
     data.projection?.improvementPct ?? data.plan?.improvementPct ?? null;
+  const optimistic =
+    data.projection?.optimisticLabel ?? data.plan?.projectedOptimisticLabel;
+  const optimisticImprovement =
+    data.projection?.optimisticImprovementPct ??
+    data.plan?.optimisticImprovementPct ??
+    null;
   return (
     <div className="rt-forecast-summary">
       <div>
@@ -261,11 +267,21 @@ function ReadinessSummary({ data }: { data: Readiness }) {
           <b>{data.targetLabel}</b>
         </div>
       )}
-      {projected && (
+      {expected && (
         <div className="is-projection">
-          <span>К старту</span>
-          <b>{projected}</b>
-          {improvement != null && <em>−{String(improvement).replace('.', ',')}%</em>}
+          <span>Ожидаемо к старту</span>
+          <b>{expected}</b>
+          {improvement != null && (
+            <em>−{String(improvement).replace('.', ',')}%</em>
+          )}
+          {optimistic && optimistic !== expected && (
+            <small className="rt-projection-optimistic">
+              оптимистично {optimistic}
+              {optimisticImprovement != null
+                ? ` (−${String(optimisticImprovement).replace('.', ',')}%)`
+                : ''}
+            </small>
+          )}
         </div>
       )}
       <div>

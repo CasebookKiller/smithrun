@@ -260,7 +260,7 @@ export default function ForecastExample({ onCta }: { onCta: () => void }) {
 
                   <div className="prep-projection-note">
                     Через {data.weeks} нед. с учётом объёма, качества,
-                    длинных и длительности подготовки (до 10%).
+                    сценарий при выполнении плана: ожидаемо и оптимистично.
                   </div>
 
                   {data.warning && (

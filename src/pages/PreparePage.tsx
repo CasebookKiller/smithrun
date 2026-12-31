@@ -234,11 +234,11 @@ function readinessText(data: Readiness, brand: string): string {
   ];
   if (data.projection) {
     lines.push(
-      `К старту через ${data.projection.weeks} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.projection.projectedLabel} · −${fmtPct(data.projection.improvementPct)}%`
+      `Сценарий к старту через ${data.projection.weeks} нед.: ожидаемо ${data.projection.projectedLabel} · −${fmtPct(data.projection.improvementPct)}%${data.projection.optimisticLabel ? `; оптимистично ${data.projection.optimisticLabel}` : ''}`
     );
   } else if (data.plan) {
     lines.push(
-      `К старту через ${data.plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${data.plan.projectedLabel} · −${fmtPct(data.plan.improvementPct)}%`
+      `Сценарий к старту через ${data.plan.weeksAvailable} нед.: ожидаемо ${data.plan.projectedLabel} · −${fmtPct(data.plan.improvementPct)}%${data.plan.projectedOptimisticLabel ? `; оптимистично ${data.plan.projectedOptimisticLabel}` : ''}`
     );
   }
   if (data.plan) {
@@ -553,7 +553,7 @@ function renderReadinessCard(
     ctx.fillStyle = '#8ed08e';
     wrapCanvasText(
       ctx,
-      `К старту через ${plan.weeksAvailable} нед. с учётом объёма, качества, длинных и длительности подготовки (проекция до 10%) ожидается ${plan.projectedLabel} · −${plan.improvementPct}%`,
+      `Сценарий к старту через ${plan.weeksAvailable} нед.: ожидаемо ${plan.projectedLabel} · −${plan.improvementPct}%${plan.projectedOptimisticLabel ? `; оптимистично ${plan.projectedOptimisticLabel}` : ''}`,
       innerLeft,
       planTop + 64,
       innerWidth,
@@ -789,7 +789,7 @@ export function ReadinessBlock({
         )}
         {(data.projection || data.plan) && (
           <div className="readiness-key-item is-projection">
-            <span>К старту</span>
+            <span>Ожидаемо к старту</span>
             <b>
               {data.projection
                 ? data.projection.projectedLabel
@@ -804,6 +804,16 @@ export function ReadinessBlock({
               )}
               %
             </em>
+            {data.projection?.optimisticLabel &&
+              data.projection.optimisticLabel !==
+                data.projection.projectedLabel && (
+                <span className="readiness-opt">
+                  оптимистично {data.projection.optimisticLabel}
+                  {data.projection.optimisticImprovementPct != null
+                    ? ` (−${fmtPct(data.projection.optimisticImprovementPct)}%)`
+                    : ''}
+                </span>
+              )}
           </div>
         )}
       </div>
@@ -913,7 +923,7 @@ export function ReadinessBlock({
                 <b>{fmtTarget(item.predictedSec)}</b>
                 {item.projectionSec != null && (
                   <span className="readiness-history-proj">
-                    к старту {fmtTarget(item.projectionSec)}
+                    ожидаемо к старту {fmtTarget(item.projectionSec)}
                   </span>
                 )}
                 {item.deltaPct != null && (
@@ -931,8 +941,8 @@ export function ReadinessBlock({
 
       {data.projection && (
         <div className="prep-projection-note">
-          Через {data.projection.weeks} нед. с учётом объёма, качества,
-          длинных и длительности подготовки (до 10%).
+          Сценарий при выполнении плана через {data.projection.weeks} нед.
+          {data.projection.assumption ? ` ${data.projection.assumption}` : ''}
         </div>
       )}
 

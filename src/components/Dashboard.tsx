@@ -788,7 +788,7 @@ export default function Dashboard({
               </div>
               {nextRace.readiness?.projection && !nextRace.projection_stale && (
                 <div className="dash-next-projection">
-                  к старту {nextRace.readiness.projection.projectedLabel} · −
+                  ожидаемо к старту {nextRace.readiness.projection.projectedLabel} · −
                   {nextRace.readiness.projection.improvementPct}%
                 </div>
               )}

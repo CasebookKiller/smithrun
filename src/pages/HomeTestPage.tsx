@@ -1324,7 +1324,7 @@ export default function HomeTestPage({
                           {raceReadiness?.projection &&
                             !nextRace.projection_stale && (
                               <span className="ht-chip is-gold">
-                                к старту{' '}
+                                ожидаемо к старту{' '}
                                 {raceReadiness.projection.projectedLabel}
                               </span>
                             )}
