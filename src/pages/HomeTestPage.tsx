@@ -1314,8 +1314,11 @@ export default function HomeTestPage({
                         </span>
                         <div className="ht-race-chips">
                           {raceReadiness?.score != null && (
-                            <span className="ht-chip">
-                              Готовность {raceReadiness.score}/100
+                            <span
+                              className="ht-chip"
+                              title="Оценка формы на сегодня"
+                            >
+                              Форма на сегодня {raceReadiness.score}/100
                             </span>
                           )}
                           {raceReadiness?.projection &&

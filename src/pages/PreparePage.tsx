@@ -225,7 +225,7 @@ function readinessText(data: Readiness, brand: string): string {
     `${brand} · готовность к старту`,
     header,
     `${km(data.distanceKm)}${target}`,
-    `Оценка: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
+    `Оценка формы на сегодня: ${data.score}/100 — ${LEVEL_LABELS[data.level]}`,
     data.verdict,
     `Текущая оценка: ${data.predictedLabel}`,
     `Объём за ${data.summary.days} дней: ${km(data.summary.weeklyKm)}/нед, длинная ${
@@ -451,7 +451,7 @@ function renderReadinessCard(
     2
   );
 
-  const forecastLine = `${LEVEL_LABELS[data.level]} · текущая оценка ${
+  const forecastLine = `Форма на сегодня ${data.score}/100 · ${LEVEL_LABELS[data.level]} · текущая оценка ${
     data.predictedLabel
   }${data.targetTimeSec != null ? ` при цели ${data.targetLabel}` : ''}`;
   const forecastEnd = wrapCanvasText(
@@ -751,7 +751,10 @@ export function ReadinessBlock({
         <div className={`prep-score prep-score--${data.level}`}>{data.score}</div>
         <div className="prep-readiness-text">
           <strong>{data.verdict}</strong>
-          <span>{LEVEL_LABELS[data.level]}</span>
+          <span>
+            {data.score}/100 — оценка формы на сегодня ·{' '}
+            {LEVEL_LABELS[data.level]}
+          </span>
           <span
             className={`readiness-role${
               data.isMainRace ? ' is-main' : ''
