@@ -31804,14 +31804,14 @@ button.ht-day:hover {
   display: none;
 }
 .plan-day-content {
-  padding-bottom: 0.95rem;
+  padding-bottom: 1.05rem;
 }
 .plan-day-meter {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 8px;
+  height: 10px;
   pointer-events: none;
 }
 .plan-day-meter-track {
@@ -31819,14 +31819,16 @@ button.ht-day:hover {
   left: 0;
   bottom: 0;
   width: 84%;
-  height: 8px;
+  height: 10px;
 }
 .plan-day-meter-plan {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  border: 1.5px solid var(--type-color);
-  border-radius: 0 4px 4px 0;
+  border: 2px solid var(--type-color);
+  border-radius: 0 5px 5px 0;
+  background: color-mix(in srgb, var(--type-color) 16%, transparent);
+  box-shadow: 0 0 0 1px rgba(18, 22, 31, 0.45);
   pointer-events: none;
 }
 .plan-day-meter-fact {

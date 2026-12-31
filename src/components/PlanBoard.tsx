@@ -991,13 +991,7 @@ export default function PlanBoard({
                       >
                         <span className="plan-day-meter-track">
                           {hasPlan && (
-                            <span
-                              className="plan-day-meter-plan"
-                              style={{
-                                borderColor: phaseColor,
-                                background: `${phaseColor}1c`,
-                              }}
-                            />
+                            <span className="plan-day-meter-plan" />
                           )}
                           {hasFact && (
                             <span
