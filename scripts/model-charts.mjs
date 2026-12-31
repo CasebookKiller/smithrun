@@ -323,44 +323,56 @@ function chartLoad() {
 }
 
 function chartGain() {
-  const left = PAD.left + 90;
+  const left = PAD.left + 150;
   const right = W - PAD.right - 30;
-  const top = PAD.top + 26;
-  const rowH = 52;
-  const maxPct = 10;
+  const top = PAD.top + 30;
+  const rowH = 64;
+  const maxPct = 12;
   const x = (pct) => left + (pct / maxPct) * (right - left);
 
   const rows = [
-    { label: 'Объём', value: 4.8, cap: 5, color: C.gold, note: '×0,12, не больше 5%' },
-    { label: 'Качество', value: 2.1, cap: 3, color: C.green, note: '×0,015, не больше 3%' },
-    { label: 'Длинные', value: 1.2, cap: 2, color: C.blue, note: '×0,02, не больше 2%' },
+    {
+      label: 'Ожидаемо',
+      sub: '~75 % плана',
+      value: 4.3,
+      color: C.gold,
+    },
+    {
+      label: 'Оптимистично',
+      sub: '100 % плана',
+      value: 6.0,
+      color: C.green,
+    },
   ];
 
   let grid = '';
-  for (const pct of [0, 2, 4, 6, 8, 10]) {
-    grid += `<line x1="${x(pct)}" y1="${top - 12}" x2="${x(pct)}" y2="${top + rows.length * rowH + 8}" stroke="${C.grid}" stroke-width="1"/>`;
-    grid += `<text x="${x(pct)}" y="${top + rows.length * rowH + 26}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${pct}%</text>`;
+  for (const pct of [0, 2, 4, 6, 8, 10, 12]) {
+    grid += `<line x1="${x(pct)}" y1="${top - 14}" x2="${x(pct)}" y2="${top + rows.length * rowH + 6}" stroke="${C.grid}" stroke-width="1"/>`;
+    grid += `<text x="${x(pct)}" y="${top + rows.length * rowH + 24}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="middle">${pct}%</text>`;
   }
 
   let bars = '';
   rows.forEach((row, i) => {
     const yTop = top + i * rowH;
-    bars += `<text x="${left - 12}" y="${yTop + 22}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" text-anchor="end">${row.label}</text>`;
-    bars += `<rect x="${left}" y="${yTop + 8}" width="${x(row.value) - left}" height="20" rx="4" fill="${row.color}" opacity="0.9"/>`;
-    bars += `<text x="${x(row.value) + 8}" y="${yTop + 22}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="11">+${row.value.toFixed(1).replace('.', ',')}%</text>`;
-    bars += `<text x="${left}" y="${yTop + 44}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5">${row.note}</text>`;
-    bars += `<line x1="${x(row.cap)}" y1="${yTop + 6}" x2="${x(row.cap)}" y2="${yTop + 30}" stroke="${C.muted}" stroke-width="1" stroke-dasharray="2 3"/>`;
+    bars += `<text x="${left - 14}" y="${yTop + 17}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="end">${row.label}</text>`;
+    bars += `<text x="${left - 14}" y="${yTop + 32}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="9.5" text-anchor="end">${row.sub}</text>`;
+    bars += `<rect x="${left}" y="${yTop + 6}" width="${x(row.value) - left}" height="24" rx="4" fill="${row.color}" opacity="0.9"/>`;
+    bars += `<text x="${x(row.value) + 8}" y="${yTop + 23}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="11">+${row.value.toFixed(1).replace('.', ',')}%</text>`;
   });
+
+  // Потолок по текущему объёму/CTL (пример: 60 км/нед или CTL 50 → 6%).
+  const cap = 6;
+  bars += `<line x1="${x(cap)}" y1="${top - 4}" x2="${x(cap)}" y2="${top + rows.length * rowH - 2}" stroke="${C.muted}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  bars += `<text x="${x(cap) - 6}" y="${top - 8}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10" text-anchor="end">потолок 6%</text>`;
 
   return svg(
     frame(
-      'Из чего складывается проекция плана',
-      'Каждый вклад ограничен своим потолком, общий рост — не больше 10%.'
+      'Сценарий результата к старту',
+      'От фактического CTL и объёма: ожидаемо при ~75% плана, оптимистично при 100%.'
     ) +
       grid +
       bars +
-      `<text x="${left}" y="${H - 18}" fill="${C.text}" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Итог: +8,1% к прогнозу</text>
-       <text x="${left + 170}" y="${H - 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="11">потолок 10%</text>`
+      `<text x="${PAD.left}" y="${H - 18}" fill="${C.muted}" font-family="system-ui, sans-serif" font-size="10.5">Потолок: меньше 35 км/CTL 30 → 12% · 35/30 → 8,5% · 60/50 → 6% · 85/65 → 4%</text>`
   );
 }
 

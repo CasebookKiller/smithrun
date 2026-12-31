@@ -241,6 +241,24 @@ function ForecastsStrip({ items }: { items: RaceForecast[] }) {
             .join(' · ')}
         </span>
       )}
+      {shown[0]?.expected_sec != null && (
+        <span className="rt-forecast-archived">
+          сценарий к старту: ожидаемо {fmtTime(shown[0].expected_sec)}
+          {shown[0].expected_gain_pct != null
+            ? ` (−${Number(shown[0].expected_gain_pct)
+                .toFixed(1)
+                .replace('.', ',')}%)`
+            : ''}
+          {shown[0].optimistic_sec != null
+            ? ` · оптимистично ${fmtTime(shown[0].optimistic_sec)}`
+            : ''}
+          {shown[0].optimistic_gain_pct != null
+            ? ` (−${Number(shown[0].optimistic_gain_pct)
+                .toFixed(1)
+                .replace('.', ',')}%)`
+            : ''}
+        </span>
+      )}
     </div>
   );
 }

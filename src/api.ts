@@ -2201,6 +2201,13 @@ export interface RaceForecast {
   error_pct: string | number | null;
   forecast_at?: string | null;
   evaluated_at: string | null;
+  expected_sec?: number | null;
+  optimistic_sec?: number | null;
+  expected_gain_pct?: string | number | null;
+  optimistic_gain_pct?: string | number | null;
+  ceiling_pct?: string | number | null;
+  projection_version?: string | null;
+  scenario_at?: string | null;
   race_name: string | null;
   priority: string;
   is_current?: boolean;

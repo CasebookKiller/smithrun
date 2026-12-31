@@ -1725,6 +1725,23 @@ export default function PreparePage({
                       .join(' · ')}
                   </span>
                 )}
+                {shown[0]?.expected_sec != null && (
+                  <span className="prep-race-forecast-hint">
+                    Сценарий к старту: ожидаемо {fmt(shown[0].expected_sec)}
+                    {shown[0].expected_gain_pct != null
+                      ? ` (−${fmtPct(shown[0].expected_gain_pct)}%)`
+                      : ''}
+                    {shown[0].optimistic_sec != null
+                      ? ` · оптимистично ${fmt(shown[0].optimistic_sec)}`
+                      : ''}
+                    {shown[0].optimistic_gain_pct != null
+                      ? ` (−${fmtPct(shown[0].optimistic_gain_pct)}%)`
+                      : ''}
+                    {shown[0].scenario_at
+                      ? `, зафиксирован ${fmtShort(shown[0].scenario_at)}`
+                      : ''}
+                  </span>
+                )}
                 <span className="prep-race-forecast-hint">
                   Не пересчитывается — нужно для честной проверки после забега.
                 </span>
