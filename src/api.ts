@@ -2267,6 +2267,13 @@ export interface PlanScenarioResult {
     manual: ScenarioReadinessScore | null;
     deltaScore: number | null;
   };
+  impact?: {
+    steps: Array<{
+      key: string;
+      title: string;
+      [key: string]: unknown;
+    }>;
+  };
 }
 
 export interface ScenarioReadinessScore {

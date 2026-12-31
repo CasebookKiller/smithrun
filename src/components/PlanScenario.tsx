@@ -347,6 +347,181 @@ function ScenarioChart({
   );
 }
 
+function ScenarioImpact({ result }: { result: PlanScenarioResult | null }) {
+  const steps = result?.impact?.steps ?? [];
+  if (steps.length === 0) return null;
+  const byKey = Object.fromEntries(
+    steps.map((step) => [step.key, step as Record<string, unknown>])
+  );
+  const plan = byKey.plan as
+    | {
+        manual?: Record<string, unknown>;
+        modelPlan?: Record<string, unknown> | null;
+      }
+    | undefined;
+  const gain = byKey.gain as Record<string, unknown> | undefined;
+  const forecast = byKey.forecast as Record<string, unknown> | undefined;
+  const target = byKey.target as Record<string, unknown> | undefined;
+  const readiness = byKey.readiness as
+    | {
+        weights?: Record<string, number>;
+        manual?: { score: number; components: Record<string, number | null> } | null;
+        modelPlan?: { score: number; components: Record<string, number | null> } | null;
+        deltaScore?: number | null;
+      }
+    | undefined;
+  const pct = (value: unknown) =>
+    typeof value === 'number'
+      ? `${value > 0 ? '+' : ''}${value.toLocaleString('ru-RU', {
+          maximumFractionDigits: 1,
+        })}%`
+      : '—';
+  const sec = (value: unknown) =>
+    typeof value === 'number' && value > 0 ? fmtTarget(value) : '—';
+  const deltaSec = (value: unknown) =>
+    typeof value === 'number' ? fmtDelta(value) : '—';
+  const num = (value: unknown, digits = 1) =>
+    typeof value === 'number'
+      ? value.toLocaleString('ru-RU', { maximumFractionDigits: digits })
+      : '—';
+
+  return (
+    <div className="scenario-impact">
+      <div className="scenario-impact-head">
+        <b>Пошагово: как план влияет на прогноз и оценку</b>
+        <span>каждый шаг — от недель плана до балла готовности</span>
+      </div>
+      <ol className="scenario-impact-steps">
+        <li>
+          <b>1. План</b>
+          <div className="scenario-impact-grid">
+            <span>
+              Средний объём{' '}
+              <strong>{num(plan?.manual?.avgWeeklyKm)} км/нед</strong>
+              {plan?.modelPlan
+                ? ` · модель ${num(plan.modelPlan.avgWeeklyKm)}`
+                : ''}
+            </span>
+            <span>
+              Пик{' '}
+              <strong>{num(plan?.manual?.peakWeeklyKm)} км</strong>
+              {plan?.modelPlan
+                ? ` · модель ${num(plan.modelPlan.peakWeeklyKm)}`
+                : ''}
+            </span>
+            <span>
+              Длинная{' '}
+              <strong>{num(plan?.manual?.peakLongKm)} км</strong>
+              {plan?.modelPlan
+                ? ` · модель ${num(plan.modelPlan.peakLongKm)}`
+                : ''}
+            </span>
+            <span>
+              Качество{' '}
+              <strong>{num(plan?.manual?.qualityPerWeek)}/нед</strong>
+              {plan?.modelPlan
+                ? ` · модель ${num(plan.modelPlan.qualityPerWeek)}`
+                : ''}
+            </span>
+          </div>
+        </li>
+        <li>
+          <b>2. Вклад плана в тренировочный отклик</b>
+          <div className="scenario-impact-grid">
+            <span>
+              Объём <strong>{pct(gain?.volumeDeltaPct)}</strong>
+            </span>
+            <span>
+              Качество <strong>{pct(gain?.qualityDeltaPct)}</strong>
+            </span>
+            <span>
+              Длинные <strong>{pct(gain?.longDeltaPct)}</strong>
+            </span>
+            <span>
+              Прирост: сценарий{' '}
+              <strong>{pct(gain?.manualGainPct)}</strong> · модель{' '}
+              {pct(gain?.modelPlanGainPct)}
+              {typeof gain?.deltaGainPct === 'number' && gain.deltaGainPct !== 0
+                ? ` (${pct(gain.deltaGainPct)})`
+                : ''}
+            </span>
+          </div>
+        </li>
+        <li>
+          <b>3. Прогноз времени на дату старта</b>
+          <div className="scenario-impact-grid">
+            <span>
+              Сейчас <strong>{sec(forecast?.currentSec)}</strong>
+            </span>
+            <span>
+              Без плана <strong>{sec(forecast?.noPlanSec)}</strong>
+            </span>
+            <span>
+              План модели <strong>{sec(forecast?.modelPlanSec)}</strong>
+            </span>
+            <span>
+              Сценарий <strong>{sec(forecast?.manualSec)}</strong>{' '}
+              {forecast?.manualDeltaSec != null
+                ? `(${deltaSec(forecast.manualDeltaSec)} к модели)`
+                : ''}
+            </span>
+          </div>
+        </li>
+        <li>
+          <b>4. Соответствие цели</b>
+          <div className="scenario-impact-grid">
+            <span>
+              Цель <strong>{sec(target?.targetSec)}</strong>
+            </span>
+            <span>
+              Сценарий{' '}
+              <strong>{deltaSec(target?.manualDeltaSec)}</strong> к цели
+            </span>
+            <span>
+              План модели{' '}
+              <strong>{deltaSec(target?.modelDeltaSec)}</strong> к цели
+            </span>
+          </div>
+        </li>
+        <li>
+          <b>5. Готовность к старту</b>
+          <div className="scenario-impact-grid">
+            <span>
+              Длинная{' '}
+              <strong>{readiness?.manual?.components.long ?? '—'}</strong> ×
+              30%
+            </span>
+            <span>
+              Объём <strong>{readiness?.manual?.components.volume ?? '—'}</strong> × 20%
+            </span>
+            <span>
+              Регулярность{' '}
+              <strong>{readiness?.manual?.components.regularity ?? '—'}</strong> × 10%
+            </span>
+            <span>
+              Цель <strong>{readiness?.manual?.components.target ?? '—'}</strong> × 40%
+            </span>
+            <span>
+              Итог: сценарий{' '}
+              <strong>
+                {readiness?.manual ? `${readiness.manual.score}/100` : '—'}
+              </strong>{' '}
+              · модель{' '}
+              {readiness?.modelPlan
+                ? `${readiness.modelPlan.score}/100`
+                : '—'}
+              {typeof readiness?.deltaScore === 'number' &&
+              readiness.deltaScore !== 0
+                ? ` (${readiness.deltaScore > 0 ? '+' : ''}${readiness.deltaScore})`
+                : ''}
+            </span>
+          </div>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 export default function PlanScenario() {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [weeks, setWeeks] = useState<PlanWeek[]>([]);
@@ -705,6 +880,8 @@ export default function PlanScenario() {
           </div>
         </div>
       )}
+
+      <ScenarioImpact result={result} />
 
       <ScenarioForecastChart result={result} />
 

@@ -31995,3 +31995,55 @@ button.ht-day:hover {
   font-size: 0.68rem;
   font-weight: 400;
 }
+
+.scenario-impact {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.65rem 0.75rem;
+}
+.scenario-impact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem;
+  margin-bottom: 0.45rem;
+}
+.scenario-impact-head b {
+  font-size: 0.86rem;
+}
+.scenario-impact-head span {
+  font-size: 0.7rem;
+  color: #8b93a7;
+}
+.scenario-impact-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.scenario-impact-steps li {
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 2px solid rgba(232, 168, 56, 0.45);
+}
+.scenario-impact-steps li > b {
+  display: block;
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+.scenario-impact-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.74rem;
+  color: #8b93a7;
+}
+.scenario-impact-grid strong {
+  color: #e7e9ee;
+  font-weight: 600;
+}
