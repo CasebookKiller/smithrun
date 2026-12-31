@@ -461,6 +461,22 @@ export function GlobalPlanView({
               )}
             </section>
 
+            {plan.warnings.length > 0 && (
+              <section className="prep-panel">
+                <div className="prep-panel-head">
+                  <AppIcon name="warning" size={18} />
+                  <span>Ограничения</span>
+                </div>
+                <div className="prep-panel-body">
+                  <ul className="prep-plan-warnings">
+                    {plan.warnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
+
             <section className="prep-panel">
               <div className="prep-panel-head">
                 <AppIcon name="checklist" size={18} />
@@ -781,22 +797,6 @@ export function GlobalPlanView({
                   ))}
                 </div>
               </details>
-            )}
-
-            {plan.warnings.length > 0 && (
-              <section className="prep-panel">
-                <div className="prep-panel-head">
-                  <AppIcon name="warning" size={18} />
-                  <span>Ограничения</span>
-                </div>
-                <div className="prep-panel-body">
-                  <ul className="prep-plan-warnings">
-                    {plan.warnings.map((warning) => (
-                      <li key={warning}>{warning}</li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
             )}
 
             <section className="prep-panel">
