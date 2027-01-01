@@ -19,6 +19,7 @@ import {
   PLAN_PHASE_LABELS,
 } from '../lib/phaseColors';
 import AppIcon from './AppIcon';
+import PlanWeekStrip from './PlanWeekStrip';
 
 const DAY_ORDER: string[] = [
   'mon',
@@ -233,7 +234,6 @@ export default function PlanBoard({
     current?.week ?? plan.weeks[0]?.week ?? null
   );
   const [filter, setFilter] = useState<'all' | 'missed'>('all');
-  const stripRef = useRef<HTMLDivElement>(null);
   const [readyOpen, setReadyOpen] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(() => {
     try {
@@ -393,29 +393,6 @@ export default function PlanBoard({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
-
-  // Активная неделя подъезжает в центр ленты; страницу не трогаем.
-  // Считаем относительно самой ленты (offsetLeft может быть от другого
-  // offsetParent, из-за чего лента уезжала и чип прятался за краем).
-  useEffect(() => {
-    const strip = stripRef.current;
-    const active = strip?.querySelector<HTMLElement>(
-      '.plan-week-chip.is-active'
-    );
-    if (!strip || !active) return;
-    const stripRect = strip.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    const target =
-      strip.scrollLeft +
-      (activeRect.left - stripRect.left) -
-      (strip.clientWidth - activeRect.width) / 2;
-    const reduced = window.matchMedia?.(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    const left = Math.max(0, target);
-    if (reduced) strip.scrollLeft = left;
-    else strip.scrollTo({ left, behavior: 'smooth' });
-  }, [selectedWeek, filter]);
 
   let visibleWeeks = 0;
 
@@ -602,51 +579,23 @@ export default function PlanBoard({
         </div>
       </div>
 
-      <div
-        className="plan-week-strip"
-        role="tablist"
-        aria-label="Недели плана"
-        ref={stripRef}
-      >
-        {stripWeeks.map((week) => {
-          const isActive = week.week === selectedWeek;
-          const isCurrent = current?.week === week.week;
-          return (
-            <button
-              key={week.startDate}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`plan-week-chip${isActive ? ' is-active' : ''}${
-                isCurrent ? ' is-current' : ''
-              }`}
-              onClick={() => setSelectedWeek(week.week)}
-            >
-              <b>{week.week}</b>
-              <em>{fmtShort(week.startDate)}</em>
-              <span>
-                {weekStats.get(week.week)?.hasActual
-                  ? `${fmtNum(
-                      weekStats.get(week.week)?.actual ?? 0
-                    )} / ${week.km}`
-                  : `${week.km} км`}
-              </span>
-              {weekStats.get(week.week)?.percent != null && (
-                <i className="plan-week-chip-bar">
-                  <span
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        weekStats.get(week.week)?.percent ?? 0
-                      )}%`,
-                    }}
-                  />
-                </i>
-              )}
-            </button>
-          );
+      <PlanWeekStrip
+        weeks={stripWeeks.map((week) => {
+          const stats = weekStats.get(week.week);
+          return {
+            week: week.week,
+            startDate: week.startDate,
+            km: week.km ?? 0,
+            actual: stats?.actual ?? null,
+            hasActual: stats?.hasActual === true,
+            percent: stats?.percent ?? null,
+          };
         })}
-      </div>
+        selectedWeek={selectedWeek}
+        onSelect={setSelectedWeek}
+        currentWeek={current?.week ?? null}
+        ariaLabel="Недели плана"
+      />
 
       {plan.weeks.map((week) => {
         const sessions = sessionsFor(week);

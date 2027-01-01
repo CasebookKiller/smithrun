@@ -20,6 +20,7 @@ import {
   type PlanWeek,
 } from '../api';
 import AppIcon from './AppIcon';
+import PlanWeekStrip from './PlanWeekStrip';
 import PlanImpactTrace from './PlanImpactTrace';
 import { fmtTarget } from '../lib/format';
 
@@ -853,23 +854,24 @@ export default function PlanScenario() {
 
   const weeksEditor = (
     <>
-      <div className="scenario-weeks prep-tabs">
-        {weeks.map((week, index) => {
-          const past = week.endDate < today;
-          return (
-            <button
-              key={week.week}
-              type="button"
-              disabled={past}
-              title={past ? 'Прошлая неделя — сценарий считает только будущее' : undefined}
-              className={`prep-tab${selected === index ? ' is-active' : ''}${past ? ' is-past' : ''}`}
-              onClick={() => setSelected(index)}
-            >
-              {week.week} · {Math.round(weekVolume(week))} км
-            </button>
-          );
-        })}
-      </div>
+      <PlanWeekStrip
+        weeks={weeks.map((week) => ({
+          week: week.week,
+          startDate: week.startDate,
+          km: Math.round(weekVolume(week)),
+        }))}
+        selectedWeek={selectedWeek?.week ?? null}
+        onSelect={(weekNumber) => {
+          const index = weeks.findIndex((week) => week.week === weekNumber);
+          if (index >= 0) setSelected(index);
+        }}
+        currentWeek={weeks[currentWeekIndex]?.week ?? null}
+        disabledWeek={(weekNumber) => {
+          const index = weeks.findIndex((week) => week.week === weekNumber);
+          return index >= 0 && weeks[index].endDate < today;
+        }}
+        ariaLabel="Недели ручного плана"
+      />
 
       {selectedWeek && (
         <div className="scenario-editor">

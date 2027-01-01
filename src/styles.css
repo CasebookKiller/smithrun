@@ -32614,3 +32614,8 @@ button.ht-day:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.plan-week-chip.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
