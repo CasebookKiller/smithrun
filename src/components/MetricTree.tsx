@@ -769,7 +769,17 @@ export default function MetricTree() {
                   const titleText =
                     layout === 'tree' ? n.title : MT_SHORT[n.id] ?? n.title;
                   const title = mtWrap(titleText, cfg.titleChars, 1)[0] ?? titleText;
-                  const subLines = mtWrap(n.sub, cfg.subChars, 2);
+                  const formulaRaw =
+                    n.formula && n.formula.trim() && n.formula.trim() !== '—'
+                      ? n.formula.split('\n')[0].trim()
+                      : '';
+                  const formulaLine = formulaRaw
+                    ? mtWrap(formulaRaw, cfg.subChars, 1)[0] ?? formulaRaw
+                    : '';
+                  const descRight = mtWrap(n.sub, cfg.subChars, formulaLine ? 1 : 2);
+                  const subLines = formulaLine
+                    ? [formulaLine, descRight[0] ?? '']
+                    : descRight;
                   const isActive = storyStep
                     ? storyStep.ids.includes(n.id)
                     : selected === n.id;
@@ -804,7 +814,10 @@ export default function MetricTree() {
                         }
                       }}
                     >
-                      <title>{n.title} — {n.sub}</title>
+                      <title>
+                        {n.title} — {formulaRaw || n.sub}
+                        {formulaRaw ? ` — ${n.sub}` : ''}
+                      </title>
                       <rect
                         className="mt-box"
                         width={node.w}
@@ -817,7 +830,11 @@ export default function MetricTree() {
                       <text className="mt-node-title" x="12" y={titleY}>
                         {title}
                       </text>
-                      <text className="mt-node-sub" x="12" y={sub1Y}>
+                      <text
+                        className={`mt-node-sub${formulaLine ? ' mt-node-formula' : ''}`}
+                        x="12"
+                        y={sub1Y}
+                      >
                         {subLines[0] ?? ''}
                       </text>
                       <text className="mt-node-sub" x="12" y={sub2Y}>
