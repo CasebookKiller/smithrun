@@ -2309,6 +2309,13 @@ export interface PlanImpactSpeedSource {
     value: number;
     longRuns: number;
   } | null;
+  csAnchors: Array<{
+    target: number;
+    timeSec: number;
+    weight: number;
+    efforts: number;
+  }>;
+  dPrimeM: number | null;
 }
 
 export interface PlanImpactResponse {

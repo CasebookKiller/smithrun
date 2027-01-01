@@ -1321,6 +1321,28 @@ export default function PlanImpactTrace({
                         </small>
                       </div>
                     )}
+                  {impact.speedSource.csAnchors.length > 0 && (
+                    <small>
+                      Якоря CS (D = D′ + CS × T):{' '}
+                      {impact.speedSource.csAnchors
+                        .map(
+                          (anchor) =>
+                            `${fmtNum(anchor.target, 1)} км ${fmtClock(
+                              anchor.timeSec
+                            )}`
+                        )
+                        .join(' · ')}
+                      {impact.speedSource.dPrimeM != null
+                        ? ` · D′ ${impact.speedSource.dPrimeM} м`
+                        : ''}
+                      {impact.speedSource.durability
+                        ? ` · CS ${fmtNum(
+                            impact.speedSource.durability.csMps,
+                            3
+                          )} м/с`
+                        : ''}
+                    </small>
+                  )}
                   <div className="impact-ourdata-effect">
                     <b>Как получилось t:</b> A и k подобраны по{' '}
                     {impact.speedSource.bestEfforts} усилиям и{' '}
