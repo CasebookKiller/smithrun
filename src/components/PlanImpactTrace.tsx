@@ -1305,12 +1305,12 @@ export default function PlanImpactTrace({
                         <span className="impact-ourdata-tag">
                           Выносливость
                         </span>
-                        CS {fmtNum(impact.speedSource.durability.csMps, 2)}{' '}
+                        CS {fmtNum(impact.speedSource.durability.csMps, 3)}{' '}
                         м/с × доля{' '}
-                        {fmtNum(impact.speedSource.durability.value, 2)} → 42195
+                        {fmtNum(impact.speedSource.durability.value, 3)} → 42195
                         / (
-                        {fmtNum(impact.speedSource.durability.csMps, 2)} ×{' '}
-                        {fmtNum(impact.speedSource.durability.value, 2)}) ={' '}
+                        {fmtNum(impact.speedSource.durability.csMps, 3)} ×{' '}
+                        {fmtNum(impact.speedSource.durability.value, 3)}) ={' '}
                         <b>
                           {fmtClock(
                             impact.speedSource.durabilityFloorSec
