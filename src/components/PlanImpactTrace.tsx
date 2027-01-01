@@ -884,11 +884,6 @@ export default function PlanImpactTrace({
   const deltaLongKm =
     peakLong(impact.scenario.sessions as Array<{ type: string; km: number }>) -
     peakLong(impact.baseline.sessions as Array<{ type: string; km: number }>);
-  const weightRange = (days: number) => {
-    const low = Math.round(Math.exp(-days / 35) * 100);
-    const high = Math.round(Math.exp(-days / 220) * 100);
-    return `${days} дн → ${low}–${high}%`;
-  };
   const dayMs = 86400_000;
   const daysBetween = (from: string, to: string) =>
     Math.max(
@@ -1093,8 +1088,13 @@ export default function PlanImpactTrace({
                 τ = 35 / 90 / 220 дн · k = 0,55–1,0, старт ×1,25
               </small>
               <strong>
-                {weightRange(30)} веса · {weightRange(90)}
+                30 дн: e<sup>−30/35</sup> = 0,42 · e<sup>−30/90</sup> = 0,72 ·
+                e<sup>−30/220</sup> = 0,87
               </strong>
+              <small>
+                пример давности без k: 42 / 72 / 87% веса; 90 дн → 8 / 37 /
+                66%. Факт и план — на графике ниже.
+              </small>
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>
