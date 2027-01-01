@@ -33075,3 +33075,91 @@ button.ht-day:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Как форма пересчитывается во время */
+.impact-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.35rem;
+  margin-bottom: 0.55rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(232, 168, 56, 0.22);
+  background: rgba(232, 168, 56, 0.035);
+}
+.impact-formula > i {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: rgba(232, 168, 56, 0.65);
+}
+.impact-formula-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.42rem;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.66rem;
+  color: #c9cedb;
+  line-height: 1.25;
+}
+.impact-formula-step b {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #14161b;
+  background: rgba(232, 168, 56, 0.85);
+}
+.impact-formula-result {
+  padding: 0.22rem 0.5rem;
+  border-radius: 7px;
+  background: rgba(232, 168, 56, 0.14);
+  color: #e8a838;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.impact-explain {
+  margin-bottom: 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.02);
+}
+.impact-explain > summary {
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+  font-size: 0.7rem;
+  color: #b9c0ce;
+}
+.impact-explain > ul {
+  margin: 0;
+  padding: 0 0.65rem 0.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: #8b93a7;
+}
+.impact-explain > ul li::marker {
+  color: #e8a838;
+}
+@media (max-width: 560px) {
+  .impact-formula > i {
+    display: none;
+  }
+  .impact-formula-step {
+    flex: 1 1 calc(50% - 0.35rem);
+  }
+  .impact-formula-result {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
