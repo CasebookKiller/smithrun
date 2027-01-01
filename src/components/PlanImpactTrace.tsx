@@ -1255,6 +1255,70 @@ export default function PlanImpactTrace({
                     )}/км)`
                   : ''}
               </strong>
+              {impact.speedSource && (
+                <div className="impact-formula-ourdata">
+                  <div className="impact-ourdata-row">
+                    <span className="impact-ourdata-tag">Данные</span>
+                    {impact.speedSource.bestEfforts} отрезков ·{' '}
+                    {impact.speedSource.races} стартов · цель{' '}
+                    {fmtNum(impact.speedSource.compositeTarget, 1)} км
+                  </div>
+                  {impact.speedSource.examples.length > 0 && (
+                    <small>
+                      Лучшие по весу:{' '}
+                      {impact.speedSource.examples
+                        .map(
+                          (item) =>
+                            `${item.race ? 'старт' : 'отрезок'} ${fmtNum(
+                              item.distanceKm,
+                              1
+                            )} км ${fmtClock(item.timeSec)} (${shortDate(
+                              item.date
+                            )})`
+                        )
+                        .join(' · ')}
+                    </small>
+                  )}
+                  {impact.speedSource.scales.map((scale) => (
+                    <div
+                      className="impact-ourdata-row"
+                      key={`scale-${scale.tau}`}
+                    >
+                      <span className="impact-ourdata-tag">
+                        τ {scale.tau}
+                      </span>
+                      A {fmtNum(scale.A, 1)} · k {fmtNum(scale.k, 2)} · вес{' '}
+                      {scale.weight != null
+                        ? `${Math.round(scale.weight * 100)}%`
+                        : '—'}{' '}
+                      → <b>{fmtClock(scale.predictedSec)}</b>
+                    </div>
+                  ))}
+                  <small>
+                    {impact.speedSource.calibrated
+                      ? 'веса шкал откалиброваны по бэктесту'
+                      : 'веса шкал стартовые (бэктест ещё копит данные)'}
+                  </small>
+                  <div className="impact-ourdata-effect">
+                    <b>Как получилось t:</b> A и k подобраны по лучшим
+                    отрезкам и стартам, три шкалы τ средневзвешенно дают{' '}
+                    {fmtClock(impact.speedSource.predictedSec)} на{' '}
+                    {fmtNum(distanceKm, 1)} км
+                    {impact.speedSource.durabilityFloorSec != null
+                      ? ` · поправка на выносливость ≥ ${fmtClock(
+                          impact.speedSource.durabilityFloorSec
+                        )}`
+                      : ''}
+                    {impact.speedSource.penaltyPct > 0
+                      ? ` · штраф ${fmtNum(
+                          impact.speedSource.penaltyPct,
+                          1
+                        )}%`
+                      : ''}
+                    .
+                  </div>
+                </div>
+              )}
             </div>
             <div className="impact-formula-card">
               <span>3 · Прогноз</span>

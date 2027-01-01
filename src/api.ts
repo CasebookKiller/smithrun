@@ -2275,6 +2275,36 @@ export interface PlanImpactReadiness {
   trace?: ReadinessTrace;
 }
 
+export interface PlanImpactSpeedSource {
+  distanceKm: number;
+  predictedSec: number;
+  paceSecPerKm: number;
+  calibrated: boolean;
+  intervalPct: number | null;
+  samples: number;
+  bestEfforts: number;
+  races: number;
+  compositeTarget: number;
+  examples: Array<{
+    date: string;
+    distanceKm: number;
+    timeSec: number;
+    race: boolean;
+    weight90: number;
+  }>;
+  scales: Array<{
+    tau: number;
+    mode: 'best' | 'regression';
+    n: number;
+    A: number;
+    k: number;
+    weight: number | null;
+    predictedSec: number;
+  }>;
+  penaltyPct: number;
+  durabilityFloorSec: number | null;
+}
+
 export interface PlanImpactResponse {
   ok: true;
   race: {
@@ -2317,6 +2347,7 @@ export interface PlanImpactResponse {
     deltaScore: number | null;
   };
   impact?: PlanScenarioResult['impact'];
+  speedSource?: PlanImpactSpeedSource | null;
   baseline: {
     totals: PlanImpactTotals;
     series: PlanImpactPoint[];
