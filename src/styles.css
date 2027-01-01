@@ -32482,3 +32482,135 @@ button.ht-day:hover {
   gap: 0.4rem;
   margin: 0.25rem 0 0.5rem;
 }
+
+.scenario-panel {
+  margin-bottom: 1rem;
+}
+.scenario-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.scenario-panel-body {
+  padding-top: 0.25rem;
+}
+.scenario-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.scenario-day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-height: 98px;
+  padding: 0.55rem 0.55rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e7e9ee;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    transform 0.15s ease;
+}
+.scenario-day-card:hover {
+  border-color: rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.07);
+  transform: translateY(-1px);
+}
+.scenario-day-card:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+}
+.scenario-day-card.is-rest {
+  opacity: 0.72;
+}
+.scenario-day-card.is-quality {
+  border-left: 3px solid #e8a838;
+}
+.scenario-day-card.is-long {
+  border-left: 3px solid #6aa9e0;
+}
+.scenario-day-card.is-race {
+  border-left: 3px solid #e0705a;
+}
+.scenario-day-card-head {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+.scenario-day-card-head b {
+  font-size: 0.75rem;
+  color: #e8a838;
+}
+.scenario-day-card-head small {
+  font-size: 0.62rem;
+  color: #8b93a7;
+}
+.scenario-day-type {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #b9c0ce;
+}
+.scenario-day-type.type-long {
+  color: #8fc1ea;
+}
+.scenario-day-type.type-quality {
+  color: #e8a838;
+}
+.scenario-day-type.type-race {
+  color: #e0705a;
+}
+.scenario-day-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.scenario-day-note {
+  font-style: normal;
+  font-size: 0.64rem;
+  color: #8b93a7;
+  line-height: 1.25;
+}
+.scenario-day-edit {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.35rem;
+  color: #8b93a7;
+  display: inline-flex;
+}
+.scenario-day-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.scenario-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: #8b93a7;
+}
+.scenario-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+@media (max-width: 900px) {
+  .scenario-days-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .scenario-days-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 
@@ -64,6 +65,9 @@ const TYPE_OPTIONS = [
   { value: 'strength', label: 'Силовая' },
   { value: 'race', label: 'Старт' },
 ];
+const TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  TYPE_OPTIONS.map((item) => [item.value, item.label])
+);
 
 function cloneWeeks(weeks: PlanWeek[]): PlanWeek[] {
   return JSON.parse(JSON.stringify(weeks)) as PlanWeek[];
@@ -362,6 +366,10 @@ export default function PlanScenario() {
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [versionBusy, setVersionBusy] = useState(false);
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
+  const [editDay, setEditDay] = useState<DayKey | null>(null);
+  const [editType, setEditType] = useState('rest');
+  const [editKm, setEditKm] = useState(8);
+  const [editLabel, setEditLabel] = useState('темп 20–30 мин');
   const [paces, setPaces] = useState<Record<string, number> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -580,6 +588,63 @@ export default function PlanScenario() {
     const existing = selectedWeek?.sessions?.find((item) => item.day === day);
     if (!existing) return;
     setDay(selected, day, { ...existing, label });
+  };
+
+  const defaultKmFor = (type: string, existing?: number | null) => {
+    if (existing != null && existing > 0) return existing;
+    if (type === 'easy') return 8;
+    if (type === 'long') return Math.max(15, Math.round(raceDistance * 0.45));
+    if (type === 'quality') return 10;
+    if (type === 'race') return Math.max(5, raceDistance);
+    return 8;
+  };
+
+  const openDayEditor = (dayKey: DayKey) => {
+    const session = selectedWeek?.sessions?.find((item) => item.day === dayKey);
+    setEditDay(dayKey);
+    setEditType(session?.type ?? 'rest');
+    setEditKm(defaultKmFor(session?.type ?? 'easy', session?.km));
+    setEditLabel(session?.label ?? 'темп 20–30 мин');
+  };
+
+  const changeEditType = (next: string) => {
+    setEditType(next);
+    const existing = selectedWeek?.sessions?.find(
+      (item) => item.day === editDay
+    );
+    if (next !== 'rest' && next !== 'strength') {
+      setEditKm(defaultKmFor(next, existing?.km));
+    }
+    if (next === 'quality' && !editLabel) {
+      setEditLabel(existing?.label ?? 'темп 20–30 мин');
+    }
+  };
+
+  const saveDayEditor = () => {
+    if (!editDay) return;
+    if (editType === 'rest') {
+      setDay(selected, editDay, null);
+    } else {
+      const type = editType as PlanSession['type'];
+      setDay(selected, editDay, {
+        day: editDay,
+        type,
+        km: type === 'strength' ? null : editKm,
+        label:
+          type === 'quality'
+            ? editLabel
+            : type === 'race'
+              ? 'Старт'
+              : undefined,
+      });
+    }
+    setEditDay(null);
+  };
+
+  const removeDayEditor = () => {
+    if (!editDay) return;
+    setDay(selected, editDay, null);
+    setEditDay(null);
   };
 
   const setPace = (key: string, value: number | null) => {
@@ -848,55 +913,59 @@ export default function PlanScenario() {
               </Button>
             </div>
           </div>
-          <div className="scenario-days">
-            {DAYS.map((day) => {
+          <div className="scenario-days-grid">
+            {DAYS.map((day, dayIndex) => {
               const session = selectedWeek.sessions?.find(
                 (item) => item.day === day.key
               );
+              const date = new Date(
+                Date.parse(`${selectedWeek.startDate}T12:00:00Z`) +
+                  dayIndex * 86400_000
+              ).toISOString().slice(0, 10);
+              const short = new Date(`${date}T12:00:00Z`).toLocaleDateString(
+                'ru-RU',
+                { day: 'numeric', month: 'short' }
+              );
               return (
-                <div className="scenario-day" key={day.key}>
-                  <span className="scenario-day-name">{day.label}</span>
-                  <Dropdown
-                    value={session?.type ?? 'rest'}
-                    options={TYPE_OPTIONS}
-                    onChange={(event) => changeType(day.key, event.value)}
-                    className="scenario-type"
-                  />
-                  {session && session.type !== 'strength' && (
-                    <DiscreteSlider
-                      value={session.km ?? 1}
-                      min={1}
-                      max={60}
-                      step={0.5}
-                      onChange={(value) => setDayKm(day.key, value)}
-                      display={`${(session.km ?? 1).toLocaleString('ru-RU', {
-                        maximumFractionDigits: 1,
-                      })} км`}
-                      className="scenario-km"
-                      ariaLabel={`Километраж, ${day.label}`}
-                    />
+                <button
+                  type="button"
+                  key={day.key}
+                  className={`scenario-day-card${session ? ' has-session' : ' is-rest'}${session?.type === 'quality' ? ' is-quality' : ''}${session?.type === 'long' ? ' is-long' : ''}${session?.type === 'race' ? ' is-race' : ''}`}
+                  onClick={() => openDayEditor(day.key)}
+                  aria-label={`Изменить тренировку: ${day.label}, ${short}`}
+                >
+                  <span className="scenario-day-card-head">
+                    <b>{day.label}</b>
+                    <small>{short}</small>
+                  </span>
+                  {session ? (
+                    <>
+                      <span className={`scenario-day-type type-${session.type}`}>
+                        {TYPE_LABELS[session.type] ?? session.type}
+                      </span>
+                      <span className="scenario-day-value">
+                        {session.type === 'strength'
+                          ? 'силовая'
+                          : session.km != null
+                            ? `${session.km.toLocaleString('ru-RU', {
+                                maximumFractionDigits: 1,
+                              })} км`
+                            : '—'}
+                      </span>
+                      {session.type === 'quality' && session.label && (
+                        <em className="scenario-day-note">{session.label}</em>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="scenario-day-type">Отдых</span>
+                      <span className="scenario-day-value">—</span>
+                    </>
                   )}
-                  {session?.type === 'quality' && (
-                    <Dropdown
-                      value={session.label ?? 'темп 20–30 мин'}
-                      options={
-                        session.label &&
-                        !QUALITY_OPTIONS.some(
-                          (option) => option.value === session.label
-                        )
-                          ? [
-                              { value: session.label, label: session.label },
-                              ...QUALITY_OPTIONS,
-                            ]
-                          : QUALITY_OPTIONS
-                      }
-                      onChange={(event) =>
-                        setDayQuality(day.key, event.value)
-                      }
-                      className="scenario-quality"
-                    />
-                  )}
-                </div>
+                  <span className="scenario-day-edit">
+                    <AppIcon name="edit" size={14} />
+                  </span>
+                </button>
               );
             })}
           </div>
@@ -922,8 +991,8 @@ export default function PlanScenario() {
   }
 
   return (
-    <section className="account-card scenario">
-      <div className="account-card-head">
+    <section className="prep-panel scenario-panel">
+      <div className="prep-panel-head scenario-panel-head">
         <span className="account-title">
           <AppIcon name="science" size={20} /> Ручной редактор плана
         </span>
@@ -939,6 +1008,7 @@ export default function PlanScenario() {
         )}
         </span>
       </div>
+      <div className="prep-panel-body scenario-panel-body">
 
       <div className="account-hint">
         {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
@@ -1263,6 +1333,79 @@ export default function PlanScenario() {
           ))}
         </div>
       )}
+
+      <Dialog
+        visible={editDay != null}
+        onHide={() => setEditDay(null)}
+        header={`${DAYS.find((item) => item.key === editDay)?.label ?? ''} · неделя ${selectedWeek?.week ?? ''}`}
+        modal
+        className="scenario-day-dialog mobile-compact-dialog"
+        style={{ width: '420px', maxWidth: '94vw' }}
+        footer={
+          <div className="scenario-dialog-actions">
+            {editType !== 'rest' && (
+              <Button size="small" text severity="danger" onClick={removeDayEditor}>
+                Убрать тренировку
+              </Button>
+            )}
+            <Button size="small" text onClick={() => setEditDay(null)}>
+              Отмена
+            </Button>
+            <Button size="small" onClick={saveDayEditor}>
+              Сохранить
+            </Button>
+          </div>
+        }
+      >
+        <div className="scenario-day-dialog-body">
+          <label className="scenario-field">
+            <span>Тип тренировки</span>
+            <Dropdown
+              value={editType}
+              options={TYPE_OPTIONS}
+              onChange={(event) => changeEditType(event.value)}
+              className="w-full"
+            />
+          </label>
+          {editType !== 'rest' && editType !== 'strength' && (
+            <div className="scenario-field">
+              <span>Километраж</span>
+              <DiscreteSlider
+                value={editKm}
+                min={1}
+                max={60}
+                step={0.5}
+                onChange={setEditKm}
+                display={`${editKm.toLocaleString('ru-RU', {
+                  maximumFractionDigits: 1,
+                })} км`}
+                ariaLabel="Километраж тренировки"
+              />
+            </div>
+          )}
+          {editType === 'quality' && (
+            <label className="scenario-field">
+              <span>Вид качественной</span>
+              <Dropdown
+                value={editLabel}
+                options={
+                  QUALITY_OPTIONS.some((option) => option.value === editLabel)
+                    ? QUALITY_OPTIONS
+                    : [{ value: editLabel, label: editLabel }, ...QUALITY_OPTIONS]
+                }
+                onChange={(event) => setEditLabel(event.value)}
+                className="w-full"
+              />
+            </label>
+          )}
+          <div className="account-hint">
+            Изменение применится к неделе и сразу пересчитает прогноз и
+            цепочку. Сохраните версию, если хотите вернуться к ней позже.
+          </div>
+        </div>
+      </Dialog>
+
+      </div>
     </section>
   );
 }
