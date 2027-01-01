@@ -33163,3 +33163,262 @@ button.ht-day:hover {
     text-align: center;
   }
 }
+
+/* Что если: карточки быстрых сценариев */
+.scenario-quick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 0.65rem 0 0.45rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(232, 168, 56, 0.07), transparent 55%),
+    rgba(255, 255, 255, 0.018);
+}
+.scenario-quick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+}
+.scenario-quick-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scenario-quick-mark {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(232, 168, 56, 0.14);
+  color: #e8a838;
+}
+.scenario-quick-title b {
+  display: block;
+  font-size: 0.86rem;
+  color: #eef0f5;
+}
+.scenario-quick-title small {
+  display: block;
+  font-size: 0.64rem;
+  color: #8b93a7;
+}
+.scenario-quick .scenario-quick-hint {
+  flex: 0 1 auto;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.65rem;
+  color: #8b93a7;
+}
+.scenario-quick .scenario-quick-hint.is-active {
+  border-color: rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.1);
+  color: #e8a838;
+}
+.scenario-quick-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.65rem;
+}
+.scenario-quick-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.scenario-quick-group-label {
+  font-size: 0.61rem;
+  letter-spacing: 0.05em;
+  color: #8b93a7;
+}
+.scenario-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.4rem;
+}
+.scenario-quick-card {
+  --quick-color: #e8a838;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e7e9ee;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    transform 0.15s ease;
+}
+.scenario-quick-card:hover {
+  border-color: color-mix(in srgb, var(--quick-color) 55%, transparent);
+  background: color-mix(in srgb, var(--quick-color) 9%, transparent);
+  transform: translateY(-1px);
+}
+.scenario-quick-card:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: 2px;
+}
+.scenario-quick-card.is-skip {
+  --quick-color: #9fb4ff;
+}
+.scenario-quick-card.is-up {
+  --quick-color: #8ed08e;
+}
+.scenario-quick-card.is-down {
+  --quick-color: #8fc1ea;
+}
+.scenario-quick-card-icon {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--quick-color) 14%, transparent);
+  color: var(--quick-color);
+}
+.scenario-quick-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.02rem;
+}
+.scenario-quick-card-text b {
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.scenario-quick-card-text small {
+  font-size: 0.61rem;
+  color: #8b93a7;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .scenario-quick-groups {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .scenario-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scenario-quick-card-text small {
+    white-space: normal;
+  }
+}
+
+/* Формула прогноза в цепочке расчёта */
+.impact-formula-board {
+  margin-bottom: 0.6rem;
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 11, 16, 0.32);
+}
+.impact-formula-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.45rem;
+  margin-bottom: 0.45rem;
+}
+.impact-formula-board-head b {
+  font-size: 0.74rem;
+  color: #eef0f5;
+}
+.impact-formula-board-head span {
+  font-size: 0.63rem;
+  color: #8b93a7;
+}
+.impact-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.impact-formula-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.025);
+}
+.impact-formula-card.is-main {
+  border-color: rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.065);
+}
+.impact-formula-card > span {
+  font-size: 0.61rem;
+  color: #8b93a7;
+}
+.impact-formula-card code {
+  display: block;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: #eef0f5;
+  overflow-wrap: anywhere;
+}
+.impact-formula-card.is-main code {
+  color: #e8a838;
+}
+.impact-formula-card code sup,
+.impact-formula-card code sub {
+  font-size: 0.62em;
+  line-height: 0;
+}
+.impact-formula-card small {
+  font-size: 0.6rem;
+  line-height: 1.35;
+  color: #8b93a7;
+}
+.impact-formula-card small sub {
+  font-size: 0.8em;
+}
+.impact-formula-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  margin-top: 0.45rem;
+  padding: 0.38rem 0.5rem;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.022);
+  font-size: 0.62rem;
+  color: #8b93a7;
+}
+.impact-formula-note code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.64rem;
+  color: #c9cedb;
+}
+@media (max-width: 760px) {
+  .impact-formula-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .impact-formula-grid {
+    grid-template-columns: 1fr;
+  }
+}

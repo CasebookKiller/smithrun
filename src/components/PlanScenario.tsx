@@ -939,25 +939,99 @@ export default function PlanScenario() {
       </div>
 
       <div className="scenario-quick">
-        <span>Что если:</span>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('add5')}>
-          +5 км завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('add10')}>
-          +10 км завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('skip')}>
-          Пропустить завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('up4')}>
-          +10% на 4 недели
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('down4')}>
-          −10% на 4 недели
-        </button>
-        <span className="scenario-quick-hint">
-          {quickNotice ?? 'пробный расчёт, план не сохраняется'}
-        </span>
+        <div className="scenario-quick-head">
+          <div className="scenario-quick-title">
+            <span className="scenario-quick-mark">
+              <AppIcon name="science" size={16} />
+            </span>
+            <div>
+              <b>Что если</b>
+              <small>быстрый эксперимент с планом</small>
+            </div>
+          </div>
+          <span
+            className={`scenario-quick-hint${quickNotice ? ' is-active' : ''}`}
+          >
+            {quickNotice ?? 'пробный расчёт · план не сохраняется'}
+          </span>
+        </div>
+        <div className="scenario-quick-groups">
+          <div className="scenario-quick-group">
+            <span className="scenario-quick-group-label">Один день</span>
+            <div className="scenario-quick-grid">
+              <button
+                type="button"
+                className="scenario-quick-card is-add"
+                onClick={() => applyQuick('add5')}
+              >
+                <span className="scenario-quick-card-icon">
+                  <AppIcon name="add" size={17} />
+                </span>
+                <span className="scenario-quick-card-text">
+                  <b>+5 км</b>
+                  <small>завтра</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="scenario-quick-card is-add"
+                onClick={() => applyQuick('add10')}
+              >
+                <span className="scenario-quick-card-icon">
+                  <AppIcon name="add" size={17} />
+                </span>
+                <span className="scenario-quick-card-text">
+                  <b>+10 км</b>
+                  <small>завтра</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="scenario-quick-card is-skip"
+                onClick={() => applyQuick('skip')}
+              >
+                <span className="scenario-quick-card-icon">
+                  <AppIcon name="event_busy" size={16} />
+                </span>
+                <span className="scenario-quick-card-text">
+                  <b>Пропустить</b>
+                  <small>завтра · отдых</small>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div className="scenario-quick-group">
+            <span className="scenario-quick-group-label">Четыре недели</span>
+            <div className="scenario-quick-grid">
+              <button
+                type="button"
+                className="scenario-quick-card is-up"
+                onClick={() => applyQuick('up4')}
+              >
+                <span className="scenario-quick-card-icon">
+                  <AppIcon name="trending_up" size={17} />
+                </span>
+                <span className="scenario-quick-card-text">
+                  <b>+10%</b>
+                  <small>объём · 4 недели</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="scenario-quick-card is-down"
+                onClick={() => applyQuick('down4')}
+              >
+                <span className="scenario-quick-card-icon">
+                  <AppIcon name="trending_down" size={17} />
+                </span>
+                <span className="scenario-quick-card-text">
+                  <b>−10%</b>
+                  <small>объём · 4 недели</small>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <PlanWeekOverview

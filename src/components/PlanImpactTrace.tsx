@@ -570,55 +570,59 @@ export default function PlanImpactTrace({
             <small>из свежих пробежек и выносливости</small>
           </div>
         </div>
-        <div className="impact-formula" aria-label="Как форма пересчитывается во время">
-          <div className="impact-formula-step">
-            <b>1</b>
-            <span>Факт + будущие тренировки</span>
+        <div className="impact-formula-board">
+          <div className="impact-formula-board-head">
+            <b>Формула прогноза</b>
+            <span>как форма превращается во время</span>
           </div>
-          <i aria-hidden="true">→</i>
-          <div className="impact-formula-step">
-            <b>2</b>
-            <span>Свежие отрезки и старты</span>
+          <div className="impact-formula-grid">
+            <div className="impact-formula-card">
+              <span>1 · Свежесть</span>
+              <code>
+                w = e<sup>−возраст/τ</sup> × k
+              </code>
+              <small>
+                τ = 35 / 90 / 220 дн · k = 0,55–1,0, старт ×1,25
+              </small>
+            </div>
+            <div className="impact-formula-card">
+              <span>2 · Скорость</span>
+              <code>
+                t(D) = A × D<sup>k</sup>
+              </code>
+              <small>по лучшим отрезкам и забегам</small>
+            </div>
+            <div className="impact-formula-card">
+              <span>3 · Прогноз</span>
+              <code>
+                T(D) = Σ w<sub>τ</sub>t<sub>τ</sub>(D) / Σ w<sub>τ</sub>
+              </code>
+              <small>+ поправка на выносливость (длинные)</small>
+            </div>
+            <div className="impact-formula-card is-main">
+              <span>4 · Вклад плана</span>
+              <code>
+                T = T<sub>сейчас</sub> × (1 − G)
+              </code>
+              <code>
+                G = min(10%, G<sub>0</sub> + ΔV + ΔQ + ΔL)
+              </code>
+              <small>
+                G<sub>0</sub> — план модели · ΔV объём · ΔQ качество · ΔL
+                длинные
+              </small>
+            </div>
           </div>
-          <i aria-hidden="true">→</i>
-          <div className="impact-formula-step">
-            <b>3</b>
-            <span>Скорость на дистанции старта</span>
+          <div className="impact-formula-note">
+            <code>
+              CTL = EMA(HRSS, 42 дн) · ATL = EMA(HRSS, 7 дн) · TSB = CTL − ATL
+            </code>
+            <span>
+              это нагрузка и свежесть, а не время: CTL/ATL/TSB показывают,
+              выдержите ли вы объём.
+            </span>
           </div>
-          <i aria-hidden="true">→</i>
-          <div className="impact-formula-step">
-            <b>4</b>
-            <span>Поправка на длинные и объём</span>
-          </div>
-          <i aria-hidden="true">→</i>
-          <span className="impact-formula-result">Прогноз</span>
         </div>
-        <details className="impact-explain">
-          <summary>Как форма пересчитывается во время</summary>
-          <ul>
-            <li>
-              На дату старта модель берёт все пробежки до неё: фактические и
-              будущие тренировки плана. Каждой будущей тренировке назначаются
-              дата и темп из допущений сценария.
-            </li>
-            <li>
-              Свежие качественные тренировки и старты весят больше, старые
-              результаты постепенно теряют вес — поэтому давний быстрый забег
-              не держит прогноз сам по себе.
-            </li>
-            <li>
-              По лучшим отрезкам и забегам оценивается скорость, затем она
-              пересчитывается на дистанцию старта. Длинные и объём дают
-              поправку на выносливость, а вклад плана ограничен +10 %, чтобы
-              не обещать недостижимого.
-            </li>
-            <li>
-              CTL, ATL и TSB в шаге 2 — это нагрузка, усталость и свежесть по
-              HRSS. Они показывают, выдержите ли вы объём, но время напрямую
-              из них не пересчитывается.
-            </li>
-          </ul>
-        </details>
         <div className="scenario-forecasts impact-forecasts">
           <div>
             <span>Сейчас</span>
