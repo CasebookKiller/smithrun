@@ -406,7 +406,7 @@ function ReadinessCompare({
                 вес {base.weight}% · вклад {fmtNum(base.contribution)} →{' '}
                 {fmtNum(scen.contribution)}
               </em>
-              <small>{changed ? scen.detail : 'не изменилось'}</small>
+              {changed && scen.detail && <small>{scen.detail}</small>}
             </div>
           );
         })}

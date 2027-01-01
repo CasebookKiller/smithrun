@@ -33061,3 +33061,17 @@ button.ht-day:hover {
     width: 100%;
   }
 }
+@media (max-width: 560px) {
+  .impact-readiness-row {
+    grid-template-columns: 1fr auto;
+  }
+  .impact-readiness-bar {
+    grid-column: 1 / -1;
+  }
+  .impact-score-card {
+    flex: 1 1 auto;
+  }
+  .impact-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
