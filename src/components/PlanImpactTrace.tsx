@@ -910,18 +910,16 @@ export default function PlanImpactTrace({
       .filter((session) => session.type === 'long')
       .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
   const planExample = nearestQuality ?? nearestLong;
+  const tauWeights = (age: number) =>
+    [35, 90, 220]
+      .map((tau) => {
+        const percent = Math.exp(-age / tau) * 100;
+        return percent < 1 ? '<1%' : `${Math.round(percent)}%`;
+      })
+      .join(' / ');
   const weightAtStart = (date: string) => {
     const age = daysBetween(date, raceDateIso);
-    const lowRaw = Math.exp(-age / 35) * 100;
-    const high = Math.round(Math.exp(-age / 220) * 100);
-    const low = Math.round(lowRaw);
-    return {
-      age,
-      range:
-        low === 0 && high > 0
-          ? `<1–${high}%`
-          : `${Math.max(0, low)}–${high}%`,
-    };
+    return { age, values: tauWeights(age) };
   };
   const actualWeight = todayIso ? weightAtStart(todayIso) : null;
   const planWeight = planExample ? weightAtStart(planExample.date) : null;
@@ -1087,14 +1085,6 @@ export default function PlanImpactTrace({
               <small>
                 τ = 35 / 90 / 220 дн · k = 0,55–1,0, старт ×1,25
               </small>
-              <strong>
-                30 дн: e<sup>−30/35</sup> = 0,42 · e<sup>−30/90</sup> = 0,72 ·
-                e<sup>−30/220</sup> = 0,87
-              </strong>
-              <small>
-                пример давности без k: 42 / 72 / 87% веса; 90 дн → 8 / 37 /
-                66%. Факт и план — на графике ниже.
-              </small>
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>
@@ -1176,7 +1166,7 @@ export default function PlanImpactTrace({
                     <b>Факт</b>
                     последняя пробежка {shortDate(todayIso)} · за{' '}
                     {actualWeight.age} дн до старта →{' '}
-                    {actualWeight.range} веса
+                    {actualWeight.values} по τ 35 / 90 / 220
                   </span>
                 )}
                 {planExample && planWeight && (
@@ -1188,7 +1178,7 @@ export default function PlanImpactTrace({
                         ? 'старт'
                         : 'качественная'}{' '}
                     {shortDate(planExample.date)} · за {planWeight.age} дн до
-                    старта → {planWeight.range} веса
+                    старта → {planWeight.values} по τ 35 / 90 / 220
                   </span>
                 )}
               </div>
