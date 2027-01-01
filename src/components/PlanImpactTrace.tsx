@@ -4,6 +4,8 @@
 // CTL/ATL/TSB → прогноз к старту → готовность. Показывает «было» (план
 // модели) и «стало» (сценарий) на одних осях.
 
+import { useState } from 'react';
+
 import type {
   PlanImpactPoint,
   PlanImpactResponse,
@@ -820,6 +822,8 @@ export default function PlanImpactTrace({
 }: {
   impact: PlanImpactResponse | null;
 }) {
+  const [pathOpen, setPathOpen] = useState(false);
+  const [pathStep, setPathStep] = useState(0);
   if (!impact) return null;
   const chartData = buildChartData(impact);
   const changedDate =
@@ -929,275 +933,204 @@ export default function PlanImpactTrace({
   };
   const actualWeight = todayIso ? weightAtStart(todayIso) : null;
   const planWeight = planExample ? weightAtStart(planExample.date) : null;
+  const sessionsChanged =
+    JSON.stringify(impact.scenario.sessions) !==
+    JSON.stringify(impact.baseline.sessions);
+  const exactReady = (
+    r: PlanImpactResponse['readiness']['baseline']
+  ): number | null => {
+    if (!r?.trace) return null;
+    return (
+      Math.round((r.trace.weightedSum / r.trace.totalWeight) * 10) / 10
+    );
+  };
+  const readinessBaseExact = exactReady(impact.readiness.baseline);
+  const readinessScenExact = exactReady(impact.readiness.scenario);
+  const readinessDiff =
+    readinessBaseExact != null && readinessScenExact != null
+      ? Math.round((readinessScenExact - readinessBaseExact) * 10) / 10
+      : impact.readiness.deltaScore;
+  const readinessChanged =
+    readinessDiff != null && Math.abs(readinessDiff) > 0.05;
+  const loadChanged =
+    sessionsChanged &&
+    (Math.abs(impact.delta.totalLoad) > 0.5 ||
+      impact.baseline.totals.sessions !== impact.scenario.totals.sessions ||
+      Math.abs(impact.delta.avgWeeklyLoad) > 0.05);
+  const formChanged =
+    sessionsChanged &&
+    (Math.abs(impact.delta.raceCtl ?? 0) > 0.005 ||
+      Math.abs(impact.delta.raceTsb ?? 0) > 0.005 ||
+      Math.abs(impact.delta.peakCtl ?? 0) > 0.005);
+  const forecastChanged =
+    sessionsChanged &&
+    (Math.abs(impact.forecast.deltaSec ?? 0) >= 1 ||
+      Math.abs(
+        (impact.forecast.scenario.manualGainPct ?? 0) -
+          (impact.forecast.baseline.modelPlanGainPct ?? 0)
+      ) > 0.05);
+  const pathTreeNodes = [
+    'scales',
+    'plan_weeks',
+    'ctl',
+    'gain',
+    'scenario_time',
+    'readiness',
+  ];
+  const pathSteps = [
+    {
+      title: 'Факт → скорость и текущий прогноз',
+      value: fmtClock(currentSec),
+      formula:
+        'w = e^(−возраст/τ)·k → t(D) = A·D^k → max(T(D), 42195/(CS×доля)) × (1+penalty)',
+      desc:
+        `Дистанция ${fmtNum(distanceKm, 1)} км. Композит трёх шкал: ` +
+        `${
+          impact.speedSource?.weightedSec != null
+            ? fmtClock(impact.speedSource.weightedSec)
+            : '—'
+        }; поправка на выносливость: ` +
+        `${
+          impact.speedSource?.durabilityFloorSec != null
+            ? fmtClock(impact.speedSource.durabilityFloorSec)
+            : '—'
+        } → итог ${fmtClock(currentSec)}.`,
+    },
+    {
+      title: 'План → нагрузка HRSS',
+      value: `${impact.scenario.totals.sessions} трен. · ${fmtNum(
+        impact.scenario.totals.totalLoad,
+        0
+      )} HRSS`,
+      formula: 'HRSS = время × интенсивность → сумма по тренировкам плана',
+      desc: `Калибровка по факту: лёгкая ${fmtNum(
+        impact.model.loadRates.easy,
+        0
+      )} HRSS/ч, качественная ${fmtNum(
+        impact.model.loadRates.tempo,
+        0
+      )} HRSS/ч. В среднем ${fmtNum(
+        impact.scenario.totals.avgWeeklyLoad,
+        0
+      )} HRSS/нед, пик дня ${fmtNum(impact.scenario.totals.peakDayLoad, 0)}.`,
+    },
+    {
+      title: 'Нагрузка → форма CTL / ATL / TSB',
+      value: `CTL ${fmtNum(
+        impact.scenario.totals.raceCtl,
+        2
+      )} · TSB ${fmtNum(impact.scenario.totals.raceTsb, 2)}`,
+      formula:
+        'CTL += (HRSS − CTL) × (1 − e^(−1/42)) · ATL — то же за 7 дн · TSB = CTL − ATL',
+      desc: `Факт сегодня: CTL ${fmtNum(
+        impact.model.todaysCtl
+      )} · ATL ${fmtNum(impact.model.todaysAtl)} · TSB ${fmtNum(
+        impact.model.todaysTsb
+      )}. К старту: CTL ${fmtNum(
+        impact.scenario.totals.raceCtl,
+        2
+      )} · ATL ${fmtNum(
+        impact.scenario.totals.raceAtl,
+        2
+      )} · TSB ${fmtNum(impact.scenario.totals.raceTsb, 2)}.`,
+    },
+    {
+      title: 'Правки плана → вклад G',
+      value: `G = ${
+        exactManualGainPct != null ? `${fmtNum(exactManualGainPct, 2)}%` : '—'
+      }`,
+      formula: 'G = min(10%, G₀ + ΔV + ΔQ + ΔL)',
+      desc: `G₀ плана модели: ${
+        exactModelGainPct != null ? `${fmtNum(exactModelGainPct, 2)}%` : '—'
+      }. Правки: ΔV ${signed(deltaVolumeKm, 1)} км · ΔQ ${signed(
+        deltaQuality,
+        0
+      )} · ΔL ${signed(
+        deltaLongKm,
+        1
+      )} км. Вклад ограничен потолком 10%.`,
+    },
+    {
+      title: 'Форма → прогноз к старту',
+      value: fmtClock(manualSec),
+      formula: 'T = T_факт × (1 − G)',
+      desc: `T_факт = ${fmtClock(currentSec)}; ${
+        gainFraction != null
+          ? `${fmtClock(currentSec)} × (1 − ${gainFraction.toLocaleString(
+              'ru-RU',
+              { maximumFractionDigits: 4 }
+            )})`
+          : '—'
+      } = ${fmtClock(manualSec)}. План модели: ${fmtClock(
+        modelSec
+      )}; без плана: ${fmtClock(noPlanSec)}; цель: ${fmtClock(
+        raceTargetSec
+      )}.`,
+    },
+    {
+      title: 'Готовность к старту',
+      value: `${
+        impact.readiness.scenario?.score ?? '—'
+      }/100`,
+      formula:
+        'Готовность = (30·Длинная + 20·Объём + 10·Регулярность + 40·Цель) / 100',
+      desc:
+        (impact.readiness.scenario?.trace?.parts ?? [])
+          .map(
+            (part) =>
+              `${part.label}: ${part.weight}% × ${fmtNum(part.score, 0)} = ${fmtNum(
+                part.contribution
+              )}`
+          )
+          .join(' · ') +
+        (readinessBaseExact != null && readinessScenExact != null
+          ? `. План модели ${readinessBaseExact} → сценарий ${readinessScenExact}.`
+          : ''),
+    },
+  ];
 
   return (
-    <div className="impact-pipeline">
+    <div
+      className={`impact-pipeline${
+        sessionsChanged ? ' is-diff-mode' : ''
+      }`}
+    >
       <div className="impact-pipeline-head">
         <b>Цепочка расчёта</b>
-        <span>как правка меняет форму и прогноз · ничего не сохраняется</span>
+        <span>
+          {sessionsChanged
+            ? 'правки относительно плана модели · изменённые шаги подсвечены'
+            : 'как факт и план сходятся к времени и готовности · ничего не сохраняется'}
+        </span>
+        <button
+          type="button"
+          className="impact-path-open"
+          onClick={() => {
+            setPathStep(0);
+            setPathOpen(true);
+          }}
+        >
+          Показать путь числа
+        </button>
       </div>
 
-      <div className="impact-step">
+      <div
+        className={`impact-step${
+          sessionsChanged ? ' is-unchanged' : ''
+        }`}
+      >
         <div className="impact-step-head">
           <span className="impact-step-num">1</span>
           <div className="impact-step-name">
-            <b>Тренировки → нагрузка</b>
-            <small>HRSS по каждой тренировке</small>
+            <b>Факт → скорость</b>
+            <small>свежесть · шкалы t(D) · критическая скорость и выносливость</small>
           </div>
-        </div>
-        <div className="impact-metric-grid">
-          <MetricCard
-            label="Тренировок"
-            value={String(impact.scenario.totals.sessions)}
-            note={
-              impact.baseline.totals.sessions !==
-              impact.scenario.totals.sessions
-                ? `было ${impact.baseline.totals.sessions}`
-                : undefined
-            }
-          />
-          <MetricCard
-            label="Суммарная нагрузка"
-            value={fmtNum(impact.scenario.totals.totalLoad, 0)}
-            delta={impact.delta.totalLoad}
-            digits={0}
-          />
-          <MetricCard
-            label="В среднем за неделю"
-            value={`${fmtNum(impact.scenario.totals.avgWeeklyLoad, 0)}/нед`}
-            delta={impact.delta.avgWeeklyLoad}
-            digits={1}
-          />
-          <MetricCard
-            label="Пик дня"
-            value={fmtNum(impact.scenario.totals.peakDayLoad, 0)}
-          />
-        </div>
-        <div className="impact-step-formula">
-          <code>HRSS = время × интенсивность</code>
-          <span>
-            по факту: лёгкая {fmtNum(impact.model.loadRates.easy, 0)} HRSS/ч ·
-            качественная {fmtNum(impact.model.loadRates.tempo, 0)} HRSS/ч →{' '}
-            план: {impact.scenario.totals.sessions} тренировок ·{' '}
-            {fmtNum(impact.scenario.totals.totalLoad, 0)} HRSS
-          </span>
-        </div>
-        <WeeklyLoadBars impact={impact} todayIso={todayIso} />
-      </div>
-
-      <div className="impact-connector" aria-hidden="true" />
-
-      <div className="impact-step">
-        <div className="impact-step-head">
-          <span className="impact-step-num">2</span>
-          <div className="impact-step-name">
-            <b>Нагрузка → форма</b>
-            <small>CTL · ATL · TSB — запас, усталость и свежесть</small>
-          </div>
-        </div>
-        <div className="impact-metric-grid is-three">
-          <div className="impact-metric">
-            <span>Сегодня</span>
-            <div>
-              <strong>CTL {fmtNum(impact.model.todaysCtl)}</strong>
-            </div>
-            <small>
-              ATL {fmtNum(impact.model.todaysAtl)} · TSB{' '}
-              {fmtNum(impact.model.todaysTsb)}
-            </small>
-          </div>
-          <div className="impact-metric">
-            <span>К старту</span>
-            <div>
-              <strong>CTL {fmtNum(impact.scenario.totals.raceCtl, 2)}</strong>
-              <DeltaBadge value={impact.delta.raceCtl} digits={2} />
-            </div>
-            <small>
-              TSB {fmtNum(impact.scenario.totals.raceTsb, 2)}{' '}
-              <DeltaBadge value={impact.delta.raceTsb} digits={2} />
-            </small>
-          </div>
-          <div className="impact-metric">
-            <span>Пик CTL</span>
-            <div>
-              <strong>{fmtNum(impact.scenario.totals.peakCtl, 2)}</strong>
-              <DeltaBadge value={impact.delta.peakCtl} digits={2} />
-            </div>
-          </div>
-        </div>
-        <div className="impact-step-formula">
-          <code>
-            CTL = CTL + (HRSS − CTL) × (1 − e<sup>−1/42</sup>) · ATL — то же
-            за 7 дн
-          </code>
-          <span>
-            факт сегодня: CTL {fmtNum(impact.model.todaysCtl)} · ATL{' '}
-            {fmtNum(impact.model.todaysAtl)} → к старту: CTL{' '}
-            {impact.scenario.totals.raceCtl != null
-              ? fmtNum(impact.scenario.totals.raceCtl, 2)
-              : '—'}{' '}
-            · ATL{' '}
-            {impact.scenario.totals.raceAtl != null
-              ? fmtNum(impact.scenario.totals.raceAtl, 2)
-              : '—'}{' '}
-            · TSB{' '}
-            {impact.scenario.totals.raceTsb != null
-              ? fmtNum(impact.scenario.totals.raceTsb, 2)
-              : '—'}
-          </span>
-        </div>
-        <LineChart
-          data={chartData}
-          today={todayIso}
-          raceDate={impact.race.date}
-          changedDate={changedDate}
-        />
-      </div>
-
-      <div className="impact-connector" aria-hidden="true" />
-
-      <div className="impact-step">
-        <div className="impact-step-head">
-          <span className="impact-step-num">3</span>
-          <div className="impact-step-name">
-            <b>Готовность к старту</b>
-            <small>прогноз, объём, регулярность и цель</small>
-          </div>
-        </div>
-        <ReadinessCompare impact={impact} />
-      </div>
-
-      <div className="impact-connector" aria-hidden="true" />
-
-      <div className="impact-step">
-        <div className="impact-step-head">
-          <span className="impact-step-num">4</span>
-          <div className="impact-step-name">
-            <b>Форма → прогноз к старту</b>
-            <small>из свежих пробежек и выносливости</small>
-          </div>
-        </div>
-        <div className="impact-time-trace">
-          <div className="impact-time-trace-head">
-            <b>
-              Как получилось{' '}
-              {manualSec != null ? fmtClock(manualSec) : '—'}
-            </b>
-            <span>расчёт по шагам · факт + план</span>
-          </div>
-          <div className="impact-time-step">
-            <span className="impact-time-num">1</span>
-            <div className="impact-time-copy">
-              <b>Факт на сегодня</b>
-              <small>
-                текущая форма
-                {currentSec != null
-                  ? `: ${fmtPace(currentSec / distanceKm)}/км × ${fmtNum(
-                      distanceKm,
-                      1
-                    )} км`
-                  : ''}
-              </small>
-            </div>
-            <strong>{fmtClock(currentSec)}</strong>
-          </div>
-          <div className="impact-time-step is-muted">
-            <span className="impact-time-num">2</span>
-            <div className="impact-time-copy">
-              <b>Без плана к старту</b>
-              <small>
-                если не тренироваться, старые результаты стареют
-                {currentSec != null && noPlanSec != null
-                  ? `: ${fmtForecastDelta(noPlanSec - currentSec)}`
-                  : ''}
-              </small>
-            </div>
-            <strong>{fmtClock(noPlanSec)}</strong>
-          </div>
-          <div className="impact-time-step">
-            <span className="impact-time-num">3</span>
-            <div className="impact-time-copy">
-              <b>Вклад плана в ускорение</b>
-              <small>
-                G = min(10%, G₀{' '}
-                {exactModelGainPct != null
-                  ? `${fmtNum(exactModelGainPct, 2)}%`
-                  : '—'}{' '}
-                + поправки) ={' '}
-                {exactManualGainPct != null
-                  ? `${fmtNum(exactManualGainPct, 2)}%`
-                  : '—'}{' '}
-                · G₀ — план модели: объём и CTL, качество, длинные при ~75%
-                выполнении
-              </small>
-              <small>
-                поправки за правки плана: ΔV {signed(deltaVolumeKm, 1)} км ·
-                ΔQ {signed(deltaQuality, 0)} · ΔL{' '}
-                {signed(deltaLongKm, 1)} км
-              </small>
-            </div>
-            <strong>
-              {currentSec != null && manualSec != null
-                ? `−${fmtClock(Math.max(0, currentSec - manualSec))}`
-                : '—'}
-              {exactManualGainPct != null && (
-                <em>−{fmtNum(exactManualGainPct, 2)}%</em>
-              )}
-            </strong>
-          </div>
-          <div className="impact-time-step is-main">
-            <span className="impact-time-num">4</span>
-            <div className="impact-time-copy">
-              <b>Прогноз = факт × (1 − вклад плана)</b>
-              <small>
-                {currentSec != null && gainFraction != null
-                  ? `${fmtClock(currentSec)} × (1 − ${gainFraction.toLocaleString(
-                      'ru-RU',
-                      { maximumFractionDigits: 4 }
-                    )}) = ${fmtClock(manualSec)}`
-                  : '—'}
-              </small>
-              <small>
-                {scenarioVsModelSec != null
-                  ? Math.round(scenarioVsModelSec) === 0
-                    ? 'правки плана не меняют время относительно плана модели'
-                    : `${fmtForecastDelta(
-                        scenarioVsModelSec
-                      )} к плану модели`
-                  : ''}
-              </small>
-            </div>
-            <strong>{fmtClock(manualSec)}</strong>
-          </div>
-          {raceTargetSec != null && (
-            <div className="impact-time-step">
-              <span className="impact-time-num">5</span>
-              <div className="impact-time-copy">
-                <b>Цель</b>
-                <small>
-                  {goalDeltaSec != null && goalDeltaSec > 0
-                    ? `до цели не хватает ${fmtForecastDelta(goalDeltaSec)}`
-                    : goalDeltaSec != null && goalDeltaSec < 0
-                      ? `быстрее цели на ${fmtForecastDelta(-goalDeltaSec)}`
-                      : 'цель достигнута'}
-                </small>
-              </div>
-              <strong>
-                {fmtClock(raceTargetSec)}
-                {goalDeltaSec != null && (
-                  <em>{fmtForecastDelta(goalDeltaSec)}</em>
-                )}
-              </strong>
-            </div>
+          {sessionsChanged && (
+            <span className="impact-step-diff">факт не меняется</span>
           )}
         </div>
-        <div className="impact-formula-board">
-          <div className="impact-formula-board-head">
-            <b>Формула прогноза</b>
-            <span>как форма превращается во время · значения на текущий расчёт</span>
-          </div>
-          <div className="impact-formula-grid">
-            <div className="impact-formula-card">
+        <div className="impact-formula-grid is-three">
+<div className="impact-formula-card">
               <span>1 · Свежесть</span>
               <code>
                 w = e<sup>−возраст/τ</sup> × k
@@ -1372,197 +1305,449 @@ export default function PlanImpactTrace({
                 </div>
               )}
             </div>
-            <div className="impact-formula-card">
-              <span>3 · Прогноз</span>
-              <code>
-                T(D) = Σ w<sub>τ</sub>t<sub>τ</sub>(D) / Σ w<sub>τ</sub>
-              </code>
-              <small>+ поправка на выносливость (длинные)</small>
-              <strong>
-                T({fmtNum(distanceKm, 1)}) ={' '}
-                {manualSec != null ? fmtClock(manualSec) : '—'}
-                {noPlanSec != null
-                  ? ` · без плана ${fmtClock(noPlanSec)}`
-                  : ''}
-                {raceTargetSec != null
-                  ? ` · цель ${fmtClock(raceTargetSec)}`
-                  : ''}
-              </strong>
-            </div>
             <div className="impact-formula-card is-main">
-              <span>4 · Вклад плана</span>
+              <span>3 · Текущий t(D)</span>
               <code>
-                T = T<sub>сейчас</sub> × (1 − G)
-              </code>
-              <code>
-                G = min(10%, G<sub>0</sub> + ΔV + ΔQ + ΔL)
+                t = max(T(D), 42195 / (CS × доля)) × (1 + penalty)
               </code>
               <small>
-                G<sub>0</sub> — план модели · ΔV объём · ΔQ качество · ΔL
-                длинные
+                композит трёх шкал, затем поправка на выносливость и штраф
+                формы
               </small>
               <strong>
-                G<sub>0</sub> ={' '}
-                {exactModelGainPct != null
-                  ? `${fmtNum(exactModelGainPct, 2)}%`
-                  : '—'}{' '}
-                · ΔV = {signed(deltaVolumeKm, 1)} км · ΔQ ={' '}
-                {signed(deltaQuality, 0)} · ΔL = {signed(deltaLongKm, 1)} км
-              </strong>
-              <strong className="is-main-value">
-                G ={' '}
-                {exactManualGainPct != null
-                  ? `min(10%, ${fmtNum(exactManualGainPct, 2)}%) = ${fmtNum(
-                      exactManualGainPct,
-                      2
-                    )}%`
+                max({impact.speedSource?.weightedSec != null
+                  ? fmtClock(impact.speedSource.weightedSec)
                   : '—'}
+                ;{' '}
+                {impact.speedSource?.durabilityFloorSec != null
+                  ? fmtClock(impact.speedSource.durabilityFloorSec)
+                  : '—'}
+                ) × (1 +{' '}
+                {fmtNum(impact.speedSource?.penaltyPct ?? 0, 1)}%) ={' '}
+                <span className="scenario-goal-delta">
+                  {fmtClock(currentSec)}
+                </span>
               </strong>
-              {currentSec != null && manualSec != null && gainFraction != null && (
-                <strong>
-                  T = {fmtClock(currentSec)} × (1 −{' '}
-                  {gainFraction.toLocaleString('ru-RU', {
-                    maximumFractionDigits: 4,
-                  })}
-                  ) = {fmtClock(manualSec)}
-                </strong>
-              )}
             </div>
-          </div>
-          <div className="impact-freshness-block">
-            <FreshnessDecayChart
-              actualAge={actualWeight?.age ?? null}
-              planAge={planWeight?.age ?? null}
-            />
-          </div>
-          <div className="impact-formula-note">
-            <code>
-              CTL = EMA(HRSS, 42 дн) · ATL = EMA(HRSS, 7 дн) · TSB = CTL − ATL
-            </code>
-            <span className="impact-formula-note-values">
-              сейчас: {fmtNum(impact.model.todaysCtl)} −{' '}
-              {fmtNum(impact.model.todaysAtl)} ={' '}
-              {signed(impact.model.todaysTsb, 1)}
-              {impact.scenario.totals.raceCtl != null &&
-              impact.scenario.totals.raceTsb != null
-                ? ` · к старту: ${fmtNum(
-                    impact.scenario.totals.raceCtl,
-                    2
-                  )} − ${fmtNum(
-                    impact.scenario.totals.raceAtl,
-                    2
-                  )} = ${fmtNum(impact.scenario.totals.raceTsb, 2)}`
-                : ''}
-            </span>
-            <span>
-              это нагрузка и свежесть, а не время: CTL/ATL/TSB показывают,
-              выдержите ли вы объём.
-            </span>
-          </div>
         </div>
-        <ForecastBars impact={impact} />
-        <div className="scenario-forecasts impact-forecasts">
-          <div>
-            <span>Сейчас</span>
-            <b>
-              {impact.forecast.baseline.currentSec != null
-                ? fmtTarget(impact.forecast.baseline.currentSec)
-                : '—'}
-            </b>
-            <em>по факту</em>
-          </div>
-          <div>
-            <span>Без плана</span>
-            <b>
-              {impact.forecast.scenario.noPlanSec != null
-                ? fmtTarget(impact.forecast.scenario.noPlanSec)
-                : '—'}
-            </b>
-            <em>
-              {impact.forecast.scenario.noPlanSec != null &&
-              impact.forecast.baseline.currentSec != null
-                ? `${fmtForecastDelta(
-                    impact.forecast.scenario.noPlanSec -
-                      impact.forecast.baseline.currentSec
-                  )} к сегодня`
-                : 'на дату старта'}
-            </em>
-          </div>
-          <div>
-            <span>План модели</span>
-            <b>
-              {impact.forecast.baseline.modelPlanSec != null
-                ? fmtTarget(impact.forecast.baseline.modelPlanSec)
-                : '—'}
-            </b>
-            <em>
-              {impact.forecast.baseline.modelPlanSec != null &&
-              impact.forecast.scenario.noPlanSec != null
-                ? `${fmtForecastDelta(
-                    impact.forecast.baseline.modelPlanSec -
-                      impact.forecast.scenario.noPlanSec
-                  )} к «без плана»`
-                : 'на дату старта'}
-            </em>
-            {impact.forecast.baseline.modelPlanSec != null &&
-              impact.forecast.baseline.currentSec != null && (
-                <small>
-                  {fmtForecastDelta(
-                    impact.forecast.baseline.modelPlanSec -
-                      impact.forecast.baseline.currentSec
-                  )}{' '}
-                  к сегодня
-                </small>
-              )}
-            {impact.forecast.baseline.modelPlanGainPct != null && (
-              <small>
-                проекция +{fmtNum(impact.forecast.baseline.modelPlanGainPct)}%
-              </small>
-            )}
-          </div>
-          <div className="is-main">
-            <span>Сценарий</span>
-            <b>
-              {impact.forecast.scenario.manualSec != null
-                ? fmtTarget(impact.forecast.scenario.manualSec)
-                : '—'}
-            </b>
-            <em>
-              {impact.forecast.deltaSec != null
-                ? Math.round(impact.forecast.deltaSec) === 0
-                  ? 'без изменений к плану модели'
-                  : `${fmtForecastDelta(impact.forecast.deltaSec)} к плану модели`
-                : '—'}
-            </em>
-            {impact.forecast.scenario.manualSec != null &&
-              impact.forecast.baseline.currentSec != null && (
-                <small>
-                  {fmtForecastDelta(
-                    impact.forecast.scenario.manualSec -
-                      impact.forecast.baseline.currentSec
-                  )}{' '}
-                  к сегодня
-                </small>
-              )}
-            {impact.forecast.scenario.manualGainPct != null && (
-              <small>
-                проекция +{fmtNum(impact.forecast.scenario.manualGainPct)}%
-              </small>
-            )}
-            {impact.forecast.scenario.manualSec != null &&
-              impact.race.targetTimeSec != null && (
-                <small className="scenario-goal-delta">
-                  к цели{' '}
-                  {fmtForecastDelta(
-                    impact.forecast.scenario.manualSec - impact.race.targetTimeSec
-                  )}
-                </small>
-              )}
-          </div>
+        <div className="impact-freshness-block">
+          <FreshnessDecayChart
+            actualAge={actualWeight?.age ?? null}
+            planAge={planWeight?.age ?? null}
+          />
         </div>
       </div>
 
+      <div className="impact-connector" aria-hidden="true" />
 
+      <div
+        className={`impact-step${
+          sessionsChanged
+            ? loadChanged
+              ? ' is-changed'
+              : ' is-unchanged'
+            : ''
+        }`}
+      >
+        <div className="impact-step-head">
+          <span className="impact-step-num">2</span>
+          <div className="impact-step-name">
+            <b>План → нагрузка</b>
+            <small>HRSS по каждой тренировке плана</small>
+          </div>
+          {sessionsChanged && (
+            <span
+              className={`impact-step-diff${loadChanged ? ' is-on' : ''}`}
+            >
+              {loadChanged
+                ? `Δ HRSS ${signed(impact.delta.totalLoad, 0)} · ${impact.scenario.totals.sessions} трен.`
+                : 'без изменений'}
+            </span>
+          )}
+        </div>
+        <div className="impact-metric-grid">
+          <MetricCard
+            label="Тренировок"
+            value={String(impact.scenario.totals.sessions)}
+            note={
+              impact.baseline.totals.sessions !==
+              impact.scenario.totals.sessions
+                ? `было ${impact.baseline.totals.sessions}`
+                : undefined
+            }
+          />
+          <MetricCard
+            label="Суммарная нагрузка"
+            value={fmtNum(impact.scenario.totals.totalLoad, 0)}
+            delta={impact.delta.totalLoad}
+            digits={0}
+          />
+          <MetricCard
+            label="В среднем за неделю"
+            value={`${fmtNum(impact.scenario.totals.avgWeeklyLoad, 0)}/нед`}
+            delta={impact.delta.avgWeeklyLoad}
+            digits={1}
+          />
+          <MetricCard
+            label="Пик дня"
+            value={fmtNum(impact.scenario.totals.peakDayLoad, 0)}
+          />
+        </div>
+        <div className="impact-step-formula">
+          <code>HRSS = время × интенсивность</code>
+          <span>
+            по факту: лёгкая {fmtNum(impact.model.loadRates.easy, 0)} HRSS/ч ·
+            качественная {fmtNum(impact.model.loadRates.tempo, 0)} HRSS/ч →{' '}
+            план: {impact.scenario.totals.sessions} тренировок ·{' '}
+            {fmtNum(impact.scenario.totals.totalLoad, 0)} HRSS
+          </span>
+        </div>
+        <WeeklyLoadBars impact={impact} todayIso={todayIso} />
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div
+        className={`impact-step${
+          sessionsChanged
+            ? formChanged
+              ? ' is-changed'
+              : ' is-unchanged'
+            : ''
+        }`}
+      >
+        <div className="impact-step-head">
+          <span className="impact-step-num">3</span>
+          <div className="impact-step-name">
+            <b>Нагрузка → форма</b>
+            <small>CTL · ATL · TSB — запас, усталость и свежесть</small>
+          </div>
+          {sessionsChanged && (
+            <span
+              className={`impact-step-diff${formChanged ? ' is-on' : ''}`}
+            >
+              {formChanged
+                ? `Δ CTL ${signed(impact.delta.raceCtl, 2)} · Δ TSB ${signed(
+                    impact.delta.raceTsb,
+                    2
+                  )}`
+                : 'без изменений'}
+            </span>
+          )}
+        </div>
+        <div className="impact-metric-grid is-three">
+          <div className="impact-metric">
+            <span>Сегодня</span>
+            <div>
+              <strong>CTL {fmtNum(impact.model.todaysCtl)}</strong>
+            </div>
+            <small>
+              ATL {fmtNum(impact.model.todaysAtl)} · TSB{' '}
+              {fmtNum(impact.model.todaysTsb)}
+            </small>
+          </div>
+          <div className="impact-metric">
+            <span>К старту</span>
+            <div>
+              <strong>CTL {fmtNum(impact.scenario.totals.raceCtl, 2)}</strong>
+              <DeltaBadge value={impact.delta.raceCtl} digits={2} />
+            </div>
+            <small>
+              TSB {fmtNum(impact.scenario.totals.raceTsb, 2)}{' '}
+              <DeltaBadge value={impact.delta.raceTsb} digits={2} />
+            </small>
+          </div>
+          <div className="impact-metric">
+            <span>Пик CTL</span>
+            <div>
+              <strong>{fmtNum(impact.scenario.totals.peakCtl, 2)}</strong>
+              <DeltaBadge value={impact.delta.peakCtl} digits={2} />
+            </div>
+          </div>
+        </div>
+        <div className="impact-step-formula">
+          <code>
+            CTL = CTL + (HRSS − CTL) × (1 − e<sup>−1/42</sup>) · ATL — то же
+            за 7 дн
+          </code>
+          <span>
+            факт сегодня: CTL {fmtNum(impact.model.todaysCtl)} · ATL{' '}
+            {fmtNum(impact.model.todaysAtl)} → к старту: CTL{' '}
+            {impact.scenario.totals.raceCtl != null
+              ? fmtNum(impact.scenario.totals.raceCtl, 2)
+              : '—'}{' '}
+            · ATL{' '}
+            {impact.scenario.totals.raceAtl != null
+              ? fmtNum(impact.scenario.totals.raceAtl, 2)
+              : '—'}{' '}
+            · TSB{' '}
+            {impact.scenario.totals.raceTsb != null
+              ? fmtNum(impact.scenario.totals.raceTsb, 2)
+              : '—'}
+          </span>
+        </div>
+        <LineChart
+          data={chartData}
+          today={todayIso}
+          raceDate={impact.race.date}
+          changedDate={changedDate}
+        />
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div
+        className={`impact-step${
+          sessionsChanged
+            ? forecastChanged
+              ? ' is-changed'
+              : ' is-unchanged'
+            : ''
+        }`}
+      >
+        <div className="impact-step-head">
+          <span className="impact-step-num">4</span>
+          <div className="impact-step-name">
+            <b>Правки плана → прогноз</b>
+            <small>G = min(10%, G₀ + ΔV + ΔQ + ΔL) · T = T_факт × (1 − G)</small>
+          </div>
+          {sessionsChanged && (
+            <span
+              className={`impact-step-diff${forecastChanged ? ' is-on' : ''}`}
+            >
+              {forecastChanged
+                ? `Δ T ${
+                    impact.forecast.deltaSec != null
+                      ? fmtForecastDelta(impact.forecast.deltaSec)
+                      : '0'
+                  }`
+                : 'время не изменилось'}
+            </span>
+          )}
+        </div>
+        <div className="impact-time-trace">
+          <div className="impact-time-trace-head">
+            <b>
+              Как получилось{' '}
+              {manualSec != null ? fmtClock(manualSec) : '—'}
+            </b>
+            <span>расчёт по шагам · факт + план</span>
+          </div>
+          <div className="impact-time-step">
+            <span className="impact-time-num">1</span>
+            <div className="impact-time-copy">
+              <b>Факт на сегодня</b>
+              <small>
+                текущая форма
+                {currentSec != null
+                  ? `: ${fmtPace(currentSec / distanceKm)}/км × ${fmtNum(
+                      distanceKm,
+                      1
+                    )} км`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(currentSec)}</strong>
+          </div>
+          <div className="impact-time-step is-muted">
+            <span className="impact-time-num">2</span>
+            <div className="impact-time-copy">
+              <b>Без плана к старту</b>
+              <small>
+                если не тренироваться, старые результаты стареют
+                {currentSec != null && noPlanSec != null
+                  ? `: ${fmtForecastDelta(noPlanSec - currentSec)}`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(noPlanSec)}</strong>
+          </div>
+          <div className="impact-time-step">
+            <span className="impact-time-num">3</span>
+            <div className="impact-time-copy">
+              <b>Вклад плана в ускорение</b>
+              <small>
+                G = min(10%, G₀{' '}
+                {exactModelGainPct != null
+                  ? `${fmtNum(exactModelGainPct, 2)}%`
+                  : '—'}{' '}
+                + поправки) ={' '}
+                {exactManualGainPct != null
+                  ? `${fmtNum(exactManualGainPct, 2)}%`
+                  : '—'}{' '}
+                · G₀ — план модели: объём и CTL, качество, длинные при ~75%
+                выполнении
+              </small>
+              <small>
+                поправки за правки плана: ΔV {signed(deltaVolumeKm, 1)} км ·
+                ΔQ {signed(deltaQuality, 0)} · ΔL{' '}
+                {signed(deltaLongKm, 1)} км
+              </small>
+            </div>
+            <strong>
+              {currentSec != null && manualSec != null
+                ? `−${fmtClock(Math.max(0, currentSec - manualSec))}`
+                : '—'}
+              {exactManualGainPct != null && (
+                <em>−{fmtNum(exactManualGainPct, 2)}%</em>
+              )}
+            </strong>
+          </div>
+          <div className="impact-time-step is-main">
+            <span className="impact-time-num">4</span>
+            <div className="impact-time-copy">
+              <b>Прогноз = факт × (1 − вклад плана)</b>
+              <small>
+                {currentSec != null && gainFraction != null
+                  ? `${fmtClock(currentSec)} × (1 − ${gainFraction.toLocaleString(
+                      'ru-RU',
+                      { maximumFractionDigits: 4 }
+                    )}) = ${fmtClock(manualSec)}`
+                  : '—'}
+              </small>
+              <small>
+                {scenarioVsModelSec != null
+                  ? Math.round(scenarioVsModelSec) === 0
+                    ? 'правки плана не меняют время относительно плана модели'
+                    : `${fmtForecastDelta(
+                        scenarioVsModelSec
+                      )} к плану модели`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(manualSec)}</strong>
+          </div>
+          {raceTargetSec != null && (
+            <div className="impact-time-step">
+              <span className="impact-time-num">5</span>
+              <div className="impact-time-copy">
+                <b>Цель</b>
+                <small>
+                  {goalDeltaSec != null && goalDeltaSec > 0
+                    ? `до цели не хватает ${fmtForecastDelta(goalDeltaSec)}`
+                    : goalDeltaSec != null && goalDeltaSec < 0
+                      ? `быстрее цели на ${fmtForecastDelta(-goalDeltaSec)}`
+                      : 'цель достигнута'}
+                </small>
+              </div>
+              <strong>
+                {fmtClock(raceTargetSec)}
+                {goalDeltaSec != null && (
+                  <em>{fmtForecastDelta(goalDeltaSec)}</em>
+                )}
+              </strong>
+            </div>
+          )}
+        </div>
+        <ForecastBars impact={impact} />
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div
+        className={`impact-step${
+          sessionsChanged
+            ? readinessChanged
+              ? ' is-changed'
+              : ' is-unchanged'
+            : ''
+        }`}
+      >
+        <div className="impact-step-head">
+          <span className="impact-step-num">5</span>
+          <div className="impact-step-name">
+            <b>Готовность к старту</b>
+            <small>длинная · объём · регулярность · цель</small>
+          </div>
+          {sessionsChanged && (
+            <span
+              className={`impact-step-diff${readinessChanged ? ' is-on' : ''}`}
+            >
+              {readinessChanged
+                ? `Δ готовность ${
+                    readinessDiff != null ? signed(readinessDiff, 1) : ''
+                  }`
+                : 'без изменений'}
+            </span>
+          )}
+        </div>
+        <ReadinessCompare impact={impact} />
+      </div>
+      {pathOpen && (
+        <div
+          className="impact-path-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Путь расчёта числа"
+          onClick={() => setPathOpen(false)}
+        >
+          <div
+            className="impact-path-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="impact-path-head">
+              <span>
+                Шаг {pathStep + 1} / {pathSteps.length}
+              </span>
+              <b>{pathSteps[pathStep].title}</b>
+              <button
+                type="button"
+                className="impact-path-close"
+                aria-label="Закрыть"
+                onClick={() => setPathOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="impact-path-value">
+              {pathSteps[pathStep].value}
+            </div>
+            <div className="impact-path-formula">
+              {pathSteps[pathStep].formula}
+            </div>
+            <p className="impact-path-desc">{pathSteps[pathStep].desc}</p>
+            <div className="impact-path-dots" aria-hidden="true">
+              {pathSteps.map((item, index) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  className={index === pathStep ? 'is-active' : undefined}
+                  onClick={() => setPathStep(index)}
+                  aria-label={`Шаг ${index + 1}`}
+                />
+              ))}
+            </div>
+            <div className="impact-path-actions">
+              <button
+                type="button"
+                disabled={pathStep === 0}
+                onClick={() => setPathStep((step) => Math.max(0, step - 1))}
+              >
+                ← Назад
+              </button>
+              <button
+                type="button"
+                className="is-main"
+                disabled={pathStep >= pathSteps.length - 1}
+                onClick={() =>
+                  setPathStep((step) => Math.min(pathSteps.length - 1, step + 1))
+                }
+              >
+                Далее →
+              </button>
+              <a
+                className="impact-path-tree-link"
+                href={`http://127.0.0.1:8790/#metrictree?layout=tree&node=${pathTreeNodes[pathStep]}`}
+                target="_blank"
+                rel="noreferrer"
+                title="Открыть этот шаг в локальном пульте (только на этом компьютере)"
+              >
+                В дереве →
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

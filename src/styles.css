@@ -33921,3 +33921,199 @@ button.ht-day:hover {
 .impact-freshness-block {
   display: block;
 }
+
+/* Шаг 1: три карточки формул */
+.impact-formula-grid.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  .impact-formula-grid.is-three {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Diff правок в цепочке расчёта */
+.impact-pipeline-head {
+  align-items: center;
+}
+.impact-path-open {
+  margin-left: auto;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.45);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e8a838;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.impact-path-open:hover {
+  background: rgba(232, 168, 56, 0.16);
+}
+.impact-step-diff {
+  margin-left: auto;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8b93a7;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.impact-step-diff.is-on {
+  border-color: rgba(232, 168, 56, 0.38);
+  background: rgba(232, 168, 56, 0.13);
+  color: #e8a838;
+}
+.impact-pipeline.is-diff-mode .impact-step.is-unchanged {
+  opacity: 0.58;
+}
+.impact-pipeline.is-diff-mode .impact-step.is-unchanged:hover {
+  opacity: 0.85;
+}
+.impact-pipeline.is-diff-mode .impact-step.is-changed {
+  border-color: rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.04);
+}
+
+/* Модалка «Показать путь числа» */
+.impact-path-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(4, 6, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+.impact-path-modal {
+  width: min(520px, 100%);
+  padding: 1rem 1.1rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: #121824;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.impact-path-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.impact-path-head span {
+  font-size: 0.65rem;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+.impact-path-head b {
+  font-size: 0.82rem;
+  color: #eef0f5;
+}
+.impact-path-close {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #8b93a7;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.impact-path-value {
+  margin-top: 0.65rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #e8a838;
+  font-variant-numeric: tabular-nums;
+}
+.impact-path-formula {
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  border-left: 2px solid rgba(232, 168, 56, 0.55);
+  background: rgba(232, 168, 56, 0.07);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: #e7d3a8;
+  overflow-wrap: anywhere;
+}
+.impact-path-desc {
+  margin: 0.55rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #c9cedb;
+}
+.impact-path-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0.7rem 0 0.55rem;
+}
+.impact-path-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+.impact-path-dots button.is-active {
+  background: #e8a838;
+  width: 18px;
+  border-radius: 999px;
+}
+.impact-path-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.impact-path-actions button {
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c9cedb;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.impact-path-actions button.is-main {
+  border-color: rgba(232, 168, 56, 0.5);
+  background: rgba(232, 168, 56, 0.14);
+  color: #e8a838;
+}
+.impact-path-actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (max-width: 560px) {
+  .impact-step-diff {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+.impact-path-actions {
+  align-items: center;
+}
+.impact-path-tree-link {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: #8fc1ea;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.impact-path-tree-link:hover {
+  color: #cfe4f7;
+  text-decoration: underline;
+}
