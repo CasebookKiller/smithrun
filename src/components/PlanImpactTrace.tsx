@@ -4,7 +4,11 @@
 // CTL/ATL/TSB → прогноз к старту → готовность. Показывает «было» (план
 // модели) и «стало» (сценарий) на одних осях.
 
-import type { PlanImpactPoint, PlanImpactResponse } from '../api';
+import type {
+  PlanImpactPoint,
+  PlanImpactResponse,
+  ReadinessTracePart,
+} from '../api';
 import { fmtTarget } from '../lib/format';
 
 function fmtNum(value: number | null | undefined, digits = 1): string {
@@ -321,6 +325,342 @@ function LineChart({
   );
 }
 
+function FreshnessDecayChart({
+  actualAge,
+  planAge,
+}: {
+  actualAge: number | null;
+  planAge: number | null;
+}) {
+  const width = 640;
+  const height = 156;
+  const pad = { top: 18, right: 16, bottom: 24, left: 34 };
+  const maxAge = Math.min(
+    365,
+    Math.max(120, (actualAge ?? 0) + 14, (planAge ?? 0) + 14)
+  );
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const x = (days: number) => pad.left + (days / maxAge) * innerW;
+  const y = (value: number) => pad.top + (1 - value) * innerH;
+  const taus: Array<{ tau: number; color: string; label: string }> = [
+    { tau: 35, color: '#e8a838', label: '35 дн' },
+    { tau: 90, color: '#6aa9e0', label: '90 дн' },
+    { tau: 220, color: '#8b93a7', label: '220 дн' },
+  ];
+  const curve = (tau: number) => {
+    const step = Math.max(1, Math.floor(maxAge / 110));
+    const points: string[] = [];
+    for (let d = 0; d <= maxAge; d += step) {
+      points.push(`${x(d).toFixed(1)},${y(Math.exp(-d / tau)).toFixed(1)}`);
+    }
+    points.push(`${x(maxAge).toFixed(1)},${y(Math.exp(-maxAge / tau)).toFixed(1)}`);
+    return points.join(' ');
+  };
+  const markers = [
+    actualAge != null
+      ? { age: actualAge, label: 'факт', color: '#9ba4b8' }
+      : null,
+    planAge != null ? { age: planAge, label: 'план', color: '#e8a838' } : null,
+  ].filter((item): item is { age: number; label: string; color: string } =>
+    Boolean(item)
+  );
+  return (
+    <div className="impact-decay">
+      <div className="impact-decay-legend">
+        {taus.map((item) => (
+          <span key={item.tau}>
+            <i style={{ background: item.color }} /> τ {item.label}
+          </span>
+        ))}
+        <span className="impact-decay-axis-note">
+          вес от давности результата · 0–{maxAge} дн
+        </span>
+      </div>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Затухание свежести результата по шкалам 35, 90 и 220 дней"
+      >
+        {[0, 0.5, 1].map((tick) => (
+          <g key={tick}>
+            <line
+              x1={pad.left}
+              x2={width - pad.right}
+              y1={y(tick)}
+              y2={y(tick)}
+              stroke="rgba(255,255,255,.07)"
+            />
+            <text
+              x={pad.left - 6}
+              y={y(tick) + 3}
+              textAnchor="end"
+              fontSize="9"
+              fill="#8b93a7"
+            >
+              {Math.round(tick * 100)}%
+            </text>
+          </g>
+        ))}
+        {markers.map((marker) => {
+          const mx = x(Math.min(marker.age, maxAge));
+          const anchor = mx > width - pad.right - 34 ? 'end' : 'start';
+          return (
+            <g key={marker.label}>
+              <line
+                x1={mx}
+                x2={mx}
+                y1={pad.top}
+                y2={height - pad.bottom}
+                stroke={marker.color}
+                strokeDasharray="3 3"
+                opacity="0.75"
+              />
+              <text
+                x={mx + (anchor === 'end' ? -4 : 4)}
+                y={pad.top - 5}
+                fontSize="9"
+                textAnchor={anchor}
+                fill={marker.color}
+              >
+                {marker.label} · {marker.age} дн
+              </text>
+              {taus.map((item) => (
+                <circle
+                  key={item.tau}
+                  cx={mx}
+                  cy={y(Math.exp(-marker.age / item.tau))}
+                  r="3"
+                  fill={item.color}
+                  stroke="rgba(15,19,27,.9)"
+                  strokeWidth="1"
+                />
+              ))}
+            </g>
+          );
+        })}
+        {taus.map((item) => (
+          <polyline
+            key={item.tau}
+            points={curve(item.tau)}
+            fill="none"
+            stroke={item.color}
+            strokeWidth={item.tau === 35 ? 2 : 1.4}
+            strokeDasharray={item.tau === 220 ? '4 3' : undefined}
+          />
+        ))}
+        <text x={pad.left} y={height - 7} fontSize="9" fill="#8b93a7">
+          0 дн
+        </text>
+        <text
+          x={width - pad.right}
+          y={height - 7}
+          fontSize="9"
+          textAnchor="end"
+          fill="#8b93a7"
+        >
+          {maxAge} дн до старта
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+function WeeklyLoadBars({
+  impact,
+  todayIso,
+}: {
+  impact: PlanImpactResponse;
+  todayIso: string;
+}) {
+  const baseByDate = new Map(
+    impact.baseline.series.map((point) => [point.date, point.load])
+  );
+  const future = impact.scenario.series.filter(
+    (point) => point.date > todayIso
+  );
+  if (future.length === 0) return null;
+  const weeks: Array<{
+    start: string;
+    base: number;
+    scenario: number;
+  }> = [];
+  for (let i = 0; i < future.length; i += 7) {
+    const chunk = future.slice(i, i + 7);
+    const scenario = chunk.reduce((sum, point) => sum + point.load, 0);
+    const base = chunk.reduce(
+      (sum, point) => sum + (baseByDate.get(point.date) ?? point.load),
+      0
+    );
+    if (base === 0 && scenario === 0) continue;
+    weeks.push({
+      start: chunk[0].date,
+      base,
+      scenario,
+    });
+  }
+  if (weeks.length === 0) return null;
+  const max = Math.max(1, ...weeks.map((w) => Math.max(w.base, w.scenario)));
+  return (
+    <div className="impact-weekly-load">
+      <div className="impact-chart-legend">
+        <span>
+          <i style={{ background: '#596273' }} /> недельная нагрузка · план
+          модели
+        </span>
+        <span>
+          <i style={{ background: '#e8a838' }} /> сценарий
+        </span>
+      </div>
+      <div className="impact-weekly-bars">
+        {weeks.map((week, index) => (
+          <div
+            className="impact-weekly-col"
+            key={week.start}
+            title={`${shortDate(week.start)}: модель ${Math.round(
+              week.base
+            )} HRSS, сценарий ${Math.round(week.scenario)} HRSS`}
+          >
+            <div className="impact-weekly-pair">
+              <i
+                className="is-base"
+                style={{ height: `${Math.max(2, (week.base / max) * 100)}%` }}
+              />
+              <i
+                className="is-scenario"
+                style={{
+                  height: `${Math.max(2, (week.scenario / max) * 100)}%`,
+                }}
+              />
+            </div>
+            {index % 4 === 0 && <small>{shortDate(week.start)}</small>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const READINESS_COLORS: Record<string, string> = {
+  long: '#6aa9e0',
+  volume: '#8ed08e',
+  regularity: '#b078df',
+  target: '#e8a838',
+};
+
+function ReadinessComposition({
+  parts,
+}: {
+  parts: ReadinessTracePart[];
+}) {
+  const visible = parts.filter((part) => part.contribution != null);
+  if (visible.length === 0) return null;
+  return (
+    <div className="impact-ready-chart">
+      <div className="impact-ready-track">
+        {visible.map((part) => (
+          <i
+            key={part.key}
+            style={{
+              width: `${Math.max(
+                0,
+                Math.min(100, Number(part.contribution ?? 0))
+              )}%`,
+              background: READINESS_COLORS[part.key] ?? '#8b93a7',
+            }}
+            title={`${part.label}: ${fmtNum(part.contribution)} (вес ${part.weight}%)`}
+          />
+        ))}
+      </div>
+      <div className="impact-ready-legend">
+        {visible.map((part) => (
+          <span key={part.key}>
+            <i
+              style={{
+                background: READINESS_COLORS[part.key] ?? '#8b93a7',
+              }}
+            />
+            {part.label} <b>{fmtNum(part.contribution)}</b>
+            <small>{part.weight}%</small>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ForecastBars({ impact }: { impact: PlanImpactResponse }) {
+  const rows = [
+    {
+      key: 'current',
+      label: 'Сейчас',
+      value: impact.forecast.baseline.currentSec,
+      color: '#8b93a7',
+    },
+    {
+      key: 'noPlan',
+      label: 'Без плана',
+      value: impact.forecast.scenario.noPlanSec,
+      color: '#6aa9e0',
+    },
+    {
+      key: 'model',
+      label: 'План модели',
+      value: impact.forecast.baseline.modelPlanSec,
+      color: '#7ec98f',
+    },
+    {
+      key: 'manual',
+      label: 'Сценарий',
+      value: impact.forecast.scenario.manualSec,
+      color: '#e8a838',
+      main: true,
+    },
+    {
+      key: 'target',
+      label: 'Цель',
+      value: impact.race.targetTimeSec,
+      color: 'rgba(232, 168, 56, 0.14)',
+      outline: true,
+    },
+  ].filter(
+    (row): row is typeof row & { value: number } => row.value != null
+  );
+  if (rows.length < 2) return null;
+  const max = Math.max(...rows.map((row) => row.value));
+  return (
+    <div className="impact-forecast-bars">
+      <div className="impact-chart-legend">
+        <span>время на дистанции · меньше — быстрее</span>
+      </div>
+      <div className="impact-forecast-plot">
+        {rows.map((row) => (
+          <div
+            className={`impact-forecast-bar-row${row.main ? ' is-main' : ''}`}
+            key={row.key}
+          >
+            <span>{row.label}</span>
+            <div className="impact-forecast-track">
+              <i
+                style={{
+                  width: `${Math.max(2, (row.value / max) * 100)}%`,
+                  background: row.color,
+                  borderStyle: row.outline ? 'dashed' : undefined,
+                  borderWidth: row.outline ? '1px' : undefined,
+                  borderColor: row.outline
+                    ? 'rgba(232, 168, 56, 0.6)'
+                    : undefined,
+                }}
+              />
+            </div>
+            <b>{fmtClock(row.value)}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ReadinessCompare({
   impact,
 }: {
@@ -423,6 +763,9 @@ function ReadinessCompare({
           </div>
         );
       })()}
+      <ReadinessComposition
+        parts={scenParts.length > 0 ? scenParts : baseParts}
+      />
       <div className="impact-readiness-rows">
         {keys.map((key) => {
           const base = baseParts.find((part) => part.key === key);
@@ -640,6 +983,7 @@ export default function PlanImpactTrace({
             {fmtNum(impact.scenario.totals.totalLoad, 0)} HRSS
           </span>
         </div>
+        <WeeklyLoadBars impact={impact} todayIso={todayIso} />
       </div>
 
       <div className="impact-connector" aria-hidden="true" />
@@ -751,28 +1095,6 @@ export default function PlanImpactTrace({
               <strong>
                 {weightRange(30)} веса · {weightRange(90)}
               </strong>
-              <div className="impact-formula-examples">
-                {actualWeight && (
-                  <span className="is-fact">
-                    <b>Факт</b>
-                    последняя пробежка {shortDate(todayIso)} · за{' '}
-                    {actualWeight.age} дн до старта →{' '}
-                    {actualWeight.range} веса
-                  </span>
-                )}
-                {planExample && planWeight && (
-                  <span className="is-plan">
-                    <b>План</b>
-                    {planExample.type === 'long'
-                      ? 'длинная'
-                      : planExample.type === 'race'
-                        ? 'старт'
-                        : 'качественная'}{' '}
-                    {shortDate(planExample.date)} · за {planWeight.age} дн до
-                    старта → {planWeight.range} веса
-                  </span>
-                )}
-              </div>
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>
@@ -846,6 +1168,36 @@ export default function PlanImpactTrace({
               )}
             </div>
           </div>
+          <div className="impact-freshness-block">
+            <div className="impact-freshness-info">
+              <div className="impact-formula-examples">
+                {actualWeight && (
+                  <span className="is-fact">
+                    <b>Факт</b>
+                    последняя пробежка {shortDate(todayIso)} · за{' '}
+                    {actualWeight.age} дн до старта →{' '}
+                    {actualWeight.range} веса
+                  </span>
+                )}
+                {planExample && planWeight && (
+                  <span className="is-plan">
+                    <b>План</b>
+                    {planExample.type === 'long'
+                      ? 'длинная'
+                      : planExample.type === 'race'
+                        ? 'старт'
+                        : 'качественная'}{' '}
+                    {shortDate(planExample.date)} · за {planWeight.age} дн до
+                    старта → {planWeight.range} веса
+                  </span>
+                )}
+              </div>
+            </div>
+            <FreshnessDecayChart
+              actualAge={actualWeight?.age ?? null}
+              planAge={planWeight?.age ?? null}
+            />
+          </div>
           <div className="impact-formula-note">
             <code>
               CTL = EMA(HRSS, 42 дн) · ATL = EMA(HRSS, 7 дн) · TSB = CTL − ATL
@@ -871,6 +1223,7 @@ export default function PlanImpactTrace({
             </span>
           </div>
         </div>
+        <ForecastBars impact={impact} />
         <div className="scenario-forecasts impact-forecasts">
           <div>
             <span>Сейчас</span>

@@ -33543,3 +33543,211 @@ button.ht-day:hover {
   font-size: 0.62em;
   line-height: 0;
 }
+
+/* Графики цепочки расчёта */
+.impact-weekly-load {
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.55rem 0.35rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(8, 11, 16, 0.35);
+}
+.impact-weekly-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 96px;
+  padding-top: 2px;
+  overflow: hidden;
+}
+.impact-weekly-col {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.impact-weekly-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 78px;
+}
+.impact-weekly-pair i {
+  display: block;
+  width: 44%;
+  max-width: 8px;
+  border-radius: 2px 2px 0 0;
+}
+.impact-weekly-pair i.is-base {
+  background: #596273;
+}
+.impact-weekly-pair i.is-scenario {
+  background: #e8a838;
+}
+.impact-weekly-col small {
+  font-size: 8px;
+  color: #8b93a7;
+  white-space: nowrap;
+}
+.impact-freshness-block {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.022);
+}
+.impact-freshness-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  justify-content: center;
+}
+.impact-freshness-info .impact-formula-examples {
+  margin-top: 0;
+}
+.impact-decay {
+  min-width: 0;
+  padding: 0.35rem 0.45rem 0.2rem;
+  border-radius: 8px;
+  background: rgba(8, 11, 16, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+}
+.impact-decay-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.6rem;
+  color: #8b93a7;
+}
+.impact-decay-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.impact-decay-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+}
+.impact-decay-legend .impact-decay-axis-note {
+  margin-left: auto;
+  opacity: 0.8;
+}
+.impact-decay svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+}
+.impact-ready-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-bottom: 0.1rem;
+}
+.impact-ready-track {
+  display: flex;
+  height: 14px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.impact-ready-track i {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+}
+.impact-ready-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.65rem;
+  font-size: 0.62rem;
+  color: #b9c0ce;
+  font-variant-numeric: tabular-nums;
+}
+.impact-ready-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+.impact-ready-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.impact-ready-legend b {
+  color: #e7e9ee;
+}
+.impact-ready-legend small {
+  font-size: 0.58rem;
+  color: #8b93a7;
+}
+.impact-forecast-bars {
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(8, 11, 16, 0.35);
+}
+.impact-forecast-bars .impact-chart-legend {
+  margin-bottom: 0.25rem;
+}
+.impact-forecast-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.impact-forecast-bar-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.66rem;
+  color: #b9c0ce;
+}
+.impact-forecast-bar-row > span {
+  white-space: nowrap;
+}
+.impact-forecast-track {
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.055);
+  overflow: hidden;
+}
+.impact-forecast-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.impact-forecast-bar-row b {
+  text-align: right;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: #e7e9ee;
+}
+.impact-forecast-bar-row.is-main {
+  color: #e8a838;
+}
+.impact-forecast-bar-row.is-main b {
+  color: #e8a838;
+}
+@media (max-width: 760px) {
+  .impact-freshness-block {
+    grid-template-columns: 1fr;
+  }
+}
