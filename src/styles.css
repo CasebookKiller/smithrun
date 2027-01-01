@@ -34406,3 +34406,82 @@ button.ht-day:hover {
 .plan-week-overview .plan-overview-legend i.is-actual {
   background: linear-gradient(180deg, #ffd27a 0%, #e8a838 100%);
 }
+
+/* Что если: расширенный блок */
+.scenario-quick-card:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.scenario-quick-card.is-sick { --quick-color: #e0705a; }
+.scenario-quick-card.is-week { --quick-color: #9fb4ff; }
+.scenario-quick-card.is-deload { --quick-color: #8fc1ea; }
+.scenario-quick-card.is-pace { --quick-color: #b078df; }
+.scenario-quick-more {
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.02);
+}
+.scenario-quick-more > summary {
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+  font-size: 0.68rem;
+  color: #b9c0ce;
+}
+.scenario-quick-more[open] > summary {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.scenario-quick-grid.is-more {
+  padding: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.scenario-quick-effect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 168, 56, 0.22);
+  background: rgba(232, 168, 56, 0.06);
+  font-size: 0.66rem;
+  color: #8b93a7;
+}
+.scenario-quick-effect b {
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e7e9ee;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scenario-quick-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.scenario-quick-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c9cedb;
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scenario-quick-undo:hover:not(:disabled) {
+  border-color: rgba(232, 168, 56, 0.45);
+  color: #e8a838;
+}
+.scenario-quick-undo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

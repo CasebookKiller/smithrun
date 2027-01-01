@@ -33,6 +33,22 @@ function fmtDayRu(iso: string): string {
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 }
 
+function fmtSignedNumber(value: number | null | undefined, digits = 1): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  const abs = Math.abs(value).toLocaleString('ru-RU', {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  });
+  if (Math.abs(value) < 0.005) return '0';
+  return `${value > 0 ? '+' : '−'}${abs}`;
+}
+function fmtSignedTime(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  const rounded = Math.round(seconds);
+  if (rounded === 0) return '0';
+  return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
+}
+
 const DAYS: Array<{ key: DayKey; label: string }> = [
   { key: 'mon', label: 'Пн' },
   { key: 'tue', label: 'Вт' },
@@ -212,6 +228,14 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [versionBusy, setVersionBusy] = useState(false);
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
+  const [quickHistory, setQuickHistory] = useState<
+    Array<{
+      weeks: PlanWeek[];
+      paces: Record<string, number> | null;
+      selected: number;
+      label: string;
+    }>
+  >([]);
   const [editDay, setEditDay] = useState<DayKey | null>(null);
   const [editType, setEditType] = useState('rest');
   const [editKm, setEditKm] = useState(8);
@@ -661,10 +685,149 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     };
   };
 
-  const applyQuick = (kind: 'add5' | 'add10' | 'skip' | 'up4' | 'down4') => {
+  const pushQuickUndo = (label: string) => {
+    setQuickHistory((prev) =>
+      [...prev.slice(-4), { weeks, paces, selected, label }]
+    );
+  };
+
+  const undoQuick = () => {
+    const last = quickHistory[quickHistory.length - 1];
+    if (!last) return;
+    setWeeks(last.weeks);
+    setPaces(last.paces);
+    setSelected(last.selected);
+    setQuickHistory((prev) => prev.slice(0, -1));
+    setQuickNotice(`Отменена проба: ${last.label}`);
+  };
+
+  const applyQuick = (
+    kind:
+      | 'add5'
+      | 'add10'
+      | 'skip'
+      | 'up4'
+      | 'down4'
+      | 'loadWeek'
+      | 'skipWeek'
+      | 'sick5'
+      | 'slower'
+  ) => {
     setQuickNotice(null);
     const todayIso = new Date().toISOString().slice(0, 10);
     const tomorrow = addDays(todayIso, 1);
+    if (kind === 'slower') {
+      const base = paces ?? result?.paces ?? null;
+      if (!base || Object.keys(base).length === 0) {
+        setQuickNotice('Темпы ещё не рассчитаны — подождите пересчёт');
+        return;
+      }
+      const next = { ...base };
+      (
+        ['tempo', 'intervals', 'fartlek', 'progression', 'hills'] as const
+      ).forEach((key) => {
+        if (next[key]) {
+          next[key] = Math.round(Math.min(900, next[key] * 1.03));
+        }
+      });
+      pushQuickUndo('темпы качественных −3%');
+      setPaces(next);
+      setQuickNotice('Темпы качественных замедлены на 3% — прогноз осторожнее');
+      return;
+    }
+    if (kind === 'skipWeek' || kind === 'loadWeek') {
+      if (!selectedWeek || selectedWeek.endDate < todayIso) {
+        setQuickNotice('Выберите будущую неделю плана');
+        return;
+      }
+      if (kind === 'skipWeek') {
+        const sessions = (selectedWeek.sessions ?? []).filter(
+          (item) => item.type === 'race'
+        );
+        if (
+          sessions.length ===
+          (selectedWeek.sessions ?? []).length
+        ) {
+          setQuickNotice(`В неделе ${selectedWeek.week} нечего пропускать`);
+          return;
+        }
+        pushQuickUndo(`пропуск недели ${selectedWeek.week}`);
+        updateWeek(selected, (week) => recompute(week, sessions));
+        setQuickNotice(
+          `Пропущена неделя ${selectedWeek.week} (${fmtDayRu(
+            selectedWeek.startDate
+          )}—${fmtDayRu(selectedWeek.endDate)})`
+        );
+        return;
+      }
+      const eligible = (selectedWeek.sessions ?? []).filter(
+        (item) =>
+          item.type !== 'strength' &&
+          item.type !== 'race' &&
+          (item.km ?? 0) > 0
+      );
+      if (eligible.length === 0) {
+        setQuickNotice(`В неделе ${selectedWeek.week} нет объёма для разгрузки`);
+        return;
+      }
+      pushQuickUndo(`разгрузка недели ${selectedWeek.week} −30%`);
+      updateWeek(selected, (week) =>
+        recompute(
+          week,
+          (week.sessions ?? []).map((item) => {
+            if (
+              item.type === 'strength' ||
+              item.type === 'race' ||
+              !item.km
+            ) {
+              return item;
+            }
+            return {
+              ...item,
+              km: Math.max(1, Math.round(item.km * 0.7 * 2) / 2),
+            };
+          })
+        )
+      );
+      setQuickNotice(
+        `Разгрузка недели ${selectedWeek.week}: объём −30%`
+      );
+      return;
+    }
+    if (kind === 'sick5') {
+      const sickDays = new Set(
+        Array.from({ length: 5 }, (_, index) => addDays(tomorrow, index))
+      );
+      let removed = 0;
+      const nextWeeks = weeks.map((week) => {
+        const sessions = (week.sessions ?? []).filter((session) => {
+          if (session.type === 'race') return true;
+          const dayIndex = DAYS.findIndex((item) => item.key === session.day);
+          if (dayIndex < 0) return true;
+          const date = addDays(week.startDate, dayIndex);
+          const inSick = sickDays.has(date);
+          if (inSick) removed += 1;
+          return !inSick;
+        });
+        return removed > 0 ? recompute(week, sessions) : week;
+      });
+      if (removed === 0) {
+        setQuickNotice('В ближайшие 5 дней нет тренировок для пропуска');
+        return;
+      }
+      pushQuickUndo('болезнь 5 дней');
+      setWeeks(
+        weeks.map((week, index) => {
+          const original = week.sessions ?? [];
+          const kept = (nextWeeks[index].sessions ?? []).length;
+          return kept === original.length ? week : nextWeeks[index];
+        })
+      );
+      setQuickNotice(
+        `Болезнь 5 дней: убрано тренировок ${removed} с ${fmtDayRu(tomorrow)}`
+      );
+      return;
+    }
     if (kind === 'up4' || kind === 'down4') {
       const factor = kind === 'up4' ? 1.1 : 0.9;
       const indexes = weeks
@@ -675,6 +838,9 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
         setQuickNotice('Нет будущих недель для изменения');
         return;
       }
+      pushQuickUndo(
+        `${kind === 'up4' ? '+10%' : '−10%'} на ${indexes.length} нед.`
+      );
       setWeeks((prev) =>
         prev.map((week, index) => {
           if (!indexes.some((item) => item.index === index)) return week;
@@ -720,6 +886,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
         setQuickNotice('Завтра нет тренировки — пропускать нечего');
         return;
       }
+      pushQuickUndo(`пропуск ${fmtDayRu(tomorrow)}`);
       setDay(weekIndex, dayKey, null);
       setSelected(weekIndex);
       setQuickNotice(`Пропущена тренировка ${fmtDayRu(tomorrow)}`);
@@ -730,6 +897,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       setQuickNotice('Завтра силовая или старт — ручное изменение недоступно');
       return;
     }
+    pushQuickUndo(`+${delta} км на ${fmtDayRu(tomorrow)}`);
     if (existing && existing.km != null) {
       setDay(weekIndex, dayKey, { ...existing, km: existing.km + delta });
     } else {
@@ -915,6 +1083,75 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     );
   }
 
+  const todayIsoLocal = new Date().toISOString().slice(0, 10);
+  const tomorrowIsoLocal = addDays(todayIsoLocal, 1);
+  const tomorrowWeekIndex = weeks.findIndex(
+    (week) =>
+      tomorrowIsoLocal >= week.startDate && tomorrowIsoLocal <= week.endDate
+  );
+  const tomorrowWeek =
+    tomorrowWeekIndex >= 0 ? weeks[tomorrowWeekIndex] : undefined;
+  const tomorrowDayKey = tomorrowWeek
+    ? DAYS[
+        Math.round(
+          (Date.parse(`${tomorrowIsoLocal}T12:00:00Z`) -
+            Date.parse(`${tomorrowWeek.startDate}T12:00:00Z`)) /
+            86400_000
+        )
+      ]?.key
+    : undefined;
+  const tomorrowSession = tomorrowWeek?.sessions?.find(
+    (item) => item.day === tomorrowDayKey
+  );
+  const addBlocked =
+    tomorrowWeekIndex < 0 ||
+    tomorrowSession?.type === 'strength' ||
+    tomorrowSession?.type === 'race';
+  const addHint = addBlocked
+    ? tomorrowWeekIndex < 0
+      ? 'Завтра вне плана'
+      : `Завтра ${TYPE_LABELS[tomorrowSession?.type ?? ''] ?? 'тренировка'} — изменить нельзя`
+    : tomorrowSession && tomorrowSession.km != null
+      ? `Было ${tomorrowSession.km} км → станет ${
+          tomorrowSession.km + 5
+        } км`
+      : 'Завтра отдых → добавим лёгкую';
+  const skipBlocked = !tomorrowSession;
+  const skipHint = tomorrowSession
+    ? `Убрать: ${TYPE_LABELS[tomorrowSession.type] ?? tomorrowSession.type}${
+        tomorrowSession.km != null ? ` ${tomorrowSession.km} км` : ''
+      }`
+    : 'Завтра нет тренировки';
+  const hasFutureWeeks = futureIndexes.length > 0;
+  const selectedIsFuture = Boolean(selectedWeek && selectedWeek.endDate >= todayIsoLocal);
+  const selectedTrainings = (selectedWeek?.sessions ?? []).filter(
+    (item) => item.type !== 'race'
+  );
+  const selectedWeekLoadable = selectedTrainings.filter(
+    (item) =>
+      item.type !== 'strength' && item.type !== 'race' && (item.km ?? 0) > 0
+  );
+  const sickDaysSet = new Set(
+    Array.from({ length: 5 }, (_, index) =>
+      addDays(tomorrowIsoLocal, index)
+    )
+  );
+  const sickCount = weeks.reduce((count, week) => {
+    return (
+      count +
+      (week.sessions ?? []).filter((session) => {
+        if (session.type === 'strength' || session.type === 'race') return false;
+        const dayIndex = DAYS.findIndex((item) => item.key === session.day);
+        if (dayIndex < 0) return false;
+        return sickDaysSet.has(addDays(week.startDate, dayIndex));
+      }).length
+    );
+  }, 0);
+  const canSlowerPaces = Boolean(paces ?? result?.paces);
+  const hasProbeEffect = Boolean(
+    quickNotice || !matchesModel || quickHistory.length > 0
+  );
+
   const warningGroups = (() => {
     const raw = result?.warnings ?? [];
     const growthWeeks: number[] = [];
@@ -1005,6 +1242,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <button
                 type="button"
                 className="scenario-quick-card is-add"
+                disabled={addBlocked}
+                title={addHint}
                 onClick={() => applyQuick('add5')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1018,6 +1257,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <button
                 type="button"
                 className="scenario-quick-card is-add"
+                disabled={addBlocked}
+                title={addHint.replace('+5', '+10')}
                 onClick={() => applyQuick('add10')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1031,6 +1272,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <button
                 type="button"
                 className="scenario-quick-card is-skip"
+                disabled={skipBlocked}
+                title={skipHint}
                 onClick={() => applyQuick('skip')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1038,7 +1281,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
                 </span>
                 <span className="scenario-quick-card-text">
                   <b>Пропустить</b>
-                  <small>завтра · отдых</small>
+                  <small>{skipBlocked ? 'завтра отдых' : skipHint}</small>
                 </span>
               </button>
             </div>
@@ -1049,6 +1292,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <button
                 type="button"
                 className="scenario-quick-card is-up"
+                disabled={!hasFutureWeeks}
+                title="Увеличить объём будущих 4 недель на 10%"
                 onClick={() => applyQuick('up4')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1062,6 +1307,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <button
                 type="button"
                 className="scenario-quick-card is-down"
+                disabled={!hasFutureWeeks}
+                title="Уменьшить объём будущих 4 недель на 10%"
                 onClick={() => applyQuick('down4')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1074,6 +1321,146 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               </button>
             </div>
           </div>
+        </div>
+        <details className="scenario-quick-more">
+          <summary>
+            Ещё сценарии · болезнь, пропуск недели, разгрузка, темпы
+          </summary>
+          <div className="scenario-quick-grid is-more">
+            <button
+              type="button"
+              className="scenario-quick-card is-sick"
+              disabled={sickCount === 0}
+              title={
+                sickCount === 0
+                  ? 'В ближайшие 5 дней нет тренировок'
+                  : `Убрать тренировок: ${sickCount} с ${fmtDayRu(
+                      tomorrowIsoLocal
+                    )}`
+              }
+              onClick={() => applyQuick('sick5')}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="event_busy" size={16} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Болезнь 5 дн</b>
+                <small>пропуск тренировок</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="scenario-quick-card is-week"
+              disabled={!selectedIsFuture || selectedTrainings.length === 0}
+              title={
+                !selectedIsFuture
+                  ? 'Выберите будущую неделю в обзоре'
+                  : `Убрать тренировки недели ${selectedWeek?.week ?? ''}`
+              }
+              onClick={() => applyQuick('skipWeek')}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="calendar_month" size={16} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Пропустить неделю</b>
+                <small>
+                  {selectedIsFuture
+                    ? `неделя ${selectedWeek?.week ?? ''} · ${Math.round(
+                        selectedWeek ? weekVolume(selectedWeek) : 0
+                      )} км`
+                    : 'выберите будущую неделю'}
+                </small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="scenario-quick-card is-deload"
+              disabled={!selectedIsFuture || selectedWeekLoadable.length === 0}
+              title={
+                !selectedIsFuture
+                  ? 'Выберите будущую неделю в обзоре'
+                  : `Уменьшить объём недели ${selectedWeek?.week ?? ''} на 30%`
+              }
+              onClick={() => applyQuick('loadWeek')}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="trending_down" size={17} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Разгрузка −30%</b>
+                <small>выбранная неделя</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="scenario-quick-card is-pace"
+              disabled={!canSlowerPaces}
+              title="Замедлить темп и интервалы на 3% — проверить, насколько прогноз зависит от темпов"
+              onClick={() => applyQuick('slower')}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="speed" size={17} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Темпы −3%</b>
+                <small>качественные медленнее</small>
+              </span>
+            </button>
+          </div>
+        </details>
+        {hasProbeEffect && (
+          <div className="scenario-quick-effect">
+            <span>Эффект пробы:</span>
+            {impact && !busy ? (
+              <>
+                <b>
+                  Δ HRSS{' '}
+                  {fmtSignedNumber(impact.delta.totalLoad, 0)}
+                </b>
+                <b>
+                  Δ CTL к старту{' '}
+                  {fmtSignedNumber(impact.delta.raceCtl, 2)}
+                </b>
+                <b>
+                  Δ T{' '}
+                  {fmtSignedTime(impact.forecast.deltaSec)}
+                </b>
+                <b>
+                  Δ готовность{' '}
+                  {impact.readiness.deltaScore != null
+                    ? fmtSignedNumber(impact.readiness.deltaScore, 1)
+                    : '—'}
+                </b>
+              </>
+            ) : (
+              <span>считаем…</span>
+            )}
+          </div>
+        )}
+        <div className="scenario-quick-footer">
+          <button
+            type="button"
+            className="scenario-quick-undo"
+            disabled={quickHistory.length === 0}
+            onClick={undoQuick}
+          >
+            <AppIcon name="undo" size={14} />
+            Отменить пробу
+            {quickHistory.length > 1 ? ` (${quickHistory.length})` : ''}
+          </button>
+          <Button
+            size="small"
+            outlined
+            className={!matchesSaved && !matchesModel ? 'scenario-save-dirty' : undefined}
+            disabled={versionBusy || matchesSaved}
+            onClick={() => void saveVersion()}
+          >
+            <AppIcon name="save" size={15} />
+            {savedVersion
+              ? `Сохранить версию (v${savedVersion + 1})`
+              : 'Сохранить версию'}
+          </Button>
         </div>
       </div>
 
