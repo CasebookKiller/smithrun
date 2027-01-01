@@ -242,59 +242,6 @@ function LineChart({
   );
 }
 
-function WeeklyLoadChart({ impact }: { impact: PlanImpactResponse }) {
-  const baseByDate = new Map(
-    impact.baseline.series.map((point) => [point.date, point])
-  );
-  const weeks: Array<{
-    label: string;
-    base: number;
-    scenario: number;
-  }> = [];
-  for (let i = 0; i < impact.scenario.series.length; i += 7) {
-    const chunk = impact.scenario.series.slice(i, i + 7);
-    if (chunk.length === 0) continue;
-    const base = chunk.reduce(
-      (sum, point) => sum + (baseByDate.get(point.date)?.load ?? point.load),
-      0
-    );
-    const scenario = chunk.reduce((sum, point) => sum + point.load, 0);
-    if (base === 0 && scenario === 0) continue;
-    weeks.push({
-      label: shortDate(chunk[0].date),
-      base: Math.round(base),
-      scenario: Math.round(scenario),
-    });
-  }
-  const max = Math.max(1, ...weeks.map((w) => Math.max(w.base, w.scenario)));
-  if (weeks.length === 0) return null;
-  return (
-    <div className="impact-load-chart">
-      <div className="impact-chart-legend">
-        <span><i style={{ background: '#8b93a7' }} /> недельная нагрузка · план модели</span>
-        <span><i style={{ background: '#e8a838' }} /> сценарий</span>
-      </div>
-      <div className="impact-bars">
-        {weeks.map((week, i) => (
-          <div className="impact-bar-group" key={i} title={`${week.label}: модель ${week.base}, сценарий ${week.scenario}`}>
-            <div className="impact-bar-pair">
-              <span
-                className="impact-bar is-base"
-                style={{ height: `${(week.base / max) * 100}%` }}
-              />
-              <span
-                className="impact-bar is-scenario"
-                style={{ height: `${(week.scenario / max) * 100}%` }}
-              />
-            </div>
-            {i % 2 === 0 && <small>{week.label}</small>}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function ReadinessCompare({
   impact,
 }: {
@@ -461,7 +408,6 @@ export default function PlanImpactTrace({
             <strong>{fmtNum(impact.scenario.totals.peakDayLoad, 0)}</strong>
           </span>
         </div>
-        <WeeklyLoadChart impact={impact} />
       </div>
 
       <div className="impact-step">

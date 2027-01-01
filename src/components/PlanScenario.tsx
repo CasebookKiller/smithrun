@@ -21,8 +21,11 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import PlanWeekStrip from './PlanWeekStrip';
+import PlanWeekOverview, {
+  type PlanOverviewWeekItem,
+} from './PlanWeekOverview';
 import PlanImpactTrace from './PlanImpactTrace';
-import { fmtTarget } from '../lib/format';
+import { fmtShort, fmtTarget } from '../lib/format';
 
 const DAYS: Array<{ key: DayKey; label: string }> = [
   { key: 'mon', label: 'Пн' },
@@ -196,163 +199,6 @@ function fmtDelta(seconds: number | null): string {
   const rounded = Math.round(seconds);
   if (rounded === 0) return '0';
   return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
-}
-
-function ScenarioForecastChart({ result }: { result: PlanScenarioResult | null }) {
-  const rows = useMemo(() => {
-    const items = [
-      { key: 'current', label: 'Сейчас', color: '#8b93a7', seconds: result?.current?.seconds },
-      { key: 'noPlan', label: 'Без плана', color: '#6aa9e0', seconds: result?.noPlan?.seconds },
-      { key: 'modelPlan', label: 'План модели', color: '#7ec98f', seconds: result?.modelPlan?.seconds },
-      { key: 'manual', label: 'Сценарий', color: '#e8a838', seconds: result?.manual?.seconds },
-    ].filter((item): item is typeof item & { seconds: number } => item.seconds != null);
-    if (items.length < 2) return null;
-    const values = items.map((item) => item.seconds);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    return { items, min, max };
-  }, [result]);
-
-  if (!rows) return null;
-  const width = 640;
-  const rowH = 34;
-  const top = 16;
-  const left = 96;
-  const right = width - 74;
-  const height = top + rows.items.length * rowH + 22;
-  const pad = Math.max(45, (rows.max - rows.min) * 0.12);
-  const lo = rows.min - pad;
-  const hi = rows.max + pad;
-  const x = (seconds: number) => left + ((seconds - lo) / (hi - lo)) * (right - left);
-
-  return (
-    <div className="scenario-chart scenario-forecast-chart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Сравнение прогнозов на дату старта">
-        <line x1={left} y1={top + rows.items.length * rowH - 12} x2={right} y2={top + rows.items.length * rowH - 12} stroke="rgba(255,255,255,0.1)" />
-        {rows.items.map((item, index) => {
-          const y = top + index * rowH + 10;
-          const cx = x(item.seconds);
-          return (
-            <g key={item.key}>
-              <text x={left - 10} y={y + 4} textAnchor="end" className="scenario-axis" fill="#c9cedb">
-                {item.label}
-              </text>
-              <line x1={left} y1={y} x2={right} y2={y} stroke="rgba(255,255,255,0.06)" />
-              <circle cx={cx} cy={y} r={5} fill={item.color} />
-              <text x={cx + 10} y={y + 4} className="scenario-axis" fill="#e7e9ee">
-                {fmtTarget(item.seconds)}
-              </text>
-            </g>
-          );
-        })}
-        <text x={left} y={height - 4} className="scenario-axis">← быстрее</text>
-        <text x={right} y={height - 4} textAnchor="end" className="scenario-axis">медленнее →</text>
-      </svg>
-    </div>
-  );
-}
-
-function ScenarioChart({
-  weeks,
-  modelWeeks,
-}: {
-  weeks: PlanWeek[];
-  modelWeeks: PlanWeek[];
-}) {
-  const series = useMemo(() => {
-    const volumes = weeks.map(weekVolume);
-    const longs = weeks.map(weekLong);
-    const model = modelWeeks.map(weekVolume);
-    const max = Math.max(10, ...volumes, ...model) * 1.08;
-    return { volumes, longs, model, max };
-  }, [weeks, modelWeeks]);
-
-  const width = 640;
-  const height = 200;
-  const left = 28;
-  const bottom = 158;
-  const chartW = width - left - 12;
-  const chartH = 118;
-  const step = series.volumes.length > 0 ? chartW / series.volumes.length : chartW;
-  const barW = Math.max(4, Math.min(18, step * 0.55));
-
-  const point = (value: number, index: number) => {
-    const x = left + step * index + step / 2;
-    const y = bottom - (value / series.max) * chartH;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  };
-
-  return (
-    <div className="scenario-chart">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Объём и длинная по неделям">
-        <line x1={left} y1={bottom} x2={width - 12} y2={bottom} stroke="rgba(255,255,255,0.14)" />
-        <line x1={left} y1={bottom - chartH} x2={left} y2={bottom} stroke="rgba(255,255,255,0.14)" />
-        <text x={left - 6} y={bottom - chartH + 4} textAnchor="end" className="scenario-axis">
-          {Math.round(series.max)}
-        </text>
-        <text x={left - 6} y={bottom + 4} textAnchor="end" className="scenario-axis">
-          0
-        </text>
-        {weeks.map((week, index) => {
-          const value = series.volumes[index] ?? 0;
-          const h = (value / series.max) * chartH;
-          const x = left + step * index + (step - barW) / 2;
-          return (
-            <g key={`${week.week}-${index}`}>
-              <rect
-                x={x}
-                y={bottom - h}
-                width={barW}
-                height={Math.max(0, h)}
-                rx={2}
-                fill={PHASE_COLORS[week.phase] ?? '#4a6fa5'}
-                opacity={0.75}
-              />
-              {index % 4 === 0 && (
-                <text
-                  x={x + barW / 2}
-                  y={bottom + 15}
-                  textAnchor="middle"
-                  className="scenario-axis"
-                >
-                  {week.week}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {series.model.length > 1 && (
-          <polyline
-            points={series.model.map((value, index) => point(value, index)).join(' ')}
-            fill="none"
-            stroke="rgba(255,255,255,0.42)"
-            strokeWidth={1.5}
-            strokeDasharray="4 4"
-          />
-        )}
-        <polyline
-          points={series.longs.map((value, index) => point(value, index)).join(' ')}
-          fill="none"
-          stroke="#e8a838"
-          strokeWidth={2}
-        />
-        {series.longs.map((value, index) => (
-          <circle
-            key={`long-${index}`}
-            cx={left + step * index + step / 2}
-            cy={bottom - (value / series.max) * chartH}
-            r={2.4}
-            fill="#e8a838"
-          />
-        ))}
-      </svg>
-      <div className="scenario-legend">
-        <span><i className="scenario-dot scenario-dot--km" /> объём</span>
-        <span><i className="scenario-dot scenario-dot--long" /> длинная</span>
-        <span><i className="scenario-dot scenario-dot--model" /> план модели</span>
-      </div>
-    </div>
-  );
 }
 
 export default function PlanScenario() {
@@ -549,6 +395,33 @@ export default function PlanScenario() {
     .reverse()
     .find((index) => index < selected);
   const nextSelectable = selectableIndexes.find((index) => index > selected);
+  const modelWeeksByStart = new Map(
+    modelWeeks.map((week) => [week.startDate, week])
+  );
+  const toOverview = (
+    week: PlanWeek,
+    reference?: PlanWeek
+  ): PlanOverviewWeekItem => ({
+    week: week.week,
+    startDate: week.startDate,
+    endDate: week.endDate,
+    km: weekVolume(week),
+    phase: week.phase,
+    sessions: (week.sessions ?? []).map((item) => ({
+      day: item.day,
+      type: item.type,
+      km: item.km,
+    })),
+    changed:
+      reference != null &&
+      JSON.stringify(week.sessions ?? []) !==
+        JSON.stringify(reference.sessions ?? []),
+    past: week.endDate < today,
+  });
+  const overviewWeeks = weeks.map((week) =>
+    toOverview(week, modelWeeksByStart.get(week.startDate))
+  );
+  const overviewModelWeeks = modelWeeks.map((week) => toOverview(week));
 
   const changeType = (day: DayKey, type: string) => {
     if (type === 'rest') {
@@ -852,7 +725,7 @@ export default function PlanScenario() {
     setQuickNotice(`+${delta} км на ${tomorrow}`);
   };
 
-  const weeksEditor = (
+  const weeksEditor = selectedWeek ? (
     <>
       <PlanWeekStrip
         weeks={weeks.map((week) => ({
@@ -860,7 +733,7 @@ export default function PlanScenario() {
           startDate: week.startDate,
           km: Math.round(weekVolume(week)),
         }))}
-        selectedWeek={selectedWeek?.week ?? null}
+        selectedWeek={selectedWeek.week}
         onSelect={(weekNumber) => {
           const index = weeks.findIndex((week) => week.week === weekNumber);
           if (index >= 0) setSelected(index);
@@ -873,114 +746,146 @@ export default function PlanScenario() {
         ariaLabel="Недели ручного плана"
       />
 
-      {selectedWeek && (
-        <div className="scenario-editor">
-          <div className="scenario-editor-head">
-            <b>
-              Неделя {selectedWeek.week} · {PHASE_LABELS[selectedWeek.phase]}
-            </b>
-            <span>
-              {selectedWeek.startDate} — {selectedWeek.endDate}
-            </span>
-            <div className="scenario-week-nav">
-              <Button
-                size="small"
-                text
-                disabled={prevSelectable == null}
-                onClick={() => {
-                  if (prevSelectable != null) setSelected(prevSelectable);
+      {(() => {
+        const isCurrent = selectedWeek.week === weeks[currentWeekIndex]?.week;
+        const phaseColor = PHASE_COLORS[selectedWeek.phase] ?? '#4a6fa5';
+        const volume = weekVolume(selectedWeek);
+        const longKm = weekLong(selectedWeek);
+        const qualityCount = weekQuality(selectedWeek);
+        const changed =
+          JSON.stringify(selectedWeek.sessions ?? []) !==
+          JSON.stringify(
+            modelWeeksByStart.get(selectedWeek.startDate)?.sessions ?? []
+          );
+        return (
+          <section
+            className={`plan-week-block scenario-week${isCurrent ? ' is-current' : ''}`}
+            aria-label={`Неделя ${selectedWeek.week}`}
+          >
+            <div className="plan-week-head">
+              <div className="plan-week-title">
+                <span className="plan-week-name">
+                  Неделя {selectedWeek.week}
+                  {isCurrent && <em className="plan-week-now">сейчас</em>}
+                </span>
+                <span className="plan-week-dates">
+                  {fmtShort(selectedWeek.startDate)} —{' '}
+                  {fmtShort(selectedWeek.endDate)}
+                </span>
+              </div>
+              <span
+                className={`plan-week-phase is-${selectedWeek.phase}`}
+                style={{
+                  color: phaseColor,
+                  background: `${phaseColor}1c`,
+                  borderColor: `${phaseColor}55`,
                 }}
-                aria-label="Предыдущая неделя"
               >
-                ←
-              </Button>
-              <Button
-                size="small"
-                text
-                disabled={selected === currentWeekIndex}
-                onClick={() => setSelected(currentWeekIndex)}
-              >
-                Текущая
-              </Button>
-              <Button
-                size="small"
-                text
-                disabled={nextSelectable == null}
-                onClick={() => {
-                  if (nextSelectable != null) setSelected(nextSelectable);
-                }}
-                aria-label="Следующая неделя"
-              >
-                →
-              </Button>
+                {PHASE_LABELS[selectedWeek.phase] ?? selectedWeek.phase}
+              </span>
+              <span className="plan-week-total">
+                <span className="plan-week-km">
+                  {Math.round(volume)}
+                  <small>км</small>
+                </span>
+              </span>
             </div>
-          </div>
-          <div className="scenario-days-grid">
-            {DAYS.map((day, dayIndex) => {
-              const session = selectedWeek.sessions?.find(
-                (item) => item.day === day.key
-              );
-              const date = new Date(
-                Date.parse(`${selectedWeek.startDate}T12:00:00Z`) +
-                  dayIndex * 86400_000
-              ).toISOString().slice(0, 10);
-              const short = new Date(`${date}T12:00:00Z`).toLocaleDateString(
-                'ru-RU',
-                { day: 'numeric', month: 'short' }
-              );
-              return (
-                <button
-                  type="button"
-                  key={day.key}
-                  className={`scenario-day-card${session ? ' has-session' : ' is-rest'}${session?.type === 'quality' ? ' is-quality' : ''}${session?.type === 'long' ? ' is-long' : ''}${session?.type === 'race' ? ' is-race' : ''}`}
-                  onClick={() => openDayEditor(day.key)}
-                  aria-label={`Изменить тренировку: ${day.label}, ${short}`}
-                >
-                  <span className="scenario-day-card-head">
-                    <b>{day.label}</b>
-                    <small>{short}</small>
-                  </span>
-                  {session ? (
-                    <>
-                      <span className={`scenario-day-type type-${session.type}`}>
-                        {TYPE_LABELS[session.type] ?? session.type}
+            <div className="plan-week-metrics">
+              {longKm > 0 && (
+                <span className="is-pending">
+                  <AppIcon name="route" size={13} />
+                  Длинная {Math.round(longKm)} км
+                </span>
+              )}
+              {qualityCount > 0 && (
+                <span className="is-pending">
+                  <AppIcon name="bolt" size={13} />
+                  Качество {qualityCount}
+                </span>
+              )}
+              {changed && (
+                <span className="scenario-week-changed">
+                  <AppIcon name="edit" size={13} />
+                  изменено вручную
+                </span>
+              )}
+            </div>
+            <div className="plan-week-days">
+              {DAYS.map((day, dayIndex) => {
+                const session = selectedWeek.sessions?.find(
+                  (item) => item.day === day.key
+                );
+                const date = new Date(
+                  Date.parse(`${selectedWeek.startDate}T12:00:00Z`) +
+                    dayIndex * 86400_000
+                )
+                  .toISOString()
+                  .slice(0, 10);
+                const isToday = date === new Date().toISOString().slice(0, 10);
+                const type = session?.type ?? 'rest';
+                return (
+                  <button
+                    type="button"
+                    key={day.key}
+                    className={`plan-day scenario-plan-day type-${type}${
+                      isToday ? ' is-today' : ''
+                    }`}
+                    onClick={() => openDayEditor(day.key)}
+                    aria-label={`Изменить тренировку: ${day.label}, ${fmtShort(
+                      date
+                    )}`}
+                  >
+                    <span className="plan-day-content">
+                      <span className="plan-day-date">
+                        <b>{day.label}</b>
+                        <small>{fmtShort(date)}</small>
                       </span>
-                      <span className="scenario-day-value">
-                        {session.type === 'strength'
-                          ? 'силовая'
-                          : session.km != null
+                      <span className="plan-day-km">
+                        {session?.type === 'strength'
+                          ? '—'
+                          : session?.km != null
                             ? `${session.km.toLocaleString('ru-RU', {
                                 maximumFractionDigits: 1,
                               })} км`
                             : '—'}
                       </span>
-                      {session.type === 'quality' && session.label && (
-                        <em className="scenario-day-note">{session.label}</em>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="scenario-day-type">Отдых</span>
-                      <span className="scenario-day-value">—</span>
-                    </>
-                  )}
-                  <span className="scenario-day-edit">
-                    <AppIcon name="edit" size={14} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="scenario-week-summary">
-            объём {Math.round(weekVolume(selectedWeek))} км · длинная{' '}
-            {Math.round(weekLong(selectedWeek))} км · качественных{' '}
-            {weekQuality(selectedWeek)}
-          </div>
-        </div>
-      )}
-
+                      <span className="plan-day-desc">
+                        <span className="plan-day-title">
+                          {session
+                            ? TYPE_LABELS[session.type] ?? session.type
+                            : 'Отдых'}
+                          {session?.type === 'quality' && session.label && (
+                            <span className="plan-day-tag is-nutrition">
+                              {session.label}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <span className="scenario-plan-day-edit">
+                        <AppIcon name="edit" size={14} />
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="scenario-week-foot">
+              <span>Клик по дню — изменить тренировку</span>
+              {!isCurrent && (
+                <Button
+                  size="small"
+                  text
+                  onClick={() => setSelected(currentWeekIndex)}
+                >
+                  Текущая неделя
+                </Button>
+              )}
+            </div>
+          </section>
+        );
+      })()}
     </>
-  );
+  ) : null;
 
   if (!plan) {
     return (
@@ -1145,25 +1050,20 @@ export default function PlanScenario() {
         </div>
       )}
 
+      <PlanWeekOverview
+        weeks={overviewWeeks}
+        modelWeeks={overviewModelWeeks}
+        selectedWeek={selectedWeek?.week ?? null}
+        onSelect={(weekNumber) => {
+          const index = weeks.findIndex((week) => week.week === weekNumber);
+          if (index >= 0) setSelected(index);
+        }}
+      />
+
       {weeksEditor}
 
       <PlanImpactTrace impact={impact} />
 
-      <ScenarioForecastChart result={result} />
-
-      <div className="scenario-explain">
-        <b>Почему план не быстрее «сейчас»</b>
-        <span>
-          «Сейчас» — форма на сегодня. К дате старта фактические быстрые
-          пробежки стареют, а модель не добавляет прирост от объёма —
-          она пересчитывает форму по пробежкам. План удерживает форму:
-          {result?.noPlan && result?.modelPlan
-            ? ` без плана ${fmtTarget(result.noPlan.seconds)} → план ${fmtTarget(result.modelPlan.seconds)}.`
-            : ' сравнивайте план с «Без плана».'}
-        </span>
-      </div>
-
-      <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
 
       {paces && (
         <details className="scenario-paces-fold">
@@ -1252,6 +1152,7 @@ export default function PlanScenario() {
         <Button
           size="small"
           outlined
+          className={!matchesSaved && !matchesModel ? 'scenario-save-dirty' : undefined}
           disabled={versionBusy || matchesSaved}
           onClick={() => void saveVersion()}
         >
@@ -1269,8 +1170,8 @@ export default function PlanScenario() {
       </div>
 
       {versions.length > 0 && (
-        <div className="scenario-versions">
-          <div className="scenario-editor-head">
+        <details className="scenario-versions-fold">
+          <summary>
             <b>Версии ручного плана</b>
             <span>
               {versions.length}
@@ -1279,13 +1180,17 @@ export default function PlanScenario() {
                   size="small"
                   text
                   disabled={versionBusy}
-                  onClick={() => void deactivateManual()}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void deactivateManual();
+                  }}
                 >
                   Вернуть авто-план
                 </Button>
               )}
             </span>
-          </div>
+          </summary>
+          <div className="scenario-versions">
           {versions.slice(0, 10).map((item) => (
             <div
               className={`scenario-version-row${item.is_active ? ' is-active' : ''}`}
@@ -1333,7 +1238,8 @@ export default function PlanScenario() {
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        </details>
       )}
 
       <Dialog

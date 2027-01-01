@@ -32619,3 +32619,123 @@ button.ht-day:hover {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+.plan-week-overview .plan-overview-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+.plan-week-overview-bars {
+  display: grid;
+  gap: 4px;
+  align-items: end;
+  height: 120px;
+  padding-top: 6px;
+}
+.plan-week-overview-col {
+  position: relative;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.plan-week-overview-col.is-active { background: rgba(232, 168, 56, 0.08); border-radius: 4px; }
+.plan-week-overview-col.is-past { opacity: 0.38; cursor: not-allowed; }
+.plan-week-overview-pair {
+  display: flex; align-items: flex-end; gap: 2px; width: 100%; height: 100%; padding: 0 2px;
+}
+.plan-week-overview-pair i { flex: 1; display: block; min-height: 2px; border-radius: 3px 3px 0 0; }
+.plan-week-overview-pair i.is-model { background: rgba(255,255,255,.1); border: 1px dashed rgba(255,255,255,.35); }
+.plan-week-overview-col > em.is-changed {
+  position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 6px; height: 6px; border-radius: 50%; background: #e8a838;
+  box-shadow: 0 0 0 2px rgba(20,22,27,.9);
+}
+.plan-week-overview-days { display: grid; gap: 4px; margin-top: 4px; }
+.plan-week-overview-daycol { display: flex; flex-direction: column; gap: 1px; }
+.plan-week-overview-daycol i { display: block; height: 5px; border-radius: 1px; }
+.plan-week-overview .plan-overview-labels { display: grid; gap: 4px; margin-top: 2px; }
+.plan-week-overview .plan-overview-legend i.is-model { background: rgba(255,255,255,.14); border: 1px dashed rgba(255,255,255,.4); }
+.plan-week-overview .plan-overview-legend i.is-changed { background: #e8a838; border-radius: 50%; }
+
+/* Ручной редактор: неделя и дни в стиле авто-плана */
+.scenario-week .plan-week-head {
+  cursor: default;
+}
+.scenario-plan-day {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.scenario-plan-day:hover {
+  background: rgba(232, 168, 56, 0.06);
+}
+.scenario-plan-day:focus-visible {
+  outline: 2px solid #e8a838;
+  outline-offset: -2px;
+}
+.scenario-plan-day-edit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #8b93a7;
+}
+.scenario-plan-day:hover .scenario-plan-day-edit {
+  color: #e8a838;
+}
+.scenario-week-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.72rem;
+  color: #8b93a7;
+}
+.scenario-week-changed {
+  color: #e8a838;
+}
+.scenario-save-dirty {
+  border-color: rgba(232, 168, 56, 0.7) !important;
+  color: #e8a838 !important;
+}
+.scenario-versions-fold {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.scenario-versions-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: #e7e9ee;
+}
+.scenario-versions-fold > summary > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #8b93a7;
+}
+.scenario-versions-fold .scenario-versions {
+  padding: 0 0.7rem 0.55rem;
+}
