@@ -6550,6 +6550,7 @@ export interface GlobalPlan {
   mainRace: GlobalPlanRace;
   races: GlobalPlanRace[];
   weeks: GlobalPlanWeek[];
+  curve?: Array<{ week: number; date: string; projectedSec: number }>;
   peakKm: number;
   peakLongKm: number;
   projectedSec?: number;

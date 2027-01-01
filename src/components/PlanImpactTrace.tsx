@@ -663,6 +663,113 @@ function ForecastBars({ impact }: { impact: PlanImpactResponse }) {
   );
 }
 
+function SpeedScaleChart({
+  impact,
+  currentSec,
+}: {
+  impact: PlanImpactResponse;
+  currentSec: number | null;
+}) {
+  const ss = impact.speedSource;
+  if (!ss) return null;
+  const rows: Array<{
+    key: string;
+    label: string;
+    sub: string;
+    sec: number;
+    color: string;
+    main?: boolean;
+  }> = [];
+  const scaleColors: Record<number, string> = {
+    35: '#e8a838',
+    90: '#6aa9e0',
+    220: '#8b93a7',
+  };
+  ss.scales.forEach((scale) => {
+    rows.push({
+      key: `scale-${scale.tau}`,
+      label: `τ ${scale.tau}`,
+      sub:
+        scale.weight != null
+          ? `вес ${Math.round(scale.weight * 100)}%`
+          : '—',
+      sec: scale.predictedSec,
+      color: scaleColors[scale.tau] ?? '#6aa9e0',
+    });
+  });
+  if (ss.weightedSec != null) {
+    rows.push({
+      key: 'composite',
+      label: 'Композит',
+      sub: 'средневзвешенно по τ',
+      sec: ss.weightedSec,
+      color: '#6aa9e0',
+    });
+  }
+  if (ss.durabilityFloorSec != null) {
+    rows.push({
+      key: 'floor',
+      label: 'Выносливость',
+      sub: `42195 / (${fmtNum(ss.durability?.csMps ?? 0, 3)} × ${fmtNum(
+        ss.durability?.value ?? 0,
+        3
+      )})`,
+      sec: ss.durabilityFloorSec,
+      color: '#e8a838',
+    });
+  }
+  if (currentSec != null) {
+    rows.push({
+      key: 'result',
+      label: 'Итог t(D)',
+      sub: `${fmtPace(currentSec / impact.race.distanceKm)}/км`,
+      sec: currentSec,
+      color: '#f3c465',
+      main: true,
+    });
+  }
+  if (rows.length < 2) return null;
+  const maxSec = Math.max(...rows.map((row) => row.sec));
+  return (
+    <div className="impact-scale-chart">
+      <div className="impact-chart-legend">
+        <span>
+          время на {fmtNum(impact.race.distanceKm, 1)} км · меньше — быстрее
+        </span>
+      </div>
+      <div className="impact-scale-plot">
+        {rows.map((row) => (
+          <div
+            className={`impact-scale-row${row.main ? ' is-main' : ''}`}
+            key={row.key}
+          >
+            <span className="impact-scale-label">
+              {row.label}
+              <small>{row.sub}</small>
+            </span>
+            <div className="impact-scale-track">
+              <i
+                style={{
+                  width: `${Math.max(4, (row.sec / maxSec) * 100)}%`,
+                  background: row.color,
+                }}
+              />
+            </div>
+            <b>{fmtClock(row.sec)}</b>
+          </div>
+        ))}
+      </div>
+      <div className="impact-scale-result">
+        max({ss.weightedSec != null ? fmtClock(ss.weightedSec) : '—'};{' '}
+        {ss.durabilityFloorSec != null
+          ? fmtClock(ss.durabilityFloorSec)
+          : '—'}
+        ) → <b>{fmtClock(currentSec)}</b>
+      </div>
+    </div>
+  );
+}
+
 function ReadinessCompare({
   impact,
 }: {
@@ -1161,7 +1268,72 @@ export default function PlanImpactTrace({
             <span className="impact-step-diff">факт не меняется</span>
           )}
         </div>
-        <div className="impact-formula-grid is-three">
+        <div className="impact-metric-grid">
+          <MetricCard
+            label="Сейчас"
+            value={fmtClock(currentSec)}
+            note={
+              currentSec != null
+                ? `${fmtPace(currentSec / distanceKm)}/км · ${fmtNum(
+                    distanceKm,
+                    1
+                  )} км`
+                : undefined
+            }
+          />
+          <MetricCard
+            label="Композит скорости"
+            value={
+              impact.speedSource?.weightedSec != null
+                ? fmtClock(impact.speedSource.weightedSec)
+                : '—'
+            }
+            note="три шкалы τ до поправки"
+          />
+          <MetricCard
+            label="Выносливость"
+            value={
+              impact.speedSource?.durabilityFloorSec != null
+                ? fmtClock(impact.speedSource.durabilityFloorSec)
+                : '—'
+            }
+            note={
+              impact.speedSource?.durability
+                ? `CS ${fmtNum(
+                    impact.speedSource.durability.csMps,
+                    3
+                  )} × ${fmtNum(impact.speedSource.durability.value, 3)}`
+                : undefined
+            }
+          />
+          <MetricCard
+            label="Без плана"
+            value={fmtClock(noPlanSec)}
+            note={
+              noPlanSec != null && currentSec != null
+                ? `${fmtForecastDelta(noPlanSec - currentSec)} к сейчас`
+                : undefined
+            }
+          />
+        </div>
+        <div className="impact-step-formula">
+          <code>
+            w = e<sup>−возраст/τ</sup> × k → t(D) = A·D<sup>k</sup> → max(T(D),
+            42195 / (CS × доля))
+          </code>
+          <span>
+            факт {shortDate(todayIso)}
+            {actualWeight ? ` · ${actualWeight.age} дн → ${actualWeight.values}` : ''}
+            {planExample && planWeight
+              ? ` · план ${shortDate(planExample.date)} · ${planWeight.age} дн → ${planWeight.values}`
+              : ''}{' '}
+            · без плана {fmtClock(noPlanSec)} → с планом {fmtClock(manualSec)}
+          </span>
+        </div>
+        <details className="impact-step-more">
+          <summary>Формулы, исходные данные и параметры расчёта</summary>
+          <div className="impact-formula-grid is-three">
+
 <div className="impact-formula-card">
               <span>1 · Свежесть</span>
               <code>
@@ -1373,12 +1545,19 @@ export default function PlanImpactTrace({
               ? ` (${fmtForecastDelta(noPlanSec - currentSec)})`
               : ''}
           </span>
-        </div>
-        <div className="impact-freshness-block">
-          <FreshnessDecayChart
-            actualAge={actualWeight?.age ?? null}
-            planAge={planWeight?.age ?? null}
-          />
+          </div>
+        </details>
+        <div className="impact-step1-charts">
+          <div className="impact-step1-chart">
+            <div className="impact-chart-legend">
+              <span>свежесть: вес результата с возрастом</span>
+            </div>
+            <FreshnessDecayChart
+              actualAge={actualWeight?.age ?? null}
+              planAge={planWeight?.age ?? null}
+            />
+          </div>
+          <SpeedScaleChart impact={impact} currentSec={currentSec} />
         </div>
       </div>
 

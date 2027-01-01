@@ -21,6 +21,7 @@ import {
 } from '../api';
 import AppIcon from './AppIcon';
 import PlanWeekStrip from './PlanWeekStrip';
+import PlanJourney from './PlanJourney';
 import PlanWeekOverview, {
   type PlanOverviewWeekItem,
 } from './PlanWeekOverview';
@@ -1040,6 +1041,13 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
         </div>
       </div>
 
+      <PlanJourney
+        plan={plan}
+        weeks={weeks}
+        modelWeeks={modelWeeks}
+        selected={selected}
+        onSelect={setSelected}
+      />
       <PlanWeekOverview
         weeks={overviewWeeks}
         modelWeeks={overviewModelWeeks}

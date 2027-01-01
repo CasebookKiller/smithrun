@@ -438,6 +438,12 @@ function AnalysisTestSection({
       hint: 'главное о форме',
     },
     {
+      key: 'tree',
+      label: 'Дерево показателей',
+      icon: 'science',
+      hint: 'как считается прогноз и готовность',
+    },
+    {
       key: 'load',
       label: 'Нагрузка',
       icon: 'battery_charging_full',
@@ -460,12 +466,6 @@ function AnalysisTestSection({
       label: 'Итоги',
       icon: 'bar_chart',
       hint: 'объёмы и сравнение',
-    },
-    {
-      key: 'tree',
-      label: 'Дерево показателей',
-      icon: 'science',
-      hint: 'как считается прогноз и готовность',
     },
   ];
 
