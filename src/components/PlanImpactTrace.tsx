@@ -864,6 +864,12 @@ export default function PlanImpactTrace({
     exactManualGainPct != null
       ? Math.round((exactManualGainPct / 100) * 10000) / 10000
       : null;
+  const scenarioVsModelSec =
+    manualSec != null && modelSec != null ? manualSec - modelSec : null;
+  const goalDeltaSec =
+    manualSec != null && raceTargetSec != null
+      ? manualSec - raceTargetSec
+      : null;
   const sumKm = (
     sessions: Array<{ type: string; km: number }>
   ) => sessions.reduce((sum, item) => sum + (Number(item.km) || 0), 0);
@@ -1070,6 +1076,106 @@ export default function PlanImpactTrace({
             <b>Форма → прогноз к старту</b>
             <small>из свежих пробежек и выносливости</small>
           </div>
+        </div>
+        <div className="impact-time-trace">
+          <div className="impact-time-trace-head">
+            <b>
+              Как получилось{' '}
+              {manualSec != null ? fmtClock(manualSec) : '—'}
+            </b>
+            <span>расчёт по шагам · факт + план</span>
+          </div>
+          <div className="impact-time-step">
+            <span className="impact-time-num">1</span>
+            <div className="impact-time-copy">
+              <b>Факт на сегодня</b>
+              <small>
+                текущая форма
+                {currentSec != null
+                  ? `: ${fmtPace(currentSec / distanceKm)}/км × ${fmtNum(
+                      distanceKm,
+                      1
+                    )} км`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(currentSec)}</strong>
+          </div>
+          <div className="impact-time-step is-muted">
+            <span className="impact-time-num">2</span>
+            <div className="impact-time-copy">
+              <b>Без плана к старту</b>
+              <small>
+                если не тренироваться, старые результаты стареют
+                {currentSec != null && noPlanSec != null
+                  ? `: ${fmtForecastDelta(noPlanSec - currentSec)}`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(noPlanSec)}</strong>
+          </div>
+          <div className="impact-time-step">
+            <span className="impact-time-num">3</span>
+            <div className="impact-time-copy">
+              <b>Вклад плана</b>
+              <small>
+                G = min(10%, G₀{' '}
+                {exactModelGainPct != null
+                  ? `${fmtNum(exactModelGainPct, 2)}%`
+                  : '—'}{' '}
+                + поправки) · ΔV {signed(deltaVolumeKm, 1)} км · ΔQ{' '}
+                {signed(deltaQuality, 0)} · ΔL {signed(deltaLongKm, 1)} км
+              </small>
+            </div>
+            <strong>
+              {exactManualGainPct != null
+                ? `−${fmtNum(exactManualGainPct, 2)}%`
+                : '—'}
+            </strong>
+          </div>
+          <div className="impact-time-step is-main">
+            <span className="impact-time-num">4</span>
+            <div className="impact-time-copy">
+              <b>Прогноз по сценарию</b>
+              <small>
+                {currentSec != null && gainFraction != null
+                  ? `${fmtClock(currentSec)} × (1 − ${gainFraction.toLocaleString(
+                      'ru-RU',
+                      { maximumFractionDigits: 4 }
+                    )})`
+                  : '—'}
+                {scenarioVsModelSec != null
+                  ? Math.round(scenarioVsModelSec) === 0
+                    ? ' · совпадает с планом модели'
+                    : ` · ${fmtForecastDelta(
+                        scenarioVsModelSec
+                      )} к плану модели`
+                  : ''}
+              </small>
+            </div>
+            <strong>{fmtClock(manualSec)}</strong>
+          </div>
+          {raceTargetSec != null && (
+            <div className="impact-time-step">
+              <span className="impact-time-num">5</span>
+              <div className="impact-time-copy">
+                <b>Цель</b>
+                <small>
+                  {goalDeltaSec != null && goalDeltaSec > 0
+                    ? `до цели не хватает ${fmtForecastDelta(goalDeltaSec)}`
+                    : goalDeltaSec != null && goalDeltaSec < 0
+                      ? `быстрее цели на ${fmtForecastDelta(-goalDeltaSec)}`
+                      : 'цель достигнута'}
+                </small>
+              </div>
+              <strong>
+                {fmtClock(raceTargetSec)}
+                {goalDeltaSec != null && (
+                  <em>{fmtForecastDelta(goalDeltaSec)}</em>
+                )}
+              </strong>
+            </div>
+          )}
         </div>
         <div className="impact-formula-board">
           <div className="impact-formula-board-head">

@@ -33751,3 +33751,106 @@ button.ht-day:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Расчёт времени по шагам */
+.impact-time-trace {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-bottom: 0.6rem;
+}
+.impact-time-trace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  padding: 0 0.1rem 0.1rem;
+}
+.impact-time-trace-head b {
+  font-size: 0.8rem;
+  color: #eef0f5;
+}
+.impact-time-trace-head span {
+  font-size: 0.63rem;
+  color: #8b93a7;
+}
+.impact-time-step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.025);
+}
+.impact-time-step.is-muted {
+  opacity: 0.78;
+}
+.impact-time-step.is-main {
+  border-color: rgba(232, 168, 56, 0.38);
+  background: rgba(232, 168, 56, 0.07);
+}
+.impact-time-num {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #14161b;
+  background: rgba(232, 168, 56, 0.85);
+}
+.impact-time-step.is-main .impact-time-num {
+  background: linear-gradient(145deg, #f3c465, #d9962b);
+}
+.impact-time-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+.impact-time-copy b {
+  font-size: 0.74rem;
+  color: #eef0f5;
+}
+.impact-time-copy small {
+  font-size: 0.63rem;
+  line-height: 1.35;
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+.impact-time-step > strong {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #e7e9ee;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.impact-time-step > strong em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #8b93a7;
+}
+.impact-time-step.is-main > strong {
+  color: #e8a838;
+}
+@media (max-width: 560px) {
+  .impact-time-step {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .impact-time-step > strong {
+    grid-column: 2;
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 0.4rem;
+  }
+}
