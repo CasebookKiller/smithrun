@@ -34561,3 +34561,23 @@ button.ht-day:hover {
 }
 .scenario-quick-card.is-long-boost { --quick-color: #7fc8a9; }
 .scenario-quick-card.is-quality-boost { --quick-color: #8fa8ff; }
+
+/* Удобство редактора: крупнее мелкие цели */
+.scenario-boost-chip {
+  min-height: 30px;
+  padding: 0.34rem 0.55rem;
+}
+.scenario-quick-undo {
+  min-height: 30px;
+}
+.impact-path-open {
+  min-height: 30px;
+}
+@media (pointer: coarse) {
+  .scenario-boost-chip,
+  .scenario-quick-undo,
+  .impact-path-open,
+  .mt-btn {
+    min-height: 38px;
+  }
+}

@@ -1261,12 +1261,14 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       <div className="prep-panel-body scenario-panel-body">
 
       <div className="account-hint">
-        {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
-        {raceDistance} км
+        <b>{plan.mainRace.name ?? 'Главный старт'}</b> · {plan.mainRace.date}{' '}
+        · {raceDistance} км
         {plan.mainRace.targetTimeSec
           ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
           : ''}
-        . План модели остаётся активным, а здесь можно собрать свой вариант и сравнить его на графиках.
+        . План модели остаётся активным; здесь можно собрать свой вариант и
+        сравнить его на графиках. Шаги ниже идут в порядке расчёта: факт →
+        скорость → план → нагрузка → форма → прогноз → готовность.
         {savedAt && (
           <>
             <br />
@@ -1302,7 +1304,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
           <span
             className={`scenario-quick-hint${quickNotice ? ' is-active' : ''}`}
           >
-            {quickNotice ?? 'пробный расчёт · план не сохраняется'}
+            {quickNotice ?? 'пробный расчёт · изменения не сохраняются сами'}
           </span>
         </div>
         <div className="scenario-quick-groups">

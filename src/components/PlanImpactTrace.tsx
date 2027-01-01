@@ -783,16 +783,10 @@ function PlanGainChart({
   ceilingPct,
   optimisticPct,
   expectedPct,
-  currentSec,
-  modelSec,
-  g0Fraction,
 }: {
   ceilingPct: number | null;
   optimisticPct: number | null;
   expectedPct: number | null;
-  currentSec: number | null;
-  modelSec: number | null;
-  g0Fraction: number | null;
 }) {
   const rows = [
     {
@@ -847,16 +841,7 @@ function PlanGainChart({
           </div>
         ))}
       </div>
-      <div className="impact-scale-result">
-        G₀ = 0,72 ×{' '}
-        {optimisticPct != null ? `${fmtNum(optimisticPct, 2)}%` : '—'} ={' '}
-        <b>{expectedPct != null ? `${fmtNum(expectedPct, 2)}%` : '—'}</b> ·
-        T_план = {fmtClock(currentSec)} × (1 −{' '}
-        {g0Fraction != null
-          ? g0Fraction.toLocaleString('ru-RU', { maximumFractionDigits: 4 })
-          : '—'}
-        ) = <b>{fmtClock(modelSec)}</b>
-      </div>
+
     </div>
   );
 }
@@ -1857,9 +1842,6 @@ export default function PlanImpactTrace({
           ceilingPct={g0Ceiling}
           optimisticPct={g0Optimistic}
           expectedPct={g0Pct}
-          currentSec={currentSec}
-          modelSec={modelSec}
-          g0Fraction={g0Fraction}
         />
         <div className="impact-step-formula">
           <code>
