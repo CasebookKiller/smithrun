@@ -625,7 +625,9 @@ export default function PlanImpactTrace({
             </b>
             <em>
               {impact.forecast.deltaSec != null
-                ? `${fmtForecastDelta(impact.forecast.deltaSec)} к плану модели`
+                ? Math.round(impact.forecast.deltaSec) === 0
+                  ? 'без изменений к плану модели'
+                  : `${fmtForecastDelta(impact.forecast.deltaSec)} к плану модели`
                 : '—'}
             </em>
             {impact.forecast.scenario.manualSec != null &&
