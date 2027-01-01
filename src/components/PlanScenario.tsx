@@ -27,6 +27,12 @@ import PlanWeekOverview, {
 import PlanImpactTrace from './PlanImpactTrace';
 import { fmtShort, fmtTarget } from '../lib/format';
 
+function fmtDayRu(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+
 const DAYS: Array<{ key: DayKey; label: string }> = [
   { key: 'mon', label: 'Пн' },
   { key: 'tue', label: 'Вт' },
@@ -666,7 +672,7 @@ export default function PlanScenario() {
       );
       setSelected(indexes[0].index);
       setQuickNotice(
-        `${kind === 'up4' ? '+10%' : '−10%'} на ${indexes.length} нед. с ${indexes[0].week.startDate}`
+        `${kind === 'up4' ? '+10%' : '−10%'} на ${indexes.length} нед. с ${fmtDayRu(indexes[0].week.startDate)}`
       );
       return;
     }
@@ -697,7 +703,7 @@ export default function PlanScenario() {
       }
       setDay(weekIndex, dayKey, null);
       setSelected(weekIndex);
-      setQuickNotice(`Пропущена тренировка ${tomorrow}`);
+      setQuickNotice(`Пропущена тренировка ${fmtDayRu(tomorrow)}`);
       return;
     }
     const delta = kind === 'add5' ? 5 : 10;
@@ -715,7 +721,7 @@ export default function PlanScenario() {
       });
     }
     setSelected(weekIndex);
-    setQuickNotice(`+${delta} км на ${tomorrow}`);
+    setQuickNotice(`+${delta} км на ${fmtDayRu(tomorrow)}`);
   };
 
   const weeksEditor = selectedWeek ? (
@@ -1121,6 +1127,7 @@ export default function PlanScenario() {
             setWeeks(cloneWeeks(modelWeeks));
             setSavedKey(null);
             setSavedVersion(null);
+            setQuickNotice(null);
           }}
         >
           <AppIcon name="restart_alt" size={16} /> Сбросить к плану модели
