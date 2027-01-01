@@ -350,203 +350,6 @@ function ScenarioChart({
   );
 }
 
-function ScenarioImpact({ result }: { result: PlanScenarioResult | null }) {
-  const steps = result?.impact?.steps ?? [];
-  if (steps.length === 0) return null;
-  const byKey = Object.fromEntries(
-    steps.map((step) => [step.key, step as Record<string, unknown>])
-  );
-  const plan = byKey.plan as
-    | {
-        manual?: Record<string, unknown>;
-        modelPlan?: Record<string, unknown> | null;
-      }
-    | undefined;
-  const gain = byKey.gain as Record<string, unknown> | undefined;
-  const forecast = byKey.forecast as Record<string, unknown> | undefined;
-  const target = byKey.target as Record<string, unknown> | undefined;
-  const readiness = byKey.readiness as
-    | {
-        weights?: Record<string, number>;
-        manual?: { score: number; components: Record<string, number | null> } | null;
-        modelPlan?: { score: number; components: Record<string, number | null> } | null;
-        deltaScore?: number | null;
-      }
-    | undefined;
-  const exact = (r: { score?: number; trace?: { weightedSum?: number; totalWeight?: number } } | null | undefined) => {
-    const sum = r?.trace?.weightedSum;
-    const total = r?.trace?.totalWeight;
-    if (typeof sum === 'number' && typeof total === 'number' && total > 0) {
-      return Math.round((sum / total) * 10) / 10;
-    }
-    return r?.score ?? null;
-  };
-  const pct = (value: unknown) =>
-    typeof value === 'number'
-      ? `${value > 0 ? '+' : ''}${value.toLocaleString('ru-RU', {
-          maximumFractionDigits: 1,
-        })}%`
-      : '—';
-  const sec = (value: unknown) =>
-    typeof value === 'number' && value > 0 ? fmtTarget(value) : '—';
-  const deltaSec = (value: unknown) =>
-    typeof value === 'number' ? fmtDelta(value) : '—';
-  const num = (value: unknown, digits = 1) =>
-    typeof value === 'number'
-      ? value.toLocaleString('ru-RU', { maximumFractionDigits: digits })
-      : '—';
-
-  return (
-    <div className="scenario-impact">
-      <div className="scenario-impact-head">
-        <b>Пошагово: как план влияет на прогноз и оценку</b>
-        <span>каждый шаг — от недель плана до балла готовности</span>
-      </div>
-      <ol className="scenario-impact-steps">
-        <li>
-          <b>1. План</b>
-          <div className="scenario-impact-grid">
-            <span>
-              Средний объём{' '}
-              <strong>{num(plan?.manual?.avgWeeklyKm)} км/нед</strong>
-              {plan?.modelPlan
-                ? ` · модель ${num(plan.modelPlan.avgWeeklyKm)}`
-                : ''}
-            </span>
-            <span>
-              Пик{' '}
-              <strong>{num(plan?.manual?.peakWeeklyKm)} км</strong>
-              {plan?.modelPlan
-                ? ` · модель ${num(plan.modelPlan.peakWeeklyKm)}`
-                : ''}
-            </span>
-            <span>
-              Длинная{' '}
-              <strong>{num(plan?.manual?.peakLongKm)} км</strong>
-              {plan?.modelPlan
-                ? ` · модель ${num(plan.modelPlan.peakLongKm)}`
-                : ''}
-            </span>
-            <span>
-              Качество{' '}
-              <strong>{num(plan?.manual?.qualityPerWeek)}/нед</strong>
-              {plan?.modelPlan
-                ? ` · модель ${num(plan.modelPlan.qualityPerWeek)}`
-                : ''}
-            </span>
-          </div>
-        </li>
-        <li>
-          <b>2. Вклад плана в тренировочный отклик</b>
-          <div className="scenario-impact-grid">
-            <span>
-              Объём <strong>{pct(gain?.volumeDeltaPct)}</strong>
-            </span>
-            <span>
-              Качество <strong>{pct(gain?.qualityDeltaPct)}</strong>
-            </span>
-            <span>
-              Длинные <strong>{pct(gain?.longDeltaPct)}</strong>
-            </span>
-            <span>
-              Прирост: сценарий{' '}
-              <strong>{pct(gain?.manualGainPct)}</strong> · модель{' '}
-              {pct(gain?.modelPlanGainPct)}
-              {typeof gain?.deltaGainPct === 'number' && gain.deltaGainPct !== 0
-                ? ` (${pct(gain.deltaGainPct)})`
-                : ''}
-            </span>
-          </div>
-        </li>
-        <li>
-          <b>3. Прогноз времени на дату старта</b>
-          <div className="scenario-impact-grid">
-            <span>
-              Сейчас <strong>{sec(forecast?.currentSec)}</strong>
-            </span>
-            <span>
-              Без плана <strong>{sec(forecast?.noPlanSec)}</strong>
-            </span>
-            <span>
-              План модели <strong>{sec(forecast?.modelPlanSec)}</strong>
-            </span>
-            <span>
-              Сценарий <strong>{sec(forecast?.manualSec)}</strong>{' '}
-              {forecast?.manualDeltaSec != null
-                ? `(${deltaSec(forecast.manualDeltaSec)} к модели)`
-                : ''}
-            </span>
-          </div>
-        </li>
-        <li>
-          <b>4. Соответствие цели</b>
-          <div className="scenario-impact-grid">
-            <span>
-              Цель <strong>{sec(target?.targetSec)}</strong>
-            </span>
-            <span>
-              Сценарий{' '}
-              <strong>{deltaSec(target?.manualDeltaSec)}</strong> к цели
-            </span>
-            <span>
-              План модели{' '}
-              <strong>{deltaSec(target?.modelDeltaSec)}</strong> к цели
-            </span>
-          </div>
-        </li>
-        <li>
-          <b>5. Готовность к старту</b>
-          <div className="scenario-impact-grid">
-            <span>
-              Длинная{' '}
-              <strong>{readiness?.manual?.components.long ?? '—'}</strong> ×
-              30%
-            </span>
-            <span>
-              Объём <strong>{readiness?.manual?.components.volume ?? '—'}</strong> × 20%
-            </span>
-            <span>
-              Регулярность{' '}
-              <strong>{readiness?.manual?.components.regularity ?? '—'}</strong> × 10%
-            </span>
-            <span>
-              Цель <strong>{readiness?.manual?.components.target ?? '—'}</strong> × 40%
-            </span>
-            <span>
-              Итог: сценарий{' '}
-              <strong>
-                {readiness?.manual ? `${readiness.manual.score}/100` : '—'}
-                {readiness?.manual && exact(readiness.manual) != null
-                  ? ` (${String(exact(readiness.manual)).replace('.', ',')})`
-                  : ''}
-              </strong>{' '}
-              · модель{' '}
-              {readiness?.modelPlan
-                ? `${readiness.modelPlan.score}/100`
-                : '—'}
-              {readiness?.modelPlan && exact(readiness.modelPlan) != null
-                ? ` (${String(exact(readiness.modelPlan)).replace('.', ',')})`
-                : ''}
-              {readiness?.manual && readiness?.modelPlan
-                ? (() => {
-                    const a = exact(readiness.manual);
-                    const b = exact(readiness.modelPlan);
-                    if (a == null || b == null) return '';
-                    const delta = Math.round((a - b) * 10) / 10;
-                    if (delta === 0) return '';
-                    return ` · точно ${delta > 0 ? '+' : '−'}${Math.abs(delta)
-                      .toFixed(1)
-                      .replace('.', ',')}`;
-                  })()
-                : ''}
-            </span>
-          </div>
-        </li>
-      </ol>
-    </div>
-  );
-}
-
 export default function PlanScenario() {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [weeks, setWeeks] = useState<PlanWeek[]>([]);
@@ -983,211 +786,8 @@ export default function PlanScenario() {
     setQuickNotice(`+${delta} км на ${tomorrow}`);
   };
 
-  if (!plan) {
-    return (
-      <div className="account-card">
-        <div className="account-hint">
-          {error ?? 'Загружаем план модели…'}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <section className="account-card scenario">
-      <div className="account-card-head">
-        <span className="account-title">
-          <AppIcon name="science" size={20} /> Сценарий к старту
-        </span>
-        <span className={`scenario-badge scenario-draft-state${matchesModel || matchesSaved ? ' is-saved' : ' is-dirty'}`}>
-          {statusLabel}
-        </span>
-      </div>
-
-      <div className="account-hint">
-        {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
-        {raceDistance} км
-        {plan.mainRace.targetTimeSec
-          ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
-          : ''}
-        . План модели остаётся отдельно; здесь ручная песочница.
-        {savedAt && (
-          <>
-            <br />
-            Черновик сохранён{' '}
-            {new Date(savedAt).toLocaleString('ru-RU', {
-              day: 'numeric',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-            .
-          </>
-        )}
-        {saveNotice && (
-          <>
-            <br />
-            {saveNotice}
-          </>
-        )}
-        <br />
-        «Сейчас» — сегодняшняя форма. Остальные три — прогноз на дату
-        старта; план и сценарий сравнивайте с «Без плана». План —
-        проекция тренировочного отклика, не больше 10 %.
-        {result?.version ? ` Версия сценарной эвристики: ${result.version}.` : ''}
-        {result?.inputs && (
-          <>
-            <br />
-            В расчёте: {result.inputs.actualQuality} фактических
-            качественных и {result.inputs.actualLong} длинных +{' '}
-            {result.inputs.simulatedQuality} смоделированных и{' '}
-            {result.inputs.simulatedLong} длинных.
-          </>
-        )}
-      </div>
-
-      <div className="scenario-quick">
-        <span>Что если:</span>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('add5')}>
-          +5 км завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('add10')}>
-          +10 км завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('skip')}>
-          Пропустить завтра
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('up4')}>
-          +10% на 4 недели
-        </button>
-        <button type="button" className="prep-chip" onClick={() => applyQuick('down4')}>
-          −10% на 4 недели
-        </button>
-        <span className="scenario-quick-hint">
-          {quickNotice ?? 'пробный расчёт, план не сохраняется'}
-        </span>
-      </div>
-
-      <div className="scenario-forecasts">
-        <div>
-          <span>Сейчас</span>
-          <b>{result?.current ? fmtTarget(result.current.seconds) : '—'}</b>
-          <em>{busy ? 'считаем…' : 'по факту'}</em>
-        </div>
-        <div>
-          <span>Без плана</span>
-          <b>{result?.noPlan ? fmtTarget(result.noPlan.seconds) : '—'}</b>
-          <em>
-            {result?.noPlan && result?.current
-              ? `${fmtDelta(result.noPlan.seconds - result.current.seconds)} к сегодня`
-              : 'на дату старта'}
-          </em>
-        </div>
-        <div>
-          <span>План модели</span>
-          <b>{result?.modelPlan ? fmtTarget(result.modelPlan.seconds) : '—'}</b>
-          <em>
-            {result?.modelPlan && result?.noPlan
-              ? `${fmtDelta(result.modelPlan.seconds - result.noPlan.seconds)} к «без плана»`
-              : result?.modelPlan?.intervalPct != null
-                ? `±${Math.round(result.modelPlan.intervalPct)}%`
-                : 'нет данных'}
-          </em>
-          {result?.modelPlan && result?.current && (
-            <small>
-              {fmtDelta(result.modelPlan.seconds - result.current.seconds)} к сегодня
-            </small>
-          )}
-          {result?.modelPlan?.gainPct != null && (
-            <small>проекция +{result.modelPlan.gainPct}%</small>
-          )}
-        </div>
-        <div className="is-main">
-          <span>Сценарий</span>
-          <b>{result?.manual ? fmtTarget(result.manual.seconds) : '—'}</b>
-          <em>
-            {result?.deltaSec != null
-              ? `${fmtDelta(result.deltaSec)} к плану модели`
-              : '—'}
-          </em>
-          {result?.manual && result?.current && (
-            <small>
-              {fmtDelta(result.manual.seconds - result.current.seconds)} к сегодня
-            </small>
-          )}
-          {result?.manual?.gainPct != null && (
-            <small>проекция +{result.manual.gainPct}%</small>
-          )}
-        </div>
-      </div>
-
-      {result?.readiness && (
-        <div
-          className="scenario-forecasts"
-          style={{
-            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          }}
-        >
-          <div>
-            <span>Готовность · план модели</span>
-            <b>
-              {result.readiness.modelPlan
-                ? `${result.readiness.modelPlan.score}/100`
-                : '—'}
-            </b>
-            <em>
-              {result.readiness.modelPlan?.level === 'ready'
-                ? 'готов к старту'
-                : result.readiness.modelPlan?.level === 'almost'
-                  ? 'почти готов'
-                  : 'низкая готовность'}
-            </em>
-          </div>
-          <div className="is-main">
-            <span>Готовность · сценарий</span>
-            <b>
-              {result.readiness.manual
-                ? `${result.readiness.manual.score}/100`
-                : '—'}
-            </b>
-            <em>
-              {result.readiness.deltaScore != null
-                ? `${result.readiness.deltaScore > 0 ? '+' : ''}${result.readiness.deltaScore} к плану модели`
-                : '—'}
-            </em>
-          </div>
-          <div>
-            <span>Без плана</span>
-            <b>
-              {result.readiness.noPlan
-                ? `${result.readiness.noPlan.score}/100`
-                : '—'}
-            </b>
-            <em>на дату старта</em>
-          </div>
-        </div>
-      )}
-
-      <ScenarioImpact result={result} />
-
-      <PlanImpactTrace impact={impact} />
-
-      <ScenarioForecastChart result={result} />
-
-      <div className="scenario-explain">
-        <b>Почему план не быстрее «сейчас»</b>
-        <span>
-          «Сейчас» — форма на сегодня. К дате старта фактические быстрые
-          пробежки стареют, а модель не добавляет прирост от объёма —
-          она пересчитывает форму по пробежкам. План удерживает форму:
-          {result?.noPlan && result?.modelPlan
-            ? ` без плана ${fmtTarget(result.noPlan.seconds)} → план ${fmtTarget(result.modelPlan.seconds)}.`
-            : ' сравнивайте план с «Без плана».'}
-        </span>
-      </div>
-
-      <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
-
+  const weeksEditor = (
+    <>
       <div className="scenario-weeks prep-tabs">
         {weeks.map((week, index) => {
           const past = week.endDate < today;
@@ -1308,7 +908,194 @@ export default function PlanScenario() {
         </div>
       )}
 
+    </>
+  );
+
+  if (!plan) {
+    return (
+      <div className="account-card">
+        <div className="account-hint">
+          {error ?? 'Загружаем план модели…'}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section className="account-card scenario">
+      <div className="account-card-head">
+        <span className="account-title">
+          <AppIcon name="science" size={20} /> Сценарий к старту
+        </span>
+        <span className="scenario-badges">
+        <span className={`scenario-badge scenario-draft-state${matchesModel || matchesSaved ? ' is-saved' : ' is-dirty'}`}>
+          {statusLabel}
+        </span>
+        {versions.find((item) => item.is_active) && (
+          <span className="scenario-badge scenario-active-badge">
+            применён в Забегах · v
+            {versions.find((item) => item.is_active)?.version}
+          </span>
+        )}
+        </span>
+      </div>
+
+      <div className="account-hint">
+        {plan.mainRace.name ?? 'Главный старт'}: {plan.mainRace.date} ·{' '}
+        {raceDistance} км
+        {plan.mainRace.targetTimeSec
+          ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
+          : ''}
+        . План модели остаётся отдельно; здесь ручная песочница.
+        {savedAt && (
+          <>
+            <br />
+            Черновик сохранён{' '}
+            {new Date(savedAt).toLocaleString('ru-RU', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            .
+          </>
+        )}
+        {saveNotice && (
+          <>
+            <br />
+            {saveNotice}
+          </>
+        )}
+      </div>
+
+      <div className="scenario-quick">
+        <span>Что если:</span>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('add5')}>
+          +5 км завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('add10')}>
+          +10 км завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('skip')}>
+          Пропустить завтра
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('up4')}>
+          +10% на 4 недели
+        </button>
+        <button type="button" className="prep-chip" onClick={() => applyQuick('down4')}>
+          −10% на 4 недели
+        </button>
+        <span className="scenario-quick-hint">
+          {quickNotice ?? 'пробный расчёт, план не сохраняется'}
+        </span>
+      </div>
+
+      <div className="scenario-forecasts">
+        <div>
+          <span>Сейчас</span>
+          <b>{result?.current ? fmtTarget(result.current.seconds) : '—'}</b>
+          <em>{busy ? 'считаем…' : 'по факту'}</em>
+        </div>
+        <div>
+          <span>Без плана</span>
+          <b>{result?.noPlan ? fmtTarget(result.noPlan.seconds) : '—'}</b>
+          <em>
+            {result?.noPlan && result?.current
+              ? `${fmtDelta(result.noPlan.seconds - result.current.seconds)} к сегодня`
+              : 'на дату старта'}
+          </em>
+        </div>
+        <div>
+          <span>План модели</span>
+          <b>{result?.modelPlan ? fmtTarget(result.modelPlan.seconds) : '—'}</b>
+          <em>
+            {result?.modelPlan && result?.noPlan
+              ? `${fmtDelta(result.modelPlan.seconds - result.noPlan.seconds)} к «без плана»`
+              : result?.modelPlan?.intervalPct != null
+                ? `±${Math.round(result.modelPlan.intervalPct)}%`
+                : 'нет данных'}
+          </em>
+          {result?.modelPlan && result?.current && (
+            <small>
+              {fmtDelta(result.modelPlan.seconds - result.current.seconds)} к сегодня
+            </small>
+          )}
+          {result?.modelPlan?.gainPct != null && (
+            <small>проекция +{result.modelPlan.gainPct}%</small>
+          )}
+        </div>
+        <div className="is-main">
+          <span>Сценарий</span>
+          <b>{result?.manual ? fmtTarget(result.manual.seconds) : '—'}</b>
+          <em>
+            {result?.deltaSec != null
+              ? `${fmtDelta(result.deltaSec)} к плану модели`
+              : '—'}
+          </em>
+          {result?.manual && result?.current && (
+            <small>
+              {fmtDelta(result.manual.seconds - result.current.seconds)} к сегодня
+            </small>
+          )}
+          {result?.manual?.gainPct != null && (
+            <small>проекция +{result.manual.gainPct}%</small>
+          )}
+        </div>
+      </div>
+
+      {result?.readiness && (
+        <div className="scenario-readiness-line">
+          <span>Готовность к старту:</span>
+          <b>
+            {result.readiness.modelPlan
+              ? `${result.readiness.modelPlan.score}/100`
+              : '—'}
+          </b>
+          <span>план модели →</span>
+          <b>
+            {result.readiness.manual
+              ? `${result.readiness.manual.score}/100`
+              : '—'}
+          </b>
+          <span>сценарий</span>
+          {result.readiness.deltaScore != null &&
+            result.readiness.deltaScore !== 0 && (
+              <em>
+                {result.readiness.deltaScore > 0 ? '+' : ''}
+                {result.readiness.deltaScore}
+              </em>
+            )}
+          {result.readiness.noPlan && (
+            <span className="scenario-readiness-line-note">
+              без плана {result.readiness.noPlan.score}/100
+            </span>
+          )}
+        </div>
+      )}
+
+      {weeksEditor}
+
+      <PlanImpactTrace impact={impact} />
+
+      <ScenarioForecastChart result={result} />
+
+      <div className="scenario-explain">
+        <b>Почему план не быстрее «сейчас»</b>
+        <span>
+          «Сейчас» — форма на сегодня. К дате старта фактические быстрые
+          пробежки стареют, а модель не добавляет прирост от объёма —
+          она пересчитывает форму по пробежкам. План удерживает форму:
+          {result?.noPlan && result?.modelPlan
+            ? ` без плана ${fmtTarget(result.noPlan.seconds)} → план ${fmtTarget(result.modelPlan.seconds)}.`
+            : ' сравнивайте план с «Без плана».'}
+        </span>
+      </div>
+
+      <ScenarioChart weeks={weeks} modelWeeks={modelWeeks} />
+
       {paces && (
+        <details className="scenario-paces-fold">
+          <summary>Темпы будущих тренировок (допущение сценария)</summary>
         <div className="scenario-paces">
           <div className="scenario-paces-head">
             <div className="account-hint">
@@ -1345,7 +1132,20 @@ export default function PlanScenario() {
             ))}
           </div>
         </div>
+        </details>
       )}
+
+      <details className="scenario-assumptions">
+        <summary>Допущения и версия сценария</summary>
+        <div className="account-hint">
+          «Сейчас» — сегодняшняя форма, план — сценарий к дате старта.
+          Вклад плана ограничен потолком по объёму/CTL.
+          {result?.version ? ` Версия сценария: ${result.version}.` : ''}
+          {result?.inputs
+            ? ` В расчёте: ${result.inputs.actualQuality} фактических качественных и ${result.inputs.actualLong} длинных + ${result.inputs.simulatedQuality} смоделированных и ${result.inputs.simulatedLong} длинных.`
+            : ''}
+        </div>
+      </details>
 
       {result?.warnings?.length ? (
         <ul className="scenario-warnings">
@@ -1415,7 +1215,10 @@ export default function PlanScenario() {
             </span>
           </div>
           {versions.slice(0, 10).map((item) => (
-            <div className="scenario-version-row" key={item.id}>
+            <div
+              className={`scenario-version-row${item.is_active ? ' is-active' : ''}`}
+              key={item.id}
+            >
               <span>
                 <b>v{item.version}</b> ·{' '}
                 {new Date(item.created_at).toLocaleString('ru-RU', {

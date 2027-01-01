@@ -32412,3 +32412,67 @@ button.ht-day:hover {
     grid-column: 2;
   }
 }
+
+.scenario-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.scenario-active-badge {
+  color: #14161b;
+  background: #7ec98f;
+  border-color: transparent;
+  font-weight: 600;
+}
+.scenario-readiness-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.45rem;
+  margin: 0.45rem 0 0.1rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  background: rgba(232, 168, 56, 0.06);
+  font-size: 0.76rem;
+  color: #8b93a7;
+}
+.scenario-readiness-line b {
+  color: #e8a838;
+  font-size: 0.9rem;
+}
+.scenario-readiness-line em {
+  font-style: normal;
+  font-weight: 600;
+  color: #e7e9ee;
+}
+.scenario-readiness-line-note {
+  margin-left: auto;
+  color: #8b93a7;
+  font-size: 0.68rem;
+}
+.scenario-assumptions,
+.scenario-paces-fold {
+  margin: 0.45rem 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+.scenario-assumptions > summary,
+.scenario-paces-fold > summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  color: #b9c0ce;
+}
+.scenario-assumptions > .account-hint {
+  margin-top: 0.4rem;
+}
+.scenario-paces-fold .scenario-paces {
+  margin-top: 0.45rem;
+}
+.scenario-version-row.is-active {
+  background: rgba(126, 201, 143, 0.1);
+  border: 1px solid rgba(126, 201, 143, 0.25);
+}
