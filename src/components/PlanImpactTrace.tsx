@@ -38,6 +38,17 @@ function fmtForecastDelta(seconds: number | null | undefined): string {
   return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
 }
 
+function fmtClock(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  const total = Math.round(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+    : `${m}:${String(sec).padStart(2, '0')}`;
+}
+
 function fmtPace(seconds: number | null | undefined): string {
   if (seconds == null || !Number.isFinite(seconds)) return '—';
   const total = Math.round(seconds);
@@ -772,7 +783,7 @@ export default function PlanImpactTrace({
               <strong>
                 D = {fmtNum(distanceKm, 1)} км
                 {currentSec != null
-                  ? ` · t = ${fmtTarget(currentSec)} (${fmtPace(
+                  ? ` · t = ${fmtClock(currentSec)} (${fmtPace(
                       currentSec / distanceKm
                     )}/км)`
                   : ''}
@@ -786,12 +797,12 @@ export default function PlanImpactTrace({
               <small>+ поправка на выносливость (длинные)</small>
               <strong>
                 T({fmtNum(distanceKm, 1)}) ={' '}
-                {manualSec != null ? fmtTarget(manualSec) : '—'}
+                {manualSec != null ? fmtClock(manualSec) : '—'}
                 {noPlanSec != null
-                  ? ` · без плана ${fmtTarget(noPlanSec)}`
+                  ? ` · без плана ${fmtClock(noPlanSec)}`
                   : ''}
                 {raceTargetSec != null
-                  ? ` · цель ${fmtTarget(raceTargetSec)}`
+                  ? ` · цель ${fmtClock(raceTargetSec)}`
                   : ''}
               </strong>
             </div>
@@ -826,11 +837,11 @@ export default function PlanImpactTrace({
               </strong>
               {currentSec != null && manualSec != null && gainFraction != null && (
                 <strong>
-                  T = {fmtTarget(currentSec)} × (1 −{' '}
+                  T = {fmtClock(currentSec)} × (1 −{' '}
                   {gainFraction.toLocaleString('ru-RU', {
                     maximumFractionDigits: 4,
                   })}
-                  ) = {fmtTarget(manualSec)}
+                  ) = {fmtClock(manualSec)}
                 </strong>
               )}
             </div>
