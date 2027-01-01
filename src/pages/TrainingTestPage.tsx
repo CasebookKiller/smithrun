@@ -364,7 +364,7 @@ export default function TrainingTestPage({
                   className={`prep-chip${planMode === 'manual' ? ' is-active' : ''}`}
                   onClick={() => setPlanMode('manual')}
                 >
-                  Ручной редактор
+                  Редактор плана
                 </button>
               </div>
             )}

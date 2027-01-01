@@ -20,6 +20,58 @@ function shortDate(iso: string): string {
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' });
 }
 
+function signed(value: number | null | undefined, digits = 1): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  const abs = Math.abs(value).toLocaleString('ru-RU', {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: 0,
+  });
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  return `${sign}${abs}`;
+}
+
+function DeltaBadge({
+  value,
+  digits = 1,
+}: {
+  value: number | null | undefined;
+  digits?: number;
+}) {
+  if (value == null || !Number.isFinite(value) || Math.abs(value) < 0.005) {
+    return null;
+  }
+  return (
+    <span className={`impact-delta${value > 0 ? ' is-up' : ' is-down'}`}>
+      {signed(value, digits)}
+    </span>
+  );
+}
+
+function MetricCard({
+  label,
+  value,
+  note,
+  delta,
+  digits = 0,
+}: {
+  label: string;
+  value: string;
+  note?: string;
+  delta?: number | null;
+  digits?: number;
+}) {
+  return (
+    <div className="impact-metric">
+      <span>{label}</span>
+      <div>
+        <strong>{value}</strong>
+        <DeltaBadge value={delta} digits={digits} />
+      </div>
+      {note && <small>{note}</small>}
+    </div>
+  );
+}
+
 function buildChartData(impact: PlanImpactResponse) {
   const baseByDate = new Map(
     impact.baseline.series.map((point) => [point.date, point])
@@ -43,8 +95,8 @@ function LineChart({
   changedDate: string | null;
 }) {
   const width = 760;
-  const height = 230;
-  const pad = { top: 18, right: 14, bottom: 26, left: 38 };
+  const height = 252;
+  const pad = { top: 20, right: 16, bottom: 28, left: 42 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   if (data.length < 2) return null;
@@ -81,7 +133,7 @@ function LineChart({
     ? indexes.find((item) => item.date >= changedDate)?.i ?? null
     : null;
 
-  const ticks = 4;
+  const ticks = 5;
   const ticksSvg = Array.from({ length: ticks + 1 }, (_, i) => {
     const value = yMin + ((yMax - yMin) * i) / ticks;
     return (
@@ -97,7 +149,7 @@ function LineChart({
           x={pad.left - 6}
           y={y(value) + 3}
           textAnchor="end"
-          fontSize="9"
+          fontSize="10"
           fill="#8b93a7"
         >
           {Math.round(value)}
@@ -115,7 +167,19 @@ function LineChart({
         <span><i style={{ background: '#6aa9e0' }} /> TSB сценарий</span>
       </div>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="CTL ATL TSB: план модели и сценарий">
+        <defs>
+          <linearGradient id="impact-ctl-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e8a838" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#e8a838" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {ticksSvg}
+        <polygon
+          points={`${data
+            .map((item, i) => `${x(i).toFixed(1)},${y(item.scenario.ctl).toFixed(1)}`)
+            .join(' ')} ${x(data.length - 1).toFixed(1)},${y(0).toFixed(1)} ${x(0).toFixed(1)},${y(0).toFixed(1)}`}
+          fill="url(#impact-ctl-fill)"
+        />
         <line
           x1={pad.left}
           x2={width - pad.right}
@@ -168,7 +232,7 @@ function LineChart({
           stroke="rgba(255,255,255,.25)"
           strokeDasharray="3 3"
         />
-        <text x={x(todayIdx) + 4} y={pad.top + 10} fontSize="9" fill="#8b93a7">
+        <text x={x(todayIdx) + 4} y={pad.top + 10} fontSize="10" fill="#8b93a7">
           сегодня
         </text>
         {changedIdx != null && changedIdx !== todayIdx && (
@@ -185,7 +249,7 @@ function LineChart({
             <text
               x={x(changedIdx) + 4}
               y={pad.top + 22}
-              fontSize="9"
+              fontSize="10"
               fill="#e8a838"
             >
               изменение
@@ -203,18 +267,18 @@ function LineChart({
         <text
           x={Math.min(x(raceIdx) + 4, width - 46)}
           y={pad.top + 10}
-          fontSize="9"
+          fontSize="10"
           fill="#e8a838"
         >
           старт
         </text>
-        <text x={pad.left} y={height - 8} fontSize="9" fill="#8b93a7">
+        <text x={pad.left} y={height - 8} fontSize="10" fill="#8b93a7">
           {shortDate(data[0].scenario.date)}
         </text>
         <text
           x={width - pad.right}
           y={height - 8}
-          fontSize="9"
+          fontSize="10"
           fill="#8b93a7"
           textAnchor="end"
         >
@@ -238,51 +302,69 @@ function ReadinessCompare({
   const baseScore = impact.readiness.baseline?.score ?? null;
   const scenarioScore = impact.readiness.scenario?.score ?? null;
   const exactScore = (
-    r: { score: number; trace?: { weightedSum: number; totalWeight: number } } | null | undefined
+    r:
+      | { score: number; trace?: { weightedSum: number; totalWeight: number } }
+      | null
+      | undefined
   ) => {
     if (!r?.trace) return null;
     return Math.round((r.trace.weightedSum / r.trace.totalWeight) * 10) / 10;
   };
   const exactBase = exactScore(impact.readiness.baseline);
   const exactScenario = exactScore(impact.readiness.scenario);
+  const exactDelta =
+    exactBase != null && exactScenario != null
+      ? Math.round((exactScenario - exactBase) * 10) / 10
+      : null;
+  const noPlanScore = impact.readiness.noPlan?.score ?? null;
+  const fmtExact = (value: number) =>
+    value.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
   return (
     <div className="impact-readiness">
-      <div className="impact-readiness-head">
-        <b>Готовность к старту</b>
-        <span>
-          план модели{' '}
-          <strong>
-            {baseScore != null ? `${baseScore}/100` : '—'}
-            {exactBase != null
-              ? ` (${exactBase.toLocaleString('ru-RU', { maximumFractionDigits: 1 })})`
-              : ''}
-          </strong>
-          {' → '}сценарий{' '}
-          <strong>
-            {scenarioScore != null ? `${scenarioScore}/100` : '—'}
-            {exactScenario != null
-              ? ` (${exactScenario.toLocaleString('ru-RU', { maximumFractionDigits: 1 })})`
-              : ''}
-          </strong>
-          {exactBase != null && exactScenario != null
-            ? (() => {
-                const delta =
-                  Math.round((exactScenario - exactBase) * 10) / 10;
-                if (delta === 0) return '';
-                return ` · точно ${delta > 0 ? '+' : '−'}${Math.abs(delta)
-                  .toFixed(1)
-                  .replace('.', ',')}`;
-              })()
-            : impact.readiness.deltaScore != null &&
-                impact.readiness.deltaScore !== 0
-              ? ` (${impact.readiness.deltaScore > 0 ? '+' : ''}${impact.readiness.deltaScore})`
-              : ''}
-          {impact.readiness.noPlan?.score != null && (
-            <small className="impact-readiness-noplan">
-              {' '}· без плана {impact.readiness.noPlan.score}/100
-            </small>
-          )}
+      <div className="impact-score-band">
+        <div className="impact-score-card">
+          <span>План модели</span>
+          <div>
+            <b>{baseScore != null ? baseScore : '—'}</b>
+            <small>/100</small>
+          </div>
+          {exactBase != null && <em>точно {fmtExact(exactBase)}</em>}
+        </div>
+        <span className="impact-score-arrow" aria-hidden="true">
+          →
         </span>
+        <div
+          className={`impact-score-card is-main${
+            exactDelta != null && Math.abs(exactDelta) >= 0.05
+              ? ' is-changed'
+              : ''
+          }`}
+        >
+          <span>Сценарий</span>
+          <div>
+            <b>{scenarioScore != null ? scenarioScore : '—'}</b>
+            <small>/100</small>
+          </div>
+          {exactScenario != null && <em>точно {fmtExact(exactScenario)}</em>}
+        </div>
+        <div className="impact-score-meta">
+          {exactDelta != null && Math.abs(exactDelta) >= 0.05 ? (
+            <span
+              className={`impact-score-delta${
+                exactDelta > 0 ? ' is-up' : ' is-down'
+              }`}
+            >
+              {signed(exactDelta, 1)}
+            </span>
+          ) : (
+            <span className="impact-score-delta">без изменений</span>
+          )}
+          {noPlanScore != null && (
+            <span className="impact-score-noplan">
+              без плана <b>{noPlanScore}</b>/100
+            </span>
+          )}
+        </div>
       </div>
       <div className="impact-readiness-rows">
         {keys.map((key) => {
@@ -306,6 +388,16 @@ function ReadinessCompare({
                     background: changed ? '#e8a838' : '#596273',
                   }}
                 />
+                {base.score != null && (
+                  <u
+                    style={{
+                      left: `${Math.max(
+                        0,
+                        Math.min(100, Number(base.score))
+                      )}%`,
+                    }}
+                  />
+                )}
               </div>
               <strong>
                 {base.score} → {scen.score}
@@ -358,71 +450,86 @@ export default function PlanImpactTrace({
     <div className="impact-pipeline">
       <div className="impact-pipeline-head">
         <b>Цепочка расчёта</b>
-        <span>план / сценарий · ничего не сохраняется</span>
+        <span>как правка меняет форму и прогноз · ничего не сохраняется</span>
       </div>
 
       <div className="impact-step">
-        <div className="impact-step-title">
-          1. Тренировки плана → нагрузка (HRSS/load)
+        <div className="impact-step-head">
+          <span className="impact-step-num">1</span>
+          <div className="impact-step-name">
+            <b>Тренировки → нагрузка</b>
+            <small>HRSS по каждой тренировке</small>
+          </div>
         </div>
-        <div className="impact-metrics">
-          <span>
-            Тренировок{' '}
-            <strong>{impact.scenario.totals.sessions}</strong>
-            {impact.baseline.totals.sessions !==
-            impact.scenario.totals.sessions
-              ? ` (было ${impact.baseline.totals.sessions})`
-              : ''}
-          </span>
-          <span>
-            Суммарная нагрузка{' '}
-            <strong>{fmtNum(impact.scenario.totals.totalLoad, 0)}</strong>
-            {impact.delta.totalLoad !== 0
-              ? ` (${impact.delta.totalLoad > 0 ? '+' : ''}${fmtNum(impact.delta.totalLoad, 0)})`
-              : ''}
-          </span>
-          <span>
-            В среднем{' '}
-            <strong>{fmtNum(impact.scenario.totals.avgWeeklyLoad, 0)}/нед</strong>
-            {impact.delta.avgWeeklyLoad !== 0
-              ? ` (${impact.delta.avgWeeklyLoad > 0 ? '+' : ''}${fmtNum(impact.delta.avgWeeklyLoad)} )`
-              : ''}
-          </span>
-          <span>
-            Пик дня{' '}
-            <strong>{fmtNum(impact.scenario.totals.peakDayLoad, 0)}</strong>
-          </span>
+        <div className="impact-metric-grid">
+          <MetricCard
+            label="Тренировок"
+            value={String(impact.scenario.totals.sessions)}
+            note={
+              impact.baseline.totals.sessions !==
+              impact.scenario.totals.sessions
+                ? `было ${impact.baseline.totals.sessions}`
+                : undefined
+            }
+          />
+          <MetricCard
+            label="Суммарная нагрузка"
+            value={fmtNum(impact.scenario.totals.totalLoad, 0)}
+            delta={impact.delta.totalLoad}
+            digits={0}
+          />
+          <MetricCard
+            label="В среднем за неделю"
+            value={`${fmtNum(impact.scenario.totals.avgWeeklyLoad, 0)}/нед`}
+            delta={impact.delta.avgWeeklyLoad}
+            digits={1}
+          />
+          <MetricCard
+            label="Пик дня"
+            value={fmtNum(impact.scenario.totals.peakDayLoad, 0)}
+          />
         </div>
       </div>
 
+      <div className="impact-connector" aria-hidden="true" />
+
       <div className="impact-step">
-        <div className="impact-step-title">
-          2. Нагрузка → форма (CTL / ATL / TSB)
+        <div className="impact-step-head">
+          <span className="impact-step-num">2</span>
+          <div className="impact-step-name">
+            <b>Нагрузка → форма</b>
+            <small>CTL · ATL · TSB</small>
+          </div>
         </div>
-        <div className="impact-metrics">
-          <span>
-            Сегодня: CTL <strong>{fmtNum(impact.model.todaysCtl)}</strong> ·
-            ATL <strong>{fmtNum(impact.model.todaysAtl)}</strong> · TSB{' '}
-            <strong>{fmtNum(impact.model.todaysTsb)}</strong>
-          </span>
-          <span>
-            К старту: CTL{' '}
-            <strong>{fmtNum(impact.scenario.totals.raceCtl, 2)}</strong>
-            {impact.delta.raceCtl != null && impact.delta.raceCtl !== 0
-              ? ` (${impact.delta.raceCtl > 0 ? '+' : ''}${fmtNum(impact.delta.raceCtl, 2)})`
-              : ''}
-            {' · '}TSB{' '}
-            <strong>{fmtNum(impact.scenario.totals.raceTsb, 2)}</strong>
-            {impact.delta.raceTsb != null && impact.delta.raceTsb !== 0
-              ? ` (${impact.delta.raceTsb > 0 ? '+' : ''}${fmtNum(impact.delta.raceTsb, 2)})`
-              : ''}
-          </span>
-          <span>
-            Пик CTL <strong>{fmtNum(impact.scenario.totals.peakCtl, 2)}</strong>
-            {impact.delta.peakCtl !== 0
-              ? ` (${impact.delta.peakCtl > 0 ? '+' : ''}${fmtNum(impact.delta.peakCtl, 2)})`
-              : ''}
-          </span>
+        <div className="impact-metric-grid is-three">
+          <div className="impact-metric">
+            <span>Сегодня</span>
+            <div>
+              <strong>CTL {fmtNum(impact.model.todaysCtl)}</strong>
+            </div>
+            <small>
+              ATL {fmtNum(impact.model.todaysAtl)} · TSB{' '}
+              {fmtNum(impact.model.todaysTsb)}
+            </small>
+          </div>
+          <div className="impact-metric">
+            <span>К старту</span>
+            <div>
+              <strong>CTL {fmtNum(impact.scenario.totals.raceCtl, 2)}</strong>
+              <DeltaBadge value={impact.delta.raceCtl} digits={2} />
+            </div>
+            <small>
+              TSB {fmtNum(impact.scenario.totals.raceTsb, 2)}{' '}
+              <DeltaBadge value={impact.delta.raceTsb} digits={2} />
+            </small>
+          </div>
+          <div className="impact-metric">
+            <span>Пик CTL</span>
+            <div>
+              <strong>{fmtNum(impact.scenario.totals.peakCtl, 2)}</strong>
+              <DeltaBadge value={impact.delta.peakCtl} digits={2} />
+            </div>
+          </div>
         </div>
         <LineChart
           data={chartData}
@@ -432,9 +539,15 @@ export default function PlanImpactTrace({
         />
       </div>
 
+      <div className="impact-connector" aria-hidden="true" />
+
       <div className="impact-step">
-        <div className="impact-step-title">
-          3. Готовность к старту
+        <div className="impact-step-head">
+          <span className="impact-step-num">3</span>
+          <div className="impact-step-name">
+            <b>Готовность к старту</b>
+            <small>прогноз, объём, регулярность и цель</small>
+          </div>
         </div>
         <ReadinessCompare impact={impact} />
       </div>

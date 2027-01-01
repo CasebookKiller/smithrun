@@ -205,8 +205,8 @@ export default function ExperimentsCard({
       onChanged?.();
       setNotice(
         nextEnabled
-          ? 'Ручной редактор включён для выбранных ролей.'
-          : 'Ручной редактор выключен для пользователей (владелец сохраняет доступ).'
+          ? 'Редактор плана включён для выбранных ролей.'
+          : 'Редактор плана выключен для пользователей (владелец сохраняет доступ).'
       );
     } catch {
       setError('Не удалось сохранить настройку ручного редактора');
@@ -328,7 +328,7 @@ export default function ExperimentsCard({
           <div className="account-row" style={{ alignItems: 'flex-start' }}>
             <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
               <div className="owner-user-text">
-                <span className="owner-user-name">Ручной редактор плана</span>
+                <span className="owner-user-name">Редактор плана</span>
                 <span className="owner-user-meta">
                   Сценарий к старту в «Тренировки → План»: правка недель,
                   «что если», цепочка расчёта и версии плана. Владелец имеет

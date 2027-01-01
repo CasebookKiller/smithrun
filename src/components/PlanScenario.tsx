@@ -565,7 +565,7 @@ export default function PlanScenario() {
         plannedRaceId: plan.mainRace.id,
         weeks,
         paces: paces ?? undefined,
-        note: 'Ручной редактор',
+        note: 'Редактор плана',
       });
       const full = await api.manualPlan(res.item.id);
       setSavedVersion(full.item.version);
@@ -901,7 +901,7 @@ export default function PlanScenario() {
     <section className="prep-panel scenario-panel">
       <div className="prep-panel-head scenario-panel-head">
         <span className="account-title">
-          <AppIcon name="science" size={20} /> Ручной редактор плана
+          <AppIcon name="science" size={20} /> Редактор плана
         </span>
         <span className="scenario-badges">
         <span className={`scenario-badge scenario-draft-state${matchesModel || matchesSaved ? ' is-saved' : ' is-dirty'}`}>
@@ -923,7 +923,7 @@ export default function PlanScenario() {
         {plan.mainRace.targetTimeSec
           ? ` · цель ${fmtTarget(plan.mainRace.targetTimeSec)}`
           : ''}
-        . План модели остаётся отдельно; здесь ручная песочница.
+        . План модели остаётся активным, а здесь можно собрать свой вариант и сравнить его на графиках.
         {savedAt && (
           <>
             <br />
