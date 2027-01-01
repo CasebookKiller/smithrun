@@ -2361,6 +2361,15 @@ export interface PlanImpactResponse {
   };
   impact?: PlanScenarioResult['impact'];
   speedSource?: PlanImpactSpeedSource | null;
+  planProjection?: {
+    projectedSec: number | null;
+    improvementPct: number | null;
+    optimisticPct: number | null;
+    ceilingPct: number | null;
+    ctlStart: number | null;
+    ctlPeak: number | null;
+    assumption: string | null;
+  } | null;
   baseline: {
     totals: PlanImpactTotals;
     series: PlanImpactPoint[];

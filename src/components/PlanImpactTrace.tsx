@@ -969,10 +969,20 @@ export default function PlanImpactTrace({
         (impact.forecast.scenario.manualGainPct ?? 0) -
           (impact.forecast.baseline.modelPlanGainPct ?? 0)
       ) > 0.05);
+  const planProj = impact.planProjection ?? null;
+  const g0Pct =
+    exactModelGainPct ?? planProj?.improvementPct ?? null;
+  const g0Optimistic = planProj?.optimisticPct ?? null;
+  const g0Ceiling = planProj?.ceilingPct ?? null;
+  const g0CtlStart = planProj?.ctlStart ?? impact.model.todaysCtl;
+  const g0CtlPeak = planProj?.ctlPeak ?? impact.scenario.totals.peakCtl;
+  const g0Fraction =
+    g0Pct != null ? Math.round((g0Pct / 100) * 10000) / 10000 : null;
   const pathTreeNodes = [
     'scales',
     'plan_weeks',
     'ctl',
+    'plan_proj',
     'gain',
     'scenario_time',
     'readiness',
@@ -1033,6 +1043,24 @@ export default function PlanImpactTrace({
         impact.scenario.totals.raceAtl,
         2
       )} · TSB ${fmtNum(impact.scenario.totals.raceTsb, 2)}.`,
+    },
+    {
+      title: 'Форма → проекция плана G₀',
+      value: `G₀ = ${g0Pct != null ? `${fmtNum(g0Pct, 2)}%` : '—'}`,
+      formula:
+        'G₀ = 0,72 × G_опт · G_опт = min(потолок; 0,22·ΔCTL/CTL + 0,008·Q + 0,006·L × тренд)',
+      desc: `CTL ${fmtNum(g0CtlStart, 1)} → пик ${fmtNum(
+        g0CtlPeak,
+        1
+      )} · потолок ${g0Ceiling != null ? `${fmtNum(g0Ceiling, 1)}%` : '—'}${
+        g0Optimistic != null ? ` · оптимистично ${fmtNum(g0Optimistic, 1)}%` : ''
+      } → ожидаемо G₀ ${g0Pct != null ? `${fmtNum(g0Pct, 2)}%` : '—'}. T_план = ${fmtClock(
+        currentSec
+      )} × (1 − ${
+        g0Fraction != null
+          ? g0Fraction.toLocaleString('ru-RU', { maximumFractionDigits: 4 })
+          : '—'
+      }) = ${fmtClock(modelSec)}.`,
     },
     {
       title: 'Правки плана → вклад G',
@@ -1330,6 +1358,18 @@ export default function PlanImpactTrace({
               </strong>
             </div>
         </div>
+        <div className="impact-step-formula">
+          <code>
+            Без плана: форма по факту, но без будущих тренировок
+          </code>
+          <span>
+            к дате старта старые усилия теряют вес: {fmtClock(currentSec)} →{' '}
+            {fmtClock(noPlanSec)}
+            {currentSec != null && noPlanSec != null
+              ? ` (${fmtForecastDelta(noPlanSec - currentSec)})`
+              : ''}
+          </span>
+        </div>
         <div className="impact-freshness-block">
           <FreshnessDecayChart
             actualAge={actualWeight?.age ?? null}
@@ -1497,6 +1537,65 @@ export default function PlanImpactTrace({
       <div className="impact-connector" aria-hidden="true" />
 
       <div
+        className={`impact-step${sessionsChanged ? ' is-unchanged' : ''}`}
+      >
+        <div className="impact-step-head">
+          <span className="impact-step-num">4</span>
+          <div className="impact-step-name">
+            <b>Форма → проекция плана G₀</b>
+            <small>потолок по объёму и CTL · качество и длинные · ~75% выполнения</small>
+          </div>
+          {sessionsChanged && (
+            <span className="impact-step-diff">G₀ плана модели</span>
+          )}
+        </div>
+        <div className="impact-metric-grid is-three">
+          <MetricCard
+            label="Потолок прироста"
+            value={
+              g0Ceiling != null ? `${fmtNum(g0Ceiling, 1)}%` : '—'
+            }
+            note="по текущему объёму и CTL"
+          />
+          <MetricCard
+            label="Оптимистично"
+            value={
+              g0Optimistic != null ? `+${fmtNum(g0Optimistic, 1)}%` : '—'
+            }
+            note="при 100% выполнении плана"
+          />
+          <MetricCard
+            label="Ожидаемо G₀"
+            value={g0Pct != null ? `${fmtNum(g0Pct, 2)}%` : '—'}
+            note="к прогнозу плана модели"
+          />
+        </div>
+        <div className="impact-step-formula">
+          <code>
+            G₀ = 0,72 × G_опт · G_опт = min(потолок; 0,22·ΔCTL/CTL +
+            0,008·Q + 0,006·L × тренд)
+          </code>
+          <span>
+            CTL {fmtNum(g0CtlStart, 1)} → пик {fmtNum(g0CtlPeak, 1)} · потолок{' '}
+            {g0Ceiling != null ? `${fmtNum(g0Ceiling, 1)}%` : '—'}
+            {g0Optimistic != null
+              ? ` · оптимистично ${fmtNum(g0Optimistic, 1)}%`
+              : ''}{' '}
+            → ожидаемо {g0Pct != null ? `${fmtNum(g0Pct, 2)}%` : '—'} ·
+            T_план = {fmtClock(currentSec)} × (1 −{' '}
+            {g0Fraction != null
+              ? g0Fraction.toLocaleString('ru-RU', {
+                  maximumFractionDigits: 4,
+                })
+              : '—'}
+            ) = {fmtClock(modelSec)}
+          </span>
+        </div>
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div
         className={`impact-step${
           sessionsChanged
             ? forecastChanged
@@ -1506,9 +1605,9 @@ export default function PlanImpactTrace({
         }`}
       >
         <div className="impact-step-head">
-          <span className="impact-step-num">4</span>
+          <span className="impact-step-num">5</span>
           <div className="impact-step-name">
-            <b>Правки плана → прогноз</b>
+            <b>Правки плана → G → прогноз</b>
             <small>G = min(10%, G₀ + ΔV + ΔQ + ΔL) · T = T_факт × (1 − G)</small>
           </div>
           {sessionsChanged && (
@@ -1549,23 +1648,10 @@ export default function PlanImpactTrace({
             </div>
             <strong>{fmtClock(currentSec)}</strong>
           </div>
-          <div className="impact-time-step is-muted">
+          <div className="impact-time-step">
             <span className="impact-time-num">2</span>
             <div className="impact-time-copy">
-              <b>Без плана к старту</b>
-              <small>
-                если не тренироваться, старые результаты стареют
-                {currentSec != null && noPlanSec != null
-                  ? `: ${fmtForecastDelta(noPlanSec - currentSec)}`
-                  : ''}
-              </small>
-            </div>
-            <strong>{fmtClock(noPlanSec)}</strong>
-          </div>
-          <div className="impact-time-step">
-            <span className="impact-time-num">3</span>
-            <div className="impact-time-copy">
-              <b>Вклад плана в ускорение</b>
+              <b>Вклад плана с правками</b>
               <small>
                 G = min(10%, G₀{' '}
                 {exactModelGainPct != null
@@ -1594,7 +1680,7 @@ export default function PlanImpactTrace({
             </strong>
           </div>
           <div className="impact-time-step is-main">
-            <span className="impact-time-num">4</span>
+            <span className="impact-time-num">3</span>
             <div className="impact-time-copy">
               <b>Прогноз = факт × (1 − вклад плана)</b>
               <small>
@@ -1619,7 +1705,7 @@ export default function PlanImpactTrace({
           </div>
           {raceTargetSec != null && (
             <div className="impact-time-step">
-              <span className="impact-time-num">5</span>
+              <span className="impact-time-num">4</span>
               <div className="impact-time-copy">
                 <b>Цель</b>
                 <small>
@@ -1654,7 +1740,7 @@ export default function PlanImpactTrace({
         }`}
       >
         <div className="impact-step-head">
-          <span className="impact-step-num">5</span>
+          <span className="impact-step-num">6</span>
           <div className="impact-step-name">
             <b>Готовность к старту</b>
             <small>длинная · объём · регулярность · цель</small>
