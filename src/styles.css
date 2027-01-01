@@ -34485,3 +34485,79 @@ button.ht-day:hover {
   opacity: 0.35;
   cursor: default;
 }
+
+/* Что если: объём по дням недели */
+.scenario-dayboost {
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.022);
+}
+.scenario-dayboost-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.scenario-dayboost-head small {
+  font-size: 0.62rem;
+  color: #8b93a7;
+}
+.scenario-dayboost-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.scenario-boost-days,
+.scenario-boost-pcts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.scenario-boost-days {
+  flex: 1 1 auto;
+}
+.scenario-boost-chip {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #b9c0ce;
+  border-radius: 8px;
+  padding: 0.26rem 0.48rem;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scenario-boost-chip:hover:not(:disabled) {
+  color: #eef0f5;
+  border-color: rgba(232, 168, 56, 0.45);
+}
+.scenario-boost-chip.is-active {
+  color: #151008;
+  background: linear-gradient(135deg, #e8a838, #d18b21);
+  border-color: transparent;
+  font-weight: 700;
+}
+.scenario-boost-chip.is-pct {
+  border-color: rgba(232, 168, 56, 0.35);
+  color: #e8a838;
+  font-variant-numeric: tabular-nums;
+}
+.scenario-boost-chip.is-pct:hover:not(:disabled) {
+  background: rgba(232, 168, 56, 0.14);
+}
+.scenario-boost-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.scenario-dayboost-hint {
+  margin-top: 0.35rem;
+  font-size: 0.62rem;
+  color: #8b93a7;
+  line-height: 1.35;
+}
+.scenario-quick-card.is-long-boost { --quick-color: #7fc8a9; }
+.scenario-quick-card.is-quality-boost { --quick-color: #8fa8ff; }

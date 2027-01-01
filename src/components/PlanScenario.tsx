@@ -228,6 +228,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [versionBusy, setVersionBusy] = useState(false);
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
+  const [quickDay, setQuickDay] = useState<DayKey | 'all'>('all');
   const [quickHistory, setQuickHistory] = useState<
     Array<{
       weeks: PlanWeek[];
@@ -688,6 +689,69 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
   const pushQuickUndo = (label: string) => {
     setQuickHistory((prev) =>
       [...prev.slice(-4), { weeks, paces, selected, label }]
+    );
+  };
+
+  const applyVolumeBoost = (
+    target: 'all' | DayKey | 'long' | 'quality',
+    percent: number
+  ) => {
+    setQuickNotice(null);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const factor = 1 + percent / 100;
+    let changed = 0;
+    const nextWeeks = weeks.map((week) => {
+      if (week.endDate < todayIso) return week;
+      let weekChanged = false;
+      const sessions = (week.sessions ?? []).map((session) => {
+        if (
+          session.type === 'strength' ||
+          session.type === 'race' ||
+          !session.km
+        ) {
+          return session;
+        }
+        if (target === 'long' && session.type !== 'long') return session;
+        if (target === 'quality' && session.type !== 'quality') return session;
+        if (
+          target !== 'all' &&
+          target !== 'long' &&
+          target !== 'quality' &&
+          session.day !== target
+        ) {
+          return session;
+        }
+        const dayIndex = DAYS.findIndex((item) => item.key === session.day);
+        if (dayIndex < 0) return session;
+        const date = addDays(week.startDate, dayIndex);
+        if (date <= todayIso) return session;
+        const nextKm = Math.max(
+          0.5,
+          Math.round(session.km * factor * 10) / 10
+        );
+        if (nextKm === session.km) return session;
+        changed += 1;
+        weekChanged = true;
+        return { ...session, km: nextKm };
+      });
+      return weekChanged ? recompute(week, sessions) : week;
+    });
+    if (changed === 0) {
+      setQuickNotice('Нет будущих тренировок для выбранного варианта');
+      return;
+    }
+    const label =
+      target === 'all'
+        ? 'все будущие дни'
+        : target === 'long'
+          ? 'длинные'
+          : target === 'quality'
+            ? 'качественные'
+            : DAYS.find((item) => item.key === target)?.label ?? target;
+    pushQuickUndo(`+${percent}% к дистанции: ${label}`);
+    setWeeks(nextWeeks);
+    setQuickNotice(
+      `+${percent}% к дистанции · ${label} · изменено тренировок: ${changed}`
     );
   };
 
@@ -1328,6 +1392,61 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
             </div>
           </div>
         </div>
+        <div className="scenario-dayboost">
+          <div className="scenario-dayboost-head">
+            <span className="scenario-quick-group-label">
+              Объём по дням недели
+            </span>
+            <small>
+              прибавить к дистанции будущих тренировок выбранного дня
+            </small>
+          </div>
+          <div className="scenario-dayboost-row">
+            <div className="scenario-boost-days" role="group" aria-label="День недели">
+              <button
+                type="button"
+                className={`scenario-boost-chip${quickDay === 'all' ? ' is-active' : ''}`}
+                onClick={() => setQuickDay('all')}
+              >
+                Все дни
+              </button>
+              {DAYS.map((day) => (
+                <button
+                  key={day.key}
+                  type="button"
+                  className={`scenario-boost-chip${quickDay === day.key ? ' is-active' : ''}`}
+                  onClick={() => setQuickDay(day.key)}
+                >
+                  {day.label}
+                </button>
+              ))}
+            </div>
+            <div className="scenario-boost-pcts" role="group" aria-label="Процент к дистанции">
+              {[1, 3, 5, 10].map((percent) => (
+                <button
+                  key={percent}
+                  type="button"
+                  className="scenario-boost-chip is-pct"
+                  disabled={!hasFutureWeeks}
+                  title={`Прибавить ${percent}% к дистанции: ${
+                    quickDay === 'all'
+                      ? 'все будущие дни'
+                      : `каждый ${DAYS.find((d) => d.key === quickDay)?.label ?? ''}`
+                  }`}
+                  onClick={() => applyVolumeBoost(quickDay, percent)}
+                >
+                  +{percent}%
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="scenario-dayboost-hint">
+            {quickDay === 'all'
+              ? 'Все будущие беговые дни'
+              : `Каждый ${DAYS.find((d) => d.key === quickDay)?.label ?? ''} · будущие недели`}
+            {' · '}выберите день и процент — результат пересчитается сразу
+          </div>
+        </div>
         <details className="scenario-quick-more">
           <summary>
             Ещё сценарии · болезнь, пропуск недели, разгрузка, темпы
@@ -1411,6 +1530,36 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
               <span className="scenario-quick-card-text">
                 <b>Темпы −3%</b>
                 <small>качественные медленнее</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="scenario-quick-card is-long-boost"
+              disabled={!hasFutureWeeks}
+              title="Увеличить дистанцию всех будущих длинных тренировок на 5%"
+              onClick={() => applyVolumeBoost('long', 5)}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="route" size={17} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Длинные +5%</b>
+                <small>дистанция · все недели</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="scenario-quick-card is-quality-boost"
+              disabled={!hasFutureWeeks}
+              title="Увеличить дистанцию всех будущих качественных тренировок на 10%"
+              onClick={() => applyVolumeBoost('quality', 10)}
+            >
+              <span className="scenario-quick-card-icon">
+                <AppIcon name="bolt" size={17} />
+              </span>
+              <span className="scenario-quick-card-text">
+                <b>Качественные +10%</b>
+                <small>дистанция · все недели</small>
               </span>
             </button>
           </div>
