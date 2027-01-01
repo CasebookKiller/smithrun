@@ -333,7 +333,11 @@ function mtWrap(text: string, maxChars: number, maxLines: number): string[] {
 }
 
 
-export default function MetricTree() {
+export default function MetricTree({
+  focusNode = null,
+}: {
+  focusNode?: string | null;
+}) {
   const [layout, setLayout] = useState<LayoutKey>('tree');
   const [compactMode, setCompactMode] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
@@ -362,6 +366,13 @@ export default function MetricTree() {
     () => computePositions(layout, visibleNodes, compactMode),
     [layout, visibleNodes, compactMode]
   );
+  const treeViewHeight =
+    layout === 'tree'
+      ? Math.max(
+          690,
+          ...[...positions.values()].map((node) => Math.ceil(node.y + node.h + 28))
+        )
+      : cfg.h;
   const { incoming, outgoing } = useMemo(() => {
     const inc = new Map<string, string[]>();
     const out = new Map<string, string[]>();
@@ -404,6 +415,11 @@ export default function MetricTree() {
     const n = params.get('node');
     if (n && MT_NODES.some((x) => x.id === n)) setSelected(n);
   }, []);
+  useEffect(() => {
+    if (focusNode && MT_NODES.some((x) => x.id === focusNode)) {
+      setSelected(focusNode);
+    }
+  }, [focusNode]);
   useEffect(() => {
     fitZoom(layout, true);
     const onResize = () => fitZoom(layout, true);
@@ -658,9 +674,7 @@ export default function MetricTree() {
           >
             <svg
               className={layout === 'tree' ? undefined : 'mt-compact'}
-              viewBox={`0 0 ${cfg.w} ${
-                layout === 'tree' && compactMode ? 690 : cfg.h
-              }`}
+              viewBox={`0 0 ${cfg.w} ${treeViewHeight}`}
               role="img"
               aria-label="Дерево показателей: от данных до времени и готовности"
               onClick={() => selectNode(null)}
@@ -699,7 +713,7 @@ export default function MetricTree() {
                             x1={20 + index * 270 - 21}
                             x2={20 + index * 270 - 21}
                             y1="48"
-                            y2={compactMode ? 660 : 840}
+                            y2={treeViewHeight - 30}
                             stroke="rgba(255,255,255,.055)"
                             strokeDasharray="3 6"
                           />

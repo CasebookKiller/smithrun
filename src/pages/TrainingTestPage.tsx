@@ -264,6 +264,9 @@ export default function TrainingTestPage({
   const [tab, setTab] = useState<TestTab>(() =>
     resolveInitialTab(requestedTab, canSeeAnalytics, canUsePro)
   );
+  const [treeFocusNode, setTreeFocusNode] = useState<string | null>(() =>
+    initialQuery.get('node')
+  );
   const [analysisSection, setAnalysisSection] = useState<AnalysisSection>(() => {
     if (requestedSection === 'load' || requestedTab === 'fitness') return 'load';
     if (requestedSection === 'form') return 'form';
@@ -276,6 +279,32 @@ export default function TrainingTestPage({
     if (requestedSection === 'tree') return 'tree';
     return 'summary';
   });
+
+  useEffect(() => {
+    const onHash = () => {
+      const query = new URLSearchParams(
+        window.location.hash.split('?')[1] ?? ''
+      );
+      const requestedTab = query.get('tab');
+      if (requestedTab) {
+        setTab(resolveInitialTab(requestedTab, canSeeAnalytics, canUsePro));
+      }
+      const section = query.get('section');
+      if (
+        section === 'load' ||
+        section === 'form' ||
+        section === 'efforts' ||
+        section === 'totals' ||
+        section === 'tree'
+      ) {
+        setAnalysisSection(section);
+      }
+      const node = query.get('node');
+      if (node) setTreeFocusNode(node);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [canSeeAnalytics, canUsePro]);
 
   const tabs = useMemo(
     () =>
@@ -405,6 +434,7 @@ export default function TrainingTestPage({
           <AnalysisTestSection
             section={analysisSection}
             onSectionChange={setAnalysisSection}
+            focusNode={treeFocusNode}
           />
         )}
 
@@ -421,9 +451,11 @@ export default function TrainingTestPage({
 function AnalysisTestSection({
   section,
   onSectionChange,
+  focusNode,
 }: {
   section: AnalysisSection;
   onSectionChange: (section: AnalysisSection) => void;
+  focusNode?: string | null;
 }) {
   const items: Array<{
     key: AnalysisSection;
@@ -509,7 +541,7 @@ function AnalysisTestSection({
       {section === 'form' && <InsightsPanel />}
       {section === 'efforts' && <BestEffortsPanel />}
       {section === 'totals' && <TotalsPanel />}
-      {section === 'tree' && <MetricTree />}
+      {section === 'tree' && <MetricTree focusNode={focusNode} />}
     </div>
   );
 }
