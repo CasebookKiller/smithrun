@@ -34366,3 +34366,38 @@ button.ht-day:hover {
     grid-template-columns: 92px minmax(0, 1fr) 46px;
   }
 }
+
+/* Легенда плитки дней в обзоре недель */
+.plan-overview-daylegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+  margin-top: 0.3rem;
+  font-size: 0.63rem;
+  color: #8b93a7;
+}
+.plan-overview-daylegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.plan-overview-daylegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.plan-week-overview-daycol i[title] {
+  cursor: help;
+}
+
+/* Подписи под графиками шага 1 */
+.impact-chart-caption {
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 0.65rem;
+  line-height: 1.45;
+  color: #b9c0ce;
+}

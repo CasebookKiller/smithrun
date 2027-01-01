@@ -35,13 +35,37 @@ const PHASE_LABELS: Record<string, string> = {
   race: 'старт',
 };
 
+const DAY_LABELS: Record<string, string> = {
+  mon: 'Пн',
+  tue: 'Вт',
+  wed: 'Ср',
+  thu: 'Чт',
+  fri: 'Пт',
+  sat: 'Сб',
+  sun: 'Вс',
+};
+
+const SESSION_COLORS: Record<string, string> = {
+  quality: '#f1c675',
+  long: '#5fa8d3',
+  easy: '#9aa3b8',
+  strength: '#b078df',
+  race: '#ef8a7a',
+  rest: 'rgba(255,255,255,.09)',
+};
+
+const SESSION_LABELS: Record<string, string> = {
+  quality: 'качественная',
+  long: 'длинная',
+  easy: 'лёгкая',
+  strength: 'силовая',
+  race: 'старт',
+  rest: 'отдых',
+};
+
 function sessionColor(type: string | undefined): string {
-  if (!type || type === 'rest') return 'rgba(255,255,255,.07)';
-  if (type === 'quality') return '#e8a838';
-  if (type === 'long') return '#6aa9e0';
-  if (type === 'race') return '#d9534f';
-  if (type === 'strength') return '#b078df';
-  return '#8b93a7';
+  if (!type || type === 'rest') return SESSION_COLORS.rest;
+  return SESSION_COLORS[type] ?? SESSION_COLORS.easy;
 }
 
 function shortDate(iso: string): string {
@@ -96,6 +120,17 @@ export default function PlanWeekOverview({
           </span>
         </span>
       </div>
+      <div className="plan-overview-daylegend">
+        <span>плитка дней:</span>
+        {(['quality', 'long', 'easy', 'strength', 'race', 'rest'] as const).map(
+          (type) => (
+            <span key={type}>
+              <i style={{ background: SESSION_COLORS[type] }} />
+              {SESSION_LABELS[type]}
+            </span>
+          )
+        )}
+      </div>
       <div className="plan-overview-scroll">
         <div
           className="plan-week-overview-bars"
@@ -141,7 +176,6 @@ export default function PlanWeekOverview({
         <div
           className="plan-week-overview-days"
           style={{ gridTemplateColumns }}
-          aria-hidden="true"
         >
           {weeks.map((week) => (
             <div
@@ -150,9 +184,13 @@ export default function PlanWeekOverview({
             >
               {DAY_ORDER.map((day) => {
                 const session = week.sessions?.find((item) => item.day === day);
+                const type = session?.type ?? 'rest';
                 return (
                   <i
                     key={day}
+                    title={`${DAY_LABELS[day]}: ${
+                      SESSION_LABELS[type] ?? type
+                    }${session?.km ? ` · ${session.km} км` : ''}`}
                     style={{
                       background: sessionColor(session?.type),
                     }}

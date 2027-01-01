@@ -766,6 +766,15 @@ function SpeedScaleChart({
           : '—'}
         ) → <b>{fmtClock(currentSec)}</b>
       </div>
+      <div className="impact-chart-caption">
+        Три шкалы τ дают {ss.scales.map((sc) => fmtClock(sc.predictedSec)).join(' / ')},
+        композит — {ss.weightedSec != null ? fmtClock(ss.weightedSec) : '—'}. На
+        марафоне итог ограничен выносливостью:{' '}
+        {ss.durabilityFloorSec != null
+          ? fmtClock(ss.durabilityFloorSec)
+          : '—'}
+        , поэтому t(D) = {fmtClock(currentSec)}.
+      </div>
     </div>
   );
 }
@@ -1330,7 +1339,28 @@ export default function PlanImpactTrace({
             · без плана {fmtClock(noPlanSec)} → с планом {fmtClock(manualSec)}
           </span>
         </div>
-        <details className="impact-step-more">
+        <div className="impact-step1-charts">
+          <div className="impact-step1-chart">
+            <div className="impact-chart-legend">
+              <span>свежесть: вес результата с возрастом</span>
+            </div>
+            <FreshnessDecayChart
+              actualAge={actualWeight?.age ?? null}
+              planAge={planWeight?.age ?? null}
+            />
+            <div className="impact-chart-caption">
+              Старые результаты к старту теряют вес: факт{' '}
+              {actualWeight ? `${actualWeight.age} дн → ${actualWeight.values}` : '—'}
+              {planWeight
+                ? `, будущая качественная ${planWeight.age} дн → ${planWeight.values}`
+                : ''}
+              . Поэтому без плана {fmtClock(noPlanSec)}, а с планом{' '}
+              {fmtClock(manualSec)}.
+            </div>
+          </div>
+          <SpeedScaleChart impact={impact} currentSec={currentSec} />
+        </div>
+                <details className="impact-step-more">
           <summary>Формулы, исходные данные и параметры расчёта</summary>
           <div className="impact-formula-grid is-three">
 
@@ -1547,18 +1577,6 @@ export default function PlanImpactTrace({
           </span>
           </div>
         </details>
-        <div className="impact-step1-charts">
-          <div className="impact-step1-chart">
-            <div className="impact-chart-legend">
-              <span>свежесть: вес результата с возрастом</span>
-            </div>
-            <FreshnessDecayChart
-              actualAge={actualWeight?.age ?? null}
-              planAge={planWeight?.age ?? null}
-            />
-          </div>
-          <SpeedScaleChart impact={impact} currentSec={currentSec} />
-        </div>
       </div>
 
       <div className="impact-connector" aria-hidden="true" />
