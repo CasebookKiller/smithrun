@@ -915,6 +915,24 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     );
   }
 
+  const warningGroups = (() => {
+    const raw = result?.warnings ?? [];
+    const growthWeeks: number[] = [];
+    const other: string[] = [];
+    for (const warning of raw) {
+      const match = warning.match(/^Неделя (\d+): объём растёт больше чем на 10/);
+      if (match) growthWeeks.push(Number(match[1]));
+      else other.push(warning);
+    }
+    const groups: string[] = [];
+    if (growthWeeks.length > 0) {
+      groups.push(
+        `Резкий рост объёма (>10% за неделю): недели ${growthWeeks.join(', ')}. Это предупреждение, а не ошибка — расчёт не меняется.`
+      );
+    }
+    return [...groups, ...other];
+  })();
+
   return (
     <section className="prep-panel scenario-panel">
       <div className="prep-panel-head scenario-panel-head">
@@ -1076,16 +1094,16 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
 
       {paces && (
         <details className="scenario-paces-fold">
-          <summary>Темпы будущих тренировок (допущение сценария)</summary>
+          <summary>Темпы будущих тренировок · влияют на HRSS, форму и вклад качества</summary>
         <div className="scenario-paces">
           <div className="scenario-paces-head">
             <div className="account-hint">
-              <b>Темпы будущих тренировок</b> — допущение сценария, а не
-              желаемый результат. По этим темпам модель строит
-              смоделированные тренировки и уже по ним считает прогноз.
-              Не знаете темп — не трогайте: по умолчанию они подставлены
-              из формы и цели. Если качественные медленнее цели, прогноз
-              станет осторожнее; быстрее автоматических — не ускорится.
+              <b>Темпы будущих тренировок</b> — допущение расчёта, а не цель.
+              По ним считаются длительность и HRSS будущих тренировок, форма
+              CTL/ATL/TSB и вклад качественных в G₀. По умолчанию взяты от
+              целевого темпа: темп −5%, интервалы −12%, лёгкая +25%, длинная
+              +18%. Медленнее цели — прогноз осторожнее; быстрее расчётных —
+              сильнее не ускорит. Не уверены — не трогайте.
             </div>
             <Button
               size="small"
@@ -1117,7 +1135,12 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       )}
 
       <details className="scenario-assumptions">
-        <summary>Допущения и версия сценария</summary>
+        <summary>
+          Проверка плана, допущения и версия сценария
+          {warningGroups.length > 0
+            ? ` · замечаний: ${warningGroups.length}`
+            : ' · замечаний нет'}
+        </summary>
         <div className="account-hint">
           «Сейчас» — сегодняшняя форма, план — сценарий к дате старта.
           Вклад плана ограничен потолком по объёму/CTL.
@@ -1126,15 +1149,19 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
             ? ` В расчёте: ${result.inputs.actualQuality} фактических качественных и ${result.inputs.actualLong} длинных + ${result.inputs.simulatedQuality} смоделированных и ${result.inputs.simulatedLong} длинных.`
             : ''}
         </div>
+        {warningGroups.length > 0 ? (
+          <ul className="scenario-warnings">
+            {warningGroups.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        ) : (
+          <div className="account-hint" style={{ marginTop: '0.35rem' }}>
+            План проходит проверки: резких скачков объёма и нехватки длинных
+            нет.
+          </div>
+        )}
       </details>
-
-      {result?.warnings?.length ? (
-        <ul className="scenario-warnings">
-          {result.warnings.map((warning) => (
-            <li key={warning}>{warning}</li>
-          ))}
-        </ul>
-      ) : null}
 
       {error && <div className="timeline-error">{error}</div>}
 

@@ -779,6 +779,88 @@ function SpeedScaleChart({
   );
 }
 
+function PlanGainChart({
+  ceilingPct,
+  optimisticPct,
+  expectedPct,
+  currentSec,
+  modelSec,
+  g0Fraction,
+}: {
+  ceilingPct: number | null;
+  optimisticPct: number | null;
+  expectedPct: number | null;
+  currentSec: number | null;
+  modelSec: number | null;
+  g0Fraction: number | null;
+}) {
+  const rows = [
+    {
+      key: 'ceiling',
+      label: 'Потолок',
+      sub: 'по объёму и CTL',
+      value: ceilingPct,
+      color: '#8b93a7',
+    },
+    {
+      key: 'optimistic',
+      label: 'Оптимистично',
+      sub: '100% выполнения плана',
+      value: optimisticPct,
+      color: '#6aa9e0',
+    },
+    {
+      key: 'expected',
+      label: 'Ожидаемо G₀',
+      sub: '~75% выполнения · ×0,72',
+      value: expectedPct,
+      color: '#e8a838',
+      main: true,
+    },
+  ].filter((row): row is typeof row & { value: number } => row.value != null);
+  if (rows.length < 2) return null;
+  const max = Math.max(10, ...rows.map((row) => row.value));
+  return (
+    <div className="impact-scale-chart impact-gain-chart">
+      <div className="impact-chart-legend">
+        <span>прирост к текущему прогнозу · шкала до 10%</span>
+      </div>
+      <div className="impact-scale-plot">
+        {rows.map((row) => (
+          <div
+            className={`impact-scale-row${row.main ? ' is-main' : ''}`}
+            key={row.key}
+          >
+            <span className="impact-scale-label">
+              {row.label}
+              <small>{row.sub}</small>
+            </span>
+            <div className="impact-scale-track">
+              <i
+                style={{
+                  width: `${Math.max(4, (row.value / max) * 100)}%`,
+                  background: row.color,
+                }}
+              />
+            </div>
+            <b>{fmtNum(row.value, 2)}%</b>
+          </div>
+        ))}
+      </div>
+      <div className="impact-scale-result">
+        G₀ = 0,72 ×{' '}
+        {optimisticPct != null ? `${fmtNum(optimisticPct, 2)}%` : '—'} ={' '}
+        <b>{expectedPct != null ? `${fmtNum(expectedPct, 2)}%` : '—'}</b> ·
+        T_план = {fmtClock(currentSec)} × (1 −{' '}
+        {g0Fraction != null
+          ? g0Fraction.toLocaleString('ru-RU', { maximumFractionDigits: 4 })
+          : '—'}
+        ) = <b>{fmtClock(modelSec)}</b>
+      </div>
+    </div>
+  );
+}
+
 function ReadinessCompare({
   impact,
 }: {
@@ -1771,6 +1853,14 @@ export default function PlanImpactTrace({
             note="к прогнозу плана модели"
           />
         </div>
+        <PlanGainChart
+          ceilingPct={g0Ceiling}
+          optimisticPct={g0Optimistic}
+          expectedPct={g0Pct}
+          currentSec={currentSec}
+          modelSec={modelSec}
+          g0Fraction={g0Fraction}
+        />
         <div className="impact-step-formula">
           <code>
             G₀ = 0,72 × G_опт · G_опт = min(потолок; 0,22·ΔCTL/CTL +
