@@ -371,7 +371,7 @@ export default function TrainingTestPage({
               </div>
             )}
             {manualEditorAccess && planMode === 'manual' ? (
-              <PlanScenario />
+              <PlanScenario isOwner={isOwner} />
             ) : (
               <>
                 <ForecastDataNote onOpenAccount={onOpenImport} />

@@ -819,8 +819,10 @@ function ReadinessCompare({
 
 export default function PlanImpactTrace({
   impact,
+  showPath = false,
 }: {
   impact: PlanImpactResponse | null;
+  showPath?: boolean;
 }) {
   const [pathOpen, setPathOpen] = useState(false);
   const [pathStep, setPathStep] = useState(0);
@@ -1130,16 +1132,18 @@ export default function PlanImpactTrace({
             ? 'правки относительно плана модели · изменённые шаги подсвечены'
             : 'как факт и план сходятся к времени и готовности · ничего не сохраняется'}
         </span>
-        <button
-          type="button"
-          className="impact-path-open"
-          onClick={() => {
-            setPathStep(0);
-            setPathOpen(true);
-          }}
-        >
-          Показать путь числа
-        </button>
+        {showPath && (
+          <button
+            type="button"
+            className="impact-path-open"
+            onClick={() => {
+              setPathStep(0);
+              setPathOpen(true);
+            }}
+          >
+            Показать путь числа
+          </button>
+        )}
       </div>
 
       <div
@@ -1759,7 +1763,7 @@ export default function PlanImpactTrace({
         </div>
         <ReadinessCompare impact={impact} />
       </div>
-      {pathOpen && (
+      {showPath && pathOpen && (
         <div
           className="impact-path-overlay"
           role="dialog"

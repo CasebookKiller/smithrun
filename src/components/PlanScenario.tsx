@@ -200,7 +200,7 @@ function PaceInput({
   );
 }
 
-export default function PlanScenario() {
+export default function PlanScenario({ isOwner = false }: { isOwner?: boolean }) {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [weeks, setWeeks] = useState<PlanWeek[]>([]);
   const [modelWeeks, setModelWeeks] = useState<PlanWeek[]>([]);
@@ -1052,7 +1052,7 @@ export default function PlanScenario() {
 
       {weeksEditor}
 
-      <PlanImpactTrace impact={impact} />
+      <PlanImpactTrace impact={impact} showPath={isOwner} />
 
 
       {paces && (

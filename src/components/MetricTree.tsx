@@ -135,7 +135,7 @@ const MT_LAYOUTS: Record<LayoutKey, {
   titleChars: number;
   subChars: number;
 }> = {
-  tree: { w: 1340, h: 880, nodeW: 214, nodeH: 62, titleChars: 29, subChars: 35 },
+  tree: { w: 1350, h: 880, nodeW: 228, nodeH: 66, titleChars: 31, subChars: 37 },
   web: { w: 2200, h: 2080, nodeW: 170, nodeH: 50, titleChars: 22, subChars: 27 },
   circle: { w: 2160, h: 2160, nodeW: 150, nodeH: 46, titleChars: 19, subChars: 23 },
 };
@@ -153,6 +153,15 @@ const MT_SHORT: Record<string, string> = {
   ready_long: 'Длинная 30%', ready_vol: 'Объём 20%', ready_reg: 'Регулярность 10%', ready_target: 'Цель 40%',
   race_time: 'Время на забеге', readiness: 'Оценка к старту',
 };
+const MT_CORE_IDS = new Set<string>([
+  'fact_runs','fact_efforts','long_runs','plan_weeks',
+  'freshness','cs_anchors','durability','plan_metrics','fact_history',
+  'scales','composite','daily_loads','ctl',
+  'current_time','no_plan','plan_proj','gain','plan_time','scenario_time',
+  'race_params','ready_long','ready_vol','ready_reg','ready_target',
+  'race_time','readiness',
+]);
+
 const MT_STORY: Array<{
   ids: string[];
   title: string;
@@ -203,20 +212,34 @@ const MT_STORY: Array<{
     bubbles:[{ id:'race_time', text:'4:42:00 → 4:38:15' }, { id:'readiness', text:'80/100 → 82/100' }] },
 ];
 
-function computePositions(layoutKey: LayoutKey): Map<string, MtPositioned> {
+function computePositions(
+  layoutKey: LayoutKey,
+  nodes: MtNode[],
+  compact: boolean
+): Map<string, MtPositioned> {
   const cfg = MT_LAYOUTS[layoutKey];
   const W = cfg.nodeW;
   const H = cfg.nodeH;
   const pos = new Map<string, MtPositioned>();
   if (layoutKey === 'tree') {
-    const X0 = 20, Y0 = 66, COL = 266, ROW = 78;
-    MT_NODES.forEach((n) =>
-      pos.set(n.id, { ...n, x: X0 + n.col * COL, y: Y0 + n.row * ROW, w: W, h: H })
-    );
+    const X0 = 20, Y0 = 78, COL = 270, ROW = 78;
+    for (const col of [0, 1, 2, 3, 4]) {
+      const group = nodes.filter((n) => n.col === col).sort((a, b) => a.row - b.row);
+      group.forEach((n, index) => {
+        const row = compact ? index : n.row;
+        pos.set(n.id, {
+          ...n,
+          x: X0 + n.col * COL,
+          y: Y0 + Math.max(0, row) * ROW,
+          w: W,
+          h: H,
+        });
+      });
+    }
   } else if (layoutKey === 'web') {
     const cx = cfg.w / 2, cy = cfg.h / 2;
     const radii: Record<number, number> = { 4: 0, 3: 370, 2: 570, 1: 770, 0: 970 };
-    const outcomes = MT_NODES.filter((n) => n.col === 4).sort((a, b) => a.row - b.row);
+    const outcomes = nodes.filter((n) => n.col === 4).sort((a, b) => a.row - b.row);
     outcomes.forEach((n, i) => {
       pos.set(n.id, {
         ...n,
@@ -227,7 +250,7 @@ function computePositions(layoutKey: LayoutKey): Map<string, MtPositioned> {
       });
     });
     for (const col of [3, 2, 1, 0]) {
-      const group = MT_NODES.filter((n) => n.col === col).sort((a, b) => a.row - b.row);
+      const group = nodes.filter((n) => n.col === col).sort((a, b) => a.row - b.row);
       const radius = radii[col];
       const offset = ({ 3: 0.22, 2: 0.1, 1: 0, 0: 0.3 } as Record<number, number>)[col] ?? 0;
       group.forEach((n, i) => {
@@ -244,7 +267,7 @@ function computePositions(layoutKey: LayoutKey): Map<string, MtPositioned> {
   } else {
     const cx = cfg.w / 2, cy = cfg.h / 2;
     const radius = 960;
-    const ordered = [...MT_NODES].sort((a, b) => a.col - b.col || a.row - b.row);
+    const ordered = [...nodes].sort((a, b) => a.col - b.col || a.row - b.row);
     ordered.forEach((n, i) => {
       const angle = -Math.PI / 2 + (i / ordered.length) * Math.PI * 2;
       pos.set(n.id, {
@@ -312,6 +335,7 @@ function mtWrap(text: string, maxChars: number, maxLines: number): string[] {
 
 export default function MetricTree() {
   const [layout, setLayout] = useState<LayoutKey>('tree');
+  const [compactMode, setCompactMode] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [story, setStory] = useState<{
@@ -323,17 +347,31 @@ export default function MetricTree() {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const cfg = MT_LAYOUTS[layout];
-  const positions = useMemo(() => computePositions(layout), [layout]);
+  const visibleNodes = useMemo(
+    () => (compactMode ? MT_NODES.filter((n) => MT_CORE_IDS.has(n.id)) : MT_NODES),
+    [compactMode]
+  );
+  const visibleEdges = useMemo(
+    () => {
+      const ids = new Set(visibleNodes.map((n) => n.id));
+      return MT_EDGES.filter(([from, to]) => ids.has(from) && ids.has(to));
+    },
+    [visibleNodes]
+  );
+  const positions = useMemo(
+    () => computePositions(layout, visibleNodes, compactMode),
+    [layout, visibleNodes, compactMode]
+  );
   const { incoming, outgoing } = useMemo(() => {
     const inc = new Map<string, string[]>();
     const out = new Map<string, string[]>();
-    MT_NODES.forEach((n) => { inc.set(n.id, []); out.set(n.id, []); });
-    MT_EDGES.forEach(([from, to]) => {
+    visibleNodes.forEach((n) => { inc.set(n.id, []); out.set(n.id, []); });
+    visibleEdges.forEach(([from, to]) => {
       inc.get(to)?.push(from);
       out.get(from)?.push(to);
     });
     return { incoming: inc, outgoing: out };
-  }, []);
+  }, [visibleNodes, visibleEdges]);
   const related = useMemo(() => {
     const set = new Set<string>();
     if (!selected) return set;
@@ -356,7 +394,7 @@ export default function MetricTree() {
     const v = viewportRef.current;
     if (!v) return;
     const base = MT_LAYOUTS[key].w;
-    const next = Math.max(0.22, Math.min(1, Math.round(((v.clientWidth - 28) / base) * 100) / 100));
+    const next = Math.max(0.22, Math.min(1.2, Math.round(((v.clientWidth - 28) / base) * 100) / 100));
     if (force || v.clientWidth > 0) setZoom(next);
   };
   useEffect(() => {
@@ -417,6 +455,7 @@ export default function MetricTree() {
   };
   const startStory = () => {
     setSelected(null);
+    setCompactMode(false);
     setStory({
       active: true,
       playing: true,
@@ -434,6 +473,11 @@ export default function MetricTree() {
   const changeLayout = (next: LayoutKey) => {
     if (story.active) stopStory();
     setLayout(next);
+  };
+  const changeMode = (nextCompact: boolean) => {
+    if (story.active) stopStory();
+    setCompactMode(nextCompact);
+    if (selected && nextCompact && !MT_CORE_IDS.has(selected)) setSelected(null);
   };
   const selectNode = (id: string | null) => {
     if (story.active) stopStory();
@@ -483,6 +527,22 @@ export default function MetricTree() {
           </div>
         </div>
         <div className="mt-tools">
+          <div className="mt-layouts mt-mode-switch" role="group" aria-label="Подробность дерева">
+            <button
+              type="button"
+              className={`mt-btn${compactMode ? ' is-active' : ''}`}
+              onClick={() => changeMode(true)}
+            >
+              Кратко
+            </button>
+            <button
+              type="button"
+              className={`mt-btn${!compactMode ? ' is-active' : ''}`}
+              onClick={() => changeMode(false)}
+            >
+              Все связи
+            </button>
+          </div>
           <div className="mt-layouts" role="group" aria-label="Раскладка дерева">
             {(
               [
@@ -501,6 +561,20 @@ export default function MetricTree() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="mt-btn"
+            onClick={() => selectNode('race_time')}
+          >
+            К времени
+          </button>
+          <button
+            type="button"
+            className="mt-btn"
+            onClick={() => selectNode('readiness')}
+          >
+            К готовности
+          </button>
           <button
             type="button"
             className="mt-btn mt-story-btn"
@@ -584,7 +658,9 @@ export default function MetricTree() {
           >
             <svg
               className={layout === 'tree' ? undefined : 'mt-compact'}
-              viewBox={`0 0 ${cfg.w} ${cfg.h}`}
+              viewBox={`0 0 ${cfg.w} ${
+                layout === 'tree' && compactMode ? 690 : cfg.h
+              }`}
               role="img"
               aria-label="Дерево показателей: от данных до времени и готовности"
               onClick={() => selectNode(null)}
@@ -605,6 +681,34 @@ export default function MetricTree() {
                   </marker>
                 ))}
               </defs>
+              {layout === 'tree' && (
+                <g>
+                  {['1 · Данные', '2 · Подготовка', '3 · Расчёты', '4 · Промежуточные итоги', '5 · Итоги'].map(
+                    (label, index) => (
+                      <g key={label}>
+                        <text
+                          className="mt-stage-label"
+                          x={20 + index * 270 + 114}
+                          y="36"
+                          textAnchor="middle"
+                        >
+                          {label}
+                        </text>
+                        {index > 0 && (
+                          <line
+                            x1={20 + index * 270 - 21}
+                            x2={20 + index * 270 - 21}
+                            y1="48"
+                            y2={compactMode ? 660 : 840}
+                            stroke="rgba(255,255,255,.055)"
+                            strokeDasharray="3 6"
+                          />
+                        )}
+                      </g>
+                    )
+                  )}
+                </g>
+              )}
               {layout === 'web' && center && (
                 <g>
                   {[370, 570, 770, 970].map((r) => (
@@ -628,7 +732,7 @@ export default function MetricTree() {
                 </g>
               )}
               <g>
-                {MT_EDGES.map(([from, to]) => {
+                {visibleEdges.map(([from, to]) => {
                   const a = positions.get(from);
                   const b = positions.get(to);
                   if (!a || !b) return null;
@@ -658,7 +762,7 @@ export default function MetricTree() {
                 })}
               </g>
               <g>
-                {MT_NODES.map((n) => {
+                {visibleNodes.map((n) => {
                   const node = positions.get(n.id);
                   if (!node) return null;
                   const cat = MT_CATS[n.cat] ?? MT_CATS.fact;
@@ -818,10 +922,11 @@ export default function MetricTree() {
           <div className="mt-detail">
             <div className="mt-detail-empty">
               Нажмите на любой узел дерева, чтобы увидеть его формулу, откуда
-              берутся данные и какие показатели из него считаются. Для двух
-              итоговых узлов — «Время на забеге» и «Оценка к старту» —
-              подсветится весь путь от исходных данных. Значения в примере
-              условные; ваши актуальные числа — в плане и прогнозе.
+              берутся данные и какие показатели из него считаются. Кнопки
+              «К времени» и «К готовности» подсвечивают весь путь к итогу.
+              Режим «Кратко» показывает ключевые шаги, «Все связи» — полную
+              схему. Значения в примере условные; ваши актуальные числа — в
+              плане и прогнозе.
             </div>
           </div>
         )}
