@@ -499,8 +499,8 @@ export default function PlanImpactTrace({
     peakLong(impact.scenario.sessions as Array<{ type: string; km: number }>) -
     peakLong(impact.baseline.sessions as Array<{ type: string; km: number }>);
   const weightRange = (days: number) => {
-    const low = Math.round(Math.exp(-days / 220) * 100);
-    const high = Math.round(Math.exp(-days / 35) * 100);
+    const low = Math.round(Math.exp(-days / 35) * 100);
+    const high = Math.round(Math.exp(-days / 220) * 100);
     return `${days} дн → ${low}–${high}%`;
   };
 
@@ -717,7 +717,7 @@ export default function PlanImpactTrace({
             <span className="impact-formula-note-values">
               сейчас: {fmtNum(impact.model.todaysCtl)} −{' '}
               {fmtNum(impact.model.todaysAtl)} ={' '}
-              {fmtNum(impact.model.todaysTsb)}
+              {signed(impact.model.todaysTsb, 1)}
               {impact.scenario.totals.raceCtl != null &&
               impact.scenario.totals.raceTsb != null
                 ? ` · к старту: ${fmtNum(
