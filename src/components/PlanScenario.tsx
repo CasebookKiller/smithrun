@@ -925,7 +925,7 @@ export default function PlanScenario() {
     <section className="account-card scenario">
       <div className="account-card-head">
         <span className="account-title">
-          <AppIcon name="science" size={20} /> Сценарий к старту
+          <AppIcon name="science" size={20} /> Ручной редактор плана
         </span>
         <span className="scenario-badges">
         <span className={`scenario-badge scenario-draft-state${matchesModel || matchesSaved ? ' is-saved' : ' is-dirty'}`}>

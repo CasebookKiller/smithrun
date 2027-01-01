@@ -20,6 +20,8 @@ export default function ExperimentsCard({
   const [trialEnabled, setTrialEnabled] = useState(false);
   const [telegramLandingEnabled, setTelegramLandingEnabled] = useState(false);
   const [coachContourEnabled, setCoachContourEnabled] = useState(false);
+  const [manualEditorEnabled, setManualEditorEnabled] = useState(false);
+  const [manualEditorRoles, setManualEditorRoles] = useState<Array<'start' | 'pro' | 'trainer'>>(['pro', 'trainer']);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +37,10 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
     } catch {
       setError('Не удалось загрузить настройки экспериментов');
     } finally {
@@ -59,6 +65,8 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
       onChanged?.();
       setNotice(
         next
@@ -83,6 +91,8 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
       onChanged?.();
       setNotice(
         next
@@ -107,6 +117,8 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
       onChanged?.();
       setNotice(
         next
@@ -133,6 +145,8 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
       onChanged?.();
       setNotice(
         next
@@ -159,6 +173,8 @@ export default function ExperimentsCard({
       setTrialEnabled(res.trialEnabled === true);
       setTelegramLandingEnabled(res.telegramLandingEnabled === true);
       setCoachContourEnabled(res.coachContourEnabled === true);
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
       onChanged?.();
       setNotice(
         next
@@ -170,6 +186,45 @@ export default function ExperimentsCard({
     } finally {
       setBusy(false);
     }
+  };
+
+  const saveManualEditor = async (
+    nextEnabled: boolean,
+    nextRoles: Array<'start' | 'pro' | 'trainer'>
+  ) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.adminSaveExperiments({
+        manualEditorEnabled: nextEnabled,
+        manualEditorRoles: nextRoles,
+      });
+      setManualEditorEnabled(res.manualEditorEnabled === true);
+      setManualEditorRoles(res.manualEditorRoles ?? []);
+      onChanged?.();
+      setNotice(
+        nextEnabled
+          ? 'Ручной редактор включён для выбранных ролей.'
+          : 'Ручной редактор выключен для пользователей (владелец сохраняет доступ).'
+      );
+    } catch {
+      setError('Не удалось сохранить настройку ручного редактора');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleManualEditor = (next: boolean) => {
+    void saveManualEditor(next, manualEditorRoles);
+  };
+
+  const toggleManualRole = (role: 'start' | 'pro' | 'trainer') => {
+    const next = manualEditorRoles.includes(role)
+      ? manualEditorRoles.filter((item) => item !== role)
+      : [...manualEditorRoles, role];
+    setManualEditorRoles(next);
+    void saveManualEditor(manualEditorEnabled, next);
   };
 
   return (
@@ -267,6 +322,45 @@ export default function ExperimentsCard({
               disabled={busy}
               onChange={(e) => void toggleCoachContour(Boolean(e.value))}
               aria-label="Включить тренерский контур"
+            />
+          </div>
+
+          <div className="account-row" style={{ alignItems: 'flex-start' }}>
+            <div className="owner-user-main" style={{ alignItems: 'flex-start' }}>
+              <div className="owner-user-text">
+                <span className="owner-user-name">Ручной редактор плана</span>
+                <span className="owner-user-meta">
+                  Сценарий к старту в «Тренировки → План»: правка недель,
+                  «что если», цепочка расчёта и версии плана. Владелец имеет
+                  доступ всегда; остальным — по выбранным ролям.
+                </span>
+                <div className="param-chips" style={{ marginTop: '0.4rem' }}>
+                  {(
+                    [
+                      ['start', 'Старт'],
+                      ['pro', 'Про'],
+                      ['trainer', 'Тренер'],
+                    ] as const
+                  ).map(([role, label]) => (
+                    <button
+                      key={role}
+                      type="button"
+                      className={`prep-chip${manualEditorRoles.includes(role) ? ' is-active' : ''}`}
+                      disabled={busy}
+                      onClick={() => toggleManualRole(role)}
+                      aria-pressed={manualEditorRoles.includes(role)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <InputSwitch
+              checked={manualEditorEnabled}
+              disabled={busy}
+              onChange={(e) => toggleManualEditor(Boolean(e.value))}
+              aria-label="Включить ручной редактор плана"
             />
           </div>
 

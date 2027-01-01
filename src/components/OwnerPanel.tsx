@@ -30,7 +30,6 @@ import {
 import AppIcon from './AppIcon';
 import BrandLogo from './BrandLogo';
 import FormV2Card from './FormV2Card';
-import PlanScenario from './PlanScenario';
 import CalibrationPanel from './CalibrationPanel';
 import PublicationsPanel from './PublicationsPanel';
 import CalendarPanel from './CalendarPanel';
@@ -73,7 +72,6 @@ type OwnerTab =
   | 'overview'
   | 'app'
   | 'form'
-  | 'scenario'
   | 'calibration'
   | 'versions'
   | 'server'
@@ -111,7 +109,6 @@ const TAB_META: Record<OwnerTab, { label: string; icon: string }> = {
   overview: { label: 'Обзор', icon: 'dashboard' },
   app: { label: 'Приложение', icon: 'tune' },
   form: { label: 'Форма', icon: 'monitoring' },
-  scenario: { label: 'Сценарий', icon: 'science' },
   calibration: { label: 'Калибровка', icon: 'biotech' },
   versions: { label: 'Версии', icon: 'edit_note' },
   server: { label: 'Сервер', icon: 'monitor_heart' },
@@ -180,7 +177,7 @@ const TAB_GROUPS: Array<{
     key: 'method',
     label: 'Методика',
     icon: 'science',
-    tabs: ['form', 'scenario', 'calibration', 'versions'],
+    tabs: ['form', 'calibration', 'versions'],
   },
   {
     key: 'system',
@@ -1315,7 +1312,6 @@ export default function OwnerPanel({
       {tab === 'videos' && <VideoRenderPanel />}
 
       {tab === 'form' && <FormV2Card />}
-      {tab === 'scenario' && <PlanScenario />}
       {tab === 'calibration' && <CalibrationPanel />}
       {tab === 'versions' && <MethodologyVersionsPanel />}
       {tab === 'invites' && (

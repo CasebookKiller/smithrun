@@ -28,6 +28,7 @@ import ShareCardDialog, {
 import { blobToDataUrl } from '../lib/shareCard';
 import RunQualityAsk from '../components/RunQualityAsk';
 import { GlobalPlanView } from './GlobalPlanPage';
+import PlanScenario from '../components/PlanScenario';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
 import StrengthPanel from '../components/StrengthPanel';
@@ -237,6 +238,20 @@ export default function TrainingTestPage({
 }: Props) {
   const canSeeAnalytics = !proPlansEnabled || isOwner || proAccess;
   const canUsePro = isOwner || proAccess;
+  const [manualEditorAccess, setManualEditorAccess] = useState(false);
+  const [planMode, setPlanMode] = useState<'auto' | 'manual'>('auto');
+  useEffect(() => {
+    let alive = true;
+    void api
+      .manualEditorAccess()
+      .then((res) => {
+        if (alive) setManualEditorAccess(res.canUse === true);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const initialQuery =
     typeof window !== 'undefined'
@@ -335,15 +350,39 @@ export default function TrainingTestPage({
 
         {tab === 'plan' && (
           <>
-            <ForecastDataNote onOpenAccount={onOpenImport} />
-            <GlobalPlanView
-              isOwner={isOwner}
-              proAccess={proAccess}
-              onOpenPrepare={onOpenPrepare}
-              onOpenRace={onOpenRace}
-              focusCurrentWeek={focusCurrentWeek}
-              onFocusCurrentWeekHandled={onFocusCurrentWeekHandled}
-            />
+            {manualEditorAccess && (
+              <div className="tt-plan-mode">
+                <button
+                  type="button"
+                  className={`prep-chip${planMode === 'auto' ? ' is-active' : ''}`}
+                  onClick={() => setPlanMode('auto')}
+                >
+                  Авто-план
+                </button>
+                <button
+                  type="button"
+                  className={`prep-chip${planMode === 'manual' ? ' is-active' : ''}`}
+                  onClick={() => setPlanMode('manual')}
+                >
+                  Ручной редактор
+                </button>
+              </div>
+            )}
+            {manualEditorAccess && planMode === 'manual' ? (
+              <PlanScenario />
+            ) : (
+              <>
+                <ForecastDataNote onOpenAccount={onOpenImport} />
+                <GlobalPlanView
+                  isOwner={isOwner}
+                  proAccess={proAccess}
+                  onOpenPrepare={onOpenPrepare}
+                  onOpenRace={onOpenRace}
+                  focusCurrentWeek={focusCurrentWeek}
+                  onFocusCurrentWeekHandled={onFocusCurrentWeekHandled}
+                />
+              </>
+            )}
             <KnowledgeCard />
           </>
         )}

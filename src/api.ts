@@ -4336,6 +4336,8 @@ export const api = {
       telegramLandingEnabled: boolean;
       aboutPageEnabled: boolean;
       coachContourEnabled: boolean;
+      manualEditorEnabled: boolean;
+      manualEditorRoles: Array<'start' | 'pro' | 'trainer'>;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -4350,6 +4352,8 @@ export const api = {
     telegramLandingEnabled?: boolean;
     aboutPageEnabled?: boolean;
     coachContourEnabled?: boolean;
+    manualEditorEnabled?: boolean;
+    manualEditorRoles?: Array<'start' | 'pro' | 'trainer'>;
     authPasswordEnabled?: boolean;
     authYandexEnabled?: boolean;
     authVkEnabled?: boolean;
@@ -4364,6 +4368,8 @@ export const api = {
       telegramLandingEnabled: boolean;
       aboutPageEnabled: boolean;
       coachContourEnabled: boolean;
+      manualEditorEnabled: boolean;
+      manualEditorRoles: Array<'start' | 'pro' | 'trainer'>;
       authPasswordEnabled: boolean;
       authYandexEnabled: boolean;
       authVkEnabled: boolean;
@@ -5302,6 +5308,11 @@ export const api = {
     return request<{ ok: true; settings: CalibrationSettings }>(
       '/admin/calibration',
       { method: 'PUT', body: JSON.stringify(settings) }
+    );
+  },
+  async manualEditorAccess() {
+    return request<{ ok: true; canUse: boolean }>(
+      '/training/manual-editor/access'
     );
   },
   async planImpact(body: {
