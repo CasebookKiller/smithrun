@@ -13,6 +13,12 @@ export interface PlanOverviewWeekItem {
   km: number;
   phase: string;
   sessions?: Array<{ day: string; type: string; km?: number | null; actualKm?: number }>;
+  races?: Array<{
+    date: string;
+    priority: string;
+    name?: string | null;
+    distanceKm?: number;
+  }>;
   changed?: boolean;
   past?: boolean;
 }
@@ -33,6 +39,12 @@ const PHASE_LABELS: Record<string, string> = {
   peak: 'пик',
   taper: 'тейпер',
   race: 'старт',
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  A: '#e8a838',
+  B: '#9fb4ff',
+  C: '#8b93a7',
 };
 
 const DAY_LABELS: Record<string, string> = {
@@ -99,8 +111,28 @@ export default function PlanWeekOverview({
     >();
     let maxPlanKm = 1;
     let maxActualKm = 1;
+    const raceByDate = new Map<
+      string,
+      { color: string; label: string; priority: string }
+    >();
+    const priorityOrder = ['A', 'B', 'C'];
     for (const week of weeks) {
       const color = PHASE_COLORS[week.phase] ?? '#4a6fa5';
+      for (const race of week.races ?? []) {
+        const raceDate = race.date.slice(0, 10);
+        const priority = race.priority ?? 'C';
+        const prior = raceByDate.get(raceDate);
+        if (
+          !prior ||
+          priorityOrder.indexOf(priority) < priorityOrder.indexOf(prior.priority)
+        ) {
+          raceByDate.set(raceDate, {
+            color: PRIORITY_COLORS[priority] ?? PRIORITY_COLORS.C,
+            label: `${race.name ?? 'старт'} (${priority})`,
+            priority,
+          });
+        }
+      }
       for (const day of DAY_ORDER) {
         const sessions = (week.sessions ?? []).filter((item) => item.day === day);
         if (sessions.length === 0) continue;
@@ -124,7 +156,7 @@ export default function PlanWeekOverview({
         maxActualKm = Math.max(maxActualKm, actualKm);
       }
     }
-    return { map, maxPlanKm, maxActualKm };
+    return { map, maxPlanKm, maxActualKm, raceByDate };
   }, [weeks]);
   const maxKm = Math.max(
     1,
@@ -161,6 +193,9 @@ export default function PlanWeekOverview({
       <div className="plan-overview-daylegend">
         <span>
           плитка дней: цвет фазы, ярче — больше км, золото — факт
+        </span>
+        <span>
+          рамка старта: A — золото, B — голубой, C — серый
         </span>
       </div>
       <div className="plan-overview-scroll">
@@ -240,10 +275,16 @@ export default function PlanWeekOverview({
                       ? 0.16
                       : 0.03;
                 const date = dateForDay(week.startDate, day);
+                const raceInfo = dayRibbon.raceByDate.get(date);
+                const raceColor = raceInfo?.color ?? (info?.race ? '#8b93a7' : null);
                 const title = `${DAY_LABELS[day]}, ${shortDate(date)}: ${
                   info?.hasPlan ? `план ${planned} км` : 'тренировки нет'
                 }${hasActual ? ` · факт ${actual} км` : ''}${
-                  info?.race ? ' · старт' : ''
+                  raceInfo
+                    ? ` · старт: ${raceInfo.label}`
+                    : info?.race
+                      ? ' · старт'
+                      : ''
                 }`;
                 return (
                   <i
@@ -251,10 +292,10 @@ export default function PlanWeekOverview({
                     title={title}
                     style={{
                       background: hexToRgba(color, opacity),
-                      outline: info?.race
-                        ? '1.5px solid #d9534f'
+                      outline: raceColor
+                        ? `1.5px solid ${raceColor}`
                         : undefined,
-                      outlineOffset: info?.race ? '0px' : undefined,
+                      outlineOffset: raceColor ? '0px' : undefined,
                     }}
                   />
                 );

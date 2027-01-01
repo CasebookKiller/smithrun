@@ -412,6 +412,24 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       km: item.km,
       actualKm: item.actualKm,
     })),
+    races: (() => {
+      type RawRace = {
+        date: string;
+        priority: string;
+        name?: string | null;
+        distanceKm?: number;
+      };
+      const raw =
+        (week as unknown as { races?: RawRace[] }).races ??
+        (reference as unknown as { races?: RawRace[] } | undefined)?.races ??
+        [];
+      return raw.map((race) => ({
+        date: race.date,
+        priority: race.priority,
+        name: race.name ?? null,
+        distanceKm: race.distanceKm ?? 0,
+      }));
+    })(),
     changed:
       reference != null &&
       JSON.stringify(week.sessions ?? []) !==
