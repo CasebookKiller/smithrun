@@ -33450,3 +33450,30 @@ button.ht-day:hover {
   color: #e8a838;
   font-variant-numeric: tabular-nums;
 }
+
+/* Цепочка расчёта: без лишней внешней панели и вложенной рамки у формул */
+.impact-pipeline {
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.impact-pipeline-head {
+  padding: 0.2rem 0.1rem 0.55rem;
+  margin-bottom: 0.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.impact-step {
+  padding: 0.65rem 0.7rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.024);
+}
+.impact-formula-board {
+  margin-bottom: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
