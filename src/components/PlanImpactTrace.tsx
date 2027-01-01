@@ -623,9 +623,9 @@ export default function PlanImpactTrace({
         <div className="impact-step-formula">
           <code>HRSS = время × интенсивность</code>
           <span>
-            факт до сегодня: CTL {fmtNum(impact.model.todaysCtl)} · ATL{' '}
-            {fmtNum(impact.model.todaysAtl)} → план добавляет{' '}
-            {impact.scenario.totals.sessions} тренировок и{' '}
+            по факту: лёгкая {fmtNum(impact.model.loadRates.easy, 0)} HRSS/ч ·
+            качественная {fmtNum(impact.model.loadRates.tempo, 0)} HRSS/ч →{' '}
+            план: {impact.scenario.totals.sessions} тренировок ·{' '}
             {fmtNum(impact.scenario.totals.totalLoad, 0)} HRSS
           </span>
         </div>
@@ -677,16 +677,16 @@ export default function PlanImpactTrace({
             за 7 дн
           </code>
           <span>
-            факт сегодня: {fmtNum(impact.model.todaysCtl)} /{' '}
-            {fmtNum(impact.model.todaysAtl)} → к старту:{' '}
+            факт сегодня: CTL {fmtNum(impact.model.todaysCtl)} · ATL{' '}
+            {fmtNum(impact.model.todaysAtl)} → к старту: CTL{' '}
             {impact.scenario.totals.raceCtl != null
               ? fmtNum(impact.scenario.totals.raceCtl, 2)
               : '—'}{' '}
-            /{' '}
+            · ATL{' '}
             {impact.scenario.totals.raceAtl != null
               ? fmtNum(impact.scenario.totals.raceAtl, 2)
               : '—'}{' '}
-            → TSB{' '}
+            · TSB{' '}
             {impact.scenario.totals.raceTsb != null
               ? fmtNum(impact.scenario.totals.raceTsb, 2)
               : '—'}
