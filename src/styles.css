@@ -34401,3 +34401,8 @@ button.ht-day:hover {
   line-height: 1.45;
   color: #b9c0ce;
 }
+.plan-week-overview-daycol { gap: 2px; }
+.plan-week-overview-daycol i { height: 6px; border-radius: 2px; }
+.plan-week-overview .plan-overview-legend i.is-actual {
+  background: linear-gradient(180deg, #ffd27a 0%, #e8a838 100%);
+}

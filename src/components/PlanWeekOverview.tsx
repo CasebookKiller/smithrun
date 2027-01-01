@@ -12,7 +12,7 @@ export interface PlanOverviewWeekItem {
   endDate?: string;
   km: number;
   phase: string;
-  sessions?: Array<{ day: string; type: string; km?: number | null }>;
+  sessions?: Array<{ day: string; type: string; km?: number | null; actualKm?: number }>;
   changed?: boolean;
   past?: boolean;
 }
@@ -45,27 +45,28 @@ const DAY_LABELS: Record<string, string> = {
   sun: 'Вс',
 };
 
-const SESSION_COLORS: Record<string, string> = {
-  quality: '#f1c675',
-  long: '#5fa8d3',
-  easy: '#9aa3b8',
-  strength: '#b078df',
-  race: '#ef8a7a',
-  rest: 'rgba(255,255,255,.09)',
-};
-
-const SESSION_LABELS: Record<string, string> = {
-  quality: 'качественная',
-  long: 'длинная',
-  easy: 'лёгкая',
-  strength: 'силовая',
-  race: 'старт',
-  rest: 'отдых',
-};
-
-function sessionColor(type: string | undefined): string {
-  if (!type || type === 'rest') return SESSION_COLORS.rest;
-  return SESSION_COLORS[type] ?? SESSION_COLORS.easy;
+function hexToRgba(hex: string, alpha: number): string {
+  if (!hex.startsWith('#')) return hex;
+  const value = hex.slice(1);
+  const full =
+    value.length === 3
+      ? value
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
+      : value;
+  const num = Number.parseInt(full, 16);
+  if (!Number.isFinite(num)) return hex;
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const bl = num & 255;
+  return `rgba(${r},${g},${bl},${alpha})`;
+}
+function dateForDay(startDate: string, day: string): string {
+  const index = DAY_ORDER.indexOf(day as (typeof DAY_ORDER)[number]);
+  const base = Date.parse(`${startDate}T12:00:00Z`);
+  if (!Number.isFinite(base) || index < 0) return startDate;
+  return new Date(base + index * 86400_000).toISOString().slice(0, 10);
 }
 
 function shortDate(iso: string): string {
@@ -91,6 +92,40 @@ export default function PlanWeekOverview({
     () => new Map(modelWeeks.map((week) => [week.startDate, week])),
     [modelWeeks]
   );
+  const dayRibbon = useMemo(() => {
+    const map = new Map<
+      string,
+      { plannedKm: number; actualKm: number; hasPlan: boolean; race: boolean; color: string }
+    >();
+    let maxPlanKm = 1;
+    let maxActualKm = 1;
+    for (const week of weeks) {
+      const color = PHASE_COLORS[week.phase] ?? '#4a6fa5';
+      for (const day of DAY_ORDER) {
+        const sessions = (week.sessions ?? []).filter((item) => item.day === day);
+        if (sessions.length === 0) continue;
+        const plannedKm = sessions.reduce(
+          (sum, item) => sum + Number(item.km ?? 0),
+          0
+        );
+        const actualKm = sessions.reduce(
+          (sum, item) => sum + Number(item.actualKm ?? 0),
+          0
+        );
+        const race = sessions.some((item) => item.type === 'race');
+        map.set(`${week.startDate}|${day}`, {
+          plannedKm,
+          actualKm,
+          hasPlan: true,
+          race,
+          color,
+        });
+        maxPlanKm = Math.max(maxPlanKm, plannedKm);
+        maxActualKm = Math.max(maxActualKm, actualKm);
+      }
+    }
+    return { map, maxPlanKm, maxActualKm };
+  }, [weeks]);
   const maxKm = Math.max(
     1,
     ...weeks.map((week) => Math.max(week.km, modelByStart.get(week.startDate)?.km ?? 0))
@@ -113,6 +148,9 @@ export default function PlanWeekOverview({
             </span>
           ))}
           <span>
+            <i className="is-actual" /> факт
+          </span>
+          <span>
             <i className="is-model" /> модель
           </span>
           <span>
@@ -121,15 +159,9 @@ export default function PlanWeekOverview({
         </span>
       </div>
       <div className="plan-overview-daylegend">
-        <span>плитка дней:</span>
-        {(['quality', 'long', 'easy', 'strength', 'race', 'rest'] as const).map(
-          (type) => (
-            <span key={type}>
-              <i style={{ background: SESSION_COLORS[type] }} />
-              {SESSION_LABELS[type]}
-            </span>
-          )
-        )}
+        <span>
+          плитка дней: цвет фазы, ярче — больше км, золото — факт
+        </span>
       </div>
       <div className="plan-overview-scroll">
         <div
@@ -183,16 +215,46 @@ export default function PlanWeekOverview({
               className={`plan-week-overview-daycol${week.week === selectedWeek ? ' is-active' : ''}`}
             >
               {DAY_ORDER.map((day) => {
-                const session = week.sessions?.find((item) => item.day === day);
-                const type = session?.type ?? 'rest';
+                const info = dayRibbon.map.get(`${week.startDate}|${day}`);
+                const planned = info?.plannedKm ?? 0;
+                const actual = info?.actualKm ?? 0;
+                const hasActual = actual > 0;
+                const color = hasActual
+                  ? '#f5b83d'
+                  : info?.hasPlan
+                    ? info.color
+                    : '#8b93a7';
+                const actualRatio = Math.min(
+                  1,
+                  Math.max(0, actual / dayRibbon.maxActualKm)
+                );
+                const planRatio = Math.min(
+                  1,
+                  Math.max(0, planned / dayRibbon.maxPlanKm)
+                );
+                const opacity = hasActual
+                  ? 0.15 + 0.85 * Math.pow(actualRatio, 0.6)
+                  : info?.hasPlan
+                    ? 0.06 + 0.3 * Math.pow(planRatio, 0.7)
+                    : info?.race
+                      ? 0.16
+                      : 0.03;
+                const date = dateForDay(week.startDate, day);
+                const title = `${DAY_LABELS[day]}, ${shortDate(date)}: ${
+                  info?.hasPlan ? `план ${planned} км` : 'тренировки нет'
+                }${hasActual ? ` · факт ${actual} км` : ''}${
+                  info?.race ? ' · старт' : ''
+                }`;
                 return (
                   <i
                     key={day}
-                    title={`${DAY_LABELS[day]}: ${
-                      SESSION_LABELS[type] ?? type
-                    }${session?.km ? ` · ${session.km} км` : ''}`}
+                    title={title}
                     style={{
-                      background: sessionColor(session?.type),
+                      background: hexToRgba(color, opacity),
+                      outline: info?.race
+                        ? '1.5px solid #d9534f'
+                        : undefined,
+                      outlineOffset: info?.race ? '0px' : undefined,
                     }}
                   />
                 );

@@ -410,6 +410,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       day: item.day,
       type: item.type,
       km: item.km,
+      actualKm: item.actualKm,
     })),
     changed:
       reference != null &&
