@@ -304,7 +304,7 @@ export default function PlanJourney({
               />
               <text
                 x={Math.min(W - padR - 2, x(currentIndex) + 4)}
-                y={H - 4}
+                y={12}
                 className="pj-axis"
                 fill="#8ed08e"
                 textAnchor={x(currentIndex) > W - 80 ? 'end' : 'start'}
