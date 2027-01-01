@@ -276,7 +276,7 @@ export default function TrainingTestPage({
     if (requestedSection === 'totals' || requestedTab === 'totals') {
       return 'totals';
     }
-    if (requestedSection === 'tree') return 'tree';
+    if (requestedSection === 'tree' && isOwner) return 'tree';
     return 'summary';
   });
 
@@ -295,16 +295,18 @@ export default function TrainingTestPage({
         section === 'form' ||
         section === 'efforts' ||
         section === 'totals' ||
-        section === 'tree'
+        (section === 'tree' && isOwner)
       ) {
         setAnalysisSection(section);
+      } else if (section === 'tree' && !isOwner) {
+        setAnalysisSection('summary');
       }
       const node = query.get('node');
       if (node) setTreeFocusNode(node);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, [canSeeAnalytics, canUsePro]);
+  }, [canSeeAnalytics, canUsePro, isOwner]);
 
   const tabs = useMemo(
     () =>
@@ -435,6 +437,7 @@ export default function TrainingTestPage({
             section={analysisSection}
             onSectionChange={setAnalysisSection}
             focusNode={treeFocusNode}
+            isOwner={isOwner}
           />
         )}
 
@@ -452,10 +455,12 @@ function AnalysisTestSection({
   section,
   onSectionChange,
   focusNode,
+  isOwner,
 }: {
   section: AnalysisSection;
   onSectionChange: (section: AnalysisSection) => void;
   focusNode?: string | null;
+  isOwner: boolean;
 }) {
   const items: Array<{
     key: AnalysisSection;
@@ -469,12 +474,16 @@ function AnalysisTestSection({
       icon: 'dashboard',
       hint: 'главное о форме',
     },
-    {
-      key: 'tree',
-      label: 'Дерево показателей',
-      icon: 'science',
-      hint: 'как считается прогноз и готовность',
-    },
+    ...(isOwner
+      ? [
+          {
+            key: 'tree' as const,
+            label: 'Дерево показателей',
+            icon: 'science',
+            hint: 'как считается прогноз и готовность',
+          },
+        ]
+      : []),
     {
       key: 'load',
       label: 'Нагрузка',
@@ -541,7 +550,7 @@ function AnalysisTestSection({
       {section === 'form' && <InsightsPanel />}
       {section === 'efforts' && <BestEffortsPanel />}
       {section === 'totals' && <TotalsPanel />}
-      {section === 'tree' && <MetricTree focusNode={focusNode} />}
+      {section === 'tree' && isOwner && <MetricTree focusNode={focusNode} />}
     </div>
   );
 }
