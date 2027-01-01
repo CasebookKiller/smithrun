@@ -1299,6 +1299,28 @@ export default function PlanImpactTrace({
                       ? 'веса шкал откалиброваны по бэктесту'
                       : 'веса шкал стартовые (бэктест ещё копит данные)'}
                   </small>
+                  {impact.speedSource.durability &&
+                    impact.speedSource.durabilityFloorSec != null && (
+                      <div className="impact-ourdata-row">
+                        <span className="impact-ourdata-tag">
+                          Выносливость
+                        </span>
+                        CS {fmtNum(impact.speedSource.durability.csMps, 2)}{' '}
+                        м/с × доля{' '}
+                        {fmtNum(impact.speedSource.durability.value, 2)} → 42195
+                        / (
+                        {fmtNum(impact.speedSource.durability.csMps, 2)} ×{' '}
+                        {fmtNum(impact.speedSource.durability.value, 2)}) ={' '}
+                        <b>
+                          {fmtClock(
+                            impact.speedSource.durabilityFloorSec
+                          )}
+                        </b>
+                        <small>
+                          длинных ≥15 км: {impact.speedSource.durability.longRuns}
+                        </small>
+                      </div>
+                    )}
                   <div className="impact-ourdata-effect">
                     <b>Как получилось t:</b> A и k подобраны по{' '}
                     {impact.speedSource.bestEfforts} усилиям и{' '}

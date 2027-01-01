@@ -2304,6 +2304,11 @@ export interface PlanImpactSpeedSource {
   weightedSec: number | null;
   penaltyPct: number;
   durabilityFloorSec: number | null;
+  durability: {
+    csMps: number;
+    value: number;
+    longRuns: number;
+  } | null;
 }
 
 export interface PlanImpactResponse {
