@@ -5,6 +5,7 @@
 // модели) и «стало» (сценарий) на одних осях.
 
 import type { PlanImpactPoint, PlanImpactResponse } from '../api';
+import { fmtTarget } from '../lib/format';
 
 function fmtNum(value: number | null | undefined, digits = 1): string {
   if (value == null || !Number.isFinite(value)) return '—';
@@ -28,6 +29,13 @@ function signed(value: number | null | undefined, digits = 1): string {
   });
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${abs}`;
+}
+
+function fmtForecastDelta(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  const rounded = Math.round(seconds);
+  if (rounded === 0) return '0';
+  return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
 }
 
 function DeltaBadge({
@@ -544,6 +552,115 @@ export default function PlanImpactTrace({
       <div className="impact-step">
         <div className="impact-step-head">
           <span className="impact-step-num">3</span>
+          <div className="impact-step-name">
+            <b>Форма → прогноз к старту</b>
+            <small>прогноз на дату старта</small>
+          </div>
+        </div>
+        <div className="scenario-forecasts impact-forecasts">
+          <div>
+            <span>Сейчас</span>
+            <b>
+              {impact.forecast.baseline.currentSec != null
+                ? fmtTarget(impact.forecast.baseline.currentSec)
+                : '—'}
+            </b>
+            <em>по факту</em>
+          </div>
+          <div>
+            <span>Без плана</span>
+            <b>
+              {impact.forecast.scenario.noPlanSec != null
+                ? fmtTarget(impact.forecast.scenario.noPlanSec)
+                : '—'}
+            </b>
+            <em>
+              {impact.forecast.scenario.noPlanSec != null &&
+              impact.forecast.baseline.currentSec != null
+                ? `${fmtForecastDelta(
+                    impact.forecast.scenario.noPlanSec -
+                      impact.forecast.baseline.currentSec
+                  )} к сегодня`
+                : 'на дату старта'}
+            </em>
+          </div>
+          <div>
+            <span>План модели</span>
+            <b>
+              {impact.forecast.baseline.modelPlanSec != null
+                ? fmtTarget(impact.forecast.baseline.modelPlanSec)
+                : '—'}
+            </b>
+            <em>
+              {impact.forecast.baseline.modelPlanSec != null &&
+              impact.forecast.scenario.noPlanSec != null
+                ? `${fmtForecastDelta(
+                    impact.forecast.baseline.modelPlanSec -
+                      impact.forecast.scenario.noPlanSec
+                  )} к «без плана»`
+                : 'на дату старта'}
+            </em>
+            {impact.forecast.baseline.modelPlanSec != null &&
+              impact.forecast.baseline.currentSec != null && (
+                <small>
+                  {fmtForecastDelta(
+                    impact.forecast.baseline.modelPlanSec -
+                      impact.forecast.baseline.currentSec
+                  )}{' '}
+                  к сегодня
+                </small>
+              )}
+            {impact.forecast.baseline.modelPlanGainPct != null && (
+              <small>
+                проекция +{fmtNum(impact.forecast.baseline.modelPlanGainPct)}%
+              </small>
+            )}
+          </div>
+          <div className="is-main">
+            <span>Сценарий</span>
+            <b>
+              {impact.forecast.scenario.manualSec != null
+                ? fmtTarget(impact.forecast.scenario.manualSec)
+                : '—'}
+            </b>
+            <em>
+              {impact.forecast.deltaSec != null
+                ? `${fmtForecastDelta(impact.forecast.deltaSec)} к плану модели`
+                : '—'}
+            </em>
+            {impact.forecast.scenario.manualSec != null &&
+              impact.forecast.baseline.currentSec != null && (
+                <small>
+                  {fmtForecastDelta(
+                    impact.forecast.scenario.manualSec -
+                      impact.forecast.baseline.currentSec
+                  )}{' '}
+                  к сегодня
+                </small>
+              )}
+            {impact.forecast.scenario.manualGainPct != null && (
+              <small>
+                проекция +{fmtNum(impact.forecast.scenario.manualGainPct)}%
+              </small>
+            )}
+            {impact.forecast.scenario.manualSec != null &&
+              impact.race.targetTimeSec != null && (
+                <small className="scenario-goal-delta">
+                  к цели{' '}
+                  {fmtForecastDelta(
+                    impact.forecast.scenario.manualSec - impact.race.targetTimeSec
+                  )}
+                </small>
+              )}
+          </div>
+        </div>
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div className="impact-step">
+        <div className="impact-step-head">
+          <span className="impact-step-num">4</span>
           <div className="impact-step-name">
             <b>Готовность к старту</b>
             <small>прогноз, объём, регулярность и цель</small>

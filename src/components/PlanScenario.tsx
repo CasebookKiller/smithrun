@@ -194,13 +194,6 @@ function PaceInput({
   );
 }
 
-function fmtDelta(seconds: number | null): string {
-  if (seconds == null) return '—';
-  const rounded = Math.round(seconds);
-  if (rounded === 0) return '0';
-  return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
-}
-
 export default function PlanScenario() {
   const [plan, setPlan] = useState<GlobalPlan | null>(null);
   const [weeks, setWeeks] = useState<PlanWeek[]>([]);
@@ -965,64 +958,6 @@ export default function PlanScenario() {
         <span className="scenario-quick-hint">
           {quickNotice ?? 'пробный расчёт, план не сохраняется'}
         </span>
-      </div>
-
-      <div className="scenario-forecasts">
-        <div>
-          <span>Сейчас</span>
-          <b>{result?.current ? fmtTarget(result.current.seconds) : '—'}</b>
-          <em>{busy ? 'считаем…' : 'по факту'}</em>
-        </div>
-        <div>
-          <span>Без плана</span>
-          <b>{result?.noPlan ? fmtTarget(result.noPlan.seconds) : '—'}</b>
-          <em>
-            {result?.noPlan && result?.current
-              ? `${fmtDelta(result.noPlan.seconds - result.current.seconds)} к сегодня`
-              : 'на дату старта'}
-          </em>
-        </div>
-        <div>
-          <span>План модели</span>
-          <b>{result?.modelPlan ? fmtTarget(result.modelPlan.seconds) : '—'}</b>
-          <em>
-            {result?.modelPlan && result?.noPlan
-              ? `${fmtDelta(result.modelPlan.seconds - result.noPlan.seconds)} к «без плана»`
-              : result?.modelPlan?.intervalPct != null
-                ? `±${Math.round(result.modelPlan.intervalPct)}%`
-                : 'нет данных'}
-          </em>
-          {result?.modelPlan && result?.current && (
-            <small>
-              {fmtDelta(result.modelPlan.seconds - result.current.seconds)} к сегодня
-            </small>
-          )}
-          {result?.modelPlan?.gainPct != null && (
-            <small>проекция +{result.modelPlan.gainPct}%</small>
-          )}
-        </div>
-        <div className="is-main">
-          <span>Сценарий</span>
-          <b>{result?.manual ? fmtTarget(result.manual.seconds) : '—'}</b>
-          <em>
-            {result?.deltaSec != null
-              ? `${fmtDelta(result.deltaSec)} к плану модели`
-              : '—'}
-          </em>
-          {result?.manual && result?.current && (
-            <small>
-              {fmtDelta(result.manual.seconds - result.current.seconds)} к сегодня
-            </small>
-          )}
-          {result?.manual?.gainPct != null && (
-            <small>проекция +{result.manual.gainPct}%</small>
-          )}
-          {result?.manual && plan.mainRace.targetTimeSec != null && (
-            <small className="scenario-goal-delta">
-              к цели {fmtDelta(result.manual.seconds - plan.mainRace.targetTimeSec)}
-            </small>
-          )}
-        </div>
       </div>
 
       <PlanWeekOverview
