@@ -33423,3 +33423,30 @@ button.ht-day:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Конкретные значения в формулах прогноза */
+.impact-formula-card > strong {
+  display: block;
+  padding-top: 0.28rem;
+  margin-top: 0.05rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #c9cedb;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.impact-formula-card > strong sub {
+  font-size: 0.78em;
+}
+.impact-formula-card > strong.is-main-value {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+  color: #e8a838;
+}
+.impact-formula-note .impact-formula-note-values {
+  color: #e8a838;
+  font-variant-numeric: tabular-nums;
+}

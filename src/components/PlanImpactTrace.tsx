@@ -38,6 +38,12 @@ function fmtForecastDelta(seconds: number | null | undefined): string {
   return `${rounded > 0 ? '+' : '−'}${fmtTarget(Math.abs(rounded))}`;
 }
 
+function fmtPace(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  const total = Math.round(seconds);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
 function DeltaBadge({
   value,
   digits = 1,
@@ -454,6 +460,50 @@ export default function PlanImpactTrace({
     impact.baseline.series[0]?.date ??
     '';
 
+  const currentSec = impact.forecast.baseline.currentSec;
+  const noPlanSec = impact.forecast.scenario.noPlanSec;
+  const modelSec = impact.forecast.baseline.modelPlanSec;
+  const manualSec = impact.forecast.scenario.manualSec;
+  const raceTargetSec = impact.race.targetTimeSec;
+  const distanceKm = impact.race.distanceKm;
+  const exactModelGainPct =
+    currentSec && modelSec
+      ? Math.max(0, (1 - modelSec / currentSec) * 100)
+      : impact.forecast.baseline.modelPlanGainPct;
+  const exactManualGainPct =
+    currentSec && manualSec
+      ? Math.max(0, (1 - manualSec / currentSec) * 100)
+      : impact.forecast.scenario.manualGainPct;
+  const gainFraction =
+    exactManualGainPct != null
+      ? Math.round((exactManualGainPct / 100) * 10000) / 10000
+      : null;
+  const sumKm = (
+    sessions: Array<{ type: string; km: number }>
+  ) => sessions.reduce((sum, item) => sum + (Number(item.km) || 0), 0);
+  const qualityCount = (sessions: Array<{ type: string }>) =>
+    sessions.filter((item) => item.type === 'quality').length;
+  const peakLong = (sessions: Array<{ type: string; km: number }>) =>
+    sessions.reduce(
+      (max, item) =>
+        item.type === 'long' ? Math.max(max, Number(item.km) || 0) : max,
+      0
+    );
+  const deltaVolumeKm =
+    sumKm(impact.scenario.sessions as Array<{ type: string; km: number }>) -
+    sumKm(impact.baseline.sessions as Array<{ type: string; km: number }>);
+  const deltaQuality =
+    qualityCount(impact.scenario.sessions) -
+    qualityCount(impact.baseline.sessions);
+  const deltaLongKm =
+    peakLong(impact.scenario.sessions as Array<{ type: string; km: number }>) -
+    peakLong(impact.baseline.sessions as Array<{ type: string; km: number }>);
+  const weightRange = (days: number) => {
+    const low = Math.round(Math.exp(-days / 220) * 100);
+    const high = Math.round(Math.exp(-days / 35) * 100);
+    return `${days} дн → ${low}–${high}%`;
+  };
+
   return (
     <div className="impact-pipeline">
       <div className="impact-pipeline-head">
@@ -573,7 +623,7 @@ export default function PlanImpactTrace({
         <div className="impact-formula-board">
           <div className="impact-formula-board-head">
             <b>Формула прогноза</b>
-            <span>как форма превращается во время</span>
+            <span>как форма превращается во время · значения на текущий расчёт</span>
           </div>
           <div className="impact-formula-grid">
             <div className="impact-formula-card">
@@ -584,6 +634,9 @@ export default function PlanImpactTrace({
               <small>
                 τ = 35 / 90 / 220 дн · k = 0,55–1,0, старт ×1,25
               </small>
+              <strong>
+                {weightRange(30)} веса · {weightRange(90)}
+              </strong>
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>
@@ -591,6 +644,14 @@ export default function PlanImpactTrace({
                 t(D) = A × D<sup>k</sup>
               </code>
               <small>по лучшим отрезкам и забегам</small>
+              <strong>
+                D = {fmtNum(distanceKm, 1)} км
+                {currentSec != null
+                  ? ` · t = ${fmtTarget(currentSec)} (${fmtPace(
+                      currentSec / distanceKm
+                    )}/км)`
+                  : ''}
+              </strong>
             </div>
             <div className="impact-formula-card">
               <span>3 · Прогноз</span>
@@ -598,6 +659,16 @@ export default function PlanImpactTrace({
                 T(D) = Σ w<sub>τ</sub>t<sub>τ</sub>(D) / Σ w<sub>τ</sub>
               </code>
               <small>+ поправка на выносливость (длинные)</small>
+              <strong>
+                T({fmtNum(distanceKm, 1)}) ={' '}
+                {manualSec != null ? fmtTarget(manualSec) : '—'}
+                {noPlanSec != null
+                  ? ` · без плана ${fmtTarget(noPlanSec)}`
+                  : ''}
+                {raceTargetSec != null
+                  ? ` · цель ${fmtTarget(raceTargetSec)}`
+                  : ''}
+              </strong>
             </div>
             <div className="impact-formula-card is-main">
               <span>4 · Вклад плана</span>
@@ -611,12 +682,53 @@ export default function PlanImpactTrace({
                 G<sub>0</sub> — план модели · ΔV объём · ΔQ качество · ΔL
                 длинные
               </small>
+              <strong>
+                G<sub>0</sub> ={' '}
+                {exactModelGainPct != null
+                  ? `${fmtNum(exactModelGainPct, 2)}%`
+                  : '—'}{' '}
+                · ΔV = {signed(deltaVolumeKm, 1)} км · ΔQ ={' '}
+                {signed(deltaQuality, 0)} · ΔL = {signed(deltaLongKm, 1)} км
+              </strong>
+              <strong className="is-main-value">
+                G ={' '}
+                {exactManualGainPct != null
+                  ? `min(10%, ${fmtNum(exactManualGainPct, 2)}%) = ${fmtNum(
+                      exactManualGainPct,
+                      2
+                    )}%`
+                  : '—'}
+              </strong>
+              {currentSec != null && manualSec != null && gainFraction != null && (
+                <strong>
+                  T = {fmtTarget(currentSec)} × (1 −{' '}
+                  {gainFraction.toLocaleString('ru-RU', {
+                    maximumFractionDigits: 4,
+                  })}
+                  ) = {fmtTarget(manualSec)}
+                </strong>
+              )}
             </div>
           </div>
           <div className="impact-formula-note">
             <code>
               CTL = EMA(HRSS, 42 дн) · ATL = EMA(HRSS, 7 дн) · TSB = CTL − ATL
             </code>
+            <span className="impact-formula-note-values">
+              сейчас: {fmtNum(impact.model.todaysCtl)} −{' '}
+              {fmtNum(impact.model.todaysAtl)} ={' '}
+              {fmtNum(impact.model.todaysTsb)}
+              {impact.scenario.totals.raceCtl != null &&
+              impact.scenario.totals.raceTsb != null
+                ? ` · к старту: ${fmtNum(
+                    impact.scenario.totals.raceCtl,
+                    2
+                  )} − ${fmtNum(
+                    impact.scenario.totals.raceAtl,
+                    2
+                  )} = ${fmtNum(impact.scenario.totals.raceTsb, 2)}`
+                : ''}
+            </span>
             <span>
               это нагрузка и свежесть, а не время: CTL/ATL/TSB показывают,
               выдержите ли вы объём.
