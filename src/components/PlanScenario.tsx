@@ -25,6 +25,7 @@ import PlanWeekOverview, {
   type PlanOverviewWeekItem,
 } from './PlanWeekOverview';
 import PlanImpactTrace from './PlanImpactTrace';
+import PlanLiveAnalytics from './PlanLiveAnalytics';
 import { fmtShort, fmtTarget } from '../lib/format';
 
 function fmtDayRu(iso: string): string {
@@ -1693,6 +1694,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       />
 
       {weeksEditor}
+
+      <PlanLiveAnalytics impact={impact} />
 
       <PlanImpactTrace impact={impact} showPath={isOwner} />
 
