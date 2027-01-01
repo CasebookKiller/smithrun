@@ -851,6 +851,37 @@ export default function PlanScenario() {
     }
   };
 
+  const applyVersion = async (id: string) => {
+    if (!plan) return;
+    setVersionBusy(true);
+    try {
+      await api.applyManualPlan(id);
+      await refreshVersions();
+      const active = versions.find((item) => item.id === id);
+      setSaveNotice(
+        `Ручной план v${active?.version ?? ''} применён — оценка в «Забегах» будет по нему после «Оценить готовность».`
+      );
+    } catch {
+      setSaveNotice('Не удалось применить версию');
+    } finally {
+      setVersionBusy(false);
+    }
+  };
+
+  const deactivateManual = async () => {
+    if (!plan) return;
+    setVersionBusy(true);
+    try {
+      await api.deactivateManualPlan(plan.mainRace.id);
+      await refreshVersions();
+      setSaveNotice('Возвращён авто-план модели');
+    } catch {
+      setSaveNotice('Не удалось вернуть авто-план');
+    } finally {
+      setVersionBusy(false);
+    }
+  };
+
   const addDays = (iso: string, days: number) => {
     const d = new Date(`${iso}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + days);
@@ -1369,7 +1400,19 @@ export default function PlanScenario() {
         <div className="scenario-versions">
           <div className="scenario-editor-head">
             <b>Версии ручного плана</b>
-            <span>{versions.length}</span>
+            <span>
+              {versions.length}
+              {versions.some((item) => item.is_active) && (
+                <Button
+                  size="small"
+                  text
+                  disabled={versionBusy}
+                  onClick={() => void deactivateManual()}
+                >
+                  Вернуть авто-план
+                </Button>
+              )}
+            </span>
           </div>
           {versions.slice(0, 10).map((item) => (
             <div className="scenario-version-row" key={item.id}>
@@ -1382,9 +1425,20 @@ export default function PlanScenario() {
                   minute: '2-digit',
                 })}{' '}
                 · {item.weeks_count} нед · {Math.round(Number(item.total_km))} км
-                {savedVersion === item.version ? ' · текущая' : ''}
+                {savedVersion === item.version ? ' · в редакторе' : ''}
+                {item.is_active ? ' · применён в Забегах' : ''}
               </span>
               <div>
+                {!item.is_active && (
+                  <Button
+                    size="small"
+                    text
+                    disabled={versionBusy}
+                    onClick={() => void applyVersion(item.id)}
+                  >
+                    Применить
+                  </Button>
+                )}
                 <Button
                   size="small"
                   text

@@ -2411,6 +2411,7 @@ export interface ManualPlanSummary {
   id: string;
   version: number;
   note: string | null;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
   weeks_count: number;
@@ -2423,6 +2424,7 @@ export interface ManualPlanItem {
   id: string;
   planned_race_id: string;
   version: number;
+  is_active: boolean;
   weeks: PlanWeek[];
   paces: Record<string, number>;
   note: string | null;
@@ -2856,6 +2858,8 @@ export interface Readiness {
   predictedLabel: string;
   heuristicLabel: string;
   isMainRace?: boolean;
+  manualPlanVersion?: number | null;
+  manualPlanId?: string | null;
   mainRace?: {
     id: string;
     name: string | null;
@@ -5349,6 +5353,18 @@ export const api = {
       `/training/manual-plans/${encodeURIComponent(id)}/restore`,
       { method: 'POST', body: '{}' }
     );
+  },
+  async applyManualPlan(id: string) {
+    return request<{ ok: true; plannedRaceId: string }>(
+      `/training/manual-plans/${encodeURIComponent(id)}/apply`,
+      { method: 'POST', body: '{}' }
+    );
+  },
+  async deactivateManualPlan(plannedRaceId: string) {
+    return request<{ ok: true }>('/training/manual-plans/deactivate', {
+      method: 'POST',
+      body: JSON.stringify({ plannedRaceId }),
+    });
   },
   async trainingPlan() {
     return request<{ ok: true; plan: SavedPlan }>('/training/plan');

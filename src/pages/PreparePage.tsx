@@ -760,11 +760,13 @@ export function ReadinessBlock({
               data.isMainRace ? ' is-main' : ''
             }`}
           >
-            {data.isMainRace
-              ? 'главный старт · активный план'
-              : data.mainRace
-                ? `прогноз для этого старта · план под ${data.mainRace.distanceKm} км`
-                : 'прогноз для этого старта'}
+            {data.manualPlanVersion != null
+              ? `ручной план · v${data.manualPlanVersion}`
+              : data.isMainRace
+                ? 'главный старт · активный план'
+                : data.mainRace
+                  ? `прогноз для этого старта · план под ${data.mainRace.distanceKm} км`
+                  : 'прогноз для этого старта'}
           </span>
         </div>
           <AppIcon name="expand_more" size={18} className="prep-chevron" />
