@@ -1107,15 +1107,16 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     tomorrowWeekIndex < 0 ||
     tomorrowSession?.type === 'strength' ||
     tomorrowSession?.type === 'race';
-  const addHint = addBlocked
-    ? tomorrowWeekIndex < 0
-      ? 'Завтра вне плана'
-      : `Завтра ${TYPE_LABELS[tomorrowSession?.type ?? ''] ?? 'тренировка'} — изменить нельзя`
-    : tomorrowSession && tomorrowSession.km != null
-      ? `Было ${tomorrowSession.km} км → станет ${
-          tomorrowSession.km + 5
-        } км`
-      : 'Завтра отдых → добавим лёгкую';
+  const addHintFor = (delta: number) =>
+    addBlocked
+      ? tomorrowWeekIndex < 0
+        ? 'Завтра вне плана'
+        : `Завтра ${TYPE_LABELS[tomorrowSession?.type ?? ''] ?? 'тренировка'} — изменить нельзя`
+      : tomorrowSession && tomorrowSession.km != null
+        ? `Было ${tomorrowSession.km} км → станет ${
+            tomorrowSession.km + delta
+          } км`
+        : `Завтра отдых → добавим лёгкую ${delta} км`;
   const skipBlocked = !tomorrowSession;
   const skipHint = tomorrowSession
     ? `Убрать: ${TYPE_LABELS[tomorrowSession.type] ?? tomorrowSession.type}${
@@ -1149,7 +1150,12 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
   }, 0);
   const canSlowerPaces = Boolean(paces ?? result?.paces);
   const hasProbeEffect = Boolean(
-    quickNotice || !matchesModel || quickHistory.length > 0
+    impact &&
+      (Math.abs(impact.delta.totalLoad) > 0.5 ||
+        Math.abs(impact.forecast.deltaSec ?? 0) >= 1 ||
+        Math.abs(impact.readiness.deltaScore ?? 0) > 0.05 ||
+        Math.abs(impact.delta.raceCtl ?? 0) > 0.005 ||
+        impact.baseline.totals.sessions !== impact.scenario.totals.sessions)
   );
 
   const warningGroups = (() => {
@@ -1243,7 +1249,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
                 type="button"
                 className="scenario-quick-card is-add"
                 disabled={addBlocked}
-                title={addHint}
+                title={addHintFor(5)}
                 onClick={() => applyQuick('add5')}
               >
                 <span className="scenario-quick-card-icon">
@@ -1258,7 +1264,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
                 type="button"
                 className="scenario-quick-card is-add"
                 disabled={addBlocked}
-                title={addHint.replace('+5', '+10')}
+                title={addHintFor(10)}
                 onClick={() => applyQuick('add10')}
               >
                 <span className="scenario-quick-card-icon">
