@@ -1205,6 +1205,41 @@ export default function PlanImpactTrace({
               <small>
                 τ = 35 / 90 / 220 дн · k = 0,55–1,0, старт ×1,25
               </small>
+              {(actualWeight || (planExample && planWeight)) && (
+                <div className="impact-formula-ourdata">
+                  {actualWeight && (
+                    <div className="impact-ourdata-row is-fact">
+                      <span className="impact-ourdata-tag">Факт</span>
+                      {shortDate(todayIso)} · {actualWeight.age} дн →{' '}
+                      <b>{actualWeight.values}</b>
+                    </div>
+                  )}
+                  {planExample && planWeight && (
+                    <div className="impact-ourdata-row is-plan">
+                      <span className="impact-ourdata-tag">План</span>
+                      {shortDate(planExample.date)} · {planWeight.age} дн →{' '}
+                      <b>{planWeight.values}</b>
+                    </div>
+                  )}
+                  <small>вес по τ 35 / 90 / 220</small>
+                  <div className="impact-ourdata-effect">
+                    <b>Как влияет на время:</b> старые фактические результаты
+                    теряют вес к старту
+                    {noPlanSec != null && currentSec != null
+                      ? ` → без плана ${fmtClock(noPlanSec)} (${fmtForecastDelta(
+                          noPlanSec - currentSec
+                        )})`
+                      : ''}
+                    . Свежие тренировки плана держат высокий вес
+                    {manualSec != null && currentSec != null
+                      ? ` → с планом ${fmtClock(manualSec)} (${fmtForecastDelta(
+                          manualSec - currentSec
+                        )})`
+                      : ''}
+                    .
+                  </div>
+                </div>
+              )}
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>
@@ -1279,30 +1314,6 @@ export default function PlanImpactTrace({
             </div>
           </div>
           <div className="impact-freshness-block">
-            <div className="impact-freshness-info">
-              <div className="impact-formula-examples">
-                {actualWeight && (
-                  <span className="is-fact">
-                    <b>Факт</b>
-                    последняя пробежка {shortDate(todayIso)} · за{' '}
-                    {actualWeight.age} дн до старта →{' '}
-                    {actualWeight.values} по τ 35 / 90 / 220
-                  </span>
-                )}
-                {planExample && planWeight && (
-                  <span className="is-plan">
-                    <b>План</b>
-                    {planExample.type === 'long'
-                      ? 'длинная'
-                      : planExample.type === 'race'
-                        ? 'старт'
-                        : 'качественная'}{' '}
-                    {shortDate(planExample.date)} · за {planWeight.age} дн до
-                    старта → {planWeight.values} по τ 35 / 90 / 220
-                  </span>
-                )}
-              </div>
-            </div>
             <FreshnessDecayChart
               actualAge={actualWeight?.age ?? null}
               planAge={planWeight?.age ?? null}
