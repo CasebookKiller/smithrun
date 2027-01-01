@@ -1117,37 +1117,51 @@ export default function PlanImpactTrace({
           <div className="impact-time-step">
             <span className="impact-time-num">3</span>
             <div className="impact-time-copy">
-              <b>Вклад плана</b>
+              <b>Вклад плана в ускорение</b>
               <small>
                 G = min(10%, G₀{' '}
                 {exactModelGainPct != null
                   ? `${fmtNum(exactModelGainPct, 2)}%`
                   : '—'}{' '}
-                + поправки) · ΔV {signed(deltaVolumeKm, 1)} км · ΔQ{' '}
-                {signed(deltaQuality, 0)} · ΔL {signed(deltaLongKm, 1)} км
+                + поправки) ={' '}
+                {exactManualGainPct != null
+                  ? `${fmtNum(exactManualGainPct, 2)}%`
+                  : '—'}{' '}
+                · G₀ — план модели: объём и CTL, качество, длинные при ~75%
+                выполнении
+              </small>
+              <small>
+                поправки за правки плана: ΔV {signed(deltaVolumeKm, 1)} км ·
+                ΔQ {signed(deltaQuality, 0)} · ΔL{' '}
+                {signed(deltaLongKm, 1)} км
               </small>
             </div>
             <strong>
-              {exactManualGainPct != null
-                ? `−${fmtNum(exactManualGainPct, 2)}%`
+              {currentSec != null && manualSec != null
+                ? `−${fmtClock(Math.max(0, currentSec - manualSec))}`
                 : '—'}
+              {exactManualGainPct != null && (
+                <em>−{fmtNum(exactManualGainPct, 2)}%</em>
+              )}
             </strong>
           </div>
           <div className="impact-time-step is-main">
             <span className="impact-time-num">4</span>
             <div className="impact-time-copy">
-              <b>Прогноз по сценарию</b>
+              <b>Прогноз = факт × (1 − вклад плана)</b>
               <small>
                 {currentSec != null && gainFraction != null
                   ? `${fmtClock(currentSec)} × (1 − ${gainFraction.toLocaleString(
                       'ru-RU',
                       { maximumFractionDigits: 4 }
-                    )})`
+                    )}) = ${fmtClock(manualSec)}`
                   : '—'}
+              </small>
+              <small>
                 {scenarioVsModelSec != null
                   ? Math.round(scenarioVsModelSec) === 0
-                    ? ' · совпадает с планом модели'
-                    : ` · ${fmtForecastDelta(
+                    ? 'правки плана не меняют время относительно плана модели'
+                    : `${fmtForecastDelta(
                         scenarioVsModelSec
                       )} к плану модели`
                   : ''}
