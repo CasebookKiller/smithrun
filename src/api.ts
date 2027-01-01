@@ -2301,6 +2301,7 @@ export interface PlanImpactSpeedSource {
     weight: number | null;
     predictedSec: number;
   }>;
+  weightedSec: number | null;
   penaltyPct: number;
   durabilityFloorSec: number | null;
 }

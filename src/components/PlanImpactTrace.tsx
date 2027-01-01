@@ -1259,13 +1259,13 @@ export default function PlanImpactTrace({
                 <div className="impact-formula-ourdata">
                   <div className="impact-ourdata-row">
                     <span className="impact-ourdata-tag">Данные</span>
-                    {impact.speedSource.bestEfforts} отрезков ·{' '}
-                    {impact.speedSource.races} стартов · цель{' '}
+                    усилий: {impact.speedSource.bestEfforts} · стартов:{' '}
+                    {impact.speedSource.races} · цель{' '}
                     {fmtNum(impact.speedSource.compositeTarget, 1)} км
                   </div>
                   {impact.speedSource.examples.length > 0 && (
                     <small>
-                      Лучшие по весу:{' '}
+                      Основа расчёта:{' '}
                       {impact.speedSource.examples
                         .map(
                           (item) =>
@@ -1287,7 +1287,7 @@ export default function PlanImpactTrace({
                       <span className="impact-ourdata-tag">
                         τ {scale.tau}
                       </span>
-                      A {fmtNum(scale.A, 1)} · k {fmtNum(scale.k, 2)} · вес{' '}
+                      A {fmtNum(scale.A, 1)} · k {fmtNum(scale.k, 3)} · вес{' '}
                       {scale.weight != null
                         ? `${Math.round(scale.weight * 100)}%`
                         : '—'}{' '}
@@ -1300,22 +1300,30 @@ export default function PlanImpactTrace({
                       : 'веса шкал стартовые (бэктест ещё копит данные)'}
                   </small>
                   <div className="impact-ourdata-effect">
-                    <b>Как получилось t:</b> A и k подобраны по лучшим
-                    отрезкам и стартам, три шкалы τ средневзвешенно дают{' '}
-                    {fmtClock(impact.speedSource.predictedSec)} на{' '}
-                    {fmtNum(distanceKm, 1)} км
-                    {impact.speedSource.durabilityFloorSec != null
-                      ? ` · поправка на выносливость ≥ ${fmtClock(
-                          impact.speedSource.durabilityFloorSec
-                        )}`
-                      : ''}
-                    {impact.speedSource.penaltyPct > 0
-                      ? ` · штраф ${fmtNum(
-                          impact.speedSource.penaltyPct,
-                          1
-                        )}%`
-                      : ''}
-                    .
+                    <b>Как получилось t:</b> A и k подобраны по{' '}
+                    {impact.speedSource.bestEfforts} усилиям и{' '}
+                    {impact.speedSource.races} стартам; взвешенно по τ:{' '}
+                    {impact.speedSource.weightedSec != null
+                      ? fmtClock(impact.speedSource.weightedSec)
+                      : '—'}{' '}
+                    на {fmtNum(distanceKm, 1)} км
+                    {impact.speedSource.durabilityFloorSec != null &&
+                    impact.speedSource.weightedSec != null &&
+                    impact.speedSource.durabilityFloorSec >
+                      impact.speedSource.weightedSec + 1
+                      ? ` → поправка на выносливость поднимает до ${fmtClock(
+                          impact.speedSource.predictedSec
+                        )}.`
+                      : `${
+                          impact.speedSource.penaltyPct > 0
+                            ? ` · штраф ${fmtNum(
+                                impact.speedSource.penaltyPct,
+                                1
+                              )}%`
+                            : ''
+                        } → итог ${fmtClock(
+                          impact.speedSource.predictedSec
+                        )}.`}
                   </div>
                 </div>
               )}
