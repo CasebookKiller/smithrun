@@ -28,6 +28,7 @@ import ShareCardDialog, {
 import { blobToDataUrl } from '../lib/shareCard';
 import RunQualityAsk from '../components/RunQualityAsk';
 import { GlobalPlanView } from './GlobalPlanPage';
+import MetricTree from '../components/MetricTree';
 import PlanScenario from '../components/PlanScenario';
 import TrainingParams from '../components/TrainingParams';
 import OwnerDaily from '../components/OwnerDaily';
@@ -65,7 +66,7 @@ type TestTab =
   | 'daily'
   | 'settings';
 
-type AnalysisSection = 'summary' | 'load' | 'form' | 'efforts' | 'totals';
+type AnalysisSection = 'summary' | 'load' | 'form' | 'efforts' | 'totals' | 'tree';
 
 const EFFORT_LABELS: Record<string, string> = {
   recovery: 'восстановление',
@@ -272,6 +273,7 @@ export default function TrainingTestPage({
     if (requestedSection === 'totals' || requestedTab === 'totals') {
       return 'totals';
     }
+    if (requestedSection === 'tree') return 'tree';
     return 'summary';
   });
 
@@ -459,6 +461,12 @@ function AnalysisTestSection({
       icon: 'bar_chart',
       hint: 'объёмы и сравнение',
     },
+    {
+      key: 'tree',
+      label: 'Дерево показателей',
+      icon: 'science',
+      hint: 'как считается прогноз и готовность',
+    },
   ];
 
   return (
@@ -501,6 +509,7 @@ function AnalysisTestSection({
       {section === 'form' && <InsightsPanel />}
       {section === 'efforts' && <BestEffortsPanel />}
       {section === 'totals' && <TotalsPanel />}
+      {section === 'tree' && <MetricTree />}
     </div>
   );
 }

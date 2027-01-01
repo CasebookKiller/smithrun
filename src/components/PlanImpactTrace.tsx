@@ -1737,10 +1737,8 @@ export default function PlanImpactTrace({
               </button>
               <a
                 className="impact-path-tree-link"
-                href={`http://127.0.0.1:8790/#metrictree?layout=tree&node=${pathTreeNodes[pathStep]}`}
-                target="_blank"
-                rel="noreferrer"
-                title="Открыть этот шаг в локальном пульте (только на этом компьютере)"
+                href={`#/training?tab=stats&section=tree&node=${pathTreeNodes[pathStep]}`}
+                title="Открыть этот шаг в дереве показателей"
               >
                 В дереве →
               </a>
