@@ -553,6 +553,19 @@ export default function PlanImpactTrace({
         <div className="impact-step-head">
           <span className="impact-step-num">3</span>
           <div className="impact-step-name">
+            <b>Готовность к старту</b>
+            <small>прогноз, объём, регулярность и цель</small>
+          </div>
+        </div>
+        <ReadinessCompare impact={impact} />
+      </div>
+
+      <div className="impact-connector" aria-hidden="true" />
+
+      <div className="impact-step">
+        <div className="impact-step-head">
+          <span className="impact-step-num">4</span>
+          <div className="impact-step-name">
             <b>Форма → прогноз к старту</b>
             <small>прогноз на дату старта</small>
           </div>
@@ -658,18 +671,7 @@ export default function PlanImpactTrace({
         </div>
       </div>
 
-      <div className="impact-connector" aria-hidden="true" />
 
-      <div className="impact-step">
-        <div className="impact-step-head">
-          <span className="impact-step-num">4</span>
-          <div className="impact-step-name">
-            <b>Готовность к старту</b>
-            <small>прогноз, объём, регулярность и цель</small>
-          </div>
-        </div>
-        <ReadinessCompare impact={impact} />
-      </div>
     </div>
   );
 }
