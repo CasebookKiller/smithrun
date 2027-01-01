@@ -33168,6 +33168,7 @@ button.ht-day:hover {
 .scenario-quick {
   display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 0.6rem;
   margin: 0.65rem 0 0.45rem;
