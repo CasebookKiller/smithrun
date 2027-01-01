@@ -15,8 +15,9 @@ const MT_CATS: Record<string, { name: string; stroke: string; fill: string; dot:
   ready:   { name: 'готовность', stroke: '#8ed08e', fill: 'rgba(142,208,142,.10)', dot: '#8ed08e' },
   param:   { name: 'старт', stroke: '#b078df', fill: 'rgba(176,120,223,.10)', dot: '#b078df' },
   outcome: { name: 'итог', stroke: '#f3c465', fill: 'rgba(232,168,56,.18)', dot: '#f3c465' },
+  diag: { name: 'диагностика', stroke: '#58c4b8', fill: 'rgba(88,196,184,.09)', dot: '#58c4b8' },
 };
-type MtNode = { id: string; col: number; row: number; cat: string; title: string; sub: string; formula?: string; desc: string; outcome?: boolean };
+type MtNode = { id: string; col: number; row: number; cat: string; title: string; sub: string; formula?: string; desc: string; outcome?: boolean; diagnostic?: boolean };
 const MT_NODES: MtNode[] = [
   // 0 — источники
   { id:'fact_runs', col:0, row:0, cat:'fact', title:'Фактические пробежки', sub:'training_runs: дата, дистанция, GAP-темп, пульс, RPE',
@@ -94,10 +95,21 @@ const MT_NODES: MtNode[] = [
     formula:'Р = min(100, daysPerWeek / 4 × 100)', desc:'Компонент готовности: как регулярно вы бегаете. Целевой ориентир — 4 дня в неделю.' },
   { id:'ready_target', col:3, row:9, cat:'ready', title:'Соответствие цели · 40%', sub:'100 − max(0, T − цель) / цель × 250',
     formula:'Ц = min(100, 100 − max(0, T_прогноз − T_цель) / T_цель × 250)', desc:'Компонент готовности: насколько прогнозируемое время соответствует цели. Если прогноз медленнее цели, балл снижается на 2,5 балла за каждый процент отставания.' },
-  // 4 — итоги
-  { id:'race_time', col:4, row:3, cat:'outcome', outcome:true, title:'Время на забеге', sub:'прогноз на дату старта по плану / сценарию',
+  // 4 — диагностика (на прогноз не влияет)
+  { id:'ramp', col:4, row:0, cat:'diag', diagnostic:true, title:'Ramp CTL', sub:'недельный прирост CTL',
+    formula:'ΔCTL/нед = (CTL_кон − CTL_нач) / CTL_нач × 100%', desc:'Диагностический показатель: насколько быстро растёт CTL за неделю. Ориентир ≤ 10%/нед. На прогноз времени и оценку готовности не влияет.' },
+  { id:'monotony', col:4, row:1, cat:'diag', diagnostic:true, title:'Монотонность', sub:'средняя нагрузка / разброс за 7 дн',
+    formula:'monotony = mean(HRSS 7 дн) / SD(HRSS 7 дн)', desc:'Диагностика разнообразия нагрузки внутри недели. Высокая монотонность (≥ 2,0) — риск однообразной перегрузки. На прогноз и готовность не влияет.' },
+  { id:'strain', col:4, row:2, cat:'diag', diagnostic:true, title:'Напряжение (strain)', sub:'нагрузка недели × монотонность',
+    formula:'strain = Σ HRSS за 7 дн × monotony', desc:'Диагностика тяжести недели: чем выше, тем больше напряжение. Используется только для предупреждений, не для расчёта времени и готовности.' },
+  { id:'intensity', col:4, row:3, cat:'diag', diagnostic:true, title:'Распределение интенсивности', sub:'лёгкие / длинные / качественные',
+    formula:'доли по км и HRSS: easy · long · quality + race', desc:'Диагностика баланса: ориентир ~80% объёма в лёгком и длинном, ~20% в качественном и стартах. На прогноз времени и оценку готовности не влияет.' },
+  { id:'plan_risk', col:4, row:4, cat:'diag', diagnostic:true, title:'Проверка плана', sub:'предупреждения и риск перегрузки',
+    formula:'ramp > 10% · monotony ≥ 2 · рост объёма > 10%', desc:'Сводный диагностический узел: собирает предупреждения о риске перегрузки. Ничего не меняет в прогнозе и готовности — только показывает риски.' },
+  // 5 — итоги
+  { id:'race_time', col:5, row:2, cat:'outcome', outcome:true, title:'Время на забеге', sub:'прогноз на дату старта по плану / сценарию',
     formula:'T_итог = T_факт × (1 − G)\nсравнение: сейчас · без плана · план модели · сценарий · цель', desc:'Главный результат по времени: базовая форма по факту, вклад плана G и сценарий. Показывает, сколько даёт план и насколько цель близка.' },
-  { id:'readiness', col:4, row:8, cat:'outcome', outcome:true, title:'Оценка к старту', sub:'Готовность = (30·Д + 20·О + 10·Р + 40·Ц) / 100',
+  { id:'readiness', col:5, row:7, cat:'outcome', outcome:true, title:'Оценка к старту', sub:'Готовность = (30·Д + 20·О + 10·Р + 40·Ц) / 100',
     formula:'Готовность = Σ (вес × балл) / 100\nД 30% · О 20% · Р 10% · Ц 40%', desc:'Единая оценка готовности к старту: длинная, недельный объём, регулярность и соответствие цели по прогнозу. Сравнивается план модели → сценарий и «без плана».' },
 ];
 const MT_EDGES: Array<[string, string]> = [
@@ -118,6 +130,9 @@ const MT_EDGES: Array<[string, string]> = [
   ['scenario_time','ready_target'], ['plan_time','ready_target'], ['race_params','ready_target'],
   ['plan_time','race_time'], ['scenario_time','race_time'], ['no_plan','race_time'],
   ['ready_long','readiness'], ['ready_vol','readiness'], ['ready_reg','readiness'], ['ready_target','readiness'],
+  ['ctl','ramp'], ['daily_loads','monotony'], ['daily_loads','strain'], ['monotony','strain'],
+  ['plan_weeks','intensity'], ['load_calib','intensity'],
+  ['ramp','plan_risk'], ['monotony','plan_risk'], ['strain','plan_risk'], ['intensity','plan_risk'],
 ];
 
 type LayoutKey = 'tree' | 'web' | 'circle';
@@ -135,9 +150,9 @@ const MT_LAYOUTS: Record<LayoutKey, {
   titleChars: number;
   subChars: number;
 }> = {
-  tree: { w: 1350, h: 880, nodeW: 228, nodeH: 66, titleChars: 31, subChars: 37 },
-  web: { w: 2200, h: 2080, nodeW: 170, nodeH: 50, titleChars: 22, subChars: 27 },
-  circle: { w: 2160, h: 2160, nodeW: 150, nodeH: 46, titleChars: 19, subChars: 23 },
+  tree: { w: 1620, h: 880, nodeW: 228, nodeH: 66, titleChars: 31, subChars: 37 },
+  web: { w: 2080, h: 1960, nodeW: 170, nodeH: 50, titleChars: 22, subChars: 27 },
+  circle: { w: 2340, h: 2340, nodeW: 150, nodeH: 46, titleChars: 19, subChars: 23 },
 };
 const MT_SHORT: Record<string, string> = {
   fact_runs: 'Фактические пробежки', fact_efforts: 'Лучшие отрезки', fact_races: 'Забеги',
@@ -152,6 +167,7 @@ const MT_SHORT: Record<string, string> = {
   gain: 'Вклад плана G', plan_time: 'План модели', scenario_time: 'Сценарий',
   ready_long: 'Длинная 30%', ready_vol: 'Объём 20%', ready_reg: 'Регулярность 10%', ready_target: 'Цель 40%',
   race_time: 'Время на забеге', readiness: 'Оценка к старту',
+  ramp: 'Ramp CTL', monotony: 'Монотонность', strain: 'Напряжение', intensity: 'Интенсивность', plan_risk: 'Проверка плана',
 };
 const MT_CORE_IDS = new Set<string>([
   'fact_runs','fact_efforts','long_runs','plan_weeks',
@@ -160,6 +176,7 @@ const MT_CORE_IDS = new Set<string>([
   'current_time','no_plan','plan_proj','gain','plan_time','scenario_time',
   'race_params','ready_long','ready_vol','ready_reg','ready_target',
   'race_time','readiness',
+  'ramp','monotony','strain','intensity','plan_risk',
 ]);
 
 const MT_STORY: Array<{
@@ -223,7 +240,7 @@ function computePositions(
   const pos = new Map<string, MtPositioned>();
   if (layoutKey === 'tree') {
     const X0 = 20, Y0 = 78, COL = 270, ROW = 78;
-    for (const col of [0, 1, 2, 3, 4]) {
+    for (const col of [0, 1, 2, 3, 4, 5]) {
       const group = nodes.filter((n) => n.col === col).sort((a, b) => a.row - b.row);
       group.forEach((n, index) => {
         const row = compact ? index : n.row;
@@ -238,8 +255,8 @@ function computePositions(
     }
   } else if (layoutKey === 'web') {
     const cx = cfg.w / 2, cy = cfg.h / 2;
-    const radii: Record<number, number> = { 4: 0, 3: 370, 2: 570, 1: 770, 0: 970 };
-    const outcomes = nodes.filter((n) => n.col === 4).sort((a, b) => a.row - b.row);
+    const radii: Record<number, number> = { 5: 0, 4: 290, 3: 440, 2: 600, 1: 760, 0: 920 };
+    const outcomes = nodes.filter((n) => n.col === 5).sort((a, b) => a.row - b.row);
     outcomes.forEach((n, i) => {
       pos.set(n.id, {
         ...n,
@@ -249,10 +266,10 @@ function computePositions(
         h: H,
       });
     });
-    for (const col of [3, 2, 1, 0]) {
+    for (const col of [4, 3, 2, 1, 0]) {
       const group = nodes.filter((n) => n.col === col).sort((a, b) => a.row - b.row);
       const radius = radii[col];
-      const offset = ({ 3: 0.22, 2: 0.1, 1: 0, 0: 0.3 } as Record<number, number>)[col] ?? 0;
+      const offset = ({ 4: 0.1, 3: 0.22, 2: 0.1, 1: 0, 0: 0.3 } as Record<number, number>)[col] ?? 0;
       group.forEach((n, i) => {
         const angle = -Math.PI / 2 + offset + (i / Math.max(1, group.length)) * Math.PI * 2;
         pos.set(n.id, {
@@ -266,7 +283,7 @@ function computePositions(
     }
   } else {
     const cx = cfg.w / 2, cy = cfg.h / 2;
-    const radius = 960;
+    const radius = 1060;
     const ordered = [...nodes].sort((a, b) => a.col - b.col || a.row - b.row);
     ordered.forEach((n, i) => {
       const angle = -Math.PI / 2 + (i / ordered.length) * Math.PI * 2;
@@ -642,6 +659,7 @@ export default function MetricTree({
           <span><i style={{ background: '#e0705a' }} /> нагрузка и форма</span>
           <span><i style={{ background: '#8ed08e' }} /> готовность</span>
           <span><i style={{ background: '#b078df' }} /> параметры старта</span>
+          <span><i style={{ background: '#58c4b8', border: '1px dashed #58c4b8' }} /> диагностика · не влияет на прогноз</span>
         </div>
         {storyStep && (
           <div className="mt-story">
@@ -697,7 +715,7 @@ export default function MetricTree({
               </defs>
               {layout === 'tree' && (
                 <g>
-                  {['1 · Данные', '2 · Подготовка', '3 · Расчёты', '4 · Промежуточные итоги', '5 · Итоги'].map(
+                  {['1 · Данные', '2 · Подготовка', '3 · Расчёты', '4 · Промежуточные итоги', '5 · Диагностика', '6 · Итоги'].map(
                     (label, index) => (
                       <g key={label}>
                         <text
@@ -725,7 +743,7 @@ export default function MetricTree({
               )}
               {layout === 'web' && center && (
                 <g>
-                  {[370, 570, 770, 970].map((r) => (
+                  {[290, 440, 600, 760, 920].map((r) => (
                     <circle
                       key={r}
                       cx={center.x}
@@ -740,9 +758,9 @@ export default function MetricTree({
               )}
               {layout === 'circle' && center && (
                 <g>
-                  <circle cx={center.x} cy={center.y} r={960} fill="none" stroke="rgba(255,255,255,.06)" />
-                  <circle cx={center.x} cy={center.y} r={528} fill="none" stroke="rgba(255,255,255,.025)" strokeDasharray="3 7" />
-                  <circle cx={center.x} cy={center.y} r={211} fill="none" stroke="rgba(255,255,255,.02)" strokeDasharray="3 7" />
+                  <circle cx={center.x} cy={center.y} r={1060} fill="none" stroke="rgba(255,255,255,.06)" />
+                  <circle cx={center.x} cy={center.y} r={583} fill="none" stroke="rgba(255,255,255,.025)" strokeDasharray="3 7" />
+                  <circle cx={center.x} cy={center.y} r={233} fill="none" stroke="rgba(255,255,255,.02)" strokeDasharray="3 7" />
                 </g>
               )}
               <g>
@@ -790,7 +808,11 @@ export default function MetricTree({
                   const formulaLine = formulaRaw
                     ? mtWrap(formulaRaw, cfg.subChars, 1)[0] ?? formulaRaw
                     : '';
-                  const descRight = mtWrap(n.sub, cfg.subChars, formulaLine ? 1 : 2);
+                  const descRight = mtWrap(
+                    n.diagnostic ? 'диагностика · на прогноз не влияет' : n.sub,
+                    cfg.subChars,
+                    formulaLine ? 1 : 2
+                  );
                   const subLines = formulaLine
                     ? [formulaLine, descRight[0] ?? '']
                     : descRight;
@@ -809,6 +831,8 @@ export default function MetricTree({
                     <g
                       key={n.id}
                       className={`mt-node${n.outcome ? ' is-outcome' : ''}${
+                        n.diagnostic ? ' is-diagnostic' : ''
+                      }${
                         isActive && story.active ? ' is-story-active' : ''
                       }${isActive && !story.active ? ' is-selected' : ''}${
                         isDim ? ' is-dim' : ''
@@ -903,6 +927,11 @@ export default function MetricTree({
                 {(MT_CATS[detailNode.cat] ?? MT_CATS.fact).name}
               </span>
               <h3>{detailNode.title}</h3>
+              {detailNode.diagnostic && (
+                <span className="mt-diag-badge">
+                  диагностика · не влияет на прогноз
+                </span>
+              )}
               {storyStep && (
                 <span className="mt-story-value">{storyStep.value}</span>
               )}

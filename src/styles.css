@@ -34712,3 +34712,16 @@ button.ht-day:hover {
 .la-forecast-values { display: flex; flex-direction: column; gap: 0.1rem; }
 .la-forecast-values b { font-size: 1.3rem; font-weight: 800; color: #e8a838; font-variant-numeric: tabular-nums; }
 .la-forecast-values em { font-style: normal; font-size: 0.64rem; color: #8b93a7; }
+
+/* Диагностические узлы дерева показателей */
+.mt-node.is-diagnostic rect.mt-box { stroke-dasharray: 4 3; }
+.mt-diag-badge {
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(88, 196, 184, 0.55);
+  background: rgba(88, 196, 184, 0.09);
+  color: #8fe0d4;
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
