@@ -32739,3 +32739,7 @@ button.ht-day:hover {
 .scenario-versions-fold .scenario-versions {
   padding: 0 0.7rem 0.55rem;
 }
+
+.scenario-goal-delta {
+  color: #e8a838;
+}

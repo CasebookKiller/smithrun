@@ -1017,38 +1017,13 @@ export default function PlanScenario() {
           {result?.manual?.gainPct != null && (
             <small>проекция +{result.manual.gainPct}%</small>
           )}
-        </div>
-      </div>
-
-      {result?.readiness && (
-        <div className="scenario-readiness-line">
-          <span>Готовность к старту:</span>
-          <b>
-            {result.readiness.modelPlan
-              ? `${result.readiness.modelPlan.score}/100`
-              : '—'}
-          </b>
-          <span>план модели →</span>
-          <b>
-            {result.readiness.manual
-              ? `${result.readiness.manual.score}/100`
-              : '—'}
-          </b>
-          <span>сценарий</span>
-          {result.readiness.deltaScore != null &&
-            result.readiness.deltaScore !== 0 && (
-              <em>
-                {result.readiness.deltaScore > 0 ? '+' : ''}
-                {result.readiness.deltaScore}
-              </em>
-            )}
-          {result.readiness.noPlan && (
-            <span className="scenario-readiness-line-note">
-              без плана {result.readiness.noPlan.score}/100
-            </span>
+          {result?.manual && plan.mainRace.targetTimeSec != null && (
+            <small className="scenario-goal-delta">
+              к цели {fmtDelta(result.manual.seconds - plan.mainRace.targetTimeSec)}
+            </small>
           )}
         </div>
-      )}
+      </div>
 
       <PlanWeekOverview
         weeks={overviewWeeks}

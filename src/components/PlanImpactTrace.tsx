@@ -6,23 +6,6 @@
 
 import type { PlanImpactPoint, PlanImpactResponse } from '../api';
 
-function fmtTime(sec: number | null | undefined): string {
-  if (sec == null || !Number.isFinite(sec)) return '—';
-  const total = Math.round(sec);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`;
-}
-
-function fmtDelta(sec: number | null | undefined): string {
-  if (sec == null || !Number.isFinite(sec)) return '—';
-  const sign = sec > 0 ? '+' : sec < 0 ? '−' : '';
-  return `${sign}${fmtTime(Math.abs(sec))}`;
-}
-
 function fmtNum(value: number | null | undefined, digits = 1): string {
   if (value == null || !Number.isFinite(value)) return '—';
   return value.toLocaleString('ru-RU', {
@@ -294,6 +277,11 @@ function ReadinessCompare({
                 impact.readiness.deltaScore !== 0
               ? ` (${impact.readiness.deltaScore > 0 ? '+' : ''}${impact.readiness.deltaScore})`
               : ''}
+          {impact.readiness.noPlan?.score != null && (
+            <small className="impact-readiness-noplan">
+              {' '}· без плана {impact.readiness.noPlan.score}/100
+            </small>
+          )}
         </span>
       </div>
       <div className="impact-readiness-rows">
@@ -365,9 +353,6 @@ export default function PlanImpactTrace({
     actualPoints[actualPoints.length - 1]?.date ??
     impact.baseline.series[0]?.date ??
     '';
-  const forecastBaseline = impact.forecast.baseline.modelPlanSec;
-  const forecastScenario = impact.forecast.scenario.manualSec;
-  const targetSec = impact.race.targetTimeSec;
 
   return (
     <div className="impact-pipeline">
@@ -449,49 +434,7 @@ export default function PlanImpactTrace({
 
       <div className="impact-step">
         <div className="impact-step-title">
-          3. Форма → прогноз к старту
-        </div>
-        <div className="impact-forecast-row">
-          <div>
-            <span>Сейчас</span>
-            <b>{fmtTime(impact.forecast.baseline.currentSec)}</b>
-          </div>
-          <div>
-            <span>Без плана</span>
-            <b>{fmtTime(impact.forecast.scenario.noPlanSec)}</b>
-          </div>
-          <div>
-            <span>План модели</span>
-            <b>{fmtTime(forecastBaseline)}</b>
-            {impact.forecast.baseline.modelPlanGainPct != null && (
-              <em>+{fmtNum(impact.forecast.baseline.modelPlanGainPct)}%</em>
-            )}
-          </div>
-          <div className="is-main">
-            <span>Сценарий</span>
-            <b>{fmtTime(forecastScenario)}</b>
-            <em>
-              {fmtDelta(impact.forecast.deltaSec)} к плану модели
-              {impact.forecast.scenario.manualGainPct != null
-                ? ` · +${fmtNum(impact.forecast.scenario.manualGainPct)}%`
-                : ''}
-            </em>
-          </div>
-          {targetSec != null && (
-            <div>
-              <span>Цель</span>
-              <b>{fmtTime(targetSec)}</b>
-              {forecastScenario != null && (
-                <em>{fmtDelta(forecastScenario - targetSec)}</em>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="impact-step">
-        <div className="impact-step-title">
-          4. Прогноз → цель → готовность
+          3. Готовность к старту
         </div>
         <ReadinessCompare impact={impact} />
       </div>
