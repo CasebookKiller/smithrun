@@ -44,6 +44,13 @@ function fmtPace(seconds: number | null | undefined): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
+function fmtCoeff(value: number, digits = 2): string {
+  return value.toLocaleString('ru-RU', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 function DeltaBadge({
   value,
   digits = 1,
@@ -380,6 +387,31 @@ function ReadinessCompare({
           )}
         </div>
       </div>
+      {(() => {
+        const parts = scenParts.length > 0 ? scenParts : baseParts;
+        const formula = parts
+          .filter((part) => part.score != null)
+          .map(
+            (part) =>
+              `${part.weight}% × ${fmtNum(part.score, 0)}`
+          )
+          .join(' + ');
+        if (!formula) return null;
+        return (
+          <div className="impact-step-formula">
+            <code>Готовность = Σ вес × балл / 100</code>
+            <span>
+              {formula} ={' '}
+              {exactScenario != null
+                ? fmtNum(exactScenario, 1)
+                : exactBase != null
+                  ? fmtNum(exactBase, 1)
+                  : '—'}{' '}
+              → {scenarioScore != null ? scenarioScore : baseScore ?? '—'}/100
+            </span>
+          </div>
+        );
+      })()}
       <div className="impact-readiness-rows">
         {keys.map((key) => {
           const base = baseParts.find((part) => part.key === key);
@@ -503,6 +535,47 @@ export default function PlanImpactTrace({
     const high = Math.round(Math.exp(-days / 220) * 100);
     return `${days} дн → ${low}–${high}%`;
   };
+  const dayMs = 86400_000;
+  const daysBetween = (from: string, to: string) =>
+    Math.max(
+      0,
+      Math.round(
+        (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
+          dayMs
+      )
+    );
+  const raceDateIso = impact.race.date;
+  const futurePlan = impact.scenario.sessions.filter(
+    (session) =>
+      session.date > todayIso &&
+      session.date < raceDateIso &&
+      session.type !== 'rest' &&
+      session.type !== 'strength'
+  );
+  const nearestQuality =
+    [...futurePlan]
+      .filter((session) => session.type === 'quality' || session.type === 'race')
+      .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+  const nearestLong =
+    [...futurePlan]
+      .filter((session) => session.type === 'long')
+      .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+  const planExample = nearestQuality ?? nearestLong;
+  const weightAtStart = (date: string) => {
+    const age = daysBetween(date, raceDateIso);
+    const lowRaw = Math.exp(-age / 35) * 100;
+    const high = Math.round(Math.exp(-age / 220) * 100);
+    const low = Math.round(lowRaw);
+    return {
+      age,
+      range:
+        low === 0 && high > 0
+          ? `<1–${high}%`
+          : `${Math.max(0, low)}–${high}%`,
+    };
+  };
+  const actualWeight = todayIso ? weightAtStart(todayIso) : null;
+  const planWeight = planExample ? weightAtStart(planExample.date) : null;
 
   return (
     <div className="impact-pipeline">
@@ -547,6 +620,15 @@ export default function PlanImpactTrace({
             value={fmtNum(impact.scenario.totals.peakDayLoad, 0)}
           />
         </div>
+        <div className="impact-step-formula">
+          <code>HRSS = время × интенсивность</code>
+          <span>
+            факт до сегодня: CTL {fmtNum(impact.model.todaysCtl)} · ATL{' '}
+            {fmtNum(impact.model.todaysAtl)} → план добавляет{' '}
+            {impact.scenario.totals.sessions} тренировок и{' '}
+            {fmtNum(impact.scenario.totals.totalLoad, 0)} HRSS
+          </span>
+        </div>
       </div>
 
       <div className="impact-connector" aria-hidden="true" />
@@ -588,6 +670,27 @@ export default function PlanImpactTrace({
               <DeltaBadge value={impact.delta.peakCtl} digits={2} />
             </div>
           </div>
+        </div>
+        <div className="impact-step-formula">
+          <code>
+            CTL = CTL + (HRSS − CTL) × (1 − e<sup>−1/42</sup>) · ATL — то же
+            за 7 дн
+          </code>
+          <span>
+            факт сегодня: {fmtNum(impact.model.todaysCtl)} /{' '}
+            {fmtNum(impact.model.todaysAtl)} → к старту:{' '}
+            {impact.scenario.totals.raceCtl != null
+              ? fmtNum(impact.scenario.totals.raceCtl, 2)
+              : '—'}{' '}
+            /{' '}
+            {impact.scenario.totals.raceAtl != null
+              ? fmtNum(impact.scenario.totals.raceAtl, 2)
+              : '—'}{' '}
+            → TSB{' '}
+            {impact.scenario.totals.raceTsb != null
+              ? fmtNum(impact.scenario.totals.raceTsb, 2)
+              : '—'}
+          </span>
         </div>
         <LineChart
           data={chartData}
@@ -637,6 +740,28 @@ export default function PlanImpactTrace({
               <strong>
                 {weightRange(30)} веса · {weightRange(90)}
               </strong>
+              <div className="impact-formula-examples">
+                {actualWeight && (
+                  <span className="is-fact">
+                    <b>Факт</b>
+                    последняя пробежка {shortDate(todayIso)} · за{' '}
+                    {actualWeight.age} дн до старта →{' '}
+                    {actualWeight.range} веса
+                  </span>
+                )}
+                {planExample && planWeight && (
+                  <span className="is-plan">
+                    <b>План</b>
+                    {planExample.type === 'long'
+                      ? 'длинная'
+                      : planExample.type === 'race'
+                        ? 'старт'
+                        : 'качественная'}{' '}
+                    {shortDate(planExample.date)} · за {planWeight.age} дн до
+                    старта → {planWeight.range} веса
+                  </span>
+                )}
+              </div>
             </div>
             <div className="impact-formula-card">
               <span>2 · Скорость</span>

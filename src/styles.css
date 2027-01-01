@@ -33477,3 +33477,69 @@ button.ht-day:hover {
   border-radius: 0;
   background: transparent;
 }
+
+/* Формула свежести в привязке к плану и факту */
+.impact-formula-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.05rem;
+}
+.impact-formula-examples > span {
+  display: block;
+  padding: 0.28rem 0.38rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.6rem;
+  line-height: 1.38;
+  color: #b9c0ce;
+  font-variant-numeric: tabular-nums;
+}
+.impact-formula-examples b {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+.impact-formula-examples .is-fact b {
+  background: rgba(155, 164, 184, 0.18);
+  color: #c9cedb;
+}
+.impact-formula-examples .is-plan {
+  border-color: rgba(232, 168, 56, 0.22);
+  background: rgba(232, 168, 56, 0.055);
+  color: #e7d3a8;
+}
+.impact-formula-examples .is-plan b {
+  background: rgba(232, 168, 56, 18%);
+  color: #e8a838;
+}
+
+/* Пошаговая формула с подстановкой факта и плана */
+.impact-step-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.55rem;
+  margin: 0.05rem 0 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-left: 2px solid rgba(232, 168, 56, 0.45);
+  border-radius: 0 7px 7px 0;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  color: #b9c0ce;
+  font-variant-numeric: tabular-nums;
+}
+.impact-step-formula code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.64rem;
+  color: #e8a838;
+}
+.impact-step-formula code sup {
+  font-size: 0.62em;
+  line-height: 0;
+}
