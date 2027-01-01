@@ -34581,3 +34581,37 @@ button.ht-day:hover {
     min-height: 38px;
   }
 }
+
+/* Перенос тренировки и сравнение недели с моделью */
+.scenario-day-conflict {
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 168, 56, 0.3);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e7d3a8;
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+.scenario-week-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.62rem;
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+.scenario-week-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 112, 90, 0.35);
+  background: rgba(224, 112, 90, 0.09);
+  color: #e89a8a;
+  font-size: 0.62rem;
+  font-weight: 600;
+}

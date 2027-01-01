@@ -238,6 +238,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     }>
   >([]);
   const [editDay, setEditDay] = useState<DayKey | null>(null);
+  const [editTargetDay, setEditTargetDay] = useState<DayKey | null>(null);
   const [editType, setEditType] = useState('rest');
   const [editKm, setEditKm] = useState(8);
   const [editLabel, setEditLabel] = useState('темп 20–30 мин');
@@ -519,6 +520,7 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
   const openDayEditor = (dayKey: DayKey) => {
     const session = selectedWeek?.sessions?.find((item) => item.day === dayKey);
     setEditDay(dayKey);
+    setEditTargetDay(dayKey);
     setEditType(session?.type ?? 'rest');
     setEditKm(defaultKmFor(session?.type ?? 'easy', session?.km));
     setEditLabel(session?.label ?? 'темп 20–30 мин');
@@ -539,12 +541,13 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
 
   const saveDayEditor = () => {
     if (!editDay) return;
+    const targetDay = editTargetDay ?? editDay;
     if (editType === 'rest') {
       setDay(selected, editDay, null);
     } else {
       const type = editType as PlanSession['type'];
-      setDay(selected, editDay, {
-        day: editDay,
+      const nextSession: PlanSession = {
+        day: targetDay,
         type,
         km: type === 'strength' ? null : editKm,
         label:
@@ -553,15 +556,30 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
             : type === 'race'
               ? 'Старт'
               : undefined,
-      });
+      };
+      if (targetDay !== editDay) {
+        setDay(selected, editDay, null);
+        setDay(selected, targetDay, nextSession);
+        setQuickNotice(
+          `Перенесено: ${
+            DAYS.find((item) => item.key === editDay)?.label ?? editDay
+          } → ${
+            DAYS.find((item) => item.key === targetDay)?.label ?? targetDay
+          }`
+        );
+      } else {
+        setDay(selected, editDay, nextSession);
+      }
     }
     setEditDay(null);
+    setEditTargetDay(null);
   };
 
   const removeDayEditor = () => {
     if (!editDay) return;
     setDay(selected, editDay, null);
     setEditDay(null);
+    setEditTargetDay(null);
   };
 
   const setPace = (key: string, value: number | null) => {
@@ -1002,11 +1020,27 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
         const volume = weekVolume(selectedWeek);
         const longKm = weekLong(selectedWeek);
         const qualityCount = weekQuality(selectedWeek);
+        const modelWeek = modelWeeksByStart.get(selectedWeek.startDate);
+        const modelVol = modelWeek ? weekVolume(modelWeek) : null;
+        const modelLong = modelWeek ? weekLong(modelWeek) : null;
+        const modelQuality = modelWeek ? weekQuality(modelWeek) : null;
         const changed =
           JSON.stringify(selectedWeek.sessions ?? []) !==
-          JSON.stringify(
-            modelWeeksByStart.get(selectedWeek.startDate)?.sessions ?? []
-          );
+          JSON.stringify(modelWeek?.sessions ?? []);
+        const prevWeek = selected > 0 ? weeks[selected - 1] : null;
+        const prevVol = prevWeek ? weekVolume(prevWeek) : 0;
+        const growthPct =
+          prevVol > 0 ? Math.round((volume / prevVol - 1) * 100) : null;
+        const weekWarnings: string[] = [];
+        if (growthPct != null && growthPct > 10) {
+          weekWarnings.push(`объём +${growthPct}% к прошлой неделе (>10%)`);
+        }
+        if (longKm > 0 && volume > 0 && longKm > volume * 0.6) {
+          weekWarnings.push('длинная больше 60% объёма недели');
+        }
+        if (qualityCount > 2) {
+          weekWarnings.push('больше двух качественных за неделю');
+        }
         return (
           <section
             className={`plan-week-block scenario-week${isCurrent ? ' is-current' : ''}`}
@@ -1059,6 +1093,18 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
                   изменено вручную
                 </span>
               )}
+              {changed && modelWeek && (
+                <span className="scenario-week-compare">
+                  модель: {Math.round(modelVol ?? 0)} км · длинная{' '}
+                  {Math.round((modelLong ?? 0) * 10) / 10} км · качество{' '}
+                  {modelQuality ?? 0}
+                </span>
+              )}
+              {weekWarnings.map((warning) => (
+                <span className="scenario-week-warning" key={warning}>
+                  ! {warning}
+                </span>
+              ))}
             </div>
             <div className="plan-week-days">
               {DAYS.map((day, dayIndex) => {
@@ -1239,6 +1285,21 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     }
     return [...groups, ...other];
   })();
+
+  const editDayOptions = DAYS.map((day, index) => {
+    const start = selectedWeek?.startDate;
+    return {
+      value: day.key,
+      label: start
+        ? `${day.label} · ${fmtShort(addDays(start, index))}`
+        : day.label,
+    };
+  });
+  const editTargetValue = editTargetDay ?? editDay;
+  const editTargetSession =
+    editTargetDay && editTargetDay !== editDay
+      ? selectedWeek?.sessions?.find((item) => item.day === editTargetDay)
+      : null;
 
   return (
     <section className="prep-panel scenario-panel">
@@ -1825,8 +1886,8 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
 
       <Dialog
         visible={editDay != null}
-        onHide={() => setEditDay(null)}
-        header={`${DAYS.find((item) => item.key === editDay)?.label ?? ''} · неделя ${selectedWeek?.week ?? ''}`}
+        onHide={() => { setEditDay(null); setEditTargetDay(null); }}
+        header={`Тренировка · неделя ${selectedWeek?.week ?? ''}`}
         modal
         className="scenario-day-dialog mobile-compact-dialog"
         style={{ width: '420px', maxWidth: '94vw' }}
@@ -1847,6 +1908,30 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
         }
       >
         <div className="scenario-day-dialog-body">
+          <label className="scenario-field">
+            <span>День тренировки</span>
+            <Dropdown
+              value={editTargetValue}
+              options={editDayOptions}
+              onChange={(event) => setEditTargetDay(event.value)}
+              className="w-full"
+            />
+          </label>
+          {editTargetDay && editDay && editTargetDay !== editDay && (
+            <div className="scenario-day-conflict">
+              {editTargetSession
+                ? `На ${
+                    DAYS.find((item) => item.key === editTargetDay)?.label ??
+                    editTargetDay
+                  } уже есть тренировка — она будет заменена.`
+                : `Тренировка будет перенесена: ${
+                    DAYS.find((item) => item.key === editDay)?.label ?? editDay
+                  } → ${
+                    DAYS.find((item) => item.key === editTargetDay)?.label ??
+                    editTargetDay
+                  }.`}
+            </div>
+          )}
           <label className="scenario-field">
             <span>Тип тренировки</span>
             <Dropdown
