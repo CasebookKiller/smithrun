@@ -38,6 +38,7 @@ import FitnessPanel from '../components/FitnessPanel';
 import InsightsPanel from '../components/InsightsPanel';
 import BestEffortsPanel from '../components/BestEffortsPanel';
 import TotalsPanel from '../components/TotalsPanel';
+import PeriodCardDialog from '../components/PeriodCardDialog';
 import RunsLoadSummary from '../components/RunsLoadSummary';
 import { fmtDay, fmtShort, km } from '../lib/format';
 import { learnPath } from '../lib/router';
@@ -462,6 +463,7 @@ function AnalysisTestSection({
   focusNode?: string | null;
   isOwner: boolean;
 }) {
+  const [periodCardOpen, setPeriodCardOpen] = useState(false);
   const items: Array<{
     key: AnalysisSection;
     label: string;
@@ -549,8 +551,36 @@ function AnalysisTestSection({
       {section === 'load' && <FitnessPanel />}
       {section === 'form' && <InsightsPanel />}
       {section === 'efforts' && <BestEffortsPanel />}
-      {section === 'totals' && <TotalsPanel />}
+      {section === 'totals' && (
+        <TotalsPanel
+          headerAction={
+            isOwner ? (
+              <>
+                <span className="fitness-muted">
+                  Итоги периода: сторис и лента
+                </span>
+                <Button
+                  size="small"
+                  outlined
+                  onClick={() => setPeriodCardOpen(true)}
+                >
+                  <AppIcon name="share" size={16} />
+                  Карточка для соцсетей
+                </Button>
+              </>
+            ) : undefined
+          }
+        />
+      )}
       {section === 'tree' && isOwner && <MetricTree focusNode={focusNode} />}
+      {isOwner && (
+        <PeriodCardDialog
+          visible={periodCardOpen}
+          onHide={() => setPeriodCardOpen(false)}
+          allowHideLogo={isOwner}
+          isOwner={isOwner}
+        />
+      )}
     </div>
   );
 }
