@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="Первая пробежка">
+  <defs>
+    <linearGradient id="fill-first_run" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202634"/>
+      <stop offset="55%" stop-color="#141922"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="gold-first_run" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d58c"/>
+      <stop offset="50%" stop-color="#e8a838"/>
+      <stop offset="100%" stop-color="#a36f1c"/>
+    </linearGradient>
+    <radialGradient id="glow-first_run" cx="50%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#e8a838" stop-opacity=".20"/>
+      <stop offset="100%" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M120 8 L214 60 L214 180 L120 232 L26 180 L26 60 Z" fill="url(#fill-first_run)" stroke="url(#gold-first_run)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 22 L201 66 L201 174 L120 218 L39 174 L39 66 Z" fill="url(#glow-first_run)" stroke="rgba(232,168,56,.36)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="120" y="62" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="700" letter-spacing="2.2" fill="#e8a838" opacity=".82">СМИТРАН</text>
+<text x="120" y="124" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="56" font-weight="700" fill="#f7d58c">1</text>
+<text x="120" y="146" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1.6" fill="#e8a838">ПРОБЕЖКА</text>
+  <path d="M66 172 C 84 162, 98 182, 118 172 S 148 162, 164 172 S 180 176, 190 170" fill="none" stroke="#e8a838" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+  <circle cx="66" cy="172" r="3.4" fill="#f7d58c"/>
+  <path d="M190 170 l-7 -4 v8 z" fill="#f7d58c" opacity=".9"/>
+  <text x="120" y="200" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="600" letter-spacing="1.6" fill="#8b93a7">СТАРТ</text>
+</svg>

@@ -133,7 +133,7 @@ export default function PublicProfileCard() {
       <div className="account-fold-body">
         <div className="account-hint">
           Страница с вашими личными рекордами, сводкой, объёмом и виртуальными
-          медалями. По умолчанию выключена и доступна только по ссылке.
+          достижениями. По умолчанию выключена и доступна только по ссылке.
         </div>
         {loading ? (
           <div className="account-hint">
@@ -216,7 +216,7 @@ export default function PublicProfileCard() {
                   ['showRecords', 'Личные рекорды'],
                   ['showSummary', 'Сводка пробежек'],
                   ['showVolume', 'Объём по месяцам'],
-                  ['showMedals', 'Виртуальные медали'],
+                  ['showMedals', 'Достижения и медали'],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="public-profile-toggle">

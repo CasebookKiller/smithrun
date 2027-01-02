@@ -450,13 +450,25 @@ export interface PublicProfileRecord {
   source: 'run' | 'race' | null;
 }
 
+export interface PublicProfileMedalProgress {
+  current: number;
+  target: number;
+  percent: number;
+  label: string;
+}
+
 export interface PublicProfileMedal {
   key: string;
   title: string;
   description: string;
   group: string;
+  category: 'record' | 'achievement';
   image: string;
-  awardedAt: string;
+  earned: boolean;
+  awardedAt: string | null;
+  achievedAt: string | null;
+  metaText: string | null;
+  progress: PublicProfileMedalProgress | null;
 }
 
 export interface PublicProfileData {
@@ -484,6 +496,7 @@ export interface PublicProfileData {
   volume: Array<{ month: string; distanceKm: number; runs: number }>;
   medals: PublicProfileMedal[];
   totalMedals: number;
+  earnedMedals: number;
 }
 
 export interface ClientErrorItem {

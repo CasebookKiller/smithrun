@@ -1,22 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="4 недели регулярности">
   <defs>
-    <radialGradient id="g-streak_4" cx="35%" cy="30%" r="75%">
-      <stop offset="0%" stop-color="#e6f3ff"/>
-      <stop offset="45%" stop-color="#6aa9e0"/>
-      <stop offset="100%" stop-color="#274f78"/>
-    </radialGradient>
-    <linearGradient id="r-streak_4" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#274f78"/>
-      <stop offset="100%" stop-color="#6aa9e0" stop-opacity="0.85"/>
+    <linearGradient id="fill-streak_4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202634"/>
+      <stop offset="55%" stop-color="#141922"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
     </linearGradient>
+    <linearGradient id="gold-streak_4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d58c"/>
+      <stop offset="50%" stop-color="#e8a838"/>
+      <stop offset="100%" stop-color="#a36f1c"/>
+    </linearGradient>
+    <radialGradient id="glow-streak_4" cx="50%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#e8a838" stop-opacity=".20"/>
+      <stop offset="100%" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <polygon points="82,8 118,8 142,92 108,102" fill="url(#r-streak_4)"/>
-  <polygon points="158,8 122,8 98,92 132,102" fill="url(#r-streak_4)" opacity="0.85"/>
-  <circle cx="120" cy="145" r="86" fill="#274f78" opacity="0.35"/>
-  <circle cx="120" cy="140" r="82" fill="url(#g-streak_4)" stroke="#274f78" stroke-width="4"/>
-  <circle cx="120" cy="140" r="68" fill="none" stroke="#e6f3ff" stroke-width="2" stroke-dasharray="3 5" opacity="0.75"/>
-  <circle cx="120" cy="140" r="60" fill="#274f78" opacity="0.28"/>
-  <text x="120" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="46" font-weight="800" fill="#e6f3ff">4</text>
-  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#e6f3ff" opacity="0.9">НЕДЕЛИ</text>
-  <circle cx="86" cy="106" r="12" fill="#ffffff" opacity="0.16"/>
+  <path d="M120 8 L214 60 L214 180 L120 232 L26 180 L26 60 Z" fill="url(#fill-streak_4)" stroke="url(#gold-streak_4)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 22 L201 66 L201 174 L120 218 L39 174 L39 66 Z" fill="url(#glow-streak_4)" stroke="rgba(232,168,56,.36)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="120" y="62" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="700" letter-spacing="2.2" fill="#e8a838" opacity=".82">СМИТРАН</text>
+<text x="120" y="112" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="52" font-weight="700" fill="#f7d58c">4</text>
+<text x="120" y="136" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="9" font-weight="700" letter-spacing="1.3" fill="#e8a838">НЕДЕЛИ ПОДРЯД</text>
+  <rect x="92.5" y="162.0" width="10" height="12" rx="3" fill="#e8a838" opacity=".9"/>
+  <rect x="107.5" y="158.0" width="10" height="16" rx="3" fill="#f7d58c" opacity=".9"/>
+  <rect x="122.5" y="154.0" width="10" height="20" rx="3" fill="#e8a838" opacity=".9"/>
+  <rect x="137.5" y="150.0" width="10" height="24" rx="3" fill="#f7d58c" opacity=".9"/>
+  <text x="120" y="200" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="600" letter-spacing="1.6" fill="#8b93a7">СЕРИЯ</text>
 </svg>

@@ -1,22 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" role="img" aria-label="2000 км за год">
   <defs>
-    <radialGradient id="g-volume_2000" cx="35%" cy="30%" r="75%">
-      <stop offset="0%" stop-color="#d7fff9"/>
-      <stop offset="45%" stop-color="#3fc1b0"/>
-      <stop offset="100%" stop-color="#155e59"/>
-    </radialGradient>
-    <linearGradient id="r-volume_2000" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#155e59"/>
-      <stop offset="100%" stop-color="#3fc1b0" stop-opacity="0.85"/>
+    <linearGradient id="fill-volume_2000" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202634"/>
+      <stop offset="55%" stop-color="#141922"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
     </linearGradient>
+    <linearGradient id="gold-volume_2000" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d58c"/>
+      <stop offset="50%" stop-color="#e8a838"/>
+      <stop offset="100%" stop-color="#a36f1c"/>
+    </linearGradient>
+    <radialGradient id="glow-volume_2000" cx="50%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#e8a838" stop-opacity=".20"/>
+      <stop offset="100%" stop-color="#e8a838" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <polygon points="82,8 118,8 142,92 108,102" fill="url(#r-volume_2000)"/>
-  <polygon points="158,8 122,8 98,92 132,102" fill="url(#r-volume_2000)" opacity="0.85"/>
-  <circle cx="120" cy="145" r="86" fill="#155e59" opacity="0.35"/>
-  <circle cx="120" cy="140" r="82" fill="url(#g-volume_2000)" stroke="#155e59" stroke-width="4"/>
-  <circle cx="120" cy="140" r="68" fill="none" stroke="#d7fff9" stroke-width="2" stroke-dasharray="3 5" opacity="0.75"/>
-  <circle cx="120" cy="140" r="60" fill="#155e59" opacity="0.28"/>
-  <text x="120" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#d7fff9">2000</text>
-  <text x="120" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#d7fff9" opacity="0.9">КМ ЗА ГОД</text>
-  <circle cx="86" cy="106" r="12" fill="#ffffff" opacity="0.16"/>
+  <path d="M120 8 L214 60 L214 180 L120 232 L26 180 L26 60 Z" fill="url(#fill-volume_2000)" stroke="url(#gold-volume_2000)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 22 L201 66 L201 174 L120 218 L39 174 L39 66 Z" fill="url(#glow-volume_2000)" stroke="rgba(232,168,56,.36)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="120" y="62" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="700" letter-spacing="2.2" fill="#e8a838" opacity=".82">СМИТРАН</text>
+  <circle cx="120" cy="110" r="40" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="5"/>
+  <circle cx="120" cy="110" r="40" fill="none" stroke="#e8a838" stroke-width="5" stroke-linecap="round" stroke-dasharray="170 251" transform="rotate(-90 120 110)" opacity=".85"/>
+<text x="120" y="124" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="38" font-weight="700" fill="#f7d58c">2000</text>
+<text x="120" y="168" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#e8a838">КМ В ГОД</text>
+  <text x="120" y="200" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',system-ui,sans-serif" font-size="8" font-weight="600" letter-spacing="1.6" fill="#8b93a7">ОБЪЁМ ГОДА</text>
 </svg>

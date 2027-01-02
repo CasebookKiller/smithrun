@@ -3,7 +3,7 @@
 // Публичная страница бегуна /u/:slug: рекорды, сводка, объём и медали.
 // Без клуба, рейтингов и лишних личных данных.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'primereact/button';
 
 import { api, type PublicProfileData } from '../api';
@@ -55,6 +55,9 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
   const [profile, setProfile] = useState<PublicProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [medalState, setMedalState] = useState<'earned' | 'remaining'>('earned');
+  const [medalTab, setMedalTab] = useState<'all' | 'record' | 'achievement'>('all');
+  const [activeMedalKey, setActiveMedalKey] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -101,6 +104,47 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
       robots?.remove();
     };
   }, [profile?.indexable]);
+
+  const allMedals = profile?.medals ?? [];
+  const earnedCount =
+    profile?.earnedMedals ?? allMedals.filter((item) => item.earned).length;
+  const visibleMedals = useMemo(
+    () =>
+      allMedals.filter((item) => {
+        if (medalState === 'earned' ? !item.earned : item.earned) return false;
+        if (medalTab !== 'all' && item.category !== medalTab) return false;
+        return true;
+      }),
+    [allMedals, medalState, medalTab]
+  );
+  const activeMedalIndex = visibleMedals.findIndex(
+    (item) => item.key === activeMedalKey
+  );
+  const activeMedal =
+    activeMedalIndex >= 0 ? visibleMedals[activeMedalIndex] : null;
+
+  useEffect(() => {
+    if (!activeMedalKey) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveMedalKey(null);
+        return;
+      }
+      if (visibleMedals.length < 2) return;
+      const index = visibleMedals.findIndex((item) => item.key === activeMedalKey);
+      if (index < 0) return;
+      if (event.key === 'ArrowLeft') {
+        const next =
+          visibleMedals[(index - 1 + visibleMedals.length) % visibleMedals.length];
+        setActiveMedalKey(next.key);
+      } else if (event.key === 'ArrowRight') {
+        const next = visibleMedals[(index + 1) % visibleMedals.length];
+        setActiveMedalKey(next.key);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [activeMedalKey, visibleMedals]);
 
   if (loading) {
     return (
@@ -238,25 +282,103 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
       )}
 
       {profile.showMedals && (
-        <section className="public-profile-section">
-          <h2>
-            Виртуальные медали{' '}
-            <small>
-              {profile.medals.length} из {profile.totalMedals}
-            </small>
-          </h2>
-          {profile.medals.length === 0 ? (
-            <div className="account-hint">
-              Медали появятся после первых пробежек и стартов.
+        <section className="public-profile-section pp-medals-section">
+          <div className="pp-medals-top">
+            <h2>
+              Достижения{' '}
+              <small>
+                {earnedCount} из {profile.totalMedals}
+              </small>
+            </h2>
+            <div className="pp-medal-seg" role="tablist" aria-label="Статус достижений">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={medalState === 'earned'}
+                className={medalState === 'earned' ? 'is-active' : undefined}
+                onClick={() => setMedalState('earned')}
+              >
+                Заработано
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={medalState === 'remaining'}
+                className={medalState === 'remaining' ? 'is-active' : undefined}
+                onClick={() => setMedalState('remaining')}
+              >
+                Осталось
+              </button>
+            </div>
+          </div>
+          <div className="pp-medal-tabs" role="tablist" aria-label="Категория достижений">
+            {(
+              [
+                ['all', 'Все'],
+                ['record', 'Личные рекорды'],
+                ['achievement', 'Достижения'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={medalTab === key}
+                className={medalTab === key ? 'is-active' : undefined}
+                onClick={() => setMedalTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {visibleMedals.length === 0 ? (
+            <div className="pp-medals-empty">
+              {medalState === 'earned'
+                ? 'Пока нет заработанных достижений — первые появятся после пробежек и стартов.'
+                : 'В этой категории всё уже заработано.'}
+              {medalState === 'earned' && allMedals.length > 0 && (
+                <button
+                  type="button"
+                  className="pp-medals-link"
+                  onClick={() => setMedalState('remaining')}
+                >
+                  Посмотреть, что можно получить →
+                </button>
+              )}
             </div>
           ) : (
-            <div className="public-profile-medals">
-              {profile.medals.map((medal) => (
-                <div key={medal.key} className="public-profile-medal">
-                  <img src={medal.image} alt={medal.title} loading="lazy" />
-                  <b>{medal.title}</b>
-                  <small>{medal.description}</small>
-                </div>
+            <div className="pp-medal-grid">
+              {visibleMedals.map((medal) => (
+                <button
+                  key={medal.key}
+                  type="button"
+                  className={`pp-medal-card${medal.earned ? '' : ' is-locked'}${
+                    activeMedal?.key === medal.key ? ' is-active' : ''
+                  }`}
+                  onClick={() => setActiveMedalKey(medal.key)}
+                  aria-label={`${medal.title}${medal.earned ? '' : ' — не заработано'}`}
+                >
+                  <span className="pp-medal-art">
+                    <img src={medal.image} alt="" loading="lazy" />
+                  </span>
+                  <b className="pp-medal-name">{medal.title}</b>
+                  <span className="pp-medal-sub">
+                    {medal.earned
+                      ? medal.metaText ||
+                        fmtDate(medal.achievedAt ?? medal.awardedAt)
+                      : medal.progress?.label ?? 'В процессе'}
+                  </span>
+                  {!medal.earned && medal.progress && (
+                    <span className="pp-medal-bar" aria-hidden="true">
+                      <i style={{ width: `${medal.progress.percent}%` }} />
+                    </span>
+                  )}
+                  {!medal.earned && medal.progress && (
+                    <span className="pp-medal-pct">
+                      {medal.progress.percent}%
+                    </span>
+                  )}
+                </button>
               ))}
             </div>
           )}
@@ -318,6 +440,105 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
           </a>
         </div>
       </section>
+
+      {activeMedal && (
+        <div
+          className="pp-medal-modal"
+          role="presentation"
+          onClick={() => setActiveMedalKey(null)}
+        >
+          <div
+            className="pp-medal-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeMedal.title}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="pp-medal-modal-close"
+              aria-label="Закрыть"
+              onClick={() => setActiveMedalKey(null)}
+            >
+              <AppIcon name="close" size={20} />
+            </button>
+            {visibleMedals.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="pp-medal-nav is-prev"
+                  aria-label="Предыдущее достижение"
+                  onClick={() => {
+                    const prev =
+                      visibleMedals[
+                        (activeMedalIndex - 1 + visibleMedals.length) %
+                          visibleMedals.length
+                      ];
+                    setActiveMedalKey(prev.key);
+                  }}
+                >
+                  <AppIcon name="chevron_left" size={26} />
+                </button>
+                <button
+                  type="button"
+                  className="pp-medal-nav is-next"
+                  aria-label="Следующее достижение"
+                  onClick={() => {
+                    const next =
+                      visibleMedals[(activeMedalIndex + 1) % visibleMedals.length];
+                    setActiveMedalKey(next.key);
+                  }}
+                >
+                  <AppIcon name="chevron_right" size={26} />
+                </button>
+              </>
+            )}
+            <div className="pp-medal-modal-hero">
+              <span
+                className={`pp-medal-modal-art${activeMedal.earned ? '' : ' is-locked'}`}
+              >
+                <img src={activeMedal.image} alt="" />
+              </span>
+              <h3>{activeMedal.title}</h3>
+              <p className="pp-medal-modal-desc">{activeMedal.description}</p>
+              {activeMedal.earned ? (
+                <>
+                  {activeMedal.metaText && (
+                    <p className="pp-medal-modal-meta">{activeMedal.metaText}</p>
+                  )}
+                  <p className="pp-medal-modal-date">
+                    {fmtDate(activeMedal.achievedAt ?? activeMedal.awardedAt)}
+                  </p>
+                </>
+              ) : activeMedal.progress ? (
+                <div className="pp-medal-modal-progress">
+                  <div className="pp-medal-bar" aria-hidden="true">
+                    <i
+                      style={{ width: `${activeMedal.progress.percent}%` }}
+                    />
+                  </div>
+                  <span>
+                    {activeMedal.progress.label} · {activeMedal.progress.percent}%
+                  </span>
+                </div>
+              ) : (
+                <p className="pp-medal-modal-date">Ещё не открыто</p>
+              )}
+            </div>
+            <div className="pp-medal-dots">
+              {visibleMedals.map((medal) => (
+                <button
+                  key={medal.key}
+                  type="button"
+                  aria-label={medal.title}
+                  className={medal.key === activeMedal.key ? 'is-active' : undefined}
+                  onClick={() => setActiveMedalKey(medal.key)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,9 +1,18 @@
 [
   {
+    "key": "first_run",
+    "title": "Первая пробежка",
+    "description": "Первая пробежка в СмитРан",
+    "group": "distance",
+    "category": "record",
+    "image": "/medals/first_run.svg"
+  },
+  {
     "key": "first_5k",
     "title": "Первые 5 км",
-    "description": "Первая пробежка или старт от 5 км",
+    "description": "Первая пробежка или старт на дистанции от 5 км",
     "group": "distance",
+    "category": "record",
     "image": "/medals/first_5k.svg"
   },
   {
@@ -11,13 +20,15 @@
     "title": "Первые 10 км",
     "description": "Первая пробежка или старт от 10 км",
     "group": "distance",
+    "category": "record",
     "image": "/medals/first_10k.svg"
   },
   {
     "key": "first_half",
     "title": "Первый полумарафон",
-    "description": "Первые 21,1 км",
+    "description": "Первые 21,1 км — тренировка или старт",
     "group": "distance",
+    "category": "record",
     "image": "/medals/first_half.svg"
   },
   {
@@ -25,76 +36,87 @@
     "title": "Первый марафон",
     "description": "Первые 42,2 км",
     "group": "distance",
+    "category": "record",
     "image": "/medals/first_marathon.svg"
   },
   {
     "key": "first_race",
     "title": "Первый старт",
-    "description": "Первый результат забега",
+    "description": "Первый добавленный результат забега",
     "group": "race",
+    "category": "record",
     "image": "/medals/first_race.svg"
   },
   {
     "key": "volume_500",
     "title": "500 км за год",
-    "description": "500 км пробежек за календарный год",
+    "description": "500 километров пробежек за календарный год",
     "group": "volume",
+    "category": "achievement",
     "image": "/medals/volume_500.svg"
   },
   {
     "key": "volume_1000",
     "title": "1000 км за год",
-    "description": "1000 км пробежек за календарный год",
+    "description": "1000 километров пробежек за календарный год",
     "group": "volume",
+    "category": "achievement",
     "image": "/medals/volume_1000.svg"
   },
   {
     "key": "volume_2000",
     "title": "2000 км за год",
-    "description": "2000 км пробежек за календарный год",
+    "description": "2000 километров пробежек за календарный год",
     "group": "volume",
+    "category": "achievement",
     "image": "/medals/volume_2000.svg"
   },
   {
     "key": "month_10",
     "title": "10 дней в месяце",
-    "description": "10 тренировочных дней за месяц",
+    "description": "10 тренировочных дней за один месяц",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/month_10.svg"
   },
   {
     "key": "month_20",
     "title": "20 дней в месяце",
-    "description": "20 тренировочных дней за месяц",
+    "description": "20 тренировочных дней за один месяц",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/month_20.svg"
   },
   {
     "key": "month_30",
     "title": "30 дней в месяце",
-    "description": "30 тренировочных дней за месяц",
+    "description": "30 тренировочных дней за один месяц",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/month_30.svg"
   },
   {
     "key": "streak_4",
     "title": "4 недели регулярности",
-    "description": "4 недели по 3+ пробежки",
+    "description": "4 недели подряд не меньше 3 пробежек в неделю",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/streak_4.svg"
   },
   {
     "key": "streak_8",
     "title": "8 недель регулярности",
-    "description": "8 недель по 3+ пробежки",
+    "description": "8 недель подряд не меньше 3 пробежек в неделю",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/streak_8.svg"
   },
   {
     "key": "comeback",
     "title": "Возвращение",
-    "description": "Пробежка после паузы 14+ дней",
+    "description": "Пробежка после паузы длиной 14 дней и больше",
     "group": "regularity",
+    "category": "achievement",
     "image": "/medals/comeback.svg"
   }
 ]
