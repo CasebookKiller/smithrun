@@ -13,6 +13,7 @@ import {
 } from '../api';
 import LogoSpinner from './LogoSpinner';
 import FitnessLoadChart from './FitnessLoadChart';
+import FitnessTsbChart from './FitnessTsbChart';
 import FitnessLoadBars, { type LoadMetric } from './FitnessLoadBars';
 import HrssBreakdown from './HrssBreakdown';
 import { fmtShort } from '../lib/format';
@@ -171,6 +172,11 @@ export default function FitnessPanel({
               series={data.series}
               days={days}
               selectedDate={selectedDate}
+            />
+            <FitnessTsbChart
+              series={data.series}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
             />
             <FitnessLoadBars
               series={data.series}
