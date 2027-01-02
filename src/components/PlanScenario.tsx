@@ -26,6 +26,7 @@ import PlanWeekOverview, {
 } from './PlanWeekOverview';
 import PlanImpactTrace from './PlanImpactTrace';
 import PlanLiveAnalytics from './PlanLiveAnalytics';
+import TsbHistogram from './TsbHistogram';
 import { fmtShort, fmtTarget } from '../lib/format';
 
 function fmtDayRu(iso: string): string {
@@ -518,8 +519,10 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
     return 8;
   };
 
-  const openDayEditor = (dayKey: DayKey) => {
-    const session = selectedWeek?.sessions?.find((item) => item.day === dayKey);
+  const openDayEditor = (dayKey: DayKey, weekIndex = selected) => {
+    const weekForEdit = weeks[weekIndex] ?? selectedWeek;
+    const session = weekForEdit?.sessions?.find((item) => item.day === dayKey);
+    if (weekIndex !== selected) setSelected(weekIndex);
     setEditDay(dayKey);
     setEditTargetDay(dayKey);
     setEditType(session?.type ?? 'rest');
@@ -1302,6 +1305,27 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       ? selectedWeek?.sessions?.find((item) => item.day === editTargetDay)
       : null;
 
+  const selectWeekFromTsb = (index: number) => {
+    if (index < 0 || index >= weeks.length) return;
+    if (weeks[index].endDate < todayIsoLocal) return;
+    setSelected(index);
+  };
+  const selectDayFromTsb = (date: string) => {
+    if (date < todayIsoLocal) return;
+    const weekIndex = weeks.findIndex(
+      (week) => date >= week.startDate && date <= week.endDate
+    );
+    if (weekIndex < 0) return;
+    const dayIndex = Math.round(
+      (Date.parse(`${date}T12:00:00Z`) -
+        Date.parse(`${weeks[weekIndex].startDate}T12:00:00Z`)) /
+        86400_000
+    );
+    const dayKey = DAYS[dayIndex]?.key;
+    if (!dayKey) return;
+    openDayEditor(dayKey, weekIndex);
+  };
+
   return (
     <section className="prep-panel scenario-panel">
       <div className="prep-panel-head scenario-panel-head">
@@ -1696,6 +1720,16 @@ export default function PlanScenario({ isOwner = false }: { isOwner?: boolean })
       {weeksEditor}
 
       <PlanLiveAnalytics impact={impact} />
+
+      {impact && (
+        <TsbHistogram
+          impact={impact}
+          weeks={weeks}
+          selectedWeekIndex={selected}
+          onSelectWeek={selectWeekFromTsb}
+          onSelectDay={selectDayFromTsb}
+        />
+      )}
 
       <PlanImpactTrace impact={impact} showPath={isOwner} />
 

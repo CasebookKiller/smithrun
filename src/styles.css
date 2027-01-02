@@ -34725,3 +34725,88 @@ button.ht-day:hover {
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Виджет гистограммы TSB */
+.tsb-widget { margin: 0.65rem 0; }
+.tsb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap; }
+.tsb-head-right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.tsb-race-badge {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  background: rgba(232, 168, 56, 0.08);
+  color: #e8a838;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tsb-mode { display: inline-flex; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.03); }
+.tsb-mode button { border: 0; background: transparent; color: #8b93a7; padding: 0.32rem 0.6rem; font: inherit; font-size: 0.68rem; cursor: pointer; white-space: nowrap; }
+.tsb-mode button + button { border-left: 1px solid rgba(255,255,255,.08); }
+.tsb-mode button.is-active { background: linear-gradient(135deg, #e8a838, #d18b21); color: #151008; font-weight: 700; }
+.tsb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.7rem; margin-bottom: 0.35rem; font-size: 0.64rem; color: #8b93a7; }
+.tsb-legend span { display: inline-flex; align-items: center; gap: 0.28rem; }
+.tsb-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.tsb-legend i.is-positive { background: #8ed08e; }
+.tsb-legend i.is-negative { background: #e0705a; }
+.tsb-legend-note { margin-left: auto; font-variant-numeric: tabular-nums; }
+.tsb-chart { position: relative; height: 150px; padding: 0.35rem 0.25rem 0; border-radius: 9px; border: 1px solid rgba(255,255,255,.05); background: rgba(8,11,16,.35); }
+.tsb-zero-line { position: absolute; left: 0.35rem; right: 0.35rem; height: 1px; background: rgba(255,255,255,.2); }
+.tsb-bars { position: relative; display: flex; align-items: stretch; height: 100%; gap: 2px; }
+.tsb-bar-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.tsb-bar-wrap:disabled, .tsb-bar-wrap.is-disabled { cursor: default; }
+.tsb-bar-wrap i {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  display: block;
+  border-radius: 2px 2px 0 0;
+  transition: opacity .12s ease, filter .12s ease;
+}
+.tsb-bar-wrap i.is-positive { background: #8ed08e; }
+.tsb-bar-wrap i.is-negative { background: #e0705a; border-radius: 0 0 2px 2px; }
+.tsb-bar-wrap:hover i, .tsb-bar-wrap:focus-visible i { filter: brightness(1.18); }
+.tsb-bar-wrap.is-disabled i { opacity: 0.35; }
+.tsb-bar-wrap.is-selected i { box-shadow: 0 0 0 2px rgba(232,168,56,.75); }
+.tsb-bar-wrap.is-current i { box-shadow: 0 0 0 1.5px rgba(142,208,142,.65); }
+.tsb-bar-wrap.is-current.is-selected i { box-shadow: 0 0 0 2px rgba(232,168,56,.75), 0 0 0 3.5px rgba(142,208,142,.35); }
+.tsb-bar-wrap.is-actual i { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 2px, transparent 2px 5px); }
+.tsb-bar-wrap small { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); font-size: 0.56rem; color: #8b93a7; pointer-events: none; display: none; }
+.tsb-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 168, 56, 0.25);
+  background: rgba(232, 168, 56, 0.06);
+  font-size: 0.65rem;
+  color: #c9cedb;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.tsb-tooltip b { color: #eef0f5; font-size: 0.7rem; }
+.tsb-tooltip strong { color: #e8a838; }
+.tsb-tooltip em { font-style: normal; color: #8b93a7; font-size: 0.62rem; }
+.tsb-day-head { font-size: 0.7rem; color: #c9cedb; margin-bottom: 0.25rem; font-weight: 600; }
+.tsb-day-head small { margin-left: 0.5rem; color: #8b93a7; font-weight: 400; }
+.tsb-axis-labels { display: flex; gap: 2px; padding: 1.1rem 0.25rem 0; font-size: 0.56rem; color: #8b93a7; text-align: center; }
+.tsb-axis-labels span { flex: 1 1 0; min-width: 4px; white-space: nowrap; }
+.tsb-axis-labels span.is-active { color: #e8a838; font-weight: 700; }
+.tsb-hint { font-size: 0.62rem; color: #8b93a7; margin-top: 0.25rem; line-height: 1.35; }
+@media (max-width: 640px) {
+  .tsb-chart { height: 125px; }
+  .tsb-bars { gap: 1px; }
+}
