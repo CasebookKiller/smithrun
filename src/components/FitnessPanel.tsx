@@ -168,15 +168,15 @@ export default function FitnessPanel({
               </div>
             </div>
 
-            <FitnessLoadChart
-              series={data.series}
-              days={days}
-              selectedDate={selectedDate}
-            />
             <FitnessTsbChart
               series={data.series}
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
+            />
+            <FitnessLoadChart
+              series={data.series}
+              days={days}
+              selectedDate={selectedDate}
             />
             <FitnessLoadBars
               series={data.series}
